@@ -26,6 +26,10 @@
     btnPause: 'Pause',
     btnEco: 'Eco',
     btnFuseHud: '★ Fuse',
+    bossWarnTxt: '⚠ ALERT: Stage Boss arriving (2.0s)',
+    stageClearTxt: 'BOSS DEFEATED! Market in 15s',
+    btnBannerMarket: 'Market →',
+    bossPhase: 'Phase I',
     btnHudMore: 'More▾',
     btnChallenge: 'Trials',
     btnBuild: 'Build',
@@ -347,7 +351,10 @@
           if (src.indexOf(headerSwaps[hi][0]) >= 0) {
             if (headerSwaps[hi][0] === '生涯进度') {
               const m = src.match(/(\d+\/\d+)/);
-              el.textContent = '🏅 Career ' + (m ? m[1] : '') + ' Runs';
+              el.textContent = '🏅 Career ' + (m ? m[1] : '');
+              el.style.maxWidth = '100%';
+              el.style.overflow = 'hidden';
+              el.style.textOverflow = 'ellipsis';
             } else {
               el.textContent = headerSwaps[hi][1];
             }
@@ -1049,7 +1056,10 @@
   function setLang(lang) {
     const next = lang === 'en' ? 'en' : 'zh';
     try { localStorage.setItem(STORAGE_KEY, next); } catch (_) {}
-    const r = applyLang(next); _syncArtBadgeLang(); return r;
+    window.__svHudForceRefresh = true;
+    const r = applyLang(next); _syncArtBadgeLang();
+    try { if (typeof window.__svUpdateHud === 'function') window.__svUpdateHud(); else if (typeof updateHud === 'function') updateHud(); } catch (_) {}
+    return r;
   }
 
   function toggleLang() {

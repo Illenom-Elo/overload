@@ -9,6 +9,27 @@
   'use strict';
   // R394 [蓝队·同步减法] BP-R393-3: Unified connected-node DOM cache eliminating 15 raw getElementById calls
   const _cfElC = Object.create(null);
+  // R405 [红队·减法] BP-R405-2: Pre-baked 128x128 offscreen feathered radial bloom cache (replaces all 13 flat rings)
+  const _cfBloomCache = Object.create(null);
+  const _CF_BLOOM_PAL = {
+    gold: ['rgba(255,244,196,0.92)','rgba(253,224,71,0.52)','rgba(245,158,11,0.16)'], cyan: ['rgba(224,248,255,0.90)','rgba(56,189,248,0.50)','rgba(14,165,233,0.14)'],
+    mint: ['rgba(220,255,244,0.88)','rgba(110,243,197,0.48)','rgba(16,185,129,0.14)'], crimson: ['rgba(255,220,232,0.88)','rgba(251,113,133,0.48)','rgba(225,29,72,0.14)'],
+    violet: ['rgba(243,232,255,0.88)','rgba(192,132,252,0.48)','rgba(124,58,237,0.14)'], silver: ['rgba(240,249,255,0.90)','rgba(125,211,252,0.46)','rgba(56,189,248,0.12)'],
+  };
+  function _cfBloomKindForColor(col) {
+    const s = String(col || '').toLowerCase();
+    return /f43|fb7|ff6|e11|ef4|red/.test(s) ? 'crimson' : /c08|a85|8b5|a78|violet/.test(s) ? 'violet' : /6ef|34d|10b|22c|mint/.test(s) ? 'mint' : /fde|ffd|f59|facc|gold/.test(s) ? 'gold' : s.includes('7dd') ? 'silver' : 'cyan';
+  }
+  function _getCfBloomTex(kind) {
+    const k = _CF_BLOOM_PAL[kind] ? kind : 'cyan';
+    if (_cfBloomCache[k]) return _cfBloomCache[k];
+    if (typeof document === 'undefined') return null;
+    const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+    const g = c.getContext('2d');
+    if (g) { const p = _CF_BLOOM_PAL[k], rg = g.createRadialGradient(64, 64, 4, 64, 64, 62); rg.addColorStop(0, p[0]); rg.addColorStop(0.28, p[1]); rg.addColorStop(0.68, p[2]); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(0, 0, 128, 128); }
+    _cfBloomCache[k] = c; if (typeof window !== 'undefined' && !window.__svCfBloomTex) window.__svCfBloomTex = c; return c;
+  }
+  _getCfBloomTex('gold');
   function _cfGetEl(id) { const c = _cfElC[id]; if (c && c.isConnected) return c; const e = document.getElementById(id); return (e && e.isConnected) ? (_cfElC[id] = e) : e; }
   let _cfCanvasCache = null;
   const _CF_OV_IDS = ['startOverlay','levelOverlay','pauseOverlay','marketOverlay','curseOverlay','overOverlay','metaOverlay','archiveOverlay','buildOverlay','ecoOverlay','autoRulesOverlay','cloudSaveOverlay','lootModal'];
@@ -457,7 +478,9 @@
         if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playFusionClimaxChord === 'function') {
           window.__svAudioFeedback.playFusionClimaxChord();
         }
-        triggerEvoCeremony('⚡ 超武觉醒 · ' + lastName, '双核质变清屏 · 点击可瞬跳');
+        const _enCer = Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
+        const _lastNameShow = _enCer ? String((_lc && typeof _lc === 'object' && _lc.nameEn) ? _lc.nameEn : ((window.__svI18n && window.__svI18n.translateText) ? window.__svI18n.translateText(lastName) : lastName)) : lastName;
+        triggerEvoCeremony(_enCer ? ('⚡ Hyper-Weapon · ' + _lastNameShow) : ('⚡ 超武觉醒 · ' + _lastNameShow), _enCer ? 'Dual-Core Climax · Tap to skip' : '双核质变清屏 · 点击可瞬跳');
       }
       lastCeremonyComboCnt = curCombosF;
       // M687 + M717 [蓝队·加法]: True engine-coupled micro-hitstop on Elite execution & Boss shield-break (non-eco, manual play)
@@ -814,8 +837,9 @@
     }
     const cvs = _cfGetCanvas();
     const now = performance.now();
-    const k = (kind === 'boss_kill' || kind === 'boss_break') ? kind : 'fusion';
-    const dur = k === 'boss_break' ? 750 : 1200;
+    const validKinds = { boss_kill: 1, boss_break: 1, shield_break: 1, relic_drop: 1, graze_overdrive: 1, fusion: 1 };
+    const k = validKinds[kind] ? kind : 'fusion';
+    const dur = (k === 'boss_break' || k === 'shield_break') ? 750 : (k === 'graze_overdrive' ? 850 : (k === 'relic_drop' ? 1000 : 1200));
     climaxRitual.born = now;
     climaxRitual.dur = dur;
     climaxRitual.activeUntil = now + dur;
@@ -826,7 +850,7 @@
     const isManual = !(st.settings && st.settings.lightAutoMove);
     let hitstopApplied = 0;
     if (isManual) {
-      hitstopApplied = k === 'boss_kill' ? 0.062 : (k === 'fusion' ? 0.048 : 0.042);
+      hitstopApplied = k === 'boss_kill' ? 0.062 : (k === 'fusion' || k === 'shield_break' ? 0.048 : (k === 'graze_overdrive' ? 0.045 : 0.042));
       st.hitstop = Math.max(Number(st.hitstop) || 0, hitstopApplied);
     }
     if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playClimaxRitualChord === 'function') {
@@ -1007,17 +1031,18 @@
             let aliveB = 0;
             ctx.save();
             ctx.setTransform(1, 0, 0, 1, 0, 0);
+            const goldTex = _getCfBloomTex('gold');
             for (let bi = 0; bi < BOSS_GOLD_POOL_SIZE; bi++) {
               const b = bossGoldBursts[bi];
               if (!b.active) continue;
               const pB = (nowB - b.born) / b.dur;
               if (pB >= 1) { b.active = false; continue; }
               aliveB++;
-              ctx.beginPath();
-              ctx.arc(canvas.width / 2, canvas.height / 2, 24 + b.maxR * pB, 0, Math.PI * 2);
-              ctx.lineWidth = Math.max(2, 7 * (1 - pB));
-              ctx.strokeStyle = `rgba(250,204,21,${(0.92 * (1 - pB)).toFixed(3)})`;
-              ctx.stroke();
+              const rB = 28 + b.maxR * pB;
+              if (goldTex) {
+                ctx.globalAlpha = Math.max(0, 0.52 * (1 - pB));
+                ctx.drawImage(goldTex, canvas.width / 2 - rB, canvas.height / 2 - rB, rB * 2, rB * 2);
+              }
             }
             ctx.restore();
             bossGoldActiveCount = aliveB;
@@ -1044,17 +1069,10 @@
               ctx.save();
               ctx.setTransform(1, 0, 0, 1, 0, 0);
               ctx.globalCompositeOperation = 'lighter';
-              ctx.globalAlpha = (1 - progS) * 0.42;
-              ctx.lineWidth = Math.max(2, 5 * (1 - progS));
-              ctx.strokeStyle = '#38bdf8';
-              ctx.beginPath();
-              ctx.arc(cxS, cyS, baseR + progS * 115, 0, Math.PI * 2);
-              ctx.stroke();
-              ctx.strokeStyle = '#fde047';
-              ctx.lineWidth = Math.max(1.5, 3 * (1 - progS));
-              ctx.beginPath();
-              ctx.arc(cxS, cyS, baseR * 0.65 + progS * 145, 0, Math.PI * 2);
-              ctx.stroke();
+              const _sTexC = _getCfBloomTex('cyan'), _sTexG = _getCfBloomTex('gold');
+              const _sR1 = baseR + progS * 115, _sR2 = baseR * 0.65 + progS * 145;
+              if (_sTexC) { ctx.globalAlpha = (1 - progS) * 0.34; ctx.drawImage(_sTexC, cxS - _sR1, cyS - _sR1, _sR1 * 2, _sR1 * 2); }
+              if (_sTexG) { ctx.globalAlpha = (1 - progS) * 0.24; ctx.drawImage(_sTexG, cxS - _sR2, cyS - _sR2, _sR2 * 2, _sR2 * 2); }
               ctx.restore();
             }
             if (climaxRitual.activeUntil > nowR368) {
@@ -1064,28 +1082,31 @@
               const _cxR = climaxRitual.x || (cvs.width * 0.5);
               const _cyR = climaxRitual.y || (cvs.height * 0.5);
               const _maxDimR = Math.max(cvs.width, cvs.height) * 0.72;
-              const _isBossR = climaxRitual.kind === 'boss_kill';
+              const _kR = climaxRitual.kind;
+              const _isBossR = _kR === 'boss_kill';
+              const _cA = _kR === 'shield_break' ? '#c084fc' : (_kR === 'relic_drop' ? '#fbbf24' : (_kR === 'graze_overdrive' ? '#38bdf8' : '#fde047'));
+              const _cB = _kR === 'relic_drop' ? '#fef08a' : (_kR === 'graze_overdrive' ? '#fde047' : '#38bdf8');
               ctx.save();
               ctx.setTransform(1, 0, 0, 1, 0, 0);
               // 1) Subtle radial spotlight focus vignette (zero whiteout, boosts readability)
               if (_progR < 0.45) {
-                const _vigA = (1 - _progR / 0.45) * (_isBossR ? 0.24 : 0.18);
+                const _vigA = (1 - _progR / 0.45) * (_isBossR ? 0.24 : (_kR === 'graze_overdrive' ? 0.14 : 0.18));
                 const _vg = ctx.createRadialGradient(_cxR, _cyR, 42, _cxR, _cyR, _maxDimR);
                 _vg.addColorStop(0, 'rgba(4,8,22,0)');
                 _vg.addColorStop(1, 'rgba(4,8,22,' + _vigA.toFixed(3) + ')');
                 ctx.fillStyle = _vg;
                 ctx.fillRect(0, 0, cvs.width, cvs.height);
               }
-              // 2) 12 rotating gold/cyan radial light beams (additive, capped alpha <= 0.28 for <1% overexposure)
+              // 2) Rotating tapered radial light beams (additive, capped alpha <= 0.22 for <1% overexposure)
               ctx.globalCompositeOperation = 'lighter';
-              const _rays = _isBossR ? 12 : 10;
-              const _rot = _progR * 0.48;
-              const _beamLen = (110 + _progR * _maxDimR * 0.65);
+              const _rays = _isBossR ? 12 : (_kR === 'graze_overdrive' ? 8 : 10);
+              const _rot = _progR * (_kR === 'graze_overdrive' ? 0.68 : 0.48);
+              const _beamLen = (110 + _progR * _maxDimR * (_kR === 'graze_overdrive' ? 0.52 : 0.65));
               for (let _ri = 0; _ri < _rays; _ri++) {
                 const _ang = _rot + (_ri * Math.PI * 2) / _rays;
-                const _halfW = _isBossR ? 0.042 : 0.034;
-                ctx.globalAlpha = _envR * ((_ri & 1) ? 0.24 : 0.18);
-                ctx.fillStyle = (_ri & 1) ? '#fde047' : '#38bdf8';
+                const _halfW = _isBossR ? 0.042 : 0.032;
+                ctx.globalAlpha = _envR * ((_ri & 1) ? 0.22 : 0.16);
+                ctx.fillStyle = (_ri & 1) ? _cA : _cB;
                 ctx.beginPath();
                 ctx.moveTo(_cxR, _cyR);
                 ctx.lineTo(_cxR + Math.cos(_ang - _halfW) * _beamLen, _cyR + Math.sin(_ang - _halfW) * _beamLen);
@@ -1093,20 +1114,15 @@
                 ctx.closePath();
                 ctx.fill();
               }
-              // 3) Dual expanding shockwave rings
-              const _ringR = 36 + _progR * (_isBossR ? 260 : 195);
-              ctx.globalAlpha = _envR * 0.34;
-              ctx.strokeStyle = _isBossR ? '#fde047' : '#7dd3fc';
-              ctx.lineWidth = Math.max(1.5, 4.5 * (1 - _progR));
-              ctx.beginPath();
-              ctx.arc(_cxR, _cyR, _ringR, 0, Math.PI * 2);
-              ctx.stroke();
-              ctx.globalAlpha = _envR * 0.24;
-              ctx.strokeStyle = _isBossR ? '#38bdf8' : '#fde047';
-              ctx.lineWidth = Math.max(1, 2.5 * (1 - _progR));
-              ctx.beginPath();
-              ctx.arc(_cxR, _cyR, _ringR * 0.68, 0, Math.PI * 2);
-              ctx.stroke();
+              // 3) R401 [蓝队·升级]: Soft feathered radial bloom pulse (replaces flat single-color shockwave rings)
+              const _bloomR = 48 + _progR * (_isBossR ? 220 : 165);
+              const _bg = ctx.createRadialGradient(_cxR, _cyR, 0, _cxR, _cyR, _bloomR);
+              _bg.addColorStop(0, _cA);
+              _bg.addColorStop(0.38, _cB);
+              _bg.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.globalAlpha = _envR * 0.26;
+              ctx.fillStyle = _bg;
+              ctx.fillRect(_cxR - _bloomR, _cyR - _bloomR, _bloomR * 2, _bloomR * 2);
               ctx.restore();
             }
             if (coneImpactFlash.activeUntil > nowR368) {
@@ -1115,12 +1131,14 @@
               ctx.save();
               ctx.setTransform(1, 0, 0, 1, 0, 0);
               ctx.globalCompositeOperation = 'lighter';
-              ctx.globalAlpha = (1 - progC) * 0.34;
-              ctx.strokeStyle = coneImpactFlash.isBoss ? '#fde047' : '#38bdf8';
-              ctx.lineWidth = Math.max(2, (coneImpactFlash.isBoss ? 6 : 4) * (1 - progC));
-              ctx.beginPath();
-              ctx.arc(coneImpactFlash.x, coneImpactFlash.y, rW, coneImpactFlash.angle - 0.55, coneImpactFlash.angle + 0.55);
-              ctx.stroke();
+              const _cTex = _getCfBloomTex(coneImpactFlash.isBoss ? 'gold' : 'cyan');
+              if (_cTex) {
+                const _cxC = coneImpactFlash.x + Math.cos(coneImpactFlash.angle) * rW * 0.65;
+                const _cyC = coneImpactFlash.y + Math.sin(coneImpactFlash.angle) * rW * 0.65;
+                const _cr = Math.max(18, rW * 0.72);
+                ctx.globalAlpha = (1 - progC) * 0.30;
+                ctx.drawImage(_cTex, _cxC - _cr, _cyC - _cr, _cr * 2, _cr * 2);
+              }
               ctx.restore();
             }
             let _hasConeSparks = false;
@@ -1224,12 +1242,8 @@
               if (t >= 1) { sw.active = false; continue; }
               aliveSw++;
               const r = 18 + (sw.maxR - 18) * (1 - Math.pow(1 - t, 2));
-              ctx.beginPath();
-              ctx.arc(sw.x, sw.y, r, 0, Math.PI * 2);
-              ctx.strokeStyle = sw.color;
-              ctx.globalAlpha = Math.max(0, (1 - t) * 0.85);
-              ctx.lineWidth = Math.max(1.5, 5.5 * (1 - t));
-              ctx.stroke();
+              const _swTex = _getCfBloomTex(_cfBloomKindForColor(sw.color));
+              if (_swTex) { ctx.globalAlpha = Math.max(0, (1 - t) * 0.36); ctx.drawImage(_swTex, sw.x - r, sw.y - r, r * 2, r * 2); }
             }
             shockwaveActiveCount = aliveSw;
             ctx.restore();
@@ -1306,16 +1320,11 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.translate(cx, _footCy);
     ctx.scale(1, 0.48);
-    ctx.beginPath();
-    ctx.arc(0, 0, 28 + maxR * ease, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(255, 213, 107, ' + (alpha * 0.82).toFixed(3) + ')';
-    ctx.lineWidth = Math.max(2, 7.5 * (1 - t));
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, 0, 16 + maxR * 0.68 * ease, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(110, 243, 197, ' + (alpha * 0.65).toFixed(3) + ')';
-    ctx.lineWidth = Math.max(1.5, 4.2 * (1 - t));
-    ctx.stroke();
+    ctx.globalCompositeOperation = 'lighter';
+    const _eTexG = _getCfBloomTex('gold'), _eTexM = _getCfBloomTex('mint');
+    const _eR1 = 28 + maxR * ease, _eR2 = 16 + maxR * 0.68 * ease;
+    if (_eTexG) { ctx.globalAlpha = alpha * 0.42; ctx.drawImage(_eTexG, -_eR1, -_eR1, _eR1 * 2, _eR1 * 2); }
+    if (_eTexM) { ctx.globalAlpha = alpha * 0.36; ctx.drawImage(_eTexM, -_eR2, -_eR2, _eR2 * 2, _eR2 * 2); }
     ctx.restore();
   }
   function patchRenderForEvoRipple() {
@@ -1411,13 +1420,13 @@
     const r = Math.min(w, h) * 0.08 + t * 18;
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalAlpha = Math.max(0, Math.min(0.75, alpha));
-    ctx.strokeStyle = cornerGlowPulse.color;
-    ctx.lineWidth = Math.max(2, 5 * (1 - t * 0.5));
-    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 0.5); ctx.stroke();
-    ctx.beginPath(); ctx.arc(w, 0, r, Math.PI * 0.5, Math.PI); ctx.stroke();
-    ctx.beginPath(); ctx.arc(w, h, r, Math.PI, Math.PI * 1.5); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, h, r, Math.PI * 1.5, Math.PI * 2); ctx.stroke();
+    const _cgTex = _getCfBloomTex(_cfBloomKindForColor(cornerGlowPulse.color));
+    if (_cgTex) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.max(0, Math.min(0.32, alpha * 0.42));
+      ctx.drawImage(_cgTex, -r, -r, r * 2, r * 2); ctx.drawImage(_cgTex, w - r, -r, r * 2, r * 2);
+      ctx.drawImage(_cgTex, w - r, h - r, r * 2, r * 2); ctx.drawImage(_cgTex, -r, h - r, r * 2, r * 2);
+    }
     ctx.restore();
   }
 
@@ -1455,11 +1464,13 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.translate(cx, _footCyD);
     ctx.scale(1, 0.48);
-    ctx.globalAlpha = alpha * 0.85;
-    ctx.strokeStyle = '#7dd3fc';
-    ctx.lineWidth = Math.max(1.5, 3.6 * (1 - t));
-    ctx.beginPath(); ctx.arc(0, 0, 32 + t * 76, -0.85, 0.85); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, 0, 32 + t * 76, Math.PI - 0.85, Math.PI + 0.85); ctx.stroke();
+    const _ddTex = _getCfBloomTex('silver');
+    if (_ddTex) {
+      const _ddR = 32 + t * 76;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = alpha * 0.36;
+      ctx.drawImage(_ddTex, -_ddR, -_ddR * 0.72, _ddR * 2, _ddR * 1.44);
+    }
     ctx.restore();
   }
   // M672: dashDodge watcher folded into primary 120ms loop

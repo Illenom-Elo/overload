@@ -203,7 +203,7 @@
     const finalLv = Math.max(1, Math.round(Number(st && st.player && st.player.lv) || 1));
     let sharePctTxt = '';
     try {
-      const dmgMap = (st && (st.dmgBreakdown || st.weaponDmg || (st.player && st.player.weaponDmg))) || {};
+      const dmgMap = (st && (st.dmgBreakdown || st.dmgBySource || st.weaponDmg || (st.player && (st.player.dmgBySource || st.player.weaponDmg)))) || {};
       const vals = Object.values(dmgMap).map((v) => Math.max(0, Number(v) || 0));
       const sumDmg = vals.reduce((a, b) => a + b, 0);
       let topDmg = 0;
@@ -355,7 +355,7 @@
     const gdW = (typeof GAME_DATA !== 'undefined' && GAME_DATA && GAME_DATA.WEAPONS) ? GAME_DATA.WEAPONS : {};
     let mvpName = '初始主武';
     let mvpLv = 1;
-    const _dmgSrc = (st && (st.dmgBreakdown || st.weaponDmg || (st.player && st.player.weaponDmg))) || {};
+    const _dmgSrc = (st && (st.dmgBreakdown || st.dmgBySource || st.weaponDmg || (st.player && (st.player.dmgBySource || st.player.weaponDmg)))) || {};
     let _topDmgKey = '', _topDmgVal = 0;
     Object.entries(_dmgSrc).forEach(([k, v]) => {
       const nv = Math.max(0, Number(v) || 0);
@@ -400,7 +400,7 @@
     const _lvNum = Math.max(1, Math.round(Number(st && st.player && st.player.lv) || 1));
     let _mvpSharePct = 0;
     try {
-      const dmgMap = (st && (st.dmgBreakdown || st.weaponDmg || (st.player && st.player.weaponDmg))) || {};
+      const dmgMap = (st && (st.dmgBreakdown || st.dmgBySource || st.weaponDmg || (st.player && (st.player.dmgBySource || st.player.weaponDmg)))) || {};
       const vals = Object.values(dmgMap).map((v) => Math.max(0, Number(v) || 0));
       const sumDmg = vals.reduce((a, b) => a + b, 0);
       let topDmg = 0;
@@ -1099,10 +1099,17 @@
         if (host && !_prGetEl('svRecapBossTtkChip')) {
           const arr = Array.isArray(window.__svBossTtkSamples) ? window.__svBossTtkSamples : [];
           const avg = arr.length ? (arr.reduce(function (a, b) { return a + (Number(b) || 0); }, 0) / arr.length).toFixed(1) : null;
+          const stB = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
+          const authBossKills = Math.max(Number((stB.stats && stB.stats.bossKills) || 0), Number(stB.bossKills || 0), stB.bossDefeated ? 1 : 0);
+          const _enBt = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en');
           const chip = document.createElement('span');
           chip.id = 'svRecapBossTtkChip';
-          chip.style.cssText = 'display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(251,191,36,0.14);border:1px solid rgba(251,191,36,0.45);color:#fde68a;white-space:nowrap;margin:2px 4px 2px 0;';
-          chip.textContent = avg ? ('⚔ Boss均耗时 ' + avg + 's') : '⚔ Boss首战待破';
+          chip.style.cssText = 'display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(251,191,36,0.14);border:1px solid rgba(251,191,36,0.45);color:#fde68a;white-space:nowrap;margin:2px 4px 2px 0;';
+          chip.textContent = avg
+            ? (_enBt ? ('⚔ Avg Boss TTK ' + avg + 's') : ('⚔ Boss均耗时 ' + avg + 's'))
+            : (authBossKills > 0
+              ? (_enBt ? ('⚔ Bosses Defeated ×' + authBossKills) : ('⚔ 已破首领 ×' + authBossKills))
+              : (_enBt ? '⚔ First Boss Open' : '⚔ Boss首战待破'));
           host.appendChild(chip);
         }
         // R373 [红队·减法]: Deduplicated #svRecapCopyBtn (kept single #svCopyRecapBtn); still mount Next Archetype CTA
@@ -1334,31 +1341,37 @@
           : ((window.__svGrazeOverdrive && typeof window.__svGrazeOverdrive.getStats === 'function') ? window.__svGrazeOverdrive : null);
         const graze = _gMod ? _gMod.getStats() : { bestGrazeChain: 0 };
         const bestChain = Number(graze.bestGrazeChain || 0);
-        const bossKills = Number((st.stats && st.stats.bossKills) || st.bossKills || 0);
+        // R398 P1-2: Single authoritative run metrics (unifies playerLv, bossKills, peakDps across #overOverlay)
+        const bossKills = Math.max(Number((st.stats && st.stats.bossKills) || 0), Number(st.bossKills || 0), st.bossDefeated ? 1 : 0);
         const sec = Math.max(0, Math.round(Number(st.time || st.elapsed || 0)));
         const kills = Math.max(0, Math.round(Number(st.kills || (st.stats && st.stats.kills) || 0)));
         const kpm = sec >= 10 ? Math.round((kills * 60) / sec) : kills;
         const peakDps = Math.max(0, Math.round(Number(st.peakDps || (st.stats && st.stats.peakDps) || (window.__svDpsPeak || 0))));
+        const playerLv = Math.max(1, Math.round(Number(st.player && st.player.lv) || Number(st.lv) || 1));
         const rawW = (st.player && st.player.weapons) ? st.player.weapons : {};
         const wList = Array.isArray(rawW) ? rawW.filter(Boolean)
           : (typeof rawW === 'object' ? Object.keys(rawW).map(function (k) { return rawW[k]; }).filter(function (w) { return w && typeof w === 'object'; }) : []);
-        let maxLv = 1;
-        wList.forEach(function (w) { const lv = Number(w.lv || w.level || 1); if (lv > maxLv) maxLv = lv; });
+        let maxWepLv = 1;
+        wList.forEach(function (w) { const lv = Number(w.lv || w.level || 1); if (lv > maxWepLv) maxWepLv = lv; });
+        const maxLv = Math.max(playerLv, maxWepLv);
+        const _enCs = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en');
         let card = _prGetEl('svOverCompactSummary');
         if (!card) {
           card = document.createElement('div');
           card.id = 'svOverCompactSummary';
           card.setAttribute('data-readonly', 'true');
-          card.style.cssText = 'margin:4px 0 8px;padding:6px 10px;border-radius:10px;background:rgba(15,23,42,0.82);border:1px solid rgba(148,163,184,0.35);color:#e2e8f0;font:600 11.5px/1.45 system-ui,sans-serif;max-width:100%;box-sizing:border-box;text-align:left;';
+          card.style.cssText = 'margin:3px 0 5px;padding:4px 9px;border-radius:9px;background:rgba(15,23,42,0.82);border:1px solid rgba(148,163,184,0.35);color:#e2e8f0;font:600 11px/1.35 system-ui,sans-serif;max-width:100%;box-sizing:border-box;text-align:left;';
           const anchor = _prGetEl('svOverDpsChampionStrip') || panel.querySelector('.panel-head, h2, h3');
           if (anchor && anchor.parentNode === panel) anchor.insertAdjacentElement('afterend', card);
           else panel.insertBefore(card, panel.firstChild);
         }
-        card.textContent =
-          '⏱ ' + Math.floor(sec / 60) + 'm' + String(sec % 60).padStart(2, '0') + 's · 💥 ' + kpm + '怪/分 · 🔥 峰值 ' + peakDps + '/s\n' +
-          '⚡ 擦弹 ' + bestChain + '连 · 👑 首领 ' + bossKills + ' · ⚔ 最高 Lv.' + maxLv;
+        card.textContent = _enCs
+          ? ('⏱ ' + Math.floor(sec / 60) + 'm' + String(sec % 60).padStart(2, '0') + 's · 💥 ' + kpm + '/m · 🔥 Peak ' + peakDps + '/s\n' +
+             '⚡ Graze ' + bestChain + 'x · 👑 Boss ' + bossKills + ' · ⚔ Lv.' + playerLv)
+          : ('⏱ ' + Math.floor(sec / 60) + 'm' + String(sec % 60).padStart(2, '0') + 's · 💥 ' + kpm + '怪/分 · 🔥 峰值 ' + peakDps + '/s\n' +
+             '⚡ 擦弹 ' + bestChain + '连 · 👑 首领 ' + bossKills + ' · ⚔ 角色 Lv.' + playerLv);
         card.style.whiteSpace = 'pre-line';
-        return { rendered: true, readOnly: true, consolidated: true, bestChain: bestChain, bossKills: bossKills, sec: sec, kills: kills, kpm: kpm, peakDps: peakDps, maxWeaponLv: maxLv };
+        return { rendered: true, readOnly: true, consolidated: true, bestChain: bestChain, bossKills: bossKills, sec: sec, kills: kills, kpm: kpm, peakDps: peakDps, playerLv: playerLv, maxWeaponLv: maxWepLv, maxLv: maxLv };
       } catch (_) { return { rendered: false, readOnly: true }; }
     }
     window.__svPostRunRecap.renderOverCompactSummary = renderOverCompactSummary;

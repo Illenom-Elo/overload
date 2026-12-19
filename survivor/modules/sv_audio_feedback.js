@@ -1707,7 +1707,7 @@
         // Sub-bass anchor drop for Hades/VS weight
         playTone(isBoss ? 110 : 130.81, isBoss ? 48 : 65.41, isBoss ? 0.28 : 0.18, vol * 1.05, { category: 'fanfare', wave: 'triangle', noJitter: true });
         // Ascending heroic 4-note arpeggio (D major for boss kill, C major for fusion)
-        const notes = isBoss ? [587.33, 739.99, 880.0, 1174.66] : (isBreak ? [440.0, 554.37, 659.25] : [523.25, 659.25, 783.99, 1046.5]);
+        const notes = isBoss ? [587.33, 739.99, 880.0, 1174.66] : (kind === 'graze_overdrive' ? [659.25, 987.77, 1318.51] : (kind === 'relic_drop' ? [523.25, 659.25, 783.99, 1318.51] : ((isBreak || kind === 'shield_break') ? [440.0, 554.37, 659.25] : [523.25, 659.25, 783.99, 1046.5])));
         for (let i = 0; i < notes.length; i++) {
           const hz = notes[i];
           const delay = 45 + i * 75;

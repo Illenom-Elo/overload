@@ -18,7 +18,7 @@
   let _bpHudBtnsCache = null;
   function _bpGetHudBtns() { if (!_bpHudBtnsCache || !_bpHudBtnsCache.length || !_bpHudBtnsCache[0].isConnected) _bpHudBtnsCache = Array.from(document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild')); return _bpHudBtnsCache; }
   let _bpHudAuxCache = null;
-  function _bpGetHudAuxEls() { if (!_bpHudAuxCache || !_bpHudAuxCache.length || !_bpHudAuxCache[0].isConnected) _bpHudAuxCache = Array.from(_bpGetHudAuxEls()); return _bpHudAuxCache; }
+  function _bpGetHudAuxEls() { if (!_bpHudAuxCache || !_bpHudAuxCache.length || !_bpHudAuxCache[0].isConnected) _bpHudAuxCache = Array.from(document.querySelectorAll('#svGrazePill, #svAutoIdlePill, #svClarityBtn, #svBuildHudBtn, #hud .hud-chip')); return _bpHudAuxCache; }
   const _BP_OV_SEL = '.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show';
   function _bpHasOverlay() { return Boolean(document.querySelector(_BP_OV_SEL)); }
 
@@ -849,6 +849,30 @@
     } catch (_) {}
   }
 
+  // R403: Pre-baked offscreen feathered gold-cyan aura texture (zero flat hard-edged geometric circles)
+  function _getBountyAuraTex() {
+    if (window.__svBountyAuraTex) return window.__svBountyAuraTex;
+    try {
+      const c = document.createElement('canvas');
+      c.width = 192; c.height = 192;
+      const g = c.getContext('2d');
+      if (g) {
+        const cx = 96, cy = 96;
+        const grad = g.createRadialGradient(cx, cy, 4, cx, cy, 94);
+        grad.addColorStop(0.0, 'rgba(250, 204, 21, 0.22)');
+        grad.addColorStop(0.45, 'rgba(56, 189, 248, 0.14)');
+        grad.addColorStop(0.78, 'rgba(56, 189, 248, 0.26)');
+        grad.addColorStop(0.88, 'rgba(250, 204, 21, 0.34)');
+        grad.addColorStop(1.0, 'rgba(56, 189, 248, 0.0)');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 192, 192);
+        window.__svBountyAuraTex = c;
+        return c;
+      }
+    } catch (_) {}
+    return null;
+  }
+
   // Draw live beacon circle on Canvas when beacon event is active
   function patchRenderForMidrunBeacon() {
     try {
@@ -868,15 +892,14 @@
             ctx.translate(vw * 0.5, vh * 0.5);
             ctx.scale(zoom, zoom);
             ctx.translate(-(st.cam ? st.cam.x : 0), -(st.cam ? st.cam.y : 0));
-            ctx.beginPath();
-            ctx.arc(ev.x, ev.y, ev.radius, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(56, 189, 248, 0.11)';
-            ctx.fill();
-            ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
-            ctx.lineWidth = 2.5;
-            ctx.setLineDash([8, 6]);
-            ctx.stroke();
-            ctx.setLineDash([]);
+            const auraTex = _getBountyAuraTex();
+            const pulseB = 1 + 0.04 * Math.sin(performance.now() * 0.006);
+            const rDraw = ev.radius * 1.12 * pulseB;
+            if (auraTex) {
+              ctx.globalAlpha = 0.85;
+              ctx.drawImage(auraTex, ev.x - rDraw, ev.y - rDraw, rDraw * 2, rDraw * 2);
+              ctx.globalAlpha = 1;
+            }
             const pct = Math.min(1, ev.progress / ev.goal);
             if (pct > 0) {
               ctx.beginPath();
@@ -917,12 +940,12 @@
             const rE = 64 + 10 * Math.sin(Date.now() / 120);
             ctx.save();
             ctx.setTransform(1, 0, 0, 1, 0, 0);
-            ctx.beginPath();
-            ctx.arc(cxE, cyE, rE, 0, Math.PI * 2);
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = 'rgba(56,189,248,0.88)';
-            ctx.setLineDash([8, 6]);
-            ctx.stroke();
+            const auraE = _getBountyAuraTex();
+            if (auraE) {
+              ctx.globalAlpha = 0.72;
+              ctx.drawImage(auraE, cxE - rE * 1.15, cyE - rE * 1.15, rE * 2.3, rE * 2.3);
+              ctx.globalAlpha = 1;
+            }
             ctx.restore();
           }
           if (st && st.mode === 'play' && !st.ecoMode && typeof ctx !== 'undefined' && ctx && typeof canvas !== 'undefined' && canvas) {
@@ -942,11 +965,13 @@
                 grad.addColorStop(1, `rgba(253,224,71,${(0.75 * pulseC).toFixed(3)})`);
                 ctx.fillStyle = grad;
                 ctx.fillRect(sx - 12, sy - 92, 24, 96);
-                ctx.beginPath();
-                ctx.arc(sx, sy, 16 + 6 * pulseC, 0, Math.PI * 2);
-                ctx.strokeStyle = `rgba(253,224,71,${(0.9 * pulseC).toFixed(3)})`;
-                ctx.lineWidth = 2.4;
-                ctx.stroke();
+                const auraC = _getBountyAuraTex();
+                const rC = 22 + 6 * pulseC;
+                if (auraC) {
+                  ctx.globalAlpha = 0.68 * pulseC;
+                  ctx.drawImage(auraC, sx - rC, sy - rC, rC * 2, rC * 2);
+                  ctx.globalAlpha = 1;
+                }
               };
               if (showTestChest) {
                 drawPillar(vwP * 0.68, vhP * 0.56);
@@ -1063,15 +1088,13 @@
             ctx.translate(vw2 * 0.5, vh2 * 0.5);
             ctx.scale(zoom2, zoom2);
             ctx.translate(-(st.cam ? st.cam.x : 0), -(st.cam ? st.cam.y : 0));
-            ctx.beginPath();
-            ctx.arc(bossPhasePreview.safeX, bossPhasePreview.safeY, bossPhasePreview.safeR, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(16, 185, 129, ${(0.12 * pulse).toFixed(3)})`;
-            ctx.fill();
-            ctx.strokeStyle = `rgba(52, 211, 153, ${(0.9 * pulse).toFixed(3)})`;
-            ctx.lineWidth = 3;
-            ctx.setLineDash([7, 5]);
-            ctx.stroke();
-            ctx.setLineDash([]);
+            const auraS = _getBountyAuraTex();
+            const rS = bossPhasePreview.safeR * 1.14;
+            if (auraS) {
+              ctx.globalAlpha = 0.62 + 0.22 * pulse;
+              ctx.drawImage(auraS, bossPhasePreview.safeX - rS, bossPhasePreview.safeY - rS, rS * 2, rS * 2);
+              ctx.globalAlpha = 1;
+            }
             ctx.restore();
           }
           // M686 [蓝队·加法]: Zero-DOM Canvas Boss Stagger (+35% Vuln) arc & Phase-2 Escalation Ring (zoom-synced, source-over)
@@ -1472,7 +1495,7 @@
       const s = Math.max(1, Math.min(3, Math.round(Number(secLeft) || 3)));
       const st = getState();
       if (pill && (!st || st.mode === 'play')) {
-        pill.textContent = `⚠️ 首领降临倒计时 ${s}s · 准备迎战！`;
+        pill.textContent = _isEn() ? `⚠️ Boss Arriving in ${s}s · Brace!` : `⚠️ 首领降临倒计时 ${s}s · 准备迎战！`;
         pill.classList.add('show');
       }
       if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playBoss3sCountdownTick === 'function') {
@@ -1490,7 +1513,7 @@
       const s = Math.max(1, Math.min(10, Math.round(Number(secLeft) || 10)));
       const st = getState();
       if (pill && (!st || st.mode === 'play')) {
-        pill.textContent = `🚨 15分终局精英潮倒计时 ${s}s · 全力集火破局！`;
+        pill.textContent = _isEn() ? `🚨 15m Endgame Tide in ${s}s · Focus Fire!` : `🚨 15分终局精英潮倒计时 ${s}s · 全力集火破局！`;
         pill.classList.add('show', 'rage');
         pill.setAttribute('data-endgame-15m-warn', String(s));
       }
@@ -1776,11 +1799,11 @@
         } catch (_) {}
         const posMap = {
           N: 'top:' + safeTopN + 'px;left:50%;transform:translateX(-50%);',
-          S: 'bottom:78px;left:50%;transform:translateX(-50%);',
+          S: 'bottom:124px;left:50%;transform:translateX(-50%);',
           W: 'left:' + safeLeftW + 'px;top:50%;transform:translateY(-50%);',
           E: 'right:14px;top:50%;transform:translateY(-50%);'
         };
-        const iconMap = { N: '▲ 精英潮 5s', S: '▼ 精英潮 5s', W: '◀ 精英潮 5s', E: '精英潮 5s ▶' };
+        const iconMap = _isEn() ? { N: '▲ Elite Tide 5s', S: '▼ Elite Tide 5s', W: '◀ Elite Tide 5s', E: 'Elite Tide 5s ▶' } : { N: '▲ 精英潮 5s', S: '▼ 精英潮 5s', W: '◀ 精英潮 5s', E: '精英潮 5s ▶' };
         dirs.forEach(function (d) {
           const k = String(d || 'E').toUpperCase()[0];
           const arrow = document.createElement('div');
@@ -2485,32 +2508,26 @@
           const sr = Math.max(24, _bounty.radius * zoom);
           const pct = Math.max(0, Math.min(1, _bounty.charge / Math.max(0.1, _bounty.chargeGoal)));
           const onScreen = sx > -sr && sx < vw + sr && sy > -sr && sy < vh + sr;
+          const auraTex = _getBountyAuraTex();
           if (st.ecoMode) {
-            if (onScreen) {
-              ctx.strokeStyle = 'rgba(250, 204, 21, 0.42)';
-              ctx.lineWidth = 1.5;
-              ctx.beginPath();
-              ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-              ctx.stroke();
+            if (onScreen && auraTex) {
+              ctx.globalAlpha = 0.55;
+              ctx.drawImage(auraTex, sx - sr, sy - sr, sr * 2, sr * 2);
+              ctx.globalAlpha = 1;
             }
           } else if (onScreen) {
-            const pulse = 1 + 0.05 * Math.sin(now * 0.008);
-            ctx.fillStyle = 'rgba(250, 204, 21, 0.06)';
-            ctx.beginPath();
-            ctx.arc(sx, sy, sr * pulse, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
-            ctx.lineWidth = 2;
-            ctx.setLineDash([6, 4]);
-            ctx.beginPath();
-            ctx.arc(sx, sy, sr * pulse, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.setLineDash([]);
+            const pulse = 1 + 0.045 * Math.sin(now * 0.007);
+            const rDraw = sr * 1.12 * pulse;
+            if (auraTex) {
+              ctx.globalAlpha = 0.78 + 0.16 * pct;
+              ctx.drawImage(auraTex, sx - rDraw, sy - rDraw, rDraw * 2, rDraw * 2);
+              ctx.globalAlpha = 1;
+            }
             if (pct > 0) {
               ctx.strokeStyle = 'rgba(250, 204, 21, 0.88)';
               ctx.lineWidth = 3.5;
               ctx.beginPath();
-              ctx.arc(sx, sy, sr + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
+              ctx.arc(sx, sy, sr * 0.96, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
               ctx.stroke();
             }
           } else {

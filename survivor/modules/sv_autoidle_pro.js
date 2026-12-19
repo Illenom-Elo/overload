@@ -338,8 +338,11 @@
         z-index: 41;
         display: none;
         align-items: center;
+        justify-content: center;
         gap: 6px;
-        padding: 4px 12px;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0 12px;
         border-radius: 999px;
         background: rgba(12, 22, 46, 0.88);
         border: 1px solid rgba(56, 189, 248, 0.55);
@@ -501,13 +504,21 @@
         const ecoOnNow = Boolean((s && s.ecoMode) || (document.body && document.body.classList.contains('sv-eco-on')));
         const fiveMinSteadyTxt = (!ovOpen && !isLowHpEvade) ? ((mins >= 15 && ecoOnNow && healthyRatio >= 0.75) ? ' · 🔋超稳节电' : ((mins >= 15 && healthyRatio >= 0.8) ? ' · 🏆长程稳赢' : ((mins >= 10 && ecoOnNow) ? ' · 🔋省电长程稳挂' : (mins >= 10 ? ' · 🏆十分稳挂' : (mins >= 5 ? ' · ✦长程稳态' : ''))))) : '';
         const ecoPickTxt = Date.now() < ecoPickReceiptUntil ? ' · ⚡省电直选' : '';
-        if (armedAt && (Date.now() - armedAt) < 2500) pill.textContent = '🤖 再点一次暂停托管';
-        else if (Date.now() < lastAutoPickedUntil && lastAutoPickedName) pill.textContent = '🤖 已自动选: ' + lastAutoPickedName + ecoPickTxt;
-        else if (Date.now() < lowHpEvadeUntil) pill.textContent = '🤖 低血避险护航中';
-        else if (s && s.bossSpawned && !s.bossDefeated && s.activeBoss && !s.activeBoss.dead) pill.textContent = (window.innerWidth <= 560) ? (s.ecoMode ? '🔋省电护航Boss' : '🤖 Boss护航中') : (((s.ecoMode && autoPickedCount >= 15) ? '🔋省电护航Boss · ⚔智能绕Boss' : '🤖 Boss 走位护航中 · ⚔智能绕Boss') + durTxt + pickTxt);
-        else if (Date.now() < bossClearResumeUntil) pill.textContent = '🤖 已拾取战利品 · 恢复巡航' + durTxt;
-        else if (Date.now() < magnetSeekUntil) pill.textContent = (isMagnetGold ? '⚡全图吸金 · 🧲收箱中' : '🤖 磁铁拾取趋近中 · 🧲收箱中') + durTxt;
-        else pill.textContent = (window.innerWidth <= 560) ? ((s && s.ecoMode) ? '🔋省电托管' : '🤖智能托管') : (((s && s.ecoMode) ? ('🔋 省电托管 · 巡航合神器' + (fusedCnt > 0 ? ' · ⚡超武稳刷' : '')) : '🤖 智能托管 · 巡航合神器') + ecoPickTxt + durTxt + fiveMinSteadyTxt + pickTxt + twentyPicksTxt + magnetPickedTxt + healthyCruiseTxt + noHitCruiseTxt + latePhaseTxt);
+        const _enAi = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en');
+        if (_enAi) {
+          if (armedAt && (Date.now() - armedAt) < 2500) pill.textContent = '🤖 Tap again to pause Auto';
+          else if (Date.now() < lowHpEvadeUntil) pill.textContent = '🤖 Low-HP Evade Active';
+          else if (s && s.bossSpawned && !s.bossDefeated && s.activeBoss && !s.activeBoss.dead) pill.textContent = (window.innerWidth <= 560) ? (s.ecoMode ? '🔋Eco Boss Auto' : '🤖 Boss Auto') : '🤖 Boss Auto-Kite Active';
+          else pill.textContent = (window.innerWidth <= 560) ? ((s && s.ecoMode) ? '🔋Eco Auto' : '🤖 Auto-Idle') : ((s && s.ecoMode) ? '🔋 Eco Auto-Idle · Fusion' : '🤖 Auto-Idle · Fusion Priority');
+        } else {
+          if (armedAt && (Date.now() - armedAt) < 2500) pill.textContent = '🤖 再点一次暂停托管';
+          else if (Date.now() < lastAutoPickedUntil && lastAutoPickedName) pill.textContent = '🤖 已自动选: ' + lastAutoPickedName + ecoPickTxt;
+          else if (Date.now() < lowHpEvadeUntil) pill.textContent = '🤖 低血避险护航中';
+          else if (s && s.bossSpawned && !s.bossDefeated && s.activeBoss && !s.activeBoss.dead) pill.textContent = (window.innerWidth <= 560) ? (s.ecoMode ? '🔋省电护航Boss' : '🤖 Boss护航中') : (((s.ecoMode && autoPickedCount >= 15) ? '🔋省电护航Boss · ⚔智能绕Boss' : '🤖 Boss 走位护航中 · ⚔智能绕Boss') + durTxt + pickTxt);
+          else if (Date.now() < bossClearResumeUntil) pill.textContent = '🤖 已拾取战利品 · 恢复巡航' + durTxt;
+          else if (Date.now() < magnetSeekUntil) pill.textContent = (isMagnetGold ? '⚡全图吸金 · 🧲收箱中' : '🤖 磁铁拾取趋近中 · 🧲收箱中') + durTxt;
+          else pill.textContent = (window.innerWidth <= 560) ? ((s && s.ecoMode) ? '🔋省电托管' : '🤖智能托管') : (((s && s.ecoMode) ? ('🔋 省电托管 · 巡航合神器' + (fusedCnt > 0 ? ' · ⚡超武稳刷' : '')) : '🤖 智能托管 · 巡航合神器') + ecoPickTxt + durTxt + fiveMinSteadyTxt + pickTxt + twentyPicksTxt + magnetPickedTxt + healthyCruiseTxt + noHitCruiseTxt + latePhaseTxt);
+        }
       }
     };
   })();

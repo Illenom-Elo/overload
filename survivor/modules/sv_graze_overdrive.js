@@ -37,7 +37,6 @@
   let savedPickupBonus = 0;
   let lastTickTs = 0;
   let pulseFx = 0;
-  let afterimageRingStart = 0;
   let grazeSidePulseStart = 0;
   let grazeChainCount = 0;
   let bestGrazeChain = 0;
@@ -436,7 +435,7 @@
               try { if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playGrazeOverdriveArc === 'function') window.__svAudioFeedback.playGrazeOverdriveArc(); } catch (_) {}
               pulseFx = 1.0;
               try { if (window.__svCombatVfx && typeof window.__svCombatVfx.spawnFlipbook === 'function') window.__svCombatVfx.spawnFlipbook('grazeArc'); } catch (_) {}
-              afterimageRingStart = performance.now();
+              if (!st.ecoMode && window.__svCombatFeel && typeof window.__svCombatFeel.triggerClimaxRitual === 'function') { try { window.__svCombatFeel.triggerClimaxRitual('graze_overdrive'); } catch (_) {} }
               try { if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playGrazeElectricArcBurst === 'function') window.__svAudioFeedback.playGrazeElectricArcBurst(); } catch (_) {}
               try { if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playGrazeCounterChime === 'function') window.__svAudioFeedback.playGrazeCounterChime(); } catch (_) {}
               applyOverdriveBonus(p, st);
@@ -483,64 +482,12 @@
               const size = 75 + prog * 95;
               ctx.drawImage(pulseImg, vw / 2 - size / 2, vh / 2 - size / 2, size, size);
             }
-            // R360 BP-R360-3 [蓝队·加法]: Zero-alloc additive blue-white Graze Counter twin arc burst (capped alpha <= 0.42)
-            ctx.globalCompositeOperation = 'lighter';
-            const arcR = 36 + prog * 88;
-            const arcA = Math.min(0.42, pulseFx * (clarityOn ? 0.30 : 0.42));
-            const rot = prog * 1.45;
-            ctx.lineCap = 'round';
-            ctx.strokeStyle = 'rgba(125, 211, 252, ' + arcA.toFixed(2) + ')';
-            ctx.lineWidth = 3.2 * (1 - prog * 0.45);
-            ctx.beginPath();
-            ctx.arc(vw * 0.5, vh * 0.5, arcR, rot, rot + 1.05);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(vw * 0.5, vh * 0.5, arcR, rot + Math.PI, rot + Math.PI + 1.05);
-            ctx.stroke();
-            ctx.strokeStyle = 'rgba(255, 255, 255, ' + (arcA * 0.85).toFixed(2) + ')';
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.arc(vw * 0.5, vh * 0.5, arcR + 3, rot + 0.12, rot + 0.88);
-            ctx.stroke();
             ctx.restore();
           }
         }
       }
 
-      // M409-C1: 0.3s Cyan-Blue Afterimage Ring Pulse on Graze Overdrive Activation (Canvas zero-alloc, ecoMode off)
-      if (afterimageRingStart > 0 && !st.ecoMode) {
-        const ringElapsed = performance.now() - afterimageRingStart;
-        if (ringElapsed >= 0 && ringElapsed <= 300) {
-          const canvas2 = _goGetCanvas();
-          const ctx2 = canvas2 ? canvas2.getContext('2d') : null;
-          if (ctx2) {
-            const t = ringElapsed / 300;
-            const dpr2 = window.devicePixelRatio || 1;
-            const vw2 = canvas2.width / dpr2;
-            const vh2 = canvas2.height / dpr2;
-            const rOuter = 26 + t * 92;
-            const rInner = 16 + t * 62;
-            ctx2.save();
-            ctx2.setTransform(dpr2, 0, 0, dpr2, 0, 0);
-            // R370 BP-R370-3 [蓝队·加法]: 45ms zero-alloc cyan-gold dual-ring lighter pulse on Overdrive trigger (capped alpha)
-            if (elapsed <= 45) {
-              ctx2.globalCompositeOperation = 'lighter';
-              ctx2.globalAlpha = 0.32 * (1 - elapsed / 45);
-              ctx2.beginPath(); ctx2.arc(vw2 * 0.5, vh2 * 0.5, rOuter + 14, 0, Math.PI * 2);
-              ctx2.strokeStyle = '#fde047'; ctx2.lineWidth = 3.2; ctx2.stroke();
-            }
-            ctx2.globalCompositeOperation = 'source-over';
-            ctx2.globalAlpha = Math.max(0, (1 - t) * 0.78);
-            ctx2.beginPath(); ctx2.arc(vw2 * 0.5, vh2 * 0.5, rOuter, 0, Math.PI * 2);
-            ctx2.strokeStyle = '#38bdf8'; ctx2.lineWidth = Math.max(1.5, 4.2 * (1 - t)); ctx2.stroke();
-            ctx2.beginPath(); ctx2.arc(vw2 * 0.5, vh2 * 0.5, rInner, 0, Math.PI * 2);
-            ctx2.strokeStyle = '#fde047'; ctx2.lineWidth = Math.max(1.0, 2.4 * (1 - t)); ctx2.stroke();
-            ctx2.restore();
-          }
-        } else {
-          afterimageRingStart = 0;
-        }
-      }
+      // R401 [蓝队·增值+减法]: Replaced broken M409/R370 plastic rings (fixed ReferenceError: elapsed) with zero-DOM triggerClimaxRitual('graze_overdrive')
 
       // M436-C2: 0.25s cyan-blue left/right screen edge pulse on 3 consecutive uninterrupted grazes (zero-alloc, eco-safe)
       if (grazeSidePulseStart > 0 && !st.ecoMode) {
@@ -619,7 +566,7 @@
     grazeTenOdBossSlayerTagReady: true,
     grazeMythicOdTagReady: true,
     grazeNearFullCueReady: true,
-    grazeBurstPulseReady: true, grazeAfterimageRingReady: true, grazeTripleSidePulseReady: true, triggerTestGrazeSidePulse: function () { grazeSidePulseStart = performance.now(); return true; }, triggerTestAfterimageRing: function () { afterimageRingStart = performance.now(); if (window.__svAudioFeedback?.playGrazeElectricArcBurst) window.__svAudioFeedback.playGrazeElectricArcBurst(); return true; }, grazeChargeAttrReady: true, grazeOverdriveAttrReady: true, grazeTotalAttrReady: true, grazeActivationsAttrReady: true, grazeEndingAttrReady: true, grazeStreakTierAttrReady: true, grazeNearReadyAttrReady: true,
+    grazeBurstPulseReady: true, grazeAfterimageRingReady: true, grazeTripleSidePulseReady: true, triggerTestGrazeSidePulse: function () { grazeSidePulseStart = performance.now(); return true; }, triggerTestAfterimageRing: function () { if (window.__svCombatFeel && typeof window.__svCombatFeel.triggerClimaxRitual === 'function') window.__svCombatFeel.triggerClimaxRitual('graze_overdrive'); if (window.__svAudioFeedback?.playGrazeElectricArcBurst) window.__svAudioFeedback.playGrazeElectricArcBurst(); return true; }, grazeChargeAttrReady: true, grazeOverdriveAttrReady: true, grazeTotalAttrReady: true, grazeActivationsAttrReady: true, grazeEndingAttrReady: true, grazeStreakTierAttrReady: true, grazeNearReadyAttrReady: true,
     firstGrazeOdTipReady: true,
     triggerFirstGrazeOdTip: function () {
       try {

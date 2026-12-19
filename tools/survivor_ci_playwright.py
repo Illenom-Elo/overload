@@ -2766,6 +2766,579 @@ def run_l3_plus_audit(browser, url: str) -> dict:
     mob_res["r397BlueTeamMarketOverclockContractGate"] = r397_res
     if not r397_res.get("ok"):
         failures.append(f"l3_plus_r397_market_contract_fail: {r397_res}")
+    # R398 [红队·外部30局审计80+专项清零门禁]: P0 #svMicroGoalBar + P1-1/2/3/4 永久回归锁死
+    r398_res = page_mob.evaluate(r"""() => {
+      try {
+        const st = (typeof state !== 'undefined' && state) ? state : (window.__SV_QA && window.__SV_QA.getState ? window.__SV_QA.getState() : null);
+        if (!st || !st.player) return { ok: false, reason: 'no_state' };
+        document.querySelectorAll('.overlay.show').forEach(el => el.classList.remove('show'));
+        const tutEl = document.getElementById('tutCard');
+        const prevTutCls = tutEl ? tutEl.classList.contains('show') : false;
+        if (tutEl) tutEl.classList.remove('show');
+        const prevBossCls = document.body.classList.contains('sv-boss-active');
+        document.body.classList.remove('sv-boss-active');
+        const prevMode = st.mode, prevPaused = st.paused, prevEco = st.ecoMode, prevLight = st.settings && st.settings.lightAutoMove;
+        const prevLv = st.player.lv, prevBossDef = st.bossDefeated, prevBossKills = st.bossKills, prevTime = st.time;
+        // Reset microGoalState via menu tick first, then enter play
+        st.mode = 'start';
+        if (typeof window.__svMicroGoalTick === 'function') window.__svMicroGoalTick();
+        st.mode = 'play'; st.paused = false; st.ecoMode = false; st.time = 10;
+        if (st.settings) st.settings.lightAutoMove = false;
+        st.player.lv = 1;
+        // 1. P0: #svMicroGoalBar on 360x800 must be <=48px tall and clear center viewport (y: 240..560)
+        if (typeof window.__svMicroGoalTick === 'function') window.__svMicroGoalTick();
+        const mgBar = document.getElementById('svMicroGoalBar');
+        const mgRect = mgBar ? mgBar.getBoundingClientRect() : null;
+        const mgH = mgRect ? Math.round(mgRect.height) : 999;
+        const mgCenterClear = Boolean(mgRect && mgRect.height > 8 && mgRect.height <= 48 && mgRect.bottom < 240);
+
+        // 2. P1-1: Gold economy tag fix (黄金超载财阀 must NOT be tagged 单体破甲)
+        const testCard = document.createElement('div');
+        testCard.className = 'card';
+        testCard.innerHTML = '<div class="lv-card-head"><div class="lv-card-title">被动：黄金超载财阀</div></div><div class="card-desc-clamp">每持有 100 金币全伤 +4%</div>';
+        const lvChoices = document.getElementById('lvChoices');
+        let goldTagOk = false, combinedTag = '';
+        if (lvChoices) {
+          const lvOvEl = document.getElementById('levelOverlay');
+          if (lvOvEl) lvOvEl.classList.add('show');
+          lvChoices.appendChild(testCard);
+          if (window.__svSynergyHint && typeof window.__svSynergyHint.decorate === 'function') window.__svSynergyHint.decorate();
+          const roleP = testCard.querySelector('.sv-role-pill');
+          const dpsP = testCard.querySelector('.sv-dps-dir-pill');
+          combinedTag = ((roleP ? roleP.textContent : '') + ' ' + (dpsP ? dpsP.textContent : '')).trim();
+          goldTagOk = combinedTag.includes('经济增伤') && !combinedTag.includes('单体破甲');
+          testCard.remove();
+          if (lvOvEl) lvOvEl.classList.remove('show');
+        }
+        const wfxProbe = document.createElement('div');
+        wfxProbe.className = 'wfx-wrap wfx-sm';
+        const lvCardProbe = document.createElement('div');
+        lvCardProbe.className = 'card';
+        lvCardProbe.appendChild(wfxProbe);
+        let wfxHiddenPortrait = false;
+        if (lvChoices) {
+          lvChoices.appendChild(lvCardProbe);
+          wfxHiddenPortrait = getComputedStyle(wfxProbe).display === 'none';
+          lvCardProbe.remove();
+        }
+
+        // 3. P1-2: #overOverlay single authoritative source (lv=3, bossDefeated=true)
+        st.player.lv = 3;
+        st.bossDefeated = true;
+        st.bossKills = 0;
+        st.dmgBySource = { blood_blade: 9000, pulse: 1000 };
+        const compRes = (window.__svPostRunRecap && typeof window.__svPostRunRecap.renderOverCompactSummary === 'function')
+          ? window.__svPostRunRecap.renderOverCompactSummary() : null;
+        const compEl = document.getElementById('svOverCompactSummary');
+        const compTxt = compEl ? (compEl.textContent || '') : '';
+        const recapAuthOk = Boolean(compRes && compRes.bossKills >= 1 && compRes.playerLv === 3 && compTxt.includes('首领 1') && compTxt.includes('Lv.3'));
+
+        // 4. P1-3: EN combat HUD zero-CJK + >=44px touch targets (#svFeedbackBtn & #svAutoIdlePill)
+        let enHudZeroCjk = false, enMgZeroCjk = false, hudSample = '';
+        if (window.__svI18n && typeof window.__svI18n.setLang === 'function') {
+          window.__svI18n.setLang('en');
+          st.player.lv = 1;
+          if (typeof window.__svUpdateHud === 'function') window.__svUpdateHud();
+          if (typeof window.__svMicroGoalTick === 'function') window.__svMicroGoalTick();
+          const hudIds = ['hudStage', 'hudWave', 'hudKills', 'hudLifeInvuln', 'hudLifeRevive', 'statFp', 'statAg', 'statEn'];
+          hudSample = hudIds.map(id => { const e = document.getElementById(id); return e ? (e.textContent || '') : ''; }).join(' | ');
+          enHudZeroCjk = !/[\u4e00-\u9fff]/.test(hudSample);
+          enMgZeroCjk = !/[\u4e00-\u9fff]/.test(mgBar ? (mgBar.textContent || '') : '');
+          window.__svI18n.setLang('zh');
+          if (typeof window.__svUpdateHud === 'function') window.__svUpdateHud();
+        }
+        const fbEl = document.getElementById('svFeedbackBtn');
+        const fbMinH = fbEl ? parseFloat(getComputedStyle(fbEl).minHeight || '0') : 0;
+        const fbMinW = fbEl ? parseFloat(getComputedStyle(fbEl).minWidth || '0') : 0;
+        const fb44Ok = fbMinH >= 44 && fbMinW >= 44;
+        const aiEl = document.getElementById('svAutoIdlePill');
+        const aiMinH = aiEl ? parseFloat(getComputedStyle(aiEl).minHeight || '0') : 0;
+        const ai44Ok = aiMinH >= 44;
+
+        // 5. P1-4: Boss bottom floating text anti-overlap
+        let bossToastOk = true;
+        const bTip = document.getElementById('svBottomOnbToast');
+        const invEl = document.getElementById('hudLifeInvuln');
+        if (bTip && invEl && getComputedStyle(bTip).display !== 'none') {
+          const br = bTip.getBoundingClientRect(), ir = invEl.getBoundingClientRect();
+          bossToastOk = !(br.bottom > ir.top && br.top < ir.bottom && br.right > ir.left && br.left < ir.right);
+        }
+
+        // Restore state
+        if (prevTutCls && tutEl) tutEl.classList.add('show');
+        if (prevBossCls) document.body.classList.add('sv-boss-active');
+        st.mode = prevMode; st.paused = prevPaused; st.ecoMode = prevEco; st.time = prevTime;
+        if (st.settings) st.settings.lightAutoMove = prevLight;
+        st.player.lv = prevLv; st.bossDefeated = prevBossDef; st.bossKills = prevBossKills;
+        const loopErrs = Number(window.__svLoopErrors || 0);
+        return {
+          ok: Boolean(mgCenterClear && goldTagOk && wfxHiddenPortrait && recapAuthOk && enHudZeroCjk && enMgZeroCjk && fb44Ok && ai44Ok && bossToastOk && loopErrs === 0),
+          mgH, mgCenterClear, goldTagOk, combinedTag, wfxHiddenPortrait, recapAuthOk, enHudZeroCjk, hudSample, enMgZeroCjk, fb44Ok, fbMinW, fbMinH, ai44Ok, bossToastOk, loopErrs
+        };
+      } catch (e) { return { ok: false, error: String(e) }; }
+    }""")
+    mob_res["r398RedTeamExternal80PlusAuditGate"] = r398_res
+    r399_res = page_mob.evaluate(
+        r"""() => {
+            const CJK = /[一-鿿]/;
+            const prevLang = (window.__svI18n && window.__svI18n.getLang) ? window.__svI18n.getLang() : 'zh';
+            // 1. Boss pacing safe inset no longer throws stack overflow
+            let insetOk = false, insetVal = null;
+            try {
+                insetVal = window.__svBossPacing && typeof window.__svBossPacing.getEliteArrowSafeInset === 'function'
+                    ? window.__svBossPacing.getEliteArrowSafeInset()
+                    : null;
+                insetOk = Boolean(insetVal && insetVal.leftInsetPx >= 14 && insetVal.topInsetPx >= 54);
+            } catch (_) { insetOk = false; }
+
+            // 2. EN mode boss 3s arrival & 15m endgame warnings contain 0 CJK
+            let enBossZeroCjk = false, bossPillTxt = '';
+            try {
+                if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang('en');
+                if (typeof state !== 'undefined' && state) state.mode = 'play';
+                if (window.__svBossPacing && window.__svBossPacing.triggerTestBoss3sArrival) {
+                    window.__svBossPacing.triggerTestBoss3sArrival();
+                }
+                const pill = document.getElementById('svBossPacingPill');
+                const t1 = pill ? (pill.textContent || '') : '';
+                if (window.__svBossPacing && window.__svBossPacing.triggerTestEndgame15mWarn) {
+                    window.__svBossPacing.triggerTestEndgame15mWarn();
+                }
+                const t2 = pill ? (pill.textContent || '') : '';
+                bossPillTxt = t1 + ' | ' + t2;
+                enBossZeroCjk = Boolean(t1.length > 0 && t2.length > 0 && !CJK.test(t1) && !CJK.test(t2));
+            } catch (_) { enBossZeroCjk = false; }
+
+            // 3. Lv.3 early 1-step fusion pair highlight + EN zero CJK on level-up synergy chip
+            let earlyPairOk = false, enSynZeroCjk = false, synTxt = '';
+            try {
+                const st = (typeof state !== 'undefined' && state) || window.state;
+                const gd = (typeof GAME_DATA !== 'undefined' && GAME_DATA) || window.GAME_DATA;
+                const combos = gd && gd.COMBO_SKILLS ? Object.values(gd.COMBO_SKILLS) : [];
+                const weaponsArr = gd && gd.WEAPONS ? (Array.isArray(gd.WEAPONS) ? gd.WEAPONS : Object.values(gd.WEAPONS)) : [];
+                const wById = {};
+                weaponsArr.forEach(w => { if (w && w.id) wById[w.id] = w; });
+                const combo = combos.find(c => c && Array.isArray(c.req) && c.req.length >= 2 && wById[c.req[0]] && wById[c.req[1]]);
+                if (st && st.player && combo) {
+                    const [wA, wB] = combo.req;
+                    const wBObj = wById[wB];
+                    const prevW = st.player.weapons;
+                    const prevLv = st.player.lv;
+                    const prevCombos = st.activeCombos;
+                    st.player.lv = 3;
+                    st.activeCombos = [];
+                    st.player.weapons = [{ id: wA, lv: 2 }];
+                    const ov = document.getElementById('levelOverlay');
+                    const grid = ov ? (ov.querySelector('.grid-3') || document.getElementById('lvChoices')) : null;
+                    if (ov && grid) {
+                        const prevHtml = grid.innerHTML;
+                        const prevShow = ov.classList.contains('show');
+                        ov.classList.add('show');
+                        grid.innerHTML = `<div class="card choice-card"><div class="lv-card-head">${wBObj.name}</div><div class="up-desc">Test partner</div></div>`;
+                        if (window.__svSynergyHint && window.__svSynergyHint.decorate) window.__svSynergyHint.decorate();
+                        const card = grid.querySelector('.card, .choice-card');
+                        const chip = card ? card.querySelector('.sv-synergy-chip') : null;
+                        const corner = card ? card.querySelector('.sv-card-corner-badge') : null;
+                        synTxt = (chip ? chip.textContent : '') + ' || ' + (corner ? corner.textContent : '');
+                        earlyPairOk = Boolean(card && card.classList.contains('sv-early-pair-ready') && chip);
+                        enSynZeroCjk = Boolean(chip && !CJK.test(chip.textContent || '') && (!corner || !CJK.test(corner.textContent || '')));
+                        grid.innerHTML = prevHtml;
+                        if (!prevShow) ov.classList.remove('show');
+                    }
+                    st.player.weapons = prevW;
+                    st.player.lv = prevLv;
+                    st.activeCombos = prevCombos;
+                }
+            } catch (_) { earlyPairOk = false; }
+
+            if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang(prevLang);
+            return {
+                ok: insetOk && enBossZeroCjk && earlyPairOk && enSynZeroCjk && (Number(window.__svLoopErrors || 0) === 0),
+                insetOk, insetVal, enBossZeroCjk, bossPillTxt, earlyPairOk, enSynZeroCjk, synTxt,
+                loopErrs: Number(window.__svLoopErrors || 0)
+            };
+        }"""
+    )
+    mob_res["r399BlueRedPillarGate"] = r399_res
+    if not r399_res.get("ok"):
+        failures.append(f"l3_plus_r399_blue_red_pillar_fail: {r399_res}")
+    # R400 P0 Permanent Anti-Distortion Full-HUD Scan Gate (360x800 real manual combat + #svMicroGoalBar visible)
+    page_mob.evaluate(
+        r"""() => {
+            if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang('zh');
+            document.querySelectorAll('.overlay.show').forEach(el => el.classList.remove('show'));
+            const tut = document.getElementById('tutCard');
+            if (tut) { tut.classList.remove('show'); tut.style.display = 'none'; }
+            document.body.classList.remove('sv-boss-active');
+            ['svMidrunEventPill', 'svEarlyPowerspikeBanner', 'svBossPacingPill', 'svFirstGoalDoneTip', 'svBottomOnbToast', 'svOnbUnifiedToast'].forEach(id => {
+                const n = document.getElementById(id);
+                if (n) { n.classList.remove('show'); n.style.display = 'none'; }
+            });
+            const bb = document.getElementById('bossBar');
+            if (bb) bb.style.display = 'none';
+            const st = (typeof state !== 'undefined' && state) || window.state;
+            if (st) {
+                // Reset microGoalState.done from prior L3 sub-tests via real menu->play transition
+                st.mode = 'start';
+                if (typeof window.__svMicroGoalTick === 'function') window.__svMicroGoalTick();
+                st.mode = 'play';
+                st.paused = false;
+                st.ecoMode = false;
+                st.boss = null;
+                st.activeBoss = null;
+                st.bossSpawned = false;
+                if (Array.isArray(st.enemies)) {
+                    st.enemies = st.enemies.filter(e => e && !e.isBoss && e.kind !== 'boss');
+                }
+                document.body.classList.remove('sv-boss-active');
+                st.time = 24;
+                if (st.settings) st.settings.lightAutoMove = false;
+                if (st.player) {
+                    st.player.lv = 3;
+                    st.player.relics = [];
+                    // Seed upgraded soft ground decals near player for visual audit
+                    if (typeof window.__svSpawnGroundDecal === 'function') {
+                        window.__svSpawnGroundDecal(st.player.x - 56, st.player.y + 42, 'acid', 44);
+                        window.__svSpawnGroundDecal(st.player.x + 56, st.player.y + 46, 'scorch', 38);
+                        window.__svSpawnGroundDecal(st.player.x, st.player.y + 92, 'frost', 40);
+                    }
+                }
+                if (typeof window.__svMicroGoalTick === 'function') window.__svMicroGoalTick();
+            }
+        }"""
+    )
+    page_mob.wait_for_timeout(80)
+    r400_res = page_mob.evaluate(
+        r"""() => {
+            document.body.classList.remove('sv-boss-active');
+            const mrp = document.getElementById('svMidrunEventPill');
+            if (mrp) mrp.style.display = 'none';
+            if (typeof window.__svMicroGoalTick === 'function') window.__svMicroGoalTick();
+            const vw = window.innerWidth || 360;
+            const vh = window.innerHeight || 800;
+            const vpArea = vw * vh;
+            const mg = document.getElementById('svMicroGoalBar');
+            const mgCs = mg ? getComputedStyle(mg) : null;
+            const mgR = mg ? mg.getBoundingClientRect() : { width: 0, height: 0, top: 0, bottom: 0 };
+            const mgVisible = Boolean(mg && mgCs && mgCs.display !== 'none' && mgR.width > 10 && mgR.height > 6);
+            const mgInlineBottom = mg ? mg.style.getPropertyValue('bottom') : '';
+            const mgOk = Boolean(mgVisible && mgR.height <= 40 && !mgInlineBottom && (mgR.width * mgR.height) < vpArea * 0.12);
+
+            const violations = [];
+            let scanned = 0;
+            const all = document.querySelectorAll('body *');
+            for (const el of all) {
+                if (!el || el.tagName === 'CANVAS' || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') continue;
+                if (el.classList && el.classList.contains('overlay')) continue;
+                if (el.closest && el.closest('.overlay')) continue;
+                const id = el.id || '';
+                // Skip full-viewport structural HUD wrappers or minimap/joystick controls
+                if (id === 'hud' || id === 'hudLayer' || id === 'gameWrap' || id === 'miniMapWrap' || id === 'miniMap' || id === 'joyZone' || id === 'joyStick' || id === 'btnDash' || id === 'dashBtn') continue;
+                if (el.closest && (el.closest('#miniMapWrap') || el.closest('#joyZone'))) continue;
+                const cs = getComputedStyle(el);
+                if (cs.position !== 'fixed' && cs.position !== 'absolute') continue;
+                if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') <= 0.02) continue;
+                const r = el.getBoundingClientRect();
+                if (r.width <= 4 || r.height <= 4) continue;
+                // Skip transparent full-screen layout containers (e.g. pointer-events:none with no bg/border)
+                const hasBg = cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
+                const hasBd = parseFloat(cs.borderTopWidth || '0') > 0 && cs.borderTopStyle !== 'none';
+                if (!hasBg && !hasBd) continue;
+                // Only audit HUD pills, banners, toasts, floating bars & chips (skip intentional square action buttons like 64x64 dash)
+                const isPillOrBar = /bar|pill|toast|tip|banner|goal|chip|hint|notice/i.test(id + ' ' + (el.className || '')) || parseFloat(cs.borderRadius || '0') >= 12;
+                if (!isPillOrBar) continue;
+                scanned++;
+                const areaPct = (r.width * r.height) / vpArea;
+                if (r.height > 64 || areaPct >= 0.12) {
+                    violations.push({
+                        id: id || '(no-id)',
+                        cls: String(el.className || '').slice(0, 60),
+                        w: Math.round(r.width),
+                        h: Math.round(r.height),
+                        areaPct: Number((areaPct * 100).toFixed(2))
+                    });
+                }
+            }
+            return {
+                ok: mgOk && violations.length === 0 && (Number(window.__svLoopErrors || 0) === 0),
+                mgVisible,
+                mgW: Math.round(mgR.width),
+                mgH: Math.round(mgR.height),
+                mgTop: Math.round(mgR.top),
+                mgInlineBottom,
+                mgText: mg ? (mg.textContent || '') : '',
+                scanned,
+                violations,
+                loopErrs: Number(window.__svLoopErrors || 0)
+            };
+        }"""
+    )
+    os.makedirs("qa_artifacts_survivor", exist_ok=True)
+    page_mob.screenshot(path="qa_artifacts_survivor/combat_manual_360x800_microgoal_audit.png")
+    # Also verify sv_combat_vfx.js plastic-ring purge & feathered decal upgrade (zero flat green ellipse)
+    vfx_src = open(os.path.join(os.path.dirname(__file__), "..", "survivor", "modules", "sv_combat_vfx.js"), encoding="utf-8").read()
+    r400_res["vfxArcCount"] = vfx_src.count(".arc(")
+    r400_res["vfxStrokeCount"] = vfx_src.count(".stroke(")
+    r400_res["vfxHardAcidEllipseGone"] = "rgba(22, 101, 52, 0.24)" not in vfx_src and "window.__svDecalTexCache" in vfx_src
+    r400_res["vfxAntiPlasticOk"] = bool(r400_res["vfxArcCount"] <= 28 and r400_res["vfxStrokeCount"] <= 36 and r400_res["vfxHardAcidEllipseGone"])
+    r400_res["ok"] = bool(r400_res.get("ok") and r400_res["vfxAntiPlasticOk"])
+    mob_res["r400MicroGoalAntiDistortionHudScanGate"] = r400_res
+    if not r400_res.get("ok"):
+        failures.append(f"l3_plus_r400_microgoal_anti_distortion_fail: {r400_res}")
+    # R401 Blue Team Pillar 3/4 + Subtraction Gate: Graze Overdrive climax ritual, zero-crash, distinct kinds, EN ceremony zero-CJK
+    r401_res = page_mob.evaluate(
+        r"""() => {
+            const st = (typeof state !== 'undefined' && state) || window.state;
+            if (!st) return { ok: false, reason: 'no_state' };
+            st.mode = 'play';
+            st.paused = false;
+            st.ecoMode = false;
+            if (st.settings) { st.settings.lightAutoMove = false; st.settings.powerSave = false; }
+            const cf = window.__svCombatFeel;
+            if (!cf || typeof cf.triggerClimaxRitual !== 'function') return { ok: false, reason: 'no_cf' };
+            const rGraze = cf.triggerClimaxRitual('graze_overdrive');
+            const rRelic = cf.triggerClimaxRitual('relic_drop');
+            const rShield = cf.triggerClimaxRitual('shield_break');
+            // Test ecoMode gating
+            st.ecoMode = true;
+            const rEco = cf.triggerClimaxRitual('graze_overdrive');
+            st.ecoMode = false;
+            // Test triggerTestAfterimageRing hook runs with 0 errors
+            let hookOk = false;
+            try { hookOk = Boolean(window.__svGraze && window.__svGraze.triggerTestAfterimageRing && window.__svGraze.triggerTestAfterimageRing()); } catch (_) { hookOk = false; }
+            return {
+                ok: Boolean(
+                    rGraze && rGraze.triggered && rGraze.kind === 'graze_overdrive' && rGraze.zeroDom && rGraze.hitstop >= 0.04 &&
+                    rRelic && rRelic.triggered && rRelic.kind === 'relic_drop' &&
+                    rShield && rShield.triggered && rShield.kind === 'shield_break' &&
+                    rEco && !rEco.triggered &&
+                    hookOk &&
+                    Number(window.__svLoopErrors || 0) === 0
+                ),
+                grazeKind: rGraze && rGraze.kind,
+                grazeHitstop: rGraze && rGraze.hitstop,
+                relicKind: rRelic && rRelic.kind,
+                shieldKind: rShield && rShield.kind,
+                ecoGated: Boolean(rEco && !rEco.triggered),
+                hookOk,
+                loopErrs: Number(window.__svLoopErrors || 0)
+            };
+        }"""
+    )
+    go_src = open(os.path.join(os.path.dirname(__file__), "..", "survivor", "modules", "sv_graze_overdrive.js"), encoding="utf-8").read()
+    cf_src = open(os.path.join(os.path.dirname(__file__), "..", "survivor", "modules", "sv_combat_feel.js"), encoding="utf-8").read()
+    r401_res["goArcCount"] = go_src.count(".arc(")
+    r401_res["goElapsedBugGone"] = "if (elapsed <= 45)" not in go_src and "afterimageRingStart" not in go_src
+    r401_res["cfEnCeremonyLocalized"] = "Hyper-Weapon ·" in cf_src and "Dual-Core Climax" in cf_src
+    r401_res["ok"] = bool(r401_res.get("ok") and r401_res["goArcCount"] == 0 and r401_res["goElapsedBugGone"] and r401_res["cfEnCeremonyLocalized"])
+    mob_res["r401GrazeClimaxAndSubtractionGate"] = r401_res
+    if not r401_res.get("ok"):
+        failures.append(f"l3_plus_r401_graze_climax_fail: {r401_res}")
+    # R402 Red Team Seal Gate: Single Low-HP vignette (no duplicate #svRT296CLowHpAmber z-8380) + plastic ring pruning
+    r402_res = page_mob.evaluate(
+        r"""() => {
+            const rd = window.__svReadability;
+            if (!rd || typeof rd.updateLowHpAmberPulse !== 'function') return { ok: false, reason: 'no_rd' };
+            const resLow = rd.updateLowHpAmberPulse(0.20);
+            const dupNode = document.getElementById('svRT296CLowHpAmber');
+            const singleNode = document.getElementById('svLowHpVignette');
+            const singleZ = singleNode ? Number(getComputedStyle(singleNode).zIndex || 0) : 0;
+            rd.updateLowHpAmberPulse(1.0);
+            return {
+                ok: Boolean(resLow && resLow.active && !dupNode && singleNode && singleZ > 0 && singleZ < 100 && Number(window.__svLoopErrors || 0) === 0),
+                lowActive: Boolean(resLow && resLow.active),
+                dupVignetteGone: !dupNode,
+                singleVignettePresent: Boolean(singleNode),
+                singleVignetteZ: singleZ,
+                loopErrs: Number(window.__svLoopErrors || 0)
+            };
+        }"""
+    )
+    rd_src = open(os.path.join(os.path.dirname(__file__), "..", "survivor", "modules", "sv_readability.js"), encoding="utf-8").read()
+    r402_res["rdArcCount"] = rd_src.count(".arc(")
+    r402_res["rdStrokeCount"] = rd_src.count(".stroke(")
+    r402_res["rdNoDupVignetteCode"] = "svRT296CLowHpAmber" not in rd_src
+    r402_res["ok"] = bool(r402_res.get("ok") and r402_res["rdArcCount"] <= 24 and r402_res["rdStrokeCount"] <= 24 and r402_res["rdNoDupVignetteCode"])
+    mob_res["r402RedTeamVignetteDedupAndReadabilityGate"] = r402_res
+    if not r402_res.get("ok"):
+        failures.append(f"l3_plus_r402_redteam_vignette_dedup_fail: {r402_res}")
+    # R403: Advisor Brief EN Live-Combat 0-CJK + Shield/Agility Passive Tag + Feathered Bounty Aura + HTML <= 27000
+    r403_res = page_mob.evaluate(
+        """() => {
+            const CJK = /[\u4e00-\u9fff]/;
+            const prevLang = (window.__svI18n && window.__svI18n.getLang) ? window.__svI18n.getLang() : 'zh';
+            try {
+                if (window.__svI18n && typeof window.__svI18n.setLang === 'function') window.__svI18n.setLang('en');
+                else if (typeof localStorage !== 'undefined') localStorage.setItem('overload_lang', 'en');
+            } catch (_) {}
+            const st = (typeof state !== 'undefined' && state) ? state : window.state;
+            const toastEl0 = document.getElementById('toastBox');
+            if (toastEl0) toastEl0.innerHTML = '';
+            if (st) {
+                st.mode = 'play';
+                st.paused = false;
+                st.perimeterEliteTimer = 0;
+                if (typeof spawnEnemies === 'function') {
+                    try { spawnEnemies(0.05); } catch (_) {}
+                }
+                if (typeof updateHud === 'function') {
+                    try { updateHud(); } catch (_) {}
+                }
+            }
+            if (typeof render === 'function') { try { render(); } catch (_) {} }
+            const buildBtn = document.getElementById('svBuildHudBtn');
+            const clarityBtn = document.getElementById('svClarityBtn');
+            const hudEl = document.getElementById('hud');
+            const toastEl = document.getElementById('toastBox');
+            const buildTxt = buildBtn ? (buildBtn.textContent || '') : '';
+            const clarityTxt = clarityBtn ? (clarityBtn.textContent || '') : '';
+            const toastTxt = toastEl ? (toastEl.textContent || '') : '';
+            const hudTxt = hudEl ? (hudEl.innerText || '') : '';
+            const clu = (typeof window.__svClusterOffscreen === 'function')
+                ? window.__svClusterOffscreen([
+                    { x: 9999, y: 0, sx: 9999, sy: 0, color: '#ffd56b', label: 'Elite', prio: 30 },
+                    { x: 9999, y: 20, sx: 9999, sy: 20, color: '#ffd56b', label: 'Elite', prio: 30 }
+                ], 360, 800)
+                : [];
+            const clusterLbl = (clu && clu[0] && clu[0].label) || '';
+            const ob = window.__svOverclockBounty;
+            let bountyClaim = null, bountyExpire = null, auraTexW = 0;
+            if (ob && st && st.player) {
+                const goldBefore = Number(st.gold || 0);
+                ob.spawn({ x: st.player.x, y: st.player.y, radius: 96, chargeGoal: 1.0, ttl: 10 });
+                ob.renderOnce();
+                auraTexW = (window.__svBountyAuraTex && window.__svBountyAuraTex.width) || 0;
+                bountyClaim = ob.tick(1.2);
+                const goldAfter = Number(st.gold || 0);
+                if (bountyClaim) bountyClaim.goldDelta = goldAfter - goldBefore;
+                ob.spawn({ x: st.player.x + 800, y: st.player.y + 800, radius: 80, chargeGoal: 3.0, ttl: 1.0 });
+                bountyExpire = ob.tick(1.5);
+                ob.clear();
+            }
+            return {
+                buildTxt,
+                clarityTxt,
+                toastTxt,
+                clusterLbl,
+                buildHasCjk: CJK.test(buildTxt),
+                clarityHasCjk: CJK.test(clarityTxt),
+                toastHasCjk: CJK.test(toastTxt),
+                clusterHasCjk: CJK.test(clusterLbl),
+                hudHasCjk: CJK.test(hudTxt),
+                auraTexW,
+                bountyClaim,
+                bountyExpire,
+                loopErrs: Number(window.__svLoopErrors || 0),
+                prevLang
+            };
+        }"""
+    )
+    page_mob.wait_for_timeout(120)
+    page_mob.screenshot(path=os.path.join("qa_artifacts_survivor", "r403_en_live_combat_360x800.png"))
+    page_mob.evaluate(
+        """(lang) => {
+            try {
+                if (window.__svI18n && typeof window.__svI18n.setLang === 'function') window.__svI18n.setLang(lang || 'zh');
+                else if (typeof localStorage !== 'undefined') localStorage.setItem('overload_lang', lang || 'zh');
+            } catch (_) {}
+        }""",
+        r403_res.get("prevLang", "zh")
+    )
+    idx_lines = len(open(os.path.join(os.path.dirname(__file__), "..", "survivor", "index.html"), encoding="utf-8").readlines())
+    sh_src = open(os.path.join(os.path.dirname(__file__), "..", "survivor", "modules", "sv_synergy_hint.js"), encoding="utf-8").read()
+    r403_res["indexHtmlLines"] = idx_lines
+    r403_res["passiveMobilityTagReady"] = ("⚡机动冷却" in sh_src and "⚡Mobility/CDR" in sh_src and "🛡生存续航" in sh_src)
+    r403_res["ok"] = bool(
+        not r403_res.get("buildHasCjk")
+        and not r403_res.get("clarityHasCjk")
+        and not r403_res.get("toastHasCjk")
+        and not r403_res.get("clusterHasCjk")
+        and r403_res.get("clusterLbl") == "Elite ×2"
+        and r403_res.get("auraTexW", 0) >= 128
+        and isinstance(r403_res.get("bountyClaim"), dict) and r403_res["bountyClaim"].get("completed") and r403_res["bountyClaim"].get("goldDelta", 0) >= 120
+        and isinstance(r403_res.get("bountyExpire"), dict) and r403_res["bountyExpire"].get("expired") and r403_res["bountyExpire"].get("penalty", 1) == 0
+        and r403_res.get("loopErrs", 1) == 0
+        and r403_res["indexHtmlLines"] <= 27000
+        and r403_res["passiveMobilityTagReady"]
+    )
+    mob_res["r403AdvisorBriefEnHudAndBountyGate"] = r403_res
+    if not r403_res.get("ok"):
+        failures.append(f"l3_plus_r403_advisor_brief_en_bounty_fail: {r403_res}")
+    # R404: Red Team HUD Banner EN 0-CJK + sv_boss_pacing Anti-Plastic Subtraction + rail_sniper Early TTK Gate
+    r404_res = page_mob.evaluate(
+        """() => {
+            const CJK = /[\u4e00-\u9fff]/;
+            const prev = (window.__svI18n && window.__svI18n.getLang) ? window.__svI18n.getLang() : 'zh';
+            try { if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang('en'); } catch (_) {}
+            const ids = ['bossWarnTxt', 'stageClearTxt', 'btnBannerMarket', 'bossPhase'];
+            const texts = {};
+            const cjkLeaks = [];
+            for (const id of ids) {
+                const el = document.getElementById(id);
+                const t = el ? (el.textContent || '') : '';
+                texts[id] = t;
+                if (CJK.test(t)) cjkLeaks.push(id + ':' + t);
+            }
+            try { if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang(prev || 'zh'); } catch (_) {}
+            const rs = (typeof GAME_DATA !== 'undefined' && GAME_DATA.WEAPONS && GAME_DATA.WEAPONS.rail_sniper) || null;
+            return {
+                texts,
+                cjkLeaks,
+                railCd: rs ? Number(rs.cd || 0) : 0,
+                railDmg: rs ? Number(rs.baseDmg || 0) : 0,
+                loopErrs: Number(window.__svLoopErrors || 0)
+            };
+        }"""
+    )
+    bp_src = open(os.path.join(os.path.dirname(__file__), "..", "survivor", "modules", "sv_boss_pacing.js"), encoding="utf-8").read()
+    r404_res["bpArcCount"] = bp_src.count(".arc(")
+    r404_res["bpStrokeCount"] = bp_src.count(".stroke(")
+    r404_res["ok"] = bool(
+        len(r404_res.get("cjkLeaks", ["err"])) == 0
+        and 0 < r404_res.get("railCd", 9) <= 0.65
+        and r404_res.get("railDmg", 0) >= 195
+        and r404_res["bpArcCount"] <= 12
+        and r404_res["bpStrokeCount"] <= 14
+        and r404_res.get("loopErrs", 1) == 0
+    )
+    mob_res["r404RedTeamHudEnZeroCjkAndAntiPlasticGate"] = r404_res
+    if not r404_res.get("ok"):
+        failures.append(f"l3_plus_r404_redteam_hud_en_antiplastic_fail: {r404_res}")
+    # R405 Red Team Gate: sv_combat_feel.js 0 .arc() + pre-baked __svCfBloomTex + minimap EN tag & #svBottomTip 0 CJK
+    cf_src = (REPO_ROOT / "survivor" / "modules" / "sv_combat_feel.js").read_text(encoding="utf-8", errors="ignore")
+    cf_arc_cnt = cf_src.count(".arc(")
+    ih_src_r405 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8", errors="ignore")
+    r405_res = page_mob.evaluate("""() => {
+      const bloom = window.__svCfBloomTex;
+      const tipEl = document.getElementById('svBottomTip');
+      const tipTxt = tipEl ? (tipEl.textContent || '').trim() : '';
+      const hasCjk = (s) => /[\u4e00-\u9fff]/.test(String(s || ''));
+      const fmtOk = typeof window.__svFormatMinimapTag === 'function'
+        ? (!hasCjk(window.__svFormatMinimapTag('腐蚀毒炮', 'en')) && window.__svFormatMinimapTag('腐蚀毒炮', 'en') === 'Venom')
+        : true;
+      return {
+        bloomReady: !!(bloom && bloom.width >= 128 && bloom.height >= 128),
+        minimapEnHelperOk: fmtOk,
+        bottomTipEnClean: !hasCjk(tipTxt),
+        bottomTipSample: tipTxt.slice(0, 60),
+        loopErrs: Number(window.__svLoopErrors || 0),
+      };
+    }""")
+    r405_res["cfArcCount"] = cf_arc_cnt
+    r405_res["minimapEnWired"] = ("window.__svFormatMinimapTag" in ih_src_r405)
+    r405_res["ok"] = (
+        cf_arc_cnt == 0
+        and r405_res.get("bloomReady") is True
+        and r405_res.get("minimapEnWired") is True
+        and r405_res.get("minimapEnHelperOk") is True
+        and r405_res.get("bottomTipEnClean") is True
+        and r405_res.get("loopErrs", 1) == 0
+    )
+    mob_res["r405RedTeamCombatFeelZeroArcAndMinimapEnGate"] = r405_res
+    if not r405_res.get("ok"):
+        failures.append(f"l3_plus_r405_redteam_cf_zeroarc_minimap_en_fail: {r405_res}")
+    if not r398_res.get("ok"):
+        failures.append(f"l3_plus_r398_external_80plus_audit_fail: {r398_res}")
     if not p1_recap_lv.get("ok"):
         failures.append(f"l3_plus_p1_recap_or_level_fit_fail: {p1_recap_lv}")
     if p0_errors:

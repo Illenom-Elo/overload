@@ -1085,59 +1085,71 @@
         }
       }
 
-      // M476-C1: 0.38s emerald-gold breakthrough ring on Lv 10 / 20 milestone
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < lvBreakthroughUntil) {
-        const zoomL = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-        const lx = vw * 0.5 + (st.player.x - st.cam.x) * zoomL;
-        const ly = vh * 0.5 + (st.player.y - st.cam.y) * zoomL;
-        const lp = 1 - Math.max(0, (lvBreakthroughUntil - now) / 380);
-        const lRad = (26 + lp * 135) * zoomL;
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.24 : 0.42) * (1 - lp);
-        ctx.strokeStyle = lp < 0.5 ? '#34d399' : '#facc15';
-        ctx.lineWidth = 2.0;
-        ctx.beginPath();
-        ctx.arc(lx, ly, lRad, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
 
-      // M476-C2: 0.30s Boss HP < 75% first phase break armor-shatter shock ring
+      // R400 [蓝队·质感升级]: Pre-baked offscreen soft radial bloom + tapered directional rays (zero per-frame gradient alloc, zero plastic ctx.arc)
+      const _drawSoftBloom = (function () {
+        if (!window.__svSoftBloomCache) window.__svSoftBloomCache = Object.create(null);
+        const PAL = {
+          gold: ['rgba(255,250,220,0.85)', 'rgba(250,204,21,0.42)', 'rgba(250,204,21,0)'],
+          cyan: ['rgba(224,242,254,0.82)', 'rgba(56,189,248,0.40)', 'rgba(56,189,248,0)'],
+          amber: ['rgba(254,243,199,0.88)', 'rgba(245,158,11,0.44)', 'rgba(245,158,11,0)'],
+          violet: ['rgba(243,232,255,0.82)', 'rgba(192,132,252,0.40)', 'rgba(168,85,247,0)'],
+          crimson: ['rgba(255,228,230,0.80)', 'rgba(251,113,133,0.42)', 'rgba(244,63,94,0)'],
+          holy: ['rgba(255,255,255,0.92)', 'rgba(254,240,138,0.46)', 'rgba(250,204,21,0)']
+        };
+        return function (c, x, y, r, key, alpha, rayCount, raySpread) {
+          if (!c || r <= 1 || alpha <= 0.01) return;
+          let spr = window.__svSoftBloomCache[key];
+          if (!spr) {
+            const cv = document.createElement('canvas');
+            cv.width = 96; cv.height = 96;
+            const gctx = cv.getContext('2d');
+            const cols = PAL[key] || PAL.gold;
+            const gr = gctx.createRadialGradient(48, 48, 2, 48, 48, 46);
+            gr.addColorStop(0, cols[0]);
+            gr.addColorStop(0.38, cols[1]);
+            gr.addColorStop(1, cols[2]);
+            gctx.fillStyle = gr;
+            gctx.fillRect(0, 0, 96, 96);
+            spr = window.__svSoftBloomCache[key] = cv;
+          }
+          c.save();
+          c.globalAlpha = Math.min(0.62, alpha);
+          c.drawImage(spr, x - r, y - r, r * 2, r * 2);
+          if (rayCount > 0) {
+            const cols = PAL[key] || PAL.gold;
+            c.fillStyle = cols[0];
+            c.globalAlpha = Math.min(0.55, alpha * 0.85);
+            const step = (Math.PI * 2) / rayCount;
+            const rot = raySpread || 0;
+            for (let k = 0; k < rayCount; k++) {
+              const a = k * step + rot;
+              const cos = Math.cos(a), sin = Math.sin(a);
+              const px = -sin, py = cos;
+              const inner = r * 0.22, outer = r * 1.05, hw = Math.max(1.2, r * 0.045);
+              c.beginPath();
+              c.moveTo(x + cos * inner + px * hw, y + sin * inner + py * hw);
+              c.lineTo(x + cos * outer, y + sin * outer);
+              c.lineTo(x + cos * inner - px * hw, y + sin * inner - py * hw);
+              c.closePath();
+              c.fill();
+            }
+          }
+          c.restore();
+        };
+      })();
+
+      // M476-C2 [R400 质感升级]: Boss <75% armor-shatter layered bloom + tapered shards
       if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && now < boss75BreakRing.until) {
         const zoom75 = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-        const x75 = vw * 0.5 + (boss75BreakRing.wx - st.cam.x) * zoom75;
-        const y75 = vh * 0.5 + (boss75BreakRing.wy - st.cam.y) * zoom75;
-        const p75 = 1 - Math.max(0, (boss75BreakRing.until - now) / 300);
-        const r75 = (40 + p75 * 115) * zoom75;
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.34 : 0.66) * (1 - p75);
-        ctx.strokeStyle = p75 < 0.5 ? '#fb923c' : '#fde047';
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.arc(x75, y75, r75, 0, Math.PI * 2);
-        ctx.stroke();
+        const b75x = vw * 0.5 + (boss75BreakRing.wx - st.cam.x) * zoom75;
+        const b75y = vh * 0.5 + (boss75BreakRing.wy - st.cam.y) * zoom75;
+        const b75p = 1 - Math.max(0, (boss75BreakRing.until - now) / 300);
+        ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        _drawSoftBloom(ctx, b75x, b75y, (42 + b75p * 98) * zoom75, b75p < 0.5 ? 'amber' : 'crimson', (clarityOn ? 0.30 : 0.54) * (1 - b75p), 6, b75p * 0.8);
         ctx.restore();
       }
 
-      // M479-C1: 0.34s violet-gold essence pickup pulse ring around player
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < essencePickupUntil) {
-        const zoomE = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-        const ex = vw * 0.5 + (st.player.x - st.cam.x) * zoomE;
-        const ey = vh * 0.5 + (st.player.y - st.cam.y) * zoomE;
-        const ep = 1 - Math.max(0, (essencePickupUntil - now) / 340);
-        const eRad = (22 + ep * 118) * zoomE;
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.22 : 0.40) * (1 - ep);
-        ctx.strokeStyle = ep < 0.5 ? '#c77dff' : '#fde047';
-        ctx.lineWidth = 1.9;
-        ctx.beginPath();
-        ctx.arc(ex, ey, eRad, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
 
       // M479-C2: 0.45s ultra-thin 2px crimson outer edge pulse on Boss HP <= 30% enrage
       if (!st.ecoMode && ctx && vw > 0 && vh > 0 && now < bossEnrageEdgeUntil) {
@@ -1152,23 +1164,6 @@
         ctx.restore();
       }
 
-      // M482-C1: 0.36s golden star-ring pulse on new relic acquisition
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < relicAcquireUntil) {
-        const zoomR = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-        const rx = vw * 0.5 + (st.player.x - st.cam.x) * zoomR;
-        const ry = vh * 0.5 + (st.player.y - st.cam.y) * zoomR;
-        const rp = 1 - Math.max(0, (relicAcquireUntil - now) / 360);
-        const rRad = (24 + rp * 124) * zoomR;
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.22 : 0.40) * (1 - rp);
-        ctx.strokeStyle = rp < 0.5 ? '#fbbf24' : '#fef08a';
-        ctx.lineWidth = 1.9;
-        ctx.beginPath();
-        ctx.arc(rx, ry, rRad, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
 
       // R382 [红队·减法]: Removed double-drawn telegraph overlay (rendered cleanly once in main canvas)
 
@@ -1187,150 +1182,24 @@
         ctx.restore();
       }
 
-      // M487-C1: 0.30s ice-blue shimmer ring on player shield full recharge
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < shieldFullUntil) {
-        const zoomSh = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-        const shx = vw * 0.5 + (st.player.x - st.cam.x) * zoomSh;
-        const shy = vh * 0.5 + (st.player.y - st.cam.y) * zoomSh;
-        const shp = 1 - Math.max(0, (shieldFullUntil - now) / 300);
-        const shRad = (20 + shp * 72) * zoomSh;
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.32 : 0.62) * (1 - shp);
-        ctx.strokeStyle = '#7dd3fc';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.arc(shx, shy, shRad, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
 
       // R382 [红队·减法]: Removed double-drawn telegraph overlay (rendered cleanly once in main canvas)
 
-      // M490-C1: 0.34s emerald recovery ripple when player escapes critical HP (<=30% -> >=55%)
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < hpRecoveryUntil490) {
-        const zoomHr = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-        const hrx = vw * 0.5 + (st.player.x - st.cam.x) * zoomHr;
-        const hry = vh * 0.5 + (st.player.y - st.cam.y) * zoomHr;
-        const hrp = 1 - Math.max(0, (hpRecoveryUntil490 - now) / 340);
-        const hrRad = (22 + hrp * 86) * zoomHr;
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.34 : 0.64) * (1 - hrp);
-        ctx.strokeStyle = '#34d399';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.arc(hrx, hry, hrRad, 0, Math.PI * 2);
-        ctx.stroke();
+
+
+
+      // M508-C2 [R400 质感升级]: Mythic gear pickup layered amber bloom + 4-point star flare
+      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < mythicLootRingUntil508) {
+        const zoomM508 = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
+        const m508x = vw * 0.5 + (st.player.x - st.cam.x) * zoomM508;
+        const m508y = vh * 0.5 + (st.player.y - st.cam.y) * zoomM508;
+        const m508p = 1 - Math.max(0, (mythicLootRingUntil508 - now) / 340);
+        ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        _drawSoftBloom(ctx, m508x, m508y, (28 + m508p * 74) * zoomM508, 'amber', (clarityOn ? 0.32 : 0.58) * (1 - m508p), 4, 0.785 + m508p * 0.35);
         ctx.restore();
       }
 
-      // M505-C1: 0.34s gold-amber harvest ring on 250/500 kill milestone
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < killMilestoneUntil505) {
-        const zoomKm505 = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-        const kmx505 = vw * 0.5 + (st.player.x - st.cam.x) * zoomKm505;
-        const kmy505 = vh * 0.5 + (st.player.y - st.cam.y) * zoomKm505;
-        const kmp505 = 1 - Math.max(0, (killMilestoneUntil505 - now) / 340);
-        const kmRad505 = (24 + kmp505 * 96) * zoomKm505;
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.32 : 0.60) * (1 - kmp505);
-        ctx.strokeStyle = kmp505 < 0.5 ? '#fbbf24' : '#fb923c';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.arc(kmx505, kmy505, kmRad505, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
 
-      // M508-C1: 0.38s violet-gold dual burst ring on 1000-kill climax
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < kill1000Until508) {
-        const z508 = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-        const px508 = vw * 0.5 + (st.player.x - st.cam.x) * z508;
-        const py508 = vh * 0.5 + (st.player.y - st.cam.y) * z508;
-        const p508 = 1 - Math.max(0, (kill1000Until508 - now) / 380);
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.34 : 0.64) * (1 - p508);
-        ctx.strokeStyle = '#c084fc';
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.arc(px508, py508, (26 + p508 * 124) * z508, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = '#fde047';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.arc(px508, py508, (18 + p508 * 86) * z508, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // M508-C2: 0.34s amber starburst ring on mythic gear pickup
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < mythicLootUntil508) {
-        const zl508 = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-        const lx508 = vw * 0.5 + (st.player.x - st.cam.x) * zl508;
-        const ly508 = vh * 0.5 + (st.player.y - st.cam.y) * zl508;
-        const lp508 = 1 - Math.max(0, (mythicLootUntil508 - now) / 340);
-        const lRad508 = (20 + lp508 * 76) * zl508;
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.32 : 0.62) * (1 - lp508);
-        ctx.strokeStyle = '#f59e0b';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.arc(lx508, ly508, lRad508, 0, Math.PI * 2);
-        ctx.stroke();
-        for (let k = 0; k < 4; k++) {
-          const ang = (Math.PI * 0.5) * k + lp508 * 0.45;
-          ctx.beginPath();
-          ctx.moveTo(lx508 + Math.cos(ang) * (lRad508 * 0.72), ly508 + Math.sin(ang) * (lRad508 * 0.72));
-          ctx.lineTo(lx508 + Math.cos(ang) * (lRad508 * 1.15), ly508 + Math.sin(ang) * (lRad508 * 1.15));
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      // M511-C1: 0.40s neon gold-violet burst ring on 2000-kill apex
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < kill2000Until511) {
-        const z511 = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-        const px511 = vw * 0.5 + (st.player.x - st.cam.x) * z511;
-        const py511 = vh * 0.5 + (st.player.y - st.cam.y) * z511;
-        const p511 = 1 - Math.max(0, (kill2000Until511 - now) / 400);
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.34 : 0.66) * (1 - p511);
-        ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = 2.8;
-        ctx.beginPath();
-        ctx.arc(px511, py511, (28 + p511 * 140) * z511, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = '#a855f7';
-        ctx.lineWidth = 2.0;
-        ctx.beginPath();
-        ctx.arc(px511, py511, (20 + p511 * 98) * z511, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // M514-C1: 0.42s neon iridescent dual burst ring on 3000-kill peerless milestone
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < kill3000Until514) {
-        const px514 = (Number(st.player.x || 0) - Number(st.cam.x || 0)) * _zm + vw * 0.5;
-        const py514 = (Number(st.player.y || 0) - Number(st.cam.y || 0)) * _zm + vh * 0.5;
-        const p514 = 1 - Math.max(0, (kill3000Until514 - now) / 420);
-        const a514 = Math.max(0, (1 - p514) * 0.68);
-        ctx.save();
-        ctx.strokeStyle = 'rgba(244,114,182,' + a514.toFixed(3) + ')';
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.arc(px514, py514, (34 + p514 * 78) * _zm, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(56,189,248,' + (a514 * 0.85).toFixed(3) + ')';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.arc(px514, py514, (22 + p514 * 56) * _zm, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
       // M514-C2: 0.36s holy-gold outer rekindle halo on first revive/death-save (zero center clutter)
       if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < reviveSaveHaloUntil514) {
         const pxR = (Number(st.player.x || 0) - Number(st.cam.x || 0)) * _zm + vw * 0.5;
@@ -1342,39 +1211,6 @@
         ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.arc(pxR, pyR, (38 + pR * 52) * _zm, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-      // M517-C1: 0.44s starlight dual burst ring on 5000-kill milestone
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < kill5000Until517) {
-        const px517 = (Number(st.player.x || 0) - Number(st.cam.x || 0)) * _zm + vw * 0.5;
-        const py517 = (Number(st.player.y || 0) - Number(st.cam.y || 0)) * _zm + vh * 0.5;
-        const p517 = 1 - Math.max(0, (kill5000Until517 - now) / 440);
-        const a517 = Math.max(0, (1 - p517) * 0.70);
-        ctx.save();
-        ctx.strokeStyle = 'rgba(250,204,21,' + a517.toFixed(3) + ')';
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.arc(px517, py517, (36 + p517 * 84) * _zm, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(192,132,252,' + (a517 * 0.85).toFixed(3) + ')';
-        ctx.lineWidth = 1.9;
-        ctx.beginPath();
-        ctx.arc(px517, py517, (24 + p517 * 60) * _zm, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-      // M517-C2: 0.34s cyan-gold outer readiness pulse ring on first max-level weapon (zero center clutter)
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < weaponMaxRingUntil517) {
-        const pxW = (Number(st.player.x || 0) - Number(st.cam.x || 0)) * _zm + vw * 0.5;
-        const pyW = (Number(st.player.y || 0) - Number(st.cam.y || 0)) * _zm + vh * 0.5;
-        const pW = 1 - Math.max(0, (weaponMaxRingUntil517 - now) / 340);
-        const aW = Math.max(0, (1 - pW) * 0.62);
-        ctx.save();
-        ctx.strokeStyle = 'rgba(45,212,191,' + aW.toFixed(3) + ')';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.arc(pxW, pyW, (34 + pW * 48) * _zm, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
@@ -1390,26 +1226,6 @@
         ctx.restore();
       }
 
-      // M505-C2: Ultra-subtle safe outer halo when player HP>=99% and Shield>=99% (zero bullet clutter)
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && st.player.stats) {
-        const mHp505 = Number(st.player.stats.maxHp || 0);
-        const mSh505 = Number(st.player.stats.maxShield || 0);
-        if (mHp505 > 0 && mSh505 > 0 && Number(st.player.hp || 0) >= mHp505 * 0.99 && Number(st.player.shield || 0) >= mSh505 * 0.99) {
-          const zoomFd505 = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-          const fdx505 = vw * 0.5 + (st.player.x - st.cam.x) * zoomFd505;
-          const fdy505 = vh * 0.5 + (st.player.y - st.cam.y) * zoomFd505;
-          const fdRad505 = 24 * zoomFd505;
-          ctx.save();
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.globalAlpha = clarityOn ? 0.14 : 0.22;
-          ctx.strokeStyle = '#5eead4';
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.arc(fdx505, fdy505, fdRad505, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-      }
 
       // M502-C1: Player invuln ending (0 < invuln <= 0.18s) minimal pale-cyan warning ring
       if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player) {
@@ -1433,35 +1249,7 @@
         }
       }
 
-      // M502-C2: 0.28s thin violet edge pulse on stage >= 3 elite spawn
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && now < eliteSpawnEdgeUntil502) {
-        const ep502 = 1 - Math.max(0, (eliteSpawnEdgeUntil502 - now) / 280);
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.22 : 0.42) * (1 - ep502);
-        ctx.strokeStyle = '#a855f7';
-        ctx.lineWidth = 4.0;
-        ctx.strokeRect(2, 2, vw - 4, vh - 4);
-        ctx.restore();
-      }
 
-      // M499-C1: 0.30s minimal golden pulse ring on regular level-up
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < regularLvPulseUntil499) {
-        const zoomLv499 = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-        const lx499 = vw * 0.5 + (st.player.x - st.cam.x) * zoomLv499;
-        const ly499 = vh * 0.5 + (st.player.y - st.cam.y) * zoomLv499;
-        const lp499 = 1 - Math.max(0, (regularLvPulseUntil499 - now) / 300);
-        const lRad499 = (20 + lp499 * 64) * zoomLv499;
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.28 : 0.56) * (1 - lp499);
-        ctx.strokeStyle = '#fde047';
-        ctx.lineWidth = 2.0;
-        ctx.beginPath();
-        ctx.arc(lx499, ly499, lRad499, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
 
       // M499-C2: Elite/Boss <=15% HP execute-threshold thin crimson-gold outer breathing outline (cap 4/frame)
       if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && Array.isArray(st.enemies)) {
@@ -1492,58 +1280,26 @@
         }
       }
 
-      // M496-C1: 0.36s violet-gold shock ring on Boss <=50% HP half-phase transition
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && now < boss50Ring496.until) {
-        const zoomB50 = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-        const b50x = vw * 0.5 + (boss50Ring496.wx - st.cam.x) * zoomB50;
-        const b50y = vh * 0.5 + (boss50Ring496.wy - st.cam.y) * zoomB50;
-        const b50p = 1 - Math.max(0, (boss50Ring496.until - now) / 360);
-        const b50Rad = (42 + b50p * 128) * zoomB50;
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.34 : 0.66) * (1 - b50p);
-        ctx.strokeStyle = b50p < 0.5 ? '#c084fc' : '#facc15';
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.arc(b50x, b50y, b50Rad, 0, Math.PI * 2);
-        ctx.stroke();
+      // M496-C1 [R400 质感升级]: Boss <=50% half-phase violet-gold layered bloom + 8 rays
+      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && now < bossHalfRing496.until) {
+        const zoomBh = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
+        const bhx = vw * 0.5 + (bossHalfRing496.wx - st.cam.x) * zoomBh;
+        const bhy = vh * 0.5 + (bossHalfRing496.wy - st.cam.y) * zoomBh;
+        const bhp = 1 - Math.max(0, (bossHalfRing496.until - now) / 360);
+        ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        _drawSoftBloom(ctx, bhx, bhy, (46 + bhp * 116) * zoomBh, bhp < 0.5 ? 'violet' : 'gold', (clarityOn ? 0.32 : 0.56) * (1 - bhp), 8, bhp * 0.6);
         ctx.restore();
       }
 
-      // M496-C2: 0.24s minimal cyan foot ring when player dash cooldown becomes ready
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < dashReadyUntil496) {
-        const zoomDr = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-        const drx = vw * 0.5 + (st.player.x - st.cam.x) * zoomDr;
-        const dry = vh * 0.5 + (st.player.y - st.cam.y) * zoomDr;
-        const drp = 1 - Math.max(0, (dashReadyUntil496 - now) / 240);
-        const drRad = (18 + drp * 42) * zoomDr;
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.30 : 0.58) * (1 - drp);
-        ctx.strokeStyle = '#22d3ee';
-        ctx.lineWidth = 1.9;
-        ctx.beginPath();
-        ctx.arc(drx, dry, drRad, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
 
-      // M493-C1: 0.28s ice-crimson shatter ring on player shield break
+      // M493-C1 [R400 质感升级]: Player shield break layered ice-crimson flash + 6 shatter shards
       if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < shieldBreakUntil493) {
         const zoomSb = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
         const sbx = vw * 0.5 + (st.player.x - st.cam.x) * zoomSb;
         const sby = vh * 0.5 + (st.player.y - st.cam.y) * zoomSb;
         const sbp = 1 - Math.max(0, (shieldBreakUntil493 - now) / 280);
-        const sbRad = (24 + sbp * 68) * zoomSb;
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.36 : 0.68) * (1 - sbp);
-        ctx.strokeStyle = sbp < 0.45 ? '#38bdf8' : '#fb7185';
-        ctx.lineWidth = 2.4;
-        ctx.setLineDash([6, 4]);
-        ctx.beginPath();
-        ctx.arc(sbx, sby, sbRad, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        _drawSoftBloom(ctx, sbx, sby, (28 + sbp * 64) * zoomSb, sbp < 0.45 ? 'cyan' : 'crimson', (clarityOn ? 0.30 : 0.54) * (1 - sbp), 6, sbp * 0.5);
         ctx.restore();
       }
 
@@ -1606,23 +1362,6 @@
         }
       }
 
-      // M473-C1: 0.30s neon emerald-cyan shimmer ripple on 50 / 150 no-hit kill streak
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < streakShimmerUntil) {
-        const zoomS = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-        const sx = vw * 0.5 + (st.player.x - st.cam.x) * zoomS;
-        const sy = vh * 0.5 + (st.player.y - st.cam.y) * zoomS;
-        const sp = 1 - Math.max(0, (streakShimmerUntil - now) / 300);
-        const sRad = (24 + sp * 96) * zoomS;
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.34 : 0.64) * (1 - sp);
-        ctx.strokeStyle = sp < 0.5 ? '#34d399' : '#22d3ee';
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.arc(sx, sy, sRad, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
 
       // M473-C2: Boss / enemy area explode & nova <= 0.65s high-contrast shrinking countdown ring
       if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && Array.isArray(st.enemies)) {
@@ -1657,23 +1396,6 @@
         }
       }
 
-      // M470-C1: 0.32s dash / perfect dodge afterimage flow ring
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && now < dashFlowRing.until) {
-        const zoomD = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-        const dx = vw * 0.5 + (dashFlowRing.wx - st.cam.x) * zoomD;
-        const dy = vh * 0.5 + (dashFlowRing.wy - st.cam.y) * zoomD;
-        const dp = 1 - Math.max(0, (dashFlowRing.until - now) / 320);
-        const dRad = (18 + dp * 68) * zoomD;
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.34 : 0.66) * (1 - dp);
-        ctx.strokeStyle = dp < 0.5 ? '#38bdf8' : '#a78bfa';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.arc(dx, dy, dRad, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
 
       // M470-C2: Elite charge / snipe windup <= 0.75s high-contrast dashed aim warning line
       if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && Array.isArray(st.enemies)) {
@@ -1718,59 +1440,28 @@
         }
       }
 
-      // M467-C1: 0.45s holy purification pulse ring on revive / death-save shield trigger
+      // M467-C1 [R400 质感升级]: Revive / death-save holy purification bloom + 8 radiance rays
       if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < revivePulseUntil) {
         const zoomR = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
         const rx = vw * 0.5 + (st.player.x - st.cam.x) * zoomR;
         const ry = vh * 0.5 + (st.player.y - st.cam.y) * zoomR;
         const rp = 1 - Math.max(0, (revivePulseUntil - now) / 450);
-        const rRad = (28 + rp * 185) * zoomR;
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.36 : 0.72) * (1 - rp);
-        ctx.strokeStyle = rp < 0.45 ? '#ffffff' : '#fef08a';
-        ctx.lineWidth = 3.2 - rp * 1.4;
-        ctx.beginPath();
-        ctx.arc(rx, ry, rRad, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        _drawSoftBloom(ctx, rx, ry, (34 + rp * 135) * zoomR, 'holy', (clarityOn ? 0.34 : 0.60) * (1 - rp), 8, rp * 0.4);
         ctx.restore();
       }
 
-      // M467-C2: 0.35s Boss shield break world-space shatter ring
+      // M467-C2 [R400 质感升级]: Boss shield break layered cyan-gold bloom + 8 shatter rays
       if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && now < bossShieldBreakRing.until) {
         const zoomB = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
         const bx = vw * 0.5 + (bossShieldBreakRing.wx - st.cam.x) * zoomB;
         const by = vh * 0.5 + (bossShieldBreakRing.wy - st.cam.y) * zoomB;
         const bp = 1 - Math.max(0, (bossShieldBreakRing.until - now) / 350);
-        const bRad = (44 + bp * 140) * zoomB;
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.34 : 0.68) * (1 - bp);
-        ctx.strokeStyle = bp < 0.5 ? '#38bdf8' : '#fbbf24';
-        ctx.lineWidth = 2.8;
-        ctx.beginPath();
-        ctx.arc(bx, by, bRad, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        _drawSoftBloom(ctx, bx, by, (46 + bp * 118) * zoomB, bp < 0.5 ? 'cyan' : 'gold', (clarityOn ? 0.34 : 0.58) * (1 - bp), 8, bp * 0.7);
         ctx.restore();
       }
 
-      // M464-C1: 0.4s inward blue-violet gravity ripple on magnet pull
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < magnetRippleUntil) {
-        const zoomM = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-        const mx = vw * 0.5 + (st.player.x - st.cam.x) * zoomM;
-        const my = vh * 0.5 + (st.player.y - st.cam.y) * zoomM;
-        const mp = 1 - Math.max(0, (magnetRippleUntil - now) / 400);
-        const mr = Math.max(16, (165 * (1 - mp)) * zoomM);
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.22 : 0.38) * (1 - mp * 0.65);
-        ctx.strokeStyle = mp < 0.5 ? '#818cf8' : '#38bdf8';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.arc(mx, my, mr, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
 
       // M464-C2: High-difficulty (N4-N6) or dense bullet (>=18) crisp 3px player safe hitbox core dot
       if (ctx && vw > 0 && vh > 0 && st.cam && st.player) {
@@ -1794,40 +1485,9 @@
         }
       }
 
-      // M461-C2: 0.28s elite armor-break expanding cyan-gold shockwave ring
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && now < eliteBreakRingUntil) {
-        const ep = 1 - Math.max(0, (eliteBreakRingUntil - now) / 280);
-        const er = 34 + ep * 88;
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.22 : 0.38) * (1 - ep);
-        ctx.strokeStyle = ep < 0.5 ? '#38bdf8' : '#fde047';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.arc(vw * 0.5, vh * 0.5, er, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
 
       renderEnemyHitFlashes(ctx, st, now);
     renderDarkRimAndAmbient(ctx, st, now);
-    // M459-C1: 3.5s world-space golden loot-sweep ripple after Boss defeat
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && now < bossLootRipple.until) {
-        const zoom3 = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-        const rx = vw * 0.5 + (bossLootRipple.wx - st.cam.x) * zoom3;
-        const ry = vh * 0.5 + (bossLootRipple.wy - st.cam.y) * zoom3;
-        const phase = ((3500 - (bossLootRipple.until - now)) % 1100) / 1100;
-        const rPx = (48 + phase * 190) * zoom3;
-        ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.36 : 0.58) * (1 - phase);
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.arc(rx, ry, rPx, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
       // R366 BP-R366-1 [蓝队·增值]: Boss <=25% Enrage pure-Canvas rotating segmented pulse telegraph arc (0-alloc, O(1) st.activeBoss, lighter blend in non-eco)
       const enrBoss = st.activeBoss || (st.bossSpawned && lastBossPos.valid ? null : null);
       if (enrBoss && !enrBoss.dead && enrBoss.hp > 0 && enrBoss.maxHp > 0 && (enrBoss.hp / enrBoss.maxHp) <= 0.25 && ctx && vw > 0 && vh > 0 && st.cam) {
@@ -2421,6 +2081,61 @@
       }
 
       if (decals.length === 0) return;
+      // R400 [蓝队·去廉质感]: Pre-baked offscreen feathered ground decals (zero hard ellipse/stroke, zero per-frame gradient alloc)
+      if (!window.__svDecalTexCache) {
+        const cache = Object.create(null);
+        function bake(w, h, fn) {
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          fn(cv.getContext('2d'), w, h);
+          return cv;
+        }
+        cache.scorch = bake(128, 128, function (g) {
+          const r1 = g.createRadialGradient(64, 64, 4, 64, 64, 60);
+          r1.addColorStop(0, 'rgba(8, 10, 18, 0.42)');
+          r1.addColorStop(0.52, 'rgba(14, 16, 26, 0.24)');
+          r1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          g.fillStyle = r1; g.fillRect(0, 0, 128, 128);
+          const r2 = g.createRadialGradient(64, 64, 2, 64, 64, 34);
+          r2.addColorStop(0, 'rgba(255, 136, 64, 0.22)');
+          r2.addColorStop(0.65, 'rgba(234, 88, 12, 0.08)');
+          r2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          g.fillStyle = r2; g.fillRect(0, 0, 128, 128);
+        });
+        cache.frost = bake(128, 128, function (g) {
+          const r1 = g.createRadialGradient(64, 64, 4, 64, 64, 58);
+          r1.addColorStop(0, 'rgba(186, 230, 253, 0.20)');
+          r1.addColorStop(0.45, 'rgba(56, 189, 248, 0.11)');
+          r1.addColorStop(0.8, 'rgba(14, 116, 144, 0.04)');
+          r1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          g.fillStyle = r1; g.fillRect(0, 0, 128, 128);
+        });
+        cache.acid = bake(128, 128, function (g) {
+          // Ultra-soft feathered dark-emerald mist (<=0.14 alpha, zero outline — never looks like active warning ring)
+          const r1 = g.createRadialGradient(64, 64, 2, 64, 64, 58);
+          r1.addColorStop(0, 'rgba(22, 101, 52, 0.14)');
+          r1.addColorStop(0.55, 'rgba(20, 83, 45, 0.07)');
+          r1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          g.fillStyle = r1; g.fillRect(0, 0, 128, 128);
+        });
+        cache.slash_mark = bake(128, 64, function (g) {
+          const lg = g.createLinearGradient(6, 32, 122, 32);
+          lg.addColorStop(0, 'rgba(12, 16, 28, 0)');
+          lg.addColorStop(0.25, 'rgba(12, 16, 28, 0.36)');
+          lg.addColorStop(0.5, 'rgba(248, 113, 113, 0.24)');
+          lg.addColorStop(0.75, 'rgba(12, 16, 28, 0.36)');
+          lg.addColorStop(1, 'rgba(12, 16, 28, 0)');
+          g.fillStyle = lg;
+          g.beginPath();
+          g.moveTo(6, 32);
+          g.quadraticCurveTo(64, 24, 122, 32);
+          g.quadraticCurveTo(64, 40, 6, 32);
+          g.closePath();
+          g.fill();
+        });
+        window.__svDecalTexCache = cache;
+      }
+      const texCache = window.__svDecalTexCache;
       const camX = st.cam ? st.cam.x : 0;
       const camY = st.cam ? st.cam.y : 0;
       ctx.save();
@@ -2431,59 +2146,28 @@
         if (d.life <= 0) { decals.splice(i, 1); continue; }
         if (Math.abs(d.x - camX) > cullW + d.r || Math.abs(d.y - camY) > cullH + d.r) continue;
         const fade = Math.min(1, d.life / (d.maxLife * 0.45));
+        const tex = texCache[d.kind];
+        if (!tex) continue;
         ctx.save();
         ctx.translate(d.x, d.y);
         ctx.rotate(d.ang);
-        if (d.kind === 'scorch') {
-          ctx.fillStyle = 'rgba(7, 9, 16, 0.34)';
-          ctx.globalAlpha = fade;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, d.r, d.r * 0.78, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(255, 130, 56, 0.24)';
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          for (let k = 0; k < 5; k++) {
-            const a = k * 1.256 + 0.3;
-            ctx.moveTo(Math.cos(a) * d.r * 0.18, Math.sin(a) * d.r * 0.14);
-            ctx.lineTo(Math.cos(a) * d.r * 0.92, Math.sin(a) * d.r * 0.72);
+        ctx.globalAlpha = d.kind === 'acid' ? (fade * 0.9) : fade;
+        if (d.kind === 'slash_mark') {
+          ctx.drawImage(tex, -d.r * 0.9, -d.r * 0.34, d.r * 1.8, d.r * 0.68);
+        } else {
+          ctx.drawImage(tex, -d.r, -d.r * 0.84, d.r * 2, d.r * 1.68);
+          if (d.kind === 'acid') {
+            // 2-3 soft rising micro-spores (zero hard ring)
+            const age = d.maxLife - d.life;
+            ctx.fillStyle = 'rgba(134, 239, 172, 0.32)';
+            for (let b = 0; b < 3; b++) {
+              const ph = (age * 0.55 + b * 0.37) % 1;
+              const bx = Math.sin(b * 2.3 + d.ang) * d.r * 0.34;
+              const by = (0.22 - ph * 0.55) * d.r;
+              ctx.globalAlpha = fade * (1 - ph) * 0.38;
+              ctx.fillRect(bx - 1.5, by - 1.5, 3, 3);
+            }
           }
-          ctx.stroke();
-        } else if (d.kind === 'frost') {
-          ctx.fillStyle = 'rgba(56, 189, 248, 0.11)';
-          ctx.globalAlpha = fade;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, d.r, d.r * 0.82, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(186, 230, 253, 0.26)';
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          for (let k = 0; k < 6; k++) {
-            const a = k * 1.047;
-            ctx.moveTo(0, 0);
-            ctx.lineTo(Math.cos(a) * d.r * 0.85, Math.sin(a) * d.r * 0.68);
-          }
-          ctx.stroke();
-        } else if (d.kind === 'acid') {
-          ctx.fillStyle = 'rgba(22, 101, 52, 0.24)';
-          ctx.strokeStyle = 'rgba(74, 222, 128, 0.22)';
-          ctx.lineWidth = 1.3;
-          ctx.globalAlpha = fade;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, d.r * 0.92, d.r * 0.68, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        } else if (d.kind === 'slash_mark') {
-          ctx.strokeStyle = 'rgba(12, 16, 28, 0.42)';
-          ctx.lineWidth = 3.2;
-          ctx.globalAlpha = fade;
-          ctx.beginPath();
-          ctx.moveTo(-d.r * 0.75, 0);
-          ctx.lineTo(d.r * 0.75, 0);
-          ctx.stroke();
-          ctx.strokeStyle = 'rgba(248, 113, 113, 0.22)';
-          ctx.lineWidth = 1.1;
-          ctx.stroke();
         }
         ctx.restore();
       }

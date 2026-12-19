@@ -123,10 +123,17 @@
     }
   `);
 
+  function _bhIsEn() {
+    try {
+      if (window.__svI18n && typeof window.__svI18n.getLang === 'function') return window.__svI18n.getLang() === 'en';
+      if (typeof localStorage !== 'undefined' && localStorage.getItem('overload_lang') === 'en') return true;
+    } catch (_) {}
+    return false;
+  }
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.id = 'svBuildHudBtn';
-  btn.textContent = '📊 构筑';
+  btn.textContent = _bhIsEn() ? '📊 Build' : '📊 构筑';
   document.body.appendChild(btn);
 
   const panel = document.createElement('div');
@@ -181,7 +188,8 @@
           }
         }
       } catch (_) {}
-      const oneLvTag = pendingFuse ? ' · ✨待合超武' : (oneLvAway ? ' · 🔧差1级融合' : '');
+      const _enBh = _bhIsEn();
+      const oneLvTag = pendingFuse ? (_enBh ? ' · ✨Fuse Ready' : ' · ✨待合超武') : (oneLvAway ? (_enBh ? ' · 🔧1 Lv to Fuse' : ' · 🔧差1级融合') : '');
       let resCountBtn = 0;
       try {
         const gObjBtn = (st.player && (st.player.equip || st.player.gear)) ? (st.player.equip || st.player.gear) : {};
@@ -192,9 +200,9 @@
         });
         resCountBtn = Object.values(sCountsBtn).filter((c) => c >= 2).length;
       } catch (_) {}
-      const evoTag = comboBadgeCnt > 0 ? (!expanded ? (' · ⚡超武×' + comboBadgeCnt) : (' · 融合' + comboBadgeCnt)) : '';
-      const setCollapseTag = (!expanded && resCountBtn > 0) ? ' · ✦共鸣' : '';
-      btn.textContent = '📊 构筑' + evoTag + setCollapseTag + oneLvTag + (finePtr ? ' [B]' : '');
+      const evoTag = comboBadgeCnt > 0 ? (!expanded ? ((_enBh ? ' · ⚡Evo×' : ' · ⚡超武×') + comboBadgeCnt) : ((_enBh ? ' · Fuse ' : ' · 融合') + comboBadgeCnt)) : '';
+      const setCollapseTag = (!expanded && resCountBtn > 0) ? (_enBh ? ' · ✦Set' : ' · ✦共鸣') : '';
+      btn.textContent = (_enBh ? '📊 Build' : '📊 构筑') + evoTag + setCollapseTag + oneLvTag + (finePtr ? ' [B]' : '');
       const wObjBtn = st.player && st.player.weapons ? st.player.weapons : {};
       const wCountBtn = Array.isArray(wObjBtn) ? wObjBtn.length : Object.keys(wObjBtn).length;
       btn.setAttribute('data-weapon-count', String(wCountBtn) + '/6');
@@ -203,7 +211,7 @@
       btn.setAttribute('data-evo-count', String(comboBadgeCnt));
       btn.setAttribute('data-panel-open', expanded ? '1' : '0');
       btn.setAttribute('data-evo-ready', oneLvTag ? '1' : '0');
-      btn.setAttribute('aria-label', '构筑面板：已激活超武' + comboBadgeCnt + '项' + (oneLvTag ? '，有武器距进化仅差1级' : ''));
+      btn.setAttribute('aria-label', _enBh ? ('Build panel: ' + comboBadgeCnt + ' fused' + (oneLvTag ? ', 1 level to fusion' : '')) : ('构筑面板：已激活超武' + comboBadgeCnt + '项' + (oneLvTag ? '，有武器距进化仅差1级' : '')));
 
       const portraitBossDocked = Boolean(window.innerWidth <= 560 && window.innerHeight > 460);
       const clarity = _bhGetEl('svClarityBtn');

@@ -523,7 +523,7 @@
         tip.style.cssText = 'position:fixed;bottom:max(94px,calc(env(safe-area-inset-bottom,0px) + 90px));left:50%;transform:translateX(-50%);z-index:42;padding:4px 12px;border-radius:999px;background:rgba(24,20,6,0.92);border:1px solid rgba(250,204,21,0.82);color:#fef08a;font:700 11px/1.25 system-ui,-apple-system,sans-serif;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 120px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(250,204,21,0.28);display:none;';
         document.body.appendChild(tip);
       }
-      tip.textContent = '✨ 首目标达成！收割经验直冲首把超武';
+      tip.textContent = (window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en') ? '✨ First Goal Clear! Harvest XP for Your 1st Fusion' : '✨ 首目标达成！收割经验直冲首把超武';
       tip.style.display = 'block';
       setTimeout(function () { try { tip.style.display = 'none'; } catch (_) {} }, 2500);
       return true;
@@ -533,9 +533,9 @@
     if (_obGetEl('svMicroGoalBar')) return;
     const bar = document.createElement('div');
     bar.id = 'svMicroGoalBar';
-    bar.style.cssText = 'position:fixed;bottom:max(62px,calc(env(safe-area-inset-bottom,0px) + 58px));left:50%;transform:translateX(-50%);z-index:41;padding:4px 12px;border-radius:999px;background:rgba(12,18,40,0.88);border:1px solid rgba(110,243,197,0.55);color:#a7f3d0;font:700 11px/1.25 system-ui,-apple-system,sans-serif;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 28px);overflow:hidden;text-overflow:ellipsis;display:none;transition:opacity 0.25s ease;';
+    bar.style.cssText = 'position:fixed;bottom:max(62px,calc(env(safe-area-inset-bottom,0px) + 58px));left:50%;transform:translateX(-50%);z-index:41;height:auto;max-height:38px;padding:4px 12px;border-radius:999px;background:rgba(12,18,40,0.88);border:1px solid rgba(110,243,197,0.55);color:#a7f3d0;font:700 11px/1.25 system-ui,-apple-system,sans-serif;pointer-events:none;white-space:nowrap;max-width:min(92vw,330px);overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;display:none;transition:opacity 0.25s ease;';
     document.body.appendChild(bar);
-    window.__svInjectCss('body:has(.overlay.show) #svMicroGoalBar,body:has(#tutCard.show) #svMicroGoalBar,body.sv-boss-active #svMicroGoalBar{display:none!important;}@media(max-width:560px){#svMicroGoalBar{top:max(108px,calc(env(safe-area-inset-top,0px) + 104px))!important;bottom:auto!important;}}');
+    window.__svInjectCss('body:has(.overlay.show) #svMicroGoalBar,body:has(#tutCard.show) #svMicroGoalBar,body.sv-boss-active #svMicroGoalBar{display:none!important;}#svMicroGoalBar{height:auto!important;max-height:40px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}@media(max-width:560px){#svMicroGoalBar{top:max(108px,calc(env(safe-area-inset-top,0px) + 104px))!important;bottom:auto!important;height:auto!important;max-height:40px!important;max-width:min(92vw,330px)!important;}}');
 
     // M691 [红队·减法]: Folded microGoalBar 350ms poller into unified onboarding loop (-1 setInterval)
     window.__svMicroGoalTick = function () {
@@ -556,9 +556,10 @@
         const lv = Number(st.player && st.player.lv) || Number(st.lv) || 1;
         const relics = (st.player && Array.isArray(st.player.relics) ? st.player.relics.length : (Array.isArray(st.relics) ? st.relics.length : 0));
         const grazes = (window.__svGraze && typeof window.__svGraze.getStats === 'function') ? (Number(window.__svGraze.getStats().totalGrazes) || 0) : 0;
+        const _enMg = Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
         if (lv < 2) {
           microGoalState.step = 1;
-          bar.textContent = '🎯 微目标 1/3：吸收经验升至 Lv.2';
+          bar.textContent = _enMg ? '🎯 Goal 1/3: Collect XP to reach Lv.2' : '🎯 微目标 1/3：吸收经验升至 Lv.2';
         } else {
           if (!microGoalState.lv2Celebrated && microGoalState.step === 1) {
             microGoalState.lv2Celebrated = true;
@@ -566,30 +567,20 @@
           }
           if (relics < 1 && sec < 45) {
           microGoalState.step = 2;
-          bar.textContent = '🎯 微目标 2/3：击杀精英拾取首件遗物';
+          bar.textContent = _enMg ? '🎯 Goal 2/3: Defeat Elite for 1st Relic' : '🎯 微目标 2/3：击杀精英拾取首件遗物';
         } else if (grazes < 1) {
           microGoalState.step = 3;
-          bar.textContent = '🎯 微目标 3/3：贴边擦弹 1 次充能超载';
+          bar.textContent = _enMg ? '🎯 Goal 3/3: Graze 1 bullet for Overdrive' : '🎯 微目标 3/3：贴边擦弹 1 次充能超载';
         } else {
           microGoalState.step = 4;
           microGoalState.done = true;
-          bar.textContent = '✨ 新手三连达成！全速超载！';
-          try {
+          bar.textContent = _enMg ? '✨ Starter Trio Done! Full Overdrive!' : '✨ 新手三连达成！全速超载！';
           if (window.innerWidth <= 560) {
-            var minBot = 114;
-            ['svClarityBtn', 'svBuildHudBtn'].forEach(function (cid) {
-              var ce = _obGetEl(cid);
-              if (!ce) return;
-              var cr = ce.getBoundingClientRect();
-              if (cr.height > 0 && cr.width > 0) {
-                var fromBot = Math.ceil(window.innerHeight - cr.top + 8);
-                if (fromBot > minBot && fromBot < window.innerHeight * 0.45) minBot = fromBot;
-              }
-            });
-            bar.style.setProperty('bottom', minBot + 'px', 'important');
+            bar.style.removeProperty('bottom');
+            bar.style.setProperty('height', 'auto', 'important');
+            bar.style.setProperty('max-height', '40px', 'important');
           }
-        } catch (_) {}
-        bar.style.display = 'block';
+          bar.style.display = 'block';
           setTimeout(function () { bar.style.display = 'none'; }, 1800);
           return;
           }
@@ -613,17 +604,14 @@
           }
         }
         if (window.innerWidth <= 560) {
-          ['svClarityBtn', 'svBuildHudBtn'].forEach(function (cid) {
-            const ce = _obGetEl(cid);
-            if (!ce || getComputedStyle(ce).display === 'none') return;
-            const cr = ce.getBoundingClientRect();
-            if (cr.height > 0 && cr.width > 0) {
-              const fromBot = Math.ceil(window.innerHeight - cr.top + 10);
-              if (fromBot > nextBottomPx && fromBot < window.innerHeight * 0.5) nextBottomPx = fromBot;
-            }
-          });
-          bar.style.setProperty('bottom', nextBottomPx + 'px', 'important');
+          // R400 P0: Strictly remove inline bottom on <=560px and lock height:auto/max-height:40px so top+bottom can never stretch bar into a giant circle
+          bar.style.removeProperty('bottom');
+          bar.style.setProperty('height', 'auto', 'important');
+          bar.style.setProperty('max-height', '40px', 'important');
         } else {
+          bar.style.removeProperty('top');
+          bar.style.setProperty('height', 'auto', 'important');
+          bar.style.setProperty('max-height', '40px', 'important');
           bar.style.bottom = nextBottomPx > 62 ? (nextBottomPx + 'px') : 'max(62px,calc(env(safe-area-inset-bottom,0px) + 58px))';
         }
         bar.setAttribute('data-toast-cleared', toastCleared);
@@ -675,14 +663,20 @@
       el.style.cssText = 'position:fixed;bottom:max(98px,calc(env(safe-area-inset-bottom,0px) + 92px));left:50%;transform:translateX(-50%);z-index:116;display:none;pointer-events:none;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.92);font:700 11px/1.35 system-ui,sans-serif;max-width:min(345px,calc(100vw - 24px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
       document.body.appendChild(el);
     }
+    // R398 P1-4: Mutually exclusive bottom toast slot & anti-overlap offset against #toastBox/#hudLifeInvuln/#svAutoIdlePill
+    const _uniTip = _obGetEl('svOnbUnifiedToast');
+    if (_uniTip && _uniTip !== el) _uniTip.style.display = 'none';
     let safeBot = 98;
-    ['svMicroGoalBar', 'svAutoIdlePill'].forEach(function (bid) {
+    ['svMicroGoalBar', 'svAutoIdlePill', 'toastBox', 'hudLifeInvuln'].forEach(function (bid) {
       const elB = _obGetEl(bid);
       if (elB && getComputedStyle(elB).display !== 'none') {
         const r = elB.getBoundingClientRect();
-        if (r.height > 4 && r.top > window.innerHeight * 0.45) safeBot = Math.max(safeBot, Math.ceil(window.innerHeight - r.top) + 10);
+        if (r.height > 4 && r.width > 4 && r.top > window.innerHeight * 0.42) {
+          safeBot = Math.max(safeBot, Math.ceil(window.innerHeight - r.top) + 10);
+        }
       }
     });
+    safeBot = Math.min(safeBot, Math.max(120, Math.floor(window.innerHeight * 0.44)));
     el.style.bottom = safeBot + 'px';
     if (window.innerWidth <= 640) {
       let leftSafe = 144;
@@ -719,7 +713,7 @@
   function showFirstLv5GuideTip() { return _showBottomTip('lv5', '🎯 Lv.5 节奏节点：优先集齐融合配对，火力将迎首次质变！', 'rgba(56,189,248,0.82)', '#e0f2fe', 2200); }
   function showFirstGearDropTip() { return _showBottomTip('gearDrop', '🛡 首件装备入袋！战利品已安全存入暗金仓库！', 'rgba(52,211,153,0.82)', '#d1fae5', 2200); }
   function showFirstFusionPairTip(pairName) { return _showBottomTip('fusionPair', '✨ 已集齐融合配对' + (pairName ? ('【' + pairName + '】') : '') + '！优先升满即可进化超武', 'rgba(250,204,21,0.85)', '#fef9c3', 2600); }
-  function showFirstEliteEncounterTip() { return _showBottomTip('eliteEnc', '⚠ 精英怪现身！保持拉扯走位，击破必掉高阶宝箱与暗金装备', 'rgba(251,146,60,0.85)', '#ffedd5', 2400); }
+  function showFirstEliteEncounterTip() { return _showBottomTip('eliteEnc', ((window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en') ? '⚠ Elite Spotted! Kite & defeat for high-tier Gear/Relics' : '⚠ 精英怪现身！保持拉扯走位，击破必掉高阶宝箱与暗金装备'), 'rgba(251,146,60,0.85)', '#ffedd5', 2400); }
   function showFirstAutoIdleTip() { return _showBottomTip('autoIdle', '🤖 自动挂机已开启：随时滑动屏幕或按方向键即可无缝接管走位', 'rgba(56,189,248,0.85)', '#e0f2fe', 2200); }
   function showFirstFullHpPickupTip() { return _showBottomTip('fullHp', '🛡 保命与护盾留存：保命核心可存槽防暴毙，满血叠盾可稳接首领爆发', 'rgba(52,211,153,0.85)', '#d1fae5', 2200); }
   function showFirstGrazeOdTip() { return _showBottomTip('grazeOd', '⚡ 擦弹过载触发！攻速移速全面爆发，贴边擦弹收益翻倍', 'rgba(34,211,238,0.88)', '#cffafe', 2200, true); }
@@ -729,7 +723,10 @@
   function showFirstRelicTip() { return _showBottomTip('relic', '🏛 激活首个核心圣物！围绕圣物特性挑选武器与套装事半功倍', 'rgba(251,191,36,0.58)', '#fef08a', 2200); }
   function showFirstAutoIdle50KillTip() { return _showBottomTip('autoIdle50', '🤖 自动挂机已稳健斩获 50 杀！随时可手动接管走位或调整选牌偏好', 'rgba(52,211,153,0.58)', '#a7f3d0', 2200); }
   function showFirstStage2Tip() { return _showBottomTip('stage2', '🚀 挺进第 2 关！精英与套装掉落升级，优先冲击超武融合与圣物联动', 'rgba(56,189,248,0.62)', '#bae6fd', 2200); }
-  function showFirstBossEncounterTip() { return _showBottomTip('bossEnc', '⚠️ 首领降临！留意脚下预警圈与护盾描边，留好冲刺反打爆发', 'rgba(251,113,133,0.68)', '#fecdd3', 2200); }
+  function showFirstBossEncounterTip() {
+    const _enB = Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
+    return _showBottomTip('bossEnc', _enB ? '⚠️ Boss Incoming! Watch telegraphs & save Dash for burst' : '⚠️ 首领降临！留意脚下预警圈与护盾描边，留好冲刺反打爆发', 'rgba(251,113,133,0.68)', '#fecdd3', 2200);
+  }
   function showFirstBossDefeatedTip() { return _showBottomTip('bossDef', '🏆 首领击破！快扫清暗金与晶核掉落，准备黑市强化冲刺下关', 'rgba(250,204,21,0.68)', '#fef08a', 2200); }
   function showFirstSurvive3mTip() { return _showBottomTip('surv3m', '🔥 达成 3 分钟存活！主武器即将成型，准备迎战首领冲击超武融合', 'rgba(52,211,153,0.68)', '#a7f3d0', 2200); }
   function showFirstSurvive5mTip() { return _showBottomTip('surv5m', '⚡ 5 分钟中局高潮！补齐核心超武与 2 件套词缀，准备迎战高阶首领', 'rgba(192,132,252,0.68)', '#e9d5ff', 2200); }

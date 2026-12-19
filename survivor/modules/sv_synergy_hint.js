@@ -7,6 +7,14 @@
 (function () {
   'use strict';
   const _isEn = () => Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
+  function _enName(zhName, enProp, fallback) {
+    if (enProp && !/[\u4e00-\u9fff]/.test(enProp)) return enProp;
+    if (window.__svI18n && typeof window.__svI18n.translateText === 'function' && zhName) {
+      const tr = window.__svI18n.translateText(String(zhName));
+      if (tr && !/[\u4e00-\u9fff]/.test(tr)) return tr;
+    }
+    return fallback || 'Artifact';
+  }
   // R368 BP-R368-2 [红队·减法]: Connected-node DOM cache for synergy hint lookups
   const _shElCache = Object.create(null);
   function _shGetEl(id) {
@@ -71,6 +79,10 @@
     .sv-synergy-card-ready {
       border-color: #fde047 !important;
       box-shadow: 0 0 0 1px rgba(253, 224, 71, 0.55), 0 4px 16px rgba(250, 204, 21, 0.22) !important;
+    }
+    .sv-early-pair-ready {
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.65), 0 4px 16px rgba(250, 204, 21, 0.24) !important;
     }
     .sv-instant-fuse { border-color: #fde047 !important; background: rgba(250, 204, 21, 0.22) !important; color: #fef08a !important; }
     .sv-first-evo-crown { display: inline-block; margin: 2px 0 2px 4px; padding: 1px 6px; border-radius: 999px; background: rgba(250, 204, 21, 0.24); border: 1px solid rgba(250, 204, 21, 0.8); color: #fef08a; font: 800 10px/1.25 system-ui, sans-serif; white-space: nowrap; }
@@ -163,7 +175,9 @@
       const fusedLabel = comboCnt > 0
         ? (isEn ? ` · ⚡Fused ×${comboCnt}${fusedStar}` : ` · ⚡超武×${comboCnt}${fusedStar}`)
         : (isEn ? ' · 0 Fused' : ' · 已融合 0 项');
-      slotPill.style.whiteSpace = 'nowrap';
+      slotPill.style.whiteSpace = window.innerWidth <= 640 ? 'normal' : 'nowrap';
+      slotPill.style.maxWidth = 'calc(100% - 8px)';
+      slotPill.style.overflowWrap = 'anywhere';
       slotPill.textContent = isEn
         ? (`Weapons ${wCnt}/6` + (freeCnt > 0 ? ` · ${freeCnt} Free` : ' · Full') + (maxLvCnt > 0 ? ` · Max ${maxLvCnt}` : '') + fusedLabel + sprintLv5)
         : (`武器 ${wCnt}/6` + (freeCnt > 0 ? ` · 剩${freeCnt}位` : ' · 满槽') + (maxLvCnt > 0 ? ` · 满${maxLvCnt}` : '') + fusedLabel + sprintLv5);
@@ -276,8 +290,9 @@
       if (!matchedWeapon) {
         if ((needAoe || needBoss) && !card.querySelector('.sv-gap-fill-pill')) {
           const cardTxtG = card.textContent || '';
-          const gapMatch = (needAoe && /范围|清|爆|群|冷却/.test(cardTxtG)) ? '🎯 补齐短板·清杂'
-            : ((needBoss && /暴击|伤害|攻速|穿|首领/.test(cardTxtG)) ? '🎯 补齐短板·破甲' : '');
+          const _enGap = _isEn();
+          const gapMatch = (needAoe && /范围|清|爆|群|冷却|AoE|Area|CDR/i.test(cardTxtG)) ? (_enGap ? '🎯 Fill Gap · AoE' : '🎯 补齐短板·清杂')
+            : ((needBoss && /暴击|伤害|攻速|穿|首领|Crit|DMG|Boss|Pierce/i.test(cardTxtG)) ? (_enGap ? '🎯 Fill Gap · Boss' : '🎯 补齐短板·破甲') : '');
           if (gapMatch) {
             const gp = document.createElement('div');
             gp.className = 'sv-gap-fill-pill';
@@ -294,9 +309,10 @@
               const wo = weaponsById[id];
               return wo ? ((Array.isArray(wo.tags) ? wo.tags.join(' ') : '') + ' ' + (wo.name || '')) : '';
             }).join(' ');
-            const fitTag = (/范围|半径|爆|面积/.test(cTxtFit) && /范围|元素|雷|火|毒|冰/.test(ownedTagStr)) ? '✨ 适配范围主武'
-              : ((/弹道|穿透|分裂|数量|射/.test(cTxtFit) && /弹道|射线|枪|矛|光束|蜂/.test(ownedTagStr)) ? '✨ 适配弹道主武'
-              : ((/攻速|冷却|暴击|伤害/.test(cTxtFit) && ownedIds.size >= 1) ? '✨ 适配当前主武' : ''));
+            const _enFit = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en');
+            const fitTag = (/范围|半径|爆|面积|AoE|Area/i.test(cTxtFit) && /范围|元素|雷|火|毒|冰/.test(ownedTagStr)) ? (_enFit ? '✨ Fits AoE Main' : '✨ 适配范围主武')
+              : ((/弹道|穿透|分裂|数量|射|Pierce|Proj/i.test(cTxtFit) && /弹道|射线|枪|矛|光束|蜂/.test(ownedTagStr)) ? (_enFit ? '✨ Fits Proj Main' : '✨ 适配弹道主武')
+              : ((/攻速|冷却|暴击|伤害|Crit|DMG|CDR/i.test(cTxtFit) && ownedIds.size >= 1) ? (_enFit ? '✨ Fits Main Build' : '✨ 适配当前主武') : ''));
             if (fitTag) {
               const fp = document.createElement('span');
               fp.className = 'sv-passive-tag-fit-pill';
@@ -309,12 +325,19 @@
         }
         if (!card.querySelector('.sv-dps-dir-pill')) {
           const cTxtD = card.textContent || '';
-          const dirLbl = /范围|弹幕|散射|穿透|群/.test(cTxtD) ? '⚔️ 范围清杂'
-            : (/暴击|伤害|攻速|首领|破甲/.test(cTxtD) ? '🎯 单体破甲' : (/护甲|生命|回复|移速|闪避/.test(cTxtD) ? '🛡️ 生存容错' : ''));
+          const _enD = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en');
+          const isGoldEco = /黄金|金币|财阀|赏金|Gold|Coin|Tycoon/i.test(cTxtD);
+          const dirLbl = isGoldEco ? (_enD ? '💰 Gold DMG' : '💰 经济增伤')
+            : (/护盾|护甲|生命|回复|回血|吸血|减伤|复活|Shield|Armor|HP|Regen|Heal|Revive/i.test(cTxtD) ? (_enD ? '🛡️ Sustain' : '🛡生存续航')
+            : (/闪避|冷却|迅捷|移速|冲刺|反射|加速|Dodge|CDR|Cooldown|Speed|Dash|Haste|Agility/i.test(cTxtD) ? (_enD ? '⚡ Mobility & CDR' : '⚡机动冷却')
+            : (/范围|弹幕|散射|穿透|群|AoE|Spread|Pierce/i.test(cTxtD) ? (_enD ? '⚔️ AoE Clear' : '⚔️ 范围清杂')
+            : (/暴击|伤害|攻速|首领|破甲|Crit|DMG|Sunder|Boss/i.test(cTxtD) ? (_enD ? '🎯 Single DPS' : '🎯 单体破甲') : ''))));
           if (dirLbl) {
             const dp = document.createElement('span');
             dp.className = 'sv-dps-dir-pill';
-            dp.style.cssText = 'display:inline-flex;align-items:center;margin:2px 4px 2px 0;padding:1px 6px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.42);color:#bae6fd;font:600 10px/1.2 system-ui,sans-serif;';
+            dp.style.cssText = isGoldEco
+              ? 'display:inline-flex;align-items:center;margin:2px 4px 2px 0;padding:1px 6px;border-radius:999px;background:rgba(250,204,21,0.16);border:1px solid rgba(250,204,21,0.52);color:#fde047;font:600 10px/1.2 system-ui,sans-serif;'
+              : 'display:inline-flex;align-items:center;margin:2px 4px 2px 0;padding:1px 6px;border-radius:999px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.42);color:#bae6fd;font:600 10px/1.2 system-ui,sans-serif;';
             dp.textContent = dirLbl;
             const hdD = card.querySelector('.lv-card-head, .lv-card-title, h3, h4') || card.firstElementChild;
             if (hdD && hdD.parentNode === card) hdD.insertAdjacentElement('afterend', dp);
@@ -351,9 +374,9 @@
           }
           let cornerTxt = '', cornerBg = '', cornerBd = '', cornerCol = '';
           if (!isOwnedNow) {
-            cornerTxt = '🆕 新武器'; cornerBg = 'rgba(14,165,233,0.22)'; cornerBd = 'rgba(56,189,248,0.65)'; cornerCol = '#bae6fd';
+            cornerTxt = _isEn() ? '🆕 New Weapon' : '🆕 新武器'; cornerBg = 'rgba(14,165,233,0.22)'; cornerBd = 'rgba(56,189,248,0.65)'; cornerCol = '#bae6fd';
           } else if (curLvNow >= 4 && curLvNow < 8) {
-            cornerTxt = '⚡ 直通超武'; cornerBg = 'rgba(250,204,21,0.22)'; cornerBd = 'rgba(250,204,21,0.72)'; cornerCol = '#fef08a';
+            cornerTxt = _isEn() ? '⚡ Evo Path' : '⚡ 直通超武'; cornerBg = 'rgba(250,204,21,0.22)'; cornerBd = 'rgba(250,204,21,0.72)'; cornerCol = '#fef08a';
           }
           if (cornerTxt) {
             // RT216-C2: Flow-inline placement avoids colliding with PC .sv-keycap-badge (1/2/3) & header .sv-upgrade-match-badge
@@ -440,14 +463,15 @@
         lvChip.classList.toggle('sv-lv4-final-push', finalPushLv4);
         card.classList.toggle('sv-lv4-combo-highlight', hasPendingCombo);
         card.setAttribute('data-evo-hint', instantFuse ? 'fuse' : ((corePairReady || hasPendingCombo) ? 'pair' : 'none'));
+        const _enLv = _isEn();
         lvChip.textContent = instantFuse
-          ? `⚡立即可融 · Lv.${curLv} → Lv.5`
-          : (finalPushLv4 ? `🔥差1级进化·临门一脚 · Lv.${curLv} → Lv.5`
-          : (corePairReady ? `🔥核心成型对 · Lv.${curLv}`
-          : (waitPair ? `⏳待配对融合 · Lv.${curLv}`
+          ? (_enLv ? `⚡ Ready to Fuse · Lv.${curLv} → 5` : `⚡立即可融 · Lv.${curLv} → Lv.5`)
+          : (finalPushLv4 ? (_enLv ? `🔥 1 Lv to Evo · Lv.${curLv} → 5` : `🔥差1级进化·临门一脚 · Lv.${curLv} → Lv.5`)
+          : (corePairReady ? (_enLv ? `🔥 Core Pair · Lv.${curLv}` : `🔥核心成型对 · Lv.${curLv}`)
+          : (waitPair ? (_enLv ? `⏳ Needs Partner · Lv.${curLv}` : `⏳待配对融合 · Lv.${curLv}`)
           : (hasPendingCombo
-          ? `🔥差1级进化 · Lv.${curLv} → Lv.5`
-          : (isMaxUnlock ? `★ 已持有 Lv.${curLv} · 升满解锁融合` : `⬆ 已持有 Lv.${curLv} → Lv.${curLv + 1}`)))));
+          ? (_enLv ? `🔥 1 Lv to Evo · Lv.${curLv} → 5` : `🔥差1级进化 · Lv.${curLv} → Lv.5`)
+          : (isMaxUnlock ? (_enLv ? `★ Owned Lv.${curLv} · Max for Evo` : `★ 已持有 Lv.${curLv} · 升满解锁融合`) : (_enLv ? `⬆ Lv.${curLv} → Lv.${curLv + 1}` : `⬆ 已持有 Lv.${curLv} → Lv.${curLv + 1}`))))));
         const hd = card.querySelector('.lv-card-head, .lv-card-title, h3, h4') || card.firstElementChild;
         if (hd && hd.parentNode === card) hd.insertAdjacentElement('afterend', lvChip);
         else card.insertBefore(lvChip, card.firstChild);
@@ -472,8 +496,22 @@
           const selfLvNow = ownedIds.has(matchedWeapon.id)
             ? (Array.isArray(rawW) ? (Number((rawW.find((w) => w && w.id === matchedWeapon.id) || {}).lv) || 1) : (Number(rawW && (typeof rawW[matchedWeapon.id] === 'number' ? rawW[matchedWeapon.id] : (rawW[matchedWeapon.id] && rawW[matchedWeapon.id].lv))) || 1))
             : 0;
-          const progTag = readyNow ? ' · 2/2就绪' : ` · 进度 ${Math.min(5, selfLvNow)}/5 + ${partnerName}Lv.${partnerLv}`;
-          chip.textContent = _isEn() ? `${readyNow ? '🔥' : '✨'} Fuse → ${cb.nameEn || cb.name}${progTag}` : `${readyNow ? '🔥' : '✨'} 融合→${cb.name}${progTag}`;
+          const _enSyn = _isEn();
+          const partnerLabel = _enSyn ? _enName(partnerName, weaponsById[partnerId] && weaponsById[partnerId].nameEn, 'Partner') : partnerName;
+          const playerLvNow = Number((st && st.player && (st.player.lv || st.player.level)) || 1);
+          const isEarlyOneStepPair = !ownedIds.has(matchedWeapon.id) && playerLvNow <= 6 && (!Array.isArray(st.activeCombos) || st.activeCombos.length === 0);
+          if (isEarlyOneStepPair) {
+            card.classList.add('sv-early-pair-ready');
+            chip.classList.add('sv-synergy-pulse');
+          }
+          const progTag = readyNow
+            ? (_enSyn ? ' · 2/2 Ready' : ' · 2/2就绪')
+            : (isEarlyOneStepPair
+              ? (_enSyn ? ' · 1/2→2/2 Pair' : ' · 差1步凑齐 1/2→2/2')
+              : (_enSyn ? ` · ${Math.min(5, selfLvNow)}/5 + ${partnerLabel} Lv.${partnerLv}` : ` · 进度 ${Math.min(5, selfLvNow)}/5 + ${partnerName}Lv.${partnerLv}`));
+          chip.textContent = _enSyn
+            ? `${readyNow ? '🔥' : (isEarlyOneStepPair ? '⚡ 1-Step Pair → ' : '✨ Fuse → ')}${_enName(cb.name, cb.nameEn, 'Fusion Artifact')}${progTag}`
+            : `${readyNow ? '🔥' : (isEarlyOneStepPair ? '⚡ 凑齐融合→' : '✨ 融合→')}${cb.name}${progTag}`;
           const zeroCombos = !Array.isArray(st.activeCombos) || st.activeCombos.length === 0;
           if (readyNow && zeroCombos && !card.querySelector('.sv-first-evo-crown')) {
             const crown = document.createElement('span');
@@ -501,7 +539,8 @@
     let passiveHint = ov.querySelector('#svPassiveGapHint');
     const isEvoBranchModal = Boolean(ov.querySelector('.evo-card'));
     if (cards.length > 0 && weaponCardCount === 0 && !isEvoBranchModal) {
-      let gapText = '本轮纯被动 · 优先补强核心属性';
+      const _enGapH = _isEn();
+      let gapText = _enGapH ? 'Passives Only · Boost Core Stats' : '本轮纯被动 · 优先补强核心属性';
       const activeSet = new Set(Array.isArray(st.activeCombos) ? st.activeCombos : []);
       for (const cb of combos) {
         if (!cb || activeSet.has(cb.id) || !Array.isArray(cb.req) || cb.req.length < 2) continue;
@@ -511,7 +550,8 @@
         if (hasA !== hasB) {
           const missId = hasA ? b : a;
           const missName = (weaponsById[missId] && weaponsById[missId].name) || missId;
-          gapText = `本轮纯被动 · 后续留意【${missName}】可合 ${cb.name}`;
+          const missLabel = _enGapH ? _enName(missName, weaponsById[missId] && weaponsById[missId].nameEn, 'Partner') : missName;
+          gapText = _enGapH ? `Passives Only · Watch for [${missLabel}] → ${_enName(cb.name, cb.nameEn, 'Fusion Artifact')}` : `本轮纯被动 · 后续留意【${missName}】可合 ${cb.name}`;
           break;
         }
       }
@@ -642,15 +682,20 @@
         if (!card || card.querySelector('.sv-role-pill')) return;
         const txt = (card.innerText || card.textContent || '');
         if (!txt.trim()) return;
+        const _enR = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en');
         let label = '', bg = '', bd = '', fg = '';
-        if (/融合|超武|神器|进化/.test(txt)) {
-          label = '⚡超武质变'; bg = 'rgba(250,204,21,0.18)'; bd = 'rgba(250,204,21,0.65)'; fg = '#fef08a';
-        } else if (/护盾|回血|生命|闪避|吸血|减伤|复活/.test(txt)) {
-          label = '🛡生存续航'; bg = 'rgba(16,185,129,0.18)'; bd = 'rgba(52,211,153,0.6)'; fg = '#6ee7b7';
-        } else if (/暴击|破甲|单体|斩杀|穿透|首领|Boss/.test(txt)) {
-          label = '🎯单体破甲'; bg = 'rgba(244,63,94,0.18)'; bd = 'rgba(251,113,133,0.6)'; fg = '#fda4af';
-        } else if (/范围|连锁|弹射|清屏|数量|爆炸|旋风|光刃|电弧|冰/.test(txt)) {
-          label = '🌊清杂爆发'; bg = 'rgba(56,189,248,0.18)'; bd = 'rgba(125,211,252,0.6)'; fg = '#bae6fd';
+        if (/融合|超武|神器|进化|Fusion|Artifact/i.test(txt)) {
+          label = _enR ? '⚡Fusion Evo' : '⚡超武质变'; bg = 'rgba(250,204,21,0.18)'; bd = 'rgba(250,204,21,0.65)'; fg = '#fef08a';
+        } else if (/黄金|金币|财阀|赏金|Gold|Coin|Tycoon/i.test(txt)) {
+          label = _enR ? '💰Gold DMG' : '💰经济增伤'; bg = 'rgba(250,204,21,0.18)'; bd = 'rgba(250,204,21,0.62)'; fg = '#fde047';
+        } else if (/护盾|护甲|回血|回复|生命|吸血|减伤|复活|Shield|Armor|Heal|Regen|HP|Revive/i.test(txt)) {
+          label = _enR ? '🛡Sustain' : '🛡生存续航'; bg = 'rgba(16,185,129,0.18)'; bd = 'rgba(52,211,153,0.6)'; fg = '#6ee7b7';
+        } else if (/闪避|冷却|迅捷|移速|冲刺|反射|加速|Dodge|CDR|Cooldown|Speed|Dash|Haste|Agility/i.test(txt)) {
+          label = _enR ? '⚡Mobility/CDR' : '⚡机动冷却'; bg = 'rgba(56,189,248,0.18)'; bd = 'rgba(125,211,252,0.62)'; fg = '#7dd3fc';
+        } else if (/暴击|破甲|单体|斩杀|穿透|首领|Boss|Crit|Sunder|Pierce/i.test(txt)) {
+          label = _enR ? '🎯Single DPS' : '🎯单体破甲'; bg = 'rgba(244,63,94,0.18)'; bd = 'rgba(251,113,133,0.6)'; fg = '#fda4af';
+        } else if (/范围|连锁|弹射|清屏|数量|爆炸|旋风|光刃|电弧|冰|AoE|Chain|Arc|Frost|Nova/i.test(txt)) {
+          label = _enR ? '🌊AoE Burst' : '🌊清杂爆发'; bg = 'rgba(56,189,248,0.18)'; bd = 'rgba(125,211,252,0.6)'; fg = '#bae6fd';
         }
         if (label) {
           const pill = document.createElement('span');
@@ -770,7 +815,7 @@
     });
   } catch (_) {}
 
-  window.__svSynergyHint = { synergyCardAttrReady: true, synergyChoiceCountAttrReady: true, synergySlotFreeAttrReady: true, synergyMaxLvCountAttrReady: true, synergyEvoReadyCountAttrReady: true,
+  window.__svSynergyHint = { decorate: annotateLevelChoices, synergyCardAttrReady: true, synergyChoiceCountAttrReady: true, synergySlotFreeAttrReady: true, synergyMaxLvCountAttrReady: true, synergyEvoReadyCountAttrReady: true,
     synergyPulseReady: true,
     weaponLvProgressReady: true,
     slotSummaryReady: true,
