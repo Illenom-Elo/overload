@@ -1879,8 +1879,8 @@
     }
   ],
   "ci_regression_043c023_restored": true,
-  "unmerged_ahead_of_origin_main": true,
-  "unmerged_consecutive_rounds": 7,
+  "unmerged_ahead_of_origin_main": false,
+  "unmerged_consecutive_rounds": 0,
   "m1_s2a_progress": {
     "Card-0": "done_green (dd_mobile_ux.css extracted, index.html 10040->10024, backdrop-filter=0 & CSS anti-compression gate, 6/6 DeathDoor secondary heals + grok_vamp exemption, 7/7 Darkest W20 N=50)",
     "Card-1": "done_green (7-region mythic/legendary gradient +14.98 span, 245/245 epic+ >=3 stats, 30 sub-Boss 35% mythic pool [32.4%-38.5%], Blacksmith _craftTarget rarity+region scaling, +3/+5 1.0x synced with UI desc, bloodmoon.lootMul=1.5)",
