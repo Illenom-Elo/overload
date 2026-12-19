@@ -6,6 +6,7 @@
     "id": "northern_frost",
     "zh_name": "极北霜林·黑森冰原",
     "en_name": "Northern Frost & Blackwood",
+    "short_en": "Northern Frost",
     "factions": [
       "norse",
       "slavic"
@@ -190,6 +191,7 @@
     "id": "celtic_mists",
     "zh_name": "迷雾荒原·翡翠异界",
     "en_name": "Celtic Mists & Otherworld",
+    "short_en": "Celtic Mists",
     "factions": [
       "celtic"
     ],
@@ -311,6 +313,7 @@
     "id": "mediterranean_hades",
     "zh_name": "冥河神殿·地中海废土",
     "en_name": "Hades & Duat Sanctuaries",
+    "short_en": "Styx & Duat",
     "factions": [
       "greek",
       "egyptian"
@@ -483,6 +486,7 @@
     "id": "ancient_cradle",
     "zh_name": "两河圣域·须弥魔狱",
     "en_name": "Mesopotamian & Vedic Crucible",
+    "short_en": "Ancient Cradle",
     "factions": [
       "sumerian",
       "indian"
@@ -655,6 +659,7 @@
     "id": "yomi_hyakki",
     "zh_name": "逢魔东瀛·黄泉百鬼",
     "en_name": "Yomi & Hyakki Yagyo",
+    "short_en": "Yomi Hyakki",
     "factions": [
       "japanese"
     ],
@@ -776,6 +781,7 @@
     "id": "mesoamerica_eclipse",
     "zh_name": "日蚀神庙·米克特兰死界",
     "en_name": "Eclipse Pyramid & Mictlan",
+    "short_en": "Eclipse Temple",
     "factions": [
       "aztec"
     ],
@@ -897,6 +903,7 @@
     "id": "rlyeh_abyss",
     "zh_name": "拉莱耶深渊·极暗禁区",
     "en_name": "R'lyeh & The Darkest Abyss",
+    "short_en": "R'lyeh Abyss",
     "factions": [
       "cthulhu"
     ],
@@ -1020,7 +1027,7 @@
   const DD_DIFFICULTIES = {
     apprentice: { id: 'apprentice', zh: '学徒 (Lv.1)', hpMul: 6.95, dmgMul: 1.72, accAdd: 2, dodgeAdd: 2, protAdd: 2, resAdd: 0, spdAdd: 0, stressMul: 1.35, lootMul: 1.0 },
     veteran:    { id: 'veteran',    zh: '老兵 (Lv.3)', hpMul: 8.75, dmgMul: 3.40, accAdd: 8, dodgeAdd: 6, protAdd: 9, resAdd: 6, spdAdd: 2, stressMul: 2.58, lootMul: 1.35 },
-    champion:   { id: 'champion',   zh: '冠军 (Lv.5)', hpMul: 12.65, dmgMul: 8.85, accAdd: 26, dodgeAdd: 17, protAdd: 19, resAdd: 22, spdAdd: 9, stressMul: 3.40, lootMul: 1.75 },
+    champion:   { id: 'champion',   zh: '冠军 (Lv.5)', hpMul: 12.88, dmgMul: 8.85, accAdd: 26, dodgeAdd: 17, protAdd: 19, resAdd: 22, spdAdd: 9, stressMul: 3.45, lootMul: 1.75 },
     darkest:    { id: 'darkest',    zh: '极暗 (Lv.6)', hpMul: 15.00, dmgMul: 16.80, accAdd: 40, dodgeAdd: 18, protAdd: 24, resAdd: 44, spdAdd: 12, stressMul: 3.60, lootMul: 2.25 }
   };
   const DD_TORCH_BRACKETS = [

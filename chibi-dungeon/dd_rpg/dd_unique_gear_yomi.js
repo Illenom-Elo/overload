@@ -156,6 +156,7 @@
       hook: 'on_hit',
       name: '八首噬血斩',
       descZh: '命中流血目标溅射邻敌40%伤害(至少2点)并挂流血(每回合3点·2回合)；目标无流血则反噬+4压力',
+      descEn: "On hit Bleed target 40% DMG (2) & Bleed ( Each turn 3·2 T ); target Bleed +4 Stress",
       run(state, ctx) {
         const { unit, target, dmg } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -179,15 +180,19 @@
     yomi_hyakki_eq_02: {
       uniqueMechId: 'yomi_m02',
       hook: 'on_attack_pre',
-      name: '酒吞醉狂',
-      descZh: '压力≥35，本次增伤 +28% 且穿甲 +25%，代价命中 -8',
+      name: '天丛云雷切',
+      descZh: '身处 1/2 前排且拥有护盾或 HoT 时增伤 +24%，自身压力 +3',
+      nameEn: "Ame-no-Murakumo Thunderblade",
+      descEn: "In Rank 1-2 with Shield or HoT: +24% DMG; self +3 Stress",
       run(state, ctx) {
         const { unit } = ctx;
-        if ((unit.stress || 0) < 35) return null;
-        pushMod(unit, 'armorPen', 25, 1, '酒吞醉狂穿甲', 'yomi_m02:pen');
-        pushMod(unit, 'acc', -8, 1, '酒吞醉步失准', 'yomi_m02:acc');
-        logMech(state, '🍶 [酒吞醉狂] 压力>=35，本次增伤 +28% 且穿甲 +25%，代价命中 -8！');
-        return { triggered: true, dmgMul: 1.28 };
+        if ((unit.rank || 1) > 2) return null;
+        const hasSupport = (unit.tempShield || 0) > 0 || (Array.isArray(unit.hots) && unit.hots.length > 0);
+        if (!hasSupport) return null;
+        safeStress(state, unit, 3);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '雷切共鸣' });
+        logMech(state, '⚡ [天丛云雷切] 前排圣佑共鸣增伤 +24%，自身压力 +3！');
+        return { triggered: true, dmgMul: 1.24 };
       }
     },
 
@@ -196,6 +201,7 @@
       hook: 'on_hurt',
       name: '九尾妖惑镜',
       descZh: '高血反惑攻击者挂虚空与闪避 -12，消耗火把 -5',
+      descEn: "Void & DODGE -12, spends Torch -5",
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -214,6 +220,7 @@
       hook: 'on_hurt',
       name: '崇德怨念反噬',
       descZh: '受重创反弹 8 真伤并护甲 +18%，自身承压 +6',
+      descEn: "8 & PROT +18%, self +6",
       run(state, ctx) {
         const { unit, attacker, dmg } = ctx;
         if ((dmg || 0) < Math.max(4, Math.round((unit.maxHp || 50) * 0.15))) return null;
@@ -233,6 +240,7 @@
       hook: 'on_turn_start',
       name: '黄泉污秽转生',
       descZh: '转化 1 层持续伤为 +10 护盾与 +3 速度，代价1回合受疗 -15%',
+      descEn: "1 +10 Shield & +3 SPD, 1 T -15%",
       run(state, ctx) {
         const { unit } = ctx;
         if (!Array.isArray(unit.dots) || unit.dots.length === 0) return null;
@@ -250,6 +258,7 @@
       hook: 'on_kill',
       name: '雷暴追步',
       descZh: '击杀前移 1 格、闪避 +18 并全技能冷却 -1，代价1回合护甲 -10%',
+      descEn: "On kill 1 、 DODGE +18 & -1, 1 T PROT -10%",
       run(state, ctx) {
         const { unit } = ctx;
         safeMove(state, unit, -1);
@@ -270,6 +279,7 @@
       hook: 'on_reaction',
       name: '黑日蚀链',
       descZh: '反应引动黑日：火把 -10、追加 10 真伤与易伤，全队 +3 压力',
+      descEn: "Reaction: Torch -10、 10 &, party-wide +3 Stress",
       run(state, ctx) {
         const { target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -289,6 +299,7 @@
       hook: 'on_hit',
       name: '天鼓连锁雷',
       descZh: '暴击感电并连锁后排 7 点雷电真伤，自身1回合速度 -2',
+      descEn: "Crit Shock & 7, self 1 T SPD -2",
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!isCrit) return null;
@@ -310,17 +321,18 @@
     yomi_hyakki_eq_09: {
       uniqueMechId: 'yomi_m09',
       hook: 'on_turn_start',
-      name: '黑风移阵',
-      descZh: '奇数回合护佑 1 号位闪避 +12 并减压 6，自身1回合闪避 -8',
+      name: '大天狗羽扇',
+      descZh: '身处 3/4 后排位时回合初亮灯 +4 并使自身获得 2 回合反击姿态，但护甲 -6%',
+      nameEn: "Daitengu Feather Fan",
+      descEn: "In Rank 3-4: +4 Torch & gain 2-turn Riposte at turn start; self -6% PROT (1 turn)",
       run(state, ctx) {
         const { unit } = ctx;
-        if (((state.round || 1) % 2) !== 1 || (unit.rank || 1) < 3) return null;
-        const front = (state.heroes || []).find((h) => !h.dead && h.rank === 1);
-        if (!front) return null;
-        pushMod(front, 'dodge', 12, 1, '黑风护前', 'yomi_m09:frontDodge');
-        safeStress(state, front, -6, '黑风抚慰');
-        pushMod(unit, 'dodge', -8, 1, '风袋空虚', 'yomi_m09:selfDodge');
-        logMech(state, '🌪️ [黑风移阵] 奇数回合护佑 1 号位闪避 +12 并减压 6，自身1回合闪避 -8！');
+        if ((unit.rank || 1) < 3) return null;
+        safeTorch(state, 4);
+        unit.riposte = Math.max(unit.riposte || 0, 2);
+        pushMod(unit, 'prot', -6, 1, '羽扇轻身', 'yomi_m09:prot');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '天狗反击' });
+        logMech(state, '🪭 [大天狗羽扇] 后排亮灯 +4 并展开 2 回合反击，护甲 -6%！');
         return { triggered: true };
       }
     },
@@ -330,6 +342,7 @@
       hook: 'on_attack_pre',
       name: '三剑断甲',
       descZh: '命中前排重甲削半护盾且增伤+24%；命中轻甲目标则伤害-10%',
+      descEn: "On hit Shield & DMG boost +24%; On hit target DMG -10%",
       run(state, ctx) {
         const { target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -353,6 +366,7 @@
       hook: 'on_kill',
       name: '饿者噬骸',
       descZh: '吞噬残骸回复 +10 生命与 +6 护盾，承压 +5',
+      descEn: "restores +10 HP & +6 Shield, +5",
       run(state, ctx) {
         const { unit } = ctx;
         const corpseIdx = (state.enemies || []).findIndex((e) => e.isCorpse && !e.dead);
@@ -369,42 +383,38 @@
 
     yomi_hyakki_eq_12: {
       uniqueMechId: 'yomi_l12',
-      hook: 'on_hit',
-      name: '赤鬼震慑',
-      descZh: '震退标记/眩晕目标 1 格并破甲 -10%，自身1回合闪避 -6',
+      hook: 'on_shield_shatter',
+      name: '九尾狐火面具',
+      descZh: '护盾击碎时化为狐火幻影：下回合闪避 +18 并对攻击者施加 2 回合灼烧，自身火炬 -4',
+      nameEn: "Kitsune Foxfire Mask",
+      descEn: "On Shield Shatter: gain +18 DODGE (1 turn) & Burn attacker (3/T); Torch -4",
       run(state, ctx) {
-        const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        const isMarkedOrStun = !!(target.marked || target.stunned || (target.status && (target.status.marked || target.status.stunned)));
-        if (!isMarkedOrStun) return null;
-        safeMove(state, target, 1);
-        pushMod(target, 'prot', -10, 2, '赤鬼碎甲', 'yomi_l12:prot');
-        pushMod(unit, 'dodge', -6, 1, '重棒收势', 'yomi_l12:dodge');
-        logMech(state, '👹 [赤鬼震慑] 震退标记/眩晕目标 1 格并破甲 -10%，自身1回合闪避 -6！');
+        const { unit, attacker } = ctx;
+        pushMod(unit, 'dodge', 18, 1, '狐火幻身', 'yomi_l12:dodge');
+        if (attacker && !attacker.dead) addDot(attacker, 'burn', 3, 2);
+        safeTorch(state, -4);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '狐火幻身' });
+        logMech(state, '🦊 [九尾狐火面具] 护盾碎裂触发闪避 +18 并灼烧攻击者，火炬 -4！');
         return { triggered: true };
       }
     },
 
     yomi_hyakki_eq_13: {
       uniqueMechId: 'yomi_l13',
-      hook: 'on_turn_start',
-      name: '白面伪装',
-      descZh: '首回合进入1回合潜行且暴击 +15%',
+      hook: 'on_heal',
+      name: '黄泉勾玉挂坠',
+      descZh: '受疗时立刻获得暴击 +12%（2回合）并减压 2，自身1回合护甲 -6%',
+      nameEn: "Yomi Magatama Pendant",
+      descEn: "When healed: gain +12% CRIT (2 turns) & relieve 2 Stress; self -6% PROT (1 turn)",
       run(state, ctx) {
-        const { unit } = ctx;
-        if ((state.round || 1) === 1 && !unit._foxMaskUsed) {
-          unit._foxMaskUsed = true;
-          unit.stealth = Math.max(unit.stealth || 0, 1);
-          pushMod(unit, 'crit', 15, 1, '白面伏击', 'yomi_l13:crit');
-          logMech(state, '🎭 [白面伪装] 首回合进入1回合潜行且暴击 +15%！');
-          return { triggered: true };
-        }
-        if ((state.round || 1) > 1 && !(unit.stealth > 0) && !unit._foxMaskBroken) {
-          unit._foxMaskBroken = true;
-          pushMod(unit, 'prot', -5, 1, '面具裂隙', 'yomi_l13:prot');
-          return { triggered: true };
-        }
-        return null;
+        const { unit, isHot } = ctx;
+        if (isHot) return null;
+        pushMod(unit, 'crit', 12, 2, '勾玉锐意', 'yomi_l13:crit');
+        safeStress(state, unit, -2);
+        pushMod(unit, 'prot', -6, 1, '勾玉轻甲', 'yomi_l13:prot');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '勾玉暴击' });
+        logMech(state, '🔮 [黄泉勾玉挂坠] 受疗赐予 2 回合暴击 +12% 与减压 2，护甲 -6%！');
+        return { triggered: true };
       }
     },
 
@@ -413,6 +423,7 @@
       hook: 'on_hurt',
       name: '鸟居结界',
       descZh: '明光受击净化1层持续伤并回复火把+6；暗光受击则反噬自身+4压力',
+      descEn: "When hit Cleanse 1 & restores Torch +6; When hit self +4 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) >= 50) {
@@ -432,6 +443,7 @@
       hook: 'on_attack_pre',
       name: '怨勾玉疾袭',
       descZh: '速度压制 ≥3，增伤 +18% 且暴击 +10%，代价自损 3 生命',
+      descEn: "SPD >= 3, DMG boost +18% & Crit +10%, 3 HP",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -448,6 +460,7 @@
       hook: 'on_hurt',
       name: '黑甲武士反斩',
       descZh: '前排近身受击进入1回合反击且增伤 +8%，代价速度 -2',
+      descEn: "When hit 1 T Riposte & DMG boost +8%, SPD -2",
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || (attacker.rank || 1) > 2) return null;
@@ -461,23 +474,20 @@
 
     yomi_hyakki_eq_17: {
       uniqueMechId: 'yomi_l17',
-      hook: 'on_hit',
-      name: '络新妇缚丝',
-      descZh: '拉拽后排目标前移 1 格并减速 -4（2回合）',
+      hook: 'on_shield_shatter',
+      name: '雷神太鼓护腕',
+      descZh: '护盾击碎时敲响天鼓：全队下回合速度 +2，自身压力 +4',
+      nameEn: "Raijin Taiko Bracers",
+      descEn: "On Shield Shatter: all allies gain +2 SPD (1 turn); self +4 Stress",
       run(state, ctx) {
-        const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        if ((target.rank || 1) >= 3) {
-          pushMod(target, 'spd', -4, 2, '蛛丝缠足', 'yomi_l17:spd');
-          safeMove(state, target, -1);
-          logMech(state, '🕷️ [络新妇缚丝] 拉拽后排目标前移 1 格并减速 -4（2回合）！');
-          return { triggered: true };
-        }
-        if ((target.rank || 1) === 1) {
-          pushMod(unit, 'acc', -6, 1, '近身失丝', 'yomi_l17:acc');
-          return { triggered: true };
-        }
-        return null;
+        const { unit } = ctx;
+        (state.heroes || []).forEach(h => {
+          if (h && !h.dead) pushMod(h, 'spd', 2, 1, '天鼓疾行', 'yomi_l17:spd');
+        });
+        safeStress(state, unit, 4);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '天鼓疾行' });
+        logMech(state, '🥁 [雷神太鼓护腕] 护盾碎裂擂响天鼓，全队速度 +2，自身压力 +4！');
+        return { triggered: true };
       }
     },
 
@@ -486,6 +496,7 @@
       hook: 'on_reaction',
       name: '封魔咒印',
       descZh: '反应封魔令目标降攻 -18%（2回合）并自减压 5，消耗火把 -4',
+      descEn: "Reaction target -18%（2 T ） & Stress relief 5, spends Torch -4",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -502,6 +513,7 @@
       hook: 'on_turn_start',
       name: '青火鬼灯',
       descZh: '暗光引燃青火：自身增伤 +14% 并灼烧敌人，火把 -3',
+      descEn: ": self DMG boost +14% & Burn enemy, Torch -3",
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) > 40) return null;
@@ -521,6 +533,7 @@
       hook: 'on_turn_start',
       name: '神乐祓禊',
       descZh: '为最高压队友减压 8 并赋予抗压 +10%，自身承压 +3',
+      descEn: "Stress relief 8 & +10%, self +3",
       run(state, ctx) {
         const { unit } = ctx;
         const stressed = (state.heroes || []).filter((h) => !h.dead && (h.stress || 0) >= 50);

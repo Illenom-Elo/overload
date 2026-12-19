@@ -103,18 +103,18 @@
   }
 
   const RELIC_MECH_EN_MAP = Object.freeze({
-    relic_ds_whale:         { nameEn: 'Abyssal Tide Covenant',    descEn: 'When hit, condenses tidal ward & reflects abyssal chill' },
-    relic_gpt_dragon:       { nameEn: 'Tyrant Dragonheart Pact',  descEn: 'Pre-attack overheat surge amplifies dragonfire & armor pierce' },
-    relic_claude_flame:     { nameEn: 'Radiant Psalm Covenant',   descEn: 'Turn start radiates sacred flame to calm party Stress & restore Torch' },
-    relic_gemini_cat:       { nameEn: 'Twin-Star Prism Pact',     descEn: 'Elemental reactions refract dual-star resonance & speed boost' },
-    relic_grok_vamp:        { nameEn: 'Crimson Moon Court Pact',  descEn: 'Hits drain blood essence to heal self & deepen Bleed' },
-    relic_minimax_conch:    { nameEn: 'Tide-Aria Conch Covenant', descEn: 'Turn start resonates harmonic tempo to heal & inspire allies' },
-    relic_kimi_moon:        { nameEn: 'Silver-Moon Blade Pact',   descEn: 'On kill, claims moonlight bounty for crit & cooldown tempo' },
-    relic_glm_fox:          { nameEn: 'Nether Foxfire Pact',      descEn: 'Pre-attack stealth/mark ambush ignites spectral foxfire burst' },
-    relic_qwen_summon:      { nameEn: 'Astral Matrix Swarm Pact', descEn: 'Hits synchronize swarm matrix for bonus follow-up pressure' },
-    relic_mistral_baguette: { nameEn: 'Hearth-Knight Blade Pact', descEn: 'Hits chain fencing cadence for bonus precision & crit strike' },
-    relic_llama_alpaca:     { nameEn: 'Runic Pastoral Star Pact', descEn: 'Turn start channels runic wards to steady Stress & empower spells' },
-    relic_mimo_jester:      { nameEn: 'Finale Mask Encore Pact',  descEn: 'Hits build encore momentum to lower Stress & spike crit tempo' }
+    relic_ds_whale:         { nameEn: 'Abyssal Tide Covenant',    descEn: 'When hurt: grant all other living allies +10% PROT (1 turn) and inflict 2 Freeze on attacker; cost: -2 self SPD (1 turn).' },
+    relic_gpt_dragon:       { nameEn: 'Tyrant Dragonheart Pact',  descEn: 'Frontline (Rank 1-2) pre-attack: +22% DMG and +20% Armor Pen (1 turn); cost: +4 self Stress.' },
+    relic_claude_flame:     { nameEn: 'Radiant Psalm Covenant',   descEn: 'Turn start at Torch >= 65: heal lowest-HP ally for +7 HP; cost: -5 Torch.' },
+    relic_gemini_cat:       { nameEn: 'Twin-Star Prism Pact',     descEn: 'On elemental reaction: deal 10 True DMG to target and gain +12% CRIT (1 turn); cost: -6 self Dodge (1 turn).' },
+    relic_grok_vamp:        { nameEn: 'Crimson Moon Court Pact',  descEn: 'On hit vs Bleeding target: drain +8 HP to self; cost: +3 self Stress.' },
+    relic_minimax_conch:    { nameEn: 'Tide-Aria Conch Covenant', descEn: 'Turn start in backline (Rank 3-4): -4 Stress to all stressed allies; cost: -8% self PROT (1 turn).' },
+    relic_kimi_moon:        { nameEn: 'Silver-Moon Blade Pact',   descEn: 'On kill: Mark next living enemy (2 turns) with -12 Dodge and restore +6 Torch; cost: -6% self PROT (1 turn).' },
+    relic_glm_fox:          { nameEn: 'Nether Foxfire Pact',      descEn: 'In Stealth or Torch <= 35 pre-attack: +24% DMG and +15% CRIT (1 turn); cost: -5 Torch.' },
+    relic_qwen_summon:      { nameEn: 'Astral Matrix Swarm Pact', descEn: 'On hit: inflict 2 Shock; with 2+ enemies alive, deal 6 True DMG to backline enemy; cost: +3 self Stress.' },
+    relic_mistral_baguette: { nameEn: 'Hearth-Knight Blade Pact', descEn: 'On crit: inflict Bleed (4/turn, 2 turns) and gain +12 self Dodge (1 turn); cost: -6% self PROT (1 turn).' },
+    relic_llama_alpaca:     { nameEn: 'Runic Pastoral Star Pact', descEn: 'Turn start at Stress >= 35: gain +20% DMG and +10 ACC (1 turn); cost: +3 self Stress.' },
+    relic_mimo_jester:      { nameEn: 'Finale Mask Encore Pact',  descEn: 'On hit vs Charmed or Flawed target: -5 Stress to all living allies; cost: -8% self PROT (1 turn).' }
   });
 
   var _activeRelicMechId = null;
@@ -152,7 +152,7 @@
       name: '深渊潮汐圣契',
       descZh: '受击时为全体存活队友提供+10%护甲(1回合)，并对攻击者反挂2层冻结',
       costZh: '自身1回合速度-2',
-      costEn: 'Self -2 SPD (1T)',
+      costEn: 'Self -2 SPD (1 turn)',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         (state.heroes || []).forEach((h) => {
@@ -210,7 +210,7 @@
       name: '双子星棱镜契',
       descZh: '触发元素反应时对目标追加10点真伤，并获得+12%暴击(1回合)',
       costZh: '自身1回合闪避-6',
-      costEn: 'Self -6 Dodge (1T)',
+      costEn: 'Self -6 Dodge (1 turn)',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -248,7 +248,7 @@
       name: '潮音咏叹圣契',
       descZh: '位于后排(3-4号位)起手时为全队有压力队友减压4点',
       costZh: '自身1回合护甲-8%',
-      costEn: 'Self -8% PROT (1T)',
+      costEn: 'Self -8% PROT (1 turn)',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) < 3) return null;
@@ -267,7 +267,7 @@
       name: '长夜银月剑契',
       descZh: '击杀敌人后锁定下名存活敌人(标记2回合且闪避-12)并回复火把+6',
       costZh: '自身1回合护甲-6%',
-      costEn: 'Self -6% PROT (1T)',
+      costEn: 'Self -6% PROT (1 turn)',
       run(state, ctx) {
         const { unit } = ctx;
         const next = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse)[0];
@@ -326,7 +326,7 @@
       name: '烤炉骑士剑契',
       descZh: '暴击命中时追加流血(每回合4点·2回合)并令自身获得+12闪避(1回合)',
       costZh: '自身1回合护甲-6%',
-      costEn: 'Self -6% PROT (1T)',
+      costEn: 'Self -6% PROT (1 turn)',
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
@@ -363,7 +363,7 @@
       name: '终幕假面狂契',
       descZh: '命中魅惑或破绽目标时为全体存活队友减压5点',
       costZh: '自身1回合护甲-8%',
-      costEn: 'Self -8% PROT (1T)',
+      costEn: 'Self -8% PROT (1 turn)',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;

@@ -114,7 +114,7 @@
       input.setAttribute('aria-label', en ? 'Search Codex entries' : '搜索图鉴条目');
     }
     if (clearBtn) {
-      clearBtn.textContent = en ? '✕ Clear' : '✕ 清空';
+      clearBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg> ' + (en ? 'Clear' : '清空');
     }
   }
 

@@ -59,6 +59,12 @@
 
   function isEnglish() {
     try {
+      if (typeof localStorage !== 'undefined') {
+        var _lsLang = localStorage.getItem('overload_dd_lang') || localStorage.getItem('dd_lang');
+        if (_lsLang === 'en') return true;
+        if (_lsLang === 'zh') return false;
+      }
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') return true;
       if (global && global.G && typeof global.G.lang === 'string') {
         return global.G.lang === 'en';
       }
@@ -379,6 +385,7 @@
               bar.setAttribute('data-dd-preset-lock', String(_now + 260));
               currentPresetId = pr.id;
               setSavedSupplyPresetId(pr.id);
+              if (typeof window.DDApplyProvisionPreset === 'function') { try { window.DDApplyProvisionPreset(pr.id === 'basic' ? 'basic' : 'standard'); } catch (_) {} }
               renderPresetBar();
             };
             bar.appendChild(btn);
@@ -645,8 +652,8 @@
       var readyBadge = hasReady ? (' <span style="color:#4ade80;font-size:10px;">' + (en ? '●Ready' : '●可进阶') + '</span>') : '';
       var partyBadge = inParty ? (' <span style="color:#38bdf8;font-size:10px;">' + (en ? '🛡️Party' : '🛡️出战') + '</span>') : '';
       return '<button type="button" class="guild-hero-tab' + (isAct ? ' active' : '') + '" data-guild-select="' + esc(h.uid) + '">' +
-        '<img src="' + esc(h.sprite) + '" alt="' + esc(h.zh_name) + '">' +
-        '<div><div class="ght-name">' + esc(h.zh_name) + partyBadge + readyBadge + '</div><div class="ght-meta">' + stTag + ' · Lv.' + (h.skillLv || 1) + '</div></div>' +
+        '<img src="' + esc(h.sprite) + '" alt="' + esc((en ? (h.en_name || h.zh_name) : h.zh_name)) + '">' +
+        '<div><div class="ght-name">' + esc((en ? (h.en_name || h.zh_name) : h.zh_name)) + partyBadge + readyBadge + '</div><div class="ght-meta">' + stTag + ' · Lv.' + (h.skillLv || 1) + '</div></div>' +
       '</button>';
     }).join('') + '</div>';
 
@@ -671,7 +678,7 @@
       : (esc(getTitle(h.level)) + ' · 技能阶位 Lv.' + (h.skillLv || 1) + '/5 · 伤害+' + (((h.skillLv || 1) - 1) * 10) + '% · 精准+' + (((h.skillLv || 1) - 1) * 3));
     var curSpecHtml = spec
       ? (en
-          ? '<div class="ghb-cur"><b>Active Spec: [' + esc(spec.zh) + ']</b> · Passive "' + esc(passive ? passive.zh : '') + '": ' + esc(passive ? passive.desc : '') + '</div>'
+          ? '<div class="ghb-cur"><b>Active Spec: [' + esc(spec.en || spec.tagEn || spec.zh) + ']</b> · Passive "' + esc(passive ? (passive.en || passive.zh) : '') + '": ' + esc(passive ? (passive.descEn || passive.desc) : '') + '</div>'
           : '<div class="ghb-cur"><b>当前流派：【' + esc(spec.zh) + '】</b> · 被动「' + esc(passive ? passive.zh : '') + '」：' + esc(passive ? passive.desc : '') + '</div>')
       : '';
     var upBtnTxt = en
@@ -679,9 +686,9 @@
       : ((h.skillLv || 1) >= 5 ? '✅ 阶位已满' : (maxed ? '🔒 需公会 Lv.' + ((h.skillLv || 1) + 1) : '⬆️ 升级技能阶位 (' + cost + '🪙)'));
 
     var bannerHtml = '<div class="guild-hero-banner">' +
-      '<img src="' + esc(h.sprite) + '" alt="' + esc(en ? (h.en_name || h.zh_name) : h.zh_name) + '">' +
+      '<img src="' + esc(h.sprite) + '" alt="' + esc(en ? (h.en_name || (en ? (h.en_name || h.zh_name) : h.zh_name)) : (en ? (h.en_name || h.zh_name) : h.zh_name)) + '">' +
       '<div class="ghb-info">' +
-        '<div class="ghb-title"><span>' + esc(en ? (h.en_name || h.zh_name) : h.zh_name) + '</span>' +
+        '<div class="ghb-title"><span>' + esc(en ? (h.en_name || (en ? (h.en_name || h.zh_name) : h.zh_name)) : (en ? (h.en_name || h.zh_name) : h.zh_name)) + '</span>' +
         '<span class="guild-role-pill" style="background:' + (stage === 2 ? '#facc15' : (stage === 1 ? '#38bdf8' : '#cbd5e1')) + ';">' + stagePillTxt + '</span></div>' +
         '<div class="ghb-sub">' + subStatsTxt + '</div>' +
         curSpecHtml +
@@ -695,20 +702,25 @@
     if (stage === 2 && evos.length && evos[0].previewSpec) {
       var mSpec = evos[0].previewSpec;
       var mHook = mSpec.branchHook || null;
-      var mRole = mHook ? '<span class="guild-role-pill" style="background:' + esc(mHook.roleColor || '#facc15') + ';">' + esc(mHook.roleTag) + '</span>' : '';
-      var mChips = (mHook && Array.isArray(mHook.tacticalStatuses) && mHook.tacticalStatuses.length)
-        ? '<div class="guild-status-row">' + mHook.tacticalStatuses.map(function (stKey) { return '<span class="guild-st-chip">' + esc(chipMap[stKey] || stKey) + '</span>'; }).join('') + '</div>'
+      var mRoleTxt = mHook ? (en ? (mHook.roleTagEn || mHook.roleTag) : mHook.roleTag) : '';
+      var mRole = mHook ? '<span class="guild-role-pill" style="background:' + esc(mHook.roleColor || '#facc15') + ';">' + esc(mRoleTxt) + '</span>' : '';
+      var mStArr = mHook ? (en && Array.isArray(mHook.tacticalStatusesEn) && mHook.tacticalStatusesEn.length ? mHook.tacticalStatusesEn : mHook.tacticalStatuses) : [];
+      var mChips = (Array.isArray(mStArr) && mStArr.length)
+        ? '<div class="guild-status-row">' + mStArr.map(function (stKey) { return '<span class="guild-st-chip">' + esc(chipMap[stKey] || stKey) + '</span>'; }).join('') + '</div>'
         : '';
-      var mLoop = mHook && mHook.loopShort ? '<div class="guild-mech-loop">' + esc(mHook.loopShort) + '</div>' : '';
+      var mLoopTxt = mHook ? (en ? (mHook.loopShortEn || mHook.loopShort) : mHook.loopShort) : '';
+      var mTradeTxt = mHook ? (en ? (mHook.tradeoffShortEn || mHook.tradeoffShort) : mHook.tradeoffShort) : '';
+      var mLoop = mLoopTxt ? '<div class="guild-mech-loop">' + esc(mLoopTxt) + '</div>' : '';
       var mSyn = mHook && mHook.s2Synergy ? '<div class="guild-mech-synergy">✨ ' + esc(mHook.s2Synergy) + '</div>' : '';
-      var mTrade = mHook && mHook.tradeoffShort ? '<div class="guild-mech-tradeoff">⚠️ ' + esc(mHook.tradeoffShort) + '</div>' : '';
+      var mTrade = mTradeTxt ? '<div class="guild-mech-tradeoff">⚠️ ' + esc(mTradeTxt) + '</div>' : '';
+      var mKitSum = evos[0].kitPreview ? (en ? (evos[0].kitPreview.summaryEn || 'Stage 2 Full 5-Skill Overhaul') : (evos[0].kitPreview.summaryText || '二阶完全体5技重构总览')) : '';
       var mKit = (evos[0].kitPreview && evos[0].kitPreview.items && evos[0].kitPreview.items.length)
-        ? '<details class="guild-kit-diff" open><summary style="color:#fde68a;font-weight:800;cursor:pointer;">👑 ' + esc(evos[0].kitPreview.summaryText || (en ? 'Stage 2 Full 5-Skill Overhaul' : '二阶完全体5技重构总览')) + '</summary>' +
+        ? '<details class="guild-kit-diff" open><summary style="color:#fde68a;font-weight:800;cursor:pointer;">👑 ' + esc(mKitSum) + '</summary>' +
           evos[0].kitPreview.items.filter(function (it) { return it.changes && it.changes.length; }).slice(0, 5).map(function (it) {
             var _skIco = (global.DDSkillIcons && typeof global.DDSkillIcons.renderSkillIcon === 'function' && (it.skillId || it.id))
               ? global.DDSkillIcons.renderSkillIcon(it.skillId || it.id, h, '', 18)
               : '• ';
-            return '<div class="guild-kit-diff-item"><span style="color:#a5f3fc;display:inline-flex;align-items:center;gap:4px;">' + _skIco + esc(it.baseName) + '</span><span>→ ' + esc(it.changes.join(' · ')) + '</span></div>';
+            return '<div class="guild-kit-diff-item"><span style="color:#a5f3fc;display:inline-flex;align-items:center;gap:4px;">' + _skIco + esc(en ? (it.baseNameEn || it.baseName) : it.baseName) + '</span><span>→ ' + esc(it.changes.join(' · ')) + '</span></div>';
           }).join('') + '</details>'
         : '';
       cardsHtml = '<div class="guild-branch-card ready" style="border-color:rgba(250,204,21,0.55);">' +
@@ -726,9 +738,11 @@
         else if (ev.uses < ev.reqUses) btnTxt = (en ? 'Casts ' : '施放 ') + ev.uses + '/' + ev.reqUses;
         else btnTxt = (en ? ('✨ Unlock S' + ev.nextStage) : ('✨ 习得' + (ev.nextStage === 1 ? '一阶' : '二阶'))) + ' (' + cGold + '🪙+' + cHl + '🏺)';
       }
-      var rolePill = hook ? '<span class="guild-role-pill" style="background:' + esc(hook.roleColor || '#fde047') + ';">' + esc(hook.roleTag) + '</span>' : '';
-      var statusChips = (hook && Array.isArray(hook.tacticalStatuses) && hook.tacticalStatuses.length)
-        ? '<div class="guild-status-row">' + hook.tacticalStatuses.map(function (stKey) {
+      var roleTagTxt = hook ? (en ? (hook.roleTagEn || hook.roleTag) : hook.roleTag) : '';
+      var rolePill = hook ? '<span class="guild-role-pill" style="background:' + esc(hook.roleColor || '#fde047') + ';">' + esc(roleTagTxt) + '</span>' : '';
+      var stArr = hook ? (en && Array.isArray(hook.tacticalStatusesEn) && hook.tacticalStatusesEn.length ? hook.tacticalStatusesEn : hook.tacticalStatuses) : [];
+      var statusChips = (Array.isArray(stArr) && stArr.length)
+        ? '<div class="guild-status-row">' + stArr.map(function (stKey) {
             return '<span class="guild-st-chip">' + esc(chipMap[stKey] || stKey) + '</span>';
           }).join('') + '</div>'
         : '';
@@ -743,9 +757,11 @@
       var buildTipHtml = (buildCard && buildCard.ok && buildCard.summaryText)
         ? '<div class="guild-build-tip" style="font-size:11px;color:#cbd5e1;margin:3px 0 4px;line-height:1.4;">' + esc(buildCard.summaryText) + '</div>'
         : '';
-      var loopHtml = hook && hook.loopShort ? '<div class="guild-mech-loop">' + esc(hook.loopShort) + '</div>' : '';
+      var loopTxt = hook ? (en ? (hook.loopShortEn || hook.loopShort) : hook.loopShort) : '';
+      var tradeTxt = hook ? (en ? (hook.tradeoffShortEn || hook.tradeoffShort) : hook.tradeoffShort) : '';
+      var loopHtml = loopTxt ? '<div class="guild-mech-loop">' + esc(loopTxt) + '</div>' : '';
       var synHtml = hook && hook.s2Synergy ? '<div class="guild-mech-synergy">✨ ' + esc(hook.s2Synergy) + '</div>' : '';
-      var tradeHtml = hook && hook.tradeoffShort ? '<div class="guild-mech-tradeoff">⚠️ ' + esc(hook.tradeoffShort) + '</div>' : '';
+      var tradeHtml = tradeTxt ? '<div class="guild-mech-tradeoff">⚠️ ' + esc(tradeTxt) + '</div>' : '';
       var diffClosed = en ? ' (Click to expand 5-skill diff)' : '（点击展开5技重构明细）';
       var diffOpen = en ? ' (Click to collapse)' : '（点击收起）';
       var diffHtml = (ev.nextStage > 0 && ev.kitPreview && ev.kitPreview.items && ev.kitPreview.items.length)
@@ -754,7 +770,7 @@
             var _skIco = (global.DDSkillIcons && typeof global.DDSkillIcons.renderSkillIcon === 'function' && (it.skillId || it.id))
               ? global.DDSkillIcons.renderSkillIcon(it.skillId || it.id, h, '', 18)
               : '• ';
-            return '<div class="guild-kit-diff-item"><span style="color:#a5f3fc;display:inline-flex;align-items:center;gap:4px;">' + _skIco + esc(it.baseName) + '</span><span>→ ' + esc(it.changes.join(' · ')) + '</span></div>';
+            return '<div class="guild-kit-diff-item"><span style="color:#a5f3fc;display:inline-flex;align-items:center;gap:4px;">' + _skIco + esc(en ? (it.baseNameEn || it.baseName) : it.baseName) + '</span><span>→ ' + esc(it.changes.join(' · ')) + '</span></div>';
           }).join('') + '</details>'
         : '';
 
@@ -928,7 +944,7 @@
     btn.onclick = function () {
       var open = tools.classList.toggle('dd-tools-expanded');
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      btn.textContent = open ? '✕' : '⋯';
+      btn.innerHTML = open ? '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>' : '...';
     };
     var retreat = document.getElementById('btnRetreatHamlet');
     if (retreat && retreat.parentNode === tools) tools.insertBefore(btn, retreat);

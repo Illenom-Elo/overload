@@ -3,17 +3,17 @@
  * Completely replaces the legacy "build counter -> spend counter" bars on:
  *   1) claude_flame (NO sunlitVow build-spend bar!):
  *      -> Global Torch Direct Trader:
- *         - cla_1 (焚典日冕罚) / cla_4 (圣焰耀斑爆): directly spends global `state.torch`
+ *         - cla_1 (日冕裁决) / cla_4 (圣焰耀斑爆): directly spends global `state.torch`
  *           (-20 / -25 torch) for armor-ignoring Divine Smite (ignoreProt: true,
  *           bonus true damage + visible `solar_flare_tile` when torch >= 60).
- *         - cla_3 (燃血明炬照) / cla_5 (暖阳心火盾): burns 10% own HP to ignite global
+ *         - cla_3 (燃血圣灯) / cla_5 (暖阳心火盾): burns 10% own HP to ignite global
  *           `state.torch` (+30 torch, strips enemy stealth, relieves ally stress).
  *   2) grok_vamp (NO 0->3 bloodChalices build-spend bar!):
  *      -> Blood Tether Overdraft:
- *         - grk_3 (红酒血幕洒) / grk_1 (绯红恶语咒): binds Grok & target into a visible
+ *         - grk_3 (血宴幕帘) / grk_1 (绯红恶语咒): binds Grok & target into a visible
  *           `blood_siphon_transfer` link (ratio 0.45, 2T) via DDBattlefieldPrimitives:
  *           target taking dmg heals Grok, Grok taking dmg transfers 45% to target!
- *         - grk_2 (燃血利牙咬) / grk_5 (圣杯凝血爆): spends 12% own HP (high-wire overdraft)
+ *         - grk_2 (猩红噬咬) / grk_5 (圣杯凝血爆): spends 12% own HP (high-wire overdraft)
  *           for low-HP execution (<= 45% HP triggers bonus bleed + instant siphon
  *           burst / `blood_clot_bomb` detonation), zero personal 0->3 counter bar!
  * ============================================================================ */
@@ -102,7 +102,7 @@
 
     // Burn Own HP to Ignite Global Torch (+30) & Strip Stealth
     if (sid === 'cla_3' || sid === 'cla_5') {
-      const hpCost = Math.max(1, Math.round((actor.maxHp || 80) * 0.10));
+      const hpCost = Math.max(1, Math.round((actor.maxHp || 80) * (sid === 'cla_5' ? 0.05 : 0.10)));
       actor.hp = Math.max(1, (actor.hp || 1) - hpCost);
       const torchBefore = state.torch;
       const gain = sid === 'cla_3' ? 15 : 10;
@@ -204,7 +204,7 @@
       return {
         heroId: 'claude_flame',
         key: 'torchTrader',
-        label: isEnLang() ? (t >= 60 ? ('☀️ High Torch(' + t + ') · Smite Ready') : ('🕯️ Low Torch(' + t + ') · Ignite Torch')) : (t >= 60 ? ('☀️ 火把充裕(' + t + ')·可烧炬神罚') : ('🕯️ 火把偏暗(' + t + ')·宜燃血明炬照')),
+        label: isEnLang() ? (t >= 60 ? ('☀️ High Torch(' + t + ') · Smite Ready') : ('🕯️ Low Torch(' + t + ') · Ignite Torch')) : (t >= 60 ? ('☀️ 火把充裕(' + t + ')·可日冕裁决') : ('🕯️ 火把偏暗(' + t + ')·宜燃血圣灯')),
         tone: t >= 60 ? 'ready' : 'warn',
         isLegacyCounterBar: false,
       };

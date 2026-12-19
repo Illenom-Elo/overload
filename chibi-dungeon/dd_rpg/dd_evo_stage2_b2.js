@@ -13,35 +13,35 @@
   const HERO_STAGE2_AWAKENINGS_B2 = {
     minimax_conch: [
       {
-        idx: 0, id: 'mmx_s2_grand_amphitheater', zh: '深海剧场全阵音域', en: 'Grand Abyssal Amphitheater', nameEn: 'Grand Abyssal Amphitheater', icon: '🐚',
+        idx: 0, id: 'mmx_s2_grand_amphitheater', zh: '深海剧场', en: 'Abyssal Theater', nameEn: 'Abyssal Theater', icon: '🐚',
         primitive: 'tile_zone',
         rule: { resonanceStageCoversTwoRanks: true, allyActEchoesHeal: true },
         desc: '共鸣音域扩至相邻双格，格内队友出手触发群体减压。',
         synergyHook: '强弱拍切换瞬间，音域内队友获1回合反击或盾。'
       },
       {
-        idx: 1, id: 'mmx_s2_symphony_tempo', zh: '交响强弱双拍律', en: 'Symphony Dual-Beat Law', nameEn: 'Symphony Dual-Beat Law', icon: '🎵',
+        idx: 1, id: 'mmx_s2_symphony_tempo', zh: '交响双律', en: 'Symphony Cadence', nameEn: 'Symphony Cadence', icon: '🎵',
         primitive: 'stance_shift',
         rule: { forteStripsEnemyShield: true, pianoCleansesAllDots: true },
         desc: '强拍震碎敌盾与护卫；弱拍清全队1层流血/剧毒/灼烧。',
         synergyHook: '每次强弱拍切换，敌延迟和弦倒计时-1并回响。'
       },
       {
-        idx: 2, id: 'mmx_s2_siren_undertow', zh: '海妖暗流双拽阵', en: 'Siren Undertow Drag', nameEn: 'Siren Undertow Drag', icon: '🌊',
+        idx: 2, id: 'mmx_s2_siren_undertow', zh: '塞壬漩涡', en: 'Siren Undertow', nameEn: 'Siren Undertow', icon: '🌊',
         primitive: 'rank_disrupt',
         rule: { sirenPullsBack2ToFront: true, stunIfPulledIntoZone: true },
         desc: '海妖寒潮将敌后排双格拽至前排，入地形格眩晕1回合。',
         synergyHook: '诱潮拉阵后在敌新前排脚下埋1回合延迟和弦。'
       },
       {
-        idx: 3, id: 'mmx_s2_eternal_encore_bell', zh: '永续安可和弦钟', en: 'Eternal Encore Chime', nameEn: 'Eternal Encore Chime', icon: '🔔',
+        idx: 3, id: 'mmx_s2_eternal_encore_bell', zh: '永续钟鸣', en: 'Eternal Chime', nameEn: 'Eternal Chime', icon: '🔔',
         primitive: 'delayed_bomb',
         rule: { chordBombTriggersTwice: true, echoHealsLinkedAlly: true },
         desc: '延迟和弦引爆回放2次元素技，并为和声链回血减压。',
         synergyHook: '音域内队友触发元素反应，直接引爆全延迟和弦。'
       },
       {
-        idx: 4, id: 'mmx_s2_chorus_soul_link', zh: '潮汐合唱共鸣链', en: 'Tidal Chorus Soul-Link', nameEn: 'Tidal Chorus Soul-Link', icon: '🎼',
+        idx: 4, id: 'mmx_s2_chorus_soul_link', zh: '潮汐圣咏', en: 'Tidal Chorus', nameEn: 'Tidal Chorus', icon: '🎼',
         primitive: 'unit_link',
         rule: { harmonyLinkSharesFreeAction: true, preventStressCrit: true },
         desc: '和声链队友免疫压力暴击，切换强弱拍同步获盾净化。',
@@ -50,35 +50,35 @@
     ],
     kimi_moon: [
       {
-        idx: 0, id: 'kim_s2_eclipse_sniper_eye', zh: '月蚀全图锁喉眼', en: 'Eclipse Full-Rank Eye', nameEn: 'Eclipse Full-Rank Eye', icon: '🌙',
+        idx: 0, id: 'kim_s2_eclipse_sniper_eye', zh: '月蚀狙眼', en: 'Eclipse Eye', nameEn: 'Eclipse Eye', icon: '🌙',
         primitive: 'range_rewrite',
         rule: { snipeIgnoresStealthGuardAndProt: true, resetCooldownOnKill: true },
         desc: '月轮狙杀无视护卫潜行格挡，击杀悬赏目标再狙1次。',
         synergyHook: '撤步钩锁至4号位后，下发月轮狙变贯穿双目标。'
       },
       {
-        idx: 1, id: 'kim_s2_death_warrant_clock', zh: '银月死刑倒计时', en: 'Silver Death Warrant', nameEn: 'Silver Death Warrant', icon: '🎯',
+        idx: 1, id: 'kim_s2_death_warrant_clock', zh: '银月死令', en: 'Silver Warrant', nameEn: 'Silver Warrant', icon: '🎯',
         primitive: 'delayed_bomb',
         rule: { bountyBombExecutesBelow30Pct: true, transferBountyOnKill: true },
         desc: '悬赏定时印斩杀线升至30%血，斩杀转给最高血敌人。',
         synergyHook: '聚光格内敌人每回合末悬赏印倒计时额外-1。'
       },
       {
-        idx: 2, id: 'kim_s2_moonbeam_spotlight', zh: '皓月全域探照阵', en: 'Moonbeam Spotlight Grid', nameEn: 'Moonbeam Spotlight Grid', icon: '🔦',
+        idx: 2, id: 'kim_s2_moonbeam_spotlight', zh: '皓月照狱', en: 'Moonbeam Flare', nameEn: 'Moonbeam Flare', icon: '🔦',
         primitive: 'torch_trade',
         rule: { spotlightRevealsAllAndStripsDodge: true, torchGainOnMarkedHit: 10 },
-        desc: '月光照明弹令敌全闪避归0破潜，命中聚光格回10火把。',
+        desc: '月辉照明令敌全闪避归0破潜，命中聚光格回10火把。',
         synergyHook: '火把≥75时，新月封锁区扩至敌2–4号三格。'
       },
       {
-        idx: 3, id: 'kim_s2_grapple_ambush', zh: '女仆钩锁背刺阵', en: 'Grapple Backstab Matrix', nameEn: 'Grapple Backstab Matrix', icon: '🪝',
+        idx: 3, id: 'kim_s2_grapple_ambush', zh: '银钩伏杀', en: 'Grapple Ambush', nameEn: 'Grapple Ambush', icon: '🪝',
         primitive: 'rank_disrupt',
         rule: { grapplePullTriggersKillzone: true, grantStealthAtRank4: true },
         desc: '钩锁撤至4号位潜行1回合，被拖敌必吃沿途封锁补射。',
         synergyHook: '钩锁拖拽命中带悬赏定时印目标，立即提前引爆。'
       },
       {
-        idx: 4, id: 'kim_s2_crescent_crossfire', zh: '新月交叉火力网', en: 'Crescent Crossfire Net', nameEn: 'Crescent Crossfire Net', icon: '🌠',
+        idx: 4, id: 'kim_s2_crescent_crossfire', zh: '新月火网', en: 'Crescent Crossfire', nameEn: 'Crescent Crossfire', icon: '🌠',
         primitive: 'tile_zone',
         rule: { killzoneTriggersOnAllyPush: true, applyBleedAndMarkOnSnap: true },
         desc: '月轮封锁区在敌被推拉进出时补射，附流血与悬赏标。',
@@ -87,38 +87,38 @@
     ],
     glm_fox: [
       {
-        idx: 0, id: 'fox_s2_blackout_thesis', zh: '绝暗熄灯终章域', en: 'Pitch-Black Finale Domain', nameEn: 'Pitch-Black Finale Domain', icon: '🦊',
+        idx: 0, id: 'fox_s2_blackout_thesis', zh: '绝暗终章', en: 'Blackout Finale', nameEn: 'Blackout Finale', icon: '🦊',
         primitive: 'torch_trade',
         rule: { darkLectureSilencesTwoTurns: true, stealthPersistsOnAttack: true },
         desc: '低光≤35出手不破潜行，后排双格沉默延长至2回合。',
         synergyHook: '低光潜行埋设的狐火咒引爆时额外附加全场致盲。'
       },
       {
-        idx: 1, id: 'fox_s2_nine_tail_inferno', zh: '九尾狐火连环咒', en: 'Nine-Tail Foxfire Chain', nameEn: 'Nine-Tail Foxfire Chain', icon: '🔥',
+        idx: 1, id: 'fox_s2_nine_tail_inferno', zh: '九尾业火', en: 'Nine-Tail Inferno', nameEn: 'Nine-Tail Inferno', icon: '🔥',
         primitive: 'delayed_bomb',
         rule: { foxfireSpreadsOnDetonate: true, drainTorchOnDetonate: -10 },
         desc: '狐火咒引爆压暗10火把，向邻敌传染1回合次生狐火。',
-        synergyHook: '点穴步将带咒目标推至队尾，立刻引爆并冻结。'
+        synergyHook: '霜尾点穴将带咒目标推至队尾，立刻引爆并冻结。'
       },
       {
-        idx: 2, id: 'fox_s2_soul_archive_link', zh: '九尾秘典夺魂链', en: 'Nine-Tail Soul Archive', nameEn: 'Nine-Tail Soul Archive', icon: '⛓️',
+        idx: 2, id: 'fox_s2_soul_archive_link', zh: '秘典夺魂', en: 'Soul Archive', nameEn: 'Soul Archive', icon: '⛓️',
         primitive: 'unit_link',
         rule: { soulLinkStealsShieldAndCounter: true, mirrorStressToLinked: true },
         desc: '窃魂链除窃增益外，同步夺取敌盾/反击并转嫁压力。',
         synergyHook: '窃魂链期间迷雾反击冻结命中，吸干其全部护盾。'
       },
       {
-        idx: 3, id: 'fox_s2_phantom_mist_domain', zh: '幽影迷雾冰封域', en: 'Phantom Frostmist Domain', nameEn: 'Phantom Frostmist Domain', icon: '🌫️',
+        idx: 3, id: 'fox_s2_phantom_mist_domain', zh: '幽雾冰封', en: 'Phantom Frostmist', nameEn: 'Phantom Frostmist', icon: '🌫️',
         primitive: 'tile_zone',
         rule: { foxMistCoversBackTwoRanks: true, counterFreezePiercesRes: true },
         desc: '幽影迷雾格覆我方3–4号双格，落空反手冻结无视抗性。',
         synergyHook: '反手冻结触发瞬间，自动向攻击者补埋狐火咒。'
       },
       {
-        idx: 4, id: 'fox_s2_frost_meridian_break', zh: '寒霜封脉错位掌', en: 'Frost Meridian Palm', nameEn: 'Frost Meridian Palm', icon: '❄️',
+        idx: 4, id: 'fox_s2_frost_meridian_break', zh: '寒霜断脉', en: 'Frost Meridian', nameEn: 'Frost Meridian', icon: '❄️',
         primitive: 'rank_disrupt',
         rule: { acupointBlocksEnemyTelegraph: true, pushTriggersAllTraps: true },
-        desc: '寒霜点穴打断蓄力预告并封脉1回合，击退触发全陷阱。',
+        desc: '霜尾点穴打断蓄力预告并封脉1回合，击退触发全陷阱。',
         synergyHook: '打断预告后立刻刷新GLM 狐狸潜行与1回合迷雾格。'
       },
     ],

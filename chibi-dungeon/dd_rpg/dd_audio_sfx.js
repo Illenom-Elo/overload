@@ -407,6 +407,7 @@
       if (global.DDEvents && typeof global.DDEvents.on === 'function') {
         global.DDEvents.on('combat:hit', function (ev) {
           if (ev && (ev.isCrit || ev.isUlt || ev.isBossSkill)) playSfx('crit_spotlight');
+          else if (ev && ev.blocked) playSfx('shield_block', { gainScale: 0.90 });
           else if (ev && ev.isHeavy) playSfx('hit_heavy');
           else playSfx('hit');
         });
@@ -436,6 +437,7 @@
         global.DDEvents.on('combat:sot_tick', function (ev) { playSfx(selectCombatAudioCue('sot_tick', ev).cueKey); });
         global.DDEvents.on('combat:deaths_door_save', function () { playSfx('deaths_door_save'); });
         global.DDEvents.on('combat:heal', function () { playSfx('heal'); });
+        global.DDEvents.on('combat:crit_heal', function () { playSfx('virtue_chime', { gainScale: 0.95, pitchMul: 1.08 }); });
         global.DDEvents.on('combat:stress', function () { playSfx('stress'); });
         global.DDEvents.on('combat:deaths_door', function () { playSfx('deaths_door'); });
         global.DDEvents.on('combat:boss_phase2', function () { playSfx('boss_phase2'); });
@@ -446,6 +448,7 @@
         global.DDEvents.on('combat:unit_displaced', function () { playSfx('dodge'); });
         global.DDEvents.on('combat:virtue_rally', function () { playSfx('virtue_chime'); });
         global.DDEvents.on('combat:encounter_surprise', function (ev) { playSfx(ev && ev.ambushed ? 'affliction_toll' : 'virtue_chime'); });
+        global.DDEvents.on('combat:trinket_proc', function () { playSfx('virtue_chime', { gainScale: 0.72 }); });
         global.DDEvents.on('log:add', function (ev) {
           var cue = resolveAudioCueForLog(ev && ev.msg);
           if (cue) playSfx(cue);
@@ -567,19 +570,6 @@
         if (!ev || !ev.heroId) return;
         var cue = selectHeroSignatureAudioCue(ev.heroId, ev.kind);
         if (cue && cue.ok) playSfx(cue.cueKey, { gainScale: (ev.kind && Object.prototype.hasOwnProperty.call(SIG_BURST_KINDS, ev.kind)) ? 0.92 : 0.72, pitchMul: cue.pitchMul });
-      } catch (_e) {}
-    });
-    global.DDEvents.on('combat:dodge', function () {
-      try { playSfx('dodge', { gainScale: 0.88 }); } catch (_e) {}
-    });
-    global.DDEvents.on('combat:kill', function () {
-      try { playSfx('kill_execute', { gainScale: 0.92 }); } catch (_e) {}
-    });
-    global.DDEvents.on('combat:hit', function (ev) {
-      try {
-        if (!ev) return;
-        if (ev.isCrit) playSfx('crit_spotlight', { gainScale: 0.96 });
-        else if (ev.blocked) playSfx('shield_block', { gainScale: 0.90 });
       } catch (_e) {}
     });
     global.DDEvents.on('audio:status', function (ev) {

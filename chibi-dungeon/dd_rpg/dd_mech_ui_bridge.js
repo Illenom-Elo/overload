@@ -446,18 +446,21 @@
     const info = getHeroEvoBranches(hero);
     if (!info) return '';
     const uid = (hero && (hero.uid || hero.id)) || info.heroId;
-    const _isEn = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') || (global && (global.DD_LANG === 'en' || (global.state && global.state.lang === 'en'))) || (typeof localStorage !== 'undefined' && localStorage.getItem('dd_lang') === 'en');
+    const _isEn = _isBridgeEn();
     const renderCard = (b) => {
       const isSelected = info.activeBranch === b.key;
       const brLbl = b.key === 'branchA' ? (_isEn ? 'Branch A' : '分支 A') : (_isEn ? 'Branch B' : '分支 B');
       const ctaLbl = isSelected ? (_isEn ? 'Active Branch' : '已装配机制') : (_isEn ? 'Switch Branch' : '切换此分支');
+      const hookTxt = _isEn ? (b.hookEn || hookLabel(b.hook) || b.hookZh) : b.hookZh;
+      const nameTxt = _isEn ? (b.nameEn || b.name) : b.name;
+      const descTxt = _isEn ? (b.descEn || b.desc) : b.desc;
       return (
         '<div class="dd-evo-branch-card' + (isSelected ? ' is-selected' : '') + '" data-evo-id="' + escHtml(b.evoId) + '">' +
           '<div class="dd-evo-branch-head">' +
-            '<span class="dd-evo-branch-tag">' + brLbl + ' · ' + escHtml(b.hookZh) + '</span>' +
-            '<strong>' + escHtml(b.name) + '</strong>' +
+            '<span class="dd-evo-branch-tag">' + brLbl + ' · ' + escHtml(hookTxt) + '</span>' +
+            '<strong>' + escHtml(nameTxt) + '</strong>' +
           '</div>' +
-          '<div class="dd-evo-branch-desc">' + escHtml(b.desc) + '</div>' +
+          '<div class="dd-evo-branch-desc">' + escHtml(descTxt) + '</div>' +
           '<button class="q-btn ' + (isSelected ? 'q-btn-gold' : 'q-btn-mint') + '" data-evo-branch="' + escHtml(uid) + ':' + escHtml(b.key) + '">' +
             ctaLbl +
           '</button>' +

@@ -134,6 +134,7 @@
     "id": "northern_frost",
     "zh_name": "极北霜林·黑森冰原",
     "en_name": "Northern Frost & Blackwood",
+    "short_en": "Northern Frost",
     "factions": [
       "norse",
       "slavic"
@@ -318,6 +319,7 @@
     "id": "celtic_mists",
     "zh_name": "迷雾荒原·翡翠异界",
     "en_name": "Celtic Mists & Otherworld",
+    "short_en": "Celtic Mists",
     "factions": [
       "celtic"
     ],
@@ -439,6 +441,7 @@
     "id": "mediterranean_hades",
     "zh_name": "冥河神殿·地中海废土",
     "en_name": "Hades & Duat Sanctuaries",
+    "short_en": "Styx & Duat",
     "factions": [
       "greek",
       "egyptian"
@@ -611,6 +614,7 @@
     "id": "ancient_cradle",
     "zh_name": "两河圣域·须弥魔狱",
     "en_name": "Mesopotamian & Vedic Crucible",
+    "short_en": "Ancient Cradle",
     "factions": [
       "sumerian",
       "indian"
@@ -783,6 +787,7 @@
     "id": "yomi_hyakki",
     "zh_name": "逢魔东瀛·黄泉百鬼",
     "en_name": "Yomi & Hyakki Yagyo",
+    "short_en": "Yomi Hyakki",
     "factions": [
       "japanese"
     ],
@@ -904,6 +909,7 @@
     "id": "mesoamerica_eclipse",
     "zh_name": "日蚀神庙·米克特兰死界",
     "en_name": "Eclipse Pyramid & Mictlan",
+    "short_en": "Eclipse Temple",
     "factions": [
       "aztec"
     ],
@@ -1025,6 +1031,7 @@
     "id": "rlyeh_abyss",
     "zh_name": "拉莱耶深渊·极暗禁区",
     "en_name": "R'lyeh & The Darkest Abyss",
+    "short_en": "R'lyeh Abyss",
     "factions": [
       "cthulhu"
     ],
@@ -1148,7 +1155,7 @@
   const DD_DIFFICULTIES = {
     apprentice: { id: 'apprentice', zh: '学徒 (Lv.1)', hpMul: 6.95, dmgMul: 1.72, accAdd: 2, dodgeAdd: 2, protAdd: 2, resAdd: 0, spdAdd: 0, stressMul: 1.35, lootMul: 1.0 },
     veteran:    { id: 'veteran',    zh: '老兵 (Lv.3)', hpMul: 8.75, dmgMul: 3.40, accAdd: 8, dodgeAdd: 6, protAdd: 9, resAdd: 6, spdAdd: 2, stressMul: 2.58, lootMul: 1.35 },
-    champion:   { id: 'champion',   zh: '冠军 (Lv.5)', hpMul: 12.65, dmgMul: 8.85, accAdd: 26, dodgeAdd: 17, protAdd: 19, resAdd: 22, spdAdd: 9, stressMul: 3.40, lootMul: 1.75 },
+    champion:   { id: 'champion',   zh: '冠军 (Lv.5)', hpMul: 12.88, dmgMul: 8.85, accAdd: 26, dodgeAdd: 17, protAdd: 19, resAdd: 22, spdAdd: 9, stressMul: 3.45, lootMul: 1.75 },
     darkest:    { id: 'darkest',    zh: '极暗 (Lv.6)', hpMul: 15.00, dmgMul: 16.80, accAdd: 40, dodgeAdd: 18, protAdd: 24, resAdd: 44, spdAdd: 12, stressMul: 3.60, lootMul: 2.25 }
   };
   const DD_TORCH_BRACKETS = [
@@ -1985,7 +1992,7 @@
     "stats": {
       "maxHp": 56,
       "dodge": 8,
-      "prot": 16,
+      "prot": 17,
       "spd": 4,
       "deathblowResist": 75
     },
@@ -2022,9 +2029,9 @@
           2
         ],
         "targetScope": "single",
-        "dmgMin": 24,
-        "dmgMax": 32,
-        "acc": 90,
+        "dmgMin": 13,
+        "dmgMax": 17,
+        "acc": 88,
         "crit": 12,
         "effects": [
           {
@@ -2168,9 +2175,9 @@
           2
         ],
         "targetScope": "front2",
-        "dmgMin": 14,
-        "dmgMax": 20,
-        "acc": 92,
+        "dmgMin": 11,
+        "dmgMax": 15,
+        "acc": 88,
         "crit": 8,
         "effects": [
           {
@@ -2206,7 +2213,7 @@
       2
     ],
     "stats": {
-      "maxHp": 64,
+      "maxHp": 65,
       "dodge": 8,
       "prot": 24,
       "spd": 5,
@@ -2248,8 +2255,8 @@
           3
         ],
         "targetScope": "front2",
-        "dmgMin": 11,
-        "dmgMax": 15,
+        "dmgMin": 10,
+        "dmgMax": 14,
         "acc": 95,
         "crit": 6,
         "effects": [
@@ -2294,7 +2301,7 @@
         "effects": [
           {
             "type": "heatVent",
-            "baseProt": 25,
+            "baseProt": 29,
             "protPerHeat": 8,
             "dur": 2
           },
@@ -2323,9 +2330,9 @@
           2
         ],
         "targetScope": "single",
-        "dmgMin": 12,
+        "dmgMin": 11,
         "dmgMax": 15,
-        "acc": 95,
+        "acc": 88,
         "crit": 10,
         "effects": [
           {
@@ -2390,9 +2397,9 @@
           3
         ],
         "targetScope": "single",
-        "dmgMin": 15,
-        "dmgMax": 18,
-        "acc": 95,
+        "dmgMin": 13,
+        "dmgMax": 16,
+        "acc": 89,
         "crit": 10,
         "effects": [
           {
@@ -2548,8 +2555,8 @@
         ],
         "targetScope": "single",
         "dmgMin": 9,
-        "dmgMax": 14,
-        "acc": 98,
+        "dmgMax": 15,
+        "acc": 100,
         "crit": 8,
         "effects": [
           {
@@ -2662,7 +2669,7 @@
         "targetScope": "single",
         "dmgMin": 7,
         "dmgMax": 11,
-        "acc": 98,
+        "acc": 100,
         "crit": 10,
         "cooldown": 1,
         "effects": [
@@ -2678,7 +2685,7 @@
         "id": "cla_5",
         "name": "炽阳心盾",
         "en_name": "Solar Aegis",
-        "en_desc": "Spends 10% HP to raise Torch by 20, shield the party with Sun Ward, and soothe Stress.",
+        "en_desc": "Spends 5% HP to raise Torch by 20, shield the party with Sun Ward, apply scaling Regen, and soothe Stress.",
         "icon": "🛡️",
         "type": "buff",
         "element": null,
@@ -2744,7 +2751,7 @@
             "chance": 70
           }
         ],
-        "desc": "降智弱化技：失去焚典日冕罚，只能擦出微弱火星。"
+        "desc": "降智弱化技：失去日冕裁决，只能擦出微弱火星。"
       },
       {
         "id": "cla_d2",
@@ -2796,9 +2803,9 @@
       3
     ],
     "stats": {
-      "maxHp": 40,
-      "dodge": 24,
-      "prot": 5,
+      "maxHp": 38,
+      "dodge": 29,
+      "prot": 4,
       "spd": 10,
       "deathblowResist": 67
     },
@@ -2875,9 +2882,9 @@
           4
         ],
         "targetScope": "single",
-        "dmgMin": 11,
-        "dmgMax": 14,
-        "acc": 98,
+        "dmgMin": 12,
+        "dmgMax": 16,
+        "acc": 101,
         "crit": 16,
         "effects": [
           {
@@ -2908,9 +2915,9 @@
           4
         ],
         "targetScope": "single",
-        "dmgMin": 7,
-        "dmgMax": 11,
-        "acc": 98,
+        "dmgMin": 8,
+        "dmgMax": 12,
+        "acc": 100,
         "crit": 12,
         "effects": [
           {
@@ -2940,8 +2947,8 @@
           3
         ],
         "targetScope": "single",
-        "dmgMin": 8,
-        "dmgMax": 13,
+        "dmgMin": 9,
+        "dmgMax": 14,
         "acc": 96,
         "crit": 14,
         "effects": [
@@ -2974,8 +2981,8 @@
           4
         ],
         "targetScope": "single",
-        "dmgMin": 6,
-        "dmgMax": 10,
+        "dmgMin": 7,
+        "dmgMax": 11,
         "acc": 96,
         "crit": 10,
         "effects": [
@@ -3070,9 +3077,9 @@
       3
     ],
     "stats": {
-      "maxHp": 44,
-      "dodge": 20,
-      "prot": 6,
+      "maxHp": 48,
+      "dodge": 18,
+      "prot": 9,
       "spd": 9,
       "deathblowResist": 70
     },
@@ -3259,7 +3266,7 @@
         "targetScope": "single",
         "dmgMin": 11,
         "dmgMax": 18,
-        "acc": 96,
+        "acc": 89,
         "crit": 14,
         "cooldown": 1,
         "effects": [
@@ -3367,181 +3374,193 @@
     },
     "fixedSkillId": "mmx_passive",
     "fixedPassive": {
-          "id": "mmx_double_beat",
-          "name": "双拍节拍奏",
+      "id": "mmx_double_beat",
+      "name": "双拍节拍奏",
       "en_name": "Dual Cadence",
       "en_desc": "Alternates Chord & Forte beats; switching skills chains harmony for -4 Stress and +4 HP.",
-          "desc": "在【和弦】与【强音】节拍间交替施法；换技触发音律连携，减压4点并回血4点。"
+      "desc": "在【和弦】与【强音】节拍间交替施法；换技触发音律连携，减压4点并回血4点。"
     },
     "skills": [
-          {
-                "id": "mmx_1",
-                "name": "螺音穿刺",
+      {
+        "id": "mmx_1",
+        "name": "螺音穿刺",
         "en_name": "Sonic Lance",
         "en_desc": "Chord: 2T Mark & -8 Stress. Forte: ignores 30% Armor, bonus DMG, and knockback.",
         "icon": "🐚",
-                "type": "ranged",
-                "fromRanks": [
-                      2,
-                      3,
-                      4
-                ],
-                "targetRanks": [
-                      1,
-                      2,
-                      3
-                ],
-                "targetScope": "single",
-                "acc": 95,
-                "dmgMin": 6,
-                "dmgMax": 10,
-                "crit": 8,
-                "stress": 0,
-                "effects": [{"type": "conchBeat"}],
-                "desc": "【和弦】挂2回合【标记】并减压8点；【强音】无视30%护甲增伤并击退。"
-          },
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetScope": "single",
+        "acc": 95,
+        "dmgMin": 6,
+        "dmgMax": 10,
+        "crit": 8,
+        "stress": 0,
+        "effects": [
           {
-                "id": "mmx_2",
-                "name": "潮汐愈曲",
+            "type": "conchBeat"
+          }
+        ],
+        "desc": "【和弦】挂2回合【标记】并减压8点；【强音】无视30%护甲增伤并击退。"
+      },
+      {
+        "id": "mmx_2",
+        "name": "潮汐愈曲",
         "en_name": "Tidal Hymn",
         "en_desc": "Heals an ally and lays 2T Acoustic tile; Chord also cleanses DoTs.",
         "icon": "💧",
-                "type": "heal",
-                "fromRanks": [
-                      2,
-                      3,
-                      4
-                ],
-                "targetRanks": [
-                      1,
-                      2,
-                      3,
-                      4
-                ],
-                "targetScope": "ally",
-                "acc": 100,
-                "dmgMin": 0,
-                "dmgMax": 0,
-                "crit": 0,
-                "stress": 0,
-                "cooldown": 2,
-                "effects": [
-                      {
-                            "type": "heal",
-                            "min": 9,
-                            "max": 14
-                      }
-                ],
-                "desc": "治疗指定队友并铺设2回合音域格；【和弦】状态下额外净化持续伤害。"
-          },
+        "type": "heal",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "ally",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "cooldown": 2,
+        "effects": [
           {
-                "id": "mmx_3",
-                "name": "珊瑚双斩",
+            "type": "heal",
+            "min": 9,
+            "max": 14
+          }
+        ],
+        "desc": "治疗指定队友并铺设2回合音域格；【和弦】状态下额外净化持续伤害。"
+      },
+      {
+        "id": "mmx_3",
+        "name": "珊瑚双斩",
         "en_name": "Coral Twin-Cut",
         "en_desc": "Strikes enemy front 2 ranks and shifts to Forte; Forte also applies Vulnerable & Armor shred.",
         "icon": "🪸",
-                "type": "ranged",
-                "fromRanks": [
-                      2,
-                      3,
-                      4
-                ],
-                "targetRanks": [
-                      1,
-                      2
-                ],
-                "targetScope": "front2",
-                "acc": 93,
-                "dmgMin": 5,
-                "dmgMax": 8,
-                "crit": 7,
-                "stress": 0,
-                "cooldown": 1,
-                "effects": [{"type": "conchCrescendo"}],
-                "desc": "打击敌方前排2人并切换为强拍激昂态；【强音】下额外施加易伤与破甲。"
-          },
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2
+        ],
+        "targetScope": "front2",
+        "acc": 93,
+        "dmgMin": 5,
+        "dmgMax": 8,
+        "crit": 7,
+        "stress": 0,
+        "cooldown": 1,
+        "effects": [
           {
-                "id": "mmx_4",
-                "name": "塞壬寒歌",
+            "type": "conchCrescendo"
+          }
+        ],
+        "desc": "打击敌方前排2人并切换为强拍激昂态；【强音】下额外施加易伤与破甲。"
+      },
+      {
+        "id": "mmx_4",
+        "name": "塞壬寒歌",
         "en_name": "Siren Dirge",
         "en_desc": "Shocks & slows all foes; Chord heals 5 party Stress, Forte boosts DMG & CRIT.",
         "icon": "🎵",
-                "type": "ranged",
-                "fromRanks": [
-                      2,
-                      3,
-                      4
-                ],
-                "targetRanks": [
-                      1,
-                      2,
-                      3,
-                      4
-                ],
-                "targetScope": "all",
-                "acc": 94,
-                "dmgMin": 4,
-                "dmgMax": 7,
-                "crit": 6,
-                "stress": 0,
-                "cooldown": 2,
-                "effects": [
-                      {
-                            "type": "shock",
-                            "dur": 2,
-                            "chance": 115
-                      },
-                      {
-                            "type": "debuff",
-                            "stat": "spd",
-                            "val": -3,
-                            "dur": 2,
-                            "chance": 115
-                      },
-          {"type": "stressHeal", "val": 5, "harmonyOnly": true}
-                ],
-                "desc": "对敌方全体施加感电与减速；【和弦】全队减压5点，【强音】增伤提暴。"
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all",
+        "acc": 94,
+        "dmgMin": 4,
+        "dmgMax": 7,
+        "crit": 6,
+        "stress": 0,
+        "cooldown": 2,
+        "effects": [
+          {
+            "type": "shock",
+            "dur": 2,
+            "chance": 115
           },
           {
-                "id": "mmx_5",
-                "name": "螺壳共鸣",
+            "type": "debuff",
+            "stat": "spd",
+            "val": -3,
+            "dur": 2,
+            "chance": 115
+          },
+          {
+            "type": "stressHeal",
+            "val": 5,
+            "harmonyOnly": true
+          }
+        ],
+        "desc": "对敌方全体施加感电与减速；【和弦】全队减压5点，【强音】增伤提暴。"
+      },
+      {
+        "id": "mmx_5",
+        "name": "螺壳共鸣",
         "en_name": "Shell Ward",
         "en_desc": "Grants ally +16% Armor, 2T Riposte, and delayed chord; Forte also staggers foes.",
         "icon": "🛡️",
-                "type": "buff",
-                "fromRanks": [
-                      1,
-                      2,
-                      3,
-                      4
-                ],
-                "targetRanks": [
-                      1,
-                      2,
-                      3,
-                      4
-                ],
-                "targetScope": "ally",
-                "acc": 100,
-                "dmgMin": 0,
-                "dmgMax": 0,
-                "crit": 0,
-                "stress": 0,
-                "cooldown": 3,
-                "effects": [
-                      {
-                            "type": "buff",
-                            "stat": "prot",
-                            "val": 16,
-                            "dur": 2
-                      },
-                      {
-                            "type": "torchDelta",
-                            "val": 10
-                      }
-                ],
-                "desc": "为队友加16%护甲与2回合反击并埋延迟和弦；【强音】额外震荡敌人。"
+        "type": "buff",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "ally",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "cooldown": 3,
+        "effects": [
+          {
+            "type": "buff",
+            "stat": "prot",
+            "val": 16,
+            "dur": 2
+          },
+          {
+            "type": "torchDelta",
+            "val": 10
           }
+        ],
+        "desc": "为队友加16%护甲与2回合反击并埋延迟和弦；【强音】额外震荡敌人。"
+      }
     ],
     "degradedSkills": [
       {
@@ -3665,7 +3684,7 @@
           4
         ],
         "targetScope": "single",
-        "acc": 98,
+        "acc": 101,
         "dmgMin": 12,
         "dmgMax": 19,
         "crit": 20,
@@ -3924,9 +3943,9 @@
       4
     ],
     "stats": {
-      "maxHp": 54,
+      "maxHp": 44,
       "dodge": 26,
-      "prot": 12,
+      "prot": 7,
       "spd": 10,
       "deathblowResist": 67
     },
@@ -4013,7 +4032,7 @@
           4
         ],
         "targetScope": "all",
-        "acc": 92,
+        "acc": 88,
         "dmgMin": 9,
         "dmgMax": 14,
         "crit": 12,
@@ -4056,7 +4075,7 @@
           4
         ],
         "targetScope": "single",
-        "acc": 98,
+        "acc": 100,
         "dmgMin": 16,
         "dmgMax": 22,
         "crit": 22,
@@ -4130,7 +4149,7 @@
           2
         ],
         "targetScope": "single",
-        "acc": 92,
+        "acc": 89,
         "dmgMin": 9,
         "dmgMax": 14,
         "crit": 14,
@@ -4497,8 +4516,8 @@
       3
     ],
     "stats": {
-      "maxHp": 41,
-      "dodge": 22,
+      "maxHp": 43,
+      "dodge": 25,
       "prot": 8,
       "spd": 10,
       "deathblowResist": 70
@@ -4538,8 +4557,8 @@
         ],
         "targetScope": "single",
         "acc": 96,
-        "dmgMin": 14,
-        "dmgMax": 21,
+        "dmgMin": 15,
+        "dmgMax": 23,
         "crit": 16,
         "stress": 0,
         "effects": [
@@ -4572,9 +4591,9 @@
           2
         ],
         "targetScope": "single",
-        "acc": 98,
-        "dmgMin": 20,
-        "dmgMax": 29,
+        "acc": 100,
+        "dmgMin": 22,
+        "dmgMax": 32,
         "crit": 26,
         "stress": 0,
         "effects": [
@@ -4616,9 +4635,9 @@
           3
         ],
         "targetScope": "single",
-        "acc": 98,
-        "dmgMin": 16,
-        "dmgMax": 25,
+        "acc": 90,
+        "dmgMin": 18,
+        "dmgMax": 28,
         "crit": 25,
         "stress": 0,
         "effects": [
@@ -4647,8 +4666,8 @@
         ],
         "targetScope": "single",
         "acc": 94,
-        "dmgMin": 15,
-        "dmgMax": 20,
+        "dmgMin": 16,
+        "dmgMax": 22,
         "crit": 14,
         "stress": 0,
         "effects": [
@@ -4724,9 +4743,9 @@
       4
     ],
     "stats": {
-      "maxHp": 54,
+      "maxHp": 46,
       "dodge": 17,
-      "prot": 15,
+      "prot": 10,
       "spd": 7,
       "deathblowResist": 72
     },
@@ -4739,233 +4758,233 @@
       "move": 50
     },
     "fixedPassive": {
-          "id": "lla_pact_exchange",
-          "name": "承伤反咒契",
+      "id": "lla_pact_exchange",
+      "name": "承伤反咒契",
       "en_name": "Hex Exchange",
       "en_desc": "Trades own Stress, HP, or DoTs for potent hexes and reflects all self-DoTs back at foes.",
-          "desc": "以自身压力、生命或持续伤害换取强力诅咒，并将自身全部持续伤害反噬给敌人。"
+      "desc": "以自身压力、生命或持续伤害换取强力诅咒，并将自身全部持续伤害反噬给敌人。"
     },
     "skills": [
-          {
-                "id": "lla_1",
-                "name": "衰变锁链",
+      {
+        "id": "lla_1",
+        "name": "衰变锁链",
         "en_name": "Decay Chain",
         "en_desc": "Takes +8 Stress to pull, stun & Decay target; at >=40 Stress also applies Vulnerable & 40% Armor shred.",
         "icon": "⛓️",
-                "type": "ranged",
-                "fromRanks": [
-                      2,
-                      3,
-                      4
-                ],
-                "targetRanks": [
-                      1,
-                      2,
-                      3,
-                      4
-                ],
-                "targetScope": "single",
-                "acc": 94,
-                "dmgMin": 10,
-                "dmgMax": 15,
-                "crit": 8,
-                "stress": 0,
-                "effects": [
-                      {
-                            "type": "stun",
-                            "chance": 135
-                      },
-                      {
-                            "type": "pull",
-                            "amount": 2,
-                            "chance": 130
-                      },
-                      {
-                            "type": "curse",
-                            "dur": 3,
-                            "chance": 140
-                      }
-                ],
-                "desc": "自身增压8点，拉近眩晕目标并挂衰变；自身压力≥40时附易伤并破甲40%。"
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "acc": 89,
+        "dmgMin": 10,
+        "dmgMax": 15,
+        "crit": 8,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "stun",
+            "chance": 135
           },
           {
-                "id": "lla_2",
-                "name": "割血破抗",
+            "type": "pull",
+            "amount": 2,
+            "chance": 130
+          },
+          {
+            "type": "curse",
+            "dur": 3,
+            "chance": 140
+          }
+        ],
+        "desc": "自身增压8点，拉近眩晕目标并挂衰变；自身压力≥40时附易伤并破甲40%。"
+      },
+      {
+        "id": "lla_2",
+        "name": "割血破抗",
         "en_name": "Blood Hex",
         "en_desc": "Spends 12% HP & self-Bleeds to shred all foes Resist, inflict Void, and -12% Armor.",
         "icon": "🩸",
-                "type": "ranged",
-                "fromRanks": [
-                      3,
-                      4
-                ],
-                "targetRanks": [
-                      1,
-                      2,
-                      3,
-                      4
-                ],
-                "targetScope": "all",
-                "acc": 93,
-                "dmgMin": 8,
-                "dmgMax": 12,
-                "crit": 5,
-                "stress": 0,
-                "cooldown": 3,
-                "effects": [
-                      {
-                            "type": "debuff",
-                            "stat": "res_all",
-                            "val": -25,
-                            "dur": 2,
-                            "chance": 140
-                      },
-                      {
-                            "type": "void",
-                            "dur": 3,
-                            "chance": 125
-                      },
-                      {
-                            "type": "debuff",
-                            "stat": "spd",
-                            "val": -4,
-                            "dur": 3,
-                            "chance": 130
-                      }
-                ],
-                "desc": "自身消耗12%生命并承流血，换取敌方全体降抗、挂虚空并破甲12%。"
+        "type": "ranged",
+        "fromRanks": [
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all",
+        "acc": 88,
+        "dmgMin": 8,
+        "dmgMax": 12,
+        "crit": 5,
+        "stress": 0,
+        "cooldown": 3,
+        "effects": [
+          {
+            "type": "debuff",
+            "stat": "res_all",
+            "val": -25,
+            "dur": 2,
+            "chance": 140
           },
           {
-                "id": "lla_3",
-                "name": "噬毒疗伤",
+            "type": "void",
+            "dur": 3,
+            "chance": 125
+          },
+          {
+            "type": "debuff",
+            "stat": "spd",
+            "val": -4,
+            "dur": 3,
+            "chance": 130
+          }
+        ],
+        "desc": "自身消耗12%生命并承流血，换取敌方全体降抗、挂虚空并破甲12%。"
+      },
+      {
+        "id": "lla_3",
+        "name": "噬毒疗伤",
         "en_name": "Venom Siphon",
         "en_desc": "Heals ally, absorbs all their DoTs onto self, and deals True DMG to foes per stack absorbed.",
         "icon": "💚",
-                "type": "heal",
-                "fromRanks": [
-                      3,
-                      4
-                ],
-                "targetRanks": [
-                      1,
-                      2,
-                      3,
-                      4
-                ],
-                "targetScope": "ally",
-                "acc": 100,
-                "dmgMin": 0,
-                "dmgMax": 0,
-                "crit": 0,
-                "stress": 0,
-                "cooldown": 3,
-                "effects": [
-                      {
-                            "type": "heal",
-                            "min": 10,
-                            "max": 16
-                      },
-                      {
-                            "type": "buff",
-                            "stat": "prot",
-                            "val": 10,
-                            "dur": 2
-                      },
-                      {
-                            "type": "hot",
-                            "val": 3,
-                            "dur": 3,
-                            "stacks": 1
-                      },
-                      {
-                            "type": "sot",
-                            "val": 6,
-                            "dur": 3,
-                            "stacks": 1
-                      }
-                ],
-                "desc": "治疗队友并将目标全部持续伤害吸至自身，再按吸收层数对敌人造成真实伤害。"
+        "type": "heal",
+        "fromRanks": [
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "ally",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "cooldown": 3,
+        "effects": [
+          {
+            "type": "heal",
+            "min": 10,
+            "max": 16
           },
           {
-                "id": "lla_4",
-                "name": "血咒增幅",
+            "type": "buff",
+            "stat": "prot",
+            "val": 10,
+            "dur": 2
+          },
+          {
+            "type": "hot",
+            "val": 3,
+            "dur": 3,
+            "stacks": 1
+          },
+          {
+            "type": "sot",
+            "val": 6,
+            "dur": 3,
+            "stacks": 1
+          }
+        ],
+        "desc": "治疗队友并将目标全部持续伤害吸至自身，再按吸收层数对敌人造成真实伤害。"
+      },
+      {
+        "id": "lla_4",
+        "name": "血咒增幅",
         "en_name": "Blood Oath",
         "en_desc": "Grants ally +32% DMG & +12% CRIT with Blood Oath link, then steps forward 1 rank.",
         "icon": "🔥",
-                "type": "buff",
-                "fromRanks": [
-                      3,
-                      4
-                ],
-                "targetRanks": [
-                      1,
-                      2,
-                      3,
-                      4
-                ],
-                "targetScope": "ally",
-                "acc": 100,
-                "dmgMin": 0,
-                "dmgMax": 0,
-                "crit": 0,
-                "stress": 0,
-                "cooldown": 2,
-                "effects": [
-                      {
-                            "type": "buff",
-                            "stat": "dmgPct",
-                            "val": 32,
-                            "dur": 2
-                      },
-                      {
-                            "type": "buff",
-                            "stat": "crit",
-                            "val": 12,
-                            "dur": 2
-                      }
-                ],
-                "desc": "赋予队友32%伤害加成与12%暴击并建立血咒链接，施放后自身前移1格。"
+        "type": "buff",
+        "fromRanks": [
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "ally",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "cooldown": 2,
+        "effects": [
+          {
+            "type": "buff",
+            "stat": "dmgPct",
+            "val": 32,
+            "dur": 2
           },
           {
-                "id": "lla_5",
-                "name": "剧毒反噬",
+            "type": "buff",
+            "stat": "crit",
+            "val": 12,
+            "dur": 2
+          }
+        ],
+        "desc": "赋予队友32%伤害加成与12%暴击并建立血咒链接，施放后自身前移1格。"
+      },
+      {
+        "id": "lla_5",
+        "name": "剧毒反噬",
         "en_name": "Plague Backlash",
         "en_desc": "Inflicts Blight & Decay, reflects all self-DoTs to foes with True DMG, and vents Stress at high Stress.",
         "icon": "☠️",
-                "type": "ranged",
-                "fromRanks": [
-                      1,
-                      2,
-                      3
-                ],
-                "targetRanks": [
-                      1,
-                      2,
-                      3,
-                      4
-                ],
-                "targetScope": "single",
-                "acc": 94,
-                "dmgMin": 12,
-                "dmgMax": 18,
-                "crit": 8,
-                "stress": 0,
-                "cooldown": 2,
-                "effects": [
-                      {
-                            "type": "blight",
-                            "dmg": 6,
-                            "dur": 2,
-                            "chance": 120
-                      },
-                      {
-                            "type": "curse",
-                            "dur": 3,
-                            "chance": 125
-                      }
-                ],
-                "desc": "挂剧毒与衰变，将自身全部持续伤害反噬给敌人并附真伤，高压时可顺势泄压。"
+        "type": "ranged",
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "acc": 88,
+        "dmgMin": 12,
+        "dmgMax": 18,
+        "crit": 8,
+        "stress": 0,
+        "cooldown": 2,
+        "effects": [
+          {
+            "type": "blight",
+            "dmg": 6,
+            "dur": 2,
+            "chance": 120
+          },
+          {
+            "type": "curse",
+            "dur": 3,
+            "chance": 125
           }
+        ],
+        "desc": "挂剧毒与衰变，将自身全部持续伤害反噬给敌人并附真伤，高压时可顺势泄压。"
+      }
     ]
   },
   {
@@ -4984,9 +5003,9 @@
       4
     ],
     "stats": {
-      "maxHp": 51,
+      "maxHp": 42,
       "dodge": 28,
-      "prot": 12,
+      "prot": 6,
       "spd": 11,
       "deathblowResist": 70
     },
@@ -5154,7 +5173,7 @@
           4
         ],
         "targetScope": "all",
-        "acc": 94,
+        "acc": 89,
         "dmgMin": 9,
         "dmgMax": 15,
         "crit": 10,
@@ -6282,7 +6301,7 @@
   const DD_SETS = [{"id": "set_nf_ragnarok", "zh": "诸神黄昏战装", "elem": "freeze", "b2": {"dmgPct": 12, "res_stun": 15}, "b4": {"crit": 10, "onHitElem": "freeze"}, "b6": {"dmgPct": 25, "prot": 15, "reactDmgPct": 30}, "desc": "2件:伤害+12%/晕抗+15% · 4件:暴击+10%/攻击附带冻结 · 6件:伤害+25%/护甲+15%/元素反应+30%", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "en": "Ragnarok Warplate", "nameEn": "Ragnarok Warplate", "regionEn": "Northern Frost · Blackwood Icefield"}, {"id": "set_nf_blackwood", "zh": "黑森不死秘具", "elem": "bleed", "b2": {"maxHp": 10, "res_bleed": 20}, "b4": {"lifesteal": 0.12, "onHitElem": "bleed"}, "b6": {"deathblowResist": 12, "dmgPct": 20, "stressResist": 20}, "desc": "2件:生命+10/血抗+20% · 4件:吸血12%/攻击附带流血 · 6件:致死抗性+12%/伤害+20%/减压抗性+20%", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "en": "Blackwood Undying Regalia", "nameEn": "Blackwood Undying Regalia", "regionEn": "Northern Frost · Blackwood Icefield"}, {"id": "set_nf_rune", "zh": "卢恩寒霜法器", "elem": "sunder", "b2": {"spd": 2, "acc": 8}, "b4": {"dodge": 10, "onHitElem": "sunder"}, "b6": {"spd": 4, "crit": 15, "reactDmgPct": 35, "effectDurBonus": 1}, "desc": "2件:速度+2/命中+8 · 4件:闪避+10/攻击附带破甲 · 6件:速度+4/暴击+15%/元素反应+35%/效果回合+1", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "en": "Runic Frost Vestments", "nameEn": "Runic Frost Vestments", "regionEn": "Northern Frost · Blackwood Icefield"}, {"id": "set_cm_balor", "zh": "魔眼灾厄礼装", "elem": "curse", "b2": {"crit": 8, "acc": 10}, "b4": {"dmgPct": 18, "onHitElem": "curse", "effectStackBonus": 1}, "b6": {"crit": 18, "armorPierce": 0.35, "reactDmgPct": 35}, "desc": "2件:暴击+8%/命中+10 · 4件:伤害+18%/攻击附带衰变 · 6件:暴击+18%/穿甲+35%/元素反应+35%/效果层数+1", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "en": "Balor's Evil-Eye Raiment", "nameEn": "Balor's Evil-Eye Raiment", "regionEn": "Celtic Mists · Emerald Otherworld"}, {"id": "set_cm_druid", "zh": "德鲁伊翡翠圣装", "elem": "poison", "b2": {"dodge": 8, "res_blight": 20}, "b4": {"spd": 3, "onHitElem": "poison", "effectDurBonus": 1}, "b6": {"dodge": 18, "stressResist": 25, "healPct": 25}, "desc": "2件:闪避+8/毒抗+20% · 4件:速度+3/攻击附带剧毒 · 6件:闪避+18/压力抗性+25%/治疗+25%/效果回合+1", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "en": "Emerald Druid Sacred Garb", "nameEn": "Emerald Druid Sacred Garb", "regionEn": "Celtic Mists · Emerald Otherworld"}, {"id": "set_cm_unseelie", "zh": "暗夜妖精刺客装", "elem": "bleed", "b2": {"spd": 3, "dodge": 6}, "b4": {"crit": 12, "onHitElem": "bleed"}, "b6": {"dmgPct": 28, "spd": 4, "dodge": 12}, "desc": "2件:速度+3/闪避+6 · 4件:暴击+12%/攻击附带流血 · 6件:伤害+28%/速度+4/闪避+12", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "en": "Unseelie Shadow Assassin Set", "nameEn": "Unseelie Shadow Assassin Set", "regionEn": "Celtic Mists · Emerald Otherworld"}, {"id": "set_mh_olympus", "zh": "奥林匹斯神罚装", "elem": "shock", "b2": {"dmgPct": 14, "prot": 8}, "b4": {"crit": 10, "onHitElem": "shock"}, "b6": {"dmgPct": 26, "riposteBonus": 25, "reactDmgPct": 35}, "desc": "2件:伤害+14%/护甲+8% · 4件:暴击+10%/攻击附带感电 · 6件:伤害+26%/反击+25%/元素反应+35%", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "en": "Olympian Wrath Panoply", "nameEn": "Olympian Wrath Panoply", "regionEn": "Styx Sanctum · Mediterranean Wastes"}, {"id": "set_mh_duat", "zh": "杜阿特法老圣装", "elem": "burn", "b2": {"maxHp": 12, "res_bleed": 25}, "b4": {"prot": 14, "onHitElem": "burn"}, "b6": {"prot": 22, "deathblowResist": 15, "stressResist": 25}, "desc": "2件:生命+12/血抗+25% · 4件:护甲+14%/攻击附带灼烧 · 6件:护甲+22%/致死抗性+15%/压力抗性+25%", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "en": "Duat Pharaoh Sacred Plate", "nameEn": "Duat Pharaoh Sacred Plate", "regionEn": "Styx Sanctum · Mediterranean Wastes"}, {"id": "set_mh_styx", "zh": "冥河审判官套", "elem": "sunder", "b2": {"acc": 10, "crit": 6}, "b4": {"bonusVsMarked": 35, "onHitElem": "sunder"}, "b6": {"dmgPct": 30, "crit": 16, "goldBonus": 30}, "desc": "2件:命中+10/暴击+6% · 4件:标记增伤+35%/攻击附带破甲 · 6件:伤害+30%/暴击+16%/金币+30%", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "en": "Stygian Inquisitor Set", "nameEn": "Stygian Inquisitor Set", "regionEn": "Styx Sanctum · Mediterranean Wastes"}, {"id": "set_ac_babylon", "zh": "巴比伦天命套", "elem": "void", "b2": {"acc": 12, "res_debuff": 20}, "b4": {"dmgPct": 16, "onHitElem": "void"}, "b6": {"dmgPct": 28, "reactDmgPct": 45, "spd": 3, "effectStackBonus": 1}, "desc": "2件:命中+12/减益抗+20% · 4件:伤害+16%/攻击附带虚空 · 6件:伤害+28%/元素反应+45%/速度+3/效果层数+1", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "en": "Babylonian Tablet of Destiny", "nameEn": "Babylonian Tablet of Destiny", "regionEn": "Ancient Cradle · Meru Demonhold"}, {"id": "set_ac_asura", "zh": "阿修罗业火战装", "elem": "burn", "b2": {"dmgPct": 15, "res_burn": 25}, "b4": {"crit": 12, "onHitElem": "burn"}, "b6": {"dmgPct": 32, "crit": 14, "lifesteal": 0.15}, "desc": "2件:伤害+15%/火抗+25% · 4件:暴击+12%/攻击附带灼烧 · 6件:伤害+32%/暴击+14%/吸血15%", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "en": "Asura Karmic Flame Armor", "nameEn": "Asura Karmic Flame Armor", "regionEn": "Ancient Cradle · Meru Demonhold"}, {"id": "set_ac_naga", "zh": "那伽毒莲秘宝套", "elem": "poison", "b2": {"dodge": 10, "res_blight": 25}, "b4": {"spd": 3, "onHitElem": "poison"}, "b6": {"dodge": 16, "reactDmgPct": 40, "goldBonus": 35, "effectStackBonus": 1}, "desc": "2件:闪避+10/毒抗+25% · 4件:速度+3/攻击附带剧毒 · 6件:闪避+16/元素反应+40%/金币+35%/效果层数+1", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "en": "Naga Venom-Lotus Relics", "nameEn": "Naga Venom-Lotus Relics", "regionEn": "Ancient Cradle · Meru Demonhold"}, {"id": "set_yh_orochi", "zh": "八岐妖刀剑豪装", "elem": "bleed", "b2": {"spd": 3, "crit": 8}, "b4": {"dmgPct": 18, "onHitElem": "bleed"}, "b6": {"crit": 22, "spd": 5, "armorPierce": 0.35}, "desc": "2件:速度+3/暴击+8% · 4件:伤害+18%/攻击附带流血 · 6件:暴击+22%/速度+5/穿甲+35%", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "en": "Orochi Demon-Blade Battlegear", "nameEn": "Orochi Demon-Blade Battlegear", "regionEn": "Yomi Hyakki · Night Parade"}, {"id": "set_yh_kitsune", "zh": "玉藻九尾幻术装", "elem": "curse", "b2": {"dodge": 12, "stressResist": 15}, "b4": {"spd": 3, "onHitElem": "curse"}, "b6": {"dodge": 22, "stressResist": 30, "reactDmgPct": 40, "effectDurBonus": 1}, "desc": "2件:闪避+12/压力抗+15% · 4件:速度+3/攻击附带衰变 · 6件:闪避+22/压力抗+30%/元素反应+40%/效果回合+1", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "en": "Tamamo Nine-Tail Illusion Garb", "nameEn": "Tamamo Nine-Tail Illusion Garb", "regionEn": "Yomi Hyakki · Night Parade"}, {"id": "set_yh_raijin", "zh": "雷神风神天鼓套", "elem": "shock", "b2": {"acc": 10, "spd": 2}, "b4": {"dmgPct": 16, "onHitElem": "shock"}, "b6": {"dmgPct": 28, "spd": 4, "reactDmgPct": 40}, "desc": "2件:命中+10/速度+2 · 4件:伤害+16%/攻击附带感电 · 6件:伤害+28%/速度+4/元素反应+40%", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "en": "Raijin & Fujin Sky-Drum Set", "nameEn": "Raijin & Fujin Sky-Drum Set", "regionEn": "Yomi Hyakki · Night Parade"}, {"id": "set_me_bloodsun", "zh": "血阳献祭战装", "elem": "bleed", "b2": {"dmgPct": 14, "lifesteal": 0.08}, "b4": {"crit": 12, "onHitElem": "bleed"}, "b6": {"dmgPct": 34, "lifesteal": 0.22, "crit": 15}, "desc": "2件:伤害+14%/吸血8% · 4件:暴击+12%/攻击附带流血 · 6件:伤害+34%/吸血22%/暴击+15%", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "en": "Blood-Sun Sacrifice Warplate", "nameEn": "Blood-Sun Sacrifice Warplate", "regionEn": "Eclipse Temple · Mictlan Underworld"}, {"id": "set_me_mirror", "zh": "烟雾镜暗影套", "elem": "void", "b2": {"dodge": 10, "lowLightDmg": 15}, "b4": {"crit": 12, "onHitElem": "void"}, "b6": {"lowLightDmg": 45, "dodge": 20, "goldBonus": 40}, "desc": "2件:闪避+10/低亮伤+15% · 4件:暴击+12%/攻击附带虚空 · 6件:低亮伤+45%/闪避+20/金币+40%", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "en": "Smoking Mirror Shadow Set", "nameEn": "Smoking Mirror Shadow Set", "regionEn": "Eclipse Temple · Mictlan Underworld"}, {"id": "set_me_jade", "zh": "羽蛇翡翠祭司装", "elem": "poison", "b2": {"maxHp": 12, "res_blight": 20}, "b4": {"healPct": 20, "onHitElem": "poison", "effectDurBonus": 1}, "b6": {"maxHp": 22, "stressResist": 28, "reactDmgPct": 40}, "desc": "2件:生命+12/毒抗+20% · 4件:治疗+20%/攻击附带剧毒 · 6件:生命+22/压力抗+28%/元素反应+40%/效果回合+1", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "en": "Plumed Serpent Jade Vestments", "nameEn": "Plumed Serpent Jade Vestments", "regionEn": "Eclipse Temple · Mictlan Underworld"}, {"id": "set_ra_cthulhu", "zh": "旧日支配者圣遗物", "elem": "void", "b2": {"dmgPct": 18, "stressResist": 18}, "b4": {"crit": 14, "onHitElem": "void"}, "b6": {"dmgPct": 38, "reactDmgPct": 55, "stressResist": 35}, "desc": "2件:伤害+18%/压力抗+18% · 4件:暴击+14%/攻击附带虚空 · 6件:伤害+38%/元素反应+55%/压力抗+35%", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "en": "Great Old One Relics", "nameEn": "Great Old One Relics", "regionEn": "R'lyeh Abyss · Pitch-Dark Trench"}, {"id": "set_ra_hastur", "zh": "黄衣卡尔克萨装", "elem": "curse", "b2": {"spd": 4, "dodge": 10}, "b4": {"acc": 14, "onHitElem": "curse"}, "b6": {"spd": 6, "crit": 22, "armorPierce": 0.35}, "desc": "2件:速度+4/闪避+10 · 4件:命中+14/攻击附带衰变 · 6件:速度+6/暴击+22%/穿甲+35%", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "en": "King in Yellow Carcosa Garb", "nameEn": "King in Yellow Carcosa Garb", "regionEn": "R'lyeh Abyss · Pitch-Dark Trench"}, {"id": "set_ra_yog", "zh": "万物归一时空套", "elem": "shock", "b2": {"maxHp": 14, "prot": 10}, "b4": {"healPct": 25, "onHitElem": "shock"}, "b6": {"deathblowResist": 18, "prot": 22, "reactDmgPct": 50, "effectDurBonus": 1}, "desc": "2件:生命+14/护甲+10% · 4件:治疗+25%/攻击附带感电 · 6件:致死抗性+18%/护甲+22%/元素反应+50%/效果回合+1", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "en": "Yog-Sothoth Spacetime Set", "nameEn": "Yog-Sothoth Spacetime Set", "regionEn": "R'lyeh Abyss · Pitch-Dark Trench"}];
   const DD_SET_BY_ID = Object.create(null);
   DD_SETS.forEach(s => { DD_SET_BY_ID[s.id] = s; });
-  const DD_EQUIPMENT = [{"id": "northern_frost_eq_01", "name": "吞世魔狼·战刃", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "nor_b01", "bossZh": "吞世魔狼芬里尔", "rarity": "mythic", "rarityZh": "神话", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:0,0", "stats": {"dmgPct": 26, "acc": 9}, "category": "weapon", "subTypeZh": "战刃"}, {"id": "northern_frost_eq_02", "name": "尘世巨蟒·短刃", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "nor_b02", "bossZh": "尘世巨蟒耶梦加得", "rarity": "mythic", "rarityZh": "神话", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:1,0", "stats": {"dmgPct": 17, "acc": 18}, "category": "weapon", "subTypeZh": "短刃"}, {"id": "northern_frost_eq_03", "name": "冥界女王·帽冠", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "nor_b03", "bossZh": "冥界女王海拉", "rarity": "mythic", "rarityZh": "神话", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:2,0", "stats": {"acc": 19, "stressResist": 16}, "category": "hat", "subTypeZh": "帽冠"}, {"id": "northern_frost_eq_04", "name": "火焰巨人·战袍", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "nor_b04", "bossZh": "火焰巨人王苏尔特尔", "rarity": "mythic", "rarityZh": "神话", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:3,0", "stats": {"maxHp": 22, "prot": 12}, "category": "clothes", "subTypeZh": "战袍"}, {"id": "northern_frost_eq_05", "name": "绝望黑龙·战裤", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "nor_b05", "bossZh": "绝望黑龙尼德霍格", "rarity": "mythic", "rarityZh": "神话", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:4,0", "stats": {"maxHp": 16, "dodge": 12}, "category": "pants", "subTypeZh": "战裤"}, {"id": "northern_frost_eq_06", "name": "始祖霜巨·战靴", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "nor_b06", "bossZh": "始祖霜巨尤弥尔", "rarity": "mythic", "rarityZh": "神话", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:5,0", "stats": {"spd": 4, "dodge": 13}, "category": "shoes", "subTypeZh": "战靴"}, {"id": "northern_frost_eq_07", "name": "堕落众神·护腕", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "nor_b07", "bossZh": "堕落众神之父奥丁", "rarity": "mythic", "rarityZh": "神话", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:6,0", "stats": {"crit": 10, "reactDmgPct": 22}, "category": "bracer", "subTypeZh": "护腕"}, {"id": "northern_frost_eq_08", "name": "堕落雷神·戒指", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "boss", "bossId": "nor_b08", "bossZh": "堕落雷神托尔", "rarity": "mythic", "rarityZh": "神话", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:7,0", "stats": {"reactDmgPct": 20, "crit": 7, "goldBonus": 14}, "category": "accessory", "subTypeZh": "戒指"}, {"id": "northern_frost_eq_09", "name": "诡计邪神·护符", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "boss", "bossId": "nor_b09", "bossZh": "诡计邪神洛基", "rarity": "mythic", "rarityZh": "神话", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:8,0", "stats": {"stressResist": 19, "reactDmgPct": 17, "healPct": 14}, "category": "accessory", "subTypeZh": "护符"}, {"id": "northern_frost_eq_10", "name": "贪婪金龙·长剑", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "nor_b10", "bossZh": "贪婪金龙法夫纳", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:9,0", "stats": {"dmgPct": 26, "acc": 9}, "category": "weapon", "subTypeZh": "长剑"}, {"id": "northern_frost_eq_11", "name": "失落芭芭雅嘎铁臼·副手盾", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "sla_b01", "bossZh": "黑神切尔诺伯格", "rarity": "legendary", "rarityZh": "传说", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:0,1", "stats": {"dmgPct": 15, "acc": 16}, "category": "weapon", "subTypeZh": "副手盾"}, {"id": "northern_frost_eq_12", "name": "失落黑神暗球·法师帽", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "sla_b02", "bossZh": "不死者科什切伊", "rarity": "legendary", "rarityZh": "传说", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:1,1", "stats": {"acc": 16, "stressResist": 14}, "category": "hat", "subTypeZh": "法师帽"}, {"id": "northern_frost_eq_13", "name": "失落莫拉娜冬镰·胸甲", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "sla_b03", "bossZh": "铁齿飞臼女巫芭芭雅嘎", "rarity": "legendary", "rarityZh": "传说", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:2,1", "stats": {"maxHp": 19, "prot": 10}, "category": "clothes", "subTypeZh": "胸甲"}, {"id": "northern_frost_eq_14", "name": "失落佩伦雷斧·护腿", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "sla_b04", "bossZh": "堕落雷神佩伦", "rarity": "legendary", "rarityZh": "传说", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:3,1", "stats": {"maxHp": 14, "dodge": 10}, "category": "pants", "subTypeZh": "护腿"}, {"id": "northern_frost_eq_15", "name": "失落斯瓦罗格锻锤·疾风靴", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "sla_b05", "bossZh": "冥界黑蛇兽神维列斯", "rarity": "legendary", "rarityZh": "传说", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:4,1", "stats": {"spd": 4, "dodge": 11}, "category": "shoes", "subTypeZh": "疾风靴"}, {"id": "northern_frost_eq_16", "name": "失落冰霜渡鸦徽·符文臂甲", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "sla_b06", "bossZh": "三首山岳火龙兹梅伊戈雷尼奇", "rarity": "legendary", "rarityZh": "传说", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:5,1", "stats": {"crit": 9, "reactDmgPct": 19}, "category": "bracer", "subTypeZh": "符文臂甲"}, {"id": "northern_frost_eq_17", "name": "失落极北狼皮披风·耳环", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "boss", "bossId": "sla_b07", "bossZh": "铁睑死视地底魔王维伊", "rarity": "legendary", "rarityZh": "传说", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:6,1", "stats": {"reactDmgPct": 18, "crit": 6, "goldBonus": 12, "deathblowResist": 6}, "category": "accessory", "subTypeZh": "耳环"}, {"id": "northern_frost_eq_18", "name": "失落琥珀护符·吊坠", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "boss", "bossId": "sla_b08", "bossZh": "寒冬死神女王莫拉娜", "rarity": "legendary", "rarityZh": "传说", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:7,1", "stats": {"stressResist": 16, "reactDmgPct": 15, "healPct": 12}, "category": "accessory", "subTypeZh": "吊坠"}, {"id": "northern_frost_eq_19", "name": "失落冻土骨哨·法杖", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "sla_b09", "bossZh": "三首战神特里格拉夫", "rarity": "legendary", "rarityZh": "传说", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:8,1", "stats": {"dmgPct": 23, "acc": 8}, "category": "weapon", "subTypeZh": "法杖"}, {"id": "northern_frost_eq_20", "name": "失落永冬提灯·魔导书", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "sla_b10", "bossZh": "天火锻造神斯瓦罗格", "rarity": "legendary", "rarityZh": "传说", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:9,1", "stats": {"dmgPct": 15, "acc": 16}, "category": "weapon", "subTypeZh": "魔导书"}, {"id": "northern_frost_eq_21", "name": "染血苏尔特尔炎剑·头盔", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:0,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "头盔"}, {"id": "northern_frost_eq_22", "name": "染血尼德霍格毒爪·礼服", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:1,2", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "礼服"}, {"id": "northern_frost_eq_23", "name": "禁断奥丁独眼枪·长裙裤", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:2,2", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "长裙裤"}, {"id": "northern_frost_eq_24", "name": "染血雷神裂锤·轻履", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:3,2", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "轻履"}, {"id": "northern_frost_eq_25", "name": "淬炼科什切伊针卵·手环", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:4,2", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "手环"}, {"id": "northern_frost_eq_26", "name": "古神芭芭雅嘎铁臼·指环", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:5,2", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10}, "category": "accessory", "subTypeZh": "指环"}, {"id": "northern_frost_eq_27", "name": "染血黑神暗球·挂饰", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:6,2", "stats": {"stressResist": 14, "reactDmgPct": 13, "healPct": 10, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "挂饰"}, {"id": "northern_frost_eq_28", "name": "禁断莫拉娜冬镰·秘典", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:7,2", "stats": {"dmgPct": 19, "acc": 6}, "category": "weapon", "subTypeZh": "秘典"}, {"id": "northern_frost_eq_29", "name": "禁断佩伦雷斧·灵匕", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:8,2", "stats": {"dmgPct": 13, "acc": 12}, "category": "weapon", "subTypeZh": "灵匕"}, {"id": "northern_frost_eq_30", "name": "古神斯瓦罗格锻锤·礼帽", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:9,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "礼帽"}, {"id": "northern_frost_eq_31", "name": "秘纹冰霜渡鸦徽·风衣", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:0,3", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "风衣"}, {"id": "northern_frost_eq_32", "name": "古神极北狼皮披风·胫甲", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:1,3", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "胫甲"}, {"id": "northern_frost_eq_33", "name": "禁断琥珀护符·长靴", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:2,3", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "长靴"}, {"id": "northern_frost_eq_34", "name": "古神冻土骨哨·袖甲", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:3,3", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "袖甲"}, {"id": "northern_frost_eq_35", "name": "秘纹永冬提灯·耳坠", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:4,3", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10}, "category": "accessory", "subTypeZh": "耳坠"}, {"id": "northern_frost_eq_36", "name": "古旧奇物·圣徽", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:5,3", "stats": {"stressResist": 12, "reactDmgPct": 11, "healPct": 9}, "category": "accessory", "subTypeZh": "圣徽"}, {"id": "northern_frost_eq_37", "name": "行者武器·战刃", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:6,3", "stats": {"dmgPct": 16, "acc": 5}, "category": "weapon", "subTypeZh": "战刃"}, {"id": "northern_frost_eq_38", "name": "破损防具·短刃", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:7,3", "stats": {"dmgPct": 11, "acc": 10}, "category": "weapon", "subTypeZh": "短刃"}, {"id": "northern_frost_eq_39", "name": "破损护符·帽冠", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:8,3", "stats": {"acc": 12, "stressResist": 10}, "category": "hat", "subTypeZh": "帽冠"}, {"id": "northern_frost_eq_40", "name": "古旧圣物·战袍", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:9,3", "stats": {"maxHp": 14, "prot": 7}, "category": "clothes", "subTypeZh": "战袍"}, {"id": "northern_frost_eq_41", "name": "破损徽章·战裤", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:0,4", "stats": {"maxHp": 10, "dodge": 7}, "category": "pants", "subTypeZh": "战裤"}, {"id": "northern_frost_eq_42", "name": "古旧奇物·战靴", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "shoes", "slotZh": "鞋子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:1,4", "stats": {"spd": 3, "dodge": 8}, "category": "shoes", "subTypeZh": "战靴"}, {"id": "northern_frost_eq_43", "name": "青铜武器·护腕", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "bracer", "slotZh": "护腕", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:2,4", "stats": {"crit": 6, "reactDmgPct": 14}, "category": "bracer", "subTypeZh": "护腕"}, {"id": "northern_frost_eq_44", "name": "古旧防具·戒指", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:3,4", "stats": {"reactDmgPct": 11, "crit": 4, "goldBonus": 8, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "戒指"}, {"id": "northern_frost_eq_45", "name": "古旧护符·护符", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:4,4", "stats": {"stressResist": 10, "reactDmgPct": 9, "healPct": 8}, "category": "accessory", "subTypeZh": "护符"}, {"id": "northern_frost_eq_46", "name": "破损圣物·长剑", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:5,4", "stats": {"dmgPct": 14, "acc": 5}, "category": "weapon", "subTypeZh": "长剑"}, {"id": "northern_frost_eq_47", "name": "荒原徽章·副手盾", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:6,4", "stats": {"dmgPct": 9, "acc": 10}, "category": "weapon", "subTypeZh": "副手盾"}, {"id": "northern_frost_eq_48", "name": "行者奇物·法师帽", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:7,4", "stats": {"acc": 10, "stressResist": 9}, "category": "hat", "subTypeZh": "法师帽"}, {"id": "northern_frost_eq_49", "name": "破损武器·胸甲", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:8,4", "stats": {"maxHp": 12, "prot": 6}, "category": "clothes", "subTypeZh": "胸甲"}, {"id": "northern_frost_eq_50", "name": "行者防具·护腿", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:9,4", "stats": {"maxHp": 9, "dodge": 6}, "category": "pants", "subTypeZh": "护腿"}, {"id": "celtic_mists_eq_01", "name": "魔眼魔王·战刃", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "cel_b01", "bossZh": "魔眼魔王巴罗尔", "rarity": "mythic", "rarityZh": "神话", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:0,0", "stats": {"dmgPct": 26, "acc": 9}, "category": "weapon", "subTypeZh": "战刃"}, {"id": "celtic_mists_eq_02", "name": "黑鸦战争·短刃", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "cel_b02", "bossZh": "黑鸦战争女神莫瑞甘", "rarity": "mythic", "rarityZh": "神话", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:1,0", "stats": {"dmgPct": 17, "acc": 18}, "category": "weapon", "subTypeZh": "短刃"}, {"id": "celtic_mists_eq_03", "name": "鹿角森林·帽冠", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "cel_b03", "bossZh": "鹿角森林古神科尔努诺斯", "rarity": "mythic", "rarityZh": "神话", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:2,0", "stats": {"acc": 19, "stressResist": 16}, "category": "hat", "subTypeZh": "帽冠"}, {"id": "celtic_mists_eq_04", "name": "血祭金蛇·战袍", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "cel_b04", "bossZh": "血祭金蛇神克罗姆克鲁阿赫", "rarity": "mythic", "rarityZh": "神话", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:3,0", "stats": {"maxHp": 22, "prot": 12}, "category": "clothes", "subTypeZh": "战袍"}, {"id": "celtic_mists_eq_05", "name": "冥界猎王·战裤", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "cel_b05", "bossZh": "冥界猎王阿劳恩", "rarity": "mythic", "rarityZh": "神话", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:4,0", "stats": {"maxHp": 16, "dodge": 12}, "category": "pants", "subTypeZh": "战裤"}, {"id": "celtic_mists_eq_06", "name": "狂化魔枪·战靴", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "cel_b06", "bossZh": "狂化魔枪库丘林", "rarity": "mythic", "rarityZh": "神话", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:5,0", "stats": {"spd": 4, "dodge": 13}, "category": "shoes", "subTypeZh": "战靴"}, {"id": "celtic_mists_eq_07", "name": "暴君死王·护腕", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "cel_b07", "bossZh": "暴君死王布雷斯", "rarity": "mythic", "rarityZh": "神话", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:6,0", "stats": {"crit": 10, "reactDmgPct": 22}, "category": "bracer", "subTypeZh": "护腕"}, {"id": "celtic_mists_eq_08", "name": "噬盾魔猫·戒指", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "boss", "bossId": "cel_b08", "bossZh": "噬盾魔猫凯斯帕鲁格", "rarity": "mythic", "rarityZh": "神话", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:7,0", "stats": {"reactDmgPct": 20, "crit": 7, "goldBonus": 14}, "category": "accessory", "subTypeZh": "戒指"}, {"id": "celtic_mists_eq_09", "name": "暗影魔枪·护符", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "boss", "bossId": "cel_b09", "bossZh": "暗影魔枪鲁格", "rarity": "mythic", "rarityZh": "神话", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:8,0", "stats": {"stressResist": 19, "reactDmgPct": 17, "healPct": 14, "deathblowResist": 6}, "category": "accessory", "subTypeZh": "护符"}, {"id": "celtic_mists_eq_10", "name": "沼泽海龙·长剑", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "cel_b10", "bossZh": "沼泽海龙奥利菲斯特", "rarity": "mythic", "rarityZh": "神话", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:9,0", "stats": {"dmgPct": 26, "acc": 9}, "category": "weapon", "subTypeZh": "长剑"}, {"id": "celtic_mists_eq_11", "name": "失落班西银梳·副手盾", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "cel_b01", "bossZh": "魔眼魔王巴罗尔", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:0,1", "stats": {"dmgPct": 15, "acc": 16}, "category": "weapon", "subTypeZh": "副手盾"}, {"id": "celtic_mists_eq_12", "name": "失落迷雾圣杯·法师帽", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "cel_b02", "bossZh": "黑鸦战争女神莫瑞甘", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:1,1", "stats": {"acc": 16, "stressResist": 14}, "category": "hat", "subTypeZh": "法师帽"}, {"id": "celtic_mists_eq_13", "name": "失落翡翠荆棘刃·胸甲", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "cel_b03", "bossZh": "鹿角森林古神科尔努诺斯", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:2,1", "stats": {"maxHp": 19, "prot": 10}, "category": "clothes", "subTypeZh": "胸甲"}, {"id": "celtic_mists_eq_14", "name": "失落巨石阵铭牌·护腿", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "cel_b04", "bossZh": "血祭金蛇神克罗姆克鲁阿赫", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:3,1", "stats": {"maxHp": 14, "dodge": 10}, "category": "pants", "subTypeZh": "护腿"}, {"id": "celtic_mists_eq_15", "name": "失落妖精竖琴·疾风靴", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "cel_b05", "bossZh": "冥界猎王阿劳恩", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:4,1", "stats": {"spd": 4, "dodge": 11}, "category": "shoes", "subTypeZh": "疾风靴"}, {"id": "celtic_mists_eq_16", "name": "失落凯尔特结戒·符文臂甲", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "cel_b06", "bossZh": "狂化魔枪库丘林", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:5,1", "stats": {"crit": 9, "reactDmgPct": 19}, "category": "bracer", "subTypeZh": "符文臂甲"}, {"id": "celtic_mists_eq_17", "name": "失落泥炭护身符·耳环", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "boss", "bossId": "cel_b07", "bossZh": "暴君死王布雷斯", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:6,1", "stats": {"reactDmgPct": 18, "crit": 6, "goldBonus": 12}, "category": "accessory", "subTypeZh": "耳环"}, {"id": "celtic_mists_eq_18", "name": "失落幽灵火瓶·吊坠", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "boss", "bossId": "cel_b08", "bossZh": "噬盾魔猫凯斯帕鲁格", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:7,1", "stats": {"stressResist": 16, "reactDmgPct": 15, "healPct": 12}, "category": "accessory", "subTypeZh": "吊坠"}, {"id": "celtic_mists_eq_19", "name": "失落荆棘长弓·法杖", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "cel_b09", "bossZh": "暗影魔枪鲁格", "rarity": "legendary", "rarityZh": "传说", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:8,1", "stats": {"dmgPct": 23, "acc": 8}, "category": "weapon", "subTypeZh": "法杖"}, {"id": "celtic_mists_eq_20", "name": "失落德鲁伊鹿颅·魔导书", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "cel_b10", "bossZh": "沼泽海龙奥利菲斯特", "rarity": "legendary", "rarityZh": "传说", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:9,1", "stats": {"dmgPct": 15, "acc": 16}, "category": "weapon", "subTypeZh": "魔导书"}, {"id": "celtic_mists_eq_21", "name": "古神魔枪迦耶伯格·头盔", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:0,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "头盔"}, {"id": "celtic_mists_eq_22", "name": "古神噬盾猫爪套·礼服", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:1,2", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "礼服"}, {"id": "celtic_mists_eq_23", "name": "古神鲁格暗影枪·长裙裤", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:2,2", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "长裙裤"}, {"id": "celtic_mists_eq_24", "name": "古神湖龙鳞盾·轻履", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:3,2", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "轻履"}, {"id": "celtic_mists_eq_25", "name": "古神无头骑士骨鞭·手环", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:4,2", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "手环"}, {"id": "celtic_mists_eq_26", "name": "禁断班西银梳·指环", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:5,2", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "指环"}, {"id": "celtic_mists_eq_27", "name": "染血迷雾圣杯·挂饰", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:6,2", "stats": {"stressResist": 14, "reactDmgPct": 13, "healPct": 10}, "category": "accessory", "subTypeZh": "挂饰"}, {"id": "celtic_mists_eq_28", "name": "染血翡翠荆棘刃·秘典", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:7,2", "stats": {"dmgPct": 19, "acc": 6}, "category": "weapon", "subTypeZh": "秘典"}, {"id": "celtic_mists_eq_29", "name": "淬炼巨石阵铭牌·灵匕", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:8,2", "stats": {"dmgPct": 13, "acc": 12}, "category": "weapon", "subTypeZh": "灵匕"}, {"id": "celtic_mists_eq_30", "name": "淬炼妖精竖琴·礼帽", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:9,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "礼帽"}, {"id": "celtic_mists_eq_31", "name": "秘纹凯尔特结戒·风衣", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:0,3", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "风衣"}, {"id": "celtic_mists_eq_32", "name": "古神泥炭护身符·胫甲", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:1,3", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "胫甲"}, {"id": "celtic_mists_eq_33", "name": "秘纹幽灵火瓶·长靴", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:2,3", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "长靴"}, {"id": "celtic_mists_eq_34", "name": "秘纹荆棘长弓·袖甲", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:3,3", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "袖甲"}, {"id": "celtic_mists_eq_35", "name": "秘纹德鲁伊鹿颅·耳坠", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:4,3", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10}, "category": "accessory", "subTypeZh": "耳坠"}, {"id": "celtic_mists_eq_36", "name": "荒原奇物·圣徽", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:5,3", "stats": {"stressResist": 12, "reactDmgPct": 11, "healPct": 9, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "圣徽"}, {"id": "celtic_mists_eq_37", "name": "荒原武器·战刃", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:6,3", "stats": {"dmgPct": 16, "acc": 5}, "category": "weapon", "subTypeZh": "战刃"}, {"id": "celtic_mists_eq_38", "name": "行者防具·短刃", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:7,3", "stats": {"dmgPct": 11, "acc": 10}, "category": "weapon", "subTypeZh": "短刃"}, {"id": "celtic_mists_eq_39", "name": "破损护符·帽冠", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:8,3", "stats": {"acc": 12, "stressResist": 10}, "category": "hat", "subTypeZh": "帽冠"}, {"id": "celtic_mists_eq_40", "name": "古旧圣物·战袍", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:9,3", "stats": {"maxHp": 14, "prot": 7}, "category": "clothes", "subTypeZh": "战袍"}, {"id": "celtic_mists_eq_41", "name": "行者徽章·战裤", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:0,4", "stats": {"maxHp": 10, "dodge": 7}, "category": "pants", "subTypeZh": "战裤"}, {"id": "celtic_mists_eq_42", "name": "荒原奇物·战靴", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "shoes", "slotZh": "鞋子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:1,4", "stats": {"spd": 3, "dodge": 8}, "category": "shoes", "subTypeZh": "战靴"}, {"id": "celtic_mists_eq_43", "name": "青铜武器·护腕", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "bracer", "slotZh": "护腕", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:2,4", "stats": {"crit": 6, "reactDmgPct": 14}, "category": "bracer", "subTypeZh": "护腕"}, {"id": "celtic_mists_eq_44", "name": "荒原防具·戒指", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:3,4", "stats": {"reactDmgPct": 11, "crit": 4, "goldBonus": 8}, "category": "accessory", "subTypeZh": "戒指"}, {"id": "celtic_mists_eq_45", "name": "行者护符·护符", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:4,4", "stats": {"stressResist": 10, "reactDmgPct": 9, "healPct": 8}, "category": "accessory", "subTypeZh": "护符"}, {"id": "celtic_mists_eq_46", "name": "破损圣物·长剑", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:5,4", "stats": {"dmgPct": 14, "acc": 5}, "category": "weapon", "subTypeZh": "长剑"}, {"id": "celtic_mists_eq_47", "name": "古旧徽章·副手盾", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:6,4", "stats": {"dmgPct": 9, "acc": 10}, "category": "weapon", "subTypeZh": "副手盾"}, {"id": "celtic_mists_eq_48", "name": "古旧奇物·法师帽", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:7,4", "stats": {"acc": 10, "stressResist": 9}, "category": "hat", "subTypeZh": "法师帽"}, {"id": "celtic_mists_eq_49", "name": "古旧武器·胸甲", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:8,4", "stats": {"maxHp": 12, "prot": 6}, "category": "clothes", "subTypeZh": "胸甲"}, {"id": "celtic_mists_eq_50", "name": "行者防具·护腿", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:9,4", "stats": {"maxHp": 9, "dodge": 6}, "category": "pants", "subTypeZh": "护腿"}, {"id": "mediterranean_hades_eq_01", "name": "冥王哈迪·战刃", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "grk_b01", "bossZh": "冥王哈迪斯", "rarity": "mythic", "rarityZh": "神话", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:0,0", "stats": {"dmgPct": 26, "acc": 9}, "category": "weapon", "subTypeZh": "战刃"}, {"id": "mediterranean_hades_eq_02", "name": "堕落雷霆·短刃", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "grk_b02", "bossZh": "堕落雷霆神王宙斯", "rarity": "mythic", "rarityZh": "神话", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:1,0", "stats": {"dmgPct": 17, "acc": 18}, "category": "weapon", "subTypeZh": "短刃"}, {"id": "mediterranean_hades_eq_03", "name": "堕落海皇·帽冠", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "grk_b03", "bossZh": "堕落海皇波塞冬", "rarity": "mythic", "rarityZh": "神话", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:2,0", "stats": {"acc": 19, "stressResist": 16}, "category": "hat", "subTypeZh": "帽冠"}, {"id": "mediterranean_hades_eq_04", "name": "万妖之父·战袍", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "grk_b04", "bossZh": "万妖之父提丰", "rarity": "mythic", "rarityZh": "神话", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:3,0", "stats": {"maxHp": 22, "prot": 12}, "category": "clothes", "subTypeZh": "战袍"}, {"id": "mediterranean_hades_eq_05", "name": "时间泰坦·战裤", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "grk_b05", "bossZh": "时间泰坦王克洛诺斯", "rarity": "mythic", "rarityZh": "神话", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:4,0", "stats": {"maxHp": 16, "dodge": 12}, "category": "pants", "subTypeZh": "战裤"}, {"id": "mediterranean_hades_eq_06", "name": "蛇发女妖·战靴", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "grk_b06", "bossZh": "蛇发女妖女王美杜莎", "rarity": "mythic", "rarityZh": "神话", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:5,0", "stats": {"spd": 4, "dodge": 13}, "category": "shoes", "subTypeZh": "战靴"}, {"id": "mediterranean_hades_eq_07", "name": "地狱三头·护腕", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "grk_b07", "bossZh": "地狱三头犬刻耳柏洛斯", "rarity": "mythic", "rarityZh": "神话", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:6,0", "stats": {"crit": 10, "reactDmgPct": 22}, "category": "bracer", "subTypeZh": "护腕"}, {"id": "mediterranean_hades_eq_08", "name": "勒拿七头·戒指", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "boss", "bossId": "grk_b08", "bossZh": "勒拿七头九头蛇王", "rarity": "mythic", "rarityZh": "神话", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:7,0", "stats": {"reactDmgPct": 20, "crit": 7, "goldBonus": 14, "deathblowResist": 6}, "category": "accessory", "subTypeZh": "戒指"}, {"id": "mediterranean_hades_eq_09", "name": "血战之神·护符", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "boss", "bossId": "grk_b09", "bossZh": "血战之神阿瑞斯", "rarity": "mythic", "rarityZh": "神话", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:8,0", "stats": {"stressResist": 19, "reactDmgPct": 17, "healPct": 14}, "category": "accessory", "subTypeZh": "护符"}, {"id": "mediterranean_hades_eq_10", "name": "死神塔纳·长剑", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "grk_b10", "bossZh": "死神塔纳托斯", "rarity": "mythic", "rarityZh": "神话", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:9,0", "stats": {"dmgPct": 26, "acc": 9}, "category": "weapon", "subTypeZh": "长剑"}, {"id": "mediterranean_hades_eq_11", "name": "失落拉黑日圆盘·副手盾", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "egy_b01", "bossZh": "混沌吞日蛇阿波菲斯", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:0,1", "stats": {"dmgPct": 15, "acc": 16}, "category": "weapon", "subTypeZh": "副手盾"}, {"id": "mediterranean_hades_eq_12", "name": "失落塞赫麦特狮血·法师帽", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "egy_b02", "bossZh": "沙漠风暴之神赛特", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:1,1", "stats": {"acc": 16, "stressResist": 14}, "category": "hat", "subTypeZh": "法师帽"}, {"id": "mediterranean_hades_eq_13", "name": "失落托特禁忌卷轴·胸甲", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "egy_b03", "bossZh": "亡灵审判官阿努比斯", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:2,1", "stats": {"maxHp": 19, "prot": 10}, "category": "clothes", "subTypeZh": "胸甲"}, {"id": "mediterranean_hades_eq_14", "name": "失落青铜斯巴达矛·护腿", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "egy_b04", "bossZh": "冥界不死法老奥西里斯", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:3,1", "stats": {"maxHp": 14, "dodge": 10}, "category": "pants", "subTypeZh": "护腿"}, {"id": "mediterranean_hades_eq_15", "name": "失落黄金弯刀科佩·疾风靴", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "egy_b05", "bossZh": "黑日蚀太阳神拉", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:4,1", "stats": {"spd": 4, "dodge": 11}, "category": "shoes", "subTypeZh": "疾风靴"}, {"id": "mediterranean_hades_eq_16", "name": "失落安卡生命十字·符文臂甲", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "egy_b06", "bossZh": "屠戮炎狮女神塞赫麦特", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:5,1", "stats": {"crit": 9, "reactDmgPct": 19}, "category": "bracer", "subTypeZh": "符文臂甲"}, {"id": "mediterranean_hades_eq_17", "name": "失落卡诺匹斯圣罐·耳环", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "boss", "bossId": "egy_b07", "bossZh": "尼罗吞噬鳄神索贝克", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:6,1", "stats": {"reactDmgPct": 18, "crit": 6, "goldBonus": 12}, "category": "accessory", "subTypeZh": "耳环"}, {"id": "mediterranean_hades_eq_18", "name": "失落圣甲虫护符·吊坠", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "boss", "bossId": "egy_b08", "bossZh": "堕落天空战神荷鲁斯", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:7,1", "stats": {"stressResist": 16, "reactDmgPct": 15, "healPct": 12, "deathblowResist": 6}, "category": "accessory", "subTypeZh": "吊坠"}, {"id": "mediterranean_hades_eq_19", "name": "失落冥河渡魂灯·法杖", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "egy_b09", "bossZh": "冥渊噬心女王阿米特", "rarity": "legendary", "rarityZh": "传说", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:8,1", "stats": {"dmgPct": 23, "acc": 8}, "category": "weapon", "subTypeZh": "法杖"}, {"id": "mediterranean_hades_eq_20", "name": "失落荷鲁斯之眼·魔导书", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "egy_b10", "bossZh": "禁典月神托特", "rarity": "legendary", "rarityZh": "传说", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:9,1", "stats": {"dmgPct": 15, "acc": 16}, "category": "weapon", "subTypeZh": "魔导书"}, {"id": "mediterranean_hades_eq_21", "name": "淬炼地狱犬三首项·头盔", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:0,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "头盔"}, {"id": "mediterranean_hades_eq_22", "name": "禁断阿瑞斯血战盔·礼服", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:1,2", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "礼服"}, {"id": "mediterranean_hades_eq_23", "name": "秘纹阿波菲斯蚀日·长裙裤", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:2,2", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "长裙裤"}, {"id": "mediterranean_hades_eq_24", "name": "古神阿努比斯冥秤·轻履", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:3,2", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "轻履"}, {"id": "mediterranean_hades_eq_25", "name": "禁断奥西里斯翡翠·手环", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:4,2", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "手环"}, {"id": "mediterranean_hades_eq_26", "name": "染血拉黑日圆盘·指环", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:5,2", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10}, "category": "accessory", "subTypeZh": "指环"}, {"id": "mediterranean_hades_eq_27", "name": "古神塞赫麦特狮血·挂饰", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:6,2", "stats": {"stressResist": 14, "reactDmgPct": 13, "healPct": 10}, "category": "accessory", "subTypeZh": "挂饰"}, {"id": "mediterranean_hades_eq_28", "name": "秘纹托特禁忌卷轴·秘典", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:7,2", "stats": {"dmgPct": 19, "acc": 6}, "category": "weapon", "subTypeZh": "秘典"}, {"id": "mediterranean_hades_eq_29", "name": "秘纹青铜斯巴达矛·灵匕", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:8,2", "stats": {"dmgPct": 13, "acc": 12}, "category": "weapon", "subTypeZh": "灵匕"}, {"id": "mediterranean_hades_eq_30", "name": "禁断黄金弯刀科佩·礼帽", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:9,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "礼帽"}, {"id": "mediterranean_hades_eq_31", "name": "染血安卡生命十字·风衣", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:0,3", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "风衣"}, {"id": "mediterranean_hades_eq_32", "name": "古神卡诺匹斯圣罐·胫甲", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:1,3", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "胫甲"}, {"id": "mediterranean_hades_eq_33", "name": "淬炼圣甲虫护符·长靴", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:2,3", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "长靴"}, {"id": "mediterranean_hades_eq_34", "name": "秘纹冥河渡魂灯·袖甲", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:3,3", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "袖甲"}, {"id": "mediterranean_hades_eq_35", "name": "禁断荷鲁斯之眼·耳坠", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:4,3", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "耳坠"}, {"id": "mediterranean_hades_eq_36", "name": "荒原奇物·圣徽", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:5,3", "stats": {"stressResist": 12, "reactDmgPct": 11, "healPct": 9}, "category": "accessory", "subTypeZh": "圣徽"}, {"id": "mediterranean_hades_eq_37", "name": "荒原武器·战刃", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:6,3", "stats": {"dmgPct": 16, "acc": 5}, "category": "weapon", "subTypeZh": "战刃"}, {"id": "mediterranean_hades_eq_38", "name": "行者防具·短刃", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:7,3", "stats": {"dmgPct": 11, "acc": 10}, "category": "weapon", "subTypeZh": "短刃"}, {"id": "mediterranean_hades_eq_39", "name": "破损护符·帽冠", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:8,3", "stats": {"acc": 12, "stressResist": 10}, "category": "hat", "subTypeZh": "帽冠"}, {"id": "mediterranean_hades_eq_40", "name": "荒原圣物·战袍", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:9,3", "stats": {"maxHp": 14, "prot": 7}, "category": "clothes", "subTypeZh": "战袍"}, {"id": "mediterranean_hades_eq_41", "name": "青铜徽章·战裤", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:0,4", "stats": {"maxHp": 10, "dodge": 7}, "category": "pants", "subTypeZh": "战裤"}, {"id": "mediterranean_hades_eq_42", "name": "行者奇物·战靴", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "shoes", "slotZh": "鞋子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:1,4", "stats": {"spd": 3, "dodge": 8}, "category": "shoes", "subTypeZh": "战靴"}, {"id": "mediterranean_hades_eq_43", "name": "青铜武器·护腕", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "bracer", "slotZh": "护腕", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:2,4", "stats": {"crit": 6, "reactDmgPct": 14}, "category": "bracer", "subTypeZh": "护腕"}, {"id": "mediterranean_hades_eq_44", "name": "荒原防具·戒指", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:3,4", "stats": {"reactDmgPct": 11, "crit": 4, "goldBonus": 8}, "category": "accessory", "subTypeZh": "戒指"}, {"id": "mediterranean_hades_eq_45", "name": "青铜护符·护符", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:4,4", "stats": {"stressResist": 10, "reactDmgPct": 9, "healPct": 8, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "护符"}, {"id": "mediterranean_hades_eq_46", "name": "青铜圣物·长剑", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:5,4", "stats": {"dmgPct": 14, "acc": 5}, "category": "weapon", "subTypeZh": "长剑"}, {"id": "mediterranean_hades_eq_47", "name": "破损徽章·副手盾", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:6,4", "stats": {"dmgPct": 9, "acc": 10}, "category": "weapon", "subTypeZh": "副手盾"}, {"id": "mediterranean_hades_eq_48", "name": "行者奇物·法师帽", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:7,4", "stats": {"acc": 10, "stressResist": 9}, "category": "hat", "subTypeZh": "法师帽"}, {"id": "mediterranean_hades_eq_49", "name": "行者武器·胸甲", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:8,4", "stats": {"maxHp": 12, "prot": 6}, "category": "clothes", "subTypeZh": "胸甲"}, {"id": "mediterranean_hades_eq_50", "name": "荒原防具·护腿", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:9,4", "stats": {"maxHp": 9, "dodge": 6}, "category": "pants", "subTypeZh": "护腿"}, {"id": "ancient_cradle_eq_01", "name": "十首魔王·战刃", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "ind_b01", "bossZh": "十首魔王罗波那", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:0,0", "stats": {"dmgPct": 26, "acc": 9}, "category": "weapon", "subTypeZh": "战刃"}, {"id": "ancient_cradle_eq_02", "name": "水牛魔皇·短刃", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "ind_b02", "bossZh": "水牛魔皇摩希沙修罗", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:1,0", "stats": {"dmgPct": 17, "acc": 18}, "category": "weapon", "subTypeZh": "短刃"}, {"id": "ancient_cradle_eq_03", "name": "旱灾雷龙·帽冠", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "ind_b03", "bossZh": "旱灾雷龙王弗栗多", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:2,0", "stats": {"acc": 19, "stressResist": 16}, "category": "hat", "subTypeZh": "帽冠"}, {"id": "ancient_cradle_eq_04", "name": "毁灭黑母·战袍", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "ind_b04", "bossZh": "毁灭黑母迦梨", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:3,0", "stats": {"maxHp": 22, "prot": 12}, "category": "clothes", "subTypeZh": "战袍"}, {"id": "ancient_cradle_eq_05", "name": "阎摩冥界·战裤", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "ind_b05", "bossZh": "阎摩冥界死神", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:4,0", "stats": {"maxHp": 16, "dodge": 12}, "category": "pants", "subTypeZh": "战裤"}, {"id": "ancient_cradle_eq_06", "name": "蚀日魔首·战靴", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "ind_b06", "bossZh": "蚀日魔首罗睺", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:5,0", "stats": {"spd": 4, "dodge": 13}, "category": "shoes", "subTypeZh": "战靴"}, {"id": "ancient_cradle_eq_07", "name": "彗尾暗蛇·护腕", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "ind_b07", "bossZh": "彗尾暗蛇计都", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:6,0", "stats": {"crit": 10, "reactDmgPct": 22}, "category": "bracer", "subTypeZh": "护腕"}, {"id": "ancient_cradle_eq_08", "name": "黄金阿修·戒指", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "boss", "bossId": "ind_b08", "bossZh": "黄金阿修罗王金床", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:7,0", "stats": {"reactDmgPct": 20, "crit": 7, "goldBonus": 14}, "category": "accessory", "subTypeZh": "戒指"}, {"id": "ancient_cradle_eq_09", "name": "沉睡巨魔·护符", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "boss", "bossId": "ind_b09", "bossZh": "沉睡巨魔昆巴卡纳", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:8,0", "stats": {"stressResist": 19, "reactDmgPct": 17, "healPct": 14}, "category": "accessory", "subTypeZh": "护符"}, {"id": "ancient_cradle_eq_10", "name": "七首蛇神·长剑", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "ind_b10", "bossZh": "七首蛇神王婆苏吉", "rarity": "mythic", "rarityZh": "神话", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:9,0", "stats": {"dmgPct": 26, "acc": 9}, "category": "weapon", "subTypeZh": "长剑"}, {"id": "ancient_cradle_eq_11", "name": "失落罗睺蚀日颚·副手盾", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "sum_b01", "bossZh": "太古混沌母神提亚马特", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:0,1", "stats": {"dmgPct": 15, "acc": 16}, "category": "weapon", "subTypeZh": "副手盾"}, {"id": "ancient_cradle_eq_12", "name": "失落婆苏吉七首玉·法师帽", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "sum_b02", "bossZh": "天命篡夺者金固", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:1,1", "stats": {"acc": 16, "stressResist": 14}, "category": "hat", "subTypeZh": "法师帽"}, {"id": "ancient_cradle_eq_13", "name": "失落昆巴卡纳巨钟·胸甲", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "sum_b03", "bossZh": "库尔冥界女王埃列什基伽勒", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:2,1", "stats": {"maxHp": 19, "prot": 10}, "category": "clothes", "subTypeZh": "胸甲"}, {"id": "ancient_cradle_eq_14", "name": "失落金刚杵雷霆杖·护腿", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "sum_b04", "bossZh": "瘟疫与冥战神内尔伽勒", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:3,1", "stats": {"maxHp": 14, "dodge": 10}, "category": "pants", "subTypeZh": "护腿"}, {"id": "ancient_cradle_eq_15", "name": "失落青金石楔形板·疾风靴", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "sum_b05", "bossZh": "堕落巴比伦主神马尔杜克", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:4,1", "stats": {"spd": 4, "dodge": 11}, "category": "shoes", "subTypeZh": "疾风靴"}, {"id": "ancient_cradle_eq_16", "name": "失落黄金战轮查克·符文臂甲", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "sum_b06", "bossZh": "堕落战争女神伊什塔尔", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:5,1", "stats": {"crit": 9, "reactDmgPct": 19}, "category": "bracer", "subTypeZh": "符文臂甲"}, {"id": "ancient_cradle_eq_17", "name": "失落翼牛拉玛苏盔·耳环", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "boss", "bossId": "sum_b07", "bossZh": "风暴暴君恩利尔", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:6,1", "stats": {"reactDmgPct": 18, "crit": 6, "goldBonus": 12, "deathblowResist": 6}, "category": "accessory", "subTypeZh": "耳环"}, {"id": "ancient_cradle_eq_18", "name": "失落那伽毒蛇匕·吊坠", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "boss", "bossId": "sum_b08", "bossZh": "星角天之公牛古伽兰那", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:7,1", "stats": {"stressResist": 16, "reactDmgPct": 15, "healPct": 12}, "category": "accessory", "subTypeZh": "吊坠"}, {"id": "ancient_cradle_eq_19", "name": "失落黑曜莲花圣物·法杖", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "sum_b09", "bossZh": "深渊始祖神阿普苏", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:8,1", "stats": {"dmgPct": 23, "acc": 8}, "category": "weapon", "subTypeZh": "法杖"}, {"id": "ancient_cradle_eq_20", "name": "失落业火青铜鼎·魔导书", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "sum_b10", "bossZh": "杉木林古神胡姆巴巴", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:9,1", "stats": {"dmgPct": 15, "acc": 16}, "category": "weapon", "subTypeZh": "魔导书"}, {"id": "ancient_cradle_eq_21", "name": "古神伊什塔尔红星·头盔", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:0,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "头盔"}, {"id": "ancient_cradle_eq_22", "name": "秘纹罗波那十首面·礼服", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:1,2", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "礼服"}, {"id": "ancient_cradle_eq_23", "name": "秘纹摩希沙铁牛角·长裙裤", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:2,2", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "长裙裤"}, {"id": "ancient_cradle_eq_24", "name": "禁断迦梨骷髅花环·轻履", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:3,2", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "轻履"}, {"id": "ancient_cradle_eq_25", "name": "禁断阎摩索命绳·手环", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:4,2", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "手环"}, {"id": "ancient_cradle_eq_26", "name": "秘纹罗睺蚀日颚·指环", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:5,2", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10}, "category": "accessory", "subTypeZh": "指环"}, {"id": "ancient_cradle_eq_27", "name": "染血婆苏吉七首玉·挂饰", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:6,2", "stats": {"stressResist": 14, "reactDmgPct": 13, "healPct": 10, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "挂饰"}, {"id": "ancient_cradle_eq_28", "name": "禁断昆巴卡纳巨钟·秘典", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:7,2", "stats": {"dmgPct": 19, "acc": 6}, "category": "weapon", "subTypeZh": "秘典"}, {"id": "ancient_cradle_eq_29", "name": "淬炼金刚杵雷霆杖·灵匕", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:8,2", "stats": {"dmgPct": 13, "acc": 12}, "category": "weapon", "subTypeZh": "灵匕"}, {"id": "ancient_cradle_eq_30", "name": "淬炼青金石楔形板·礼帽", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:9,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "礼帽"}, {"id": "ancient_cradle_eq_31", "name": "秘纹黄金战轮查克·风衣", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:0,3", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "风衣"}, {"id": "ancient_cradle_eq_32", "name": "古神翼牛拉玛苏盔·胫甲", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:1,3", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "胫甲"}, {"id": "ancient_cradle_eq_33", "name": "染血那伽毒蛇匕·长靴", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:2,3", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "长靴"}, {"id": "ancient_cradle_eq_34", "name": "古神黑曜莲花圣物·袖甲", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:3,3", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "袖甲"}, {"id": "ancient_cradle_eq_35", "name": "古神业火青铜鼎·耳坠", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:4,3", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10}, "category": "accessory", "subTypeZh": "耳坠"}, {"id": "ancient_cradle_eq_36", "name": "古旧奇物·圣徽", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:5,3", "stats": {"stressResist": 12, "reactDmgPct": 11, "healPct": 9}, "category": "accessory", "subTypeZh": "圣徽"}, {"id": "ancient_cradle_eq_37", "name": "青铜武器·战刃", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:6,3", "stats": {"dmgPct": 16, "acc": 5}, "category": "weapon", "subTypeZh": "战刃"}, {"id": "ancient_cradle_eq_38", "name": "行者防具·短刃", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:7,3", "stats": {"dmgPct": 11, "acc": 10}, "category": "weapon", "subTypeZh": "短刃"}, {"id": "ancient_cradle_eq_39", "name": "破损护符·帽冠", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:8,3", "stats": {"acc": 12, "stressResist": 10}, "category": "hat", "subTypeZh": "帽冠"}, {"id": "ancient_cradle_eq_40", "name": "破损圣物·战袍", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:9,3", "stats": {"maxHp": 14, "prot": 7}, "category": "clothes", "subTypeZh": "战袍"}, {"id": "ancient_cradle_eq_41", "name": "古旧徽章·战裤", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:0,4", "stats": {"maxHp": 10, "dodge": 7}, "category": "pants", "subTypeZh": "战裤"}, {"id": "ancient_cradle_eq_42", "name": "青铜奇物·战靴", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "shoes", "slotZh": "鞋子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:1,4", "stats": {"spd": 3, "dodge": 8}, "category": "shoes", "subTypeZh": "战靴"}, {"id": "ancient_cradle_eq_43", "name": "破损武器·护腕", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "bracer", "slotZh": "护腕", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:2,4", "stats": {"crit": 6, "reactDmgPct": 14}, "category": "bracer", "subTypeZh": "护腕"}, {"id": "ancient_cradle_eq_44", "name": "古旧防具·戒指", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:3,4", "stats": {"reactDmgPct": 11, "crit": 4, "goldBonus": 8, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "戒指"}, {"id": "ancient_cradle_eq_45", "name": "古旧护符·护符", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:4,4", "stats": {"stressResist": 10, "reactDmgPct": 9, "healPct": 8}, "category": "accessory", "subTypeZh": "护符"}, {"id": "ancient_cradle_eq_46", "name": "破损圣物·长剑", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:5,4", "stats": {"dmgPct": 14, "acc": 5}, "category": "weapon", "subTypeZh": "长剑"}, {"id": "ancient_cradle_eq_47", "name": "青铜徽章·副手盾", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:6,4", "stats": {"dmgPct": 9, "acc": 10}, "category": "weapon", "subTypeZh": "副手盾"}, {"id": "ancient_cradle_eq_48", "name": "破损奇物·法师帽", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:7,4", "stats": {"acc": 10, "stressResist": 9}, "category": "hat", "subTypeZh": "法师帽"}, {"id": "ancient_cradle_eq_49", "name": "行者武器·胸甲", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:8,4", "stats": {"maxHp": 12, "prot": 6}, "category": "clothes", "subTypeZh": "胸甲"}, {"id": "ancient_cradle_eq_50", "name": "荒原防具·护腿", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:9,4", "stats": {"maxHp": 9, "dodge": 6}, "category": "pants", "subTypeZh": "护腿"}, {"id": "yomi_hyakki_eq_01", "name": "八岐大蛇·战刃", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "jpn_b01", "bossZh": "八岐大蛇", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:0,0", "stats": {"dmgPct": 26, "acc": 9}, "category": "weapon", "subTypeZh": "战刃"}, {"id": "yomi_hyakki_eq_02", "name": "鬼王酒吞·短刃", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "jpn_b02", "bossZh": "鬼王酒吞童子", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:1,0", "stats": {"dmgPct": 17, "acc": 18}, "category": "weapon", "subTypeZh": "短刃"}, {"id": "yomi_hyakki_eq_03", "name": "金毛九尾·帽冠", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "jpn_b03", "bossZh": "金毛九尾玉藻前", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:2,0", "stats": {"acc": 19, "stressResist": 16}, "category": "hat", "subTypeZh": "帽冠"}, {"id": "yomi_hyakki_eq_04", "name": "大怨灵崇·战袍", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "jpn_b04", "bossZh": "大怨灵崇德天皇大天狗", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:3,0", "stats": {"maxHp": 22, "prot": 12}, "category": "clothes", "subTypeZh": "战袍"}, {"id": "yomi_hyakki_eq_05", "name": "黄泉污秽·战裤", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "jpn_b05", "bossZh": "黄泉污秽女王伊邪那美", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:4,0", "stats": {"maxHp": 16, "dodge": 12}, "category": "pants", "subTypeZh": "战裤"}, {"id": "yomi_hyakki_eq_06", "name": "堕落风暴·战靴", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "jpn_b06", "bossZh": "堕落风暴神须佐之男", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:5,0", "stats": {"spd": 4, "dodge": 13}, "category": "shoes", "subTypeZh": "战靴"}, {"id": "yomi_hyakki_eq_07", "name": "黑日蚀天·护腕", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "jpn_b07", "bossZh": "黑日蚀天照大神", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:6,0", "stats": {"crit": 10, "reactDmgPct": 22}, "category": "bracer", "subTypeZh": "护腕"}, {"id": "yomi_hyakki_eq_08", "name": "天鼓雷神·戒指", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "boss", "bossId": "jpn_b08", "bossZh": "天鼓雷神", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:7,0", "stats": {"reactDmgPct": 20, "crit": 7, "goldBonus": 14}, "category": "accessory", "subTypeZh": "戒指"}, {"id": "yomi_hyakki_eq_09", "name": "黑风袋风·护符", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "boss", "bossId": "jpn_b09", "bossZh": "黑风袋风神", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:8,0", "stats": {"stressResist": 19, "reactDmgPct": 17, "healPct": 14, "deathblowResist": 6}, "category": "accessory", "subTypeZh": "护符"}, {"id": "yomi_hyakki_eq_10", "name": "三剑大鬼·长剑", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "jpn_b10", "bossZh": "三剑大鬼神大岳丸", "rarity": "mythic", "rarityZh": "神话", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:9,0", "stats": {"dmgPct": 26, "acc": 9}, "category": "weapon", "subTypeZh": "长剑"}, {"id": "yomi_hyakki_eq_11", "name": "失落饿者髑髅巨戒·副手盾", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "jpn_b01", "bossZh": "八岐大蛇", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:0,1", "stats": {"dmgPct": 15, "acc": 16}, "category": "weapon", "subTypeZh": "副手盾"}, {"id": "yomi_hyakki_eq_12", "name": "失落赤鬼狼牙铁棒·法师帽", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "jpn_b02", "bossZh": "鬼王酒吞童子", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:1,1", "stats": {"acc": 16, "stressResist": 14}, "category": "hat", "subTypeZh": "法师帽"}, {"id": "yomi_hyakki_eq_13", "name": "失落妖狐白面具·胸甲", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "jpn_b03", "bossZh": "金毛九尾玉藻前", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:2,1", "stats": {"maxHp": 19, "prot": 10}, "category": "clothes", "subTypeZh": "胸甲"}, {"id": "yomi_hyakki_eq_14", "name": "失落朱红鸟居护符·护腿", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "jpn_b04", "bossZh": "大怨灵崇德天皇大天狗", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:3,1", "stats": {"maxHp": 14, "dodge": 10}, "category": "pants", "subTypeZh": "护腿"}, {"id": "yomi_hyakki_eq_15", "name": "失落八尺琼怨勾玉·疾风靴", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "jpn_b05", "bossZh": "黄泉污秽女王伊邪那美", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:4,1", "stats": {"spd": 4, "dodge": 11}, "category": "shoes", "subTypeZh": "疾风靴"}, {"id": "yomi_hyakki_eq_16", "name": "失落黑甲武士兜·符文臂甲", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "jpn_b06", "bossZh": "堕落风暴神须佐之男", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:5,1", "stats": {"crit": 9, "reactDmgPct": 19}, "category": "bracer", "subTypeZh": "符文臂甲"}, {"id": "yomi_hyakki_eq_17", "name": "失落络新妇蛛丝扇·耳环", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "boss", "bossId": "jpn_b07", "bossZh": "黑日蚀天照大神", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:6,1", "stats": {"reactDmgPct": 18, "crit": 6, "goldBonus": 12}, "category": "accessory", "subTypeZh": "耳环"}, {"id": "yomi_hyakki_eq_18", "name": "失落封魔咒符札·吊坠", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "boss", "bossId": "jpn_b08", "bossZh": "天鼓雷神", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:7,1", "stats": {"stressResist": 16, "reactDmgPct": 15, "healPct": 12}, "category": "accessory", "subTypeZh": "吊坠"}, {"id": "yomi_hyakki_eq_19", "name": "失落青火骸骨灯·法杖", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "jpn_b09", "bossZh": "黑风袋风神", "rarity": "legendary", "rarityZh": "传说", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:8,1", "stats": {"dmgPct": 23, "acc": 8}, "category": "weapon", "subTypeZh": "法杖"}, {"id": "yomi_hyakki_eq_20", "name": "失落神乐金铃·魔导书", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "jpn_b10", "bossZh": "三剑大鬼神大岳丸", "rarity": "legendary", "rarityZh": "传说", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:9,1", "stats": {"dmgPct": 15, "acc": 16}, "category": "weapon", "subTypeZh": "魔导书"}, {"id": "yomi_hyakki_eq_21", "name": "禁断须佐风暴太刀·头盔", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:0,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "头盔"}, {"id": "yomi_hyakki_eq_22", "name": "古神黑日蚀八咫镜·礼服", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:1,2", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "礼服"}, {"id": "yomi_hyakki_eq_23", "name": "秘纹雷神连鼓指环·长裙裤", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:2,2", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "长裙裤"}, {"id": "yomi_hyakki_eq_24", "name": "禁断风神黑风袋·轻履", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:3,2", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "轻履"}, {"id": "yomi_hyakki_eq_25", "name": "淬炼大岳丸三明剑·手环", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:4,2", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "手环"}, {"id": "yomi_hyakki_eq_26", "name": "染血饿者髑髅巨戒·指环", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:5,2", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "指环"}, {"id": "yomi_hyakki_eq_27", "name": "淬炼赤鬼狼牙铁棒·挂饰", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:6,2", "stats": {"stressResist": 14, "reactDmgPct": 13, "healPct": 10}, "category": "accessory", "subTypeZh": "挂饰"}, {"id": "yomi_hyakki_eq_28", "name": "秘纹妖狐白面具·秘典", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:7,2", "stats": {"dmgPct": 19, "acc": 6}, "category": "weapon", "subTypeZh": "秘典"}, {"id": "yomi_hyakki_eq_29", "name": "染血朱红鸟居护符·灵匕", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:8,2", "stats": {"dmgPct": 13, "acc": 12}, "category": "weapon", "subTypeZh": "灵匕"}, {"id": "yomi_hyakki_eq_30", "name": "禁断八尺琼怨勾玉·礼帽", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:9,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "礼帽"}, {"id": "yomi_hyakki_eq_31", "name": "淬炼黑甲武士兜·风衣", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:0,3", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "风衣"}, {"id": "yomi_hyakki_eq_32", "name": "淬炼络新妇蛛丝扇·胫甲", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:1,3", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "胫甲"}, {"id": "yomi_hyakki_eq_33", "name": "淬炼封魔咒符札·长靴", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:2,3", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "长靴"}, {"id": "yomi_hyakki_eq_34", "name": "染血青火骸骨灯·袖甲", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:3,3", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "袖甲"}, {"id": "yomi_hyakki_eq_35", "name": "染血神乐金铃·耳坠", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:4,3", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10}, "category": "accessory", "subTypeZh": "耳坠"}, {"id": "yomi_hyakki_eq_36", "name": "青铜奇物·圣徽", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:5,3", "stats": {"stressResist": 12, "reactDmgPct": 11, "healPct": 9, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "圣徽"}, {"id": "yomi_hyakki_eq_37", "name": "青铜武器·战刃", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:6,3", "stats": {"dmgPct": 16, "acc": 5}, "category": "weapon", "subTypeZh": "战刃"}, {"id": "yomi_hyakki_eq_38", "name": "破损防具·短刃", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:7,3", "stats": {"dmgPct": 11, "acc": 10}, "category": "weapon", "subTypeZh": "短刃"}, {"id": "yomi_hyakki_eq_39", "name": "青铜护符·帽冠", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:8,3", "stats": {"acc": 12, "stressResist": 10}, "category": "hat", "subTypeZh": "帽冠"}, {"id": "yomi_hyakki_eq_40", "name": "古旧圣物·战袍", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:9,3", "stats": {"maxHp": 14, "prot": 7}, "category": "clothes", "subTypeZh": "战袍"}, {"id": "yomi_hyakki_eq_41", "name": "古旧徽章·战裤", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:0,4", "stats": {"maxHp": 10, "dodge": 7}, "category": "pants", "subTypeZh": "战裤"}, {"id": "yomi_hyakki_eq_42", "name": "破损奇物·战靴", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "shoes", "slotZh": "鞋子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:1,4", "stats": {"spd": 3, "dodge": 8}, "category": "shoes", "subTypeZh": "战靴"}, {"id": "yomi_hyakki_eq_43", "name": "古旧武器·护腕", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "bracer", "slotZh": "护腕", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:2,4", "stats": {"crit": 6, "reactDmgPct": 14}, "category": "bracer", "subTypeZh": "护腕"}, {"id": "yomi_hyakki_eq_44", "name": "破损防具·戒指", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:3,4", "stats": {"reactDmgPct": 11, "crit": 4, "goldBonus": 8}, "category": "accessory", "subTypeZh": "戒指"}, {"id": "yomi_hyakki_eq_45", "name": "行者护符·护符", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:4,4", "stats": {"stressResist": 10, "reactDmgPct": 9, "healPct": 8}, "category": "accessory", "subTypeZh": "护符"}, {"id": "yomi_hyakki_eq_46", "name": "荒原圣物·长剑", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:5,4", "stats": {"dmgPct": 14, "acc": 5}, "category": "weapon", "subTypeZh": "长剑"}, {"id": "yomi_hyakki_eq_47", "name": "荒原徽章·副手盾", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:6,4", "stats": {"dmgPct": 9, "acc": 10}, "category": "weapon", "subTypeZh": "副手盾"}, {"id": "yomi_hyakki_eq_48", "name": "破损奇物·法师帽", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:7,4", "stats": {"acc": 10, "stressResist": 9}, "category": "hat", "subTypeZh": "法师帽"}, {"id": "yomi_hyakki_eq_49", "name": "荒原武器·胸甲", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:8,4", "stats": {"maxHp": 12, "prot": 6}, "category": "clothes", "subTypeZh": "胸甲"}, {"id": "yomi_hyakki_eq_50", "name": "荒原防具·护腿", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:9,4", "stats": {"maxHp": 9, "dodge": 6}, "category": "pants", "subTypeZh": "护腿"}, {"id": "mesoamerica_eclipse_eq_01", "name": "堕落羽蛇·战刃", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "azt_b01", "bossZh": "堕落羽蛇神魁札尔科亚特尔", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:0,0", "stats": {"dmgPct": 26, "acc": 9}, "category": "weapon", "subTypeZh": "战刃"}, {"id": "mesoamerica_eclipse_eq_02", "name": "烟雾镜夜·短刃", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "azt_b02", "bossZh": "烟雾镜夜豹神特斯卡特利波卡", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:1,0", "stats": {"dmgPct": 17, "acc": 18}, "category": "weapon", "subTypeZh": "短刃"}, {"id": "mesoamerica_eclipse_eq_03", "name": "冥界骷髅·帽冠", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "azt_b03", "bossZh": "冥界骷髅帝王米克特兰特库特利", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:2,0", "stats": {"acc": 19, "stressResist": 16}, "category": "hat", "subTypeZh": "帽冠"}, {"id": "mesoamerica_eclipse_eq_04", "name": "血阳战神·战袍", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "azt_b04", "bossZh": "血阳战神维齐洛波奇特利", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:3,0", "stats": {"maxHp": 22, "prot": 12}, "category": "clothes", "subTypeZh": "战袍"}, {"id": "mesoamerica_eclipse_eq_05", "name": "蛇裙大地·战裤", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "azt_b05", "bossZh": "蛇裙大地母神科亚特利库埃", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:4,0", "stats": {"maxHp": 16, "dodge": 12}, "category": "pants", "subTypeZh": "战裤"}, {"id": "mesoamerica_eclipse_eq_06", "name": "西巴尔巴·战靴", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "azt_b06", "bossZh": "西巴尔巴血蝠之王卡马佐茨", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:5,0", "stats": {"spd": 4, "dodge": 13}, "category": "shoes", "subTypeZh": "战靴"}, {"id": "mesoamerica_eclipse_eq_07", "name": "玛雅风暴·护腕", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "azt_b07", "bossZh": "玛雅风暴羽蛇库库尔坎", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:6,0", "stats": {"crit": 10, "reactDmgPct": 22}, "category": "bracer", "subTypeZh": "护腕"}, {"id": "mesoamerica_eclipse_eq_08", "name": "腐朽铃冠·戒指", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "boss", "bossId": "azt_b08", "bossZh": "腐朽铃冠死神阿普奇", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:7,0", "stats": {"reactDmgPct": 20, "crit": 7, "goldBonus": 14, "deathblowResist": 6}, "category": "accessory", "subTypeZh": "戒指"}, {"id": "mesoamerica_eclipse_eq_09", "name": "雷暴玉面·护符", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "boss", "bossId": "azt_b09", "bossZh": "雷暴玉面雨神特拉洛克", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:8,0", "stats": {"stressResist": 19, "reactDmgPct": 17, "healPct": 14}, "category": "accessory", "subTypeZh": "护符"}, {"id": "mesoamerica_eclipse_eq_10", "name": "剥皮之主·长剑", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "azt_b10", "bossZh": "剥皮之主西佩托特克", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:9,0", "stats": {"dmgPct": 26, "acc": 9}, "category": "weapon", "subTypeZh": "长剑"}, {"id": "mesoamerica_eclipse_eq_11", "name": "失落黑曜石锯剑·副手盾", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "azt_b01", "bossZh": "堕落羽蛇神魁札尔科亚特尔", "rarity": "legendary", "rarityZh": "传说", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:0,1", "stats": {"dmgPct": 15, "acc": 16}, "category": "weapon", "subTypeZh": "副手盾"}, {"id": "mesoamerica_eclipse_eq_12", "name": "失落美洲豹战盔·法师帽", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "azt_b02", "bossZh": "烟雾镜夜豹神特斯卡特利波卡", "rarity": "legendary", "rarityZh": "传说", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:1,1", "stats": {"acc": 16, "stressResist": 14}, "category": "hat", "subTypeZh": "法师帽"}, {"id": "mesoamerica_eclipse_eq_13", "name": "失落太阳历黄金盘·胸甲", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "azt_b03", "bossZh": "冥界骷髅帝王米克特兰特库特利", "rarity": "legendary", "rarityZh": "传说", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:2,1", "stats": {"maxHp": 19, "prot": 10}, "category": "clothes", "subTypeZh": "胸甲"}, {"id": "mesoamerica_eclipse_eq_14", "name": "失落翡翠葬玉面具·护腿", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "azt_b04", "bossZh": "血阳战神维齐洛波奇特利", "rarity": "legendary", "rarityZh": "传说", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:3,1", "stats": {"maxHp": 14, "dodge": 10}, "category": "pants", "subTypeZh": "护腿"}, {"id": "mesoamerica_eclipse_eq_15", "name": "失落挖心黑曜祭匕·疾风靴", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "azt_b05", "bossZh": "蛇裙大地母神科亚特利库埃", "rarity": "legendary", "rarityZh": "传说", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:4,1", "stats": {"spd": 4, "dodge": 11}, "category": "shoes", "subTypeZh": "疾风靴"}, {"id": "mesoamerica_eclipse_eq_16", "name": "失落骷髅血祭圣杯·符文臂甲", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "azt_b06", "bossZh": "西巴尔巴血蝠之王卡马佐茨", "rarity": "legendary", "rarityZh": "传说", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:5,1", "stats": {"crit": 9, "reactDmgPct": 19}, "category": "bracer", "subTypeZh": "符文臂甲"}, {"id": "mesoamerica_eclipse_eq_17", "name": "失落雄鹰金羽盾·耳环", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "boss", "bossId": "azt_b07", "bossZh": "玛雅风暴羽蛇库库尔坎", "rarity": "legendary", "rarityZh": "传说", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:6,1", "stats": {"reactDmgPct": 18, "crit": 6, "goldBonus": 12}, "category": "accessory", "subTypeZh": "耳环"}, {"id": "mesoamerica_eclipse_eq_18", "name": "失落冥界骨笛·吊坠", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "boss", "bossId": "azt_b08", "bossZh": "腐朽铃冠死神阿普奇", "rarity": "legendary", "rarityZh": "传说", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:7,1", "stats": {"stressResist": 16, "reactDmgPct": 15, "healPct": 12, "deathblowResist": 6}, "category": "accessory", "subTypeZh": "吊坠"}, {"id": "mesoamerica_eclipse_eq_19", "name": "失落绿松石火蛇戒·法杖", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "azt_b09", "bossZh": "雷暴玉面雨神特拉洛克", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:8,1", "stats": {"dmgPct": 23, "acc": 8}, "category": "weapon", "subTypeZh": "法杖"}, {"id": "mesoamerica_eclipse_eq_20", "name": "失落日蚀石盘护符·魔导书", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "azt_b10", "bossZh": "剥皮之主西佩托特克", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:9,1", "stats": {"dmgPct": 15, "acc": 16}, "category": "weapon", "subTypeZh": "魔导书"}, {"id": "mesoamerica_eclipse_eq_21", "name": "染血卡马佐茨蝠翼·头盔", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:0,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "头盔"}, {"id": "mesoamerica_eclipse_eq_22", "name": "禁断库库尔坎风暴·礼服", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:1,2", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "礼服"}, {"id": "mesoamerica_eclipse_eq_23", "name": "禁断阿普奇腐朽骨·长裙裤", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:2,2", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "长裙裤"}, {"id": "mesoamerica_eclipse_eq_24", "name": "秘纹特拉洛克雨神·轻履", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:3,2", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "轻履"}, {"id": "mesoamerica_eclipse_eq_25", "name": "秘纹剥皮金饰坠·手环", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:4,2", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "手环"}, {"id": "mesoamerica_eclipse_eq_26", "name": "染血黑曜石锯剑·指环", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:5,2", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10}, "category": "accessory", "subTypeZh": "指环"}, {"id": "mesoamerica_eclipse_eq_27", "name": "染血美洲豹战盔·挂饰", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:6,2", "stats": {"stressResist": 14, "reactDmgPct": 13, "healPct": 10}, "category": "accessory", "subTypeZh": "挂饰"}, {"id": "mesoamerica_eclipse_eq_28", "name": "秘纹太阳历黄金盘·秘典", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:7,2", "stats": {"dmgPct": 19, "acc": 6}, "category": "weapon", "subTypeZh": "秘典"}, {"id": "mesoamerica_eclipse_eq_29", "name": "染血翡翠葬玉面具·灵匕", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:8,2", "stats": {"dmgPct": 13, "acc": 12}, "category": "weapon", "subTypeZh": "灵匕"}, {"id": "mesoamerica_eclipse_eq_30", "name": "秘纹挖心黑曜祭匕·礼帽", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:9,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "礼帽"}, {"id": "mesoamerica_eclipse_eq_31", "name": "秘纹骷髅血祭圣杯·风衣", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:0,3", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "风衣"}, {"id": "mesoamerica_eclipse_eq_32", "name": "古神雄鹰金羽盾·胫甲", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:1,3", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "胫甲"}, {"id": "mesoamerica_eclipse_eq_33", "name": "淬炼冥界骨笛·长靴", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:2,3", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "长靴"}, {"id": "mesoamerica_eclipse_eq_34", "name": "淬炼绿松石火蛇戒·袖甲", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:3,3", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "袖甲"}, {"id": "mesoamerica_eclipse_eq_35", "name": "染血日蚀石盘护符·耳坠", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:4,3", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "耳坠"}, {"id": "mesoamerica_eclipse_eq_36", "name": "青铜奇物·圣徽", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:5,3", "stats": {"stressResist": 12, "reactDmgPct": 11, "healPct": 9}, "category": "accessory", "subTypeZh": "圣徽"}, {"id": "mesoamerica_eclipse_eq_37", "name": "青铜武器·战刃", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:6,3", "stats": {"dmgPct": 16, "acc": 5}, "category": "weapon", "subTypeZh": "战刃"}, {"id": "mesoamerica_eclipse_eq_38", "name": "荒原防具·短刃", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:7,3", "stats": {"dmgPct": 11, "acc": 10}, "category": "weapon", "subTypeZh": "短刃"}, {"id": "mesoamerica_eclipse_eq_39", "name": "青铜护符·帽冠", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:8,3", "stats": {"acc": 12, "stressResist": 10}, "category": "hat", "subTypeZh": "帽冠"}, {"id": "mesoamerica_eclipse_eq_40", "name": "行者圣物·战袍", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:9,3", "stats": {"maxHp": 14, "prot": 7}, "category": "clothes", "subTypeZh": "战袍"}, {"id": "mesoamerica_eclipse_eq_41", "name": "荒原徽章·战裤", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:0,4", "stats": {"maxHp": 10, "dodge": 7}, "category": "pants", "subTypeZh": "战裤"}, {"id": "mesoamerica_eclipse_eq_42", "name": "行者奇物·战靴", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "shoes", "slotZh": "鞋子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:1,4", "stats": {"spd": 3, "dodge": 8}, "category": "shoes", "subTypeZh": "战靴"}, {"id": "mesoamerica_eclipse_eq_43", "name": "古旧武器·护腕", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "bracer", "slotZh": "护腕", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:2,4", "stats": {"crit": 6, "reactDmgPct": 14}, "category": "bracer", "subTypeZh": "护腕"}, {"id": "mesoamerica_eclipse_eq_44", "name": "青铜防具·戒指", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:3,4", "stats": {"reactDmgPct": 11, "crit": 4, "goldBonus": 8}, "category": "accessory", "subTypeZh": "戒指"}, {"id": "mesoamerica_eclipse_eq_45", "name": "行者护符·护符", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:4,4", "stats": {"stressResist": 10, "reactDmgPct": 9, "healPct": 8, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "护符"}, {"id": "mesoamerica_eclipse_eq_46", "name": "荒原圣物·长剑", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:5,4", "stats": {"dmgPct": 14, "acc": 5}, "category": "weapon", "subTypeZh": "长剑"}, {"id": "mesoamerica_eclipse_eq_47", "name": "荒原徽章·副手盾", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:6,4", "stats": {"dmgPct": 9, "acc": 10}, "category": "weapon", "subTypeZh": "副手盾"}, {"id": "mesoamerica_eclipse_eq_48", "name": "古旧奇物·法师帽", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:7,4", "stats": {"acc": 10, "stressResist": 9}, "category": "hat", "subTypeZh": "法师帽"}, {"id": "mesoamerica_eclipse_eq_49", "name": "青铜武器·胸甲", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:8,4", "stats": {"maxHp": 12, "prot": 6}, "category": "clothes", "subTypeZh": "胸甲"}, {"id": "mesoamerica_eclipse_eq_50", "name": "荒原防具·护腿", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:9,4", "stats": {"maxHp": 9, "dodge": 6}, "category": "pants", "subTypeZh": "护腿"}, {"id": "rlyeh_abyss_eq_01", "name": "父神达贡·战刃", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "cth_b01", "bossZh": "父神达贡", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:0,0", "stats": {"dmgPct": 26, "acc": 9}, "category": "weapon", "subTypeZh": "战刃"}, {"id": "rlyeh_abyss_eq_02", "name": "母神海德·短刃", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "cth_b02", "bossZh": "母神海德拉", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:1,0", "stats": {"dmgPct": 17, "acc": 18}, "category": "weapon", "subTypeZh": "短刃"}, {"id": "rlyeh_abyss_eq_03", "name": "黄衣之王·帽冠", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "cth_b03", "bossZh": "黄衣之王哈斯塔", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:2,0", "stats": {"acc": 19, "stressResist": 16}, "category": "hat", "subTypeZh": "帽冠"}, {"id": "rlyeh_abyss_eq_04", "name": "伟大沉睡·战袍", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "cth_b04", "bossZh": "伟大沉睡者克苏鲁", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:3,0", "stats": {"maxHp": 22, "prot": 12}, "category": "clothes", "subTypeZh": "战袍"}, {"id": "rlyeh_abyss_eq_05", "name": "伏行之混·战裤", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "cth_b05", "bossZh": "伏行之混沌奈亚拉托提普", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:4,0", "stats": {"maxHp": 16, "dodge": 12}, "category": "pants", "subTypeZh": "战裤"}, {"id": "rlyeh_abyss_eq_06", "name": "黑山羊莎·战靴", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "cth_b06", "bossZh": "黑山羊莎布·尼古拉丝", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:5,0", "stats": {"spd": 4, "dodge": 13}, "category": "shoes", "subTypeZh": "战靴"}, {"id": "rlyeh_abyss_eq_07", "name": "万物归一·护腕", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "cth_b07", "bossZh": "万物归一者犹格·索托斯", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:6,0", "stats": {"crit": 10, "reactDmgPct": 22}, "category": "bracer", "subTypeZh": "护腕"}, {"id": "rlyeh_abyss_eq_08", "name": "盲目痴愚·戒指", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "boss", "bossId": "cth_b08", "bossZh": "盲目痴愚之神阿撒托斯", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:7,0", "stats": {"reactDmgPct": 20, "crit": 7, "goldBonus": 14}, "category": "accessory", "subTypeZh": "戒指"}, {"id": "rlyeh_abyss_eq_09", "name": "恩凯沉睡·护符", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "boss", "bossId": "cth_b09", "bossZh": "恩凯沉睡者撒托古亚", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:8,0", "stats": {"stressResist": 19, "reactDmgPct": 17, "healPct": 14}, "category": "accessory", "subTypeZh": "护符"}, {"id": "rlyeh_abyss_eq_10", "name": "风行者伊·长剑", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "cth_b10", "bossZh": "风行者伊塔库亚", "rarity": "mythic", "rarityZh": "神话", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:9,0", "stats": {"dmgPct": 26, "acc": 9}, "category": "weapon", "subTypeZh": "长剑"}, {"id": "rlyeh_abyss_eq_11", "name": "失落死灵之书残本·副手盾", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "cth_b01", "bossZh": "父神达贡", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:0,1", "stats": {"dmgPct": 15, "acc": 16}, "category": "weapon", "subTypeZh": "副手盾"}, {"id": "rlyeh_abyss_eq_12", "name": "失落触须黑曜短匕·法师帽", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "cth_b02", "bossZh": "母神海德拉", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:1,1", "stats": {"acc": 16, "stressResist": 14}, "category": "hat", "subTypeZh": "法师帽"}, {"id": "rlyeh_abyss_eq_13", "name": "失落非欧几里得魔·胸甲", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "cth_b03", "bossZh": "黄衣之王哈斯塔", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:2,1", "stats": {"maxHp": 19, "prot": 10}, "category": "clothes", "subTypeZh": "胸甲"}, {"id": "rlyeh_abyss_eq_14", "name": "失落深海铜提灯·护腿", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "cth_b04", "bossZh": "伟大沉睡者克苏鲁", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:3,1", "stats": {"maxHp": 14, "dodge": 10}, "category": "pants", "subTypeZh": "护腿"}, {"id": "rlyeh_abyss_eq_15", "name": "失落黄印黄金吊坠·疾风靴", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "cth_b05", "bossZh": "伏行之混沌奈亚拉托提普", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:4,1", "stats": {"spd": 4, "dodge": 11}, "category": "shoes", "subTypeZh": "疾风靴"}, {"id": "rlyeh_abyss_eq_16", "name": "失落星辰棱镜晶簇·符文臂甲", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "cth_b06", "bossZh": "黑山羊莎布·尼古拉丝", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:5,1", "stats": {"crit": 9, "reactDmgPct": 19}, "category": "bracer", "subTypeZh": "符文臂甲"}, {"id": "rlyeh_abyss_eq_17", "name": "失落疯狂眼球魔戒·耳环", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "boss", "bossId": "cth_b07", "bossZh": "万物归一者犹格·索托斯", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:6,1", "stats": {"reactDmgPct": 18, "crit": 6, "goldBonus": 12, "deathblowResist": 6}, "category": "accessory", "subTypeZh": "耳环"}, {"id": "rlyeh_abyss_eq_18", "name": "失落深渊锈蚀铁锚·吊坠", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "boss", "bossId": "cth_b08", "bossZh": "盲目痴愚之神阿撒托斯", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:7,1", "stats": {"stressResist": 16, "reactDmgPct": 15, "healPct": 12}, "category": "accessory", "subTypeZh": "吊坠"}, {"id": "rlyeh_abyss_eq_19", "name": "失落异界星海罗盘·法杖", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "cth_b09", "bossZh": "恩凯沉睡者撒托古亚", "rarity": "legendary", "rarityZh": "传说", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:8,1", "stats": {"dmgPct": 23, "acc": 8}, "category": "weapon", "subTypeZh": "法杖"}, {"id": "rlyeh_abyss_eq_20", "name": "失落古神低语香炉·魔导书", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "cth_b10", "bossZh": "风行者伊塔库亚", "rarity": "legendary", "rarityZh": "传说", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:9,1", "stats": {"dmgPct": 15, "acc": 16}, "category": "weapon", "subTypeZh": "魔导书"}, {"id": "rlyeh_abyss_eq_21", "name": "淬炼黑山羊暗角·头盔", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:0,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "头盔"}, {"id": "rlyeh_abyss_eq_22", "name": "古神犹格时空银钥·礼服", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:1,2", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "礼服"}, {"id": "rlyeh_abyss_eq_23", "name": "染血阿撒托斯核笛·长裙裤", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:2,2", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "长裙裤"}, {"id": "rlyeh_abyss_eq_24", "name": "染血撒托古亚蟾偶·轻履", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:3,2", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "轻履"}, {"id": "rlyeh_abyss_eq_25", "name": "染血伊塔库亚寒风·手环", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:4,2", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "手环"}, {"id": "rlyeh_abyss_eq_26", "name": "染血死灵之书残本·指环", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:5,2", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10}, "category": "accessory", "subTypeZh": "指环"}, {"id": "rlyeh_abyss_eq_27", "name": "染血触须黑曜短匕·挂饰", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:6,2", "stats": {"stressResist": 14, "reactDmgPct": 13, "healPct": 10, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "挂饰"}, {"id": "rlyeh_abyss_eq_28", "name": "染血非欧几里得魔·秘典", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:7,2", "stats": {"dmgPct": 19, "acc": 6}, "category": "weapon", "subTypeZh": "秘典"}, {"id": "rlyeh_abyss_eq_29", "name": "禁断深海铜提灯·灵匕", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:8,2", "stats": {"dmgPct": 13, "acc": 12}, "category": "weapon", "subTypeZh": "灵匕"}, {"id": "rlyeh_abyss_eq_30", "name": "染血黄印黄金吊坠·礼帽", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:9,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "礼帽"}, {"id": "rlyeh_abyss_eq_31", "name": "古神星辰棱镜晶簇·风衣", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:0,3", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "风衣"}, {"id": "rlyeh_abyss_eq_32", "name": "染血疯狂眼球魔戒·胫甲", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:1,3", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "胫甲"}, {"id": "rlyeh_abyss_eq_33", "name": "秘纹深渊锈蚀铁锚·长靴", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:2,3", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "长靴"}, {"id": "rlyeh_abyss_eq_34", "name": "淬炼异界星海罗盘·袖甲", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:3,3", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "袖甲"}, {"id": "rlyeh_abyss_eq_35", "name": "禁断古神低语香炉·耳坠", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:4,3", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10}, "category": "accessory", "subTypeZh": "耳坠"}, {"id": "rlyeh_abyss_eq_36", "name": "行者奇物·圣徽", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:5,3", "stats": {"stressResist": 12, "reactDmgPct": 11, "healPct": 9}, "category": "accessory", "subTypeZh": "圣徽"}, {"id": "rlyeh_abyss_eq_37", "name": "青铜武器·战刃", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:6,3", "stats": {"dmgPct": 16, "acc": 5}, "category": "weapon", "subTypeZh": "战刃"}, {"id": "rlyeh_abyss_eq_38", "name": "青铜防具·短刃", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:7,3", "stats": {"dmgPct": 11, "acc": 10}, "category": "weapon", "subTypeZh": "短刃"}, {"id": "rlyeh_abyss_eq_39", "name": "古旧护符·帽冠", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:8,3", "stats": {"acc": 12, "stressResist": 10}, "category": "hat", "subTypeZh": "帽冠"}, {"id": "rlyeh_abyss_eq_40", "name": "荒原圣物·战袍", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:9,3", "stats": {"maxHp": 14, "prot": 7}, "category": "clothes", "subTypeZh": "战袍"}, {"id": "rlyeh_abyss_eq_41", "name": "行者徽章·战裤", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:0,4", "stats": {"maxHp": 10, "dodge": 7}, "category": "pants", "subTypeZh": "战裤"}, {"id": "rlyeh_abyss_eq_42", "name": "青铜奇物·战靴", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "shoes", "slotZh": "鞋子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:1,4", "stats": {"spd": 3, "dodge": 8}, "category": "shoes", "subTypeZh": "战靴"}, {"id": "rlyeh_abyss_eq_43", "name": "古旧武器·护腕", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "bracer", "slotZh": "护腕", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:2,4", "stats": {"crit": 6, "reactDmgPct": 14}, "category": "bracer", "subTypeZh": "护腕"}, {"id": "rlyeh_abyss_eq_44", "name": "荒原防具·戒指", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:3,4", "stats": {"reactDmgPct": 11, "crit": 4, "goldBonus": 8, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "戒指"}, {"id": "rlyeh_abyss_eq_45", "name": "青铜护符·护符", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:4,4", "stats": {"stressResist": 10, "reactDmgPct": 9, "healPct": 8}, "category": "accessory", "subTypeZh": "护符"}, {"id": "rlyeh_abyss_eq_46", "name": "破损圣物·长剑", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:5,4", "stats": {"dmgPct": 14, "acc": 5}, "category": "weapon", "subTypeZh": "长剑"}, {"id": "rlyeh_abyss_eq_47", "name": "行者徽章·副手盾", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:6,4", "stats": {"dmgPct": 9, "acc": 10}, "category": "weapon", "subTypeZh": "副手盾"}, {"id": "rlyeh_abyss_eq_48", "name": "青铜奇物·法师帽", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:7,4", "stats": {"acc": 10, "stressResist": 9}, "category": "hat", "subTypeZh": "法师帽"}, {"id": "rlyeh_abyss_eq_49", "name": "荒原武器·胸甲", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:8,4", "stats": {"maxHp": 12, "prot": 6}, "category": "clothes", "subTypeZh": "胸甲"}, {"id": "rlyeh_abyss_eq_50", "name": "行者防具·护腿", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:9,4", "stats": {"maxHp": 9, "dodge": 6}, "category": "pants", "subTypeZh": "护腿"}];
+  const DD_EQUIPMENT = [{"id": "northern_frost_eq_01", "name": "吞世魔狼·战刃", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "nor_b01", "bossZh": "吞世魔狼芬里尔", "rarity": "mythic", "rarityZh": "神话", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:0,0", "stats": {"dmgPct": 33, "armorPen": 28, "critDmg": 31, "spd": -2}, "category": "weapon", "subTypeZh": "战刃", "en_name": "Fenrir Chain-Frenzy", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_02", "name": "尘世巨蟒·短刃", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "nor_b02", "bossZh": "尘世巨蟒耶梦加得", "rarity": "mythic", "rarityZh": "神话", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:1,0", "stats": {"statusPotency": 33, "crit": 17, "acc": 15, "dodge": -7}, "category": "weapon", "subTypeZh": "短刃", "en_name": "Frost Valkyrie's Chalice", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_03", "name": "冥界女王·帽冠", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "nor_b03", "bossZh": "冥界女王海拉", "rarity": "mythic", "rarityZh": "神话", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:2,0", "stats": {"maxHp": 24, "prot": 19, "res_bleed": 31, "spd": -2}, "category": "hat", "subTypeZh": "帽冠", "en_name": "Hela's Frost Reaping", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_04", "name": "火焰巨人·战袍", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "nor_b04", "bossZh": "火焰巨人王苏尔特尔", "rarity": "mythic", "rarityZh": "神话", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:3,0", "stats": {"dmgPct": 22, "executeBonus": 32, "acc": 10, "stressTakenPct": 21}, "category": "clothes", "subTypeZh": "战袍", "en_name": "Surtur Cinder-Mail Burst", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_05", "name": "绝望黑龙·战裤", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "nor_b05", "bossZh": "绝望黑龙尼德霍格", "rarity": "mythic", "rarityZh": "神话", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:4,0", "stats": {"prot": 23, "maxHp": 22, "res_stun": 34, "dodge": -8}, "category": "pants", "subTypeZh": "战裤", "en_name": "Hel's Frost Casket", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_06", "name": "始祖霜巨·战靴", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "nor_b06", "bossZh": "始祖霜巨尤弥尔", "rarity": "mythic", "rarityZh": "神话", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:5,0", "stats": {"dodge": 14, "spd": 4, "res_move": 43, "maxHp": -8}, "category": "shoes", "subTypeZh": "战靴", "en_name": "Ymir Glacial Stride", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_07", "name": "堕落众神·护腕", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "nor_b07", "bossZh": "堕落众神之父奥丁", "rarity": "mythic", "rarityZh": "神话", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:6,0", "stats": {"riposteBonus": 34, "prot": 18, "acc": 13, "spd": -1}, "category": "bracer", "subTypeZh": "护腕", "en_name": "Odin's One-Eye Insight", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_08", "name": "堕落雷神·戒指", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "boss", "bossId": "nor_b08", "bossZh": "堕落雷神托尔", "rarity": "mythic", "rarityZh": "神话", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:7,0", "stats": {"crit": 19, "critDmg": 38, "lowLightCrit": 15, "stressResist": -14}, "category": "accessory", "subTypeZh": "戒指", "en_name": "Fallen Thor Chain-Hammer", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_09", "name": "诡计邪神·护符", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "boss", "bossId": "nor_b09", "bossZh": "诡计邪神洛基", "rarity": "mythic", "rarityZh": "神话", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:8,0", "stats": {"reactDmgPct": 33, "statusPotency": 29, "procRate": 20, "prot": -6}, "category": "accessory", "subTypeZh": "护符", "en_name": "Loki's Trickster Shift", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_10", "name": "贪婪金龙·长剑", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "nor_b10", "bossZh": "贪婪金龙法夫纳", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:9,0", "stats": {"deathblowResist": 24, "virtueBonus": 21, "maxHp": 19, "dmgPct": -6}, "category": "weapon", "subTypeZh": "长剑", "en_name": "Permafrost Reaper Talisman", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_11", "name": "失落芭芭雅嘎铁臼·副手盾", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "sla_b01", "bossZh": "黑神切尔诺伯格", "rarity": "legendary", "rarityZh": "传说", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:0,1", "stats": {"dmgPct": 24, "crit": 10, "bonusVsMarked": 16, "dodge": -6}, "category": "weapon", "subTypeZh": "副手盾", "en_name": "Baba Yaga's Iron Mortar", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_12", "name": "失落黑神暗球·法师帽", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "sla_b02", "bossZh": "不死者科什切伊", "rarity": "legendary", "rarityZh": "传说", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:1,1", "stats": {"statusPotency": 24, "reactDmgPct": 20, "acc": 8, "stressTakenPct": 10}, "category": "hat", "subTypeZh": "法师帽", "en_name": "Chernobog Light-Eater Orb", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_13", "name": "失落莫拉娜冬镰·胸甲", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "sla_b03", "bossZh": "铁齿飞臼女巫芭芭雅嘎", "rarity": "legendary", "rarityZh": "传说", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:2,1", "stats": {"maxHp": 16, "res_bleed": 22, "res_stun": 20, "spd": -2}, "category": "clothes", "subTypeZh": "胸甲", "en_name": "Morana's Winter Scythe", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_14", "name": "失落佩伦雷斧·护腿", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "sla_b04", "bossZh": "堕落雷神佩伦", "rarity": "legendary", "rarityZh": "传说", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:3,1", "stats": {"prot": 15, "riposteBonus": 20, "res_move": 22, "dodge": -6}, "category": "pants", "subTypeZh": "护腿", "en_name": "Perun's Thunder Cleave", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_15", "name": "失落斯瓦罗格锻锤·疾风靴", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "sla_b05", "bossZh": "冥界黑蛇兽神维列斯", "rarity": "legendary", "rarityZh": "传说", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:4,1", "stats": {"healPct": 22, "maxHp": 14, "stressResist": 14}, "category": "shoes", "subTypeZh": "疾风靴", "en_name": "Tundra Hearth Lantern", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_16", "name": "失落冰霜渡鸦徽·符文臂甲", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "sla_b06", "bossZh": "三首山岳火龙兹梅伊戈雷尼奇", "rarity": "legendary", "rarityZh": "传说", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:5,1", "stats": {"spd": 4, "dodge": 11, "skillHaste": 14, "maxHp": -6}, "category": "bracer", "subTypeZh": "符文臂甲", "en_name": "Frost Raven Eye-Peck", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_17", "name": "失落极北狼皮披风·耳环", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "boss", "bossId": "sla_b07", "bossZh": "铁睑死视地底魔王维伊", "rarity": "legendary", "rarityZh": "传说", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:6,1", "stats": {"armorPen": 20, "dmgPct": 20, "procRate": 12, "acc": -4}, "category": "accessory", "subTypeZh": "耳环", "en_name": "Arctic Wolfpelt Coat", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_18", "name": "失落琥珀护符·吊坠", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "boss", "bossId": "sla_b08", "bossZh": "寒冬死神女王莫拉娜", "rarity": "legendary", "rarityZh": "传说", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:7,1", "stats": {"critDmg": 28, "executeBonus": 20, "crit": 8, "prot": -5}, "category": "accessory", "subTypeZh": "吊坠", "en_name": "Amber Hearth Talisman", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_19", "name": "失落冻土骨哨·法杖", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "sla_b09", "bossZh": "三首战神特里格拉夫", "rarity": "legendary", "rarityZh": "传说", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:8,1", "stats": {"lowLightDmg": 24, "statusPotency": 20, "spd": 3, "stressResist": -12}, "category": "weapon", "subTypeZh": "法杖", "en_name": "Tundra Bone-Whistle Rally", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_20", "name": "失落永冬提灯·魔导书", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "sla_b10", "bossZh": "天火锻造神斯瓦罗格", "rarity": "legendary", "rarityZh": "传说", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:9,1", "stats": {"deathblowResist": 14, "prot": 12, "healPct": 16}, "category": "weapon", "subTypeZh": "魔导书", "en_name": "Permafrost Lantern", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_21", "name": "染血苏尔特尔炎剑·头盔", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:0,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "头盔", "en_name": "Permafrost Helm", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_22", "name": "染血尼德霍格毒爪·礼服", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:1,2", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "礼服", "en_name": "Glacier Mail", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_23", "name": "禁断奥丁独眼枪·长裙裤", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:2,2", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "长裙裤", "en_name": "Frostwolf Greaves", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_24", "name": "染血雷神裂锤·轻履", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:3,2", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "轻履", "en_name": "Boreal Sabatons", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_25", "name": "淬炼科什切伊针卵·手环", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:4,2", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "手环", "en_name": "Valkyrie Gauntlets", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_26", "name": "古神芭芭雅嘎铁臼·指环", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:5,2", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10}, "category": "accessory", "subTypeZh": "指环", "en_name": "Jotun Ring", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_27", "name": "染血黑神暗球·挂饰", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:6,2", "stats": {"stressResist": 14, "reactDmgPct": 13, "healPct": 10, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "挂饰", "en_name": "Runefrost Lantern", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_28", "name": "禁断莫拉娜冬镰·秘典", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:7,2", "stats": {"dmgPct": 19, "acc": 6}, "category": "weapon", "subTypeZh": "秘典", "en_name": "Winterbane Cleaver", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_29", "name": "禁断佩伦雷斧·灵匕", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:8,2", "stats": {"dmgPct": 13, "acc": 12}, "category": "weapon", "subTypeZh": "灵匕", "en_name": "Icebound Scepter", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_30", "name": "古神斯瓦罗格锻锤·礼帽", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:9,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "礼帽", "en_name": "Helheim Mask", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_31", "name": "秘纹冰霜渡鸦徽·风衣", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:0,3", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "风衣", "en_name": "Rimeforged Mantle", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_32", "name": "古神极北狼皮披风·胫甲", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:1,3", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "胫甲", "en_name": "Fenrir Tassets", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_33", "name": "禁断琥珀护符·长靴", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:2,3", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "长靴", "en_name": "Skadi Striders", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_34", "name": "古神冻土骨哨·袖甲", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:3,3", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "袖甲", "en_name": "Draugr Cuffs", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_35", "name": "秘纹永冬提灯·耳坠", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:4,3", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10}, "category": "accessory", "subTypeZh": "耳坠", "en_name": "Blizzard Seal", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_36", "name": "古旧奇物·圣徽", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "freeze", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:5,3", "stats": {"stressResist": 12, "reactDmgPct": 11, "healPct": 9}, "category": "accessory", "subTypeZh": "圣徽", "en_name": "Frost Amulet", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_37", "name": "行者武器·战刃", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:6,3", "stats": {"dmgPct": 16, "acc": 5}, "category": "weapon", "subTypeZh": "战刃", "en_name": "Snowbound Blade", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_38", "name": "破损防具·短刃", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:7,3", "stats": {"dmgPct": 11, "acc": 10}, "category": "weapon", "subTypeZh": "短刃", "en_name": "Tundra Dirk", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_39", "name": "破损护符·帽冠", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:8,3", "stats": {"acc": 12, "stressResist": 10}, "category": "hat", "subTypeZh": "帽冠", "en_name": "Pinewood Hood", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_40", "name": "古旧圣物·战袍", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:9,3", "stats": {"maxHp": 14, "prot": 7}, "category": "clothes", "subTypeZh": "战袍", "en_name": "Ironclad Vestments", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_41", "name": "破损徽章·战裤", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:0,4", "stats": {"maxHp": 10, "dodge": 7}, "category": "pants", "subTypeZh": "战裤", "en_name": "Coldsteel Leggings", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_42", "name": "古旧奇物·战靴", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "shoes", "slotZh": "鞋子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:1,4", "stats": {"spd": 3, "dodge": 8}, "category": "shoes", "subTypeZh": "战靴", "en_name": "Nordic Treads", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_43", "name": "青铜武器·护腕", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "bracer", "slotZh": "护腕", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:2,4", "stats": {"crit": 6, "reactDmgPct": 14}, "category": "bracer", "subTypeZh": "护腕", "en_name": "Hearth Vambraces", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_44", "name": "古旧防具·戒指", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:3,4", "stats": {"reactDmgPct": 11, "crit": 4, "goldBonus": 8, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "戒指", "en_name": "Wolfsbane Lantern", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_45", "name": "古旧护符·护符", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:4,4", "stats": {"stressResist": 10, "reactDmgPct": 9, "healPct": 8}, "category": "accessory", "subTypeZh": "护符", "en_name": "Icicle Charm", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_46", "name": "破损圣物·长剑", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:5,4", "stats": {"dmgPct": 14, "acc": 5}, "category": "weapon", "subTypeZh": "长剑", "en_name": "Wintry Waraxe", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_47", "name": "荒原徽章·副手盾", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:6,4", "stats": {"dmgPct": 9, "acc": 10}, "category": "weapon", "subTypeZh": "副手盾", "en_name": "Glacial Dagger", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_48", "name": "行者奇物·法师帽", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:7,4", "stats": {"acc": 10, "stressResist": 9}, "category": "hat", "subTypeZh": "法师帽", "en_name": "Hoarfrost Cowl", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_49", "name": "破损武器·胸甲", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:8,4", "stats": {"maxHp": 12, "prot": 6}, "category": "clothes", "subTypeZh": "胸甲", "en_name": "Boreal Robe", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "northern_frost_eq_50", "name": "行者防具·护腿", "region": "northern_frost", "regionZh": "极北霜林·黑森冰原", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:9,4", "stats": {"maxHp": 9, "dodge": 6}, "category": "pants", "subTypeZh": "护腿", "en_name": "Sleet Trousers", "regionEn": "Northern Frost · Blackwood Glacier"}, {"id": "celtic_mists_eq_01", "name": "魔眼魔王·战刃", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "cel_b01", "bossZh": "魔眼魔王巴罗尔", "rarity": "mythic", "rarityZh": "神话", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:0,0", "stats": {"crit": 19, "bonusVsMarked": 29, "acc": 17, "maxHp": -8}, "category": "weapon", "subTypeZh": "战刃", "en_name": "Balor's Searing Gaze", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_02", "name": "黑鸦战争·短刃", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "cel_b02", "bossZh": "黑鸦战争女神莫瑞甘", "rarity": "mythic", "rarityZh": "神话", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:1,0", "stats": {"statusPotency": 34, "res_blight": 33, "procRate": 21, "prot": -6}, "category": "weapon", "subTypeZh": "短刃", "en_name": "Morrigan's Raven Feast", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_03", "name": "鹿角森林·帽冠", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "cel_b03", "bossZh": "鹿角森林古神科尔努诺斯", "rarity": "mythic", "rarityZh": "神话", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:2,0", "stats": {"healPct": 33, "virtueBonus": 20, "stressResist": 23, "dmgPct": -8}, "category": "hat", "subTypeZh": "帽冠", "en_name": "Cernunnos' Grove Blessing", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_04", "name": "血祭金蛇·战袍", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "cel_b04", "bossZh": "血祭金蛇神克罗姆克鲁阿赫", "rarity": "mythic", "rarityZh": "神话", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:3,0", "stats": {"dodge": 16, "spd": 5, "crit": 24, "maxHp": -10}, "category": "clothes", "subTypeZh": "战袍", "en_name": "Crom Blood-Serpent Pact", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_05", "name": "冥界猎王·战裤", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "cel_b05", "bossZh": "冥界猎王阿劳恩", "rarity": "mythic", "rarityZh": "神话", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:4,0", "stats": {"maxHp": 22, "healPct": 27, "res_blight": 29, "spd": -2}, "category": "pants", "subTypeZh": "战裤", "en_name": "Arawn's Wild Hunt", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_06", "name": "狂化魔枪·战靴", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "cel_b06", "bossZh": "狂化魔枪库丘林", "rarity": "mythic", "rarityZh": "神话", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:5,0", "stats": {"spd": 5, "dodge": 14, "skillHaste": 30, "prot": -6}, "category": "shoes", "subTypeZh": "战靴", "en_name": "Gae Bulg Thorn Thrust", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_07", "name": "暴君死王·护腕", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "cel_b07", "bossZh": "暴君死王布雷斯", "rarity": "mythic", "rarityZh": "神话", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:6,0", "stats": {"dmgPct": 29, "lifesteal": 0.08, "critDmg": 27, "stressTakenPct": 16}, "category": "bracer", "subTypeZh": "护腕", "en_name": "Morrigan's Raven Bell", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_08", "name": "噬盾魔猫·戒指", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "boss", "bossId": "cel_b08", "bossZh": "噬盾魔猫凯斯帕鲁格", "rarity": "mythic", "rarityZh": "神话", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:7,0", "stats": {"reactDmgPct": 26, "lowLightCrit": 28, "spd": 3, "maxHp": -7}, "category": "accessory", "subTypeZh": "戒指", "en_name": "Cath Palug Shield-Eater", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_09", "name": "暗影魔枪·护符", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "boss", "bossId": "cel_b09", "bossZh": "暗影魔枪鲁格", "rarity": "mythic", "rarityZh": "神话", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:8,0", "stats": {"healPct": 29, "skillHaste": 22, "res_debuff": 29, "dmgPct": -6}, "category": "accessory", "subTypeZh": "护符", "en_name": "Druid's Emerald Circlet", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_10", "name": "沼泽海龙·长剑", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "cel_b10", "bossZh": "沼泽海龙奥利菲斯特", "rarity": "mythic", "rarityZh": "神话", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:9,0", "stats": {"virtueBonus": 25, "deathblowResist": 21, "dodge": 14, "acc": -4}, "category": "weapon", "subTypeZh": "长剑", "en_name": "Oilliphéist Acid-Mist Maw", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_11", "name": "失落班西银梳·副手盾", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "cel_b01", "bossZh": "魔眼魔王巴罗尔", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:0,1", "stats": {"dmgPct": 22, "statusPotency": 22, "acc": 9, "prot": -5}, "category": "weapon", "subTypeZh": "副手盾", "en_name": "Banshee Silver-Comb Wail", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_12", "name": "失落迷雾圣杯·法师帽", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "cel_b02", "bossZh": "黑鸦战争女神莫瑞甘", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:1,1", "stats": {"dodge": 13, "riposteBonus": 22, "spd": 3, "maxHp": -6}, "category": "hat", "subTypeZh": "法师帽", "en_name": "Mist Chalice Nectar", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_13", "name": "失落翡翠荆棘刃·胸甲", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "cel_b03", "bossZh": "鹿角森林古神科尔努诺斯", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:2,1", "stats": {"healPct": 20, "res_bleed": 22, "res_blight": 22}, "category": "clothes", "subTypeZh": "胸甲", "en_name": "Blackwood Thorn Cloak", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_14", "name": "失落巨石阵铭牌·护腿", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "cel_b04", "bossZh": "血祭金蛇神克罗姆克鲁阿赫", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:3,1", "stats": {"maxHp": 14, "prot": 11, "virtueBonus": 14, "spd": -1}, "category": "pants", "subTypeZh": "护腿", "en_name": "Mistwood Ancient Oak Vial", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_15", "name": "失落妖精竖琴·疾风靴", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "cel_b05", "bossZh": "冥界猎王阿劳恩", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:4,1", "stats": {"spd": 4, "crit": 11, "executeBonus": 18, "stressResist": -12}, "category": "shoes", "subTypeZh": "疾风靴", "en_name": "Fae Harp Solace", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_16", "name": "失落凯尔特结戒·符文臂甲", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "cel_b06", "bossZh": "狂化魔枪库丘林", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:5,1", "stats": {"dodge": 15, "res_move": 24, "skillHaste": 12, "dmgPct": -6}, "category": "bracer", "subTypeZh": "符文臂甲", "en_name": "Celtic Knot Ward", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_17", "name": "失落泥炭护身符·耳环", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "boss", "bossId": "cel_b07", "bossZh": "暴君死王布雷斯", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:6,1", "stats": {"statusPotency": 24, "procRate": 16, "reactDmgPct": 18, "stressTakenPct": 10}, "category": "accessory", "subTypeZh": "耳环", "en_name": "Unseelie Crown of Mists", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_18", "name": "失落幽灵火瓶·吊坠", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "boss", "bossId": "cel_b08", "bossZh": "噬盾魔猫凯斯帕鲁格", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:7,1", "stats": {"critDmg": 26, "bonusVsMarked": 20, "acc": 8, "dodge": -6}, "category": "accessory", "subTypeZh": "吊坠", "en_name": "Will-o-Wisp Bottle", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_19", "name": "失落荆棘长弓·法杖", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "cel_b09", "bossZh": "暗影魔枪鲁格", "rarity": "legendary", "rarityZh": "传说", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:8,1", "stats": {"lowLightDmg": 22, "crit": 10, "lifesteal": 0.06, "prot": -5}, "category": "weapon", "subTypeZh": "法杖", "en_name": "Wild Hunt Antler Shortbow", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_20", "name": "失落德鲁伊鹿颅·魔导书", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "cel_b10", "bossZh": "沼泽海龙奥利菲斯特", "rarity": "legendary", "rarityZh": "传说", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:9,1", "stats": {"stressResist": 20, "healPct": 18, "dodge": 8}, "category": "weapon", "subTypeZh": "魔导书", "en_name": "Druid Stag-Skull Offering", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_21", "name": "古神魔枪迦耶伯格·头盔", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:0,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "头盔", "en_name": "Elderwood Helm", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_22", "name": "古神噬盾猫爪套·礼服", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:1,2", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "礼服", "en_name": "Unseelie Mail", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_23", "name": "古神鲁格暗影枪·长裙裤", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:2,2", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "长裙裤", "en_name": "Fomorian Greaves", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_24", "name": "古神湖龙鳞盾·轻履", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:3,2", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "轻履", "en_name": "Morrigan Sabatons", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_25", "name": "古神无头骑士骨鞭·手环", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:4,2", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "手环", "en_name": "Druidic Gauntlets", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_26", "name": "禁断班西银梳·指环", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:5,2", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "指环", "en_name": "Wild Hunt Idol", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_27", "name": "染血迷雾圣杯·挂饰", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:6,2", "stats": {"stressResist": 14, "reactDmgPct": 13, "healPct": 10}, "category": "accessory", "subTypeZh": "挂饰", "en_name": "Sidhe Talisman", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_28", "name": "染血翡翠荆棘刃·秘典", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:7,2", "stats": {"dmgPct": 19, "acc": 6}, "category": "weapon", "subTypeZh": "秘典", "en_name": "Briarheart Cleaver", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_29", "name": "淬炼巨石阵铭牌·灵匕", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:8,2", "stats": {"dmgPct": 13, "acc": 12}, "category": "weapon", "subTypeZh": "灵匕", "en_name": "Mistborn Scepter", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_30", "name": "淬炼妖精竖琴·礼帽", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:9,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "礼帽", "en_name": "Banshee Mask", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_31", "name": "秘纹凯尔特结戒·风衣", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:0,3", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "风衣", "en_name": "Cernunnos Mantle", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_32", "name": "古神泥炭护身符·胫甲", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:1,3", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "胫甲", "en_name": "Oaken Tassets", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_33", "name": "秘纹幽灵火瓶·长靴", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:2,3", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "长靴", "en_name": "Mire Striders", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_34", "name": "秘纹荆棘长弓·袖甲", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:3,3", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "袖甲", "en_name": "Moonlit Cuffs", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_35", "name": "秘纹德鲁伊鹿颅·耳坠", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:4,3", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10}, "category": "accessory", "subTypeZh": "耳坠", "en_name": "Balor Seal", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_36", "name": "荒原奇物·圣徽", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:5,3", "stats": {"stressResist": 12, "reactDmgPct": 11, "healPct": 9, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "圣徽", "en_name": "Mistwood Relic", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_37", "name": "荒原武器·战刃", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:6,3", "stats": {"dmgPct": 16, "acc": 5}, "category": "weapon", "subTypeZh": "战刃", "en_name": "Mossy Blade", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_38", "name": "行者防具·短刃", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:7,3", "stats": {"dmgPct": 11, "acc": 10}, "category": "weapon", "subTypeZh": "短刃", "en_name": "Grove Dirk", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_39", "name": "破损护符·帽冠", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:8,3", "stats": {"acc": 12, "stressResist": 10}, "category": "hat", "subTypeZh": "帽冠", "en_name": "Fern Hood", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_40", "name": "古旧圣物·战袍", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:9,3", "stats": {"maxHp": 14, "prot": 7}, "category": "clothes", "subTypeZh": "战袍", "en_name": "Thorn Vestments", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_41", "name": "行者徽章·战裤", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:0,4", "stats": {"maxHp": 10, "dodge": 7}, "category": "pants", "subTypeZh": "战裤", "en_name": "Wisp Leggings", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_42", "name": "荒原奇物·战靴", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "shoes", "slotZh": "鞋子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:1,4", "stats": {"spd": 3, "dodge": 8}, "category": "shoes", "subTypeZh": "战靴", "en_name": "Celtic Treads", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_43", "name": "青铜武器·护腕", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "bracer", "slotZh": "护腕", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:2,4", "stats": {"crit": 6, "reactDmgPct": 14}, "category": "bracer", "subTypeZh": "护腕", "en_name": "Meadow Vambraces", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_44", "name": "荒原防具·戒指", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:3,4", "stats": {"reactDmgPct": 11, "crit": 4, "goldBonus": 8}, "category": "accessory", "subTypeZh": "戒指", "en_name": "Bramble Band", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_45", "name": "行者护符·护符", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:4,4", "stats": {"stressResist": 10, "reactDmgPct": 9, "healPct": 8}, "category": "accessory", "subTypeZh": "护符", "en_name": "Fogbound Charm", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_46", "name": "破损圣物·长剑", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:5,4", "stats": {"dmgPct": 14, "acc": 5}, "category": "weapon", "subTypeZh": "长剑", "en_name": "Sylvan Waraxe", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_47", "name": "古旧徽章·副手盾", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:6,4", "stats": {"dmgPct": 9, "acc": 10}, "category": "weapon", "subTypeZh": "副手盾", "en_name": "Rowan Dagger", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_48", "name": "古旧奇物·法师帽", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:7,4", "stats": {"acc": 10, "stressResist": 9}, "category": "hat", "subTypeZh": "法师帽", "en_name": "Bog Cowl", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_49", "name": "古旧武器·胸甲", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:8,4", "stats": {"maxHp": 12, "prot": 6}, "category": "clothes", "subTypeZh": "胸甲", "en_name": "Dewdrop Robe", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "celtic_mists_eq_50", "name": "行者防具·护腿", "region": "celtic_mists", "regionZh": "迷雾荒原·翡翠异界", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:9,4", "stats": {"maxHp": 9, "dodge": 6}, "category": "pants", "subTypeZh": "护腿", "en_name": "Glade Trousers", "regionEn": "Celtic Mists · Elderwood Bog"}, {"id": "mediterranean_hades_eq_01", "name": "冥王哈迪·战刃", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "grk_b01", "bossZh": "冥王哈迪斯", "rarity": "mythic", "rarityZh": "神话", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:0,0", "stats": {"dmgPct": 35, "executeBonus": 28, "armorPen": 24, "stressTakenPct": 14}, "category": "weapon", "subTypeZh": "战刃", "en_name": "Ancestral Tartarus Cleaver", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_02", "name": "堕落雷霆·短刃", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "grk_b02", "bossZh": "堕落雷霆神王宙斯", "rarity": "mythic", "rarityZh": "神话", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:1,0", "stats": {"riposteBonus": 36, "acc": 16, "crit": 14, "dodge": -8}, "category": "weapon", "subTypeZh": "短刃", "en_name": "Ancestral Thanatos Dagger", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_03", "name": "堕落海皇·帽冠", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "grk_b03", "bossZh": "堕落海皇波塞冬", "rarity": "mythic", "rarityZh": "神话", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:2,0", "stats": {"deathblowResist": 26, "prot": 20, "maxHp": 20, "spd": -2}, "category": "hat", "subTypeZh": "帽冠", "en_name": "Ancestral Elysian Cowl", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_04", "name": "万妖之父·战袍", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "grk_b04", "bossZh": "万妖之父提丰", "rarity": "mythic", "rarityZh": "神话", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:3,0", "stats": {"lifesteal": 0.1, "dmgPct": 24, "critDmg": 36, "stressResist": -16}, "category": "clothes", "subTypeZh": "战袍", "en_name": "Ancestral Charon Mail", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_05", "name": "时间泰坦·战裤", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "grk_b05", "bossZh": "时间泰坦王克洛诺斯", "rarity": "mythic", "rarityZh": "神话", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:4,0", "stats": {"prot": 22, "riposteBonus": 28, "res_bleed": 30, "spd": -2}, "category": "pants", "subTypeZh": "战裤", "en_name": "Ancestral Hydra Leggings", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_06", "name": "蛇发女妖·战靴", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "grk_b06", "bossZh": "蛇发女妖女王美杜莎", "rarity": "mythic", "rarityZh": "神话", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:5,0", "stats": {"spd": 4, "armorPen": 22, "bonusVsMarked": 33, "maxHp": -8}, "category": "shoes", "subTypeZh": "战靴", "en_name": "Cerberus Iron Collar", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_07", "name": "地狱三头·护腕", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "grk_b07", "bossZh": "地狱三头犬刻耳柏洛斯", "rarity": "mythic", "rarityZh": "神话", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:6,0", "stats": {"crit": 18, "executeBonus": 30, "procRate": 17, "prot": -7}, "category": "bracer", "subTypeZh": "护腕", "en_name": "Thanatos Reaping Signet", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_08", "name": "勒拿七头·戒指", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "boss", "bossId": "grk_b08", "bossZh": "勒拿七头九头蛇王", "rarity": "mythic", "rarityZh": "神话", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:7,0", "stats": {"reactDmgPct": 30, "statusPotency": 27, "lowLightDmg": 18, "stressTakenPct": 18}, "category": "accessory", "subTypeZh": "戒指", "en_name": "Ancestral Tartarus Lantern", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_09", "name": "血战之神·护符", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "boss", "bossId": "grk_b09", "bossZh": "血战之神阿瑞斯", "rarity": "mythic", "rarityZh": "神话", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:8,0", "stats": {"healPct": 28, "deathblowResist": 21, "res_debuff": 28, "dmgPct": -7}, "category": "accessory", "subTypeZh": "护符", "en_name": "Ancestral Thanatos Charm", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_10", "name": "死神塔纳·长剑", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "grk_b10", "bossZh": "死神塔纳托斯", "rarity": "mythic", "rarityZh": "神话", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:9,0", "stats": {"dmgPct": 26, "critDmg": 41, "lifesteal": 0.07, "maxHp": -10}, "category": "weapon", "subTypeZh": "长剑", "en_name": "Charon's Obol", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_11", "name": "失落拉黑日圆盘·副手盾", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "egy_b01", "bossZh": "混沌吞日蛇阿波菲斯", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:0,1", "stats": {"dmgPct": 24, "bonusVsMarked": 22, "acc": 9, "dodge": -6}, "category": "weapon", "subTypeZh": "副手盾", "en_name": "Hecate's Underworld Lantern", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_12", "name": "失落塞赫麦特狮血·法师帽", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "egy_b02", "bossZh": "沙漠风暴之神赛特", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:1,1", "stats": {"statusPotency": 24, "armorPen": 18, "crit": 8, "stressResist": -12}, "category": "hat", "subTypeZh": "法师帽", "en_name": "Sovereign Elysian Cowl", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_13", "name": "失落托特禁忌卷轴·胸甲", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "egy_b03", "bossZh": "亡灵审判官阿努比斯", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:2,1", "stats": {"prot": 14, "maxHp": 14, "deathblowResist": 14}, "category": "clothes", "subTypeZh": "胸甲", "en_name": "Sovereign Charon Mail", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_14", "name": "失落青铜斯巴达矛·护腿", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "egy_b04", "bossZh": "冥界不死法老奥西里斯", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:3,1", "stats": {"riposteBonus": 26, "prot": 12, "res_stun": 20, "spd": -2}, "category": "pants", "subTypeZh": "护腿", "en_name": "Sovereign Hydra Leggings", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_15", "name": "失落黄金弯刀科佩·疾风靴", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "egy_b05", "bossZh": "黑日蚀太阳神拉", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:4,1", "stats": {"dodge": 12, "spd": 4, "executeBonus": 20, "maxHp": -6}, "category": "shoes", "subTypeZh": "疾风靴", "en_name": "Sovereign Tartarus Treads", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_16", "name": "失落安卡生命十字·符文臂甲", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "egy_b06", "bossZh": "屠戮炎狮女神塞赫麦特", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:5,1", "stats": {"lifesteal": 0.08, "dmgPct": 20, "skillHaste": 12, "stressTakenPct": 10}, "category": "bracer", "subTypeZh": "符文臂甲", "en_name": "Sovereign Thanatos Wraps", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_17", "name": "失落卡诺匹斯圣罐·耳环", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "boss", "bossId": "egy_b07", "bossZh": "尼罗吞噬鳄神索贝克", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:6,1", "stats": {"crit": 12, "critDmg": 24, "acc": 8, "prot": -6}, "category": "accessory", "subTypeZh": "耳环", "en_name": "Sovereign Elysian Seal", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_18", "name": "失落圣甲虫护符·吊坠", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "boss", "bossId": "egy_b08", "bossZh": "堕落天空战神荷鲁斯", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:7,1", "stats": {"reactDmgPct": 24, "procRate": 15, "statusPotency": 18, "dodge": -6}, "category": "accessory", "subTypeZh": "吊坠", "en_name": "Sovereign Charon Relic", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_19", "name": "失落冥河渡魂灯·法杖", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "egy_b09", "bossZh": "冥渊噬心女王阿米特", "rarity": "legendary", "rarityZh": "传说", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:8,1", "stats": {"lowLightCrit": 14, "lowLightDmg": 22, "spd": 3, "stressResist": -14}, "category": "weapon", "subTypeZh": "法杖", "en_name": "Sovereign Hydra Greatsword", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_20", "name": "失落荷鲁斯之眼·魔导书", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "egy_b10", "bossZh": "禁典月神托特", "rarity": "legendary", "rarityZh": "传说", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:9,1", "stats": {"virtueBonus": 16, "stressResist": 18, "maxHp": 12}, "category": "weapon", "subTypeZh": "魔导书", "en_name": "Sovereign Tartarus Scepter", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_21", "name": "淬炼地狱犬三首项·头盔", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:0,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "头盔", "en_name": "Stygian Helm", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_22", "name": "禁断阿瑞斯血战盔·礼服", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:1,2", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "礼服", "en_name": "Tartarus Mail", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_23", "name": "秘纹阿波菲斯蚀日·长裙裤", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:2,2", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "长裙裤", "en_name": "Cerberus Greaves", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_24", "name": "古神阿努比斯冥秤·轻履", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:3,2", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "轻履", "en_name": "Asphodel Sabatons", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_25", "name": "禁断奥西里斯翡翠·手环", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:4,2", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "手环", "en_name": "Thanatos Gauntlets", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_26", "name": "染血拉黑日圆盘·指环", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:5,2", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10}, "category": "accessory", "subTypeZh": "指环", "en_name": "Gorgon Ring", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_27", "name": "古神塞赫麦特狮血·挂饰", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:6,2", "stats": {"stressResist": 14, "reactDmgPct": 13, "healPct": 10}, "category": "accessory", "subTypeZh": "挂饰", "en_name": "Hecate Talisman", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_28", "name": "秘纹托特禁忌卷轴·秘典", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:7,2", "stats": {"dmgPct": 19, "acc": 6}, "category": "weapon", "subTypeZh": "秘典", "en_name": "Elysian Cleaver", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_29", "name": "秘纹青铜斯巴达矛·灵匕", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:8,2", "stats": {"dmgPct": 13, "acc": 12}, "category": "weapon", "subTypeZh": "灵匕", "en_name": "Underworld Scepter", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_30", "name": "禁断黄金弯刀科佩·礼帽", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:9,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "礼帽", "en_name": "Acheron Mask", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_31", "name": "染血安卡生命十字·风衣", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:0,3", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "风衣", "en_name": "Charon Mantle", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_32", "name": "古神卡诺匹斯圣罐·胫甲", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:1,3", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "胫甲", "en_name": "Chthonic Tassets", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_33", "name": "淬炼圣甲虫护符·长靴", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:2,3", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "长靴", "en_name": "Olympian Striders", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_34", "name": "秘纹冥河渡魂灯·袖甲", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:3,3", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "袖甲", "en_name": "Hydra Cuffs", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_35", "name": "禁断荷鲁斯之眼·耳坠", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:4,3", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "耳坠", "en_name": "Obsidian Crest", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_36", "name": "荒原奇物·圣徽", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:5,3", "stats": {"stressResist": 12, "reactDmgPct": 11, "healPct": 9}, "category": "accessory", "subTypeZh": "圣徽", "en_name": "Bronze Amulet", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_37", "name": "荒原武器·战刃", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:6,3", "stats": {"dmgPct": 16, "acc": 5}, "category": "weapon", "subTypeZh": "战刃", "en_name": "Hoplite Blade", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_38", "name": "行者防具·短刃", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:7,3", "stats": {"dmgPct": 11, "acc": 10}, "category": "weapon", "subTypeZh": "短刃", "en_name": "Ashen Dirk", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_39", "name": "破损护符·帽冠", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:8,3", "stats": {"acc": 12, "stressResist": 10}, "category": "hat", "subTypeZh": "帽冠", "en_name": "Marble Hood", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_40", "name": "荒原圣物·战袍", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:9,3", "stats": {"maxHp": 14, "prot": 7}, "category": "clothes", "subTypeZh": "战袍", "en_name": "Olive Vestments", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_41", "name": "青铜徽章·战裤", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:0,4", "stats": {"maxHp": 10, "dodge": 7}, "category": "pants", "subTypeZh": "战裤", "en_name": "Aegean Leggings", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_42", "name": "行者奇物·战靴", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "shoes", "slotZh": "鞋子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:1,4", "stats": {"spd": 3, "dodge": 8}, "category": "shoes", "subTypeZh": "战靴", "en_name": "Shade Treads", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_43", "name": "青铜武器·护腕", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "bracer", "slotZh": "护腕", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:2,4", "stats": {"crit": 6, "reactDmgPct": 14}, "category": "bracer", "subTypeZh": "护腕", "en_name": "Ferryman Vambraces", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_44", "name": "荒原防具·戒指", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:3,4", "stats": {"reactDmgPct": 11, "crit": 4, "goldBonus": 8}, "category": "accessory", "subTypeZh": "戒指", "en_name": "Laurel Band", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_45", "name": "青铜护符·护符", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:4,4", "stats": {"stressResist": 10, "reactDmgPct": 9, "healPct": 8, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "护符", "en_name": "Hades Censer", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_46", "name": "青铜圣物·长剑", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:5,4", "stats": {"dmgPct": 14, "acc": 5}, "category": "weapon", "subTypeZh": "长剑", "en_name": "Dusk Waraxe", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_47", "name": "破损徽章·副手盾", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:6,4", "stats": {"dmgPct": 9, "acc": 10}, "category": "weapon", "subTypeZh": "副手盾", "en_name": "Crypt Dagger", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_48", "name": "行者奇物·法师帽", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:7,4", "stats": {"acc": 10, "stressResist": 9}, "category": "hat", "subTypeZh": "法师帽", "en_name": "Sunken Cowl", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_49", "name": "行者武器·胸甲", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:8,4", "stats": {"maxHp": 12, "prot": 6}, "category": "clothes", "subTypeZh": "胸甲", "en_name": "Spearman Robe", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "mediterranean_hades_eq_50", "name": "荒原防具·护腿", "region": "mediterranean_hades", "regionZh": "冥河神殿·地中海废土", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "sunder", "icon": "../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:9,4", "stats": {"maxHp": 9, "dodge": 6}, "category": "pants", "subTypeZh": "护腿", "en_name": "Obol Trousers", "regionEn": "Mediterranean Hades · River Styx"}, {"id": "ancient_cradle_eq_01", "name": "十首魔王·战刃", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "ind_b01", "bossZh": "十首魔王罗波那", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:0,0", "stats": {"dmgPct": 32, "armorPen": 31, "acc": 17, "dodge": -8}, "category": "weapon", "subTypeZh": "战刃", "en_name": "Ancestral Pharaoh Cleaver", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_02", "name": "水牛魔皇·短刃", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "ind_b02", "bossZh": "水牛魔皇摩希沙修罗", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:1,0", "stats": {"healPct": 37, "virtueBonus": 23, "skillHaste": 21, "dmgPct": -8}, "category": "weapon", "subTypeZh": "短刃", "en_name": "Ancestral Asura Dagger", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_03", "name": "旱灾雷龙·帽冠", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "ind_b03", "bossZh": "旱灾雷龙王弗栗多", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:2,0", "stats": {"prot": 25, "maxHp": 24, "res_burn": 33, "spd": -3}, "category": "hat", "subTypeZh": "帽冠", "en_name": "Ancestral Ishtar Cowl", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_04", "name": "毁灭黑母·战袍", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "ind_b04", "bossZh": "毁灭黑母迦梨", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:3,0", "stats": {"dmgPct": 26, "critDmg": 35, "statusPotency": 20, "stressTakenPct": 19}, "category": "clothes", "subTypeZh": "战袍", "en_name": "Ancestral Sunborn Mail", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_05", "name": "阎摩冥界·战裤", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "ind_b05", "bossZh": "阎摩冥界死神", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:4,0", "stats": {"prot": 20, "healPct": 27, "res_debuff": 31, "spd": -2}, "category": "pants", "subTypeZh": "战裤", "en_name": "Ancestral Anubis Leggings", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_06", "name": "蚀日魔首·战靴", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "ind_b06", "bossZh": "蚀日魔首罗睺", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:5,0", "stats": {"spd": 4, "acc": 12, "skillHaste": 32, "maxHp": -8}, "category": "shoes", "subTypeZh": "战靴", "en_name": "Ziggurat Golden Chalice", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_07", "name": "彗尾暗蛇·护腕", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "ind_b07", "bossZh": "彗尾暗蛇计都", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:6,0", "stats": {"riposteBonus": 31, "armorPen": 25, "prot": 16, "dodge": -7}, "category": "bracer", "subTypeZh": "护腕", "en_name": "Solar Pharaoh's Scepter", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_08", "name": "黄金阿修·戒指", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "boss", "bossId": "ind_b08", "bossZh": "黄金阿修罗王金床", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:7,0", "stats": {"virtueBonus": 26, "stressResist": 29, "healPct": 23, "crit": -4}, "category": "accessory", "subTypeZh": "戒指", "en_name": "Ancestral Pharaoh Band", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_09", "name": "沉睡巨魔·护符", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "boss", "bossId": "ind_b09", "bossZh": "沉睡巨魔昆巴卡纳", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:8,0", "stats": {"reactDmgPct": 33, "procRate": 22, "bonusVsMarked": 25, "prot": -6}, "category": "accessory", "subTypeZh": "护符", "en_name": "Ancestral Asura Charm", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_10", "name": "七首蛇神·长剑", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "ind_b10", "bossZh": "七首蛇神王婆苏吉", "rarity": "mythic", "rarityZh": "神话", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:9,0", "stats": {"deathblowResist": 25, "maxHp": 23, "virtueBonus": 20, "spd": -2}, "category": "weapon", "subTypeZh": "长剑", "en_name": "Ancestral Ishtar Halberd", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_11", "name": "失落罗睺蚀日颚·副手盾", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "sum_b01", "bossZh": "太古混沌母神提亚马特", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:0,1", "stats": {"dmgPct": 22, "armorPen": 20, "res_burn": 22, "dodge": -6}, "category": "weapon", "subTypeZh": "副手盾", "en_name": "Sovereign Sunborn Dirk", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_12", "name": "失落婆苏吉七首玉·法师帽", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "sum_b02", "bossZh": "天命篡夺者金固", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:1,1", "stats": {"statusPotency": 26, "reactDmgPct": 22, "acc": 8, "maxHp": -6}, "category": "hat", "subTypeZh": "法师帽", "en_name": "Sovereign Anubis Hood", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_13", "name": "失落昆巴卡纳巨钟·胸甲", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "sum_b03", "bossZh": "库尔冥界女王埃列什基伽勒", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:2,1", "stats": {"prot": 16, "maxHp": 16, "res_stun": 24}, "category": "clothes", "subTypeZh": "胸甲", "en_name": "Stele Bronze Pauldrons", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_14", "name": "失落金刚杵雷霆杖·护腿", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "sum_b04", "bossZh": "瘟疫与冥战神内尔伽勒", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:3,1", "stats": {"healPct": 24, "stressResist": 18, "res_blight": 22, "dmgPct": -6}, "category": "pants", "subTypeZh": "护腿", "en_name": "Sovereign Pharaoh Cuisses", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_15", "name": "失落青金石楔形板·疾风靴", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "sum_b05", "bossZh": "堕落巴比伦主神马尔杜克", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:4,1", "stats": {"spd": 3, "skillHaste": 16, "dodge": 10, "prot": -5}, "category": "shoes", "subTypeZh": "疾风靴", "en_name": "Babylonian Astrolabe", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_16", "name": "失落黄金战轮查克·符文臂甲", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "sum_b06", "bossZh": "堕落战争女神伊什塔尔", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:5,1", "stats": {"crit": 12, "bonusVsMarked": 22, "executeBonus": 18, "stressTakenPct": 10}, "category": "bracer", "subTypeZh": "符文臂甲", "en_name": "Asura's Karmic Chakram", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_17", "name": "失落翼牛拉玛苏盔·耳环", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "boss", "bossId": "sum_b07", "bossZh": "风暴暴君恩利尔", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:6,1", "stats": {"riposteBonus": 22, "maxHp": 14, "acc": 9, "spd": -2}, "category": "accessory", "subTypeZh": "耳环", "en_name": "Golden Scarab Signet", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_18", "name": "失落那伽毒蛇匕·吊坠", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "boss", "bossId": "sum_b08", "bossZh": "星角天之公牛古伽兰那", "rarity": "legendary", "rarityZh": "传说", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:7,1", "stats": {"critDmg": 28, "dmgPct": 20, "procRate": 12, "dodge": -7}, "category": "accessory", "subTypeZh": "吊坠", "en_name": "Sovereign Asura Charm", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_19", "name": "失落黑曜莲花圣物·法杖", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "sum_b09", "bossZh": "深渊始祖神阿普苏", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:8,1", "stats": {"virtueBonus": 18, "healPct": 20, "deathblowResist": 12}, "category": "weapon", "subTypeZh": "法杖", "en_name": "Sovereign Ishtar Halberd", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_20", "name": "失落业火青铜鼎·魔导书", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "sum_b10", "bossZh": "杉木林古神胡姆巴巴", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:9,1", "stats": {"lowLightDmg": 20, "armorPen": 18, "crit": 10, "stressResist": -12}, "category": "weapon", "subTypeZh": "魔导书", "en_name": "Sovereign Sunborn Dirk 2", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_21", "name": "古神伊什塔尔红星·头盔", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:0,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "头盔", "en_name": "Ziggurat Helm", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_22", "name": "秘纹罗波那十首面·礼服", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:1,2", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "礼服", "en_name": "Pharaoh Mail", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_23", "name": "秘纹摩希沙铁牛角·长裙裤", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:2,2", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "长裙裤", "en_name": "Solaris Greaves", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_24", "name": "禁断迦梨骷髅花环·轻履", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:3,2", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "轻履", "en_name": "Marduk Sabatons", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_25", "name": "禁断阎摩索命绳·手环", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:4,2", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "手环", "en_name": "Asura Gauntlets", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_26", "name": "秘纹罗睺蚀日颚·指环", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:5,2", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10}, "category": "accessory", "subTypeZh": "指环", "en_name": "Babylonian Ring", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_27", "name": "染血婆苏吉七首玉·挂饰", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:6,2", "stats": {"stressResist": 14, "reactDmgPct": 13, "healPct": 10, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "挂饰", "en_name": "Gilgamesh Lantern", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_28", "name": "禁断昆巴卡纳巨钟·秘典", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:7,2", "stats": {"dmgPct": 19, "acc": 6}, "category": "weapon", "subTypeZh": "秘典", "en_name": "Ishtar Cleaver", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_29", "name": "淬炼金刚杵雷霆杖·灵匕", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:8,2", "stats": {"dmgPct": 13, "acc": 12}, "category": "weapon", "subTypeZh": "灵匕", "en_name": "Sovereign Scepter", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_30", "name": "淬炼青金石楔形板·礼帽", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:9,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "礼帽", "en_name": "Sandstorm Mask", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_31", "name": "秘纹黄金战轮查克·风衣", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:0,3", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "风衣", "en_name": "Sunborn Mantle", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_32", "name": "古神翼牛拉玛苏盔·胫甲", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:1,3", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "胫甲", "en_name": "Obelisk Tassets", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_33", "name": "染血那伽毒蛇匕·长靴", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:2,3", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "长靴", "en_name": "Scarab Striders", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_34", "name": "古神黑曜莲花圣物·袖甲", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:3,3", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "袖甲", "en_name": "Anubis Cuffs", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_35", "name": "古神业火青铜鼎·耳坠", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:4,3", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10}, "category": "accessory", "subTypeZh": "耳坠", "en_name": "Karmic Seal", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_36", "name": "古旧奇物·圣徽", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:5,3", "stats": {"stressResist": 12, "reactDmgPct": 11, "healPct": 9}, "category": "accessory", "subTypeZh": "圣徽", "en_name": "Sandstone Amulet", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_37", "name": "青铜武器·战刃", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:6,3", "stats": {"dmgPct": 16, "acc": 5}, "category": "weapon", "subTypeZh": "战刃", "en_name": "Gilded Blade", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_38", "name": "行者防具·短刃", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:7,3", "stats": {"dmgPct": 11, "acc": 10}, "category": "weapon", "subTypeZh": "短刃", "en_name": "Temple Dirk", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_39", "name": "破损护符·帽冠", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:8,3", "stats": {"acc": 12, "stressResist": 10}, "category": "hat", "subTypeZh": "帽冠", "en_name": "Scribe Hood", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_40", "name": "破损圣物·战袍", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:9,3", "stats": {"maxHp": 14, "prot": 7}, "category": "clothes", "subTypeZh": "战袍", "en_name": "Desert Vestments", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_41", "name": "古旧徽章·战裤", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:0,4", "stats": {"maxHp": 10, "dodge": 7}, "category": "pants", "subTypeZh": "战裤", "en_name": "Copper Leggings", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_42", "name": "青铜奇物·战靴", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "shoes", "slotZh": "鞋子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:1,4", "stats": {"spd": 3, "dodge": 8}, "category": "shoes", "subTypeZh": "战靴", "en_name": "Stele Treads", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_43", "name": "破损武器·护腕", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "bracer", "slotZh": "护腕", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:2,4", "stats": {"crit": 6, "reactDmgPct": 14}, "category": "bracer", "subTypeZh": "护腕", "en_name": "Oasis Vambraces", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_44", "name": "古旧防具·戒指", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:3,4", "stats": {"reactDmgPct": 11, "crit": 4, "goldBonus": 8, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "戒指", "en_name": "Sunlit Lantern", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_45", "name": "古旧护符·护符", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "burn", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:4,4", "stats": {"stressResist": 10, "reactDmgPct": 9, "healPct": 8}, "category": "accessory", "subTypeZh": "护符", "en_name": "Nomad Charm", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_46", "name": "破损圣物·长剑", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:5,4", "stats": {"dmgPct": 14, "acc": 5}, "category": "weapon", "subTypeZh": "长剑", "en_name": "Lapis Waraxe", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_47", "name": "青铜徽章·副手盾", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:6,4", "stats": {"dmgPct": 9, "acc": 10}, "category": "weapon", "subTypeZh": "副手盾", "en_name": "Clay Dagger", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_48", "name": "破损奇物·法师帽", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:7,4", "stats": {"acc": 10, "stressResist": 9}, "category": "hat", "subTypeZh": "法师帽", "en_name": "Jackal Cowl", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_49", "name": "行者武器·胸甲", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:8,4", "stats": {"maxHp": 12, "prot": 6}, "category": "clothes", "subTypeZh": "胸甲", "en_name": "Cradle Robe", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "ancient_cradle_eq_50", "name": "荒原防具·护腿", "region": "ancient_cradle", "regionZh": "两河圣域·须弥魔狱", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:9,4", "stats": {"maxHp": 9, "dodge": 6}, "category": "pants", "subTypeZh": "护腿", "en_name": "Dune Trousers", "regionEn": "Ancient Cradle · Solar Ziggurat"}, {"id": "yomi_hyakki_eq_01", "name": "八岐大蛇·战刃", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "jpn_b01", "bossZh": "八岐大蛇", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:0,0", "stats": {"crit": 29, "critDmg": 36, "spd": 4, "maxHp": -10}, "category": "weapon", "subTypeZh": "战刃", "en_name": "Ancestral Kitsune Cleaver", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_02", "name": "鬼王酒吞·短刃", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "jpn_b02", "bossZh": "鬼王酒吞童子", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:1,0", "stats": {"spd": 6, "skillHaste": 20, "procRate": 30, "prot": -8}, "category": "weapon", "subTypeZh": "短刃", "en_name": "Ame-no-Murakumo Thunderblade", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_03", "name": "金毛九尾·帽冠", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "jpn_b03", "bossZh": "金毛九尾玉藻前", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:2,0", "stats": {"dodge": 23, "crit": 16, "res_move": 31, "maxHp": -9}, "category": "hat", "subTypeZh": "帽冠", "en_name": "Ancestral Oni Mask", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_04", "name": "大怨灵崇·战袍", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "jpn_b04", "bossZh": "大怨灵崇德天皇大天狗", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:3,0", "stats": {"dmgPct": 30, "reactDmgPct": 34, "acc": 10, "stressTakenPct": 21}, "category": "clothes", "subTypeZh": "战袍", "en_name": "Ancestral Yomi Robe", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_05", "name": "黄泉污秽·战裤", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "jpn_b05", "bossZh": "黄泉污秽女王伊邪那美", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:4,0", "stats": {"dodge": 28, "riposteBonus": 28, "spd": 4, "prot": -7}, "category": "pants", "subTypeZh": "战裤", "en_name": "Ancestral Foxfire Greaves", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_06", "name": "堕落风暴·战靴", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "jpn_b06", "bossZh": "堕落风暴神须佐之男", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:5,0", "stats": {"spd": 6, "dodge": 16, "acc": 23, "maxHp": -10}, "category": "shoes", "subTypeZh": "战靴", "en_name": "Ancestral Samurai Sabatons", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_07", "name": "黑日蚀天·护腕", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "jpn_b07", "bossZh": "黑日蚀天照大神", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:6,0", "stats": {"executeBonus": 35, "crit": 18, "armorPen": 22, "stressResist": -16}, "category": "bracer", "subTypeZh": "护腕", "en_name": "Ancestral Kitsune Vambraces", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_08", "name": "天鼓雷神·戒指", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "boss", "bossId": "jpn_b08", "bossZh": "天鼓雷神", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:7,0", "stats": {"reactDmgPct": 36, "statusPotency": 29, "skillHaste": 18, "prot": -7}, "category": "accessory", "subTypeZh": "戒指", "en_name": "Ancestral Oni Loop", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_09", "name": "黑风袋风·护符", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "boss", "bossId": "jpn_b09", "bossZh": "黑风袋风神", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:8,0", "stats": {"lifesteal": 0.09, "critDmg": 43, "spd": 3, "stressTakenPct": 12}, "category": "accessory", "subTypeZh": "护符", "en_name": "Daitengu Feather Fan", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_10", "name": "三剑大鬼·长剑", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "jpn_b10", "bossZh": "三剑大鬼神大岳丸", "rarity": "mythic", "rarityZh": "神话", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:9,0", "stats": {"virtueBonus": 23, "dodge": 18, "deathblowResist": 20, "dmgPct": -6}, "category": "weapon", "subTypeZh": "长剑", "en_name": "Ancestral Yomi Halberd", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_11", "name": "失落饿者髑髅巨戒·副手盾", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "jpn_b01", "bossZh": "八岐大蛇", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:0,1", "stats": {"crit": 13, "spd": 4, "acc": 10, "maxHp": -7}, "category": "weapon", "subTypeZh": "副手盾", "en_name": "Sovereign Foxfire Dirk", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_12", "name": "失落赤鬼狼牙铁棒·法师帽", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "jpn_b02", "bossZh": "鬼王酒吞童子", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:1,1", "stats": {"reactDmgPct": 26, "procRate": 16, "spd": 3, "prot": -6}, "category": "hat", "subTypeZh": "法师帽", "en_name": "Kitsune Foxfire Mask", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_13", "name": "失落妖狐白面具·胸甲", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "jpn_b03", "bossZh": "金毛九尾玉藻前", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:2,1", "stats": {"dodge": 14, "res_stun": 22, "spd": 3}, "category": "clothes", "subTypeZh": "胸甲", "en_name": "Yomi Magatama Pendant", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_14", "name": "失落朱红鸟居护符·护腿", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "jpn_b04", "bossZh": "大怨灵崇德天皇大天狗", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:3,1", "stats": {"riposteBonus": 24, "dodge": 12, "crit": 8, "maxHp": -6}, "category": "pants", "subTypeZh": "护腿", "en_name": "Sovereign Samurai Leggings", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_15", "name": "失落八尺琼怨勾玉·疾风靴", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "jpn_b05", "bossZh": "黄泉污秽女王伊邪那美", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:4,1", "stats": {"spd": 5, "skillHaste": 16, "dodge": 11, "prot": -6}, "category": "shoes", "subTypeZh": "疾风靴", "en_name": "Sovereign Kitsune Treads", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_16", "name": "失落黑甲武士兜·符文臂甲", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "jpn_b06", "bossZh": "堕落风暴神须佐之男", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:5,1", "stats": {"dmgPct": 24, "executeBonus": 22, "critDmg": 22, "stressResist": -14}, "category": "bracer", "subTypeZh": "符文臂甲", "en_name": "Sovereign Oni Wraps", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_17", "name": "失落络新妇蛛丝扇·耳环", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "boss", "bossId": "jpn_b07", "bossZh": "黑日蚀天照大神", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:6,1", "stats": {"statusPotency": 24, "bonusVsMarked": 22, "procRate": 14, "maxHp": -7}, "category": "accessory", "subTypeZh": "耳环", "en_name": "Raijin Taiko Bracers", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_18", "name": "失落封魔咒符札·吊坠", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "boss", "bossId": "jpn_b08", "bossZh": "天鼓雷神", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:7,1", "stats": {"critDmg": 32, "lowLightCrit": 12, "spd": 3, "stressTakenPct": 12}, "category": "accessory", "subTypeZh": "吊坠", "en_name": "Sovereign Yomi Medallion", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_19", "name": "失落青火骸骨灯·法杖", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "jpn_b09", "bossZh": "黑风袋风神", "rarity": "legendary", "rarityZh": "传说", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:8,1", "stats": {"healPct": 22, "spd": 3, "dodge": 10}, "category": "weapon", "subTypeZh": "法杖", "en_name": "Sovereign Foxfire Blade", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_20", "name": "失落神乐金铃·魔导书", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "jpn_b10", "bossZh": "三剑大鬼神大岳丸", "rarity": "legendary", "rarityZh": "传说", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:9,1", "stats": {"armorPen": 22, "crit": 11, "reactDmgPct": 20, "dodge": -6}, "category": "weapon", "subTypeZh": "魔导书", "en_name": "Sovereign Samurai Focus", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_21", "name": "禁断须佐风暴太刀·头盔", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:0,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "头盔", "en_name": "Orochi Helm", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_22", "name": "古神黑日蚀八咫镜·礼服", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:1,2", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "礼服", "en_name": "Kitsune Mail", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_23", "name": "秘纹雷神连鼓指环·长裙裤", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:2,2", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "长裙裤", "en_name": "Raijin Greaves", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_24", "name": "禁断风神黑风袋·轻履", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:3,2", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "轻履", "en_name": "Tengu Sabatons", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_25", "name": "淬炼大岳丸三明剑·手环", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:4,2", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "手环", "en_name": "Oni Gauntlets", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_26", "name": "染血饿者髑髅巨戒·指环", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:5,2", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "指环", "en_name": "Shuten Idol", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_27", "name": "淬炼赤鬼狼牙铁棒·挂饰", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:6,2", "stats": {"stressResist": 14, "reactDmgPct": 13, "healPct": 10}, "category": "accessory", "subTypeZh": "挂饰", "en_name": "Izanami Talisman", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_28", "name": "秘纹妖狐白面具·秘典", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:7,2", "stats": {"dmgPct": 19, "acc": 6}, "category": "weapon", "subTypeZh": "秘典", "en_name": "Yomi Cleaver", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_29", "name": "染血朱红鸟居护符·灵匕", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:8,2", "stats": {"dmgPct": 13, "acc": 12}, "category": "weapon", "subTypeZh": "灵匕", "en_name": "Kagura Scepter", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_30", "name": "禁断八尺琼怨勾玉·礼帽", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:9,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "礼帽", "en_name": "Nightparade Mask", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_31", "name": "淬炼黑甲武士兜·风衣", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:0,3", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "风衣", "en_name": "Foxfire Mantle", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_32", "name": "淬炼络新妇蛛丝扇·胫甲", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:1,3", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "胫甲", "en_name": "Amaterasu Tassets", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_33", "name": "淬炼封魔咒符札·长靴", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:2,3", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "长靴", "en_name": "Tsukuyomi Striders", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_34", "name": "染血青火骸骨灯·袖甲", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:3,3", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "袖甲", "en_name": "Samurai Cuffs", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_35", "name": "染血神乐金铃·耳坠", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:4,3", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10}, "category": "accessory", "subTypeZh": "耳坠", "en_name": "Spiritforged Seal", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_36", "name": "青铜奇物·圣徽", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:5,3", "stats": {"stressResist": 12, "reactDmgPct": 11, "healPct": 9, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "圣徽", "en_name": "Shrine Relic", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_37", "name": "青铜武器·战刃", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:6,3", "stats": {"dmgPct": 16, "acc": 5}, "category": "weapon", "subTypeZh": "战刃", "en_name": "Bamboo Blade", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_38", "name": "破损防具·短刃", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:7,3", "stats": {"dmgPct": 11, "acc": 10}, "category": "weapon", "subTypeZh": "短刃", "en_name": "Lacquer Dirk", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_39", "name": "青铜护符·帽冠", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:8,3", "stats": {"acc": 12, "stressResist": 10}, "category": "hat", "subTypeZh": "帽冠", "en_name": "Paper Hood", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_40", "name": "古旧圣物·战袍", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:9,3", "stats": {"maxHp": 14, "prot": 7}, "category": "clothes", "subTypeZh": "战袍", "en_name": "Ashigaru Vestments", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_41", "name": "古旧徽章·战裤", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:0,4", "stats": {"maxHp": 10, "dodge": 7}, "category": "pants", "subTypeZh": "战裤", "en_name": "Ronin Leggings", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_42", "name": "破损奇物·战靴", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "shoes", "slotZh": "鞋子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:1,4", "stats": {"spd": 3, "dodge": 8}, "category": "shoes", "subTypeZh": "战靴", "en_name": "Lantern Treads", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_43", "name": "古旧武器·护腕", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "bracer", "slotZh": "护腕", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:2,4", "stats": {"crit": 6, "reactDmgPct": 14}, "category": "bracer", "subTypeZh": "护腕", "en_name": "Maple Vambraces", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_44", "name": "破损防具·戒指", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:3,4", "stats": {"reactDmgPct": 11, "crit": 4, "goldBonus": 8}, "category": "accessory", "subTypeZh": "戒指", "en_name": "Mist Band", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_45", "name": "行者护符·护符", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:4,4", "stats": {"stressResist": 10, "reactDmgPct": 9, "healPct": 8}, "category": "accessory", "subTypeZh": "护符", "en_name": "Koto Charm", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_46", "name": "荒原圣物·长剑", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:5,4", "stats": {"dmgPct": 14, "acc": 5}, "category": "weapon", "subTypeZh": "长剑", "en_name": "Cedar Waraxe", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_47", "name": "荒原徽章·副手盾", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:6,4", "stats": {"dmgPct": 9, "acc": 10}, "category": "weapon", "subTypeZh": "副手盾", "en_name": "Talisman Dagger", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_48", "name": "破损奇物·法师帽", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:7,4", "stats": {"acc": 10, "stressResist": 9}, "category": "hat", "subTypeZh": "法师帽", "en_name": "Sakura Cowl", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_49", "name": "荒原武器·胸甲", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:8,4", "stats": {"maxHp": 12, "prot": 6}, "category": "clothes", "subTypeZh": "胸甲", "en_name": "Torii Robe", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "yomi_hyakki_eq_50", "name": "荒原防具·护腿", "region": "yomi_hyakki", "regionZh": "逢魔东瀛·黄泉百鬼", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:9,4", "stats": {"maxHp": 9, "dodge": 6}, "category": "pants", "subTypeZh": "护腿", "en_name": "Bell Trousers", "regionEn": "Yomi Hyakki · Night Parade Shrine"}, {"id": "mesoamerica_eclipse_eq_01", "name": "堕落羽蛇·战刃", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "azt_b01", "bossZh": "堕落羽蛇神魁札尔科亚特尔", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:0,0", "stats": {"lowLightDmg": 44, "dmgPct": 24, "crit": 22, "stressTakenPct": 14}, "category": "weapon", "subTypeZh": "战刃", "en_name": "Ancestral Obsidian Cleaver", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_02", "name": "烟雾镜夜·短刃", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "azt_b02", "bossZh": "烟雾镜夜豹神特斯卡特利波卡", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:1,0", "stats": {"lifesteal": 0.11, "statusPotency": 28, "dmgPct": 42, "prot": -8}, "category": "weapon", "subTypeZh": "短刃", "en_name": "Ancestral Tezcatlipoca Dagger", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_03", "name": "冥界骷髅·帽冠", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "azt_b03", "bossZh": "冥界骷髅帝王米克特兰特库特利", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:2,0", "stats": {"maxHp": 40, "lifesteal": 0.08, "res_bleed": 28, "dodge": -8}, "category": "hat", "subTypeZh": "帽冠", "en_name": "Ancestral Mictlan Cowl", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_04", "name": "血阳战神·战袍", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "azt_b04", "bossZh": "血阳战神维齐洛波奇特利", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:3,0", "stats": {"lowLightCrit": 25, "critDmg": 41, "executeBonus": 30, "maxHp": -10}, "category": "clothes", "subTypeZh": "战袍", "en_name": "Ancestral Pyre Mail", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_05", "name": "蛇裙大地·战裤", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "azt_b05", "bossZh": "蛇裙大地母神科亚特利库埃", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:4,0", "stats": {"prot": 22, "deathblowResist": 27, "res_burn": 33, "spd": -2}, "category": "pants", "subTypeZh": "战裤", "en_name": "Ancestral Aztec Leggings", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_06", "name": "西巴尔巴·战靴", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "azt_b06", "bossZh": "西巴尔巴血蝠之王卡马佐茨", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:5,0", "stats": {"spd": 5, "lowLightDmg": 28, "dodge": 32, "stressResist": -16}, "category": "shoes", "subTypeZh": "战靴", "en_name": "Ancestral Obsidian Treads", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_07", "name": "玛雅风暴·护腕", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "azt_b07", "bossZh": "玛雅风暴羽蛇库库尔坎", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:6,0", "stats": {"dmgPct": 35, "armorPen": 31, "lifesteal": 0.08, "stressTakenPct": 20}, "category": "bracer", "subTypeZh": "护腕", "en_name": "Ancestral Tezcatlipoca Wraps", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_08", "name": "腐朽铃冠·戒指", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "boss", "bossId": "azt_b08", "bossZh": "腐朽铃冠死神阿普奇", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:7,0", "stats": {"reactDmgPct": 36, "lowLightCrit": 23, "procRate": 23, "prot": -7}, "category": "accessory", "subTypeZh": "戒指", "en_name": "Ancestral Mictlan Crest", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_09", "name": "雷暴玉面·护符", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "boss", "bossId": "azt_b09", "bossZh": "雷暴玉面雨神特拉洛克", "rarity": "mythic", "rarityZh": "神话", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:8,0", "stats": {"healPct": 46, "lifesteal": 0.07, "maxHp": 14, "spd": -2}, "category": "accessory", "subTypeZh": "护符", "en_name": "Ancestral Pyre Amulet", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_10", "name": "剥皮之主·长剑", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "azt_b10", "bossZh": "剥皮之主西佩托特克", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:9,0", "stats": {"executeBonus": 39, "lowLightDmg": 33, "acc": 16, "maxHp": -9}, "category": "weapon", "subTypeZh": "长剑", "en_name": "Ancestral Aztec Greatsword", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_11", "name": "失落黑曜石锯剑·副手盾", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "azt_b01", "bossZh": "堕落羽蛇神魁札尔科亚特尔", "rarity": "legendary", "rarityZh": "传说", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:0,1", "stats": {"lowLightDmg": 28, "dmgPct": 20, "acc": 8, "stressResist": -14}, "category": "weapon", "subTypeZh": "副手盾", "en_name": "Sovereign Obsidian Scepter", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_12", "name": "失落美洲豹战盔·法师帽", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "azt_b02", "bossZh": "烟雾镜夜豹神特斯卡特利波卡", "rarity": "legendary", "rarityZh": "传说", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:1,1", "stats": {"statusPotency": 26, "lifesteal": 0.08, "procRate": 14, "prot": -6}, "category": "hat", "subTypeZh": "法师帽", "en_name": "Obsidian Eclipse Ritual Blade", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_13", "name": "失落太阳历黄金盘·胸甲", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "azt_b03", "bossZh": "冥界骷髅帝王米克特兰特库特利", "rarity": "legendary", "rarityZh": "传说", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:2,1", "stats": {"maxHp": 16, "prot": 12, "res_bleed": 24}, "category": "clothes", "subTypeZh": "胸甲", "en_name": "Quetzalcoatl Jade Mask", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_14", "name": "失落翡翠葬玉面具·护腿", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "azt_b04", "bossZh": "血阳战神维齐洛波奇特利", "rarity": "legendary", "rarityZh": "传说", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:3,1", "stats": {"riposteBonus": 24, "lifesteal": 0.07, "dmgPct": 18, "dodge": -6}, "category": "pants", "subTypeZh": "护腿", "en_name": "Sovereign Tezcatlipoca Tassets", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_15", "name": "失落挖心黑曜祭匕·疾风靴", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "azt_b05", "bossZh": "蛇裙大地母神科亚特利库埃", "rarity": "legendary", "rarityZh": "传说", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:4,1", "stats": {"spd": 4, "lowLightCrit": 14, "dodge": 10, "maxHp": -7}, "category": "shoes", "subTypeZh": "疾风靴", "en_name": "Sovereign Mictlan Striders", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_16", "name": "失落骷髅血祭圣杯·符文臂甲", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "azt_b06", "bossZh": "西巴尔巴血蝠之王卡马佐茨", "rarity": "legendary", "rarityZh": "传说", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:5,1", "stats": {"critDmg": 30, "bonusVsMarked": 22, "lowLightDmg": 20, "stressTakenPct": 12}, "category": "bracer", "subTypeZh": "符文臂甲", "en_name": "Camazotz Blood-Wing Cloak", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_17", "name": "失落雄鹰金羽盾·耳环", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "boss", "bossId": "azt_b07", "bossZh": "玛雅风暴羽蛇库库尔坎", "rarity": "legendary", "rarityZh": "传说", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:6,1", "stats": {"armorPen": 22, "executeBonus": 22, "crit": 9, "prot": -6}, "category": "accessory", "subTypeZh": "耳环", "en_name": "Sovereign Pyre Signet", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_18", "name": "失落冥界骨笛·吊坠", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "boss", "bossId": "azt_b08", "bossZh": "腐朽铃冠死神阿普奇", "rarity": "legendary", "rarityZh": "传说", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:7,1", "stats": {"reactDmgPct": 26, "statusPotency": 22, "skillHaste": 12, "stressResist": -12}, "category": "accessory", "subTypeZh": "吊坠", "en_name": "Sovereign Aztec Idol", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_19", "name": "失落绿松石火蛇戒·法杖", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "azt_b09", "bossZh": "雷暴玉面雨神特拉洛克", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:8,1", "stats": {"healPct": 22, "stressResist": 18, "res_burn": 20}, "category": "weapon", "subTypeZh": "法杖", "en_name": "Sovereign Obsidian Cleaver", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_20", "name": "失落日蚀石盘护符·魔导书", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "azt_b10", "bossZh": "剥皮之主西佩托特克", "rarity": "legendary", "rarityZh": "传说", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:9,1", "stats": {"dmgPct": 26, "crit": 12, "lowLightDmg": 24, "maxHp": -8}, "category": "weapon", "subTypeZh": "魔导书", "en_name": "Tezcatlipoca Smoking Mirror", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_21", "name": "染血卡马佐茨蝠翼·头盔", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:0,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "头盔", "en_name": "Eclipse Helm", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_22", "name": "禁断库库尔坎风暴·礼服", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:1,2", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "礼服", "en_name": "Obsidian Mail", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_23", "name": "禁断阿普奇腐朽骨·长裙裤", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:2,2", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "长裙裤", "en_name": "Bloodsun Greaves", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_24", "name": "秘纹特拉洛克雨神·轻履", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:3,2", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "轻履", "en_name": "Quetzal Sabatons", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_25", "name": "秘纹剥皮金饰坠·手环", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:4,2", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "手环", "en_name": "Tezcatlipoca Gauntlets", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_26", "name": "染血黑曜石锯剑·指环", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:5,2", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10}, "category": "accessory", "subTypeZh": "指环", "en_name": "Jaguar Ring", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_27", "name": "染血美洲豹战盔·挂饰", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:6,2", "stats": {"stressResist": 14, "reactDmgPct": 13, "healPct": 10}, "category": "accessory", "subTypeZh": "挂饰", "en_name": "Camazotz Talisman", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_28", "name": "秘纹太阳历黄金盘·秘典", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:7,2", "stats": {"dmgPct": 19, "acc": 6}, "category": "weapon", "subTypeZh": "秘典", "en_name": "Mictlan Cleaver", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_29", "name": "染血翡翠葬玉面具·灵匕", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:8,2", "stats": {"dmgPct": 13, "acc": 12}, "category": "weapon", "subTypeZh": "灵匕", "en_name": "Solar-Rite Scepter", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_30", "name": "秘纹挖心黑曜祭匕·礼帽", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:9,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "礼帽", "en_name": "Feathered Mask", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_31", "name": "秘纹骷髅血祭圣杯·风衣", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:0,3", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "风衣", "en_name": "Pyre Mantle", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_32", "name": "古神雄鹰金羽盾·胫甲", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:1,3", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "胫甲", "en_name": "Cinnabar Tassets", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_33", "name": "淬炼冥界骨笛·长靴", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:2,3", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "长靴", "en_name": "Umbral Striders", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_34", "name": "淬炼绿松石火蛇戒·袖甲", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:3,3", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "袖甲", "en_name": "Aztec Cuffs", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_35", "name": "染血日蚀石盘护符·耳坠", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:4,3", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "耳坠", "en_name": "Sacrificial Crest", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_36", "name": "青铜奇物·圣徽", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "bleed", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:5,3", "stats": {"stressResist": 12, "reactDmgPct": 11, "healPct": 9}, "category": "accessory", "subTypeZh": "圣徽", "en_name": "Jade Amulet", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_37", "name": "青铜武器·战刃", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:6,3", "stats": {"dmgPct": 16, "acc": 5}, "category": "weapon", "subTypeZh": "战刃", "en_name": "Flint Blade", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_38", "name": "荒原防具·短刃", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:7,3", "stats": {"dmgPct": 11, "acc": 10}, "category": "weapon", "subTypeZh": "短刃", "en_name": "Jungle Dirk", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_39", "name": "青铜护符·帽冠", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:8,3", "stats": {"acc": 12, "stressResist": 10}, "category": "hat", "subTypeZh": "帽冠", "en_name": "Sunstone Hood", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_40", "name": "行者圣物·战袍", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:9,3", "stats": {"maxHp": 14, "prot": 7}, "category": "clothes", "subTypeZh": "战袍", "en_name": "Macuahuitl Vestments", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_41", "name": "荒原徽章·战裤", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:0,4", "stats": {"maxHp": 10, "dodge": 7}, "category": "pants", "subTypeZh": "战裤", "en_name": "Amber Leggings", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_42", "name": "行者奇物·战靴", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "shoes", "slotZh": "鞋子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:1,4", "stats": {"spd": 3, "dodge": 8}, "category": "shoes", "subTypeZh": "战靴", "en_name": "Copal Treads", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_43", "name": "古旧武器·护腕", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "bracer", "slotZh": "护腕", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:2,4", "stats": {"crit": 6, "reactDmgPct": 14}, "category": "bracer", "subTypeZh": "护腕", "en_name": "Steppe Vambraces", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_44", "name": "青铜防具·戒指", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:3,4", "stats": {"reactDmgPct": 11, "crit": 4, "goldBonus": 8}, "category": "accessory", "subTypeZh": "戒指", "en_name": "Serpent Band", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_45", "name": "行者护符·护符", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:4,4", "stats": {"stressResist": 10, "reactDmgPct": 9, "healPct": 8, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "护符", "en_name": "Totem Censer", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_46", "name": "荒原圣物·长剑", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:5,4", "stats": {"dmgPct": 14, "acc": 5}, "category": "weapon", "subTypeZh": "长剑", "en_name": "Feather Waraxe", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_47", "name": "荒原徽章·副手盾", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:6,4", "stats": {"dmgPct": 9, "acc": 10}, "category": "weapon", "subTypeZh": "副手盾", "en_name": "Cacao Dagger", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_48", "name": "古旧奇物·法师帽", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:7,4", "stats": {"acc": 10, "stressResist": 9}, "category": "hat", "subTypeZh": "法师帽", "en_name": "Turquoise Cowl", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_49", "name": "青铜武器·胸甲", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:8,4", "stats": {"maxHp": 12, "prot": 6}, "category": "clothes", "subTypeZh": "胸甲", "en_name": "Atlatl Robe", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "mesoamerica_eclipse_eq_50", "name": "荒原防具·护腿", "region": "mesoamerica_eclipse", "regionZh": "日蚀神庙·米克特兰死界", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "poison", "icon": "../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:9,4", "stats": {"maxHp": 9, "dodge": 6}, "category": "pants", "subTypeZh": "护腿", "en_name": "Dusk Trousers", "regionEn": "Mesoamerica Eclipse · Obsidian Altar"}, {"id": "rlyeh_abyss_eq_01", "name": "父神达贡·战刃", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "cth_b01", "bossZh": "父神达贡", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:0,0", "stats": {"dmgPct": 39, "critDmg": 38, "armorPen": 27, "stressTakenPct": 18}, "category": "weapon", "subTypeZh": "战刃", "en_name": "Ancestral Eldritch Cleaver", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_02", "name": "母神海德·短刃", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "cth_b02", "bossZh": "母神海德拉", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:1,0", "stats": {"reactDmgPct": 38, "procRate": 26, "statusPotency": 30, "stressResist": -18}, "category": "weapon", "subTypeZh": "短刃", "en_name": "Ancestral Yog-Sothoth Dagger", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_03", "name": "黄衣之王·帽冠", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "cth_b03", "bossZh": "黄衣之王哈斯塔", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:2,0", "stats": {"maxHp": 25, "prot": 18, "deathblowResist": 27, "stressTakenPct": 14}, "category": "hat", "subTypeZh": "帽冠", "en_name": "Ancestral Nyarlathotep Cowl", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_04", "name": "伟大沉睡·战袍", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "cth_b04", "bossZh": "伟大沉睡者克苏鲁", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:3,0", "stats": {"crit": 20, "lowLightDmg": 34, "executeBonus": 30, "maxHp": -12}, "category": "clothes", "subTypeZh": "战袍", "en_name": "Ancestral Sunken Mail", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_05", "name": "伏行之混·战裤", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "cth_b05", "bossZh": "伏行之混沌奈亚拉托提普", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:4,0", "stats": {"prot": 22, "riposteBonus": 34, "res_debuff": 30, "spd": -3}, "category": "pants", "subTypeZh": "战裤", "en_name": "Ancestral Shoggoth Leggings", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_06", "name": "黑山羊莎·战靴", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "cth_b06", "bossZh": "黑山羊莎布·尼古拉丝", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:5,0", "stats": {"spd": 6, "skillHaste": 24, "dodge": 16, "stressTakenPct": 20}, "category": "shoes", "subTypeZh": "战靴", "en_name": "Ancestral Eldritch Treads", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_07", "name": "万物归一·护腕", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "cth_b07", "bossZh": "万物归一者犹格·索托斯", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:6,0", "stats": {"dmgPct": 40, "bonusVsMarked": 28, "lifesteal": 0.1, "dodge": -10}, "category": "bracer", "subTypeZh": "护腕", "en_name": "Ancestral Yog-Sothoth Wraps", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_08", "name": "盲目痴愚·戒指", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "boss", "bossId": "cth_b08", "bossZh": "盲目痴愚之神阿撒托斯", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:7,0", "stats": {"critDmg": 42, "lowLightCrit": 22, "procRate": 20, "prot": -9}, "category": "accessory", "subTypeZh": "戒指", "en_name": "Ancestral Nyarlathotep Seal", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_09", "name": "恩凯沉睡·护符", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "boss", "bossId": "cth_b09", "bossZh": "恩凯沉睡者撒托古亚", "rarity": "mythic", "rarityZh": "神话", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:8,0", "stats": {"healPct": 34, "virtueBonus": 26, "skillHaste": 20, "dmgPct": -10}, "category": "accessory", "subTypeZh": "护符", "en_name": "Ancestral Sunken Amulet", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_10", "name": "风行者伊·长剑", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "cth_b10", "bossZh": "风行者伊塔库亚", "rarity": "mythic", "rarityZh": "神话", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:9,0", "stats": {"armorPen": 32, "reactDmgPct": 34, "crit": 16, "maxHp": -11}, "category": "weapon", "subTypeZh": "长剑", "en_name": "R'lyeh Star-Abyss Carapace", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_11", "name": "失落死灵之书残本·副手盾", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "cth_b01", "bossZh": "父神达贡", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:0,1", "stats": {"dmgPct": 28, "critDmg": 30, "acc": 10, "stressTakenPct": 15}, "category": "weapon", "subTypeZh": "副手盾", "en_name": "Sovereign Shoggoth Focus", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_12", "name": "失落触须黑曜短匕·法师帽", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "hat", "slotZh": "帽子", "dropSource": "boss", "bossId": "cth_b02", "bossZh": "母神海德拉", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:1,1", "stats": {"statusPotency": 28, "reactDmgPct": 26, "procRate": 16, "stressResist": -16}, "category": "hat", "subTypeZh": "法师帽", "en_name": "Sovereign Eldritch Crown", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_13", "name": "失落非欧几里得魔·胸甲", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "clothes", "slotZh": "衣服", "dropSource": "boss", "bossId": "cth_b03", "bossZh": "黄衣之王哈斯塔", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:2,1", "stats": {"maxHp": 18, "prot": 15, "res_stun": 24, "spd": -2}, "category": "clothes", "subTypeZh": "胸甲", "en_name": "Sovereign Yog-Sothoth Mantle", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_14", "name": "失落深海铜提灯·护腿", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "pants", "slotZh": "裤子", "dropSource": "boss", "bossId": "cth_b04", "bossZh": "伟大沉睡者克苏鲁", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:3,1", "stats": {"dodge": 15, "skillHaste": 18, "spd": 4, "maxHp": -8}, "category": "pants", "subTypeZh": "护腿", "en_name": "Sovereign Nyarlathotep Trousers", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_15", "name": "失落黄印黄金吊坠·疾风靴", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "shoes", "slotZh": "鞋子", "dropSource": "boss", "bossId": "cth_b05", "bossZh": "伏行之混沌奈亚拉托提普", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:4,1", "stats": {"executeBonus": 28, "lowLightDmg": 26, "crit": 11, "prot": -7}, "category": "shoes", "subTypeZh": "疾风靴", "en_name": "Great Old One Bone Bell", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_16", "name": "失落星辰棱镜晶簇·符文臂甲", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "bracer", "slotZh": "护腕", "dropSource": "boss", "bossId": "cth_b06", "bossZh": "黑山羊莎布·尼古拉丝", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:5,1", "stats": {"riposteBonus": 28, "armorPen": 20, "acc": 9, "dodge": -8}, "category": "bracer", "subTypeZh": "符文臂甲", "en_name": "Sovereign Sunken Bracers", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_17", "name": "失落疯狂眼球魔戒·耳环", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "boss", "bossId": "cth_b07", "bossZh": "万物归一者犹格·索托斯", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:6,1", "stats": {"lifesteal": 0.09, "dmgPct": 24, "lowLightCrit": 14, "stressTakenPct": 14}, "category": "accessory", "subTypeZh": "耳环", "en_name": "Sovereign Shoggoth Idol", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_18", "name": "失落深渊锈蚀铁锚·吊坠", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "boss", "bossId": "cth_b08", "bossZh": "盲目痴愚之神阿撒托斯", "rarity": "legendary", "rarityZh": "传说", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:7,1", "stats": {"bonusVsMarked": 26, "critDmg": 28, "procRate": 15, "maxHp": -8}, "category": "accessory", "subTypeZh": "吊坠", "en_name": "Sovereign Eldritch Talisman", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_19", "name": "失落异界星海罗盘·法杖", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "boss", "bossId": "cth_b09", "bossZh": "恩凯沉睡者撒托古亚", "rarity": "legendary", "rarityZh": "传说", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:8,1", "stats": {"healPct": 26, "deathblowResist": 18, "res_debuff": 24}, "category": "weapon", "subTypeZh": "法杖", "en_name": "King in Yellow Shadow Seal", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_20", "name": "失落古神低语香炉·魔导书", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "boss", "bossId": "cth_b10", "bossZh": "风行者伊塔库亚", "rarity": "legendary", "rarityZh": "传说", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:9,1", "stats": {"virtueBonus": 22, "stressResist": 22, "skillHaste": 14}, "category": "weapon", "subTypeZh": "魔导书", "en_name": "Sovereign Yog-Sothoth Dagger", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_21", "name": "淬炼黑山羊暗角·头盔", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:0,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "头盔", "en_name": "R'lyeh Helm", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_22", "name": "古神犹格时空银钥·礼服", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:1,2", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "礼服", "en_name": "Eldritch Mail", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_23", "name": "染血阿撒托斯核笛·长裙裤", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:2,2", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "长裙裤", "en_name": "Starspawn Greaves", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_24", "name": "染血撒托古亚蟾偶·轻履", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:3,2", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "轻履", "en_name": "Hastur Sabatons", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_25", "name": "染血伊塔库亚寒风·手环", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:4,2", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "手环", "en_name": "Yog-Sothoth Gauntlets", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_26", "name": "染血死灵之书残本·指环", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:5,2", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10}, "category": "accessory", "subTypeZh": "指环", "en_name": "Abyssal Ring", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_27", "name": "染血触须黑曜短匕·挂饰", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:6,2", "stats": {"stressResist": 14, "reactDmgPct": 13, "healPct": 10, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "挂饰", "en_name": "Voidborn Lantern", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_28", "name": "染血非欧几里得魔·秘典", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:7,2", "stats": {"dmgPct": 19, "acc": 6}, "category": "weapon", "subTypeZh": "秘典", "en_name": "Nyarlathotep Cleaver", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_29", "name": "禁断深海铜提灯·灵匕", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:8,2", "stats": {"dmgPct": 13, "acc": 12}, "category": "weapon", "subTypeZh": "灵匕", "en_name": "Cyclopean Scepter", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_30", "name": "染血黄印黄金吊坠·礼帽", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "hat", "slotZh": "帽子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:9,2", "stats": {"acc": 13, "stressResist": 12}, "category": "hat", "subTypeZh": "礼帽", "en_name": "Non-Euclidean Mask", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_31", "name": "古神星辰棱镜晶簇·风衣", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "clothes", "slotZh": "衣服", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:0,3", "stats": {"maxHp": 16, "prot": 8}, "category": "clothes", "subTypeZh": "风衣", "en_name": "Sunken Mantle", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_32", "name": "染血疯狂眼球魔戒·胫甲", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "pants", "slotZh": "裤子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:1,3", "stats": {"maxHp": 12, "dodge": 8}, "category": "pants", "subTypeZh": "胫甲", "en_name": "Astral Tassets", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_33", "name": "秘纹深渊锈蚀铁锚·长靴", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "shoes", "slotZh": "鞋子", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:2,3", "stats": {"spd": 3, "dodge": 9}, "category": "shoes", "subTypeZh": "长靴", "en_name": "Deep One Striders", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_34", "name": "淬炼异界星海罗盘·袖甲", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "bracer", "slotZh": "护腕", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:3,3", "stats": {"crit": 7, "reactDmgPct": 16}, "category": "bracer", "subTypeZh": "袖甲", "en_name": "Shoggoth Cuffs", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_35", "name": "禁断古神低语香炉·耳坠", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "acc_l", "slotZh": "左饰品", "dropSource": "elite", "bossId": null, "bossZh": null, "rarity": "epic", "rarityZh": "史诗", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:4,3", "stats": {"reactDmgPct": 15, "crit": 5, "goldBonus": 10}, "category": "accessory", "subTypeZh": "耳坠", "en_name": "Celestial Seal", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_36", "name": "行者奇物·圣徽", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "void", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:5,3", "stats": {"stressResist": 12, "reactDmgPct": 11, "healPct": 9}, "category": "accessory", "subTypeZh": "圣徽", "en_name": "Brine Amulet", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_37", "name": "青铜武器·战刃", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:6,3", "stats": {"dmgPct": 16, "acc": 5}, "category": "weapon", "subTypeZh": "战刃", "en_name": "Coral Blade", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_38", "name": "青铜防具·短刃", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:7,3", "stats": {"dmgPct": 11, "acc": 10}, "category": "weapon", "subTypeZh": "短刃", "en_name": "Barnacle Dirk", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_39", "name": "古旧护符·帽冠", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:8,3", "stats": {"acc": 12, "stressResist": 10}, "category": "hat", "subTypeZh": "帽冠", "en_name": "Tidal Hood", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_40", "name": "荒原圣物·战袍", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:9,3", "stats": {"maxHp": 14, "prot": 7}, "category": "clothes", "subTypeZh": "战袍", "en_name": "Mire Vestments", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_41", "name": "行者徽章·战裤", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:0,4", "stats": {"maxHp": 10, "dodge": 7}, "category": "pants", "subTypeZh": "战裤", "en_name": "Whispering Leggings", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_42", "name": "青铜奇物·战靴", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "shoes", "slotZh": "鞋子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:1,4", "stats": {"spd": 3, "dodge": 8}, "category": "shoes", "subTypeZh": "战靴", "en_name": "Saltworn Treads", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_43", "name": "古旧武器·护腕", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "bracer", "slotZh": "护腕", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "rare", "rarityZh": "精良", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:2,4", "stats": {"crit": 6, "reactDmgPct": 14}, "category": "bracer", "subTypeZh": "护腕", "en_name": "Gloom Vambraces", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_44", "name": "荒原防具·戒指", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "acc_c", "slotZh": "奇物护符", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:3,4", "stats": {"reactDmgPct": 11, "crit": 4, "goldBonus": 8, "deathblowResist": 4}, "category": "accessory", "subTypeZh": "戒指", "en_name": "Trench Lantern", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_45", "name": "青铜护符·护符", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "acc_r", "slotZh": "右饰品", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "curse", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:4,4", "stats": {"stressResist": 10, "reactDmgPct": 9, "healPct": 8}, "category": "accessory", "subTypeZh": "护符", "en_name": "Kelp Charm", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_46", "name": "破损圣物·长剑", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_l", "slotZh": "左手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:5,4", "stats": {"dmgPct": 14, "acc": 5}, "category": "weapon", "subTypeZh": "长剑", "en_name": "Driftwood Waraxe", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_47", "name": "行者徽章·副手盾", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "weapon_r", "slotZh": "右手武器", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:6,4", "stats": {"dmgPct": 9, "acc": 10}, "category": "weapon", "subTypeZh": "副手盾", "en_name": "Nautilus Dagger", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_48", "name": "青铜奇物·法师帽", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "hat", "slotZh": "帽子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:7,4", "stats": {"acc": 10, "stressResist": 9}, "category": "hat", "subTypeZh": "法师帽", "en_name": "Chitin Cowl", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_49", "name": "荒原武器·胸甲", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "clothes", "slotZh": "衣服", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:8,4", "stats": {"maxHp": 12, "prot": 6}, "category": "clothes", "subTypeZh": "胸甲", "en_name": "Murk Robe", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}, {"id": "rlyeh_abyss_eq_50", "name": "行者防具·护腿", "region": "rlyeh_abyss", "regionZh": "拉莱耶深渊·极暗禁区", "slot": "pants", "slotZh": "裤子", "dropSource": "normal", "bossId": null, "bossZh": null, "rarity": "uncommon", "rarityZh": "优秀", "elem": "shock", "icon": "../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:9,4", "stats": {"maxHp": 9, "dodge": 6}, "category": "pants", "subTypeZh": "护腿", "en_name": "Drowned Trousers", "regionEn": "R'lyeh Abyss · Sunken Star-Citadel"}];
   const DD_EQUIP_BY_ID = Object.create(null);
   const DD_EQUIP_BY_REGION = Object.create(null);
   const _REG_ORDER = ['northern_frost','celtic_mists','mediterranean_hades','ancient_cradle','yomi_hyakki','mesoamerica_eclipse','rlyeh_abyss'];
@@ -6324,42 +6343,42 @@
     },
   };
 
-  // SLICE_02 Mythic-Exclusive Boss Implicits (21 distinct myt_* IDs, 0 overlap with Legendary imp_*)
+  // SLICE_02 + M6_B113_R276 Mythic-Exclusive Boss Implicits (21 distinct myt_* IDs, 0/21 stats overlap with Legendary imp_*)
   const DD_MYTHIC_IMPLICITS = {
     northern_frost: {
-      weapon:    { id: 'myt_nf_weapon', region: 'northern_frost', role: 'weapon',    tier: 'mythic', zh: '芬里尔裂冰', icon: '🐺', stats: { armorPen: 8, critDmg: 10 },        desc: '穿甲+8% 暴伤+10% 破冻叠破甲', en: "Fenrir Icebreaker", descEn: "Armor Pen +8% · Crit DMG +10% · Shattering Freeze stacks Sunder" },
-      armor:     { id: 'myt_nf_armor',  region: 'northern_frost', role: 'armor',     tier: 'mythic', zh: '永冻王甲',   icon: '❄️', stats: { prot: 8, res_stun: 14 },           desc: '护甲+8% 晕抗+14% 受击减速-1', en: "Permafrost Sovereign", descEn: "PROT +8% · Stun Res +14% · Attackers suffer -1 SPD" },
-      accessory: { id: 'myt_nf_acc',    region: 'northern_frost', role: 'accessory', tier: 'mythic', zh: '冥霜心核',   icon: '💠', stats: { reactDmgPct: 12, statusPotency: 8 },desc: '反应+12% 效能+8% 冰反自身+5盾', en: "Niflheim Frostcore", descEn: "Reaction +12% · Potency +8% · Ice Reaction grants +5 Shield" },
+      weapon:    { id: 'myt_nf_weapon', region: 'northern_frost', role: 'weapon',    tier: 'mythic', zh: '芬里尔裂冰', en: "Fenrir's Glacier Cleave", icon: '🐺', stats: { executeBonus: 18, armorPen: 16 }, desc: '斩杀增伤+18%，破甲+16%', descEn: '+18% Execute DMG, +16% Armor Pen' },
+      armor:     { id: 'myt_nf_armor',  region: 'northern_frost', role: 'armor',     tier: 'mythic', zh: '永冻王甲',   en: 'Permafrost Sovereign Plate', icon: '❄️', stats: { deathblowResist: 14, riposteBonus: 18 }, desc: '死门抗性+14%，反击增伤+18%', descEn: '+14% Deathblow Res, +18% Riposte DMG' },
+      accessory: { id: 'myt_nf_acc',    region: 'northern_frost', role: 'accessory', tier: 'mythic', zh: '冥霜心核',   en: 'Helheim Frostcore', icon: '💠', stats: { critDmg: 22, statusPotency: 16 }, desc: '爆伤+22%，异常效能+16%', descEn: '+22% CRIT DMG, +16% Status Potency' },
     },
     celtic_mists: {
-      weapon:    { id: 'myt_cm_weapon', region: 'celtic_mists', role: 'weapon',    tier: 'mythic', zh: '魔眼破阵',   icon: '👁️', stats: { dodge: 6, crit: 5 },                desc: '闪避+6 暴击+5% 对标记增伤14%', en: "Balor Gaze Breaker", descEn: "DODGE +6 · CRIT +5% · +14% DMG vs Marked targets" },
-      armor:     { id: 'myt_cm_armor',  region: 'celtic_mists', role: 'armor',     tier: 'mythic', zh: '古树圣庇',   icon: '🌳', stats: { healPct: 10, res_blight: 18 },      desc: '治疗+10% 毒抗+18% 偶数回合净化', en: "Elder Tree Aegis", descEn: "Heal +10% · Blight Res +18% · Auto-cleanse on even rounds" },
-      accessory: { id: 'myt_cm_acc',    region: 'celtic_mists', role: 'accessory', tier: 'mythic', zh: '猎王疾影',   icon: '🦌', stats: { spd: 2, skillHaste: 8 },            desc: '速度+2 急速+8% 首击降敌闪避8', en: "Wild Hunt Blur", descEn: "SPD +2 · Haste +8% · First hit lowers target DODGE by 8" },
+      weapon:    { id: 'myt_cm_weapon', region: 'celtic_mists', role: 'weapon',    tier: 'mythic', zh: '魔眼破阵',   en: "Balor's Sightbreaker", icon: '👁️', stats: { bonusVsMarked: 20, critDmg: 20 }, desc: '对标记增伤+20%，爆伤+20%', descEn: '+20% DMG vs Marked, +20% CRIT DMG' },
+      armor:     { id: 'myt_cm_armor',  region: 'celtic_mists', role: 'armor',     tier: 'mythic', zh: '古树圣庇',   en: 'Elderwood Sanctuary', icon: '🌳', stats: { healPct: 20, virtueBonus: 14 }, desc: '治疗+20%，美德率+14%', descEn: '+20% Heal, +14% Virtue Chance' },
+      accessory: { id: 'myt_cm_acc',    region: 'celtic_mists', role: 'accessory', tier: 'mythic', zh: '猎王疾影',   en: "Wild Hunt's Stride", icon: '🦌', stats: { skillHaste: 16, dodge: 10 }, desc: '极速+16%，闪避+10', descEn: '+16% Skill Haste, +10 DODGE' },
     },
     mediterranean_hades: {
-      weapon:    { id: 'myt_mh_weapon', region: 'mediterranean_hades', role: 'weapon',    tier: 'mythic', zh: '冥王收割', icon: '⚰️', stats: { executeBonus: 12, critDmg: 10 },   desc: '处决+12% 暴伤+10% 斩杀减压5点', en: "Hades Reaping", descEn: "Execute +12% · Crit DMG +10% · Kills relieve 5 Stress" },
-      armor:     { id: 'myt_mh_armor',  region: 'mediterranean_hades', role: 'armor',     tier: 'mythic', zh: '冥河不朽', icon: '🏛️', stats: { deathblowResist: 10, prot: 6 },    desc: '死门+10% 护甲+6% 首次濒死回血', en: "Styx Immortality", descEn: "Deathblow +10% · PROT +6% · First Death Door restores HP" },
-      accessory: { id: 'myt_mh_acc',    region: 'mediterranean_hades', role: 'accessory', tier: 'mythic', zh: '魂灯燃烬', icon: '🕯️', stats: { procRate: 8, statusPotency: 12 },  desc: '触发+8% 效能+12% 异常增伤10%', en: "Soul-Lantern Ember", descEn: "Proc +8% · Potency +12% · +10% DMG vs afflicted foes" },
+      weapon:    { id: 'myt_mh_weapon', region: 'mediterranean_hades', role: 'weapon',    tier: 'mythic', zh: '冥王收割', en: "Hades's Harvester", icon: '⚰️', stats: { lifesteal: 0.08, executeBonus: 20 }, desc: '吸血+8%，斩杀增伤+20%', descEn: '+8% Lifesteal, +20% Execute DMG' },
+      armor:     { id: 'myt_mh_armor',  region: 'mediterranean_hades', role: 'armor',     tier: 'mythic', zh: '冥河不朽', en: 'Stygian Undying Mail', icon: '🏛️', stats: { deathblowResist: 18, prot: 12 }, desc: '死门抗性+18%，护甲+12%', descEn: '+18% Deathblow Res, +12% PROT' },
+      accessory: { id: 'myt_mh_acc',    region: 'mediterranean_hades', role: 'accessory', tier: 'mythic', zh: '魂灯燃烬', en: 'Ashen Soul Lantern', icon: '🕯️', stats: { lowLightCrit: 14, riposteBonus: 20 }, desc: '低亮暴击+14%，反击增伤+20%', descEn: '+14% Low-Light CRIT, +20% Riposte DMG' },
     },
     ancient_cradle: {
-      weapon:    { id: 'myt_ac_weapon', region: 'ancient_cradle', role: 'weapon',    tier: 'mythic', zh: '天命裁决', icon: '⚡', stats: { dmgPct: 8, armorPen: 7 },          desc: '伤害+8% 穿甲+7% 破蓄力额外破甲', en: "Destiny Verdict", descEn: "DMG +8% · Armor Pen +7% · Breaking charge adds extra Sunder" },
-      armor:     { id: 'myt_ac_armor',  region: 'ancient_cradle', role: 'armor',     tier: 'mythic', zh: '圣殿金身', icon: '👑', stats: { maxHp: 14, stressResist: 11 },      desc: '生命+14 抗压+11% 高光受击+2盾', en: "Sanctum Golden Body", descEn: "Max HP +14 · Stress Res +11% · High Torch hit grants +2 Shield" },
-      accessory: { id: 'myt_ac_acc',    region: 'ancient_cradle', role: 'accessory', tier: 'mythic', zh: '炽阳权印', icon: '🌟', stats: { virtueBonus: 9, healPct: 9 },       desc: '美德+9% 治疗+9% 行动回火把+2', en: "Blazing Sun Seal", descEn: "Virtue +9% · Heal +9% · Actions restore +2 Torch" },
+      weapon:    { id: 'myt_ac_weapon', region: 'ancient_cradle', role: 'weapon',    tier: 'mythic', zh: '天命裁决', en: 'Tablet of Destiny', icon: '⚡', stats: { armorPen: 22, bonusVsMarked: 18 }, desc: '破甲+22%，对标记增伤+18%', descEn: '+22% Armor Pen, +18% DMG vs Marked' },
+      armor:     { id: 'myt_ac_armor',  region: 'ancient_cradle', role: 'armor',     tier: 'mythic', zh: '圣殿金身', en: 'Ziggurat Aegis', icon: '👑', stats: { healPct: 22, res_debuff: 24 }, desc: '治疗+22%，减益抗+24%', descEn: '+22% Heal, +24% Debuff Res' },
+      accessory: { id: 'myt_ac_acc',    region: 'ancient_cradle', role: 'accessory', tier: 'mythic', zh: '炽阳权印', en: 'Solar Sovereign Signet', icon: '🌟', stats: { virtueBonus: 18, skillHaste: 14 }, desc: '美德率+18%，极速+14%', descEn: '+18% Virtue Chance, +14% Skill Haste' },
     },
     yomi_hyakki: {
-      weapon:    { id: 'myt_yh_weapon', region: 'yomi_hyakki', role: 'weapon',    tier: 'mythic', zh: '八岐断空', icon: '⚔️', stats: { spd: 2, procRate: 10 },             desc: '速度+2 触发+10% 暴击附带流血', en: "Orochi Sky-Cleave", descEn: "SPD +2 · Proc +10% · Crits inflict Bleed" },
-      armor:     { id: 'myt_yh_armor',  region: 'yomi_hyakki', role: 'armor',     tier: 'mythic', zh: '九尾幻身', icon: '🦊', stats: { dodge: 6, riposteBonus: 10 },       desc: '闪避+6 反击+10% 闪避全队减压2', en: "Nine-Tail Mirage", descEn: "DODGE +6 · Riposte +10% · Dodging relieves 2 Stress party-wide" },
-      accessory: { id: 'myt_yh_acc',    region: 'yomi_hyakki', role: 'accessory', tier: 'mythic', zh: '天鼓雷鸣', icon: '🥁', stats: { crit: 5, skillHaste: 7 },           desc: '暴击+5% 急速+7% 暴击加速+1', en: "Thunder-Drum Roar", descEn: "CRIT +5% · Haste +7% · Crits grant +1 SPD" },
+      weapon:    { id: 'myt_yh_weapon', region: 'yomi_hyakki', role: 'weapon',    tier: 'mythic', zh: '八岐断空', en: 'Orochi Sky-Sunder', icon: '⚔️', stats: { critDmg: 28, procRate: 14 }, desc: '爆伤+28%，触发率+14%', descEn: '+28% CRIT DMG, +14% Proc Rate' },
+      armor:     { id: 'myt_yh_armor',  region: 'yomi_hyakki', role: 'armor',     tier: 'mythic', zh: '九尾幻身', en: 'Nine-Tail Mirage Garb', icon: '🦊', stats: { riposteBonus: 22, dodge: 11 }, desc: '反击增伤+22%，闪避+11', descEn: '+22% Riposte DMG, +11 DODGE' },
+      accessory: { id: 'myt_yh_acc',    region: 'yomi_hyakki', role: 'accessory', tier: 'mythic', zh: '天鼓雷鸣', en: "Raijin's Thunder Drum", icon: '🥁', stats: { reactDmgPct: 24, skillHaste: 15 }, desc: '元素反应+24%，极速+15%', descEn: '+24% React DMG, +15% Skill Haste' },
     },
     mesoamerica_eclipse: {
-      weapon:    { id: 'myt_me_weapon', region: 'mesoamerica_eclipse', role: 'weapon',    tier: 'mythic', zh: '日蚀焚天', icon: '☄️', stats: { critDmg: 10, reactDmgPct: 10 },  desc: '暴伤+10% 反应+10% 低光普攻灼烧', en: "Eclipse Skyburn", descEn: "Crit DMG +10% · Reaction +10% · Low Torch attacks inflict Burn" },
-      armor:     { id: 'myt_me_armor',  region: 'mesoamerica_eclipse', role: 'armor',     tier: 'mythic', zh: '血阳祭铠', icon: '🛡️', stats: { maxHp: 12, lifesteal: 0.07 },    desc: '生命+12 吸血+7% 击杀获得护盾', en: "Blood-Sun Ritual Plate", descEn: "Max HP +12 · Lifesteal +7% · Kills grant Shield" },
-      accessory: { id: 'myt_me_acc',    region: 'mesoamerica_eclipse', role: 'accessory', tier: 'mythic', zh: '暗蚀圣徽', icon: '🌘', stats: { lowLightDmg: 14, executeBonus: 10 }, desc: '暗伤+14% 处决+10% 低光+2盾', en: "Umbral Eclipse Crest", descEn: "Dark DMG +14% · Execute +10% · Low Torch grants +2 Shield" },
+      weapon:    { id: 'myt_me_weapon', region: 'mesoamerica_eclipse', role: 'weapon',    tier: 'mythic', zh: '日蚀焚天', en: 'Eclipse Sky-Scorcher', icon: '☄️', stats: { lowLightDmg: 24, lifesteal: 0.07 }, desc: '低亮增伤+24%，吸血+7%', descEn: '+24% Low-Light DMG, +7% Lifesteal' },
+      armor:     { id: 'myt_me_armor',  region: 'mesoamerica_eclipse', role: 'armor',     tier: 'mythic', zh: '血阳祭铠', en: 'Blood-Sun Ceremonial Mail', icon: '🛡️', stats: { deathblowResist: 16, lifesteal: 0.06 }, desc: '死门抗性+16%，吸血+6%', descEn: '+16% Deathblow Res, +6% Lifesteal' },
+      accessory: { id: 'myt_me_acc',    region: 'mesoamerica_eclipse', role: 'accessory', tier: 'mythic', zh: '暗蚀圣徽', en: 'Umbral Eclipse Crest', icon: '🌘', stats: { lowLightCrit: 16, statusPotency: 18 }, desc: '低亮暴击+16%，异常效能+18%', descEn: '+16% Low-Light CRIT, +18% Status Potency' },
     },
     rlyeh_abyss: {
-      weapon:    { id: 'myt_ra_weapon', region: 'rlyeh_abyss', role: 'weapon',    tier: 'mythic', zh: '旧日裂星', icon: '🌌', stats: { armorPen: 8, reactDmgPct: 9 },     desc: '穿甲+8% 反应+9% 命中叠虚空易伤', en: "Old One Star-Rend", descEn: "Armor Pen +8% · Reaction +9% · Hits stack Void Vulnerability" },
-      armor:     { id: 'myt_ra_armor',  region: 'rlyeh_abyss', role: 'armor',     tier: 'mythic', zh: '深渊凝壳', icon: '🐙', stats: { stressResist: 10, statusPotency: 11 }, desc: '抗压+10% 效能+11% 受击清敌增益', en: "Abyssal Carapace", descEn: "Stress Res +10% · Potency +11% · Being hit strips enemy buffs" },
-      accessory: { id: 'myt_ra_acc',    region: 'rlyeh_abyss', role: 'accessory', tier: 'mythic', zh: '时空奇点', icon: '⏳', stats: { critDmg: 10, procRate: 8 },         desc: '暴伤+10% 触发+8% 反应后加速1', en: "Spacetime Singularity", descEn: "Crit DMG +10% · Proc +8% · Reactions grant +1 SPD" },
+      weapon:    { id: 'myt_ra_weapon', region: 'rlyeh_abyss', role: 'weapon',    tier: 'mythic', zh: '旧日裂星', en: 'Star-Cleaver of Old', icon: '🌌', stats: { armorPen: 24, critDmg: 26 }, desc: '破甲+24%，爆伤+26%', descEn: '+24% Armor Pen, +26% CRIT DMG' },
+      armor:     { id: 'myt_ra_armor',  region: 'rlyeh_abyss', role: 'armor',     tier: 'mythic', zh: '深渊凝壳', en: 'Abyssal Carapace', icon: '🐙', stats: { deathblowResist: 20, res_stun: 26 }, desc: '死门抗性+20%，眩晕抗+26%', descEn: '+20% Deathblow Res, +26% Stun Res' },
+      accessory: { id: 'myt_ra_acc',    region: 'rlyeh_abyss', role: 'accessory', tier: 'mythic', zh: '时空奇点', en: 'Spacetime Singularity', icon: '⏳', stats: { procRate: 18, skillHaste: 18 }, desc: '触发率+18%，极速+18%', descEn: '+18% Proc Rate, +18% Skill Haste' },
     },
   };
 
@@ -6601,7 +6620,7 @@
         it.implicitDescEn = imp.descEn || imp.desc;
       }
     }
-    if (it.stats && !it._secEnriched) {
+    if (it.stats && !it._secEnriched && it.dropSource !== 'boss') {
       const rarTier = it.rarity === 'mythic' ? 3 : (it.rarity === 'legendary' ? 2 : (it.rarity === 'epic' ? 1 : 0));
       if (rarTier > 0) {
         if (it.slot === 'hat')      it.stats.skillHaste = (it.stats.skillHaste || 0) + 4 + rarTier * 3;
@@ -6625,10 +6644,20 @@
     }
     // M1-Card1 7-Region Gear Gradient: Mythic 68 + regIdx*2.5 (68..83), Legendary 56 + regIdx*2.0 (56..68)
     if (it.stats && !it.isCrafted && (it.rarity === 'legendary' || it.rarity === 'mythic')) {
-      const curSc = scoreEquipStats(it.stats);
       const tgtSc = it.rarity === 'mythic' ? (68 + _rIdx * 2.5) : (56 + _rIdx * 2.0);
-      if (curSc > 0 && Math.abs(curSc - tgtSc) > 1.0) {
-        _scalePositiveStats(it.stats, tgtSc / curSc);
+      for (let _si = 0; _si < 2; _si++) {
+        const curSc = scoreEquipStats(it.stats);
+        if (Math.abs(curSc - tgtSc) <= 0.6) break;
+        const _posOnly = {};
+        for (const [_pk, _pv] of Object.entries(it.stats)) {
+          if (typeof _pv === 'number' && _pv > 0 && _pk !== 'stressTakenPct' && _pk !== 'critTakenPct' && _pk !== 'rxSelfStress' && _pk !== 'actSelfHpPct') _posOnly[_pk] = _pv;
+        }
+        const posSc = scoreEquipStats(_posOnly);
+        if (posSc > 0) {
+          const negSc = curSc - posSc;
+          const factor = (tgtSc - negSc) / posSc;
+          if (factor > 0.4 && factor < 2.5) _scalePositiveStats(it.stats, factor);
+        }
       }
     }
     if (it.stats && !it._templateStats) it._templateStats = Object.assign({}, it.stats);
@@ -6824,7 +6853,7 @@
     if (!picked) picked = pool.length ? pool[Math.floor(r() * pool.length)] : null;
     if (picked && (picked.rarity === 'legendary' || picked.rarity === 'mythic')) {
       if (picked.rarity === 'mythic' && typeof window !== 'undefined' && window.DDEvents && typeof window.DDEvents.emit === 'function') window.DDEvents.emit('combat:mythic_drop', { item: picked, region: regionId });
-      return rollDynamicEquipInstance(picked, r);
+      const _rv = r(); return rollDynamicEquipInstance(picked, () => _rv);
     }
     return picked;
   }
@@ -7000,6 +7029,7 @@
       curse:  { dodge: 5, reactDmgPct: 8 },
     };
     const mergedBase = Object.assign({}, tpl._rawStats || tpl.stats || {});
+    for (const _ck of Object.keys(mergedBase)) { if (typeof mergedBase[_ck] === 'number' && (mergedBase[_ck] < 0 || _ck === 'stressTakenPct' || _ck === 'critTakenPct' || _ck === 'rxSelfStress' || _ck === 'actSelfHpPct')) delete mergedBase[_ck]; }
     const _craftRIdx = Math.max(0, _REG_ORDER.indexOf(regionId));
     const _craftRMul = 1 + _craftRIdx * 0.06;
     const slotBonus = SLOT_IDENTITY[slotId] || {};
@@ -7522,7 +7552,9 @@
   function renderLowDurabilityBadge(it) {
     if (!isLowDurability(it)) return '';
     const pct = Math.max(0, Math.floor(getEquipDurabilityRatio(it) * 100));
-    return `<span class="eq-dur-warn" data-low-dur="1" title="耐久不足10%（当前 ${pct}%，请修理）">⚠️</span>`;
+    const isEn = (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || globalThis.DD_LANG === 'en')) || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en');
+    const tip = isEn ? `Low Durability (<10%, currently ${pct}% — repair at Blacksmith)` : `耐久不足10%（当前 ${pct}%，请修理）`;
+    return `<span class="eq-dur-warn" data-low-dur="1" title="${tip}">⚠️</span>`;
   }
   function repairEquipment(it) {
     if (!it || typeof it !== 'object') return null;
@@ -8163,6 +8195,7 @@
       hook: 'on_hit',
       name: '八首噬血斩',
       descZh: '命中流血目标溅射邻敌40%伤害(至少2点)并挂流血(每回合3点·2回合)；目标无流血则反噬+4压力',
+      descEn: "On hit Bleed target 40% DMG (2) & Bleed ( Each turn 3·2 T ); target Bleed +4 Stress",
       run(state, ctx) {
         const { unit, target, dmg } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -8186,15 +8219,19 @@
     yomi_hyakki_eq_02: {
       uniqueMechId: 'yomi_m02',
       hook: 'on_attack_pre',
-      name: '酒吞醉狂',
-      descZh: '压力≥35，本次增伤 +28% 且穿甲 +25%，代价命中 -8',
+      name: '天丛云雷切',
+      descZh: '身处 1/2 前排且拥有护盾或 HoT 时增伤 +24%，自身压力 +3',
+      nameEn: "Ame-no-Murakumo Thunderblade",
+      descEn: "In Rank 1-2 with Shield or HoT: +24% DMG; self +3 Stress",
       run(state, ctx) {
         const { unit } = ctx;
-        if ((unit.stress || 0) < 35) return null;
-        pushMod(unit, 'armorPen', 25, 1, '酒吞醉狂穿甲', 'yomi_m02:pen');
-        pushMod(unit, 'acc', -8, 1, '酒吞醉步失准', 'yomi_m02:acc');
-        logMech(state, '🍶 [酒吞醉狂] 压力>=35，本次增伤 +28% 且穿甲 +25%，代价命中 -8！');
-        return { triggered: true, dmgMul: 1.28 };
+        if ((unit.rank || 1) > 2) return null;
+        const hasSupport = (unit.tempShield || 0) > 0 || (Array.isArray(unit.hots) && unit.hots.length > 0);
+        if (!hasSupport) return null;
+        safeStress(state, unit, 3);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '雷切共鸣' });
+        logMech(state, '⚡ [天丛云雷切] 前排圣佑共鸣增伤 +24%，自身压力 +3！');
+        return { triggered: true, dmgMul: 1.24 };
       }
     },
 
@@ -8203,6 +8240,7 @@
       hook: 'on_hurt',
       name: '九尾妖惑镜',
       descZh: '高血反惑攻击者挂虚空与闪避 -12，消耗火把 -5',
+      descEn: "Void & DODGE -12, spends Torch -5",
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -8221,6 +8259,7 @@
       hook: 'on_hurt',
       name: '崇德怨念反噬',
       descZh: '受重创反弹 8 真伤并护甲 +18%，自身承压 +6',
+      descEn: "8 & PROT +18%, self +6",
       run(state, ctx) {
         const { unit, attacker, dmg } = ctx;
         if ((dmg || 0) < Math.max(4, Math.round((unit.maxHp || 50) * 0.15))) return null;
@@ -8240,6 +8279,7 @@
       hook: 'on_turn_start',
       name: '黄泉污秽转生',
       descZh: '转化 1 层持续伤为 +10 护盾与 +3 速度，代价1回合受疗 -15%',
+      descEn: "1 +10 Shield & +3 SPD, 1 T -15%",
       run(state, ctx) {
         const { unit } = ctx;
         if (!Array.isArray(unit.dots) || unit.dots.length === 0) return null;
@@ -8257,6 +8297,7 @@
       hook: 'on_kill',
       name: '雷暴追步',
       descZh: '击杀前移 1 格、闪避 +18 并全技能冷却 -1，代价1回合护甲 -10%',
+      descEn: "On kill 1 、 DODGE +18 & -1, 1 T PROT -10%",
       run(state, ctx) {
         const { unit } = ctx;
         safeMove(state, unit, -1);
@@ -8277,6 +8318,7 @@
       hook: 'on_reaction',
       name: '黑日蚀链',
       descZh: '反应引动黑日：火把 -10、追加 10 真伤与易伤，全队 +3 压力',
+      descEn: "Reaction: Torch -10、 10 &, party-wide +3 Stress",
       run(state, ctx) {
         const { target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -8296,6 +8338,7 @@
       hook: 'on_hit',
       name: '天鼓连锁雷',
       descZh: '暴击感电并连锁后排 7 点雷电真伤，自身1回合速度 -2',
+      descEn: "Crit Shock & 7, self 1 T SPD -2",
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!isCrit) return null;
@@ -8317,17 +8360,18 @@
     yomi_hyakki_eq_09: {
       uniqueMechId: 'yomi_m09',
       hook: 'on_turn_start',
-      name: '黑风移阵',
-      descZh: '奇数回合护佑 1 号位闪避 +12 并减压 6，自身1回合闪避 -8',
+      name: '大天狗羽扇',
+      descZh: '身处 3/4 后排位时回合初亮灯 +4 并使自身获得 2 回合反击姿态，但护甲 -6%',
+      nameEn: "Daitengu Feather Fan",
+      descEn: "In Rank 3-4: +4 Torch & gain 2-turn Riposte at turn start; self -6% PROT (1 turn)",
       run(state, ctx) {
         const { unit } = ctx;
-        if (((state.round || 1) % 2) !== 1 || (unit.rank || 1) < 3) return null;
-        const front = (state.heroes || []).find((h) => !h.dead && h.rank === 1);
-        if (!front) return null;
-        pushMod(front, 'dodge', 12, 1, '黑风护前', 'yomi_m09:frontDodge');
-        safeStress(state, front, -6, '黑风抚慰');
-        pushMod(unit, 'dodge', -8, 1, '风袋空虚', 'yomi_m09:selfDodge');
-        logMech(state, '🌪️ [黑风移阵] 奇数回合护佑 1 号位闪避 +12 并减压 6，自身1回合闪避 -8！');
+        if ((unit.rank || 1) < 3) return null;
+        safeTorch(state, 4);
+        unit.riposte = Math.max(unit.riposte || 0, 2);
+        pushMod(unit, 'prot', -6, 1, '羽扇轻身', 'yomi_m09:prot');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '天狗反击' });
+        logMech(state, '🪭 [大天狗羽扇] 后排亮灯 +4 并展开 2 回合反击，护甲 -6%！');
         return { triggered: true };
       }
     },
@@ -8337,6 +8381,7 @@
       hook: 'on_attack_pre',
       name: '三剑断甲',
       descZh: '命中前排重甲削半护盾且增伤+24%；命中轻甲目标则伤害-10%',
+      descEn: "On hit Shield & DMG boost +24%; On hit target DMG -10%",
       run(state, ctx) {
         const { target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -8360,6 +8405,7 @@
       hook: 'on_kill',
       name: '饿者噬骸',
       descZh: '吞噬残骸回复 +10 生命与 +6 护盾，承压 +5',
+      descEn: "restores +10 HP & +6 Shield, +5",
       run(state, ctx) {
         const { unit } = ctx;
         const corpseIdx = (state.enemies || []).findIndex((e) => e.isCorpse && !e.dead);
@@ -8376,42 +8422,38 @@
 
     yomi_hyakki_eq_12: {
       uniqueMechId: 'yomi_l12',
-      hook: 'on_hit',
-      name: '赤鬼震慑',
-      descZh: '震退标记/眩晕目标 1 格并破甲 -10%，自身1回合闪避 -6',
+      hook: 'on_shield_shatter',
+      name: '九尾狐火面具',
+      descZh: '护盾击碎时化为狐火幻影：下回合闪避 +18 并对攻击者施加 2 回合灼烧，自身火炬 -4',
+      nameEn: "Kitsune Foxfire Mask",
+      descEn: "On Shield Shatter: gain +18 DODGE (1 turn) & Burn attacker (3/T); Torch -4",
       run(state, ctx) {
-        const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        const isMarkedOrStun = !!(target.marked || target.stunned || (target.status && (target.status.marked || target.status.stunned)));
-        if (!isMarkedOrStun) return null;
-        safeMove(state, target, 1);
-        pushMod(target, 'prot', -10, 2, '赤鬼碎甲', 'yomi_l12:prot');
-        pushMod(unit, 'dodge', -6, 1, '重棒收势', 'yomi_l12:dodge');
-        logMech(state, '👹 [赤鬼震慑] 震退标记/眩晕目标 1 格并破甲 -10%，自身1回合闪避 -6！');
+        const { unit, attacker } = ctx;
+        pushMod(unit, 'dodge', 18, 1, '狐火幻身', 'yomi_l12:dodge');
+        if (attacker && !attacker.dead) addDot(attacker, 'burn', 3, 2);
+        safeTorch(state, -4);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '狐火幻身' });
+        logMech(state, '🦊 [九尾狐火面具] 护盾碎裂触发闪避 +18 并灼烧攻击者，火炬 -4！');
         return { triggered: true };
       }
     },
 
     yomi_hyakki_eq_13: {
       uniqueMechId: 'yomi_l13',
-      hook: 'on_turn_start',
-      name: '白面伪装',
-      descZh: '首回合进入1回合潜行且暴击 +15%',
+      hook: 'on_heal',
+      name: '黄泉勾玉挂坠',
+      descZh: '受疗时立刻获得暴击 +12%（2回合）并减压 2，自身1回合护甲 -6%',
+      nameEn: "Yomi Magatama Pendant",
+      descEn: "When healed: gain +12% CRIT (2 turns) & relieve 2 Stress; self -6% PROT (1 turn)",
       run(state, ctx) {
-        const { unit } = ctx;
-        if ((state.round || 1) === 1 && !unit._foxMaskUsed) {
-          unit._foxMaskUsed = true;
-          unit.stealth = Math.max(unit.stealth || 0, 1);
-          pushMod(unit, 'crit', 15, 1, '白面伏击', 'yomi_l13:crit');
-          logMech(state, '🎭 [白面伪装] 首回合进入1回合潜行且暴击 +15%！');
-          return { triggered: true };
-        }
-        if ((state.round || 1) > 1 && !(unit.stealth > 0) && !unit._foxMaskBroken) {
-          unit._foxMaskBroken = true;
-          pushMod(unit, 'prot', -5, 1, '面具裂隙', 'yomi_l13:prot');
-          return { triggered: true };
-        }
-        return null;
+        const { unit, isHot } = ctx;
+        if (isHot) return null;
+        pushMod(unit, 'crit', 12, 2, '勾玉锐意', 'yomi_l13:crit');
+        safeStress(state, unit, -2);
+        pushMod(unit, 'prot', -6, 1, '勾玉轻甲', 'yomi_l13:prot');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '勾玉暴击' });
+        logMech(state, '🔮 [黄泉勾玉挂坠] 受疗赐予 2 回合暴击 +12% 与减压 2，护甲 -6%！');
+        return { triggered: true };
       }
     },
 
@@ -8420,6 +8462,7 @@
       hook: 'on_hurt',
       name: '鸟居结界',
       descZh: '明光受击净化1层持续伤并回复火把+6；暗光受击则反噬自身+4压力',
+      descEn: "When hit Cleanse 1 & restores Torch +6; When hit self +4 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) >= 50) {
@@ -8439,6 +8482,7 @@
       hook: 'on_attack_pre',
       name: '怨勾玉疾袭',
       descZh: '速度压制 ≥3，增伤 +18% 且暴击 +10%，代价自损 3 生命',
+      descEn: "SPD >= 3, DMG boost +18% & Crit +10%, 3 HP",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -8455,6 +8499,7 @@
       hook: 'on_hurt',
       name: '黑甲武士反斩',
       descZh: '前排近身受击进入1回合反击且增伤 +8%，代价速度 -2',
+      descEn: "When hit 1 T Riposte & DMG boost +8%, SPD -2",
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || (attacker.rank || 1) > 2) return null;
@@ -8468,23 +8513,20 @@
 
     yomi_hyakki_eq_17: {
       uniqueMechId: 'yomi_l17',
-      hook: 'on_hit',
-      name: '络新妇缚丝',
-      descZh: '拉拽后排目标前移 1 格并减速 -4（2回合）',
+      hook: 'on_shield_shatter',
+      name: '雷神太鼓护腕',
+      descZh: '护盾击碎时敲响天鼓：全队下回合速度 +2，自身压力 +4',
+      nameEn: "Raijin Taiko Bracers",
+      descEn: "On Shield Shatter: all allies gain +2 SPD (1 turn); self +4 Stress",
       run(state, ctx) {
-        const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        if ((target.rank || 1) >= 3) {
-          pushMod(target, 'spd', -4, 2, '蛛丝缠足', 'yomi_l17:spd');
-          safeMove(state, target, -1);
-          logMech(state, '🕷️ [络新妇缚丝] 拉拽后排目标前移 1 格并减速 -4（2回合）！');
-          return { triggered: true };
-        }
-        if ((target.rank || 1) === 1) {
-          pushMod(unit, 'acc', -6, 1, '近身失丝', 'yomi_l17:acc');
-          return { triggered: true };
-        }
-        return null;
+        const { unit } = ctx;
+        (state.heroes || []).forEach(h => {
+          if (h && !h.dead) pushMod(h, 'spd', 2, 1, '天鼓疾行', 'yomi_l17:spd');
+        });
+        safeStress(state, unit, 4);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '天鼓疾行' });
+        logMech(state, '🥁 [雷神太鼓护腕] 护盾碎裂擂响天鼓，全队速度 +2，自身压力 +4！');
+        return { triggered: true };
       }
     },
 
@@ -8493,6 +8535,7 @@
       hook: 'on_reaction',
       name: '封魔咒印',
       descZh: '反应封魔令目标降攻 -18%（2回合）并自减压 5，消耗火把 -4',
+      descEn: "Reaction target -18%（2 T ） & Stress relief 5, spends Torch -4",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -8509,6 +8552,7 @@
       hook: 'on_turn_start',
       name: '青火鬼灯',
       descZh: '暗光引燃青火：自身增伤 +14% 并灼烧敌人，火把 -3',
+      descEn: ": self DMG boost +14% & Burn enemy, Torch -3",
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) > 40) return null;
@@ -8528,6 +8572,7 @@
       hook: 'on_turn_start',
       name: '神乐祓禊',
       descZh: '为最高压队友减压 8 并赋予抗压 +10%，自身承压 +3',
+      descEn: "Stress relief 8 & +10%, self +3",
       run(state, ctx) {
         const { unit } = ctx;
         const stressed = (state.heroes || []).filter((h) => !h.dead && (h.stress || 0) >= 50);
@@ -8755,6 +8800,7 @@
       hook: 'on_kill',
       name: '冥王双叉摄魂',
       descZh: '击杀赐予最残血队友 +12 护盾并自身增伤 +16%（2回合），代价火把 -8',
+      descEn: "On kill +12 Shield & self DMG boost +16%（2 T ）, Torch -8",
       run(state, ctx) {
         const { unit } = ctx;
         const lowest = (state.heroes || []).filter((h) => !h.dead).sort((a, b) => (a.hp || 0) - (b.hp || 0))[0];
@@ -8773,6 +8819,7 @@
       hook: 'on_hit',
       name: '堕落雷霆过载',
       descZh: '引爆感电追加9点真伤并击晕，反噬自身4生命',
+      descEn: "Shock 9 &, self 4 HP",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -8791,6 +8838,7 @@
       hook: 'on_reaction',
       name: '堕落海皇逆潮',
       descZh: '反应掀翻敌方前排击退 1 格且降命 -10，穿戴者 +5 压力',
+      descEn: "Reaction 1 & -10, +5 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         (state.enemies || []).forEach((e) => {
@@ -8810,6 +8858,7 @@
       hook: 'on_hurt',
       name: '万妖之父炎甲',
       descZh: '受击灼烧攻击者并破甲 -12%（2回合），自身1回合闪避 -10',
+      descEn: "When hit Burn & Sunder -12%（2 T ）, self 1 T DODGE -10",
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -8826,6 +8875,7 @@
       hook: 'on_turn_start',
       name: '时间泰坦回溯',
       descZh: '第 3 的倍数回合重置全部技能冷却，代价承压 +7',
+      descEn: "Unique Boss relic passive effect with tactical trade-off.",
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.round || 1) % 3 !== 0) return null;
@@ -8840,17 +8890,18 @@
 
     mediterranean_hades_eq_06: {
       uniqueMechId: 'med_m06',
-      hook: 'on_hit',
-      name: '蛇发女妖石化瞳',
-      descZh: '凝视前排目标令其速 -5、闪 -15（2回合），自身后退 1 格',
+      hook: 'on_shield_shatter',
+      name: '冥府看门犬项圈',
+      descZh: '护盾击碎时立刻进入 2 回合反击姿态并减压 4 点，但自身流血 2/T',
+      nameEn: "Cerberus Iron Collar",
+      descEn: "On Shield Shatter: gain 2-turn Riposte & relieve 4 Stress; self Bleed 2/T (2 turns)",
       run(state, ctx) {
-        const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        if ((target.rank || 1) !== 1 && (target.rank || 1) !== 2) return null;
-        pushMod(target, 'spd', -5, 2, '石化凝滞', 'med_m06:spd');
-        pushMod(target, 'dodge', -15, 2, '石化僵直', 'med_m06:dodge');
-        safeMove(state, unit, 1);
-        logMech(state, '🐍 [蛇发女妖石化瞳] 凝视前排目标令其速 -5、闪 -15（2回合），自身后退 1 格！');
+        const { unit } = ctx;
+        unit.riposte = Math.max(unit.riposte || 0, 2);
+        safeStress(state, unit, -4);
+        addDot(unit, 'bleed', 2, 2);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '冥犬反击' });
+        logMech(state, '🐕 [冥府看门犬项圈] 护盾碎裂激怒进入 2 回合反击并减压 4，自身流血！');
         return { triggered: true };
       }
     },
@@ -8858,17 +8909,18 @@
     mediterranean_hades_eq_07: {
       uniqueMechId: 'med_m07',
       hook: 'on_attack_pre',
-      name: '地狱三头连噬',
-      descZh: '目标身负 ≥2 持续伤，本次增伤 +26% 且暴击 +14%，代价护甲 -8%',
+      name: '死神镰刃指环',
+      descZh: '自身生命 ≤ 35% 时触发死门逆转：伤害 +32% 并获得 +8 冥盾，火炬 -5',
+      nameEn: "Thanatos Reaping Signet",
+      descEn: "At <= 35% HP: Death's Door reversal (+32% DMG & +8 Shield); Torch -5",
       run(state, ctx) {
-        const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        const dotCount = Array.isArray(target.dots) ? target.dots.length : 0;
-        if (dotCount < 2) return null;
-        pushMod(unit, 'crit', 14, 1, '三头狂噬', 'med_m07:crit');
-        pushMod(unit, 'prot', -8, 1, '扑咬露绽', 'med_m07:prot');
-        logMech(state, '🐕 [地狱三头连噬] 目标身负 >=2 持续伤，本次增伤 +26% 且暴击 +14%，代价护甲 -8%！');
-        return { triggered: true, dmgMul: 1.26 };
+        const { unit } = ctx;
+        if ((unit.hp || 0) > (unit.maxHp || 40) * 0.35) return null;
+        unit.tempShield = Math.min(48, (unit.tempShield || 0) + 8);
+        safeTorch(state, -5);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '死门逆转' });
+        logMech(state, '⚰️ [死神镰刃指环] 濒死逆转增伤 +32% 并获 +8 护盾，火炬 -5！');
+        return { triggered: true, dmgMul: 1.32 };
       }
     },
 
@@ -8877,6 +8929,7 @@
       hook: 'on_hurt',
       name: '勒拿七头断再生',
       descZh: '残血受击自回 +8 生命 并反喷剧毒，代价1回合攻击 -10%',
+      descEn: "When hit +8 HP & Blight, 1 T -10%",
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if ((unit.hp || 0) > (unit.maxHp || 50) * 0.45) return null;
@@ -8895,6 +8948,7 @@
       hook: 'on_turn_start',
       name: '血战之神嗜血令',
       descZh: '前排起手增伤 +22%（1回合），代价自挂1回合流血',
+      descEn: "DMG boost +22%（1 T ）, 1 T Bleed",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) > 2) return null;
@@ -8907,22 +8961,22 @@
 
     mediterranean_hades_eq_10: {
       uniqueMechId: 'med_m10',
-      hook: 'on_attack_pre',
-      name: '死神塔纳断命斩',
-      descZh: '目标生命 ≤35%，触发处决增伤 +35%',
+      hook: 'on_heal',
+      name: '冥河摆渡人铜币',
+      descZh: '暴击治疗或单次受疗 ≥ 12 时，全队最低血量队友同步获 +6 护盾，自身压力 +2',
+      nameEn: "Charon's Obol",
+      descEn: "On Crit Heal or heal >= 12: lowest-HP ally gains +6 Shield; self +2 Stress",
       run(state, ctx) {
-        const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        const hpRatio = (target.hp || 0) / Math.max(1, target.maxHp || 50);
-        if (hpRatio <= 0.35) {
-          logMech(state, '☠️ [死神塔纳断命斩] 目标生命 <=35%，触发处决增伤 +35%！');
-          return { triggered: true, dmgMul: 1.35 };
-        }
-        if (hpRatio >= 0.85) {
-          safeStress(state, unit, 3, '死神无功');
-          return { triggered: true, dmgMul: 0.92 };
-        }
-        return null;
+        const { unit, healed, isCritHeal } = ctx;
+        if (!isCritHeal && (healed || 0) < 12) return null;
+        const allies = (state.heroes || []).filter(h => h && !h.dead);
+        allies.sort((a, b) => (a.hp / (a.maxHp || 1)) - (b.hp / (b.maxHp || 1)));
+        const ally = allies[0] || unit;
+        ally.tempShield = Math.min(48, (ally.tempShield || 0) + 6);
+        safeStress(state, unit, 2);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: ally, label: '冥币护盾' });
+        logMech(state, `🪙 [冥河摆渡人铜币] 强效受疗为 ${ally.zh_name || '队友'} 赋予 +6 冥盾，自身压力 +2！`);
+        return { triggered: true };
       }
     },
 
@@ -8930,16 +8984,18 @@
     mediterranean_hades_eq_11: {
       uniqueMechId: 'med_l11',
       hook: 'on_turn_start',
-      name: '黑日圆盘灼耀',
-      descZh: '高亮献祭火把 -10，全队获得 +8 命中（1回合）',
+      name: '赫卡忒冥火提灯',
+      descZh: '火炬 ≤ 50 时回合初为自身附加 2 回合护盾(+6)与暴击 +10%，火炬 -4',
+      nameEn: "Hecate's Underworld Lantern",
+      descEn: "At Torch <= 50: gain +6 Shield & +10% CRIT (1 turn) at turn start; Torch -4",
       run(state, ctx) {
         const { unit } = ctx;
-        if ((state.torch == null ? 60 : state.torch) < 70) return null;
-        safeTorch(state, -10);
-        (state.heroes || []).forEach((h) => {
-          if (!h.dead) pushMod(h, 'acc', 8, 1, '拉神日耀', 'med_l11:acc');
-        });
-        logMech(state, '☀️ [黑日圆盘灼耀] 高亮献祭火把 -10，全队获得 +8 命中（1回合）！');
+        if ((state.torch == null ? 60 : state.torch) > 50) return null;
+        unit.tempShield = Math.min(48, (unit.tempShield || 0) + 6);
+        pushMod(unit, 'crit', 10, 1, '冥火洞察', 'med_l11:crit');
+        safeTorch(state, -4);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '冥火提灯' });
+        logMech(state, '🕯️ [赫卡忒冥火提灯] 低光赐予 +6 冥盾与暴击 +10%，火炬 -4！');
         return { triggered: true };
       }
     },
@@ -8949,6 +9005,7 @@
       hook: 'on_kill',
       name: '塞赫麦特狮血狂饮',
       descZh: '击杀回血 +7 且暴击 +12%（2回合），自身 +5 压力',
+      descEn: "On kill HP restore +7 & Crit +12%（2 T ）, self +5 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         safeHeal(state, unit, 7);
@@ -8964,6 +9021,7 @@
       hook: 'on_reaction',
       name: '托特禁忌密录',
       descZh: '触发反应使自身全技能冷却 -1，代价承压 +4',
+      descEn: "triggers Reaction self -1, +4",
       run(state, ctx) {
         const { unit } = ctx;
         if (unit.cooldowns && typeof unit.cooldowns === 'object') {
@@ -8982,6 +9040,7 @@
       hook: 'on_hurt',
       name: '斯巴达青铜方阵',
       descZh: '1 号位受击获得 +9 护盾，代价1回合速度 -2',
+      descEn: "1 When hit grants +9 Shield, 1 T SPD -2",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) !== 1) return null;
@@ -8997,6 +9056,7 @@
       hook: 'on_hit',
       name: '科佩弯刀勾裂',
       descZh: '击碎目标全部护盾并挂流血（每回合3点·2回合），自身1回合闪避 -5',
+      descEn: "target Shield & Bleed （ Each turn 3·2 T ）, self 1 T DODGE -5",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -9014,6 +9074,7 @@
       hook: 'on_turn_start',
       name: '安卡十字逆死门',
       descZh: '垂危起手回血 +11 并减压 6，代价1回合伤害 -12%',
+      descEn: "HP restore +11 & Stress relief 6, 1 T DMG -12%",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.hp || 0) > (unit.maxHp || 50) * 0.25) return null;
@@ -9030,6 +9091,7 @@
       hook: 'on_kill',
       name: '卡诺匹斯圣罐储魂',
       descZh: '击杀为全队减压 4，自身1回合速度 -2',
+      descEn: "On kill party-wide Stress relief 4, self 1 T SPD -2",
       run(state, ctx) {
         const { unit } = ctx;
         (state.heroes || []).forEach((h) => {
@@ -9046,6 +9108,7 @@
       hook: 'on_turn_start',
       name: '圣甲虫晨光再生',
       descZh: '暗光回合回火把 +12 并护甲 +10%，穿戴者 +3 压力',
+      descEn: "T Torch +12 & PROT +10%, +3 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) > 45) return null;
@@ -9062,6 +9125,7 @@
       hook: 'on_attack_pre',
       name: '冥河渡魂灯幽火',
       descZh: '对虚空目标增伤 +20%，消耗火把 -4',
+      descEn: "Void target DMG boost +20%, spends Torch -4",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -9078,6 +9142,7 @@
       hook: 'on_hit',
       name: '荷鲁斯真视破隐',
       descZh: '破除潜行/高闪目标隐身并挂标记与闪避 -14，自身 +3 压力',
+      descEn: "Stealth / target & Mark & DODGE -14, self +3 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -9304,6 +9369,7 @@
       hook: 'on_attack_pre',
       name: '达贡深海压溃',
       descZh: '暗光 ≤35 增伤 +30% 并压碎护甲 -15%，穿戴者 +5 压力',
+      descEn: "<= 35 DMG boost +30% & PROT -15%, +5 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -9321,6 +9387,7 @@
       hook: 'on_hit',
       name: '海德深渊潮蚀',
       descZh: '对冻结/虚空目标附加剧毒（每回合5点·2回合）并自回 +6 生命，火把 -6',
+      descEn: "/ Void target Blight （ Each turn 5·2 T ） & +6 HP, Torch -6",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -9338,6 +9405,7 @@
       hook: 'on_turn_start',
       name: '黄衣之王疯语',
       descZh: '高压 ≥55 烙印敌方易伤 +25%（2回合），自身额外 +4 压力',
+      descEn: ">= 55 +25%（2 T ）, self bonus +4 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.stress || 0) < 55) return null;
@@ -9357,6 +9425,7 @@
       hook: 'on_hurt',
       name: '旧日沉睡梦魇',
       descZh: '受击拖慢攻击者速 -5 / 命 -12 并获 +8 护盾，火把 -7',
+      descEn: "When hit -5 / -12 & +8 Shield, Torch -7",
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -9374,6 +9443,7 @@
       hook: 'on_hit',
       name: '伏行混沌换位',
       descZh: '强行互换目标与敌方末尾站位并降闪 -14，自身 +4 压力',
+      descEn: "target & & -14, self +4 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -9395,6 +9465,7 @@
       hook: 'on_kill',
       name: '黑山羊血祭孕育',
       descZh: '击杀献祭自身 5 生命，令全体存活队友回复 +7 生命',
+      descEn: "On kill self 5 HP, restores +7 HP",
       run(state, ctx) {
         const { unit } = ctx;
         (state.heroes || []).forEach((h) => {
@@ -9411,6 +9482,7 @@
       hook: 'on_reaction',
       name: '万物归一门扉',
       descZh: '反应撕开时空裂隙追加 12 真伤并自身全部冷却 -1，承压 +6',
+      descEn: "Reaction 12 & self -1, +6",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -9431,6 +9503,7 @@
       hook: 'on_attack_pre',
       name: '盲目痴愚狂乱',
       descZh: '奇数回合增伤+32%、暴击+16%且火把-5；偶数回合伤害-12%并自身减压4',
+      descEn: "T DMG boost +32%、 Crit +16% & Torch -5; T DMG -12% & self Stress relief 4",
       run(state, ctx) {
         const { unit } = ctx;
         const torch = state.torch == null ? 60 : state.torch;
@@ -9452,6 +9525,7 @@
       hook: 'on_turn_start',
       name: '恩凯惰眠壁垒',
       descZh: '前排起手护甲 +20% 并减压 6，代价速度 -4',
+      descEn: "PROT +20% & Stress relief 6, SPD -4",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) > 2) return null;
@@ -9464,18 +9538,21 @@
     },
 
     rlyeh_abyss_eq_10: {
-      uniqueMechId: 'rly_m10',
-      hook: 'on_hit',
-      name: '风行者极寒割裂',
-      descZh: '暴击附加冻结并将目标吹退 1 格，自身1回合护甲 -10%',
+      uniqueMechId: 'rlyeh_m10',
+      hook: 'on_shield_shatter',
+      name: '拉莱耶星渊甲壳',
+      descZh: '护盾击碎时触发虚空坍缩：对攻击者造成 10 点真实伤害并自身减压 5，火炬 -8',
+      nameEn: "R'lyeh Star-Abyss Carapace",
+      descEn: "On Shield Shatter: deal 10 True DMG to attacker & relieve 5 Stress; Torch -8",
       run(state, ctx) {
-        const { unit, target, isCrit } = ctx;
-        if (!target || target.dead || target.isCorpse || !isCrit) return null;
-        if (!target.elements) target.elements = {};
-        target.elements.freeze = Math.max(target.elements.freeze || 0, 2);
-        safeMove(state, target, 1);
-        pushMod(unit, 'prot', -10, 1, '极风失衡', 'rly_m10:prot');
-        logMech(state, '❄️ [风行者极寒割裂] 暴击附加冻结并将目标吹退 1 格，自身1回合护甲 -10%！');
+        const { unit, attacker } = ctx;
+        if (attacker && !attacker.dead && !attacker.isCorpse) {
+          attacker.hp = Math.max(1, (attacker.hp || 1) - 10);
+        }
+        safeStress(state, unit, -5);
+        safeTorch(state, -8);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '虚空反噬' });
+        logMech(state, '🐙 [拉莱耶星渊甲壳] 护盾碎裂反噬攻击者 10 点真伤并减压 5，火炬 -8！');
         return { triggered: true };
       }
     },
@@ -9486,6 +9563,7 @@
       hook: 'on_turn_start',
       name: '死灵残页禁咒',
       descZh: '起手为敌方前排挂虚空（2回合），穿戴者 +5 压力',
+      descEn: "Void （2 T ）, +5 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         const living = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse);
@@ -9504,6 +9582,7 @@
       hook: 'on_hit',
       name: '黑曜触须缠绞',
       descZh: '将后排目标拉前 1 格并挂流血，自身1回合闪避 -5',
+      descEn: "target 1 & Bleed, self 1 T DODGE -5",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -9521,6 +9600,7 @@
       hook: 'on_hurt',
       name: '非欧魔方折跃',
       descZh: '受击空间折跃换位并获1回合闪避 +16，自身 +3 压力',
+      descEn: "When hit & 1 T DODGE +16, self +3 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         const oldRank = unit.rank || 1;
@@ -9537,6 +9617,7 @@
       hook: 'on_turn_start',
       name: '深海铜灯微芒',
       descZh: '极暗 ≤30 复燃火把 +10 且命中 +10，代价闪避 -6',
+      descEn: "<= 30 Torch +10 & On hit +10, DODGE -6",
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) > 30) return null;
@@ -9549,16 +9630,20 @@
     },
 
     rlyeh_abyss_eq_15: {
-      uniqueMechId: 'rly_l15',
+      uniqueMechId: 'rlyeh_l15',
       hook: 'on_kill',
-      name: '黄印狂热加速',
-      descZh: '击杀提速 +4 且暴击 +10%（2回合），承压 +6',
+      name: '旧日支配者骨铃',
+      descZh: '击杀敌人时立刻获得 +8 深渊护盾并叠加 2 回合再生（4 HP/T），火炬 -6',
+      nameEn: "Great Old One Bone Bell",
+      descEn: "On kill: gain +8 Abyssal Shield & 2-turn HoT (+4 HP/turn); Torch -6",
       run(state, ctx) {
         const { unit } = ctx;
-        pushMod(unit, 'spd', 4, 2, '黄印狂热', 'rly_l15:spd');
-        pushMod(unit, 'crit', 10, 2, '黄印锐目', 'rly_l15:crit');
-        safeStress(state, unit, 6, '黄印共振');
-        logMech(state, '⚜️ [黄印狂热加速] 击杀提速 +4 且暴击 +10%（2回合），承压 +6！');
+        unit.tempShield = Math.min(48, (unit.tempShield || 0) + 8);
+        if (!Array.isArray(unit.hots)) unit.hots = [];
+        unit.hots.push({ amount: 4, dur: 2, label: '深渊骨愈' });
+        safeTorch(state, -6);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '骨铃汲魂' });
+        logMech(state, '🔔 [旧日支配者骨铃] 击杀汲魂获 +8 护盾与再生(4 HP/T)，火炬 -6！');
         return { triggered: true };
       }
     },
@@ -9568,6 +9653,7 @@
       hook: 'on_reaction',
       name: '星辰棱镜折射',
       descZh: '反应星光折射另一名敌人造成 8 真伤，火把 -4',
+      descEn: "Reaction enemy deals 8, Torch -4",
       run(state, ctx) {
         const { unit, target } = ctx;
         const others = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse && e !== target);
@@ -9584,6 +9670,7 @@
       hook: 'on_attack_pre',
       name: '疯狂眼球直视',
       descZh: '压力 ≥40 洞察弱点增伤 +22%，自身 +3 压力',
+      descEn: "Stress >= 40 DMG boost +22%, self +3 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -9599,6 +9686,7 @@
       hook: 'on_hurt',
       name: '深渊铁锚定海',
       descZh: '受击抗移位 +60% 且拖慢攻击者速 -3，自身速 -2',
+      descEn: "When hit +60% & -3, self -2",
       run(state, ctx) {
         const { unit, attacker } = ctx;
         pushMod(unit, 'res_move', 60, 2, '铁锚锚定', 'rly_l18:resMove');
@@ -9612,19 +9700,22 @@
     },
 
     rlyeh_abyss_eq_19: {
-      uniqueMechId: 'rly_l19',
-      hook: 'on_turn_start',
-      name: '星海罗盘校准',
-      descZh: '后排起手为队友校准命中 +12 / 暴击 +8%，消耗火把 -3',
+      uniqueMechId: 'rlyeh_l19',
+      hook: 'on_heal',
+      name: '黄衣之王暗影印',
+      descZh: '受疗时随机对 1 名敌人施加 2 回合衰变易伤(护甲-10%)，自身压力 +3',
+      nameEn: "King in Yellow Shadow Seal",
+      descEn: "When healed: curse 1 random enemy (-10% PROT, 2 turns); self +3 Stress",
       run(state, ctx) {
-        const { unit } = ctx;
-        if ((unit.rank || 1) < 3) return null;
-        const allies = (state.heroes || []).filter((h) => !h.dead && h !== unit);
-        if (allies.length === 0) return null;
-        pushMod(allies[0], 'acc', 12, 1, '星盘校射', 'rly_l19:acc');
-        pushMod(allies[0], 'crit', 8, 1, '星盘寻隙', 'rly_l19:crit');
-        safeTorch(state, -3);
-        logMech(state, '🧭 [星海罗盘校准] 后排起手为队友校准命中 +12 / 暴击 +8%，消耗火把 -3！');
+        const { unit, isHot } = ctx;
+        if (isHot) return null;
+        const enemies = (state.enemies || []).filter(e => e && !e.dead && !e.isCorpse);
+        if (!enemies.length) return null;
+        const pick = enemies[Math.floor((state.round || 1) % enemies.length)];
+        pushMod(pick, 'prot', -10, 2, '黄衣衰变', 'rlyeh_l19:prot');
+        safeStress(state, unit, 3);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '黄衣诅咒' });
+        logMech(state, `👁️ [黄衣之王暗影印] 受疗反诅咒 ${pick.zh_name || '敌人'}(护甲-10%)，自身压力 +3！`);
         return { triggered: true };
       }
     },
@@ -9634,6 +9725,7 @@
       hook: 'on_kill',
       name: '古神香炉安魂雾',
       descZh: '击杀为最高压队友减压 10，代价火把 -5',
+      descEn: "On kill Stress relief 10, Torch -5",
       run(state, ctx) {
         const { unit } = ctx;
         const stressed = (state.heroes || []).filter((h) => !h.dead).sort((a, b) => (b.stress || 0) - (a.stress || 0))[0];
@@ -9857,6 +9949,7 @@
       hook: 'on_hit',
       name: '十首罗刹连斩',
       descZh: '暴击横斩另一名敌人造成9点真伤，穿戴者+5压力',
+      descEn: "Crit enemy deals 9, +5 Stress",
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
@@ -9874,6 +9967,7 @@
       hook: 'on_attack_pre',
       name: '水牛魔皇狂冲',
       descZh: '前排重撞击退目标 1 格且增伤 +25%，代价1回合闪避 -12',
+      descEn: "target 1 & DMG boost +25%, 1 T DODGE -12",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse || (unit.rank || 1) > 2) return null;
@@ -9889,6 +9983,7 @@
       hook: 'on_reaction',
       name: '旱灾雷龙焦土',
       descZh: '反应灼烧敌全体并火把 +10，自身2回合受疗 -20%',
+      descEn: "Reaction Burn & Torch +10, self 2 T -20%",
       run(state, ctx) {
         const { unit } = ctx;
         (state.enemies || []).forEach((e) => {
@@ -9906,6 +10001,7 @@
       hook: 'on_kill',
       name: '迦梨黑母血舞',
       descZh: '击杀增伤 +24% / 速 +3（2回合），代价护甲 -12%',
+      descEn: "On kill DMG boost +24% / +3（2 T ）, PROT -12%",
       run(state, ctx) {
         const { unit } = ctx;
         pushMod(unit, 'dmgPct', 24, 2, '黑母狂舞', 'ac_m04:dmg');
@@ -9921,6 +10017,7 @@
       hook: 'on_turn_start',
       name: '阎摩业报秤',
       descZh: '凭敌方亡魂自回血并减压 5，消耗火把 -6',
+      descEn: "HP restore & Stress relief 5, spends Torch -6",
       run(state, ctx) {
         const { unit } = ctx;
         const deadCount = (state.enemies || []).filter((e) => e.dead || e.isCorpse).length;
@@ -9935,33 +10032,39 @@
 
     ancient_cradle_eq_06: {
       uniqueMechId: 'ac_m06',
-      hook: 'on_turn_start',
-      name: '罗睺蚀日疾步',
-      descZh: '吞噬火把 -15 换取1回合速度 +5 与暴击 +12%',
+      hook: 'on_heal',
+      name: '圣殿黄金圣杯',
+      descZh: '受疗溢出转为 120% 圣光护盾（上限16）并亮灯 +4，自身1回合闪避 -5',
+      nameEn: "Ziggurat Golden Chalice",
+      descEn: "120% of Overheal converts to Sacred Shield (cap 16) & +4 Torch; self -5 DODGE (1 turn)",
       run(state, ctx) {
-        const { unit } = ctx;
-        if ((state.torch == null ? 60 : state.torch) < 55) return null;
-        safeTorch(state, -15);
-        pushMod(unit, 'spd', 5, 1, '蚀日掠影', 'ac_m06:spd');
-        pushMod(unit, 'crit', 12, 1, '蚀日断首', 'ac_m06:crit');
-        logMech(state, '🌒 [罗睺蚀日疾步] 吞噬火把 -15 换取1回合速度 +5 与暴击 +12%！');
+        const { unit, overheal } = ctx;
+        if (!overheal || overheal <= 0) return null;
+        const sh = Math.min(16, Math.max(3, Math.round(overheal * 1.2)));
+        unit.tempShield = Math.min(48, (unit.tempShield || 0) + sh);
+        safeTorch(state, 4);
+        pushMod(unit, 'dodge', -5, 1, '圣杯庄严', 'ac_m06:dodge');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '圣光护盾' });
+        logMech(state, `🏆 [圣殿黄金圣杯] 溢出治疗化为 +${sh} 圣光护盾并亮灯 +4，闪避 -5！`);
         return { triggered: true };
       }
     },
 
     ancient_cradle_eq_07: {
       uniqueMechId: 'ac_m07',
-      hook: 'on_hit',
-      name: '计都彗尾毒蚀',
-      descZh: '命中后排挂剧毒（每回合5点·3回合）与降命 -12，反噬自身 3 生命',
+      hook: 'on_shield_shatter',
+      name: '太阳法老权杖',
+      descZh: '护盾击碎时耀斑致盲攻击者（命中 -14，2回合）并亮灯 +8，自身压力 +3',
+      nameEn: "Solar Pharaoh's Scepter",
+      descEn: "On Shield Shatter: blind attacker (-14 ACC, 2 turns) & +8 Torch; self +3 Stress",
       run(state, ctx) {
-        const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        if ((target.rank || 1) < 3) return null;
-        addDot(target, 'blight', 5, 3);
-        pushMod(target, 'acc', -12, 2, '彗尾迷雾', 'ac_m07:acc');
-        unit.hp = Math.max(1, (unit.hp || 1) - 3);
-        logMech(state, '☄️ [计都彗尾毒蚀] 命中后排挂剧毒（每回合5点·3回合）与降命 -12，反噬自身 3 生命！');
+        const { unit, attacker } = ctx;
+        if (!attacker || attacker.dead) return null;
+        pushMod(attacker, 'acc', -14, 2, '日轮耀斑', 'ac_m07:acc');
+        safeTorch(state, 8);
+        safeStress(state, unit, 3);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '耀斑致盲' });
+        logMech(state, '☀️ [太阳法老权杖] 护盾碎裂触发耀斑致盲攻击者(命中-14)并亮灯 +8，自身压力 +3！');
         return { triggered: true };
       }
     },
@@ -9971,6 +10074,7 @@
       hook: 'on_hurt',
       name: '黄金阿修罗战意',
       descZh: '受击激发1回合反击且暴击 +15%（2回合），自身 +6 压力',
+      descEn: "When hit 1 T Riposte & Crit +15%（2 T ）, self +6 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         pushMod(unit, 'crit', 15, 2, '阿修罗战意', 'ac_m08:crit');
@@ -9986,6 +10090,7 @@
       hook: 'on_turn_start',
       name: '昆巴卡纳沉眠甲',
       descZh: '偶数回合获 +14 护盾并减压 6，代价速度 -5',
+      descEn: "T +14 Shield & Stress relief 6, SPD -5",
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.round || 1) % 2 !== 0) return null;
@@ -10002,6 +10107,7 @@
       hook: 'on_attack_pre',
       name: '婆苏吉七首毒牙',
       descZh: '对中毒目标增伤 +28% 并融甲 -14%，自身 +3 压力',
+      descEn: "Blight target DMG boost +28% & -14%, self +3 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -10020,6 +10126,7 @@
       hook: 'on_hurt',
       name: '蚀日颚噬光盾',
       descZh: '受击吞光 -8 化作 +10 护盾',
+      descEn: "When hit -8 +10 Shield",
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) < 30) return null;
@@ -10035,6 +10142,7 @@
       hook: 'on_reaction',
       name: '七首玉毒雾弥散',
       descZh: '反应追加剧毒（每回合4点·2回合），自身1回合闪避 -5',
+      descEn: "Reaction Blight （ Each turn 4·2 T ）, self 1 T DODGE -5",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -10048,15 +10156,18 @@
     ancient_cradle_eq_13: {
       uniqueMechId: 'ac_l13',
       hook: 'on_hurt',
-      name: '巨钟震荡余波',
-      descZh: '受击回震攻击者 5 真伤并降命 -10，自身速 -2',
+      name: '圣碑青铜护肩',
+      descZh: '受击时立刻亮灯 +5 并获得 2 回合再生（3 HP/T），自身1回合速度 -1',
+      nameEn: "Stele Bronze Pauldrons",
+      descEn: "When hit: +5 Torch & gain 2-turn HoT (+3 HP/turn); self -1 SPD (1 turn)",
       run(state, ctx) {
-        const { unit, attacker } = ctx;
-        if (!attacker || attacker.dead || attacker.isCorpse) return null;
-        pushMod(attacker, 'acc', -10, 2, '钟声耳鸣', 'ac_l13:acc');
-        dealTrueDmg(attacker, 5);
-        pushMod(unit, 'spd', -2, 1, '巨钟震手', 'ac_l13:spd');
-        logMech(state, '🔔 [巨钟震荡余波] 受击回震攻击者 5 真伤并降命 -10，自身速 -2！');
+        const { unit } = ctx;
+        safeTorch(state, 5);
+        if (!Array.isArray(unit.hots)) unit.hots = [];
+        unit.hots.push({ amount: 3, dur: 2, label: '圣碑微愈' });
+        pushMod(unit, 'spd', -1, 1, '青铜沉重', 'ac_l13:spd');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '圣碑再生' });
+        logMech(state, '🏛️ [圣碑青铜护肩] 受击亮灯 +5 并获 2 回合再生(3 HP/T)，速度 -1！');
         return { triggered: true };
       }
     },
@@ -10066,6 +10177,7 @@
       hook: 'on_hit',
       name: '金刚杵破邪雷',
       descZh: '挂感电并击碎至多 8 点护盾，自身 +3 压力',
+      descEn: "Shock & 8 Shield, self +3 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -10080,17 +10192,19 @@
 
     ancient_cradle_eq_15: {
       uniqueMechId: 'ac_l15',
-      hook: 'on_turn_start',
-      name: '青金石楔形密律',
-      descZh: '首回合全队速度 +2（2回合），消耗火把 -5',
+      hook: 'on_heal',
+      name: '巴比伦星盘',
+      descZh: '受疗时全队火炬 +6 且自身下回合极速/速度 +2，但下回合伤害 -6%',
+      nameEn: "Babylonian Astrolabe",
+      descEn: "When healed: +6 Torch & +2 SPD (1 turn); self -6% DMG (1 turn)",
       run(state, ctx) {
-        const { unit } = ctx;
-        if ((state.round || 1) !== 1) return null;
-        (state.heroes || []).forEach((h) => {
-          if (!h.dead) pushMod(h, 'spd', 2, 2, '苏美尔律令', 'ac_l15:spd');
-        });
-        safeTorch(state, -5);
-        logMech(state, '🪨 [青金石楔形密律] 首回合全队速度 +2（2回合），消耗火把 -5！');
+        const { unit, isHot } = ctx;
+        if (isHot) return null;
+        safeTorch(state, 6);
+        pushMod(unit, 'spd', 2, 1, '星盘校准', 'ac_l15:spd');
+        pushMod(unit, 'dmgPct', -6, 1, '星象克制', 'ac_l15:dmg');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '星盘亮灯' });
+        logMech(state, '🌟 [巴比伦星盘] 受疗亮灯 +6 并提速 +2，下回合伤害 -6%！');
         return { triggered: true };
       }
     },
@@ -10098,30 +10212,37 @@
     ancient_cradle_eq_16: {
       uniqueMechId: 'ac_l16',
       hook: 'on_attack_pre',
-      name: '黄金战轮回旋斩',
-      descZh: '专克中排（2–3 号位）增伤 +20%，自身1回合护甲 -6%',
+      name: '阿修罗业火战轮',
+      descZh: '自身拥有护盾时攻击增伤 +22% 并消耗 4 点护盾化为必中破甲冲击',
+      nameEn: "Asura's Karmic Chakram",
+      descEn: "While shielded: consume 4 Shield for +22% DMG & +10 ACC (1 turn)",
       run(state, ctx) {
-        const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        if ((target.rank || 1) !== 2 && (target.rank || 1) !== 3) return null;
-        pushMod(unit, 'prot', -6, 1, '投轮空门', 'ac_l16:prot');
-        logMech(state, '☸️ [黄金战轮回旋斩] 专克中排（2–3 号位）增伤 +20%，自身1回合护甲 -6%！');
-        return { triggered: true, dmgMul: 1.20 };
+        const { unit } = ctx;
+        if ((unit.tempShield || 0) < 4) return null;
+        unit.tempShield = Math.max(0, (unit.tempShield || 0) - 4);
+        pushMod(unit, 'acc', 10, 1, '业火锁定', 'ac_l16:acc');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '燃盾重击' });
+        logMech(state, '🔥 [阿修罗业火战轮] 消耗 4 护盾爆发 +22% 伤害与命中 +10！');
+        return { triggered: true, dmgMul: 1.22 };
       }
     },
 
     ancient_cradle_eq_17: {
       uniqueMechId: 'ac_l17',
       hook: 'on_turn_start',
-      name: '拉玛苏门神庇佑',
-      descZh: '为残血队友赋予 +15% 护甲（1回合），自身攻击 -10%',
+      name: '黄金圣甲虫徽章',
+      descZh: '火炬 ≥ 75 时回合初自动赋予 2 回合再生（4 HP/T）并减压 2，火炬 -5',
+      nameEn: "Golden Scarab Signet",
+      descEn: "At Torch >= 75: gain 2-turn HoT (+4 HP/turn) & relieve 2 Stress; Torch -5",
       run(state, ctx) {
         const { unit } = ctx;
-        const low = (state.heroes || []).find((h) => !h.dead && (h.hp || 0) <= (h.maxHp || 50) * 0.4);
-        if (!low) return null;
-        pushMod(low, 'prot', 15, 1, '翼牛守护', 'ac_l17:prot');
-        pushMod(unit, 'dmgPct', -10, 1, '分神护佑', 'ac_l17:dmg');
-        logMech(state, '🪽 [拉玛苏门神庇佑] 为残血队友赋予 +15% 护甲（1回合），自身攻击 -10%！');
+        if ((state.torch == null ? 60 : state.torch) < 75) return null;
+        if (!Array.isArray(unit.hots)) unit.hots = [];
+        unit.hots.push({ amount: 4, dur: 2, label: '圣甲再生' });
+        safeStress(state, unit, -2);
+        safeTorch(state, -5);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '圣甲再生' });
+        logMech(state, '🪲 [黄金圣甲虫徽章] 满光赐予 2 回合再生(4 HP/T)与减压 2，火炬 -5！');
         return { triggered: true };
       }
     },
@@ -10131,6 +10252,7 @@
       hook: 'on_kill',
       name: '那伽毒匕淬刃',
       descZh: '击杀回血 +5 且闪避 +14（2回合），自身 +4 压力',
+      descEn: "On kill HP restore +5 & DODGE +14（2 T ）, self +4 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         pushMod(unit, 'dodge', 14, 2, '那伽蛇步', 'ac_l18:dodge');
@@ -10146,6 +10268,7 @@
       hook: 'on_turn_start',
       name: '黑曜莲花静心',
       descZh: '高压 ≥40 自损 3 生命 换取减压 9',
+      descEn: ">= 40 3 HP Stress relief 9",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.stress || 0) < 40) return null;
@@ -10161,6 +10284,7 @@
       hook: 'on_hit',
       name: '业火青铜鼎熔铸',
       descZh: '命中灼烧目标追加 7 真伤并回火把 +5，自身 +3 压力',
+      descEn: "On hit Burn target 7 & Torch +5, self +3 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -10387,6 +10511,7 @@
       hook: 'on_attack_pre',
       name: '堕落羽蛇风雷斩',
       descZh: '晨昏光段（40–65）增伤 +27% 且提速 +4，火把 -6',
+      descEn: "（40–65） DMG boost +27% & +4, Torch -6",
       run(state, ctx) {
         const { unit } = ctx;
         const torch = state.torch == null ? 60 : state.torch;
@@ -10403,6 +10528,7 @@
       hook: 'on_hurt',
       name: '烟雾镜幻影反蚀',
       descZh: '受击遁入1回合潜行并令攻击者失明（命 -16），火把 -8',
+      descEn: "When hit 1 T Stealth & （ -16）, Torch -8",
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -10419,6 +10545,7 @@
       hook: 'on_kill',
       name: '米克特兰骸骨税',
       descZh: '击杀全技能冷却 -1 且全队获 +6 护盾，自身 +5 压力',
+      descEn: "On kill -1 & party-wide +6 Shield, self +5 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         if (unit.cooldowns && typeof unit.cooldowns === 'object') {
@@ -10440,6 +10567,7 @@
       hook: 'on_turn_start',
       name: '血阳战神献心燃',
       descZh: '献祭 5 生命 换取火把 +15 与1回合增伤 +24%',
+      descEn: "5 HP Torch +15 & 1 T DMG boost +24%",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.hp || 0) <= 8) return null;
@@ -10456,6 +10584,7 @@
       hook: 'on_hurt',
       name: '蛇裙大地毒棘',
       descZh: '受击反挂剧毒与流血（2回合），自身1回合速度 -3',
+      descEn: "When hit Blight & Bleed （2 T ）, self 1 T SPD -3",
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -10472,6 +10601,7 @@
       hook: 'on_hit',
       name: '西巴尔巴暗影步',
       descZh: '暗光命中后换位并获1回合闪避 +16，自身 +3 压力',
+      descEn: "On hit & 1 T DODGE +16, self +3 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -10489,6 +10619,7 @@
       hook: 'on_reaction',
       name: '玛雅飓风卷阵',
       descZh: '反应吹退敌方全员并降闪 -10（2回合），自身1回合命中 -6',
+      descEn: "Reaction & -10（2 T ）, self 1 T On hit -6",
       run(state, ctx) {
         const { unit } = ctx;
         const living = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse);
@@ -10507,6 +10638,7 @@
       hook: 'on_turn_start',
       name: '腐朽铃冠冥唱',
       descZh: '残血起手摇铃令敌全体降攻 -16%（1回合），自身 +5 压力',
+      descEn: "-16%（1 T ）, self +5 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.hp || 0) > (unit.maxHp || 50) * 0.45) return null;
@@ -10524,6 +10656,7 @@
       hook: 'on_reaction',
       name: '雷暴玉面暴雨疗',
       descZh: '反应唤雨回复全队 +6 生命，代价火把 -5',
+      descEn: "Reaction restores party-wide +6 HP, Torch -5",
       run(state, ctx) {
         const { unit } = ctx;
         (state.heroes || []).forEach((h) => {
@@ -10540,6 +10673,7 @@
       hook: 'on_hit',
       name: '剥皮之主蜕生刃',
       descZh: '命中流血目标破甲 -12% 并自回 +8 生命，自身 +4 压力',
+      descEn: "On hit Bleed target Sunder -12% & +8 HP, self +4 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -10559,6 +10693,7 @@
       hook: 'on_hit',
       name: '黑曜锯剑裂伤',
       descZh: '暴击造成重流血（每回合5点·3回合），自身1回合护甲 -6%',
+      descEn: "Crit deals Bleed （ Each turn 5·3 T ）, self 1 T PROT -6%",
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
@@ -10572,31 +10707,36 @@
     mesoamerica_eclipse_eq_12: {
       uniqueMechId: 'me_l12',
       hook: 'on_attack_pre',
-      name: '美洲豹暗扑',
-      descZh: '潜行或暗光 ≤45 增伤 +22% 且暴击 +12%，代价护甲 -8%',
+      name: '黑曜日蚀祭刃',
+      descZh: '目标血量 ≤ 50% 时处决增伤 +25% 并回复 4 HP，自身压力 +3',
+      nameEn: "Obsidian Eclipse Ritual Blade",
+      descEn: "Vs targets <= 50% HP: +25% Execute DMG & heal 4 HP; self +3 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        if (!(unit.stealth > 0) && (state.torch == null ? 60 : state.torch) > 45) return null;
-        pushMod(unit, 'crit', 12, 1, '豹影袭喉', 'me_l12:crit');
-        pushMod(unit, 'prot', -8, 1, '猛扑露背', 'me_l12:prot');
-        logMech(state, '🐆 [美洲豹暗扑] 潜行或暗光 <=45 增伤 +22% 且暴击 +12%，代价护甲 -8%！');
-        return { triggered: true, dmgMul: 1.22 };
+        if (!target || target.dead || (target.hp || 0) > (target.maxHp || 40) * 0.5) return null;
+        unit.hp = Math.min(unit.maxHp || 40, (unit.hp || 0) + 4);
+        safeStress(state, unit, 3);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '日蚀处决' });
+        logMech(state, '🌑 [黑曜日蚀祭刃] 斩杀增伤 +25% 并吸血回 4 HP，自身压力 +3！');
+        return { triggered: true, dmgMul: 1.25 };
       }
     },
 
     mesoamerica_eclipse_eq_13: {
       uniqueMechId: 'me_l13',
-      hook: 'on_turn_start',
-      name: '太阳历盘日冕',
-      descZh: '每 3 回合首轮回火把 +10 并护甲 +12%，自身闪避 -6',
+      hook: 'on_heal',
+      name: '羽蛇神翡翠面具',
+      descZh: '受疗时亮灯 +6 并赋予自身 +5 翡翠护盾，自身下回合命中 -4',
+      nameEn: "Quetzalcoatl Jade Mask",
+      descEn: "When healed: +6 Torch & gain +5 Jade Shield; self -4 ACC (1 turn)",
       run(state, ctx) {
-        const { unit } = ctx;
-        if ((state.round || 1) % 3 !== 1) return null;
-        safeTorch(state, 10);
-        pushMod(unit, 'prot', 12, 1, '太阳历护', 'me_l13:prot');
-        pushMod(unit, 'dodge', -6, 1, '金盘耀目', 'me_l13:dodge');
-        logMech(state, '🌞 [太阳历盘日冕] 每 3 回合首轮回火把 +10 并护甲 +12%，自身闪避 -6！');
+        const { unit, isHot } = ctx;
+        if (isHot) return null;
+        safeTorch(state, 6);
+        unit.tempShield = Math.min(48, (unit.tempShield || 0) + 5);
+        pushMod(unit, 'acc', -4, 1, '翡翠眩光', 'me_l13:acc');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '翡翠圣盾' });
+        logMech(state, '🐍 [羽蛇神翡翠面具] 受疗亮灯 +6 并获 +5 护盾，命中 -4！');
         return { triggered: true };
       }
     },
@@ -10606,6 +10746,7 @@
       hook: 'on_hurt',
       name: '翡翠葬面镇魂',
       descZh: '高压受击自减压 7，代价1回合速度 -2',
+      descEn: "When hit Stress relief 7, 1 T SPD -2",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.stress || 0) < 35) return null;
@@ -10621,6 +10762,7 @@
       hook: 'on_kill',
       name: '挖心黑曜祭匕',
       descZh: '击杀献心回血 +9 并回火把 +8，自身 +6 压力',
+      descEn: "On kill HP restore +9 & Torch +8, self +6 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         safeHeal(state, unit, 9);
@@ -10634,16 +10776,19 @@
     mesoamerica_eclipse_eq_16: {
       uniqueMechId: 'me_l16',
       hook: 'on_turn_start',
-      name: '血祭圣杯共饮',
-      descZh: '吸净队友流血换取自身 +18% 伤害（2回合），自身 +4 压力',
+      name: '血蝠暗翼斗篷',
+      descZh: '火炬 ≤ 40 时回合初获得 2 回合再生（4 HP/T）与闪避 +10，压力 +3',
+      nameEn: "Camazotz Blood-Wing Cloak",
+      descEn: "At Torch <= 40: gain 2-turn HoT (+4 HP/turn) & +10 DODGE; self +3 Stress",
       run(state, ctx) {
         const { unit } = ctx;
-        const bleedingAlly = (state.heroes || []).find((h) => !h.dead && Array.isArray(h.dots) && h.dots.some((d) => d.type === 'bleed'));
-        if (!bleedingAlly) return null;
-        bleedingAlly.dots = bleedingAlly.dots.filter((d) => d.type !== 'bleed');
-        pushMod(unit, 'dmgPct', 18, 2, '圣杯饮血', 'me_l16:dmg');
-        safeStress(state, unit, 4, '圣杯血誓');
-        logMech(state, '🏆 [血祭圣杯共饮] 吸净队友流血换取自身 +18% 伤害（2回合），自身 +4 压力！');
+        if ((state.torch == null ? 60 : state.torch) > 40) return null;
+        if (!Array.isArray(unit.hots)) unit.hots = [];
+        unit.hots.push({ amount: 4, dur: 2, label: '血蝠暗愈' });
+        pushMod(unit, 'dodge', 10, 1, '暗翼闪避', 'me_l16:dodge');
+        safeStress(state, unit, 3);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '暗翼再生' });
+        logMech(state, '🦇 [血蝠暗翼斗篷] 低光触发再生(4 HP/T)与闪避 +10，压力 +3！');
         return { triggered: true };
       }
     },
@@ -10653,6 +10798,7 @@
       hook: 'on_hurt',
       name: '雄鹰金羽振翼',
       descZh: '前排受击后撤 1 格并获 +8 护盾，代价1回合命中 -5',
+      descEn: "When hit 1 & +8 Shield, 1 T On hit -5",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) > 2) return null;
@@ -10669,6 +10815,7 @@
       hook: 'on_turn_start',
       name: '冥界骨笛招魂曲',
       descZh: '后排吹笛削弱敌首速 -3 / 抗移位 -35%，自身 +3 压力',
+      descEn: "-3 / -35%, self +3 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) < 3) return null;
@@ -10687,6 +10834,7 @@
       hook: 'on_hit',
       name: '绿松石火蛇噬炎',
       descZh: '明光命中附加灼烧（每回合4点·2回合），消耗火把 -5',
+      descEn: "On hit Burn （ Each turn 4·2 T ）, spends Torch -5",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -10700,18 +10848,21 @@
 
     mesoamerica_eclipse_eq_20: {
       uniqueMechId: 'me_l20',
-      hook: 'on_attack_pre',
-      name: '日蚀石盘阴阳逆',
-      descZh: '极暗或极亮触发日蚀增伤 +23%，自身 +4 压力',
+      hook: 'on_shield_shatter',
+      name: '烟镜日蚀神徽',
+      descZh: '护盾击碎时反转暗影：全敌减命中 -8（2回合）并自身回复 6 HP，火炬 -6',
+      nameEn: "Tezcatlipoca Smoking Mirror",
+      descEn: "On Shield Shatter: all enemies -8 ACC (2 turns) & heal self 6 HP; Torch -6",
       run(state, ctx) {
         const { unit } = ctx;
-        const torch = state.torch == null ? 60 : state.torch;
-        if (torch <= 25 || torch >= 80) {
-          safeStress(state, unit, 4, '日蚀极象');
-          logMech(state, '🌗 [日蚀石盘阴阳逆] 极暗或极亮触发日蚀增伤 +23%，自身 +4 压力！');
-          return { triggered: true, dmgMul: 1.23 };
-        }
-        return null;
+        (state.enemies || []).forEach(e => {
+          if (e && !e.dead && !e.isCorpse) pushMod(e, 'acc', -8, 2, '烟镜迷障', 'me_l20:acc');
+        });
+        unit.hp = Math.min(unit.maxHp || 40, (unit.hp || 0) + 6);
+        safeTorch(state, -6);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '烟镜反转' });
+        logMech(state, '🌘 [烟镜日蚀神徽] 护盾碎裂致盲全体敌人(命中-8)并自愈 6 HP，火炬 -6！');
+        return { triggered: true };
       }
     }
   });
@@ -10943,19 +11094,19 @@
 
     northern_frost_eq_02: {
       uniqueMechId: 'nf_m02',
-      hook: 'on_hit',
-      name: '耶梦加得环世毒',
-      descZh: '剧毒蔓延至相邻敌人，自身1回合速度 -2',
-      nameEn: "Jormungandr World-Venom",
-      descEn: "Spreads Blight to adjacent enemies; self -2 SPD (1 turn)",
+      hook: 'on_heal',
+      name: '冰霜女武神圣杯',
+      descZh: '受疗溢出的治疗量 100% 转为永冻护盾（上限14），但自身1回合速度 -1',
+      nameEn: "Frost Valkyrie's Chalice",
+      descEn: "100% of Overheal converts into Permafrost Shield (cap 14); self -1 SPD (1 turn)",
       run(state, ctx) {
-        const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        addDot(target, 'blight', 4, 2);
-        const adj = (state.enemies || []).find((e) => !e.dead && !e.isCorpse && Math.abs((e.rank || 1) - (target.rank || 1)) === 1);
-        if (adj) addDot(adj, 'blight', 3, 2);
-        pushMod(unit, 'spd', -2, 1, '巨蟒盘绕', 'nf_m02:spd');
-        logMech(state, '🐍 [耶梦加得环世毒] 剧毒蔓延至相邻敌人，自身1回合速度 -2！');
+        const { unit, overheal } = ctx;
+        if (!overheal || overheal <= 0) return null;
+        const sh = Math.min(14, Math.max(2, Math.round(overheal)));
+        unit.tempShield = Math.min(48, (unit.tempShield || 0) + sh);
+        pushMod(unit, 'spd', -1, 1, '冰杯沉重', 'nf_m02:spd');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '冰霜圣杯' });
+        logMech(state, `🧊 [冰霜女武神圣杯] 溢出治疗转化为 +${sh} 永冻护盾，自身1回合速度 -1！`);
         return { triggered: true };
       }
     },
@@ -11002,17 +11153,17 @@
     northern_frost_eq_05: {
       uniqueMechId: 'nf_m05',
       hook: 'on_reaction',
-      name: '尼德霍格噬根腐',
-      descZh: '反应啃蚀目标护甲 -18% 并追加 9 真伤，自身 +5 压力',
-      nameEn: "Nidhogg Root-Rot",
-      descEn: "On Reaction: strip target PROT -18% & deal 9 true DMG; self +5 Stress",
+      name: '海拉冥霜寒匣',
+      descZh: '触发元素反应时为自身赋予 +7 永冻护盾并亮灯 -3，下回合速度 -1',
+      nameEn: "Hel's Frost Casket",
+      descEn: "On Elemental Reaction: gain +7 Permafrost Shield; Torch -3, self -1 SPD (1 turn)",
       run(state, ctx) {
-        const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        pushMod(target, 'prot', -18, 2, '噬根腐甲', 'nf_m05:prot');
-        dealTrueDmg(target, 9);
-        safeStress(state, unit, 5, '绝望低语');
-        logMech(state, '🐉 [尼德霍格噬根腐] 反应啃蚀目标护甲 -18% 并追加 9 真伤，自身 +5 压力！');
+        const { unit } = ctx;
+        unit.tempShield = Math.min(48, (unit.tempShield || 0) + 7);
+        safeTorch(state, -3);
+        pushMod(unit, 'spd', -1, 1, '寒匣沉凝', 'nf_m05:spd');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '冥霜护盾' });
+        logMech(state, '🧊 [海拉冥霜寒匣] 元素反应凝聚 +7 护盾，火炬 -3 且速度 -1！');
         return { triggered: true };
       }
     },
@@ -11054,19 +11205,20 @@
 
     northern_frost_eq_08: {
       uniqueMechId: 'nf_m08',
-      hook: 'on_hit',
+      hook: 'on_shield_shatter',
       name: '堕落雷神链锤',
-      descZh: '暴击感电并击退目标 1 格，自身1回合闪避 -8',
+      descZh: '护盾击碎时向攻击者反震 8 点雷霜穿甲伤并附加感电，自身压力 +3',
       nameEn: "Fallen Thor Chain-Hammer",
-      descEn: "Crits inflict Shock & knockback 1 rank; self -8 DODGE (1 turn)",
+      descEn: "On Shield Shatter: counter-blast attacker for 8 Shock DMG & apply Shock; self +3 Stress",
       run(state, ctx) {
-        const { unit, target, isCrit } = ctx;
-        if (!target || target.dead || target.isCorpse || !isCrit) return null;
-        if (!target.elements) target.elements = {};
-        target.elements.shock = Math.max(target.elements.shock || 0, 2);
-        safeMove(state, target, 1);
-        pushMod(unit, 'dodge', -8, 1, '雷锤僵直', 'nf_m08:dodge');
-        logMech(state, '⚡ [堕落雷神链锤] 暴击感电并击退目标 1 格，自身1回合闪避 -8！');
+        const { unit, attacker } = ctx;
+        if (!attacker || attacker.dead || attacker.isCorpse) return null;
+        attacker.hp = Math.max(1, (attacker.hp || 1) - 8);
+        if (!attacker.elements) attacker.elements = {};
+        attacker.elements.shock = Math.max(attacker.elements.shock || 0, 2);
+        safeStress(state, unit, 3);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '雷锤反震' });
+        logMech(state, '⚡ [堕落雷神链锤] 护盾碎裂反震攻击者 8 点雷伤并感电，自身压力 +3！');
         return { triggered: true };
       }
     },
@@ -11091,17 +11243,18 @@
 
     northern_frost_eq_10: {
       uniqueMechId: 'nf_m10',
-      hook: 'on_kill',
-      name: '法夫纳贪金龙息',
-      descZh: '击杀掠金 +80G 且增伤 +15%（2回合），承压 +6',
-      nameEn: "Fafnir's Greed Breath",
-      descEn: "On kill: loot +80G & +15% DMG (2 turns); self +6 Stress",
+      hook: 'on_shield_shatter',
+      name: '永冬死神护符',
+      descZh: '护盾击碎时立刻获得 2 回合再生（每回合回 5 HP），但下回合命中 -5',
+      nameEn: "Permafrost Reaper Talisman",
+      descEn: "On Shield Shatter: gain 2-turn HoT (+5 HP/turn); self -5 ACC (1 turn)",
       run(state, ctx) {
         const { unit } = ctx;
-        state.bonusGold = (state.bonusGold || 0) + 80;
-        pushMod(unit, 'dmgPct', 15, 2, '龙金贪欲', 'nf_m10:dmg');
-        safeStress(state, unit, 6, '龙咒贪念');
-        logMech(state, '💰 [法夫纳贪金龙息] 击杀掠金 +80G 且增伤 +15%（2回合），承压 +6！');
+        if (!Array.isArray(unit.hots)) unit.hots = [];
+        unit.hots.push({ amount: 5, dur: 2, label: '永冬再生' });
+        pushMod(unit, 'acc', -5, 1, '寒雾迷目', 'nf_m10:acc');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '永冬再生' });
+        logMech(state, '❄️ [永冬死神护符] 护盾碎裂触发 2 回合再生（5 HP/T），自身1回合命中 -5！');
         return { triggered: true };
       }
     },
@@ -11127,17 +11280,18 @@
 
     northern_frost_eq_12: {
       uniqueMechId: 'nf_l12',
-      hook: 'on_turn_start',
+      hook: 'on_heal',
       name: '黑神暗球吸光',
-      descZh: '吞光 -10 换取1回合暴击 +12%',
+      descZh: '受疗时吞光 -6 换取下 2 回合暴击 +10%',
       nameEn: "Chernobog Light-Eater Orb",
-      descEn: "Turn start: drain -10 Torch for +12% CRIT (1 turn)",
+      descEn: "When healed: drain -6 Torch to gain +10% CRIT (2 turns)",
       run(state, ctx) {
         const { unit } = ctx;
-        if ((state.torch == null ? 60 : state.torch) < 40) return null;
-        safeTorch(state, -10);
-        pushMod(unit, 'crit', 12, 1, '暗球凝神', 'nf_l12:crit');
-        logMech(state, '⚫ [黑神暗球吸光] 吞光 -10 换取1回合暴击 +12%！');
+        if ((state.torch == null ? 60 : state.torch) < 25) return null;
+        safeTorch(state, -6);
+        pushMod(unit, 'crit', 10, 2, '暗球凝神', 'nf_l12:crit');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '暗球凝神' });
+        logMech(state, '⚫ [黑神暗球吸光] 受疗吞光 -6 换取 2 回合暴击 +10%！');
         return { triggered: true };
       }
     },
@@ -11146,16 +11300,17 @@
       uniqueMechId: 'nf_l13',
       hook: 'on_attack_pre',
       name: '莫拉娜冬镰收割',
-      descZh: '对冻结目标增伤 +22%，自身1回合护甲 -6%',
+      descZh: '身上存在持续治疗(HoT)时伤害 +20% 并回复 3 HP，自身火炬 -4',
       nameEn: "Morana's Winter Scythe",
-      descEn: "+22% DMG vs Frozen targets; self -6% PROT (1 turn)",
+      descEn: "While any HoT is active: +20% DMG & heal 3 HP; Torch -4",
       run(state, ctx) {
-        const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        if (!target.elements || !(target.elements.freeze > 0)) return null;
-        pushMod(unit, 'prot', -6, 1, '冬镰寒脆', 'nf_l13:prot');
-        logMech(state, '❄️ [莫拉娜冬镰收割] 对冻结目标增伤 +22%，自身1回合护甲 -6%！');
-        return { triggered: true, dmgMul: 1.22 };
+        const { unit } = ctx;
+        if (!Array.isArray(unit.hots) || unit.hots.length === 0) return null;
+        unit.hp = Math.min(unit.maxHp || 40, (unit.hp || 0) + 3);
+        safeTorch(state, -4);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '冬镰共鸣' });
+        logMech(state, '❄️ [莫拉娜冬镰收割] HoT 共鸣增伤 +20% 并回血 3，火炬 -4！');
+        return { triggered: true, dmgMul: 1.20 };
       }
     },
 
@@ -11179,17 +11334,18 @@
     northern_frost_eq_15: {
       uniqueMechId: 'nf_l15',
       hook: 'on_turn_start',
-      name: '斯瓦罗格锻炉护',
-      descZh: '前 2 回合淬甲 +12% 且火把 +5，代价闪避 -5',
-      nameEn: "Svarog's Forge Guard",
-      descEn: "First 2 rounds: +12% PROT & +5 Torch; self -5 DODGE",
+      name: '霜原篝火灯笼',
+      descZh: '身处 1 号先锋位时回合初获得 +6 护盾并亮灯 +5，但闪避 -6',
+      nameEn: "Tundra Hearth Lantern",
+      descEn: "In Rank 1: gain +6 Shield & +5 Torch at turn start; self -6 DODGE (1 turn)",
       run(state, ctx) {
         const { unit } = ctx;
-        if ((state.round || 1) > 2) return null;
-        pushMod(unit, 'prot', 12, 1, '锻锤淬甲', 'nf_l15:prot');
+        if ((unit.rank || 1) !== 1) return null;
+        unit.tempShield = Math.min(48, (unit.tempShield || 0) + 6);
         safeTorch(state, 5);
-        pushMod(unit, 'dodge', -5, 1, '铁砧负重', 'nf_l15:dodge');
-        logMech(state, '🔨 [斯瓦罗格锻炉护] 前 2 回合淬甲 +12% 且火把 +5，代价闪避 -5！');
+        pushMod(unit, 'dodge', -6, 1, '先锋定桩', 'nf_l15:dodge');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '篝火护盾' });
+        logMech(state, '🔥 [霜原篝火灯笼] 1号位触发 +6 护盾与火炬 +5，自身1回合闪避 -6！');
         return { triggered: true };
       }
     },
@@ -11607,17 +11763,18 @@
     celtic_mists_eq_07: {
       uniqueMechId: 'cm_m07',
       hook: 'on_reaction',
-      name: '死王暴君威压',
-      descZh: '反应削弱目标攻击 -22%（2回合）并追加 9 真伤，自身 +5 压力',
-      nameEn: "Bres' Tyrant Dread",
-      descEn: "On Reaction: -22% target DMG (2 turns) & 9 true DMG; self +5 Stress",
+      name: '莫莉甘鸦羽铃',
+      descZh: '触发元素反应时叠加 2 回合再生（4 HP/T）并标记目标，自身压力 +3',
+      nameEn: "Morrigan's Raven Bell",
+      descEn: "On Elemental Reaction: gain 2-turn HoT (+4 HP/turn) & Mark target; self +3 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        pushMod(target, 'dmgPct', -22, 2, '死王慑服', 'cm_m07:dmg');
-        dealTrueDmg(target, 9);
-        safeStress(state, unit, 5, '暴君冷血');
-        logMech(state, '👑 [死王暴君威压] 反应削弱目标攻击 -22%（2回合）并追加 9 真伤，自身 +5 压力！');
+        if (!Array.isArray(unit.hots)) unit.hots = [];
+        unit.hots.push({ amount: 4, dur: 2, label: '鸦羽再生' });
+        if (target && !target.dead) target.marked = Math.max(target.marked || 0, 2);
+        safeStress(state, unit, 3);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '鸦羽共鸣' });
+        logMech(state, '🪶 [莫莉甘鸦羽铃] 元素反应赐予 2 回合再生(4 HP/T)并标记目标，压力 +3！');
         return { triggered: true };
       }
     },
@@ -11643,19 +11800,18 @@
 
     celtic_mists_eq_09: {
       uniqueMechId: 'cm_m09',
-      hook: 'on_turn_start',
-      name: '斯卡哈影枪教导',
-      descZh: '指导前排队友暴击 +12% / 命中 +8，自身1回合闪避 -8',
-      nameEn: "Scathach's Shadow Tutelage",
-      descEn: "Turn start: frontline allies +12% CRIT & +8 ACC; self -8 DODGE (1 turn)",
+      hook: 'on_heal',
+      name: '德鲁伊翡翠圣环',
+      descZh: '受疗时获得 +5 圣盾并减压 3 点，但自身1回合伤害 -8%',
+      nameEn: "Druid's Emerald Circlet",
+      descEn: "When healed: gain +5 Shield & relieve 3 Stress; self -8% DMG (1 turn)",
       run(state, ctx) {
         const { unit } = ctx;
-        const front = (state.heroes || []).find((h) => !h.dead && h !== unit && (h.rank || 1) <= 2);
-        if (!front) return null;
-        pushMod(front, 'crit', 12, 1, '影国枪术', 'cm_m09:crit');
-        pushMod(front, 'acc', 8, 1, '影枪指点', 'cm_m09:acc');
-        pushMod(unit, 'dodge', -8, 1, '示枪破绽', 'cm_m09:dodge');
-        logMech(state, '⚔️ [斯卡哈影枪教导] 指导前排队友暴击 +12% / 命中 +8，自身1回合闪避 -8！');
+        unit.tempShield = Math.min(48, (unit.tempShield || 0) + 5);
+        safeStress(state, unit, -3);
+        pushMod(unit, 'dmgPct', -8, 1, '翡翠静心', 'cm_m09:dmg');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '翡翠圣盾' });
+        logMech(state, '🌿 [德鲁伊翡翠圣环] 受疗附赠 +5 护盾与减压 3，自身1回合伤害 -8%！');
         return { triggered: true };
       }
     },
@@ -11716,35 +11872,37 @@
     celtic_mists_eq_13: {
       uniqueMechId: 'cm_l13',
       hook: 'on_hurt',
-      name: '翡翠荆棘反刺',
-      descZh: '受击反刺攻击者 6 真伤并挂流血，自身闪避 -5',
-      nameEn: "Emerald Briar Counter",
-      descEn: "When hit: deal 6 true DMG & Bleed attacker; self -5 DODGE",
+      name: '黑森林荆棘披风',
+      descZh: '受击时立刻获得 +5 荆棘护盾并对攻击者反伤 5 点，自身火炬 -4',
+      nameEn: "Blackwood Thorn Cloak",
+      descEn: "When hit: gain +5 Thorn Shield & counter-deal 5 DMG to attacker; Torch -4",
       run(state, ctx) {
         const { unit, attacker } = ctx;
-        if (!attacker || attacker.dead || attacker.isCorpse) return null;
-        dealTrueDmg(attacker, 6);
-        addDot(attacker, 'bleed', 2, 2);
-        pushMod(unit, 'dodge', -5, 1, '荆棘缠身', 'cm_l13:dodge');
-        logMech(state, '🌿 [翡翠荆棘反刺] 受击反刺攻击者 6 真伤并挂流血，自身闪避 -5！');
+        unit.tempShield = Math.min(48, (unit.tempShield || 0) + 5);
+        if (attacker && !attacker.dead && !attacker.isCorpse) attacker.hp = Math.max(1, (attacker.hp || 1) - 5);
+        safeTorch(state, -4);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '荆棘反伤' });
+        logMech(state, '🌿 [黑森林荆棘披风] 受击凝结 +5 护盾并反刺攻击者 5 伤，火炬 -4！');
         return { triggered: true };
       }
     },
 
     celtic_mists_eq_14: {
       uniqueMechId: 'cm_l14',
-      hook: 'on_turn_start',
-      name: '巨石阵古铭稳阵',
-      descZh: '奇数回合抗移位 +60% / 护甲 +10%，代价速度 -2',
-      nameEn: "Stonehenge Rune Anchor",
-      descEn: "Odd rounds: +60% Move Res & +10% PROT; self -2 SPD",
+      hook: 'on_heal',
+      name: '雾林古橡露瓶',
+      descZh: '受疗时额外叠加 2 回合再生（4 HP/T）并提升速度 +2，但护甲 -5%',
+      nameEn: "Mistwood Ancient Oak Vial",
+      descEn: "When healed: gain 2-turn HoT (+4 HP/turn) & +2 SPD; self -5% PROT (1 turn)",
       run(state, ctx) {
-        const { unit } = ctx;
-        if ((state.round || 1) % 2 !== 1) return null;
-        pushMod(unit, 'res_move', 60, 1, '巨石定锚', 'cm_l14:resMove');
-        pushMod(unit, 'prot', 10, 1, '巨石石肤', 'cm_l14:prot');
-        pushMod(unit, 'spd', -2, 1, '巨石迟重', 'cm_l14:spd');
-        logMech(state, '🪨 [巨石阵古铭稳阵] 奇数回合抗移位 +60% / 护甲 +10%，代价速度 -2！');
+        const { unit, isHot } = ctx;
+        if (isHot) return null;
+        if (!Array.isArray(unit.hots)) unit.hots = [];
+        unit.hots.push({ amount: 4, dur: 2, label: '古橡甘露' });
+        pushMod(unit, 'spd', 2, 1, '橡露轻身', 'cm_l14:spd');
+        pushMod(unit, 'prot', -5, 1, '树皮褪甲', 'cm_l14:prot');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '古橡再生' });
+        logMech(state, '🍃 [雾林古橡露瓶] 受疗叠加 2 回合再生(4 HP/T)与速度 +2，护甲 -5%！');
         return { triggered: true };
       }
     },
@@ -11786,17 +11944,18 @@
     celtic_mists_eq_17: {
       uniqueMechId: 'cm_l17',
       hook: 'on_turn_start',
-      name: '泥炭护符吸毒',
-      descZh: '净除自身全部剧毒并闪避 +12，自身 +3 压力',
-      nameEn: "Peat Bog Antidote Charm",
-      descEn: "Turn start: cleanse all self Blight & +12 DODGE; self +3 Stress",
+      name: '异界妖精冠冕',
+      descZh: '身处 3/4 后排位时回合初获得闪避 +12 与暴击 +8%，压力 +3',
+      nameEn: "Unseelie Crown of Mists",
+      descEn: "In Rank 3-4: gain +12 DODGE & +8% CRIT (1 turn) at turn start; self +3 Stress",
       run(state, ctx) {
         const { unit } = ctx;
-        if (!Array.isArray(unit.dots) || !unit.dots.some((d) => d.type === 'blight')) return null;
-        unit.dots = unit.dots.filter((d) => d.type !== 'blight');
-        pushMod(unit, 'dodge', 12, 1, '泥炭净体', 'cm_l17:dodge');
-        safeStress(state, unit, 3, '泥炭腥味');
-        logMech(state, '🟤 [泥炭护符吸毒] 净除自身全部剧毒并闪避 +12，自身 +3 压力！');
+        if ((unit.rank || 1) < 3) return null;
+        pushMod(unit, 'dodge', 12, 1, '妖精隐身', 'cm_l17:dodge');
+        pushMod(unit, 'crit', 8, 1, '迷雾窥隙', 'cm_l17:crit');
+        safeStress(state, unit, 3);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '后排迷雾' });
+        logMech(state, '🌫️ [异界妖精冠冕] 后排位触发闪避 +12 与暴击 +8%，压力 +3！');
         return { triggered: true };
       }
     },
@@ -11824,17 +11983,18 @@
     celtic_mists_eq_19: {
       uniqueMechId: 'cm_l19',
       hook: 'on_attack_pre',
-      name: '荆棘长弓穿林箭',
-      descZh: '狙击后排（3–4 号位）增伤 +21%，自身1回合闪避 -6',
-      nameEn: "Briar Longbow Piercer",
-      descEn: "Sniping backline (Rank 3-4): +21% DMG; self -6 DODGE (1 turn)",
+      name: '野猎鹿角短弓',
+      descZh: '火炬 ≤ 45 时攻击增伤 +24% 并附加 1 层中毒，自身压力 +3',
+      nameEn: "Wild Hunt Antler Shortbow",
+      descEn: "At Torch <= 45: +24% DMG & apply Blight; self +3 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        if ((target.rank || 1) < 3) return null;
-        pushMod(unit, 'dodge', -6, 1, '拉弓驻足', 'cm_l19:dodge');
-        logMech(state, '🏹 [荆棘长弓穿林箭] 狙击后排（3–4 号位）增伤 +21%，自身1回合闪避 -6！');
-        return { triggered: true, dmgMul: 1.21 };
+        if ((state.torch == null ? 60 : state.torch) > 45 || !target || target.dead) return null;
+        addDot(target, 'blight', 3, 2);
+        safeStress(state, unit, 3);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '暗影猎杀' });
+        logMech(state, '🦌 [野猎鹿角短弓] 低光增伤 +24% 并附加瘟疫，自身压力 +3！');
+        return { triggered: true, dmgMul: 1.24 };
       }
     },
 
@@ -12020,18 +12180,18 @@
   }
 
   const RELIC_MECH_EN_MAP = Object.freeze({
-    relic_ds_whale:         { nameEn: 'Abyssal Tide Covenant',    descEn: 'When hit, condenses tidal ward & reflects abyssal chill' },
-    relic_gpt_dragon:       { nameEn: 'Tyrant Dragonheart Pact',  descEn: 'Pre-attack overheat surge amplifies dragonfire & armor pierce' },
-    relic_claude_flame:     { nameEn: 'Radiant Psalm Covenant',   descEn: 'Turn start radiates sacred flame to calm party Stress & restore Torch' },
-    relic_gemini_cat:       { nameEn: 'Twin-Star Prism Pact',     descEn: 'Elemental reactions refract dual-star resonance & speed boost' },
-    relic_grok_vamp:        { nameEn: 'Crimson Moon Court Pact',  descEn: 'Hits drain blood essence to heal self & deepen Bleed' },
-    relic_minimax_conch:    { nameEn: 'Tide-Aria Conch Covenant', descEn: 'Turn start resonates harmonic tempo to heal & inspire allies' },
-    relic_kimi_moon:        { nameEn: 'Silver-Moon Blade Pact',   descEn: 'On kill, claims moonlight bounty for crit & cooldown tempo' },
-    relic_glm_fox:          { nameEn: 'Nether Foxfire Pact',      descEn: 'Pre-attack stealth/mark ambush ignites spectral foxfire burst' },
-    relic_qwen_summon:      { nameEn: 'Astral Matrix Swarm Pact', descEn: 'Hits synchronize swarm matrix for bonus follow-up pressure' },
-    relic_mistral_baguette: { nameEn: 'Hearth-Knight Blade Pact', descEn: 'Hits chain fencing cadence for bonus precision & crit strike' },
-    relic_llama_alpaca:     { nameEn: 'Runic Pastoral Star Pact', descEn: 'Turn start channels runic wards to steady Stress & empower spells' },
-    relic_mimo_jester:      { nameEn: 'Finale Mask Encore Pact',  descEn: 'Hits build encore momentum to lower Stress & spike crit tempo' }
+    relic_ds_whale:         { nameEn: 'Abyssal Tide Covenant',    descEn: 'When hurt: grant all other living allies +10% PROT (1 turn) and inflict 2 Freeze on attacker; cost: -2 self SPD (1 turn).' },
+    relic_gpt_dragon:       { nameEn: 'Tyrant Dragonheart Pact',  descEn: 'Frontline (Rank 1-2) pre-attack: +22% DMG and +20% Armor Pen (1 turn); cost: +4 self Stress.' },
+    relic_claude_flame:     { nameEn: 'Radiant Psalm Covenant',   descEn: 'Turn start at Torch >= 65: heal lowest-HP ally for +7 HP; cost: -5 Torch.' },
+    relic_gemini_cat:       { nameEn: 'Twin-Star Prism Pact',     descEn: 'On elemental reaction: deal 10 True DMG to target and gain +12% CRIT (1 turn); cost: -6 self Dodge (1 turn).' },
+    relic_grok_vamp:        { nameEn: 'Crimson Moon Court Pact',  descEn: 'On hit vs Bleeding target: drain +8 HP to self; cost: +3 self Stress.' },
+    relic_minimax_conch:    { nameEn: 'Tide-Aria Conch Covenant', descEn: 'Turn start in backline (Rank 3-4): -4 Stress to all stressed allies; cost: -8% self PROT (1 turn).' },
+    relic_kimi_moon:        { nameEn: 'Silver-Moon Blade Pact',   descEn: 'On kill: Mark next living enemy (2 turns) with -12 Dodge and restore +6 Torch; cost: -6% self PROT (1 turn).' },
+    relic_glm_fox:          { nameEn: 'Nether Foxfire Pact',      descEn: 'In Stealth or Torch <= 35 pre-attack: +24% DMG and +15% CRIT (1 turn); cost: -5 Torch.' },
+    relic_qwen_summon:      { nameEn: 'Astral Matrix Swarm Pact', descEn: 'On hit: inflict 2 Shock; with 2+ enemies alive, deal 6 True DMG to backline enemy; cost: +3 self Stress.' },
+    relic_mistral_baguette: { nameEn: 'Hearth-Knight Blade Pact', descEn: 'On crit: inflict Bleed (4/turn, 2 turns) and gain +12 self Dodge (1 turn); cost: -6% self PROT (1 turn).' },
+    relic_llama_alpaca:     { nameEn: 'Runic Pastoral Star Pact', descEn: 'Turn start at Stress >= 35: gain +20% DMG and +10 ACC (1 turn); cost: +3 self Stress.' },
+    relic_mimo_jester:      { nameEn: 'Finale Mask Encore Pact',  descEn: 'On hit vs Charmed or Flawed target: -5 Stress to all living allies; cost: -8% self PROT (1 turn).' }
   });
 
   var _activeRelicMechId = null;
@@ -12069,7 +12229,7 @@
       name: '深渊潮汐圣契',
       descZh: '受击时为全体存活队友提供+10%护甲(1回合)，并对攻击者反挂2层冻结',
       costZh: '自身1回合速度-2',
-      costEn: 'Self -2 SPD (1T)',
+      costEn: 'Self -2 SPD (1 turn)',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         (state.heroes || []).forEach((h) => {
@@ -12127,7 +12287,7 @@
       name: '双子星棱镜契',
       descZh: '触发元素反应时对目标追加10点真伤，并获得+12%暴击(1回合)',
       costZh: '自身1回合闪避-6',
-      costEn: 'Self -6 Dodge (1T)',
+      costEn: 'Self -6 Dodge (1 turn)',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -12165,7 +12325,7 @@
       name: '潮音咏叹圣契',
       descZh: '位于后排(3-4号位)起手时为全队有压力队友减压4点',
       costZh: '自身1回合护甲-8%',
-      costEn: 'Self -8% PROT (1T)',
+      costEn: 'Self -8% PROT (1 turn)',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) < 3) return null;
@@ -12184,7 +12344,7 @@
       name: '长夜银月剑契',
       descZh: '击杀敌人后锁定下名存活敌人(标记2回合且闪避-12)并回复火把+6',
       costZh: '自身1回合护甲-6%',
-      costEn: 'Self -6% PROT (1T)',
+      costEn: 'Self -6% PROT (1 turn)',
       run(state, ctx) {
         const { unit } = ctx;
         const next = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse)[0];
@@ -12243,7 +12403,7 @@
       name: '烤炉骑士剑契',
       descZh: '暴击命中时追加流血(每回合4点·2回合)并令自身获得+12闪避(1回合)',
       costZh: '自身1回合护甲-6%',
-      costEn: 'Self -6% PROT (1T)',
+      costEn: 'Self -6% PROT (1 turn)',
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
@@ -12280,7 +12440,7 @@
       name: '终幕假面狂契',
       descZh: '命中魅惑或破绽目标时为全体存活队友减压5点',
       costZh: '自身1回合护甲-8%',
-      costEn: 'Self -8% PROT (1T)',
+      costEn: 'Self -8% PROT (1 turn)',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -14034,30 +14194,30 @@
   }
 
   const EVO_EN_MAP = Object.freeze({
-    evo_ds_whale_a:         { nameEn: 'Abyssal Echo Guard',       descEn: 'When hit, splashes 1 Freeze to adjacent foe & gains 1T Riposte' },
-    evo_ds_whale_b:         { nameEn: 'Whale-Tide Bulwark',       descEn: 'Turn start absorbs 6 Stress from frontline ally into +12 Shield' },
-    evo_gpt_dragon_a:       { nameEn: 'Dragonfire Shieldbreak',   descEn: 'Hits on Burning foes push back 1 rank & shatter up to 10 Shield' },
-    evo_gpt_dragon_b:       { nameEn: 'Tyrant Battle Command',    descEn: 'On kill, restores +8 Torch & grants party +2 SPD next round' },
-    evo_claude_flame_a:     { nameEn: 'Sacred Cleanse Chain',     descEn: 'At >=65 Torch turn start, cleanses 1 ally Bleed/Blight & heals +6 HP' },
-    evo_claude_flame_b:     { nameEn: 'Radiant Blind Judgment',   descEn: 'High-torch hits strip Stealth & inflict 2T Blind (-14 ACC)' },
-    evo_gemini_cat_a:       { nameEn: 'Twin-Star Phase Shift',    descEn: 'After elemental reaction, leaps 1 rank & gains 1T Stealth' },
-    evo_gemini_cat_b:       { nameEn: 'Orbital Cooldown Sync',    descEn: 'After elemental reaction, reduces 1 ally cooldowns by -1' },
-    evo_grok_vamp_a:        { nameEn: 'Blood-Mist Bat Evade',     descEn: 'When hit with Bleeding foe present, drains 6 HP & retreats 1 rank' },
-    evo_grok_vamp_b:        { nameEn: 'Crimson Plague Spread',    descEn: 'Killing a Bleeding foe spreads 3 Bleed (2T) to all living enemies' },
-    evo_minimax_conch_a:    { nameEn: 'Riptide Rank Pull',        descEn: 'Hits on backline pull target forward 1 rank & apply Freeze (2T)' },
-    evo_minimax_conch_b:    { nameEn: 'Conch Requiem Echo',       descEn: 'Turn start calms stressed ally (>=45) by -8 Stress & grants +8 Shield' },
-    evo_kimi_moon_a:        { nameEn: 'Moonshadow Counterstep',   descEn: 'Breaking Stealth or hitting Marked foe restores +6 Torch & steps back 1' },
-    evo_kimi_moon_b:        { nameEn: 'Twin-Mark Bounty Chain',   descEn: 'On kill, Marks 2 living enemies (2T) & loots +60G' },
-    evo_glm_fox_a:          { nameEn: 'Nine-Tail Shadow Swap',    descEn: 'Hits from Stealth swap debuffs with target & steal +8 Shield' },
-    evo_glm_fox_b:          { nameEn: 'Dusk-Fox Veil',            descEn: 'At <=40 Torch turn start, grants party +10 DODGE (1T) & self Stealth' },
-    evo_qwen_summon_a:      { nameEn: 'Matrix Intercept Swarm',   descEn: 'When hit, micro-drones counter for 7 True DMG & apply Shock (2T)' },
-    evo_qwen_summon_b:      { nameEn: 'Swarm Corpse Recycle',     descEn: 'Turn start dismantles a corpse into party +6 Shield & +5 Torch' },
-    evo_mistral_baguette_a: { nameEn: 'Waltz Rank Exchange',      descEn: 'Crits swap rank with adjacent ally & grant both +12 DODGE (1T)' },
-    evo_mistral_baguette_b: { nameEn: 'Guillotine Cooldown Reset', descEn: 'Kills from Ranks 1–2 reset all own cooldowns & grant 1T Riposte' },
+    evo_ds_whale_a:         { nameEn: 'Abyssal Echo',       descEn: 'When hit, splashes 1 Freeze to adjacent foe & gains 1T Riposte' },
+    evo_ds_whale_b:         { nameEn: 'Whale Bulwark',       descEn: 'Turn start absorbs 6 Stress from frontline ally into +12 Shield' },
+    evo_gpt_dragon_a:       { nameEn: 'Dragonfire Break',   descEn: 'Hits on Burning foes push back 1 rank & shatter up to 10 Shield' },
+    evo_gpt_dragon_b:       { nameEn: 'Tyrant Command',    descEn: 'On kill, restores +8 Torch & grants party +2 SPD next round' },
+    evo_claude_flame_a:     { nameEn: 'Sacred Cleanse',     descEn: 'At >=65 Torch turn start, cleanses 1 ally Bleed/Blight & heals +6 HP' },
+    evo_claude_flame_b:     { nameEn: 'Radiant Blind',   descEn: 'High-torch hits strip Stealth & inflict 2T Blind (-14 ACC)' },
+    evo_gemini_cat_a:       { nameEn: 'Phase Shift',    descEn: 'After elemental reaction, leaps 1 rank & gains 1T Stealth' },
+    evo_gemini_cat_b:       { nameEn: 'Orbital Sync',    descEn: 'After elemental reaction, reduces 1 ally cooldowns by -1' },
+    evo_grok_vamp_a:        { nameEn: 'Bat Evade',     descEn: 'When hit with Bleeding foe present, drains 6 HP & retreats 1 rank' },
+    evo_grok_vamp_b:        { nameEn: 'Crimson Plague',    descEn: 'Killing a Bleeding foe spreads 3 Bleed (2T) to all living enemies' },
+    evo_minimax_conch_a:    { nameEn: 'Riptide Pull',        descEn: 'Hits on backline pull target forward 1 rank & apply Freeze (2T)' },
+    evo_minimax_conch_b:    { nameEn: 'Requiem Echo',       descEn: 'Turn start calms stressed ally (>=45) by -8 Stress & grants +8 Shield' },
+    evo_kimi_moon_a:        { nameEn: 'Moonshadow Step',   descEn: 'Breaking Stealth or hitting Marked foe restores +6 Torch & steps back 1' },
+    evo_kimi_moon_b:        { nameEn: 'Bounty Chain',   descEn: 'On kill, Marks 2 living enemies (2T) & loots +60G' },
+    evo_glm_fox_a:          { nameEn: 'Shadow Swap',    descEn: 'Hits from Stealth swap debuffs with target & steal +8 Shield' },
+    evo_glm_fox_b:          { nameEn: 'Foxmist Veil',            descEn: 'At <=40 Torch turn start, grants party +10 DODGE (1T) & self Stealth' },
+    evo_qwen_summon_a:      { nameEn: 'Matrix Intercept',   descEn: 'When hit, micro-drones counter for 7 True DMG & apply Shock (2T)' },
+    evo_qwen_summon_b:      { nameEn: 'Corpse Recycle',     descEn: 'Turn start dismantles a corpse into party +6 Shield & +5 Torch' },
+    evo_mistral_baguette_a: { nameEn: 'Waltz Exchange',      descEn: 'Crits swap rank with adjacent ally & grant both +12 DODGE (1T)' },
+    evo_mistral_baguette_b: { nameEn: 'Sky-Guillotine Reset', descEn: 'Kills from Ranks 1–2 reset all own cooldowns & grant 1T Riposte' },
     evo_llama_alpaca_a:     { nameEn: 'Hex-Chain Drag',           descEn: 'Hits at >=35 Stress pull foe forward 1 rank & Anchor (2T)' },
     evo_llama_alpaca_b:     { nameEn: 'Torment Anthem',           descEn: 'When hit at >=40 Stress, reduces allies Stress -5 & restores +5 Torch' },
-    evo_mimo_jester_a:      { nameEn: 'Puppet Shuffle Encore',    descEn: 'Hits swap target with adjacent foe & inflict -15 DODGE (2T)' },
-    evo_mimo_jester_b:      { nameEn: 'Grand Finale Encore',      descEn: 'On kill, leaps to Rank 4, heals party -8 Stress & +10% CRIT next turn' }
+    evo_mimo_jester_a:      { nameEn: 'Puppet Shuffle',    descEn: 'Hits swap target with adjacent foe & inflict -15 DODGE (2T)' },
+    evo_mimo_jester_b:      { nameEn: 'Finale Encore',      descEn: 'On kill, leaps to Rank 4, heals party -8 Stress & +10% CRIT next turn' }
   });
 
   var _activeEvoId = null;
@@ -14093,7 +14253,7 @@
   const HERO_EVO_MATRIX = Object.freeze({
     ds_whale: {
       branchA: {
-        evoId: 'evo_ds_whale_a', name: '深渊回响护卫', hook: 'on_hurt',
+        evoId: 'evo_ds_whale_a', name: '深渊回响', hook: 'on_hurt',
         desc: '受击时将 1 层冻结溅射至攻击者相邻敌人，并赋予自身1回合反击',
         apply(state, ctx) {
           const { unit, attacker } = ctx;
@@ -14101,12 +14261,12 @@
           unit.riposteTurns = Math.max(unit.riposteTurns || 0, 1);
           const adj = (state.enemies || []).find((e) => !e.dead && !e.isCorpse && Math.abs((e.rank || 1) - (attacker.rank || 1)) === 1);
           if (adj) { if (!adj.elements) adj.elements = {}; adj.elements.freeze = 2; }
-          logMech(state, '🐋 [进化·深渊回响护卫] 冻结波及相邻敌人并激发1回合反击！');
+          logMech(state, '🐋 [进化·深渊回响] 冻结波及相邻敌人并激发1回合反击！');
           return { triggered: true };
         }
       },
       branchB: {
-        evoId: 'evo_ds_whale_b', name: '鲸渊吞压壁垒', hook: 'on_turn_start',
+        evoId: 'evo_ds_whale_b', name: '鲸渊壁垒', hook: 'on_turn_start',
         desc: '起手吸收前排队友 6 点压力转为自身 +12 护盾',
         apply(state, ctx) {
           const { unit } = ctx;
@@ -14114,7 +14274,7 @@
           if (!ally) return null;
           safeStress(state, ally, -6, '鲸渊承压');
           unit.shield = Math.min(Math.round((unit.maxHp || 50) * 0.6), (unit.shield || 0) + 12);
-          logMech(state, '🐋 [进化·鲸渊吞压壁垒] 吸走队友 6 压力化作 +12 护盾！');
+          logMech(state, '🐋 [进化·鲸渊壁垒] 吸走队友 6 压力化作 +12 护盾！');
           return { triggered: true };
         }
       }
@@ -14122,24 +14282,24 @@
 
     gpt_dragon: {
       branchA: {
-        evoId: 'evo_gpt_dragon_a', name: '龙炎焚甲破阵', hook: 'on_hit',
+        evoId: 'evo_gpt_dragon_a', name: '龙炎破阵', hook: 'on_hit',
         desc: '命中灼烧目标时震退其 1 格并清碎其至多 10 点护盾',
         apply(state, ctx) {
           const { target } = ctx;
           if (!target || target.dead || !Array.isArray(target.dots) || !target.dots.some((d) => d.type === 'burn')) return null;
           safeMove(state, target, 1);
           if (target.shield > 0) target.shield = Math.max(0, target.shield - 10);
-          logMech(state, '🐉 [进化·龙炎焚甲破阵] 震退灼烧目标 1 格并碎盾！');
+          logMech(state, '🐉 [进化·龙炎破阵] 震退灼烧目标 1 格并碎盾！');
           return { triggered: true };
         }
       },
       branchB: {
-        evoId: 'evo_gpt_dragon_b', name: '暴君号令全军', hook: 'on_kill',
+        evoId: 'evo_gpt_dragon_b', name: '暴君号令', hook: 'on_kill',
         desc: '击杀时点燃全队战意：全队恢复火把 +8 且下回合速度 +2',
         apply(state, ctx) {
           safeTorch(state, 8);
           (state.heroes || []).forEach((h) => { if (!h.dead) pushMod(h, 'spd', 2, 1, '龙王号令', 'evo_gpt_b:spd'); });
-          logMech(state, '🐉 [进化·暴君号令全军] 击杀火把 +8 且全队速 +2！');
+          logMech(state, '🐉 [进化·暴君号令] 击杀火把 +8 且全队速 +2！');
           return { triggered: true };
         }
       }
@@ -14147,7 +14307,7 @@
 
     claude_flame: {
       branchA: {
-        evoId: 'evo_claude_flame_a', name: '圣光净毒链疗', hook: 'on_turn_start',
+        evoId: 'evo_claude_flame_a', name: '圣光净疗', hook: 'on_turn_start',
         desc: '高光 >=65 起手自动净除 1 名队友的流血/剧毒并回血 +6',
         apply(state, ctx) {
           if ((state.torch == null ? 60 : state.torch) < 65) return null;
@@ -14155,19 +14315,21 @@
           if (!ally) return null;
           ally.dots.shift();
           safeHeal(state, ally, 6);
-          logMech(state, '☀️ [进化·圣光净毒链疗] 高光净化队友持续伤并回血 +6！');
+          logMech(state, '☀️ [进化·圣光净疗] 高光净化队友持续伤并回血 +6！');
           return { triggered: true };
         }
       },
       branchB: {
-        evoId: 'evo_claude_flame_b', name: '辉阳盲目审判', hook: 'on_hit',
-        desc: '高光命中时驱散目标潜行并施加2回合致盲（命中 -14）',
+        evoId: 'evo_claude_flame_b', name: '辉阳致盲', hook: 'on_hit',
+        desc: '火把 >=50 命中时驱散潜行，施加2回合辉阳致盲（命中 -22 · 伤害 -14%）并附灼烧 5×2回合',
         apply(state, ctx) {
           const { target } = ctx;
-          if (!target || target.dead || (state.torch == null ? 60 : state.torch) < 65) return null;
+          if (!target || target.dead || (state.torch == null ? 60 : state.torch) < 50) return null;
           target.stealth = 0;
-          pushMod(target, 'acc', -14, 2, '辉阳致盲', 'evo_cla_b:acc');
-          logMech(state, '☀️ [进化·辉阳盲目审判] 破除潜行并致盲目标（命 -14）！');
+          pushMod(target, 'acc', -22, 2, '辉阳致盲', 'evo_cla_b:acc');
+          pushMod(target, 'dmgPct', -14, 2, '辉阳致盲', 'evo_cla_b:dmg');
+          if (Array.isArray(target.dots)) target.dots.push({ type: 'burn', dmg: 5, dur: 2 });
+          logMech(state, '☀️ [进化·辉阳致盲] 破除潜行并致盲灼烧目标（命 -22 / 伤 -14% / 灼烧5×2）！');
           return { triggered: true };
         }
       }
@@ -14175,24 +14337,24 @@
 
     gemini_cat: {
       branchA: {
-        evoId: 'evo_gemini_cat_a', name: '双星相位折跃', hook: 'on_reaction',
+        evoId: 'evo_gemini_cat_a', name: '双星折跃', hook: 'on_reaction',
         desc: '触发元素反应后自动前/后跃 1 格并赋予自身1回合潜行',
         apply(state, ctx) {
           const { unit } = ctx;
           safeMove(state, unit, (unit.rank || 1) <= 2 ? 1 : -1);
           unit.stealth = Math.max(unit.stealth || 0, 1);
-          logMech(state, '✨ [进化·双星相位折跃] 反应触发相位换位并潜行 1回合！');
+          logMech(state, '✨ [进化·双星折跃] 反应触发相位换位并潜行 1回合！');
           return { triggered: true };
         }
       },
       branchB: {
-        evoId: 'evo_gemini_cat_b', name: '星轨共鸣缩冷', hook: 'on_reaction',
+        evoId: 'evo_gemini_cat_b', name: '星轨共鸣', hook: 'on_reaction',
         desc: '触发元素反应时使全队随机 1 名队友所有冷却 -1',
         apply(state, ctx) {
           const ally = (state.heroes || []).find((h) => !h.dead && h.cooldowns && Object.values(h.cooldowns).some((v) => v > 0));
           if (!ally) return null;
           Object.keys(ally.cooldowns).forEach((k) => { if (ally.cooldowns[k] > 0) ally.cooldowns[k] -= 1; });
-          logMech(state, '✨ [进化·星轨共鸣缩冷] 反应为队友全技能冷却 -1！');
+          logMech(state, '✨ [进化·星轨共鸣] 反应为队友全技能冷却 -1！');
           return { triggered: true };
         }
       }
@@ -14200,7 +14362,7 @@
 
     grok_vamp: {
       branchA: {
-        evoId: 'evo_grok_vamp_a', name: '血雾化蝠规避', hook: 'on_hurt',
+        evoId: 'evo_grok_vamp_a', name: '血雾化蝠', hook: 'on_hurt',
         desc: '受击时若场上有流血敌人，立即吸回 6 HP 并后撤 1 格',
         apply(state, ctx) {
           const { unit } = ctx;
@@ -14208,16 +14370,16 @@
           if (!hasB) return null;
           safeHeal(state, unit, 6);
           safeMove(state, unit, 1);
-          logMech(state, '🦇 [进化·血雾化蝠规避] 汲取流血回血 +6 并化蝠后撤 1 格！');
+          logMech(state, '🦇 [进化·血雾化蝠] 汲取流血回血 +6 并化蝠后撤 1 格！');
           return { triggered: true };
         }
       },
       branchB: {
-        evoId: 'evo_grok_vamp_b', name: '腥红瘟疫传染', hook: 'on_kill',
+        evoId: 'evo_grok_vamp_b', name: '猩红瘟疫', hook: 'on_kill',
         desc: '击杀流血目标时将其流血传染给全体存活敌人（每回合3点·2回合）',
         apply(state, ctx) {
           (state.enemies || []).forEach((e) => { if (!e.dead && !e.isCorpse) addDot(e, 'bleed', 3, 2); });
-          logMech(state, '🦇 [进化·腥红瘟疫传染] 击杀将流血扩散至敌方全员！');
+          logMech(state, '🦇 [进化·猩红瘟疫] 击杀将流血扩散至敌方全员！');
           return { triggered: true };
         }
       }
@@ -14226,7 +14388,7 @@
 
     minimax_conch: {
       branchA: {
-        evoId: 'evo_minimax_conch_a', name: '潮汐逆流拉阵', hook: 'on_hit',
+        evoId: 'evo_minimax_conch_a', name: '潮汐逆流', hook: 'on_hit',
         desc: '命中后排敌人时将其拉前 1 格并赋予冻结元素（2回合）',
         apply(state, ctx) {
           const { target } = ctx;
@@ -14234,19 +14396,19 @@
           safeMove(state, target, -1);
           if (!target.elements) target.elements = {};
           target.elements.freeze = 2;
-          logMech(state, '🐚 [进化·潮汐逆流拉阵] 浪潮拉前敌人 1 格并挂冻结！');
+          logMech(state, '🐚 [进化·潮汐逆流] 浪潮拉前敌人 1 格并挂冻结！');
           return { triggered: true };
         }
       },
       branchB: {
-        evoId: 'evo_minimax_conch_b', name: '海螺安魂回声', hook: 'on_turn_start',
+        evoId: 'evo_minimax_conch_b', name: '安魂回声', hook: 'on_turn_start',
         desc: '若有队友压力 >=45，自动为其减压 8 并赋予1回合+8 护盾',
         apply(state, ctx) {
           const ally = (state.heroes || []).find((h) => !h.dead && (h.stress || 0) >= 45);
           if (!ally) return null;
           safeStress(state, ally, -8, '海螺回声');
           ally.shield = Math.min(Math.round((ally.maxHp || 50) * 0.6), (ally.shield || 0) + 8);
-          logMech(state, '🐚 [进化·海螺安魂回声] 为高压队友减压 8 并套 +8 护盾！');
+          logMech(state, '🐚 [进化·安魂回声] 为高压队友减压 8 并套 +8 护盾！');
           return { triggered: true };
         }
       }
@@ -14254,7 +14416,7 @@
 
     kimi_moon: {
       branchA: {
-        evoId: 'evo_kimi_moon_a', name: '月影反潜追刃', hook: 'on_hit',
+        evoId: 'evo_kimi_moon_a', name: '月影追刃', hook: 'on_hit',
         desc: '破除目标潜行或命中标记目标时，立刻回火把 +6 且自身后撤 1 格',
         apply(state, ctx) {
           const { unit, target } = ctx;
@@ -14262,19 +14424,19 @@
           target.stealth = 0;
           safeTorch(state, 6);
           safeMove(state, unit, 1);
-          logMech(state, '🌙 [进化·月影反潜追刃] 破隐回光 +6 并轻步后撤 1 格！');
+          logMech(state, '🌙 [进化·月影追刃] 破隐回光 +6 并轻步后撤 1 格！');
           return { triggered: true };
         }
       },
       branchB: {
-        evoId: 'evo_kimi_moon_b', name: '双标连环悬赏', hook: 'on_kill',
+        evoId: 'evo_kimi_moon_b', name: '连环悬赏', hook: 'on_kill',
         desc: '击杀时同时标记 2 名存活敌人（2回合）并掠金 +60G',
         apply(state, ctx) {
           const living = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse).slice(0, 2);
           if (!living.length) return null;
           living.forEach((e) => { e.marked = Math.max(e.marked || 0, 2); });
           state.bonusGold = (state.bonusGold || 0) + 60;
-          logMech(state, '🌙 [进化·双标连环悬赏] 击杀连标 2 敌并追加 +60G 悬赏！');
+          logMech(state, '🌙 [进化·连环悬赏] 击杀连标 2 敌并追加 +60G 悬赏！');
           return { triggered: true };
         }
       }
@@ -14282,26 +14444,26 @@
 
     glm_fox: {
       branchA: {
-        evoId: 'evo_glm_fox_a', name: '九尾暗影置换', hook: 'on_hit',
+        evoId: 'evo_glm_fox_a', name: '暗影置换', hook: 'on_hit',
         desc: '潜行状态下命中目标后与目标互换减益并夺取 +8 护盾',
         apply(state, ctx) {
           const { unit, target } = ctx;
           if (!target || target.dead || !(unit.stealth > 0)) return null;
           unit.shield = Math.min(Math.round((unit.maxHp || 50) * 0.6), (unit.shield || 0) + 8);
           pushMod(target, 'acc', -12, 2, '狐火障目', 'evo_fox_a:acc');
-          logMech(state, '🦊 [进化·九尾暗影置换] 潜行奇袭夺取 +8 护盾并致盲目标！');
+          logMech(state, '🦊 [进化·暗影置换] 潜行奇袭夺取 +8 护盾并致盲目标！');
           return { triggered: true };
         }
       },
       branchB: {
-        evoId: 'evo_glm_fox_b', name: '熄灯狐雾遁形', hook: 'on_turn_start',
+        evoId: 'evo_glm_fox_b', name: '狐雾遁形', hook: 'on_turn_start',
         desc: '火把 <=40 起手赋予全队1回合闪避 +10 且自身自动进潜行',
         apply(state, ctx) {
           const { unit } = ctx;
           if ((state.torch == null ? 60 : state.torch) > 40) return null;
           unit.stealth = Math.max(unit.stealth || 0, 1);
           (state.heroes || []).forEach((h) => { if (!h.dead) pushMod(h, 'dodge', 10, 1, '狐雾隐形', 'evo_fox_b:dodge'); });
-          logMech(state, '🦊 [进化·熄灯狐雾遁形] 暗光起手进潜行并全队闪避 +10！');
+          logMech(state, '🦊 [进化·狐雾遁形] 暗光起手进潜行并全队闪避 +10！');
           return { triggered: true };
         }
       }
@@ -14309,7 +14471,7 @@
 
     qwen_summon: {
       branchA: {
-        evoId: 'evo_qwen_summon_a', name: '矩阵分流拦截', hook: 'on_hurt',
+        evoId: 'evo_qwen_summon_a', name: '矩阵拦截', hook: 'on_hurt',
         desc: '受击时召唤微蜂反击攻击者 7 真伤并挂感电（2回合）',
         apply(state, ctx) {
           const { attacker } = ctx;
@@ -14317,12 +14479,12 @@
           dealTrueDmg(attacker, 7);
           if (!attacker.elements) attacker.elements = {};
           attacker.elements.shock = 2;
-          logMech(state, '🐝 [进化·矩阵分流拦截] 护航蜂群反击 7 真伤并挂感电！');
+          logMech(state, '🐝 [进化·矩阵拦截] 护航蜂群反击 7 真伤并挂感电！');
           return { triggered: true };
         }
       },
       branchB: {
-        evoId: 'evo_qwen_summon_b', name: '蜂群清尸转化', hook: 'on_turn_start',
+        evoId: 'evo_qwen_summon_b', name: '蜂群清尸', hook: 'on_turn_start',
         desc: '场上存在尸体时拆解尸体转化为全队 +6 护盾并火把 +5',
         apply(state, ctx) {
           const corpse = (state.enemies || []).find((e) => e.isCorpse);
@@ -14331,7 +14493,7 @@
           corpse.dead = true;
           (state.heroes || []).forEach((h) => { if (!h.dead) h.shield = Math.min(Math.round((h.maxHp || 50) * 0.6), (h.shield || 0) + 6); });
           safeTorch(state, 5);
-          logMech(state, '🐝 [进化·蜂群清尸转化] 拆解尸体化作全队 +6 护盾与火把 +5！');
+          logMech(state, '🐝 [进化·蜂群清尸] 拆解尸体化作全队 +6 护盾与火把 +5！');
           return { triggered: true };
         }
       }
@@ -14340,26 +14502,26 @@
 
     mistral_baguette: {
       branchA: {
-        evoId: 'evo_mistral_baguette_a', name: '华尔兹穿插换位', hook: 'on_hit',
+        evoId: 'evo_mistral_baguette_a', name: '剑舞换位', hook: 'on_hit',
         desc: '暴击时强制与身前/身后队友换位并双双获得1回合闪避 +12',
         apply(state, ctx) {
           const { unit, isCrit } = ctx;
           if (!isCrit) return null;
           safeMove(state, unit, (unit.rank || 1) <= 2 ? 1 : -1);
           pushMod(unit, 'dodge', 12, 1, '华尔兹滑步', 'evo_mis_a:dodge');
-          logMech(state, '🥖 [进化·华尔兹穿插换位] 暴击换位并获1回合闪避 +12！');
+          logMech(state, '🥖 [进化·剑舞换位] 暴击换位并获1回合闪避 +12！');
           return { triggered: true };
         }
       },
       branchB: {
-        evoId: 'evo_mistral_baguette_b', name: '断头台连斩刷新', hook: 'on_kill',
+        evoId: 'evo_mistral_baguette_b', name: '断首连斩', hook: 'on_kill',
         desc: '1–2 号位击杀敌人时刷新自身所有技能冷却 并恢复1回合反击',
         apply(state, ctx) {
           const { unit } = ctx;
           if ((unit.rank || 1) > 2) return null;
           if (unit.cooldowns) Object.keys(unit.cooldowns).forEach((k) => { unit.cooldowns[k] = 0; });
           unit.riposteTurns = Math.max(unit.riposteTurns || 0, 1);
-          logMech(state, '🥖 [进化·断头台连斩刷新] 前排击杀全部冷却 清零并获1回合反击！');
+          logMech(state, '🥖 [进化·断首连斩] 前排击杀全部冷却 清零并获1回合反击！');
           return { triggered: true };
         }
       }
@@ -14367,26 +14529,26 @@
 
     llama_alpaca: {
       branchA: {
-        evoId: 'evo_llama_alpaca_a', name: '咒缚连锁拖拽', hook: 'on_hit',
+        evoId: 'evo_llama_alpaca_a', name: '咒缚拖拽', hook: 'on_hit',
         desc: '高压 >=35 命中时将敌人向前拉 1 格并施加2回合禁位移锚定',
         apply(state, ctx) {
           const { unit, target } = ctx;
           if (!target || target.dead || (unit.stress || 0) < 35) return null;
           safeMove(state, target, -1);
           pushMod(target, 'res_move', -40, 2, '咒链拖拽', 'evo_lla_a:rm');
-          logMech(state, '🦙 [进化·咒缚连锁拖拽] 高压锁链拉前目标 1 格！');
+          logMech(state, '🦙 [进化·咒缚拖拽] 高压锁链拉前目标 1 格！');
           return { triggered: true };
         }
       },
       branchB: {
-        evoId: 'evo_llama_alpaca_b', name: '苦痛转化圣歌', hook: 'on_hurt',
+        evoId: 'evo_llama_alpaca_b', name: '苦痛圣歌', hook: 'on_hurt',
         desc: '受击且自身压力 >=40 时为其余队友各减压 5 并火把 +5',
         apply(state, ctx) {
           const { unit } = ctx;
           if ((unit.stress || 0) < 40) return null;
           (state.heroes || []).forEach((h) => { if (!h.dead && h !== unit) safeStress(state, h, -5, '牧歌代受'); });
           safeTorch(state, 5);
-          logMech(state, '🦙 [进化·苦痛转化圣歌] 高压受击代队友分担减压 5 并回光 +5！');
+          logMech(state, '🦙 [进化·苦痛圣歌] 高压受击代队友分担减压 5 并回光 +5！');
           return { triggered: true };
         }
       }
@@ -14395,19 +14557,19 @@
 
     mimo_jester: {
       branchA: {
-        evoId: 'evo_mimo_jester_a', name: '连锁乱阵傀儡戏', hook: 'on_hit',
+        evoId: 'evo_mimo_jester_a', name: '傀儡乱阵', hook: 'on_hit',
         desc: '命中后强制互换目标与相邻敌人站位并施加2回合失神破绽（闪避 -15）',
         apply(state, ctx) {
           const { target } = ctx;
           if (!target || target.dead) return null;
           safeMove(state, target, (target.rank || 1) <= 2 ? 1 : -1);
           pushMod(target, 'dodge', -15, 2, '失神破绽', 'evo_mim_a:dodge');
-          logMech(state, '🎭 [进化·连锁乱阵傀儡戏] 强制错位并挂2回合失神破绽！');
+          logMech(state, '🎭 [进化·傀儡乱阵] 强制错位并挂2回合失神破绽！');
           return { triggered: true };
         }
       },
       branchB: {
-        evoId: 'evo_mimo_jester_b', name: '终幕安可狂欢', hook: 'on_kill',
+        evoId: 'evo_mimo_jester_b', name: '终幕安可', hook: 'on_kill',
         desc: '击杀目标后立刻跃回 4 号位、全队减压 8 且全队下回合暴击 +10%',
         apply(state, ctx) {
           const { unit } = ctx;
@@ -14418,7 +14580,7 @@
               pushMod(h, 'crit', 10, 1, '安可高潮', 'evo_mim_b:crit');
             }
           });
-          logMech(state, '🎭 [进化·终幕安可狂欢] 击杀跃回 4 位，全队减压 8 / 暴击 +10%！');
+          logMech(state, '🎭 [进化·终幕安可] 击杀跃回 4 位，全队减压 8 / 暴击 +10%！');
           return { triggered: true };
         }
       }
@@ -14925,18 +15087,21 @@
     const info = getHeroEvoBranches(hero);
     if (!info) return '';
     const uid = (hero && (hero.uid || hero.id)) || info.heroId;
-    const _isEn = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') || (global && (global.DD_LANG === 'en' || (global.state && global.state.lang === 'en'))) || (typeof localStorage !== 'undefined' && localStorage.getItem('dd_lang') === 'en');
+    const _isEn = _isBridgeEn();
     const renderCard = (b) => {
       const isSelected = info.activeBranch === b.key;
       const brLbl = b.key === 'branchA' ? (_isEn ? 'Branch A' : '分支 A') : (_isEn ? 'Branch B' : '分支 B');
       const ctaLbl = isSelected ? (_isEn ? 'Active Branch' : '已装配机制') : (_isEn ? 'Switch Branch' : '切换此分支');
+      const hookTxt = _isEn ? (b.hookEn || hookLabel(b.hook) || b.hookZh) : b.hookZh;
+      const nameTxt = _isEn ? (b.nameEn || b.name) : b.name;
+      const descTxt = _isEn ? (b.descEn || b.desc) : b.desc;
       return (
         '<div class="dd-evo-branch-card' + (isSelected ? ' is-selected' : '') + '" data-evo-id="' + escHtml(b.evoId) + '">' +
           '<div class="dd-evo-branch-head">' +
-            '<span class="dd-evo-branch-tag">' + brLbl + ' · ' + escHtml(b.hookZh) + '</span>' +
-            '<strong>' + escHtml(b.name) + '</strong>' +
+            '<span class="dd-evo-branch-tag">' + brLbl + ' · ' + escHtml(hookTxt) + '</span>' +
+            '<strong>' + escHtml(nameTxt) + '</strong>' +
           '</div>' +
-          '<div class="dd-evo-branch-desc">' + escHtml(b.desc) + '</div>' +
+          '<div class="dd-evo-branch-desc">' + escHtml(descTxt) + '</div>' +
           '<button class="q-btn ' + (isSelected ? 'q-btn-gold' : 'q-btn-mint') + '" data-evo-branch="' + escHtml(uid) + ':' + escHtml(b.key) + '">' +
             ctaLbl +
           '</button>' +
@@ -15359,35 +15524,35 @@
   const HERO_STAGE2_AWAKENINGS_B1 = {
     ds_whale: [
       {
-        idx: 0, id: 'whale_s2_abyssal_fortress', zh: '深渊潮堡觉醒', en: 'Abyssal Tide Fortress', nameEn: 'Abyssal Tide Fortress', icon: '🏰',
+        idx: 0, id: 'whale_s2_abyssal_fortress', zh: '深渊潮堡', en: 'Abyssal Fortress', nameEn: 'Abyssal Fortress', icon: '🏰',
         primitive: 'tile_zone',
         rule: { expandTileZoneAdj: 'tide_wall', durBonus: 1 },
         desc: '潮墙格向左右相邻我方格扩散，持续+1回合。',
         synergyHook: '潮墙反震击退时，引爆潜冰雷或刷新同潮护链。'
       },
       {
-        idx: 1, id: 'whale_s2_maelstrom_anchor', zh: '海眼锚定觉醒', en: 'Maelstrom Anchor', nameEn: 'Maelstrom Anchor', icon: '⚓',
+        idx: 1, id: 'whale_s2_maelstrom_anchor', zh: '海眼铁锚', en: 'Maelstrom Anchor', nameEn: 'Maelstrom Anchor', icon: '⚓',
         primitive: 'rank_disrupt',
         rule: { pullTriggersTileZoneTwice: true, rootOnPull: 1 },
         desc: '拖拽/击退强制触发沿途全部陷阱，并定身1回合。',
         synergyHook: '拖推入潮墙或陷阱时立即触发双次结算。'
       },
       {
-        idx: 2, id: 'whale_s2_glacier_chain_detonate', zh: '永冻连环引爆', en: 'Glacier Chain Detonation', nameEn: 'Glacier Chain Detonation', icon: '❄️',
+        idx: 2, id: 'whale_s2_glacier_chain_detonate', zh: '永冻崩裂', en: 'Glacier Shatter', nameEn: 'Glacier Shatter', icon: '❄️',
         primitive: 'delayed_bomb',
         rule: { bombSpreadFreezeAdj: true, detonateOnGuardStrike: true },
         desc: '受护队友挨打时提前引爆潜冰雷，冻结扩散至邻格。',
         synergyHook: '一阶技命中带引信敌，倒计时-1并叠1层寒霜。'
       },
       {
-        idx: 3, id: 'whale_s2_martyr_tideshare', zh: '沧海共命圣契', en: 'Martyr Tideshare Pact', nameEn: 'Martyr Tideshare Pact', icon: '⛓️',
+        idx: 3, id: 'whale_s2_martyr_tideshare', zh: '沧海共命', en: 'Tideshare Pact', nameEn: 'Tideshare Pact', icon: '⛓️',
         primitive: 'unit_link',
         rule: { linkCleanseToEnemy: true, maxLinks: 2 },
         desc: '同潮链可绑2名队友，代承异常自动反弹给攻击者。',
         synergyHook: '净潮域或潮墙触发时，为连结队友刷1回合护盾。'
       },
       {
-        idx: 4, id: 'whale_s2_leviathan_vanguard', zh: '利维坦换阵压制', en: 'Leviathan Vanguard', nameEn: 'Leviathan Vanguard', icon: '🐋',
+        idx: 4, id: 'whale_s2_leviathan_vanguard', zh: '巨鲸破浪', en: 'Leviathan Surge', nameEn: 'Leviathan Surge', icon: '🐋',
         primitive: 'range_rewrite',
         rule: { freeShiftToRank1: true, ignoreEnemyGuard: true },
         desc: '任意技后可切回1号位，1号位出手无视护卫反击。',
@@ -15396,35 +15561,35 @@
     ],
     gpt_dragon: [
       {
-        idx: 0, id: 'dragon_s2_stratosphere_reign', zh: '平流层制空权', en: 'Stratosphere Reign', nameEn: 'Stratosphere Reign', icon: '🦅',
+        idx: 0, id: 'dragon_s2_stratosphere_reign', zh: '苍穹龙威', en: 'Sky Sovereign', nameEn: 'Sky Sovereign', icon: '🦅',
         primitive: 'stance_shift',
         rule: { airborneExtendTurns: 1, airborneAllSkillsRanged: true },
         desc: '滞空态全技无视前排格挡，额外免疫1次远程集火。',
-        synergyHook: '滞空期每次炽翼龙息焰将熔岩格蔓延至相邻空位。'
+        synergyHook: '滞空期每次炽焰龙息将熔岩格蔓延至相邻空位。'
       },
       {
-        idx: 1, id: 'dragon_s2_cataclysm_touchdown', zh: '陨星贯地俯冲', en: 'Cataclysm Touchdown', nameEn: 'Cataclysm Touchdown', icon: '☄️',
+        idx: 1, id: 'dragon_s2_cataclysm_touchdown', zh: '陨星灭世', en: 'Cataclysm Dive', nameEn: 'Cataclysm Dive', icon: '☄️',
         primitive: 'stance_shift',
         rule: { diveDetonatesAllEnemyTiles: true, diveShuffleEnemies: true },
         desc: '滞空俯冲落地时引爆全场熔岩格并洗牌敌方站位。',
         synergyHook: '落地眩晕命中余烬核敌，推入邻格连锁爆燃。'
       },
       {
-        idx: 2, id: 'dragon_s2_caldera_sea', zh: '火山口焦土阵', en: 'Caldera Scorch Field', nameEn: 'Caldera Scorch Field', icon: '🌋',
+        idx: 2, id: 'dragon_s2_caldera_sea', zh: '焦土熔狱', en: 'Caldera Inferno', nameEn: 'Caldera Inferno', icon: '🌋',
         primitive: 'tile_zone',
         rule: { magmaPersistOnDetonate: true, meltEnemyProt: 15 },
         desc: '熔岩/熔壳引爆后留1回合余烬地表，站立敌护甲归0。',
         synergyHook: '震狱龙啸洗牌敌阵时，踩过熔岩格敌额外吃1灼烧。'
       },
       {
-        idx: 3, id: 'dragon_s2_supernova_fuse', zh: '超新星连环核', en: 'Supernova Chain Fuse', nameEn: 'Supernova Chain Fuse', icon: '💣',
+        idx: 3, id: 'dragon_s2_supernova_fuse', zh: '超新星焚', en: 'Supernova Burn', nameEn: 'Supernova Burn', icon: '💣',
         primitive: 'delayed_bomb',
         rule: { bombChainReplantOnKill: true, detonateOnStanceSwap: true },
         desc: '切换滞空/落地即引爆全场余烬核，击杀向邻敌续埋。',
         synergyHook: '一阶技触发推拉/洗牌时，引爆路径上全部核。'
       },
       {
-        idx: 4, id: 'dragon_s2_sovereign_roar_break', zh: '龙皇威压破警', en: 'Sovereign Roar Break', nameEn: 'Sovereign Roar Break', icon: '👑',
+        idx: 4, id: 'dragon_s2_sovereign_roar_break', zh: '龙皇慑狱', en: 'Sovereign Dread', nameEn: 'Sovereign Dread', icon: '👑',
         primitive: 'rank_disrupt',
         rule: { roarInterruptsBossTelegraph: true, forceEnemyBacklineFront: true },
         desc: '震狱龙啸/俯冲打断Boss预告，将敌4号位拖至1号位。',
@@ -15433,35 +15598,35 @@
     ],
     claude_flame: [
       {
-        idx: 0, id: 'flame_s2_solar_arbitrage', zh: '日曜火把套利', en: 'Solar Torch Arbitrage', nameEn: 'Solar Torch Arbitrage', icon: '☀️',
+        idx: 0, id: 'flame_s2_solar_arbitrage', zh: '日曜权衡', en: 'Solar Arbitrage', nameEn: 'Solar Arbitrage', icon: '☀️',
         primitive: 'torch_trade',
         rule: { torchBurnRefundOnKill: 20, ignoreProtAlwaysAtHighTorch: true },
         desc: '燃炬击杀返还20火把；火把≥70时全队无视护卫。',
         synergyHook: '燃炬罚或圣火葬引爆后，目标格留日冕灼烧格。'
       },
       {
-        idx: 1, id: 'flame_s2_martyr_lighthouse', zh: '燃血灯塔觉醒', en: 'Martyr Lighthouse', nameEn: 'Martyr Lighthouse', icon: '🗼',
+        idx: 1, id: 'flame_s2_martyr_lighthouse', zh: '燃血圣塔', en: 'Martyr Beacon', nameEn: 'Martyr Beacon', icon: '🗼',
         primitive: 'torch_trade',
         rule: { bloodIgniteGrantsTeamShield: true, cleanseStealthAndMark: true },
         desc: '燃血点灯将耗血等额转全队护盾，并标记破潜敌。',
         synergyHook: '暖炉链每次转火把，为最脆队友解1层异常。'
       },
       {
-        idx: 2, id: 'flame_s2_corona_sanctum', zh: '日冕圣域格网', en: 'Corona Sanctum Grid', nameEn: 'Corona Sanctum Grid', icon: '🌻',
+        idx: 2, id: 'flame_s2_corona_sanctum', zh: '日冕圣域', en: 'Corona Sanctum', nameEn: 'Corona Sanctum', icon: '🌻',
         primitive: 'tile_zone',
         rule: { solarTileSpreadsOnTurnEnd: true, blindInSolarTile: true },
         desc: '日冕格回合末向邻空位蔓延1格，格内敌人必致盲。',
-        synergyHook: '焚典日冕罚/向阳齐燃火命中日冕格目标，火把+10并引爆灼烧。'
+        synergyHook: '日冕裁决/阳炎花雨命中日冕格目标，火把+10并引爆灼烧。'
       },
       {
-        idx: 3, id: 'flame_s2_pyre_judgement', zh: '圣火审判引信', en: 'Pyre Judgement Fuse', nameEn: 'Pyre Judgement Fuse', icon: '⏳',
+        idx: 3, id: 'flame_s2_pyre_judgement', zh: '圣火终审', en: 'Pyre Verdict', nameEn: 'Pyre Verdict', icon: '⏳',
         primitive: 'delayed_bomb',
         rule: { pyreDetonateAtTorchThreshold: 85, splashAllAtHighTorch: true },
         desc: '火把升至≥85瞬间，全场圣火引信提前引爆波及全体。',
-        synergyHook: '燃血明炬照拉高火把可直接手动引爆上回合圣火葬。'
+        synergyHook: '燃血圣灯拉高火把可直接手动引爆上回合圣火葬。'
       },
       {
-        idx: 4, id: 'flame_s2_hearth_covenant', zh: '炉火共明血契', en: 'Hearth Blood Covenant', nameEn: 'Hearth Blood Covenant', icon: '🕯️',
+        idx: 4, id: 'flame_s2_hearth_covenant', zh: '圣炉血契', en: 'Hearth Covenant', nameEn: 'Hearth Covenant', icon: '🕯️',
         primitive: 'unit_link',
         rule: { linkSharesTorchHeal: true, preventAfflictionOnce: true },
         desc: '链队友压满时耗30火把免崩溃，压力反倾敌方前排。',
@@ -15470,35 +15635,35 @@
     ],
     gemini_cat: [
       {
-        idx: 0, id: 'cat_s2_eclipse_paradox', zh: '日月蚀瞬切觉醒', en: 'Eclipse Paradox Shift', nameEn: 'Eclipse Paradox Shift', icon: '🌗',
+        idx: 0, id: 'cat_s2_eclipse_paradox', zh: '日月双蚀', en: 'Eclipse Paradox', nameEn: 'Eclipse Paradox', icon: '🌗',
         primitive: 'stance_shift',
         rule: { dualStanceFreeFollowup: true, alternateStanceBonusEffect: 'strip_buffs' },
         desc: '昼阳/夜幕交替当回合剥除目标全增益并可再移1格。',
-        synergyHook: '昼阳破晓刺后切夜幕隐匿瞬间，原格留星影替身格。'
+        synergyHook: '破晓利爪后切夜幕隐匿瞬间，原格留星影替身格。'
       },
       {
-        idx: 1, id: 'cat_s2_astral_decoy_maze', zh: '星影替身迷宫', en: 'Astral Decoy Maze', nameEn: 'Astral Decoy Maze', icon: '✨',
+        idx: 1, id: 'cat_s2_astral_decoy_maze', zh: '星影迷阵', en: 'Astral Maze', nameEn: 'Astral Maze', icon: '✨',
         primitive: 'tile_zone',
         rule: { decoyAbsorbsAndCounters: true, swapEnemyOnDecoyBreak: true },
         desc: '星影替身格被击碎时，攻击者与敌4号位互换站位。',
         synergyHook: '替身格破碎瞬间在攻击者脚下埋1回合折叠雷。'
       },
       {
-        idx: 2, id: 'cat_s2_singularity_fold', zh: '奇点折叠延时核', en: 'Singularity Fold Core', nameEn: 'Singularity Fold Core', icon: '🌌',
+        idx: 2, id: 'cat_s2_singularity_fold', zh: '奇点折跃', en: 'Singularity Fold', nameEn: 'Singularity Fold', icon: '🌌',
         primitive: 'delayed_bomb',
         rule: { foldBombPullsAllToCenter: true, detonateTriggersEchoLink: true },
         desc: '折叠雷引爆将敌1/4号位拉向中排，触发星索链共鸣。',
-        synergyHook: '昼阳破晓刺命中折叠雷目标，引信转双目标穿透爆。'
+        synergyHook: '破晓利爪命中折叠雷目标，引信转双目标穿透爆。'
       },
       {
-        idx: 3, id: 'cat_s2_twin_constellation', zh: '双子星图共鸣链', en: 'Twin Constellation Link', nameEn: 'Twin Constellation Link', icon: '🔗',
+        idx: 3, id: 'cat_s2_twin_constellation', zh: '双子星图', en: 'Twin Constellation', nameEn: 'Twin Constellation', icon: '🔗',
         primitive: 'unit_link',
         rule: { linkMirrorsStunAndMark: true, linkDurationBonus: 1 },
         desc: '星索链除传导反应外，双方共享标记、破甲与推拉。',
         synergyHook: '对星索链任一目标埋折叠雷，另一目标同步获雷。'
       },
       {
-        idx: 4, id: 'cat_s2_horizon_piercer', zh: '视界全图贯刺', en: 'Horizon Line Piercer', nameEn: 'Horizon Line Piercer', icon: '☄️',
+        idx: 4, id: 'cat_s2_horizon_piercer', zh: '视界贯锋', en: 'Horizon Piercer', nameEn: 'Horizon Piercer', icon: '☄️',
         primitive: 'range_rewrite',
         rule: { allSkillsIgnoreStealthAndGuard: true, nightBacklineExecute: true },
         desc: '夜幕态无视潜行护卫；昼阳态贯刺穿透1+2+3号位。',
@@ -15507,35 +15672,35 @@
     ],
     grok_vamp: [
       {
-        idx: 0, id: 'vamp_s2_crimson_pact_lord', zh: '猩红血契领主', en: 'Crimson Pact Lord', nameEn: 'Crimson Pact Lord', icon: '🩸',
+        idx: 0, id: 'vamp_s2_crimson_pact_lord', zh: '猩红血主', en: 'Crimson Lord', nameEn: 'Crimson Lord', icon: '🩸',
         primitive: 'unit_link',
         rule: { allowDualBloodLinks: true, redirectFatalToLinkedEnemy: true },
         desc: '血链上限升至2敌；触发死门伤害由血链目标代承1次。',
-        synergyHook: '燃血利牙咬拖拽或血池跳字时，双血链同步回血。'
+        synergyHook: '猩红噬咬拖拽或血池跳字时，双血链同步回血。'
       },
       {
-        idx: 1, id: 'vamp_s2_sanguine_lake', zh: '永夜血湖领域', en: 'Sanguine Lake Domain', nameEn: 'Sanguine Lake Domain', icon: '🦇',
+        idx: 1, id: 'vamp_s2_sanguine_lake', zh: '永夜血湖', en: 'Sanguine Lake', nameEn: 'Sanguine Lake', icon: '🦇',
         primitive: 'tile_zone',
         rule: { bloodPoolSpreadsOnBleed: true, healTeamFromBloodPool: true },
         desc: '血池格每结算流血向邻格扩张，并为最低血队友回血。',
         synergyHook: '噬喉牙将敌人拖入血池格时，触发免费血链虹吸。'
       },
       {
-        idx: 2, id: 'vamp_s2_hemorrhage_clock', zh: '凝血丧钟引爆', en: 'Hemorrhage Toll Clock', nameEn: 'Hemorrhage Toll Clock', icon: '💢',
+        idx: 2, id: 'vamp_s2_hemorrhage_clock', zh: '凝血丧钟', en: 'Hemorrhage Toll', nameEn: 'Hemorrhage Toll', icon: '💢',
         primitive: 'delayed_bomb',
         rule: { clotBombSpreadsBleedToAll: true, detonateWhenVampLowHp: true },
         desc: '自身血跌破40%瞬间，提前引爆全场凝血咒并泼流血。',
         synergyHook: '主动透支血线即可精准掌控凝血丧钟引爆时机。'
       },
       {
-        idx: 3, id: 'vamp_s2_nosferatu_swarm', zh: '夜蝠化身全排袭', en: 'Nosferatu Swarm Raid', nameEn: 'Nosferatu Swarm Raid', icon: '🌑',
+        idx: 3, id: 'vamp_s2_nosferatu_swarm', zh: '夜蝠狂潮', en: 'Nosferatu Swarm', nameEn: 'Nosferatu Swarm', icon: '🌑',
         primitive: 'stance_shift',
         rule: { batSwarmDodgeMelee: true, swarmBiteHitsAllLinked: true },
         desc: '蝠群虚化态咬击命中全部血链敌人，且无视站位限制。',
         synergyHook: '蝠群后撤至4号位时，原1号位留2回合血池格。'
       },
       {
-        idx: 4, id: 'vamp_s2_execution_overdraft', zh: '死境透支处决', en: 'Death\'s Door Overdraft', nameEn: 'Death\'s Door Overdraft', icon: '⚰️',
+        idx: 4, id: 'vamp_s2_execution_overdraft', zh: '死境处决', en: 'Death Overdraft', nameEn: 'Death Overdraft', icon: '⚰️',
         primitive: 'range_rewrite',
         rule: { overdraftExecuteIgnoreShield: true, refundHpOnKillPct: 30 },
         desc: '低血透支改写为无视盾斩杀，击杀回30%血并续血链。',
@@ -15623,35 +15788,35 @@
   const HERO_STAGE2_AWAKENINGS_B2 = {
     minimax_conch: [
       {
-        idx: 0, id: 'mmx_s2_grand_amphitheater', zh: '深海剧场全阵音域', en: 'Grand Abyssal Amphitheater', nameEn: 'Grand Abyssal Amphitheater', icon: '🐚',
+        idx: 0, id: 'mmx_s2_grand_amphitheater', zh: '深海剧场', en: 'Abyssal Theater', nameEn: 'Abyssal Theater', icon: '🐚',
         primitive: 'tile_zone',
         rule: { resonanceStageCoversTwoRanks: true, allyActEchoesHeal: true },
         desc: '共鸣音域扩至相邻双格，格内队友出手触发群体减压。',
         synergyHook: '强弱拍切换瞬间，音域内队友获1回合反击或盾。'
       },
       {
-        idx: 1, id: 'mmx_s2_symphony_tempo', zh: '交响强弱双拍律', en: 'Symphony Dual-Beat Law', nameEn: 'Symphony Dual-Beat Law', icon: '🎵',
+        idx: 1, id: 'mmx_s2_symphony_tempo', zh: '交响双律', en: 'Symphony Cadence', nameEn: 'Symphony Cadence', icon: '🎵',
         primitive: 'stance_shift',
         rule: { forteStripsEnemyShield: true, pianoCleansesAllDots: true },
         desc: '强拍震碎敌盾与护卫；弱拍清全队1层流血/剧毒/灼烧。',
         synergyHook: '每次强弱拍切换，敌延迟和弦倒计时-1并回响。'
       },
       {
-        idx: 2, id: 'mmx_s2_siren_undertow', zh: '海妖暗流双拽阵', en: 'Siren Undertow Drag', nameEn: 'Siren Undertow Drag', icon: '🌊',
+        idx: 2, id: 'mmx_s2_siren_undertow', zh: '塞壬漩涡', en: 'Siren Undertow', nameEn: 'Siren Undertow', icon: '🌊',
         primitive: 'rank_disrupt',
         rule: { sirenPullsBack2ToFront: true, stunIfPulledIntoZone: true },
         desc: '海妖寒潮将敌后排双格拽至前排，入地形格眩晕1回合。',
         synergyHook: '诱潮拉阵后在敌新前排脚下埋1回合延迟和弦。'
       },
       {
-        idx: 3, id: 'mmx_s2_eternal_encore_bell', zh: '永续安可和弦钟', en: 'Eternal Encore Chime', nameEn: 'Eternal Encore Chime', icon: '🔔',
+        idx: 3, id: 'mmx_s2_eternal_encore_bell', zh: '永续钟鸣', en: 'Eternal Chime', nameEn: 'Eternal Chime', icon: '🔔',
         primitive: 'delayed_bomb',
         rule: { chordBombTriggersTwice: true, echoHealsLinkedAlly: true },
         desc: '延迟和弦引爆回放2次元素技，并为和声链回血减压。',
         synergyHook: '音域内队友触发元素反应，直接引爆全延迟和弦。'
       },
       {
-        idx: 4, id: 'mmx_s2_chorus_soul_link', zh: '潮汐合唱共鸣链', en: 'Tidal Chorus Soul-Link', nameEn: 'Tidal Chorus Soul-Link', icon: '🎼',
+        idx: 4, id: 'mmx_s2_chorus_soul_link', zh: '潮汐圣咏', en: 'Tidal Chorus', nameEn: 'Tidal Chorus', icon: '🎼',
         primitive: 'unit_link',
         rule: { harmonyLinkSharesFreeAction: true, preventStressCrit: true },
         desc: '和声链队友免疫压力暴击，切换强弱拍同步获盾净化。',
@@ -15660,35 +15825,35 @@
     ],
     kimi_moon: [
       {
-        idx: 0, id: 'kim_s2_eclipse_sniper_eye', zh: '月蚀全图锁喉眼', en: 'Eclipse Full-Rank Eye', nameEn: 'Eclipse Full-Rank Eye', icon: '🌙',
+        idx: 0, id: 'kim_s2_eclipse_sniper_eye', zh: '月蚀狙眼', en: 'Eclipse Eye', nameEn: 'Eclipse Eye', icon: '🌙',
         primitive: 'range_rewrite',
         rule: { snipeIgnoresStealthGuardAndProt: true, resetCooldownOnKill: true },
         desc: '月轮狙杀无视护卫潜行格挡，击杀悬赏目标再狙1次。',
         synergyHook: '撤步钩锁至4号位后，下发月轮狙变贯穿双目标。'
       },
       {
-        idx: 1, id: 'kim_s2_death_warrant_clock', zh: '银月死刑倒计时', en: 'Silver Death Warrant', nameEn: 'Silver Death Warrant', icon: '🎯',
+        idx: 1, id: 'kim_s2_death_warrant_clock', zh: '银月死令', en: 'Silver Warrant', nameEn: 'Silver Warrant', icon: '🎯',
         primitive: 'delayed_bomb',
         rule: { bountyBombExecutesBelow30Pct: true, transferBountyOnKill: true },
         desc: '悬赏定时印斩杀线升至30%血，斩杀转给最高血敌人。',
         synergyHook: '聚光格内敌人每回合末悬赏印倒计时额外-1。'
       },
       {
-        idx: 2, id: 'kim_s2_moonbeam_spotlight', zh: '皓月全域探照阵', en: 'Moonbeam Spotlight Grid', nameEn: 'Moonbeam Spotlight Grid', icon: '🔦',
+        idx: 2, id: 'kim_s2_moonbeam_spotlight', zh: '皓月照狱', en: 'Moonbeam Flare', nameEn: 'Moonbeam Flare', icon: '🔦',
         primitive: 'torch_trade',
         rule: { spotlightRevealsAllAndStripsDodge: true, torchGainOnMarkedHit: 10 },
-        desc: '月光照明弹令敌全闪避归0破潜，命中聚光格回10火把。',
+        desc: '月辉照明令敌全闪避归0破潜，命中聚光格回10火把。',
         synergyHook: '火把≥75时，新月封锁区扩至敌2–4号三格。'
       },
       {
-        idx: 3, id: 'kim_s2_grapple_ambush', zh: '女仆钩锁背刺阵', en: 'Grapple Backstab Matrix', nameEn: 'Grapple Backstab Matrix', icon: '🪝',
+        idx: 3, id: 'kim_s2_grapple_ambush', zh: '银钩伏杀', en: 'Grapple Ambush', nameEn: 'Grapple Ambush', icon: '🪝',
         primitive: 'rank_disrupt',
         rule: { grapplePullTriggersKillzone: true, grantStealthAtRank4: true },
         desc: '钩锁撤至4号位潜行1回合，被拖敌必吃沿途封锁补射。',
         synergyHook: '钩锁拖拽命中带悬赏定时印目标，立即提前引爆。'
       },
       {
-        idx: 4, id: 'kim_s2_crescent_crossfire', zh: '新月交叉火力网', en: 'Crescent Crossfire Net', nameEn: 'Crescent Crossfire Net', icon: '🌠',
+        idx: 4, id: 'kim_s2_crescent_crossfire', zh: '新月火网', en: 'Crescent Crossfire', nameEn: 'Crescent Crossfire', icon: '🌠',
         primitive: 'tile_zone',
         rule: { killzoneTriggersOnAllyPush: true, applyBleedAndMarkOnSnap: true },
         desc: '月轮封锁区在敌被推拉进出时补射，附流血与悬赏标。',
@@ -15697,38 +15862,38 @@
     ],
     glm_fox: [
       {
-        idx: 0, id: 'fox_s2_blackout_thesis', zh: '绝暗熄灯终章域', en: 'Pitch-Black Finale Domain', nameEn: 'Pitch-Black Finale Domain', icon: '🦊',
+        idx: 0, id: 'fox_s2_blackout_thesis', zh: '绝暗终章', en: 'Blackout Finale', nameEn: 'Blackout Finale', icon: '🦊',
         primitive: 'torch_trade',
         rule: { darkLectureSilencesTwoTurns: true, stealthPersistsOnAttack: true },
         desc: '低光≤35出手不破潜行，后排双格沉默延长至2回合。',
         synergyHook: '低光潜行埋设的狐火咒引爆时额外附加全场致盲。'
       },
       {
-        idx: 1, id: 'fox_s2_nine_tail_inferno', zh: '九尾狐火连环咒', en: 'Nine-Tail Foxfire Chain', nameEn: 'Nine-Tail Foxfire Chain', icon: '🔥',
+        idx: 1, id: 'fox_s2_nine_tail_inferno', zh: '九尾业火', en: 'Nine-Tail Inferno', nameEn: 'Nine-Tail Inferno', icon: '🔥',
         primitive: 'delayed_bomb',
         rule: { foxfireSpreadsOnDetonate: true, drainTorchOnDetonate: -10 },
         desc: '狐火咒引爆压暗10火把，向邻敌传染1回合次生狐火。',
-        synergyHook: '点穴步将带咒目标推至队尾，立刻引爆并冻结。'
+        synergyHook: '霜尾点穴将带咒目标推至队尾，立刻引爆并冻结。'
       },
       {
-        idx: 2, id: 'fox_s2_soul_archive_link', zh: '九尾秘典夺魂链', en: 'Nine-Tail Soul Archive', nameEn: 'Nine-Tail Soul Archive', icon: '⛓️',
+        idx: 2, id: 'fox_s2_soul_archive_link', zh: '秘典夺魂', en: 'Soul Archive', nameEn: 'Soul Archive', icon: '⛓️',
         primitive: 'unit_link',
         rule: { soulLinkStealsShieldAndCounter: true, mirrorStressToLinked: true },
         desc: '窃魂链除窃增益外，同步夺取敌盾/反击并转嫁压力。',
         synergyHook: '窃魂链期间迷雾反击冻结命中，吸干其全部护盾。'
       },
       {
-        idx: 3, id: 'fox_s2_phantom_mist_domain', zh: '幽影迷雾冰封域', en: 'Phantom Frostmist Domain', nameEn: 'Phantom Frostmist Domain', icon: '🌫️',
+        idx: 3, id: 'fox_s2_phantom_mist_domain', zh: '幽雾冰封', en: 'Phantom Frostmist', nameEn: 'Phantom Frostmist', icon: '🌫️',
         primitive: 'tile_zone',
         rule: { foxMistCoversBackTwoRanks: true, counterFreezePiercesRes: true },
         desc: '幽影迷雾格覆我方3–4号双格，落空反手冻结无视抗性。',
         synergyHook: '反手冻结触发瞬间，自动向攻击者补埋狐火咒。'
       },
       {
-        idx: 4, id: 'fox_s2_frost_meridian_break', zh: '寒霜封脉错位掌', en: 'Frost Meridian Palm', nameEn: 'Frost Meridian Palm', icon: '❄️',
+        idx: 4, id: 'fox_s2_frost_meridian_break', zh: '寒霜断脉', en: 'Frost Meridian', nameEn: 'Frost Meridian', icon: '❄️',
         primitive: 'rank_disrupt',
         rule: { acupointBlocksEnemyTelegraph: true, pushTriggersAllTraps: true },
-        desc: '寒霜点穴打断蓄力预告并封脉1回合，击退触发全陷阱。',
+        desc: '霜尾点穴打断蓄力预告并封脉1回合，击退触发全陷阱。',
         synergyHook: '打断预告后立刻刷新GLM 狐狸潜行与1回合迷雾格。'
       },
     ],
@@ -15814,72 +15979,72 @@
   const HERO_STAGE2_AWAKENINGS_B3 = {
     llama_alpaca: [
       {
-        idx: 0, id: 'lla_s2_karmic_reflection_web', zh: '业力反噬双生链', en: 'Karmic Reflection Web', nameEn: 'Karmic Reflection Web', icon: '🦙',
+        idx: 0, id: 'lla_s2_karmic_reflection_web', zh: '业力反噬', en: 'Karmic Backlash', nameEn: 'Karmic Backlash', icon: '🦙',
         primitive: 'unit_link',
         rule: { transferChainMirrorsStunAndStress: true, linkTwoEnemies: true },
         desc: '转嫁链绑2敌，我方流血/毒/压力/眩晕同步反写敌军。',
-        synergyHook: '吐口水附异常时，双链敌人同步吃双倍持续回合。'
+        synergyHook: '剧毒反噬附异常时，双链敌人同步吃双倍持续回合。'
       },
       {
-        idx: 1, id: 'lla_s2_chaos_roulette_board', zh: '命运轮盘全阵洗牌', en: 'Chaos Roulette Shuffle', nameEn: 'Chaos Roulette Shuffle', icon: '🎲',
+        idx: 1, id: 'lla_s2_chaos_roulette_board', zh: '命运轮盘', en: 'Chaos Roulette', nameEn: 'Chaos Roulette', icon: '🎲',
         primitive: 'rank_disrupt',
         rule: { shuffleEnemyTriggersRandomTile: true, invertEnemyBuffsToDots: true },
         desc: '混沌洗牌打乱敌阵，并将敌1项增益翻转为2回合剧毒。',
         synergyHook: '洗牌落地瞬间，带厄运咒敌人倒计时-1并互换位。'
       },
       {
-        idx: 2, id: 'lla_s2_doomsday_backlash', zh: '厄运反冲延时核', en: 'Doomsday Backlash Core', nameEn: 'Doomsday Backlash Core', icon: '💣',
+        idx: 2, id: 'lla_s2_doomsday_backlash', zh: '厄运反冲', en: 'Doomsday Backlash', nameEn: 'Doomsday Backlash', icon: '💣',
         primitive: 'delayed_bomb',
         rule: { doomFuseScalesWithTeamStress: true, relieveTeamStressOnDetonate: 12 },
         desc: '厄运咒引爆吸全队12压力转真伤，并强制清除目标盾。',
         synergyHook: '我方每有1队友压力≥50，引爆额外向邻格溅毒。'
       },
       {
-        idx: 3, id: 'lla_s2_spit_miasma_tile', zh: '诅咒泥沼毒雾格', en: 'Cursed Miasma Mire', nameEn: 'Cursed Miasma Mire', icon: '🟢',
+        idx: 3, id: 'lla_s2_spit_miasma_tile', zh: '诅咒毒沼', en: 'Cursed Miasma', nameEn: 'Cursed Miasma', icon: '🟢',
         primitive: 'tile_zone',
         rule: { deployMiasmaTileOnSpit: true, miasmaBlocksEnemyHeal: true },
-        desc: '吐口水/诅咒生成2回合泥沼格，站立敌禁疗且禁护盾。',
+        desc: '剧毒反噬/诅咒生成2回合泥沼格，站立敌禁疗且禁护盾。',
         synergyHook: '转嫁链反弹异常至泥沼格敌，泥沼持续刷新2回合。'
       },
       {
-        idx: 4, id: 'lla_s2_martyr_miracle_swap', zh: '羊驼替命奇点阵', en: 'Martyr Singularity Swap', nameEn: 'Martyr Singularity Swap', icon: '✨',
+        idx: 4, id: 'lla_s2_martyr_miracle_swap', zh: '圣契替命', en: 'Martyr Swap', nameEn: 'Martyr Swap', icon: '✨',
         primitive: 'range_rewrite',
         rule: { swapHpPctWithLowestAlly: true, grantDeathDoorImmunity1T: true },
-        desc: '救场祈祷与濒死队友均血赋1回合免死，溢压倾敌4号位。',
+        desc: '噬毒疗伤与濒死队友均血赋1回合免死，溢压倾敌4号位。',
         synergyHook: '均摊触发瞬间在敌4号位脚下埋1回合厄运延时咒。'
       },
     ],
     mimo_jester: [
       {
-        idx: 0, id: 'mim_s2_grand_puppet_theater', zh: '提线木偶大剧场', en: 'Grand Puppet Theater', nameEn: 'Grand Puppet Theater', icon: '🐰',
+        idx: 0, id: 'mim_s2_grand_puppet_theater', zh: '提线剧场', en: 'Puppet Theater', nameEn: 'Puppet Theater', icon: '🐰',
         primitive: 'unit_link',
         rule: { puppetLinkForcesFriendlyStrike: true, linkClearsEnemyGuard: true },
         desc: '魅惑牵丝清双方护卫，被牵敌每次出手对另1连结敌友伤。',
         synergyHook: '友伤命中香雾格敌，附加1回合混乱并刷礼花雷。'
       },
       {
-        idx: 1, id: 'mim_s2_spotlight_encore', zh: '聚光灯永续安可', en: 'Eternal Spotlight Encore', nameEn: 'Eternal Spotlight Encore', icon: '🎭',
+        idx: 1, id: 'mim_s2_spotlight_encore', zh: '聚光永续', en: 'Eternal Spotlight', nameEn: 'Eternal Spotlight', icon: '🎭',
         primitive: 'stance_shift',
         rule: { encoreGrantsFreeRankDance: true, danceTriggersAllyStressHeal: 10 },
         desc: '安可态每次换位全队减压10，本回合下技无视站位释放。',
         synergyHook: '切入安可态瞬间，在原站立格留1回合魅惑香雾。'
       },
       {
-        idx: 2, id: 'mim_s2_velvet_perfume_stage', zh: '丝绒香雾迷魂阵', en: 'Velvet Perfume Stage', nameEn: 'Velvet Perfume Stage', icon: '🌸',
+        idx: 2, id: 'mim_s2_velvet_perfume_stage', zh: '丝绒迷香', en: 'Velvet Perfume', nameEn: 'Velvet Perfume', icon: '🌸',
         primitive: 'tile_zone',
         rule: { perfumeTileSpreadsCharmMark: true, enemyMissGrantsTeamCritBuf: false, enemyMissTriggersCounter: true },
         desc: '香雾升为迷魂台，格内敌附破绽，落空遭我1号位反击。',
         synergyHook: '敌被推拉入香雾格，自动与邻敌建1回合牵丝链。'
       },
       {
-        idx: 3, id: 'mim_s2_finale_pyrotechnics', zh: '谢幕烟火连环爆', en: 'Finale Pyrotechnics', nameEn: 'Finale Pyrotechnics', icon: '🎆',
+        idx: 3, id: 'mim_s2_finale_pyrotechnics', zh: '谢幕焰火', en: 'Finale Pyrotechnics', nameEn: 'Finale Pyrotechnics', icon: '🎆',
         primitive: 'delayed_bomb',
         rule: { fireworkDetonatesAllMarksAndTiles: true, blindBacklineOnDetonate: true },
         desc: '谢幕礼花雷引爆点燃全香雾格，并令敌后排双格致盲1回合。',
         synergyHook: '安可态换位技命中带雷敌，提前引爆并续埋1枚。'
       },
       {
-        idx: 4, id: 'mim_s2_curtain_call_swap', zh: '谢幕换位乱阵舞', en: 'Curtain Call Shuffle', nameEn: 'Curtain Call Shuffle', icon: '🎪',
+        idx: 4, id: 'mim_s2_curtain_call_swap', zh: '谢幕乱舞', en: 'Curtain Shuffle', nameEn: 'Curtain Shuffle', icon: '🎪',
         primitive: 'rank_disrupt',
         rule: { curtainCallSwapsFrontAndBack: true, stealEnemyStealth: true },
         desc: '舞步突袭互换敌1/4号位并窃潜行，自身滑步至后排。',
@@ -15888,72 +16053,72 @@
     ],
     mistral_baguette: [
       {
-        idx: 0, id: 'mis_s2_fencing_sanctum', zh: '决斗剑域反制阵', en: 'Fencing Sanctum Counter', nameEn: 'Fencing Sanctum Counter', icon: '🤺',
+        idx: 0, id: 'mis_s2_fencing_sanctum', zh: '决斗剑域', en: 'Fencing Sanctum', nameEn: 'Fencing Sanctum', icon: '🤺',
         primitive: 'tile_zone',
         rule: { parryTileCountersTwice: true, parryAppliesBleedAndMark: true },
         desc: '剑域格每回合最多2次无视甲反击，必叠流血与决斗标。',
-        synergyHook: '剑域反击命中带断头台预告敌，倒计时归0引爆。'
+        synergyHook: '剑域反击命中带凌空断首预告敌，倒计时归0引爆。'
       },
       {
-        idx: 1, id: 'mis_s2_guillotine_verdict_law', zh: '断头台终审法典', en: 'Guillotine Verdict Law', nameEn: 'Guillotine Verdict Law', icon: '🪓',
+        idx: 1, id: 'mis_s2_guillotine_verdict_law', zh: '断首终审', en: 'Sky-Guillotine Law', nameEn: 'Sky-Guillotine Law', icon: '🪓',
         primitive: 'delayed_bomb',
         rule: { guillotineExecutesMarkedBelow35Pct: true, bleedDetonateOnVerdict: true },
-        desc: '断头台对带标斩杀线升至35%血，引爆结算全剩余流血。',
+        desc: '凌空断首对带标斩杀线升至35%血，引爆结算全剩余流血。',
         synergyHook: '一阶冲/退刺命中预告目标，无视护盾补叠流血。'
       },
       {
-        idx: 2, id: 'mis_s2_lunge_feint_step', zh: '突刺虚步贯阵舞', en: 'Lunge Feint Piercer', nameEn: 'Lunge Feint Piercer', icon: '🥖',
+        idx: 2, id: 'mis_s2_lunge_feint_step', zh: '虚步贯阵', en: 'Feint Piercer', nameEn: 'Feint Piercer', icon: '🥖',
         primitive: 'rank_disrupt',
         rule: { lungeMovesForwardAndPullsTarget: true, ignoreFrontGuard: true },
-        desc: '法棍突刺进1号位并将敌中后排拽至前排，全程无视护卫。',
+        desc: '剑锋突刺进1号位并将敌中后排拽至前排，全程无视护卫。',
         synergyHook: '突进落地1号位瞬间，脚下铺2回合决斗剑域格。'
       },
       {
-        idx: 3, id: 'mis_s2_duelist_honor_tether', zh: '决斗骑士契约链', en: 'Duelist Honor Tether', nameEn: 'Duelist Honor Tether', icon: '⚔️',
+        idx: 3, id: 'mis_s2_duelist_honor_tether', zh: '骑士决斗', en: 'Duelist Honor', nameEn: 'Duelist Honor', icon: '⚔️',
         primitive: 'unit_link',
         rule: { duelLinkForces1v1Focus: true, counterIfLinkedAttacksAlly: true },
         desc: '结决斗契约链，敌攻击法棍以外队友时免费斩击打断。',
-        synergyHook: '契约链期间对连结目标施断头台必提前1回合爆。'
+        synergyHook: '契约链期间对连结目标施凌空断首必提前1回合爆。'
       },
       {
-        idx: 4, id: 'mis_s2_riposte_pierce_stance', zh: '破锋穿刺架势', en: 'Piercing Riposte Stance', nameEn: 'Piercing Riposte Stance', icon: '🗡️',
+        idx: 4, id: 'mis_s2_riposte_pierce_stance', zh: '破锋反刺', en: 'Piercing Riposte', nameEn: 'Piercing Riposte', icon: '🗡️',
         primitive: 'range_rewrite',
         rule: { riposteHitsFrontTwoRanks: true, stripEnemyCounterAndProt: true },
         desc: '反击与突刺贯穿敌前排双格，并剥除敌反击姿态与护甲。',
-        synergyHook: '剥除敌方反击姿态后，立刻挂1回合断头台预告。'
+        synergyHook: '剥除敌方反击姿态后，立刻挂1回合凌空断首预告。'
       },
     ],
     qwen_summon: [
       {
-        idx: 0, id: 'qwn_s2_overclock_hive_grid', zh: '超频感电蜂巢网', en: 'Overclock Shock Hive', nameEn: 'Overclock Shock Hive', icon: '🐝',
+        idx: 0, id: 'qwn_s2_overclock_hive_grid', zh: '超频蜂网', en: 'Overclock Hive', nameEn: 'Overclock Hive', icon: '🐝',
         primitive: 'tile_zone',
         rule: { hiveTileSpawnsAdjOnProc: true, shockStripsEnemyShield: true },
         desc: '感电蜂巢触发感电向邻空增殖1格，且感电清空目标盾。',
         synergyHook: '蜂群核引爆时激活全场感电蜂巢格追加一次集火。'
       },
       {
-        idx: 1, id: 'qwn_s2_swarm_singularity_core', zh: '蜂群奇点自爆核', en: 'Swarm Singularity Core', nameEn: 'Swarm Singularity Core', icon: '💣',
+        idx: 1, id: 'qwn_s2_swarm_singularity_core', zh: '蜂群奇点', en: 'Swarm Singularity', nameEn: 'Swarm Singularity', icon: '💣',
         primitive: 'delayed_bomb',
         rule: { swarmCoreChainsShockToAllEnemies: true, detonateOnAllySummonAct: true },
         desc: '召唤物/蜂巢触发时提前爆蜂群核，感电连锁至敌全体。',
         synergyHook: '引爆后在目标脚下直接留存2回合感电蜂巢格。'
       },
       {
-        idx: 2, id: 'qwn_s2_hive_mind_neural_link', zh: '蜂巢神经同步链', en: 'Hive-Mind Neural Link', nameEn: 'Hive-Mind Neural Link', icon: '🧠',
+        idx: 2, id: 'qwn_s2_hive_mind_neural_link', zh: '蜂群共脑', en: 'Hive Mind', nameEn: 'Hive Mind', icon: '🧠',
         primitive: 'unit_link',
         rule: { neuralLinkSharesShieldAndShock: true, echoSummonHitToLinked: true },
         desc: '建神经同步链，队友每次行动触发蜂巢协同电击并获盾。',
         synergyHook: '同步链期间敌踩感电蜂巢格时，链上队友同步减压。'
       },
       {
-        idx: 3, id: 'qwn_s2_magnetic_swarm_pull', zh: '磁暴蜂群聚怪阵', en: 'Magnetic Swarm Pull', nameEn: 'Magnetic Swarm Pull', icon: '🧲',
+        idx: 3, id: 'qwn_s2_magnetic_swarm_pull', zh: '磁暴聚阵', en: 'Magnetic Pull', nameEn: 'Magnetic Pull', icon: '🧲',
         primitive: 'rank_disrupt',
         rule: { swarmPullsBacklineIntoHive: true, rootPulledTarget1T: true },
         desc: '磁暴指令将敌后排强拽入感电蜂巢格，定身1回合防逃。',
         synergyHook: '拖入蜂巢格瞬间立刻为该目标埋1回合蜂群延时核。'
       },
       {
-        idx: 4, id: 'qwn_s2_omni_protocol_override', zh: '全频协议覆写阵', en: 'Omni-Protocol Override', nameEn: 'Omni-Protocol Override', icon: '📡',
+        idx: 4, id: 'qwn_s2_omni_protocol_override', zh: '全频覆写', en: 'Omni Override', nameEn: 'Omni Override', icon: '📡',
         primitive: 'range_rewrite',
         rule: { protocolHitsAllShockedEnemies: true, interruptShockedTelegraph: true },
         desc: '核心指令同步打击全感电或蜂巢格内敌人，并打断蓄力。',
@@ -16061,7 +16226,7 @@
           "onEnemyStrike": "push_1_and_recoil"
         }
       },
-      "desc": "【结构突变】水幕潮墙盾在受护格位立起「潮墙格(2回合)」，攻击该格的敌人必被浪涌反震击退1格。",
+      "desc": "【结构突变】渊潮壁垒在受护格位立起「潮墙格(2回合)」，攻击该格的敌人必被浪涌反震击退1格。",
       "addEff": {
         "type": "struct_whale_s1_tidewall",
         "structKind": "tile_zone",
@@ -16069,7 +16234,7 @@
       },
       "passive": {
         "zh": "潮墙护阵·构型",
-        "desc": "【结构突变】水幕潮墙盾在受护格位立起「潮墙格(2回合)」，攻击该格的敌人必被浪涌反震击退1格。",
+        "desc": "【结构突变】渊潮壁垒在受护格位立起「潮墙格(2回合)」，攻击该格的敌人必被浪涌反震击退1格。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "freeze"
@@ -16099,7 +16264,7 @@
           "chance": 115
         }
       },
-      "desc": "【结构突变】惊涛鲸尾斩射程延展至3号位，命中后将后排目标强拖2格至前排贴脸。",
+      "desc": "【结构突变】沧澜尾击射程延展至3号位，命中后将后排目标强拖2格至前排贴脸。",
       "addEff": {
         "type": "struct_whale_s1_abyss_pull",
         "structKind": "rank_disrupt",
@@ -16107,7 +16272,7 @@
       },
       "passive": {
         "zh": "漩涡拖阵·构型",
-        "desc": "【结构突变】惊涛鲸尾斩射程延展至3号位，命中后将后排目标强拖2格至前排贴脸。",
+        "desc": "【结构突变】沧澜尾击射程延展至3号位，命中后将后排目标强拖2格至前排贴脸。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "freeze"
@@ -16116,7 +16281,7 @@
     },
     {
       "id": "whale_s1_frost_mine",
-      "zh": "潜冰延迟雷",
+      "zh": "潜冰暗涌",
       "icon": "🧊",
       "color": "#7dd3fc",
       "elem": "freeze",
@@ -16133,7 +16298,7 @@
           "splashAdj": true
         }
       },
-      "desc": "【结构突变】深海深海寒流扫在目标脚下埋设「潜冰引信(2回合)」，倒计时归零冻结目标并波及相邻格位。",
+      "desc": "【结构突变】深渊寒潮在目标脚下埋设「潜冰引信(2回合)」，倒计时归零冻结目标并波及相邻格位。",
       "addEff": {
         "type": "struct_whale_s1_frost_mine",
         "structKind": "delayed_bomb",
@@ -16141,7 +16306,7 @@
       },
       "passive": {
         "zh": "潜冰延迟雷·构型",
-        "desc": "【结构突变】深海深海寒流扫在目标脚下埋设「潜冰引信(2回合)」，倒计时归零冻结目标并波及相邻格位。",
+        "desc": "【结构突变】深渊寒潮在目标脚下埋设「潜冰引信(2回合)」，倒计时归零冻结目标并波及相邻格位。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "freeze"
@@ -16150,7 +16315,7 @@
     },
     {
       "id": "whale_s1_martyr_link",
-      "zh": "同潮承伤链",
+      "zh": "同潮代承",
       "icon": "⛓️",
       "color": "#0ea5e9",
       "elem": "freeze",
@@ -16184,7 +16349,7 @@
     },
     {
       "id": "whale_s1_backline_tea",
-      "zh": "全阵净潮域",
+      "zh": "净潮涤阵",
       "icon": "🍵",
       "color": "#34d399",
       "elem": "freeze",
@@ -16222,7 +16387,7 @@
   "gpt_dragon": [
     {
       "id": "dragon_s1_sky_stance",
-      "zh": "滞空吐息态",
+      "zh": "凌空炽息",
       "icon": "🐉",
       "color": "#f97316",
       "elem": "burn",
@@ -16240,7 +16405,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】炽翼龙息焰升空切换「滞空形态」，免疫近战攻击并在目标脚下铺设2回合熔岩格。",
+      "desc": "【结构突变】炽焰龙息升空切换「滞空形态」，免疫近战攻击并在目标脚下铺设2回合熔岩格。",
       "addEff": {
         "type": "struct_dragon_s1_sky_stance",
         "structKind": "stance_shift",
@@ -16248,7 +16413,7 @@
       },
       "passive": {
         "zh": "滞空吐息态·构型",
-        "desc": "【结构突变】炽翼龙息焰升空切换「滞空形态」，免疫近战攻击并在目标脚下铺设2回合熔岩格。",
+        "desc": "【结构突变】炽焰龙息升空切换「滞空形态」，免疫近战攻击并在目标脚下铺设2回合熔岩格。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "burn"
@@ -16257,7 +16422,7 @@
     },
     {
       "id": "dragon_s1_meteor_dive",
-      "zh": "俯冲砸地态",
+      "zh": "陨翼破城",
       "icon": "☄️",
       "color": "#ef4444",
       "elem": "burn",
@@ -16292,7 +16457,7 @@
     },
     {
       "id": "dragon_s1_cinder_bomb",
-      "zh": "余烬延时核",
+      "zh": "余烬焚印",
       "icon": "💣",
       "color": "#fb923c",
       "elem": "burn",
@@ -16309,7 +16474,7 @@
           "detonateOnPush": true
         }
       },
-      "desc": "【结构突变】逆鳞坠天爆改写为埋设「余烬核(1回合)」，若目标在倒计时内被推拉移位则立刻提前引爆。",
+      "desc": "【结构突变】陨翼坠击改写为埋设「余烬核(1回合)」，若目标在倒计时内被推拉移位则立刻提前引爆。",
       "addEff": {
         "type": "struct_dragon_s1_cinder_bomb",
         "structKind": "delayed_bomb",
@@ -16317,7 +16482,7 @@
       },
       "passive": {
         "zh": "余烬延时核·构型",
-        "desc": "【结构突变】逆鳞坠天爆改写为埋设「余烬核(1回合)」，若目标在倒计时内被推拉移位则立刻提前引爆。",
+        "desc": "【结构突变】陨翼坠击改写为埋设「余烬核(1回合)」，若目标在倒计时内被推拉移位则立刻提前引爆。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "burn"
@@ -16326,7 +16491,7 @@
     },
     {
       "id": "dragon_s1_roar_scatter",
-      "zh": "龙威碎阵吼",
+      "zh": "震狱碎阵",
       "icon": "📢",
       "color": "#f59e0b",
       "elem": "burn",
@@ -16359,7 +16524,7 @@
     },
     {
       "id": "dragon_s1_molten_tile",
-      "zh": "泄压熔壳格",
+      "zh": "熔鳞焦土",
       "icon": "🛡️",
       "color": "#ea580c",
       "elem": "burn",
@@ -16376,7 +16541,7 @@
           "onEnemyStrike": "inflict_burn"
         }
       },
-      "desc": "【结构突变】腾空龙鳞甲不再单纯叠甲，而在自身格位铺设「熔壳格(2回合)」，近战触碰者必吃灼烧。",
+      "desc": "【结构突变】龙鳞壁垒不再单纯叠甲，而在自身格位铺设「熔壳格(2回合)」，近战触碰者必吃灼烧。",
       "addEff": {
         "type": "struct_dragon_s1_molten_tile",
         "structKind": "tile_zone",
@@ -16384,7 +16549,7 @@
       },
       "passive": {
         "zh": "泄压熔壳格·构型",
-        "desc": "【结构突变】腾空龙鳞甲不再单纯叠甲，而在自身格位铺设「熔壳格(2回合)」，近战触碰者必吃灼烧。",
+        "desc": "【结构突变】龙鳞壁垒不再单纯叠甲，而在自身格位铺设「熔壳格(2回合)」，近战触碰者必吃灼烧。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "burn"
@@ -16395,7 +16560,7 @@
   "claude_flame": [
     {
       "id": "flame_s1_torch_smite",
-      "zh": "燃炬破甲罚",
+      "zh": "燃炬神罚",
       "icon": "🔥",
       "color": "#fbbf24",
       "elem": "burn",
@@ -16414,7 +16579,7 @@
           4
         ]
       },
-      "desc": "【结构突变】焚典日冕罚直接消耗25点全局火把，改写为无视护甲与站位的全排神罚射线。",
+      "desc": "【结构突变】日冕裁决直接消耗25点全局火把，改写为无视护甲与站位的全排神罚射线。",
       "addEff": {
         "type": "struct_flame_s1_torch_smite",
         "structKind": "torch_trade",
@@ -16422,7 +16587,7 @@
       },
       "passive": {
         "zh": "燃炬破甲罚·构型",
-        "desc": "【结构突变】焚典日冕罚直接消耗25点全局火把，改写为无视护甲与站位的全排神罚射线。",
+        "desc": "【结构突变】日冕裁决直接消耗25点全局火把，改写为无视护甲与站位的全排神罚射线。",
         "mods": {
           "structKind": "torch_trade",
           "onHitElem": "burn"
@@ -16431,7 +16596,7 @@
     },
     {
       "id": "flame_s1_blood_beacon",
-      "zh": "血燃照耀域",
+      "zh": "血燃圣炬",
       "icon": "☀️",
       "color": "#fde047",
       "elem": "burn",
@@ -16445,7 +16610,7 @@
         "torchDelta": 35,
         "revealStealth": true
       },
-      "desc": "【结构突变】燃血明炬照牺牲10%当前生命瞬间拉升35点全局火把，并剥除敌方全体潜行。",
+      "desc": "【结构突变】燃血圣灯牺牲10%当前生命瞬间拉升35点全局火把，并剥除敌方全体潜行。",
       "addEff": {
         "type": "struct_flame_s1_blood_beacon",
         "structKind": "torch_trade",
@@ -16453,7 +16618,7 @@
       },
       "passive": {
         "zh": "血燃照耀域·构型",
-        "desc": "【结构突变】燃血明炬照牺牲10%当前生命瞬间拉升35点全局火把，并剥除敌方全体潜行。",
+        "desc": "【结构突变】燃血圣灯牺牲10%当前生命瞬间拉升35点全局火把，并剥除敌方全体潜行。",
         "mods": {
           "structKind": "torch_trade",
           "onHitElem": "burn"
@@ -16462,7 +16627,7 @@
     },
     {
       "id": "flame_s1_sun_tile",
-      "zh": "日冕灼烧格",
+      "zh": "日冕焦域",
       "icon": "🌻",
       "color": "#f59e0b",
       "elem": "burn",
@@ -16479,7 +16644,7 @@
           "onEnter": "burn_and_mark"
         }
       },
-      "desc": "【结构突变】向阳齐燃火在敌方前两格种下「日冕格(2回合)」，敌方踏入或被推入时附加灼烧与标记。",
+      "desc": "【结构突变】阳炎花雨在敌方前两格种下「日冕格(2回合)」，敌方踏入或被推入时附加灼烧与标记。",
       "addEff": {
         "type": "struct_flame_s1_sun_tile",
         "structKind": "tile_zone",
@@ -16487,7 +16652,7 @@
       },
       "passive": {
         "zh": "日冕灼烧格·构型",
-        "desc": "【结构突变】向阳齐燃火在敌方前两格种下「日冕格(2回合)」，敌方踏入或被推入时附加灼烧与标记。",
+        "desc": "【结构突变】阳炎花雨在敌方前两格种下「日冕格(2回合)」，敌方踏入或被推入时附加灼烧与标记。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "burn"
@@ -16496,7 +16661,7 @@
     },
     {
       "id": "flame_s1_delayed_pyre",
-      "zh": "延时圣火葬",
+      "zh": "圣火焚葬",
       "icon": "⏳",
       "color": "#fb923c",
       "elem": "burn",
@@ -16530,7 +16695,7 @@
     },
     {
       "id": "flame_s1_hearth_link",
-      "zh": "暖炉共明链",
+      "zh": "圣火共明",
       "icon": "🕯️",
       "color": "#fcd34d",
       "elem": "burn",
@@ -16564,7 +16729,7 @@
   "gemini_cat": [
     {
       "id": "cat_s1_solar_form",
-      "zh": "昼阳穿刺态",
+      "zh": "昼阳贯锋",
       "icon": "☀️",
       "color": "#facc15",
       "elem": "void",
@@ -16577,7 +16742,7 @@
         "setStance": "day_solar",
         "targetScopeOverride": "pierce_1_3"
       },
-      "desc": "【结构突变】昼阳破晓刺切换「昼阳形态」，技能改写为穿透1+3号位的直线星光贯刺。",
+      "desc": "【结构突变】破晓利爪切换「昼阳形态」，技能改写为穿透1+3号位的直线星光贯刺。",
       "addEff": {
         "type": "struct_cat_s1_solar_form",
         "structKind": "stance_shift",
@@ -16585,7 +16750,7 @@
       },
       "passive": {
         "zh": "昼阳穿刺态·构型",
-        "desc": "【结构突变】昼阳破晓刺切换「昼阳形态」，技能改写为穿透1+3号位的直线星光贯刺。",
+        "desc": "【结构突变】破晓利爪切换「昼阳形态」，技能改写为穿透1+3号位的直线星光贯刺。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "void"
@@ -16594,7 +16759,7 @@
     },
     {
       "id": "cat_s1_lunar_form",
-      "zh": "夜幕隐匿态",
+      "zh": "夜幕潜影",
       "icon": "🌙",
       "color": "#818cf8",
       "elem": "void",
@@ -16628,7 +16793,7 @@
     },
     {
       "id": "cat_s1_phase_swap",
-      "zh": "双相换位影",
+      "zh": "双相折跃",
       "icon": "✨",
       "color": "#a78bfa",
       "elem": "void",
@@ -16658,7 +16823,7 @@
     },
     {
       "id": "cat_s1_rift_bomb",
-      "zh": "维度折叠雷",
+      "zh": "裂隙星印",
       "icon": "🌌",
       "color": "#c084fc",
       "elem": "void",
@@ -16691,7 +16856,7 @@
     },
     {
       "id": "cat_s1_twin_tether",
-      "zh": "双子星索链",
+      "zh": "双星共鸣",
       "icon": "🔗",
       "color": "#6366f1",
       "elem": "void",
@@ -16707,7 +16872,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】双星牵引索将两名敌人绑成「星索链(2回合)」，任一目标受元素反应时另一目标同步承受40%溅射。",
+      "desc": "【结构突变】双星锁链将两名敌人绑成「星索链(2回合)」，任一目标受元素反应时另一目标同步承受40%溅射。",
       "addEff": {
         "type": "struct_cat_s1_twin_tether",
         "structKind": "unit_link",
@@ -16715,7 +16880,7 @@
       },
       "passive": {
         "zh": "双子星索链·构型",
-        "desc": "【结构突变】双星牵引索将两名敌人绑成「星索链(2回合)」，任一目标受元素反应时另一目标同步承受40%溅射。",
+        "desc": "【结构突变】双星锁链将两名敌人绑成「星索链(2回合)」，任一目标受元素反应时另一目标同步承受40%溅射。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "void"
@@ -16726,7 +16891,7 @@
   "grok_vamp": [
     {
       "id": "vamp_s1_blood_tether",
-      "zh": "鲜血透支链",
+      "zh": "血契透支",
       "icon": "🩸",
       "color": "#e11d48",
       "elem": "bleed",
@@ -16742,7 +16907,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】红酒血幕洒将自身与目标绑为「鲜血链接(2回合)」：目标掉血自身回血，自身受击45%转嫁目标。",
+      "desc": "【结构突变】血宴幕帘将自身与目标绑为「鲜血链接(2回合)」：目标掉血自身回血，自身受击45%转嫁目标。",
       "addEff": {
         "type": "struct_vamp_s1_blood_tether",
         "structKind": "unit_link",
@@ -16750,7 +16915,7 @@
       },
       "passive": {
         "zh": "鲜血透支链·构型",
-        "desc": "【结构突变】红酒血幕洒将自身与目标绑为「鲜血链接(2回合)」：目标掉血自身回血，自身受击45%转嫁目标。",
+        "desc": "【结构突变】血宴幕帘将自身与目标绑为「鲜血链接(2回合)」：目标掉血自身回血，自身受击45%转嫁目标。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "bleed"
@@ -16759,7 +16924,7 @@
     },
     {
       "id": "vamp_s1_crimson_trap",
-      "zh": "血池陷落格",
+      "zh": "猩红血池",
       "icon": "🦇",
       "color": "#be123c",
       "elem": "bleed",
@@ -16793,7 +16958,7 @@
     },
     {
       "id": "vamp_s1_clot_bomb",
-      "zh": "凝血延时爆",
+      "zh": "凝血绝印",
       "icon": "💢",
       "color": "#f43f5e",
       "elem": "bleed",
@@ -16826,7 +16991,7 @@
     },
     {
       "id": "vamp_s1_bat_stance",
-      "zh": "蝠群虚化态",
+      "zh": "血雾化蝠",
       "icon": "🌑",
       "color": "#9f1239",
       "elem": "bleed",
@@ -16845,7 +17010,7 @@
         ],
         "pushSelfBack": 2
       },
-      "desc": "【结构突变】沸血反击斩切换「蝠群形态」并后撤2格，期间所有咬击改写为全排远程血蝠穿透。",
+      "desc": "【结构突变】沸血反击切换「蝠群形态」并后撤2格，期间所有咬击改写为全排远程血蝠穿透。",
       "addEff": {
         "type": "struct_vamp_s1_bat_stance",
         "structKind": "stance_shift",
@@ -16853,7 +17018,7 @@
       },
       "passive": {
         "zh": "蝠群虚化态·构型",
-        "desc": "【结构突变】沸血反击斩切换「蝠群形态」并后撤2格，期间所有咬击改写为全排远程血蝠穿透。",
+        "desc": "【结构突变】沸血反击切换「蝠群形态」并后撤2格，期间所有咬击改写为全排远程血蝠穿透。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "bleed"
@@ -16862,7 +17027,7 @@
     },
     {
       "id": "vamp_s1_fang_pull",
-      "zh": "噬喉拽杀牙",
+      "zh": "噬喉拖杀",
       "icon": "🦷",
       "color": "#fb7185",
       "elem": "bleed",
@@ -16883,7 +17048,7 @@
           "chance": 115
         }
       },
-      "desc": "【结构突变】燃血利牙咬改写为可咬击3号位并将猎物拖前1格，若目标处于流血则额外触发鲜血链接续杯。",
+      "desc": "【结构突变】猩红噬咬改写为可咬击3号位并将猎物拖前1格，若目标处于流血则额外触发鲜血链接续杯。",
       "addEff": {
         "type": "struct_vamp_s1_fang_pull",
         "structKind": "rank_disrupt",
@@ -16891,7 +17056,7 @@
       },
       "passive": {
         "zh": "噬喉拽杀牙·构型",
-        "desc": "【结构突变】燃血利牙咬改写为可咬击3号位并将猎物拖前1格，若目标处于流血则额外触发鲜血链接续杯。",
+        "desc": "【结构突变】猩红噬咬改写为可咬击3号位并将猎物拖前1格，若目标处于流血则额外触发鲜血链接续杯。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "bleed"
@@ -16902,7 +17067,7 @@
   "minimax_conch": [
     {
       "id": "mmx_s1_sonic_zone",
-      "zh": "共鸣音域格",
+      "zh": "共鸣音域",
       "icon": "🐚",
       "color": "#38bdf8",
       "elem": "freeze",
@@ -16936,7 +17101,7 @@
     },
     {
       "id": "mmx_s1_duo_stance",
-      "zh": "强弱拍双态",
+      "zh": "强弱双拍",
       "icon": "🎵",
       "color": "#60a5fa",
       "elem": "freeze",
@@ -16966,7 +17131,7 @@
     },
     {
       "id": "mmx_s1_siren_pull",
-      "zh": "海妖诱潮拉",
+      "zh": "塞壬暗流",
       "icon": "🌊",
       "color": "#0ea5e9",
       "elem": "freeze",
@@ -16983,7 +17148,7 @@
           "chance": 115
         }
       },
-      "desc": "【结构突变】海妖寒潮音改写为锁定后排双格并同时前拉1格，强制打散远程阵容。",
+      "desc": "【结构突变】塞壬寒歌改写为锁定后排双格并同时前拉1格，强制打散远程阵容。",
       "addEff": {
         "type": "struct_mmx_s1_siren_pull",
         "structKind": "rank_disrupt",
@@ -16991,7 +17156,7 @@
       },
       "passive": {
         "zh": "海妖诱潮拉·构型",
-        "desc": "【结构突变】海妖寒潮音改写为锁定后排双格并同时前拉1格，强制打散远程阵容。",
+        "desc": "【结构突变】塞壬寒歌改写为锁定后排双格并同时前拉1格，强制打散远程阵容。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "freeze"
@@ -17000,7 +17165,7 @@
     },
     {
       "id": "mmx_s1_echo_bomb",
-      "zh": "延迟和弦爆",
+      "zh": "余音碎盾",
       "icon": "🔔",
       "color": "#818cf8",
       "elem": "freeze",
@@ -17033,7 +17198,7 @@
     },
     {
       "id": "mmx_s1_harmony_link",
-      "zh": "和声共鸣链",
+      "zh": "潮汐和声",
       "icon": "🎼",
       "color": "#2dd4bf",
       "elem": "freeze",
@@ -17048,7 +17213,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】破浪音波刺同时连结1名队友进入「和声链(2回合)」，海螺每次治疗或减压同步共享给连结队友。",
+      "desc": "【结构突变】螺音穿刺同时连结1名队友进入「和声链(2回合)」，海螺每次治疗或减压同步共享给连结队友。",
       "addEff": {
         "type": "struct_mmx_s1_harmony_link",
         "structKind": "unit_link",
@@ -17056,7 +17221,7 @@
       },
       "passive": {
         "zh": "和声共鸣链·构型",
-        "desc": "【结构突变】破浪音波刺同时连结1名队友进入「和声链(2回合)」，海螺每次治疗或减压同步共享给连结队友。",
+        "desc": "【结构突变】螺音穿刺同时连结1名队友进入「和声链(2回合)」，海螺每次治疗或减压同步共享给连结队友。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "freeze"
@@ -17067,7 +17232,7 @@
   "kimi_moon": [
     {
       "id": "kimi_s1_snipe_rewrite",
-      "zh": "全排月轮狙",
+      "zh": "贯阵月狙",
       "icon": "🌙",
       "color": "#e2e8f0",
       "elem": "sunder",
@@ -17108,7 +17273,7 @@
     },
     {
       "id": "kimi_s1_bounty_bomb",
-      "zh": "悬赏定时印",
+      "zh": "死刑悬赏",
       "icon": "🎯",
       "color": "#facc15",
       "elem": "sunder",
@@ -17141,7 +17306,7 @@
     },
     {
       "id": "kimi_s1_flare_torch",
-      "zh": "信号照明域",
+      "zh": "月辉破隐",
       "icon": "🔦",
       "color": "#fde047",
       "elem": "sunder",
@@ -17175,7 +17340,7 @@
     },
     {
       "id": "kimi_s1_hook_swap",
-      "zh": "钩锁逆向换",
+      "zh": "银钩错位",
       "icon": "🪝",
       "color": "#94a3b8",
       "elem": "sunder",
@@ -17188,7 +17353,7 @@
         "pushSelfBack": 2,
         "pullTargetForward": 2
       },
-      "desc": "【结构突变】撤步银钩锁同时将自己撤至4号位并将目标强拉2格至前排暴露给近战队友。",
+      "desc": "【结构突变】银钩撤步同时将自己撤至4号位并将目标强拉2格至前排暴露给近战队友。",
       "addEff": {
         "type": "struct_kimi_s1_hook_swap",
         "structKind": "rank_disrupt",
@@ -17196,7 +17361,7 @@
       },
       "passive": {
         "zh": "钩锁逆向换·构型",
-        "desc": "【结构突变】撤步银钩锁同时将自己撤至4号位并将目标强拉2格至前排暴露给近战队友。",
+        "desc": "【结构突变】银钩撤步同时将自己撤至4号位并将目标强拉2格至前排暴露给近战队友。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "sunder"
@@ -17205,7 +17370,7 @@
     },
     {
       "id": "kimi_s1_barrage_zone",
-      "zh": "新月弹幕区",
+      "zh": "新月封锁",
       "icon": "🌠",
       "color": "#cbd5e1",
       "elem": "sunder",
@@ -17241,7 +17406,7 @@
   "glm_fox": [
     {
       "id": "fox_s1_ink_trap",
-      "zh": "狐火墨阵格",
+      "zh": "狐火墨阵",
       "icon": "🦊",
       "color": "#f97316",
       "elem": "burn",
@@ -17275,7 +17440,7 @@
     },
     {
       "id": "fox_s1_blackout_torch",
-      "zh": "熄灯暗幕潮",
+      "zh": "熄灯暗幕",
       "icon": "🕯️",
       "color": "#6366f1",
       "elem": "curse",
@@ -17306,7 +17471,7 @@
     },
     {
       "id": "fox_s1_soul_tether",
-      "zh": "九尾窃魂链",
+      "zh": "九尾窃魂",
       "icon": "⛓️",
       "color": "#a855f7",
       "elem": "void",
@@ -17338,7 +17503,7 @@
     },
     {
       "id": "fox_s1_mist_stance",
-      "zh": "幻狐虚实态",
+      "zh": "幻狐迷踪",
       "icon": "🌫️",
       "color": "#818cf8",
       "elem": "void",
@@ -17369,7 +17534,7 @@
     },
     {
       "id": "fox_s1_acupoint_bomb",
-      "zh": "寒霜延时穴",
+      "zh": "寒霜封脉",
       "icon": "❄️",
       "color": "#38bdf8",
       "elem": "freeze",
@@ -17405,7 +17570,7 @@
   "qwen_summon": [
     {
       "id": "qwen_s1_hive_tile",
-      "zh": "蜂巢雷域格",
+      "zh": "感电蜂巢",
       "icon": "🐝",
       "color": "#facc15",
       "elem": "shock",
@@ -17439,7 +17604,7 @@
     },
     {
       "id": "qwen_s1_crossfire_range",
-      "zh": "全域集火网",
+      "zh": "全域集火",
       "icon": "🎯",
       "color": "#38bdf8",
       "elem": "shock",
@@ -17463,7 +17628,7 @@
         ],
         "ignoreGuard": true
       },
-      "desc": "【结构突变】机群集火令改写为无视护卫的全排锁定，强制所有已部署召唤体同时转向该目标。",
+      "desc": "【结构突变】机群集火改写为无视护卫的全排锁定，强制所有已部署召唤体同时转向该目标。",
       "addEff": {
         "type": "struct_qwen_s1_crossfire_range",
         "structKind": "range_rewrite",
@@ -17471,7 +17636,7 @@
       },
       "passive": {
         "zh": "全域集火网·构型",
-        "desc": "【结构突变】机群集火令改写为无视护卫的全排锁定，强制所有已部署召唤体同时转向该目标。",
+        "desc": "【结构突变】机群集火改写为无视护卫的全排锁定，强制所有已部署召唤体同时转向该目标。",
         "mods": {
           "structKind": "range_rewrite",
           "onHitElem": "shock"
@@ -17480,7 +17645,7 @@
     },
     {
       "id": "qwen_s1_pyro_sentry_stance",
-      "zh": "哨兵炮台态",
+      "zh": "烈焰哨阵",
       "icon": "🔥",
       "color": "#fb923c",
       "elem": "burn",
@@ -17514,7 +17679,7 @@
     },
     {
       "id": "qwen_s1_spirit_link",
-      "zh": "灵阵共生链",
+      "zh": "灵阵共生",
       "icon": "🔗",
       "color": "#34d399",
       "elem": "heal",
@@ -17546,7 +17711,7 @@
     },
     {
       "id": "qwen_s1_swarm_bomb",
-      "zh": "蜂群延时核",
+      "zh": "超载蜂群",
       "icon": "💣",
       "color": "#ef4444",
       "elem": "shock",
@@ -17582,7 +17747,7 @@
   "mistral_baguette": [
     {
       "id": "mis_s1_lunge_rewrite",
-      "zh": "长棍穿刺步",
+      "zh": "贯阵突刺",
       "icon": "🥖",
       "color": "#f59e0b",
       "elem": "sunder",
@@ -17600,7 +17765,7 @@
         "targetScopeOverride": "pierce_1_2",
         "swapSelfRank": 1
       },
-      "desc": "【结构突变】恩加德突刺可从3号位突进至1号位，并将攻击改写为穿透敌方前两格的直线突刺。",
+      "desc": "【结构突变】剑锋突刺可从3号位突进至1号位，并将攻击改写为穿透敌方前两格的直线突刺。",
       "addEff": {
         "type": "struct_mis_s1_lunge_rewrite",
         "structKind": "range_rewrite",
@@ -17608,7 +17773,7 @@
       },
       "passive": {
         "zh": "长棍穿刺步·构型",
-        "desc": "【结构突变】恩加德突刺可从3号位突进至1号位，并将攻击改写为穿透敌方前两格的直线突刺。",
+        "desc": "【结构突变】剑锋突刺可从3号位突进至1号位，并将攻击改写为穿透敌方前两格的直线突刺。",
         "mods": {
           "structKind": "range_rewrite",
           "onHitElem": "sunder"
@@ -17617,7 +17782,7 @@
     },
     {
       "id": "mis_s1_waltz_disrupt",
-      "zh": "华尔兹乱舞",
+      "zh": "剑舞乱阵",
       "icon": "⚔️",
       "color": "#fbbf24",
       "elem": "bleed",
@@ -17651,7 +17816,7 @@
     },
     {
       "id": "mis_s1_guillotine_bomb",
-      "zh": "断头台死刑印",
+      "zh": "断首死印",
       "icon": "🪓",
       "color": "#ef4444",
       "elem": "bleed",
@@ -17668,15 +17833,15 @@
           "executeBelowPct": 30
         }
       },
-      "desc": "【结构突变】断头台斩决改为挂上「死刑判决(1回合)」，下回合末无视护甲落下斩首处决。",
+      "desc": "【结构突变】凌空断首斩决改为挂上「死刑判决(1回合)」，下回合末无视护甲落下斩首处决。",
       "addEff": {
         "type": "struct_mis_s1_guillotine_bomb",
         "structKind": "delayed_bomb",
         "mutationId": "mis_s1_guillotine_bomb"
       },
       "passive": {
-        "zh": "断头台死刑印·构型",
-        "desc": "【结构突变】断头台斩决改为挂上「死刑判决(1回合)」，下回合末无视护甲落下斩首处决。",
+        "zh": "凌空断首死刑印·构型",
+        "desc": "【结构突变】凌空断首斩决改为挂上「死刑判决(1回合)」，下回合末无视护甲落下斩首处决。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "bleed"
@@ -17685,7 +17850,7 @@
     },
     {
       "id": "mis_s1_parry_stance",
-      "zh": "剑舞格挡态",
+      "zh": "破锋反制",
       "icon": "🛡️",
       "color": "#38bdf8",
       "elem": "sunder",
@@ -17720,7 +17885,7 @@
     },
     {
       "id": "mis_s1_duel_link",
-      "zh": "决斗挑衅链",
+      "zh": "决斗誓约",
       "icon": "🤺",
       "color": "#c084fc",
       "elem": "sunder",
@@ -17754,7 +17919,7 @@
   "llama_alpaca": [
     {
       "id": "lla_s1_fate_link",
-      "zh": "宿命转嫁链",
+      "zh": "宿命转嫁",
       "icon": "⛓️",
       "color": "#a855f7",
       "elem": "curse",
@@ -17786,7 +17951,7 @@
     },
     {
       "id": "lla_s1_hex_tile",
-      "zh": "剥抗血阵格",
+      "zh": "剥抗血阵",
       "icon": "🩸",
       "color": "#e11d48",
       "elem": "curse",
@@ -17820,7 +17985,7 @@
     },
     {
       "id": "lla_s1_martyr_rewrite",
-      "zh": "全排蚀命渡",
+      "zh": "全阵蚀命",
       "icon": "💜",
       "color": "#c084fc",
       "elem": "heal",
@@ -17856,7 +18021,7 @@
     },
     {
       "id": "lla_s1_pact_torch",
-      "zh": "血咒熄灯契",
+      "zh": "绝暗血契",
       "icon": "🕯️",
       "color": "#7c3aed",
       "elem": "curse",
@@ -17887,7 +18052,7 @@
     },
     {
       "id": "lla_s1_doom_bomb",
-      "zh": "厄运延时咒",
+      "zh": "厄运终咒",
       "icon": "⏳",
       "color": "#f43f5e",
       "elem": "curse",
@@ -17923,7 +18088,7 @@
   "mimo_jester": [
     {
       "id": "mimo_s1_charm_link",
-      "zh": "魅惑傀儡链",
+      "zh": "魅惑傀儡",
       "icon": "💋",
       "color": "#f472b6",
       "elem": "curse",
@@ -17955,7 +18120,7 @@
     },
     {
       "id": "mimo_s1_encore_stance",
-      "zh": "安可双拍态",
+      "zh": "聚光安可",
       "icon": "🎭",
       "color": "#ec4899",
       "elem": "light",
@@ -17986,7 +18151,7 @@
     },
     {
       "id": "mimo_s1_knife_shuffle",
-      "zh": "杂耍乱阵刀",
+      "zh": "飞刀乱阵",
       "icon": "🗡️",
       "color": "#fb7185",
       "elem": "bleed",
@@ -18019,7 +18184,7 @@
     },
     {
       "id": "mimo_s1_perfume_tile",
-      "zh": "迷香幻雾格",
+      "zh": "迷香幻雾",
       "icon": "🌸",
       "color": "#f9a8d4",
       "elem": "void",
@@ -18053,7 +18218,7 @@
     },
     {
       "id": "mimo_s1_finale_bomb",
-      "zh": "谢幕礼花弹",
+      "zh": "谢幕焰火",
       "icon": "🎆",
       "color": "#f43f5e",
       "elem": "burn",
@@ -18225,7 +18390,7 @@
       "🌊 潮墙格 2回合反震",
       "⬅️ 受击击退1格"
     ],
-    "loopShort": "【潮墙护阵】水幕潮墙盾在受护格立2回合潮墙格，敌方命中该格必吃浪涌反震并击退1格",
+    "loopShort": "【潮墙护阵】渊潮壁垒在受护格立2回合潮墙格，敌方命中该格必吃浪涌反震并击退1格",
     "tradeoffShort": "代价：潮墙重锚负重，速度-1",
     "tradeoffMods": {
       "spd": -1
@@ -18238,7 +18403,7 @@
       "🌀 鲸尾拖拉 2格",
       "🎯 射程延展3位"
     ],
-    "loopShort": "【漩涡强曳】惊涛鲸尾斩探至3号位将后排强拖2格贴脸，撞入前排格区即触发潮汐压制",
+    "loopShort": "【漩涡强曳】沧澜尾击探至3号位将后排强拖2格贴脸，撞入前排格区即触发潮汐压制",
     "tradeoffShort": "代价：漩涡摆尾露绽，闪避-6",
     "tradeoffMods": {
       "dodge": -6
@@ -18251,7 +18416,7 @@
       "🧊 潜冰雷 2回合延时",
       "❄️ 邻格溅射冻结"
     ],
-    "loopShort": "【潜冰延时】深海深海寒流扫在敌脚下埋2回合潜冰引信，归零冻结目标并波及左右相邻格位",
+    "loopShort": "【潜冰延时】深渊寒潮在敌脚下埋2回合潜冰引信，归零冻结目标并波及左右相邻格位",
     "tradeoffShort": "代价：潜冰盲埋校准慢，命中-4",
     "tradeoffMods": {
       "acc": -4
@@ -18290,7 +18455,7 @@
       "🦅 滞空态 挡近战",
       "🌋 熔岩格 2回合灼烧"
     ],
-    "loopShort": "【龙翼升空】炽翼龙息焰升空切换滞空态抵挡近战，并在目标脚下铺设2回合持续灼烧的熔岩格",
+    "loopShort": "【龙翼升空】炽焰龙息升空切换滞空态抵挡近战，并在目标脚下铺设2回合持续灼烧的熔岩格",
     "tradeoffShort": "代价：滞空迎风目标显眼，闪避-7",
     "tradeoffMods": {
       "dodge": -7
@@ -18316,7 +18481,7 @@
       "💣 余烬核 1回合延时",
       "💥 推拉提前引爆"
     ],
-    "loopShort": "【移位引核】逆鳞坠天爆在目标体内埋设1回合余烬核，倒计时内被推拉移位即刻提前引爆",
+    "loopShort": "【移位引核】陨翼坠击在目标体内埋设1回合余烬核，倒计时内被推拉移位即刻提前引爆",
     "tradeoffShort": "代价：余烬蓄势引爆偏慢，速度-1且命中-3",
     "tradeoffMods": {
       "spd": -1,
@@ -18343,7 +18508,7 @@
       "🔥 熔壳格 2回合护身",
       "🛡️ 触碰必吃灼烧"
     ],
-    "loopShort": "【熔壳护格】腾空龙鳞甲在自身脚下铺设2回合熔壳格，任何近战触碰龙娘的敌人必吃灼烧",
+    "loopShort": "【熔壳护格】龙鳞壁垒在自身脚下铺设2回合熔壳格，任何近战触碰龙娘的敌人必吃灼烧",
     "tradeoffShort": "代价：熔壳凝甲倾注守势，直伤-6%",
     "tradeoffMods": {
       "dmgPct": -6
@@ -18356,7 +18521,7 @@
       "🔦 燃炬-25火把",
       "☀️ 无甲全排射线"
     ],
-    "loopShort": "【燃炬贯罚】焚典日冕罚直耗25点全局火把，改写为无视护甲与站位限制的全排神罚射线",
+    "loopShort": "【燃炬贯罚】日冕裁决直耗25点全局火把，改写为无视护甲与站位限制的全排神罚射线",
     "tradeoffShort": "代价：燃炬孤注灼身，腐蚀抗性-15%",
     "tradeoffMods": {
       "res_blight": -15
@@ -18369,7 +18534,7 @@
       "🩸 燃血10% +35光",
       "👁️ 全排剥除潜行"
     ],
-    "loopShort": "【血燃强光】燃血明炬照献祭10%当前生命瞬拉+35全局火把，并剥除敌方全体潜行状态",
+    "loopShort": "【血燃强光】燃血圣灯献祭10%当前生命瞬拉+35全局火把，并剥除敌方全体潜行状态",
     "tradeoffShort": "代价：血燃耀域透支生机，最大生命-6%",
     "tradeoffMods": {
       "maxHpPct": -6
@@ -18382,7 +18547,7 @@
       "🌞 日冕格 2回合前排",
       "🎯 踏入灼烧+标记"
     ],
-    "loopShort": "【日冕种格】向阳齐燃火在敌方1-2号位种下2回合日冕格，敌方踏入或被推入即挂灼烧与标记",
+    "loopShort": "【日冕种格】阳炎花雨在敌方1-2号位种下2回合日冕格，敌方踏入或被推入即挂灼烧与标记",
     "tradeoffShort": "代价：日冕立阵步履沉缓，速度-1且闪避-4",
     "tradeoffMods": {
       "spd": -1,
@@ -18422,7 +18587,7 @@
       "☀️ 昼阳态 切换",
       "⚡ 穿透1+3号位"
     ],
-    "loopShort": "【昼阳星贯】昼阳破晓刺切换昼阳形态，将技能改写为穿透敌方1+3号位的直线星光贯刺",
+    "loopShort": "【昼阳星贯】破晓利爪切换昼阳形态，将技能改写为穿透敌方1+3号位的直线星光贯刺",
     "tradeoffShort": "代价：昼阳亮影舍弃潜匿，闪避-5",
     "tradeoffMods": {
       "dodge": -5
@@ -18474,7 +18639,7 @@
       "🔗 星索链 绑双敌",
       "✨ 反应40%溅射"
     ],
-    "loopShort": "【双子星链】双星牵引索将两名敌人绑成2回合星索链，任一触发元素反应另一名同步吃40%溅射",
+    "loopShort": "【双子星链】双星锁链将两名敌人绑成2回合星索链，任一触发元素反应另一名同步吃40%溅射",
     "tradeoffShort": "代价：星索分流牵扯单体，直伤-5%",
     "tradeoffMods": {
       "dmgPct": -5
@@ -18487,7 +18652,7 @@
       "🩸 鲜血链 2回合绑敌",
       "♻️ 45%受击转嫁"
     ],
-    "loopShort": "【鲜血透支】红酒血幕洒将自身与目标绑为2回合鲜血链接：敌掉血己回血，自身受击45%转嫁目标",
+    "loopShort": "【鲜血透支】血宴幕帘将自身与目标绑为2回合鲜血链接：敌掉血己回血，自身受击45%转嫁目标",
     "tradeoffShort": "代价：鲜血转嫁排斥外疗，治疗效果-18%",
     "tradeoffMods": {
       "healPct": -18
@@ -18527,7 +18692,7 @@
       "🦇 蝠群态 后撤2格",
       "🏹 全排血蝠穿透"
     ],
-    "loopShort": "【蝠群虚化】沸血反击斩切换蝠群形态并后撤2格，期间所有咬击改写为全排远程血蝠穿透",
+    "loopShort": "【蝠群虚化】沸血反击切换蝠群形态并后撤2格，期间所有咬击改写为全排远程血蝠穿透",
     "tradeoffShort": "代价：蝠群虚化削弱体魄，护甲-4且最大生命-5%",
     "tradeoffMods": {
       "prot": -4,
@@ -18541,7 +18706,7 @@
       "🪝 3位拽前1格",
       "🩸 流血续杯血链"
     ],
-    "loopShort": "【噬喉拖咬】燃血利牙咬探至3号位将猎物拖前1格，若目标正流血则额外为鲜血链接续杯1回合",
+    "loopShort": "【噬喉拖咬】猩红噬咬探至3号位将猎物拖前1格，若目标正流血则额外为鲜血链接续杯1回合",
     "tradeoffShort": "代价：噬喉拽杀透支血契，最大生命-8%",
     "tradeoffMods": {
       "maxHpPct": -8
@@ -18608,7 +18773,7 @@
       "🔗 和声链 2回合队友",
       "💚 治疗减压同步享"
     ],
-    "loopShort": "【和声共振】破浪音波刺连结1名队友入2回合和声链，海螺每次治疗或减压同步共享给该队友",
+    "loopShort": "【和声共振】螺音穿刺连结1名队友入2回合和声链，海螺每次治疗或减压同步共享给该队友",
     "tradeoffShort": "代价：和声共链专注辅唱，直伤-7%",
     "tradeoffMods": {
       "dmgPct": -7
@@ -18647,7 +18812,7 @@
       "🔦 拉升+25火把",
       "🌕 后排聚光破潜行"
     ],
-    "loopShort": "【信号聚光】月光照明弹瞬拉+25全局火把并在敌后排立2回合聚光格，彻底破除潜行与闪避",
+    "loopShort": "【信号聚光】月辉照明瞬拉+25全局火把并在敌后排立2回合聚光格，彻底破除潜行与闪避",
     "tradeoffShort": "代价：月光聚域照亮自身，闪避-8",
     "tradeoffMods": {
       "dodge": -8
@@ -18740,7 +18905,7 @@
       "❄️ 霜穴引信 2回合",
       "🛑 归零冻结断蓄力"
     ],
-    "loopShort": "【点穴霜爆】寒霜点穴在敌体内封入2回合霜穴引信，倒计时归零立刻冻结并打断敌方蓄力",
+    "loopShort": "【点穴霜爆】霜尾点穴在敌体内封入2回合霜穴引信，倒计时归零立刻冻结并打断敌方蓄力",
     "tradeoffShort": "代价：寒霜延时凝滞步态，速度-1且灼烧抗性-10%",
     "tradeoffMods": {
       "spd": -1,
@@ -18850,7 +19015,7 @@
       "⚖️ 死刑印 1回合延时",
       "🗡️ 下回合无甲斩首"
     ],
-    "loopShort": "【断头判决】断头台处决改为挂上1回合死刑判决，下回合末无视护甲落下斩首处决一击",
+    "loopShort": "【断头判决】凌空断首处决改为挂上1回合死刑判决，下回合末无视护甲落下斩首处决一击",
     "tradeoffShort": "代价：断头死刑蓄势偏慢，速度-1且命中-4",
     "tradeoffMods": {
       "spd": -1,
@@ -19351,6 +19516,88 @@
       : HERO_STAGE1_STYLES.gpt_dragon;
   }
 
+
+  // === M6_B99_R262: Complete EN Localization for Stage-1 Primitives, Tags, Loops & Tradeoffs ===
+  const EVO_TAG_EN = Object.freeze({
+    '格位结界': 'Tile Zone',
+    '强制换位': 'Forced Shift',
+    '延迟引信': 'Delayed Fuse',
+    '实体链接': 'Entity Link',
+    '射程改写': 'Range Rewrite',
+    '双态切换': 'Dual Stance',
+    '火把交易': 'Torch Pact',
+    '格位陷阱': 'Tile Trap',
+    '灵魂链接': 'Soul Link',
+    '格位部署': 'Tile Deploy',
+    '实体联动': 'Entity Sync',
+    '决斗链接': 'Duel Link',
+    '负面转嫁': 'Debuff Transfer',
+    '傀儡链接': 'Puppet Link',
+  });
+
+  const S1_SPEC_EN = Object.freeze({
+    whale_s1_tidewall: { en: 'Tidewall Bulwark', role: 'Tidewall Recoil', loop: 'Waterwall Shield deploys a 2-rd Tidewall tile; attackers suffer recoil and Push 1.', trade: 'Cost: Heavy tide anchor, SPD -1', statuses: ['🌊 Tidewall Tile (2rd)', '⬅️ On-Hit Push 1'] },
+    whale_s1_abyss_pull: { en: 'Maelstrom Drag', role: 'Vortex Pull', loop: 'Tail Cleave extends to Rank 3 and yanks backline foes forward 2 ranks.', trade: 'Cost: Wide tail swing, Dodge -6', statuses: ['🌀 Pull 2 Ranks', '🎯 Range +Rank 3'] },
+    whale_s1_frost_mine: { en: 'Subzero Undertow', role: 'Frost Fuse', loop: 'Deep Chill plants a 2-rd Frost Mine that detonates to Freeze target + adjacent tiles.', trade: 'Cost: Blind fuse aim, ACC -4', statuses: ['🧊 Frost Mine (2rd)', '❄️ Adjacent Freeze'] },
+    whale_s1_martyr_link: { en: 'Tidal Martyrdom', role: 'Tidal Link', loop: 'Penance Pact links an ally for 2rd (50% shared DMG) and converts 1 ally debuff into Shield.', trade: 'Cost: Shared dread, Stress Taken +8%', statuses: ['🔗 50% Shared DMG', '🛡️ Debuff to Shield'] },
+    whale_s1_backline_tea: { en: 'Tidal Purge', role: 'Tide Surge', loop: 'Tidal Surge reaches all ranks to cleanse and pressure backline targets.', trade: 'Cost: Vanguard rush, Armor -4', statuses: ['🌊 Full-Rank Reach', '✨ Tide Cleanse'] },
+    dragon_s1_sky_stance: { en: 'Skyborne Breath', role: 'Aerial Breath', loop: 'Toggles Aerial Stance to rain Dragonfire across multiple ranks from above.', trade: 'Cost: Exposed aloft, Dodge -7', statuses: ['🐉 Aerial Stance', '🔥 Wide Breath'] },
+    dragon_s1_meteor_dive: { en: 'Meteor Cataclysm', role: 'Meteor Slam', loop: 'Toggles Dive Stance to slam frontline foes with heavy stagger and AoE Burn.', trade: 'Cost: Cracked scales, Armor -5', statuses: ['☄️ Dive Stance', '💥 Frontline Slam'] },
+    dragon_s1_cinder_bomb: { en: 'Cinder Brand', role: 'Cinder Fuse', loop: 'Implants a delayed Cinder Core that erupts into heavy Burn across adjacent ranks.', trade: 'Cost: Slow ignition, SPD -1 & ACC -3', statuses: ['💣 Cinder Fuse (2rd)', '🔥 AoE Eruption'] },
+    dragon_s1_roar_scatter: { en: 'Shatter Roar', role: 'Scatter Roar', loop: 'Dragon Roar shatters enemy formation with forced Shuffle and Push.', trade: 'Cost: Heavy recovery, SPD -2', statuses: ['🐲 Formation Shuffle', '⬅️ Forced Push'] },
+    dragon_s1_molten_tile: { en: 'Molten Carapace', role: 'Molten Zone', loop: 'Deploys a Molten Tile that sears attackers and vents Stress into Armor.', trade: 'Cost: Defensive posture, Direct DMG -6%', statuses: ['🌋 Molten Tile', '🛡️ Thorns Burn'] },
+    flame_s1_torch_smite: { en: 'Torchburn Smite', role: 'Torch Smite', loop: 'Spends Torchlight to unleash Armor-Piercing radiant judgment.', trade: 'Cost: Self-scorch, Blight RES -15%', statuses: ['🔥 Torch Spend', '⚔️ Armor Pierce'] },
+    flame_s1_blood_beacon: { en: 'Bloodlit Beacon', role: 'Blood Beacon', loop: 'Sacrifices vitality to surge Torchlight and empower radiant team buffs.', trade: 'Cost: Life drain, Max HP -6%', statuses: ['🩸 Torch Surge', '✨ Radiant Aura'] },
+    flame_s1_sun_tile: { en: 'Corona Sanctum', role: 'Corona Zone', loop: 'Consecrates an enemy tile with Solar Fire that burns anyone stepping on it.', trade: 'Cost: Heavy stance, SPD -1 & Dodge -4', statuses: ['☀️ Corona Tile', '🔥 Turn-Start Burn'] },
+    flame_s1_delayed_pyre: { en: 'Sacred Pyre', role: 'Sacred Fuse', loop: 'Marks target with a Sacred Pyre fuse that detonates with radiant AoE Burn.', trade: 'Cost: Dispersed focus, CRIT -4%', statuses: ['🕯️ Pyre Fuse (2rd)', '🔥 Radiant Blast'] },
+    flame_s1_hearth_link: { en: 'Hearthlight Pact', role: 'Hearth Link', loop: 'Links party morale to share Stress relief and radiant protection.', trade: 'Cost: Split light, Heal Power -15%', statuses: ['🔗 Stress Share', '💛 Hearth Ward'] },
+    cat_s1_solar_form: { en: 'Solar Pierce', role: 'Solar Pierce', loop: 'Toggles Solar Stance for relentless piercing strikes that ignore Guard.', trade: 'Cost: Drops stealth, Dodge -5', statuses: ['☀️ Solar Stance', '🎯 Pierce Guard'] },
+    cat_s1_lunar_form: { en: 'Lunar Veil', role: 'Lunar Snipe', loop: 'Toggles Lunar Stance to snipe from Stealth with amplified Shock bursts.', trade: 'Cost: Mental strain, Stress Taken +10%', statuses: ['🌙 Lunar Stance', '⚡ Stealth Snipe'] },
+    cat_s1_phase_swap: { en: 'Phase Mirage', role: 'Mirage Shift', loop: 'Blinks across ranks leaving an astral mirage that disrupts enemy positioning.', trade: 'Cost: Split form, Max HP -7%', statuses: ['✨ Mirage Clone', '🔄 Phase Swap'] },
+    cat_s1_rift_bomb: { en: 'Rift Singularity', role: 'Rift Fuse', loop: 'Plants a Dimensional Fold charge that detonates and scrambles enemy ranks.', trade: 'Cost: Light frame, Armor -3', statuses: ['🌀 Rift Fuse (2rd)', '🔀 Rank Scramble'] },
+    cat_s1_twin_tether: { en: 'Twin-Star Resonance', role: 'Star Tether', loop: 'Tethers two enemies so single-target strikes splash cosmic DMG between them.', trade: 'Cost: Split focus, Direct DMG -5%', statuses: ['🔗 Damage Splash', '✨ Twin Link'] },
+    vamp_s1_blood_tether: { en: 'Sanguine Overdraft', role: 'Blood Link', loop: 'Tethers a foe to siphon vitality and transfer incoming wounds.', trade: 'Cost: Rejects aid, Heal Received -18%', statuses: ['🩸 Life Siphon', '🔗 Wound Transfer'] },
+    vamp_s1_crimson_trap: { en: 'Crimson Mire', role: 'Blood Pool', loop: 'Floods an enemy tile with Crimson Blood that inflicts Bleed and heals self.', trade: 'Cost: Fears holy fire, Burn RES -15%', statuses: ['🩸 Crimson Tile', '💚 Blood Leech'] },
+    vamp_s1_clot_bomb: { en: 'Coagulate Verdict', role: 'Clot Fuse', loop: 'Injects a delayed Blood Clot that detonates all Bleed stacks at once.', trade: 'Cost: Slow chant, SPD -1 & Burn RES -12%', statuses: ['💣 Clot Fuse (2rd)', '🩸 Bleed Detonate'] },
+    vamp_s1_bat_stance: { en: 'Bat Swarm Veil', role: 'Bat Swarm', loop: 'Toggles Bat Form for ranged backline pierce and agile repositioning.', trade: 'Cost: Frail swarm, Armor -4 & Max HP -5%', statuses: ['🦇 Swarm Stance', '🎯 Backline Pierce'] },
+    vamp_s1_fang_pull: { en: 'Throatfang Drag', role: 'Fang Pull', loop: 'Hooks backline prey forward into melee range with guaranteed Bleed.', trade: 'Cost: Blood pact, Max HP -8%', statuses: ['🩸 Pull Forward', '🦷 Heavy Bleed'] },
+    mmx_s1_sonic_zone: { en: 'Resonance Field', role: 'Sonic Zone', loop: 'Establishes a Sonic Zone that amplifies Freeze/Shock reactions on that tile.', trade: 'Cost: Vocal strain, Max HP -5%', statuses: ['🎵 Sonic Tile', '⚡ Reaction Amp'] },
+    mmx_s1_duo_stance: { en: 'Forte-Piano Cadence', role: 'Tempo Stance', loop: 'Alternates Forte (Armor Break) and Piano (Stress Relief) stances each cast.', trade: 'Cost: Split cadence, Heal Power -16%', statuses: ['🎼 Dual Tempo', '🛡️ Sunder / Calm'] },
+    mmx_s1_siren_pull: { en: 'Siren Undertow', role: 'Siren Pull', loop: 'Lures backline foes forward with hypnotic song and strips Dodge.', trade: 'Cost: Exposed pose, Armor -4 & Dodge -4', statuses: ['🌊 Siren Pull', '🎯 Dodge Break'] },
+    mmx_s1_echo_bomb: { en: 'Resonant Shatter', role: 'Chord Fuse', loop: 'Sustains a Delayed Chord that shatters enemy guards after 2 rounds.', trade: 'Cost: Slower beat, SPD -1 & CRIT -3%', statuses: ['🎵 Chord Fuse (2rd)', '💥 Guard Break'] },
+    mmx_s1_harmony_link: { en: 'Harmonic Chorus', role: 'Chorus Link', loop: 'Links allies in harmony to echo healing and Stress relief across the squad.', trade: 'Cost: Support focus, Direct DMG -7%', statuses: ['🔗 Echo Heal', '🎶 Stress Relief'] },
+    kimi_s1_snipe_rewrite: { en: 'Full-Rank Snipe', role: 'Omni Snipe', loop: 'Rewrites targeting to snipe any enemy rank (1-4) with high CRIT precision.', trade: 'Cost: Long-range drift, ACC -5', statuses: ['🌙 Any-Rank Snipe', '🎯 High Precision'] },
+    kimi_s1_bounty_bomb: { en: 'Bounty Warrant', role: 'Bounty Fuse', loop: 'Places a Timed Bounty Mark that detonates for massive execute damage.', trade: 'Cost: Finisher bias, CRIT DMG -12%', statuses: ['🎯 Bounty Fuse', '💥 Execute Burst'] },
+    kimi_s1_flare_torch: { en: 'Moonflare Reveal', role: 'Flare Beacon', loop: 'Ignites a Moonflare to surge Torchlight and expose all Stealthed foes.', trade: 'Cost: Self-lit, Dodge -8', statuses: ['🔥 Torch Surge', '👁️ Anti-Stealth'] },
+    kimi_s1_hook_swap: { en: 'Grapple Invert', role: 'Grapple Swap', loop: 'Grapples enemies to invert their ranks while vaulting to safety.', trade: 'Cost: Light armor, Armor -5', statuses: ['🪝 Rank Invert', '🔄 Backstep'] },
+    kimi_s1_barrage_zone: { en: 'Crescent Lockdown', role: 'Barrage Zone', loop: 'Locks down an enemy tile with suppressing moonlight volleys.', trade: 'Cost: Braced stance, SPD -1 & DMG -4%', statuses: ['🌙 Barrage Tile', '🎯 Suppress Fire'] },
+    fox_s1_ink_trap: { en: 'Foxfire Ink Trap', role: 'Ink Trap', loop: 'Paints an Ink Trap tile that ignites Foxfire Burn when triggered.', trade: 'Cost: Thin guard, Bleed RES -15%', statuses: ['🦊 Ink Tile Trap', '🔥 Foxfire Burn'] },
+    fox_s1_blackout_torch: { en: 'Blackout Veil', role: 'Blackout Veil', loop: 'Dims Torchlight to empower dark-state ambush damage and Stealth.', trade: 'Cost: Mind strain, Stress Taken +9%', statuses: ['🌑 Torch Drain', '👻 Stealth Amp'] },
+    fox_s1_soul_tether: { en: 'Nine-Tail Siphon', role: 'Soul Link', loop: 'Links target souls to siphon buffs and mirror Curse/Burn damage.', trade: 'Cost: Frail vessel, Max HP -6% & Armor -3', statuses: ['🔗 Soul Siphon', '✨ Buff Steal'] },
+    fox_s1_mist_stance: { en: 'Mirage Fox', role: 'Mirage Stance', loop: 'Toggles Illusion Stance, leaving a decoy that absorbs the next strike.', trade: 'Cost: Split focus, Direct DMG -4%', statuses: ['🦊 Illusion Stance', '🛡️ Decoy Evade'] },
+    fox_s1_acupoint_bomb: { en: 'Frost Meridian', role: 'Acupoint Fuse', loop: 'Seals an enemy meridian with a delayed Frost-Curse detonation.', trade: 'Cost: Slow step, SPD -1 & Burn RES -10%', statuses: ['❄️ Meridian Fuse', '☠️ Delayed Freeze'] },
+    qwen_s1_hive_tile: { en: 'Volt Hive Zone', role: 'Hive Zone', loop: 'Deploys a Thunder Hive tile that shocks any enemy acting on it.', trade: 'Cost: Remote focus, Dodge -5 & Armor -3', statuses: ['🐝 Hive Tile', '⚡ Shock Relay'] },
+    qwen_s1_crossfire_range: { en: 'Omni Crossfire', role: 'Crossfire Net', loop: 'Expands drone targeting to lock onto all enemy ranks simultaneously.', trade: 'Cost: Wide spread, CRIT -5%', statuses: ['🎯 All-Rank Lock', '⚡ Volley Net'] },
+    qwen_s1_pyro_sentry_stance: { en: 'Pyro Overwatch', role: 'Sentry Stance', loop: 'Anchors into Sentry Mode to fire automatic Burn/Shock overwatch volleys.', trade: 'Cost: Heavy setup, SPD -2 & Dodge -5', statuses: ['🤖 Sentry Stance', '🔥 Overwatch'] },
+    qwen_s1_spirit_link: { en: 'Matrix Symbiosis', role: 'Matrix Link', loop: 'Links ally drones to share Shields and trigger synchronized follow-up heals.', trade: 'Cost: Shared core, Max HP -5% & Heal -12%', statuses: ['🔗 Shield Sync', '💚 Drone Aid'] },
+    qwen_s1_swarm_bomb: { en: 'Overcharge Swarm', role: 'Swarm Fuse', loop: 'Attaches an Overcharge Drone that detonates in an AoE Shock wave.', trade: 'Cost: Mental load, Stress RES -6', statuses: ['💣 Swarm Fuse', '⚡ AoE Shock'] },
+    mis_s1_lunge_rewrite: { en: 'Piercing Lunge', role: 'Piercing Lunge', loop: 'Rewrites lunge range to skewer through frontline into Rank 3.', trade: 'Cost: Overextend, Dodge -6 & Bleed RES -10%', statuses: ['🥖 Piercing Reach', '⚔️ Forward Lunge'] },
+    mis_s1_waltz_disrupt: { en: 'Waltz Disruptor', role: 'Waltz Shift', loop: 'Spins through enemy lines, shuffling formations and applying Bleed.', trade: 'Cost: Light poise, Armor -4 & CRIT DMG -10%', statuses: ['💃 Rank Shuffle', '🩸 Dancing Cut'] },
+    mis_s1_guillotine_bomb: { en: 'Sky-Guillotine Seal', role: 'Guillotine Fuse', loop: 'Marks target for delayed execution that scales with missing HP.', trade: 'Cost: Heavy windup, SPD -1 & ACC -4', statuses: ['⚔️ Execute Fuse', '💥 Missing-HP Burst'] },
+    mis_s1_parry_stance: { en: 'Blade-Dance Parry', role: 'Parry Stance', loop: 'Toggles Riposte Stance to parry incoming blows with counter-strikes.', trade: 'Cost: Guard focus, DMG -6% & SPD -1', statuses: ['🛡️ Parry Stance', '⚔️ Riposte Counter'] },
+    mis_s1_duel_link: { en: 'Duelist Oath', role: 'Duel Link', loop: 'Locks a rival into a 1v1 duel, intercepting their attacks with Riposte.', trade: 'Cost: Tunnel vision, CRIT -4% & Dodge -4', statuses: ['🔗 Duel Lock', '⚔️ Riposte Intercept'] },
+    lla_s1_fate_link: { en: 'Fate Transfer', role: 'Fate Transfer', loop: 'Links an enemy to transfer party debuffs and Stress backlash onto them.', trade: 'Cost: Mind backlash, Stress Taken +12%', statuses: ['🔗 Debuff Transfer', '☠️ Stress Mirror'] },
+    lla_s1_hex_tile: { en: 'Blood-Hex Field', role: 'Hex Tile', loop: 'Curses an enemy tile to strip elemental resistances every round.', trade: 'Cost: Blood toll, Max HP -8% & Bleed RES -12%', statuses: ['🩸 Hex Tile', '⬇️ RES Strip'] },
+    lla_s1_martyr_rewrite: { en: 'Full-Rank Siphon', role: 'Siphon Rite', loop: 'Extends soul-drain reach across all ranks to cleanse and leech vitality.', trade: 'Cost: Toxic load, Blight RES -16%', statuses: ['🌑 Full-Rank Drain', '💚 Soul Leech'] },
+    lla_s1_pact_torch: { en: 'Blackout Bloodpact', role: 'Blackout Pact', loop: 'Extinguishes Torchlight to unleash catastrophic Curse/Blight amplification.', trade: 'Cost: Resolve toll, Stress RES -10', statuses: ['🌑 Torch Pact', '☠️ Curse Surge'] },
+    lla_s1_doom_bomb: { en: 'Doom Curse', role: 'Doom Fuse', loop: 'Plants a ticking Doom Curse that erupts into heavy Blight and Stress.', trade: 'Cost: Seals holy aid, Heal Power -14%', statuses: ['💣 Doom Fuse (2rd)', '☠️ Blight Eruption'] },
+    mimo_s1_charm_link: { en: 'Puppet Charm', role: 'Puppet Link', loop: 'Strings enemies together so debuffs and displacement echo between them.', trade: 'Cost: Light attire, Armor -5 & Stress RES -6', statuses: ['🎭 Puppet Link', '🔀 Echo Debuff'] },
+    mimo_s1_encore_stance: { en: 'Spotlight Encore', role: 'Encore Stance', loop: 'Toggles Spotlight Stance to grant party CRIT/Stress buffs on every beat.', trade: 'Cost: Draws focus, Dodge -6 & Stress Taken +8%', statuses: ['🎪 Encore Stance', '✨ Party CRIT'] },
+    mimo_s1_knife_shuffle: { en: 'Juggler Shuffle', role: 'Knife Shuffle', loop: 'Hurls juggling daggers that scramble enemy ranks and inflict Bleed.', trade: 'Cost: Wide scatter, ACC -5 & CRIT DMG -10%', statuses: ['🗡️ Rank Shuffle', '🩸 Bleed Volley'] },
+    mimo_s1_perfume_tile: { en: 'Mirage Perfume', role: 'Mirage Tile', loop: 'Shrouds an enemy tile in dizzying mist that lowers ACC and Dodge.', trade: 'Cost: Trickster bias, DMG -7% & Max HP -5%', statuses: ['🌫️ Mirage Tile', '😵 Blind / Daze'] },
+    mimo_s1_finale_bomb: { en: 'Finale Pyre', role: 'Finale Fuse', loop: 'Primes a grand Finale charge that detonates in an explosive curtain call.', trade: 'Cost: Grand windup, SPD -1 & CRIT -5%', statuses: ['🎆 Finale Fuse', '💥 Curtain Burst'] },
+  });
+
   function getStyleSpec(heroId, s1Idx, s2Idx) {
     const list = getHeroStage1List(heroId);
     const n1 = (s1Idx === null || s1Idx === undefined || s1Idx === '') ? NaN : Number(s1Idx);
@@ -19370,13 +19617,24 @@
     const effMech = uCard
       ? { id: `${heroId}_s1_${s1Idx}`, loopZh: uCard.loopShort, tradeoffZh: uCard.tradeoffShort, tradeoffMods: Object.assign({}, activeTradeoffMods) }
       : { id: doctrineId, loopZh: s1.desc || '', tradeoffZh: '', tradeoffMods: {} };
+    const _s1En = S1_SPEC_EN[s1.id] || null;
+    const _tagEn = EVO_TAG_EN[s1.tag] || s1.tag || 'Doctrine';
+    const _s1TitleEn = (_s1En && _s1En.en) || _tagEn;
+    const _s1LoopEn = (_s1En && _s1En.loop) || `[${_tagEn}] Structural skill mutation.`;
+    const _s1TradeEn = (_s1En && _s1En.trade) || '';
+    const _s1RoleEn = (_s1En && _s1En.role) || _tagEn;
+    const _s1StatusesEn = (_s1En && Array.isArray(_s1En.statuses)) ? _s1En.statuses.slice() : [_tagEn];
     const makeHook = (kIdx, s2Obj) => ({
       id: uCard ? `${heroId}_s1_${s1Idx}` : doctrineId,
       roleTag: effBadge.roleTag,
+      roleTagEn: _s1RoleEn,
       roleColor: effBadge.roleColor,
       tacticalStatuses: (effBadge.statuses || []).slice(),
+      tacticalStatusesEn: _s1StatusesEn,
       loopShort: effMech.loopZh,
+      loopShortEn: _s1LoopEn,
       tradeoffShort: effMech.tradeoffZh,
+      tradeoffShortEn: _s1TradeEn,
       tradeoffMods: Object.assign({}, activeTradeoffMods),
       s2Synergy: (s2Obj && s2Obj.synergyHook)
         ? (_isEvoS2En() ? `[${s2Obj.tag || 'Stage 2'} Synergy] ${s2Obj.synergyHook}` : `【${s2Obj.zh || '二阶'}联动】${s2Obj.synergyHook}`)
@@ -19394,10 +19652,12 @@
         s2Idx: null,
         id: `${heroId}_s1_${s1.id}`,
         zh: s1.zh,
+        en: _s1TitleEn,
         icon: s1.icon,
         color: s1.color,
         elem: s1.elem,
         tag: s1.tag,
+        tagEn: _tagEn,
         doctrineId,
         doctrineZh: doctrine.zh,
         doctrineSummary: uCard ? `${uCard.loopShort}（${uCard.tradeoffShort}）` : `${doctrine.summary} ｜ ${effMech.loopZh}`,
@@ -19409,8 +19669,15 @@
         targetSkillIdx: s1.targetSkillIdx,
         mutation: s1.mutation,
         desc: s1.desc,
+        descEn: _s1LoopEn,
         addEff: s1.addEff,
-        passive: { zh: s1.passive.zh, desc: uCard ? `${uCard.loopShort}（${uCard.tradeoffShort}）` : `${s1.passive.desc}`, mods: s1Mods },
+        passive: {
+          zh: s1.passive.zh,
+          en: _s1TitleEn + ' Form',
+          desc: uCard ? `${uCard.loopShort}（${uCard.tradeoffShort}）` : `${s1.passive.desc}`,
+          descEn: _s1TradeEn ? `${_s1LoopEn} (${_s1TradeEn})` : _s1LoopEn,
+          mods: s1Mods,
+        },
       };
     }
     const s2 = getStage2QualitativeBranch(heroId, s2Idx);
@@ -19425,10 +19692,13 @@
       s2Idx: s2.idx,
       id: `${heroId}_s2_${s1.id}_${s2.key}`,
       zh: `${s1.zh}${s2.suffix}`,
+      en: `${_s1TitleEn}${s2.suffix && !/[\u4e00-\u9fff]/.test(s2.suffix) ? s2.suffix : (' · ' + (s2.tag && !/[\u4e00-\u9fff]/.test(s2.tag) ? s2.tag : 'Apex'))}`,
       icon: s1.icon,
       color: s1.color,
       elem: s1.elem,
       tag: `${s1.tag}×${s2.tag}`,
+      tagEn: `${_tagEn} × ${s2.tag && !/[\u4e00-\u9fff]/.test(s2.tag) ? s2.tag : 'Stage 2'}`,
+      descEn: (s2.kitTag && !/[\u4e00-\u9fff]/.test(s2.kitTag)) ? `[Stage 2] ${s2.kitTag}` : `[Stage 2] ${_s1LoopEn}`,
       structKind: s1.structKind,
       targetSkillIdx: s1.targetSkillIdx,
       mutation: s1.mutation,
@@ -19892,14 +20162,16 @@
     const transformed = transformHeroSkills(baseSkills, spec);
     const items = transformed.map((sk, idx) => ({
       idx,
+      skillId: (baseSkills[idx] && baseSkills[idx].id) || sk.id || '',
       baseName: sk.baseName || (baseSkills[idx] && baseSkills[idx].name) || sk.name,
+      baseNameEn: (baseSkills[idx] && (baseSkills[idx].en_name || baseSkills[idx].nameEn)) || sk.en_name || sk.baseName || sk.name,
       newName: sk.name,
       changes: Array.isArray(sk.evoChanges) ? sk.evoChanges : [],
     }));
     const changedCount = items.filter(it => it.changes.length > 0).length;
     const totalCount = items.length;
     const summaryText = `${changedCount}/${totalCount} 技能重构（${spec.zh || spec.tag}）`;
-    const summaryEn = `${changedCount}/${totalCount} Skills Reworked (${spec.en || spec.tag || spec.zh})`;
+    const summaryEn = `${changedCount}/${totalCount} Skills Reworked (${spec.en || spec.tagEn || EVO_TAG_EN[spec.tag] || 'Doctrine'})`;
     return { changedCount, totalCount, summaryText, summaryEn, items };
   }
 
@@ -20001,7 +20273,7 @@
         ? `📈 距${stageLbl}【${specZh}】还差 ${remainingUses} 次「${best.skillName}」（${best.pct}%）`
         : `🏛️ 熟练度已达 ${best.pct}%，需升级公会至 Lv.${best.cost.guildLv} 解锁${stageLbl}`);
     const stageLblEn = best.nextStage === 1 ? 'Stage 1 Doctrine' : 'Stage 2 Apex';
-    const specEn = (best.previewSpec && (best.previewSpec.en || best.previewSpec.tag)) ? (best.previewSpec.en || best.previewSpec.tag) : specZh;
+    const specEn = (best.previewSpec && (best.previewSpec.en || best.previewSpec.tagEn || EVO_TAG_EN[best.previewSpec.tag])) ? (best.previewSpec.en || best.previewSpec.tagEn || EVO_TAG_EN[best.previewSpec.tag]) : 'Doctrine';
     const summaryEn = best.ready
       ? `✨ Ready to unlock ${stageLblEn} [${specEn}] (Mastery ${best.uses}/${best.reqUses})`
       : (best.guildOk
@@ -20333,9 +20605,9 @@
     if (!spec) return { ok: false, heroId, title: '', coreLoop: '', summaryText: '' };
     const docId = spec.doctrineId || '';
     const uCard = getUniqueStage1Card(heroId, idx1);
-    const title = isEn ? (spec.en || spec.zh || spec.tag || docId) : (spec.zh || spec.tag || docId);
+    const title = isEn ? (spec.en || spec.tagEn || EVO_TAG_EN[spec.tag] || docId) : (spec.zh || spec.tag || docId);
     const coreLoop = isEn
-      ? (spec.desc || (uCard && uCard.loopShort) || 'Hero primitive combat loop')
+      ? (spec.descEn || (spec.branchHook && spec.branchHook.loopShortEn) || 'Hero primitive combat loop')
       : (spec.desc || (uCard && uCard.loopShort) || '英雄专属原语循环');
     const stageTag = idx2 != null ? (isEn ? 'Stage-2 Ultimate' : '二阶终极流派') : (isEn ? 'Stage-1 Primitive' : '一阶专属突变');
     const summaryText = `📘 [${stageTag}] ${title} — ${coreLoop}`;
@@ -20791,7 +21063,7 @@
       maxLv: 5,
       descByLv: (lv) => `周目休养槽位 ${lv + 1} 个 · 怪癖/疾病/减压费用 -${(lv - 1) * 12}%`,
       descByLvEn: (lv) => `Rest Slots: ${lv + 1} · Quirk / Disease / Stress Relief Cost -${(lv - 1) * 12}%`,
-      cost: (lv) => ({ gold: [0, 280, 840, 1750, 3180][lv] || 3180, heirlooms: [0, 8, 22, 42, 70][lv] || 70 }),
+      cost: (lv) => ({ gold: [0, 220, 620, 1300, 2400][lv] || 2400, heirlooms: [0, 6, 18, 34, 56][lv] || 56 }),
     },
     {
       id: 'stagecoach',
@@ -20801,7 +21073,7 @@
       maxLv: 5,
       descByLv: (lv) => `招募英雄自带决心 Lv.${lv} · 初始正面怪癖 ${Math.min(3, 1 + Math.floor(lv / 2))} 条`,
       descByLvEn: (lv) => `Recruits Start at Resolve Lv.${lv} · ${Math.min(3, 1 + Math.floor(lv / 2))} Starting Positive Quirk(s)`,
-      cost: (lv) => ({ gold: [0, 240, 780, 1620, 2920][lv] || 2920, heirlooms: [0, 6, 20, 38, 64][lv] || 64 }),
+      cost: (lv) => ({ gold: [0, 200, 580, 1220, 2250][lv] || 2250, heirlooms: [0, 6, 16, 32, 52][lv] || 52 }),
     },
   ];
 

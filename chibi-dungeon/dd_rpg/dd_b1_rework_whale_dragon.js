@@ -3,17 +3,17 @@
  * Completely replaces the legacy "build counter -> spend counter" bars on:
  *   1) ds_whale (NO tidePool build-spend bar!):
  *      -> Real Tile Guard Wall + Recoil Push:
- *         - Casting ds_2 (水幕潮墙盾) or ds_3 (苦修代承契) deploys a visible `tide_wall`
+ *         - Casting ds_2 (渊潮壁垒) or ds_3 (苦修代承契) deploys a visible `tide_wall`
  *           tile zone (2T) on the guarded rank + establishes a `guard_share`
  *           unit link when guarding an ally.
  *         - Any enemy striking the protected hero/tile automatically suffers
  *           recoil damage and is pushed back 1 rank via DDBattlefieldPrimitives.
  *   2) gpt_dragon (NO 0->3 dragonHeat build-spend bar!):
  *      -> True Airborne / Grounded-Dive Dual Stance:
- *         - Casting ds-lift skills gpt_1 (炽翼龙息焰) / gpt_2 (腾空龙鳞甲) lifts gpt_dragon
+ *         - Casting ds-lift skills gpt_1 (炽焰龙息) / gpt_2 (龙鳞壁垒) lifts gpt_dragon
  *           into `airborne` stance (immune to melee attacks!) and scorches the
  *           target's rank with a visible `magma_strip` tile zone (2T).
- *         - Casting gpt_5 (破阵龙冲) / gpt_3 (逆鳞坠天爆) while `airborne` slams down
+ *         - Casting gpt_5 (破阵龙冲) / gpt_3 (陨翼坠击) while `airborne` slams down
  *           into `grounded_dive` stance: stuns front targets, detonates any
  *           enemy `magma_strip` / `delayedBombs`, and drops melee immunity
  *           (real tactical positioning/risk-reward, zero 0->3 counter bar!).
@@ -54,8 +54,8 @@
     const sid = skill.id || '';
     const primaryTarget = Array.isArray(targets) && targets[0] ? targets[0] : null;
 
-    // Abolish legacy tidePool counter accumulation
-    actor.tidePool = 0;
+    // Preserve tidePool until ds_2 (tideBarrier) consumes it for shield calculation
+    if (sid !== 'ds_2') actor.tidePool = 0;
 
     if (sid === 'ds_2' || sid === 'ds_3') {
       const guardUnit = (primaryTarget && primaryTarget.side === 'hero') ? primaryTarget : actor;

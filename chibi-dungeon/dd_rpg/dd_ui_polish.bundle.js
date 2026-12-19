@@ -2989,6 +2989,12 @@
 
   function isEnglish() {
     try {
+      if (typeof localStorage !== 'undefined') {
+        var _lsLang = localStorage.getItem('overload_dd_lang') || localStorage.getItem('dd_lang');
+        if (_lsLang === 'en') return true;
+        if (_lsLang === 'zh') return false;
+      }
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') return true;
       if (global && global.G && typeof global.G.lang === 'string') {
         return global.G.lang === 'en';
       }
@@ -3309,6 +3315,7 @@
               bar.setAttribute('data-dd-preset-lock', String(_now + 260));
               currentPresetId = pr.id;
               setSavedSupplyPresetId(pr.id);
+              if (typeof window.DDApplyProvisionPreset === 'function') { try { window.DDApplyProvisionPreset(pr.id === 'basic' ? 'basic' : 'standard'); } catch (_) {} }
               renderPresetBar();
             };
             bar.appendChild(btn);
@@ -3575,8 +3582,8 @@
       var readyBadge = hasReady ? (' <span style="color:#4ade80;font-size:10px;">' + (en ? '●Ready' : '●可进阶') + '</span>') : '';
       var partyBadge = inParty ? (' <span style="color:#38bdf8;font-size:10px;">' + (en ? '🛡️Party' : '🛡️出战') + '</span>') : '';
       return '<button type="button" class="guild-hero-tab' + (isAct ? ' active' : '') + '" data-guild-select="' + esc(h.uid) + '">' +
-        '<img src="' + esc(h.sprite) + '" alt="' + esc(h.zh_name) + '">' +
-        '<div><div class="ght-name">' + esc(h.zh_name) + partyBadge + readyBadge + '</div><div class="ght-meta">' + stTag + ' · Lv.' + (h.skillLv || 1) + '</div></div>' +
+        '<img src="' + esc(h.sprite) + '" alt="' + esc((en ? (h.en_name || h.zh_name) : h.zh_name)) + '">' +
+        '<div><div class="ght-name">' + esc((en ? (h.en_name || h.zh_name) : h.zh_name)) + partyBadge + readyBadge + '</div><div class="ght-meta">' + stTag + ' · Lv.' + (h.skillLv || 1) + '</div></div>' +
       '</button>';
     }).join('') + '</div>';
 
@@ -3601,7 +3608,7 @@
       : (esc(getTitle(h.level)) + ' · 技能阶位 Lv.' + (h.skillLv || 1) + '/5 · 伤害+' + (((h.skillLv || 1) - 1) * 10) + '% · 精准+' + (((h.skillLv || 1) - 1) * 3));
     var curSpecHtml = spec
       ? (en
-          ? '<div class="ghb-cur"><b>Active Spec: [' + esc(spec.zh) + ']</b> · Passive "' + esc(passive ? passive.zh : '') + '": ' + esc(passive ? passive.desc : '') + '</div>'
+          ? '<div class="ghb-cur"><b>Active Spec: [' + esc(spec.en || spec.tagEn || spec.zh) + ']</b> · Passive "' + esc(passive ? (passive.en || passive.zh) : '') + '": ' + esc(passive ? (passive.descEn || passive.desc) : '') + '</div>'
           : '<div class="ghb-cur"><b>当前流派：【' + esc(spec.zh) + '】</b> · 被动「' + esc(passive ? passive.zh : '') + '」：' + esc(passive ? passive.desc : '') + '</div>')
       : '';
     var upBtnTxt = en
@@ -3609,9 +3616,9 @@
       : ((h.skillLv || 1) >= 5 ? '✅ 阶位已满' : (maxed ? '🔒 需公会 Lv.' + ((h.skillLv || 1) + 1) : '⬆️ 升级技能阶位 (' + cost + '🪙)'));
 
     var bannerHtml = '<div class="guild-hero-banner">' +
-      '<img src="' + esc(h.sprite) + '" alt="' + esc(en ? (h.en_name || h.zh_name) : h.zh_name) + '">' +
+      '<img src="' + esc(h.sprite) + '" alt="' + esc(en ? (h.en_name || (en ? (h.en_name || h.zh_name) : h.zh_name)) : (en ? (h.en_name || h.zh_name) : h.zh_name)) + '">' +
       '<div class="ghb-info">' +
-        '<div class="ghb-title"><span>' + esc(en ? (h.en_name || h.zh_name) : h.zh_name) + '</span>' +
+        '<div class="ghb-title"><span>' + esc(en ? (h.en_name || (en ? (h.en_name || h.zh_name) : h.zh_name)) : (en ? (h.en_name || h.zh_name) : h.zh_name)) + '</span>' +
         '<span class="guild-role-pill" style="background:' + (stage === 2 ? '#facc15' : (stage === 1 ? '#38bdf8' : '#cbd5e1')) + ';">' + stagePillTxt + '</span></div>' +
         '<div class="ghb-sub">' + subStatsTxt + '</div>' +
         curSpecHtml +
@@ -3625,20 +3632,25 @@
     if (stage === 2 && evos.length && evos[0].previewSpec) {
       var mSpec = evos[0].previewSpec;
       var mHook = mSpec.branchHook || null;
-      var mRole = mHook ? '<span class="guild-role-pill" style="background:' + esc(mHook.roleColor || '#facc15') + ';">' + esc(mHook.roleTag) + '</span>' : '';
-      var mChips = (mHook && Array.isArray(mHook.tacticalStatuses) && mHook.tacticalStatuses.length)
-        ? '<div class="guild-status-row">' + mHook.tacticalStatuses.map(function (stKey) { return '<span class="guild-st-chip">' + esc(chipMap[stKey] || stKey) + '</span>'; }).join('') + '</div>'
+      var mRoleTxt = mHook ? (en ? (mHook.roleTagEn || mHook.roleTag) : mHook.roleTag) : '';
+      var mRole = mHook ? '<span class="guild-role-pill" style="background:' + esc(mHook.roleColor || '#facc15') + ';">' + esc(mRoleTxt) + '</span>' : '';
+      var mStArr = mHook ? (en && Array.isArray(mHook.tacticalStatusesEn) && mHook.tacticalStatusesEn.length ? mHook.tacticalStatusesEn : mHook.tacticalStatuses) : [];
+      var mChips = (Array.isArray(mStArr) && mStArr.length)
+        ? '<div class="guild-status-row">' + mStArr.map(function (stKey) { return '<span class="guild-st-chip">' + esc(chipMap[stKey] || stKey) + '</span>'; }).join('') + '</div>'
         : '';
-      var mLoop = mHook && mHook.loopShort ? '<div class="guild-mech-loop">' + esc(mHook.loopShort) + '</div>' : '';
+      var mLoopTxt = mHook ? (en ? (mHook.loopShortEn || mHook.loopShort) : mHook.loopShort) : '';
+      var mTradeTxt = mHook ? (en ? (mHook.tradeoffShortEn || mHook.tradeoffShort) : mHook.tradeoffShort) : '';
+      var mLoop = mLoopTxt ? '<div class="guild-mech-loop">' + esc(mLoopTxt) + '</div>' : '';
       var mSyn = mHook && mHook.s2Synergy ? '<div class="guild-mech-synergy">✨ ' + esc(mHook.s2Synergy) + '</div>' : '';
-      var mTrade = mHook && mHook.tradeoffShort ? '<div class="guild-mech-tradeoff">⚠️ ' + esc(mHook.tradeoffShort) + '</div>' : '';
+      var mTrade = mTradeTxt ? '<div class="guild-mech-tradeoff">⚠️ ' + esc(mTradeTxt) + '</div>' : '';
+      var mKitSum = evos[0].kitPreview ? (en ? (evos[0].kitPreview.summaryEn || 'Stage 2 Full 5-Skill Overhaul') : (evos[0].kitPreview.summaryText || '二阶完全体5技重构总览')) : '';
       var mKit = (evos[0].kitPreview && evos[0].kitPreview.items && evos[0].kitPreview.items.length)
-        ? '<details class="guild-kit-diff" open><summary style="color:#fde68a;font-weight:800;cursor:pointer;">👑 ' + esc(evos[0].kitPreview.summaryText || (en ? 'Stage 2 Full 5-Skill Overhaul' : '二阶完全体5技重构总览')) + '</summary>' +
+        ? '<details class="guild-kit-diff" open><summary style="color:#fde68a;font-weight:800;cursor:pointer;">👑 ' + esc(mKitSum) + '</summary>' +
           evos[0].kitPreview.items.filter(function (it) { return it.changes && it.changes.length; }).slice(0, 5).map(function (it) {
             var _skIco = (global.DDSkillIcons && typeof global.DDSkillIcons.renderSkillIcon === 'function' && (it.skillId || it.id))
               ? global.DDSkillIcons.renderSkillIcon(it.skillId || it.id, h, '', 18)
               : '• ';
-            return '<div class="guild-kit-diff-item"><span style="color:#a5f3fc;display:inline-flex;align-items:center;gap:4px;">' + _skIco + esc(it.baseName) + '</span><span>→ ' + esc(it.changes.join(' · ')) + '</span></div>';
+            return '<div class="guild-kit-diff-item"><span style="color:#a5f3fc;display:inline-flex;align-items:center;gap:4px;">' + _skIco + esc(en ? (it.baseNameEn || it.baseName) : it.baseName) + '</span><span>→ ' + esc(it.changes.join(' · ')) + '</span></div>';
           }).join('') + '</details>'
         : '';
       cardsHtml = '<div class="guild-branch-card ready" style="border-color:rgba(250,204,21,0.55);">' +
@@ -3656,9 +3668,11 @@
         else if (ev.uses < ev.reqUses) btnTxt = (en ? 'Casts ' : '施放 ') + ev.uses + '/' + ev.reqUses;
         else btnTxt = (en ? ('✨ Unlock S' + ev.nextStage) : ('✨ 习得' + (ev.nextStage === 1 ? '一阶' : '二阶'))) + ' (' + cGold + '🪙+' + cHl + '🏺)';
       }
-      var rolePill = hook ? '<span class="guild-role-pill" style="background:' + esc(hook.roleColor || '#fde047') + ';">' + esc(hook.roleTag) + '</span>' : '';
-      var statusChips = (hook && Array.isArray(hook.tacticalStatuses) && hook.tacticalStatuses.length)
-        ? '<div class="guild-status-row">' + hook.tacticalStatuses.map(function (stKey) {
+      var roleTagTxt = hook ? (en ? (hook.roleTagEn || hook.roleTag) : hook.roleTag) : '';
+      var rolePill = hook ? '<span class="guild-role-pill" style="background:' + esc(hook.roleColor || '#fde047') + ';">' + esc(roleTagTxt) + '</span>' : '';
+      var stArr = hook ? (en && Array.isArray(hook.tacticalStatusesEn) && hook.tacticalStatusesEn.length ? hook.tacticalStatusesEn : hook.tacticalStatuses) : [];
+      var statusChips = (Array.isArray(stArr) && stArr.length)
+        ? '<div class="guild-status-row">' + stArr.map(function (stKey) {
             return '<span class="guild-st-chip">' + esc(chipMap[stKey] || stKey) + '</span>';
           }).join('') + '</div>'
         : '';
@@ -3673,9 +3687,11 @@
       var buildTipHtml = (buildCard && buildCard.ok && buildCard.summaryText)
         ? '<div class="guild-build-tip" style="font-size:11px;color:#cbd5e1;margin:3px 0 4px;line-height:1.4;">' + esc(buildCard.summaryText) + '</div>'
         : '';
-      var loopHtml = hook && hook.loopShort ? '<div class="guild-mech-loop">' + esc(hook.loopShort) + '</div>' : '';
+      var loopTxt = hook ? (en ? (hook.loopShortEn || hook.loopShort) : hook.loopShort) : '';
+      var tradeTxt = hook ? (en ? (hook.tradeoffShortEn || hook.tradeoffShort) : hook.tradeoffShort) : '';
+      var loopHtml = loopTxt ? '<div class="guild-mech-loop">' + esc(loopTxt) + '</div>' : '';
       var synHtml = hook && hook.s2Synergy ? '<div class="guild-mech-synergy">✨ ' + esc(hook.s2Synergy) + '</div>' : '';
-      var tradeHtml = hook && hook.tradeoffShort ? '<div class="guild-mech-tradeoff">⚠️ ' + esc(hook.tradeoffShort) + '</div>' : '';
+      var tradeHtml = tradeTxt ? '<div class="guild-mech-tradeoff">⚠️ ' + esc(tradeTxt) + '</div>' : '';
       var diffClosed = en ? ' (Click to expand 5-skill diff)' : '（点击展开5技重构明细）';
       var diffOpen = en ? ' (Click to collapse)' : '（点击收起）';
       var diffHtml = (ev.nextStage > 0 && ev.kitPreview && ev.kitPreview.items && ev.kitPreview.items.length)
@@ -3684,7 +3700,7 @@
             var _skIco = (global.DDSkillIcons && typeof global.DDSkillIcons.renderSkillIcon === 'function' && (it.skillId || it.id))
               ? global.DDSkillIcons.renderSkillIcon(it.skillId || it.id, h, '', 18)
               : '• ';
-            return '<div class="guild-kit-diff-item"><span style="color:#a5f3fc;display:inline-flex;align-items:center;gap:4px;">' + _skIco + esc(it.baseName) + '</span><span>→ ' + esc(it.changes.join(' · ')) + '</span></div>';
+            return '<div class="guild-kit-diff-item"><span style="color:#a5f3fc;display:inline-flex;align-items:center;gap:4px;">' + _skIco + esc(en ? (it.baseNameEn || it.baseName) : it.baseName) + '</span><span>→ ' + esc(it.changes.join(' · ')) + '</span></div>';
           }).join('') + '</details>'
         : '';
 
@@ -3858,7 +3874,7 @@
     btn.onclick = function () {
       var open = tools.classList.toggle('dd-tools-expanded');
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      btn.textContent = open ? '✕' : '⋯';
+      btn.innerHTML = open ? '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>' : '...';
     };
     var retreat = document.getElementById('btnRetreatHamlet');
     if (retreat && retreat.parentNode === tools) tools.insertBefore(btn, retreat);
@@ -9880,6 +9896,7 @@
       if (global.DDEvents && typeof global.DDEvents.on === 'function') {
         global.DDEvents.on('combat:hit', function (ev) {
           if (ev && (ev.isCrit || ev.isUlt || ev.isBossSkill)) playSfx('crit_spotlight');
+          else if (ev && ev.blocked) playSfx('shield_block', { gainScale: 0.90 });
           else if (ev && ev.isHeavy) playSfx('hit_heavy');
           else playSfx('hit');
         });
@@ -9909,6 +9926,7 @@
         global.DDEvents.on('combat:sot_tick', function (ev) { playSfx(selectCombatAudioCue('sot_tick', ev).cueKey); });
         global.DDEvents.on('combat:deaths_door_save', function () { playSfx('deaths_door_save'); });
         global.DDEvents.on('combat:heal', function () { playSfx('heal'); });
+        global.DDEvents.on('combat:crit_heal', function () { playSfx('virtue_chime', { gainScale: 0.95, pitchMul: 1.08 }); });
         global.DDEvents.on('combat:stress', function () { playSfx('stress'); });
         global.DDEvents.on('combat:deaths_door', function () { playSfx('deaths_door'); });
         global.DDEvents.on('combat:boss_phase2', function () { playSfx('boss_phase2'); });
@@ -9919,6 +9937,7 @@
         global.DDEvents.on('combat:unit_displaced', function () { playSfx('dodge'); });
         global.DDEvents.on('combat:virtue_rally', function () { playSfx('virtue_chime'); });
         global.DDEvents.on('combat:encounter_surprise', function (ev) { playSfx(ev && ev.ambushed ? 'affliction_toll' : 'virtue_chime'); });
+        global.DDEvents.on('combat:trinket_proc', function () { playSfx('virtue_chime', { gainScale: 0.72 }); });
         global.DDEvents.on('log:add', function (ev) {
           var cue = resolveAudioCueForLog(ev && ev.msg);
           if (cue) playSfx(cue);
@@ -10040,19 +10059,6 @@
         if (!ev || !ev.heroId) return;
         var cue = selectHeroSignatureAudioCue(ev.heroId, ev.kind);
         if (cue && cue.ok) playSfx(cue.cueKey, { gainScale: (ev.kind && Object.prototype.hasOwnProperty.call(SIG_BURST_KINDS, ev.kind)) ? 0.92 : 0.72, pitchMul: cue.pitchMul });
-      } catch (_e) {}
-    });
-    global.DDEvents.on('combat:dodge', function () {
-      try { playSfx('dodge', { gainScale: 0.88 }); } catch (_e) {}
-    });
-    global.DDEvents.on('combat:kill', function () {
-      try { playSfx('kill_execute', { gainScale: 0.92 }); } catch (_e) {}
-    });
-    global.DDEvents.on('combat:hit', function (ev) {
-      try {
-        if (!ev) return;
-        if (ev.isCrit) playSfx('crit_spotlight', { gainScale: 0.96 });
-        else if (ev.blocked) playSfx('shield_block', { gainScale: 0.90 });
       } catch (_e) {}
     });
     global.DDEvents.on('audio:status', function (ev) {
@@ -11824,12 +11830,12 @@
           '<div class="dd-lpd-kind">' + escHtml(payload.kind || (en ? 'Detail' : '机制详情')) + '</div>' +
           '<div class="dd-lpd-title">' + escHtml(payload.title) + '</div>' +
         '</div>' +
-        '<button type="button" id="btnCloseLongPressDrawer" aria-label="关闭">✕</button>' +
+        '<button type="button" id="btnCloseLongPressDrawer" aria-label="Close"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' +
       '</div>' +
       (chipsHtml ? '<div class="dd-lpd-chips">' + chipsHtml + '</div>' : '') +
       '<div class="dd-lpd-body">' + escHtml(payload.body || '') + '</div>' +
       extraHtml +
-      '<div class="dd-lpd-hint">' + (en ? 'Tap outside or ✕ to close · Long-press never triggers accidental casts' : '点击空白处或 ✕ 关闭 · 长按查看不会误触施法或卸装') + '</div>';
+      '<div class="dd-lpd-hint">' + (en ? 'Tap outside or <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg> to close · Long-press never triggers accidental casts' : '点击空白处或 <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg> 关闭 · 长按查看不会误触施法或卸装') + '</div>';
 
     var closeBtn = document.getElementById('btnCloseLongPressDrawer');
     if (closeBtn) closeBtn.onclick = closeLongPressDrawer;
@@ -12594,7 +12600,7 @@
       '<div style="max-width:400px;width:100%;max-height:92dvh;overflow-y:auto;background:#16102b;border:1.5px solid rgba(251,191,36,0.65);border-radius:16px;padding:14px;color:#f8f5ff;box-sizing:border-box;">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">' +
           '<strong style="color:#fde68a;font-size:15px;">' + (_en ? '📸 9:16 Battle Report Card' : '📸 9:16 战报分享长图') + '</strong>' +
-          '<button type="button" id="btnCloseShareCard" class="q-btn q-btn-coral" style="min-width:44px;min-height:44px;">✕</button>' +
+          '<button type="button" id="btnCloseShareCard" class="q-btn q-btn-coral" style="min-width:44px;min-height:44px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' +
         '</div>' +
         '<img id="ddShareCardImg" src="' + dataUrl + '" alt="' + (_en ? '9:16 Battle Report Card' : '9:16 战报长图') + '" style="width:100%;height:auto;border-radius:10px;border:1px solid rgba(167,139,250,0.4);display:block;margin-bottom:10px;">' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
@@ -12876,7 +12882,7 @@
   const LOG_CATS = [
     { id: 'all', labelZh: '全部', labelEn: 'All' },
     { id: 'damage', labelZh: '⚔️ 伤害', labelEn: '⚔️ Damage' },
-    { id: 'reaction', labelZh: '⚡ 反应', labelEn: '⚡ Reactions' },
+    { id: 'reaction', labelZh: '⚡ 反应', labelEn: '⚡ React' },
     { id: 'boss', labelZh: '👑 首领', labelEn: '👑 Boss' },
   ];
   function _isEn() {
@@ -12972,19 +12978,22 @@
       row.style.display = show ? '' : 'none';
     });
 
+    const host = logEl.parentElement;
     let bar = document.getElementById('ddLogFilterBar');
-    if (!bar || bar.parentElement !== logEl) {
+    if (!bar) {
       bar = document.createElement('div');
       bar.id = 'ddLogFilterBar';
-      bar.style.cssText = 'position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 6px;margin-bottom:4px;background:#140f28;border-bottom:1px solid rgba(168,85,247,0.28);';
-      logEl.insertBefore(bar, logEl.firstChild);
+    }
+    bar.className = 'dd-log-filter-bar' + (logEl.classList.contains('hidden') ? ' hidden' : '');
+    bar.removeAttribute('style');
+    if (host && (bar.parentElement !== host || bar.nextElementSibling !== logEl)) {
+      host.insertBefore(bar, logEl);
     }
 
     bar.innerHTML = LOG_CATS.map(function (c) {
       const active = _activeCat === c.id;
       return (
-        '<button type="button" class="q-btn ' + (active ? 'q-btn-gold' : '') + '" data-log-cat="' + c.id + '" ' +
-        'style="min-height:44px;min-width:68px;padding:0 10px;font-size:11.5px;flex:1 1 auto;">' +
+        '<button type="button" class="q-btn dd-log-cat-btn ' + (active ? 'q-btn-gold' : '') + '" data-log-cat="' + c.id + '">' +
         (_isEn() ? c.labelEn : c.labelZh) + ' (' + counts[c.id] + ')</button>'
       );
     }).join('');
@@ -13216,7 +13225,7 @@
           '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
             '<button type="button" class="q-btn" data-preset-save="' + i + '" style="min-height:44px;min-width:66px;font-size:12px;">' + (en ? '💾 Save' : '💾 存入') + '</button>' +
             '<button type="button" class="q-btn ' + (s ? 'q-btn-gold' : '') + '" data-preset-apply="' + i + '" style="min-height:44px;min-width:86px;font-size:12px;"' + (s ? '' : ' disabled') + '>' + (en ? '⚔️ Deploy' : '⚔️ 一键上阵') + '</button>' +
-            (s ? '<button type="button" class="q-btn q-btn-coral" data-preset-clear="' + i + '" style="min-height:44px;min-width:56px;font-size:12px;">✕</button>' : '') +
+            (s ? '<button type="button" class="q-btn q-btn-coral" data-preset-clear="' + i + '" style="min-height:44px;min-width:56px;font-size:12px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' : '') +
           '</div>' +
         '</div>'
       );
@@ -13385,7 +13394,7 @@
     if (!strip) {
       strip = document.createElement('div');
       strip.id = 'ddTurnOrderStrip';
-      strip.style.cssText = 'display:none;align-items:center;gap:4px;flex-wrap:nowrap;overflow-x:auto;padding:4px 6px;margin-bottom:4px;border-radius:8px;background:rgba(15,10,32,0.88);border:1px solid rgba(168,85,247,0.34);font-size:11px;scrollbar-width:none;';
+      strip.style.cssText = 'display:none;align-items:center;gap:4px;flex-wrap:nowrap;overflow-x:auto;padding:4px 18px 4px 6px;margin-bottom:4px;border-radius:8px;background:rgba(15,10,32,0.88);border:1px solid rgba(168,85,247,0.34);font-size:11px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 90%,transparent 100%);mask-image:linear-gradient(90deg,#000 0%,#000 90%,transparent 100%);';
       host.insertBefore(strip, host.firstChild);
     }
 
@@ -13402,11 +13411,11 @@
     const pills = entries.map(function (e, idx) {
       const bg = e.isHero ? 'rgba(59,130,246,0.24)' : 'rgba(225,29,72,0.26)';
       const bd = e.isCurrent ? '#fde047' : (e.isHero ? 'rgba(96,165,250,0.55)' : 'rgba(251,113,133,0.55)');
-      const tag = e.isCurrent ? '▶ ' : (idx + 1) + '.';
+      const tag = e.isCurrent ? '<svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:-1px;margin-right:2px"><path d="M4 2.5L13.5 8 4 13.5V2.5z"/></svg>' : (idx + 1) + '.';
       return (
         '<span title="' + e.name + ' · ' + spdLbl + e.spd + ' · HP ' + e.hpPct + '%" ' +
         'style="display:inline-flex;align-items:center;gap:3px;white-space:nowrap;padding:2px 6px;border-radius:99px;background:' + bg + ';border:1.5px solid ' + bd + ';color:#f8fafc;font-weight:' + (e.isCurrent ? '900' : '700') + ';">' +
-        tag + e.name + ' <em style="font-style:normal;color:#fde68a;font-size:10px;">⚡' + e.spd + '</em></span>'
+        tag + '<span style="display:inline-block;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;">' + e.name + '</span> <em style="font-style:normal;color:#fde68a;font-size:10px;flex-shrink:0;">⚡' + e.spd + '</em></span>'
       );
     }).join('');
     strip.innerHTML = '<span style="color:#c4b5fd;font-weight:800;white-space:nowrap;margin-right:2px;">' + (en ? '⏱️ Order' : '⏱️ 顺位') + '</span>' + pills;
@@ -14247,6 +14256,7 @@
     return {
       diffId: dKey,
       diffZh: spec.zh || dKey,
+      diffEn: spec.en || ({ apprentice: 'Apprentice (Lv.1)', veteran: 'Veteran (Lv.3)', champion: 'Champion (Lv.5)', darkest: 'Darkest (Lv.6)' }[dKey] || spec.zh || dKey),
       floors: floors,
       hpMul: Number(spec.hpMul || 1),
       dmgMul: Number(spec.dmgMul || 1),
@@ -14321,7 +14331,7 @@
     bar.innerHTML =
       '<div class="dd-ei-top">' +
         '<div><b>🧭 ' + (isEn ? 'Expedition Intel' : '远征情报与补给预估') + '</b> · ' +
-          '<b style="color:#93c5fd">' + info.diffZh + '</b> · ' + info.floors + (isEn ? 'F' : ' 层') +
+          '<b style="color:#93c5fd">' + (isEn ? info.diffEn : info.diffZh) + '</b> · ' + info.floors + (isEn ? 'F' : ' 层') +
         '</div>' +
         '<span class="dd-ei-badge ' + info.matchupTier + '">' + badgeText + ' (Lv.' + info.avgLv + '/' + info.recLv + ')</span>' +
       '</div>' +
@@ -14861,7 +14871,7 @@
       input.setAttribute('aria-label', en ? 'Search Codex entries' : '搜索图鉴条目');
     }
     if (clearBtn) {
-      clearBtn.textContent = en ? '✕ Clear' : '✕ 清空';
+      clearBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg> ' + (en ? 'Clear' : '清空');
     }
   }
 
@@ -15059,219 +15069,325 @@
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_dungeon_loot_summary.js === */
-/**
- * Overload: Chibi-Dungeon — M5_R57 Dungeon Loot Haul Summary, Rarity Color-Coding & Live Bag Counter
- * Renders #ddLootHaulSummaryBar inside #cPaneLoot with live gold/ore/heirloom totals,
- * rarity breakdown, estimated liquidation value, room exploration progress, rarity-sorted items,
- * and live item count badge on #cTabLoot.
- * Zero MutationObserver, zero backdrop-filter, mobile-safe layout.
- */
+// Dungeon Live Loot Haul Summary — Full Stats, Affixes, Tap-to-Expand & Real-Time Equip (ZH/EN)
 (function (global) {
   'use strict';
 
-  var STYLE_ID = 'ddDungeonLootSummaryStyles';
-
-  var RARITY_META = {
-    mythic:    { order: 0, zh: '神话', en: 'Mythic',    color: '#fb7185', bg: 'rgba(244,63,94,0.18)',  border: 'rgba(251,113,133,0.52)', estGold: 320 },
-    legendary: { order: 1, zh: '传说', en: 'Legendary', color: '#fbbf24', bg: 'rgba(245,158,11,0.18)', border: 'rgba(251,191,36,0.52)',  estGold: 180 },
-    epic:      { order: 2, zh: '史诗', en: 'Epic',      color: '#c084fc', bg: 'rgba(168,85,247,0.18)', border: 'rgba(192,132,252,0.5)',  estGold: 95  },
-    rare:      { order: 3, zh: '精良', en: 'Rare',      color: '#38bdf8', bg: 'rgba(56,189,248,0.16)', border: 'rgba(56,189,248,0.48)',  estGold: 45  },
-    uncommon:  { order: 4, zh: '优秀', en: 'Uncommon',  color: '#4ade80', bg: 'rgba(74,222,128,0.15)', border: 'rgba(74,222,128,0.45)',  estGold: 20  }
+  const RARITY_ORDER = ['mythic', 'legendary', 'epic', 'rare', 'uncommon', 'common'];
+  const RARITY_META = {
+    mythic:    { zh: '神话', en: 'Mythic',    color: '#ff6b6b', bg: 'rgba(255,107,107,0.16)', val: 260 },
+    legendary: { zh: '传说', en: 'Legendary', color: '#f5b041', bg: 'rgba(245,176,65,0.16)',  val: 170 },
+    epic:      { zh: '史诗', en: 'Epic',      color: '#c084fc', bg: 'rgba(192,132,252,0.16)', val: 95  },
+    rare:      { zh: '精良', en: 'Rare',      color: '#60a5fa', bg: 'rgba(96,165,250,0.16)',  val: 45  },
+    uncommon:  { zh: '优秀', en: 'Uncommon',  color: '#4ade80', bg: 'rgba(74,222,128,0.15)',  val: 22  },
+    common:    { zh: '普通', en: 'Common',    color: '#cbd5e1', bg: 'rgba(203,213,225,0.12)', val: 10  },
   };
-  var RARITY_ORDER = ['mythic', 'legendary', 'epic', 'rare', 'uncommon'];
 
-  function escHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+  const SLOT_LABEL = {
+    hat:      { zh: '帽子',   en: 'Hat' },
+    weapon_l: { zh: '主手',   en: 'L-Wpn' },
+    weapon_r: { zh: '副手',   en: 'R-Wpn' },
+    clothes:  { zh: '护甲',   en: 'Armor' },
+    bracer:   { zh: '护腕',   en: 'Bracer' },
+    pants:    { zh: '腿甲',   en: 'Pants' },
+    boots:    { zh: '战靴',   en: 'Boots' },
+    earring:  { zh: '耳坠',   en: 'Earring' },
+    acc_l:    { zh: '左饰',   en: 'L-Acc' },
+    acc_r:    { zh: '右饰',   en: 'R-Acc' },
+  };
+
+  const STAT_META = {
+    maxHp:           { zh: '生命',     en: 'HP',        pct: false },
+    dmgPct:          { zh: '伤害',     en: 'DMG',       pct: true  },
+    crit:            { zh: '暴击',     en: 'CRIT',      pct: true  },
+    acc:             { zh: '命中',     en: 'ACC',       pct: false },
+    prot:            { zh: '护甲',     en: 'PROT',      pct: true  },
+    dodge:           { zh: '闪避',     en: 'DODGE',     pct: false },
+    spd:             { zh: '速度',     en: 'SPD',       pct: false },
+    reactDmgPct:     { zh: '反应伤',   en: 'React',     pct: true  },
+    stressResist:    { zh: '抗压',     en: 'StressRes', pct: true  },
+    stressTakenPct:  { zh: '承压',     en: 'StressIn',  pct: true  },
+    healPct:         { zh: '治疗',     en: 'Heal',      pct: true  },
+    lifesteal:       { zh: '吸血',     en: 'Leech',     pct: true  },
+    deathblowResist: { zh: '死门抗',   en: 'DBRes',     pct: true  },
+    goldBonus:       { zh: '金币',     en: 'Gold',      pct: true  },
+    virtueBonus:     { zh: '美德',     en: 'Virtue',    pct: true  },
+    lowLightCrit:    { zh: '暗暴',     en: 'DarkCrit',  pct: true  },
+    lowLightDmg:     { zh: '暗伤',     en: 'DarkDMG',   pct: true  },
+    riposteBonus:    { zh: '反击',     en: 'Riposte',   pct: true  },
+    res_bleed:       { zh: '流血抗',   en: 'BleedRes',  pct: true  },
+    res_blight:      { zh: '瘟疫抗',   en: 'BlightRes', pct: true  },
+    res_burn:        { zh: '灼烧抗',   en: 'BurnRes',   pct: true  },
+    res_stun:        { zh: '眩晕抗',   en: 'StunRes',   pct: true  },
+    res_debuff:      { zh: '减益抗',   en: 'DebuffRes', pct: true  },
+    res_move:        { zh: '位移抗',   en: 'MoveRes',   pct: true  },
+    skillHaste:      { zh: '技能急速', en: 'Haste',     pct: true  },
+    armorPen:        { zh: '穿甲',     en: 'ArmorPen',  pct: true  },
+    critDmgPct:      { zh: '暴伤',     en: 'CritDMG',   pct: true  },
+    procRate:        { zh: '触发率',   en: 'Proc',      pct: true  },
+    dotDmgPct:       { zh: '持续伤',   en: 'DoT',       pct: true  },
+    debuffChance:    { zh: '减益率',   en: 'Debuff',    pct: true  },
+    stunChance:      { zh: '眩晕率',   en: 'Stun',      pct: true  },
+    bleedChance:     { zh: '流血率',   en: 'Bleed',     pct: true  },
+    blightChance:    { zh: '瘟疫率',   en: 'Blight',    pct: true  },
+    burnChance:      { zh: '灼烧率',   en: 'Burn',      pct: true  },
+    dmgMin:          { zh: '最小攻',   en: 'MinDMG',    pct: false },
+    dmgMax:          { zh: '最大攻',   en: 'MaxDMG',    pct: false },
+    stressHealPct:   { zh: '减压',     en: 'DeStress',  pct: true  },
+    scoutChance:     { zh: '侦查率',   en: 'Scout',     pct: true  },
+    trapDisarm:      { zh: '拆陷',     en: 'Trap',      pct: true  },
+    critDmg:         { zh: '爆伤',     en: 'CritDMG',   pct: true  },
+    statusPotency:   { zh: '异常效能', en: 'Potency',   pct: true  },
+    executeBonus:    { zh: '斩杀',     en: 'Execute',   pct: true  },
+    bonusVsMarked:   { zh: '标记增伤', en: 'vsMarked',  pct: true  },
+    armorPierce:     { zh: '破甲穿透', en: 'Pierce',    pct: false },
+    stressTakenPct:  { zh: '承压',     en: 'StressTkn', pct: true,  negWhenPos: true },
+    critTakenPct:    { zh: '受暴增伤', en: 'CritTkn',   pct: true,  negWhenPos: true },
+    rxSelfStress:    { zh: '反应自压', en: 'RxStress',  pct: false, negWhenPos: true },
+    actSelfHpPct:    { zh: '行动自损', en: 'ActSelfHP', pct: true,  negWhenPos: true },
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function injectStyles() {
-    if (typeof document === 'undefined' || !document.head) return;
-    if (document.getElementById(STYLE_ID)) return;
-    var st = document.createElement('style');
-    st.id = STYLE_ID;
-    st.textContent = [
-      '#ddLootHaulSummaryBar{display:flex;flex-direction:column;gap:5px;padding:7px 9px;margin-bottom:6px;border-radius:8px;background:rgba(15,23,42,0.92);border:1px solid rgba(250,204,21,0.32);box-sizing:border-box;max-width:100%;}',
-      '.dd-loot-sum-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11.5px;color:#f8fafc;}',
-      '.dd-loot-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:6px;background:rgba(30,41,59,0.88);border:1px solid rgba(148,163,184,0.28);font-weight:700;font-size:11px;white-space:nowrap;}',
-      '.dd-loot-chip.gold{color:#fde047;border-color:rgba(250,204,21,0.42);}',
-      '.dd-loot-chip.est{color:#86efac;border-color:rgba(74,222,128,0.4);}',
-      '.dd-loot-chip.room{color:#7dd3fc;border-color:rgba(56,189,248,0.38);}',
-      '.dd-loot-sum-rarities{display:flex;flex-wrap:wrap;gap:4px;align-items:center;}',
-      '.dd-loot-rar-pill{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:800;border:1px solid transparent;white-space:nowrap;}',
-      '.dd-loot-item-list{display:flex;flex-direction:column;gap:4px;max-width:100%;box-sizing:border-box;}',
-      '.dd-loot-item-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 7px;border-radius:6px;background:rgba(20,16,40,0.84);border-left:3px solid #94a3b8;font-size:11.5px;box-sizing:border-box;max-width:100%;}',
-      '.dd-loot-item-main{display:flex;align-items:center;gap:5px;min-width:0;flex:1 1 auto;overflow:hidden;}',
-      '.dd-loot-item-name{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
-      '.dd-loot-item-set{font-size:10.5px;color:#cbd5e1;white-space:nowrap;flex-shrink:0;}',
-      '.dd-loot-item-val{font-size:10.5px;color:#fde68a;font-weight:700;white-space:nowrap;flex-shrink:0;}',
-      '.dd-loot-empty{padding:8px 6px;font-size:11.5px;color:#94a3b8;text-align:center;}'
-    ].join('');
-    document.head.appendChild(st);
-  }
-
-  function normalizeRarity(r) {
-    var k = String(r || 'uncommon').toLowerCase();
-    return RARITY_META[k] ? k : 'uncommon';
-  }
-
-  function computeLootSummary(exp, equipById) {
-    var e = exp || {};
-    var db = equipById || (global && global.DD_EQUIP_BY_ID) || {};
-    var rawItems = Array.isArray(e.lootItems) ? e.lootItems : [];
-    var counts = { mythic: 0, legendary: 0, epic: 0, rare: 0, uncommon: 0 };
-    var estGearGold = 0;
-    var items = [];
-
-    for (var i = 0; i < rawItems.length; i++) {
-      var id = rawItems[i];
-      var it = db[id];
-      if (!it) continue;
-      var rar = normalizeRarity(it.rarity);
-      var meta = RARITY_META[rar];
-      counts[rar] = (counts[rar] || 0) + 1;
-      estGearGold += meta.estGold;
-      var sid = it.setId || it.infusedSetId || '';
-      var setDef = (sid && global.DD_SET_BY_ID && Object.prototype.hasOwnProperty.call(global.DD_SET_BY_ID, sid)) ? global.DD_SET_BY_ID[sid] : null;
-      items.push({
-        id: id,
-        name: it.name || id,
-        nameEn: it.en_name || it.nameEn || '',
-        setZh: it.setZh || it.infusedSetZh || (setDef && setDef.zh) || '',
-        setEn: it.setEn || it.infusedSetEn || (setDef && (setDef.en || setDef.nameEn)) || '',
-        implicitZh: it.implicitZh || '',
-        implicitEn: it.implicitEn || '',
-        slot: it.slot || '',
-        rarity: rar,
-        order: meta.order,
-        estGold: meta.estGold
-      });
+  function formatStatChipsRich(statsObj, isEn) {
+    if (!statsObj || typeof statsObj !== 'object') return [];
+    const out = [];
+    const keys = Object.keys(statsObj);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      const v = Number(statsObj[k]);
+      if (!Number.isFinite(v) || v === 0) continue;
+      const m = STAT_META[k];
+      const lbl = m ? (isEn ? m.en : m.zh) : k;
+      const isNeg = (m && m.negWhenPos) ? (v > 0) : (v < 0);
+      const dispNum = (k === 'lifesteal' && Math.abs(v) < 1) ? Math.round(v * 100) : v;
+      const sign = dispNum > 0 ? '+' : '';
+      const unit = ((m && m.pct) || (k === 'lifesteal' && Math.abs(v) < 1)) ? '%' : '';
+      out.push({ text: `${lbl} ${sign}${dispNum}${unit}`, isNeg });
     }
+    out.sort((a, b) => Number(a.isNeg) - Number(b.isNeg));
+    return out;
+  }
 
-    items.sort(function (a, b) {
-      if (a.order !== b.order) return a.order - b.order;
-      return String(a.name).localeCompare(String(b.name));
-    });
+  function formatStatChips(statsObj, isEn) {
+    return formatStatChipsRich(statsObj, isEn).map(x => x.text);
+  }
 
-    var rooms = (e.map && Array.isArray(e.map.rooms)) ? e.map.rooms : (Array.isArray(e.rooms) ? e.rooms : []);
-    var visitedRooms = 0;
-    for (var ri = 0; ri < rooms.length; ri++) {
-      if (rooms[ri] && rooms[ri].visited) visitedRooms++;
+  function computeHaulSummary(exp, eqById) {
+    const safeExp = exp || {};
+    const items = Array.isArray(safeExp.lootItems) ? safeExp.lootItems : [];
+    const counts = { mythic: 0, legendary: 0, epic: 0, rare: 0, uncommon: 0, common: 0 };
+    let estItemGold = 0;
+    const resolved = [];
+    for (let i = 0; i < items.length; i++) {
+      const id = items[i];
+      const it = (eqById && eqById[id]) ? eqById[id] : null;
+      const r = (it && it.rarity && counts[it.rarity] !== undefined) ? it.rarity : 'common';
+      counts[r]++;
+      const meta = RARITY_META[r] || RARITY_META.common;
+      const val = (it && Number.isFinite(it.sellGold)) ? it.sellGold : meta.val;
+      estItemGold += val;
+      resolved.push({ id, it, rarity: r, meta, val, idx: i });
     }
-
-    var gold = Math.max(0, Math.round(Number(e.lootGold || 0)));
-    var ore = Math.max(0, Math.round(Number(e.lootOre || 0)));
-    var heirlooms = Math.max(0, Math.round(Number(e.lootHeirlooms || 0)));
-
+    const rooms = (safeExp.map && Array.isArray(safeExp.map.rooms))
+      ? safeExp.map.rooms
+      : (Array.isArray(safeExp.rooms) ? safeExp.rooms : []);
+    const visitedRooms = rooms.filter(r => r && r.visited).length;
+    const totalRooms = rooms.length || 12;
+    const gold = Number(safeExp.lootGold || 0);
+    const ore = Number(safeExp.lootOre || 0);
+    const heirlooms = Number(safeExp.lootHeirlooms || safeExp.pendingHeirlooms || 0);
     return {
-      gold: gold,
-      ore: ore,
-      heirlooms: heirlooms,
+      gold,
+      ore,
+      heirlooms,
       itemCount: items.length,
-      counts: counts,
-      estGearGold: estGearGold,
-      totalEstGold: gold + estGearGold,
-      floor: Number(e.floor || 1),
-      visitedRooms: visitedRooms,
-      totalRooms: rooms.length,
-      items: items
+      estItemGold,
+      totalEstGold: gold + estItemGold,
+      counts,
+      resolved,
+      floor: Number(safeExp.floor || 1),
+      visitedRooms,
+      totalRooms,
     };
   }
 
-  function renderLootPaneHtml(exp, equipById, isEn) {
-    injectStyles();
-    var en = !!isEn;
-    var sum = computeLootSummary(exp, equipById);
-
-    var topChips = [
-      '<span class="dd-loot-chip gold">🪙 +' + sum.gold + 'G</span>',
-      '<span class="dd-loot-chip">📦 ' + (en ? (sum.itemCount + ' Gear') : ('装备 ' + sum.itemCount + ' 件')) + '</span>',
-      '<span class="dd-loot-chip est">💰 ' + (en ? ('Est. ' + sum.totalEstGold + 'G') : ('总估值 ≈ ' + sum.totalEstGold + 'G')) + '</span>'
-    ];
-    if (sum.ore > 0) {
-      topChips.push('<span class="dd-loot-chip">⚒️ +' + sum.ore + '</span>');
+  function findEquippedOwner(itemId, partyHeroes) {
+    if (!itemId || !Array.isArray(partyHeroes)) return null;
+    for (let i = 0; i < partyHeroes.length; i++) {
+      const h = partyHeroes[i];
+      if (!h || !h.equipment) continue;
+      const slots = Object.keys(h.equipment);
+      for (let j = 0; j < slots.length; j++) {
+        if (h.equipment[slots[j]] === itemId) {
+          return { hero: h, slotId: slots[j] };
+        }
+      }
     }
-    if (sum.heirlooms > 0) {
-      topChips.push('<span class="dd-loot-chip">🏺 +' + sum.heirlooms + '</span>');
-    }
-    if (sum.totalRooms > 0) {
-      topChips.push('<span class="dd-loot-chip room">🗺️ ' + (en ? ('F' + sum.floor + ' · ' + sum.visitedRooms + '/' + sum.totalRooms) : ('第' + sum.floor + '层 · ' + sum.visitedRooms + '/' + sum.totalRooms + '房')) + '</span>');
+    return null;
+  }
+
+  function renderLootPaneHtml(exp, eqById, isEn, opts) {
+    const s = computeHaulSummary(exp, eqById);
+    const o = opts || {};
+    const partyHeroes = Array.isArray(o.partyHeroes) ? o.partyHeroes : [];
+    const inCombat = Boolean(o.inCombat);
+    const vault = Array.isArray(o.vault) ? o.vault : [];
+    const liveGold = Number.isFinite(o.liveGold) ? o.liveGold : null;
+    const canEquipFn = typeof o.canEquipFn === 'function' ? o.canEquipFn : null;
+    const setsById = o.setsById || {};
+
+    const breakdownBadges = RARITY_ORDER
+      .filter(r => s.counts[r] > 0)
+      .map(r => {
+        const m = RARITY_META[r];
+        return `<span class="dd-loot-chip" style="border-color:${m.color};background:${m.bg};color:${m.color};">${isEn ? m.en : m.zh} ×${s.counts[r]}</span>`;
+      }).join('');
+
+    const liveCredTag = isEn ? 'Live Credited' : '已实时入账';
+    const liveBalPill = liveGold !== null
+      ? `<span class="dd-loot-pill dd-loot-bal">💰 ${isEn ? 'Bal' : '余额'} ${liveGold}G</span>`
+      : '';
+
+    const summaryCard = `
+      <div class="dd-loot-summary-card" id="ddLootSummaryCard">
+        <div class="dd-loot-summary-row">
+          <span class="dd-loot-pill dd-loot-gold">🪙 +${s.gold}G <em class="dd-loot-live-tag">${liveCredTag}</em></span>
+          ${liveBalPill}
+          <span class="dd-loot-pill dd-loot-items">📦 ${isEn ? `${s.itemCount} Gear` : `装备 ${s.itemCount} 件`}</span>
+          <span class="dd-loot-pill dd-loot-est">💰 ${isEn ? `Haul ≈ ${s.totalEstGold}G` : `总估值 ≈ ${s.totalEstGold}G`}</span>
+        </div>
+        <div class="dd-loot-summary-row dd-loot-summary-sub">
+          ${s.ore > 0 ? `<span class="dd-loot-pill">⚒️ +${s.ore}</span>` : ''}
+          ${s.heirlooms > 0 ? `<span class="dd-loot-pill">🏛️ +${s.heirlooms}</span>` : ''}
+          <span class="dd-loot-pill">🗺️ ${isEn ? `F${s.floor} · ${s.visitedRooms}/${s.totalRooms} Rooms` : `第${s.floor}层 · ${s.visitedRooms}/${s.totalRooms}房`}</span>
+        </div>
+        ${breakdownBadges ? `<div class="dd-loot-rarity-bar">${breakdownBadges}</div>` : ''}
+      </div>
+    `;
+
+    if (s.resolved.length === 0) {
+      return summaryCard + `<div class="dd-loot-empty">${isEn ? 'No gear looted yet — defeats, chests, and curios credit Gold & Gear in real time.' : '尚未拾取装备——战斗掉落、宝箱与奇物的金币和装备都会实时入账，可随时穿戴或消费。'}</div>`;
     }
 
-    var rarPills = [];
-    for (var i = 0; i < RARITY_ORDER.length; i++) {
-      var rk = RARITY_ORDER[i];
-      var cnt = sum.counts[rk] || 0;
-      if (cnt <= 0) continue;
-      var rm = RARITY_META[rk];
-      rarPills.push(
-        '<span class="dd-loot-rar-pill" style="color:' + rm.color + ';background:' + rm.bg + ';border-color:' + rm.border + ';">' +
-          escHtml(en ? rm.en : rm.zh) + ' ×' + cnt +
-        '</span>'
-      );
-    }
+    const sorted = s.resolved.slice().sort((a, b) => {
+      const ra = RARITY_ORDER.indexOf(a.rarity);
+      const rb = RARITY_ORDER.indexOf(b.rarity);
+      if (ra !== rb) return ra - rb;
+      return b.idx - a.idx;
+    });
 
-    var summaryHtml =
-      '<div id="ddLootHaulSummaryBar">' +
-        '<div class="dd-loot-sum-top">' + topChips.join('') + '</div>' +
-        (rarPills.length ? '<div class="dd-loot-sum-rarities">' + rarPills.join('') + '</div>' : '') +
-      '</div>';
+    const listHtml = sorted.map((entry, rowIdx) => {
+      const it = entry.it;
+      const name = it ? (isEn ? (it.en_name || it.enName || it.nameEn || it.id) : (it.name || it.id)) : entry.id;
+      const slotInfo = it && it.slot ? (SLOT_LABEL[it.slot] || { zh: it.slotZh || it.slot, en: it.slot }) : null;
+      const slotTxt = slotInfo ? (isEn ? slotInfo.en : slotInfo.zh) : '';
+      const statChips = it ? formatStatChipsRich(it.stats, isEn) : [];
+      const statsLine = statChips.length
+        ? statChips.map(st => `<span class="dd-loot-stat-chip ${st.isNeg ? 'dd-loot-stat-neg' : 'dd-loot-stat-pos'}">${esc(st.text)}</span>`).join('')
+        : `<span class="dd-loot-stat-chip dd-loot-stat-muted">${isEn ? 'Utility Relic' : '特殊圣物'}</span>`;
 
-    if (!sum.items.length) {
-      return summaryHtml +
-        '<div class="dd-loot-empty">' +
-          (en ? 'No gear looted yet — defeat enemies or open curios/vaults to collect loot.' : '尚未拾取装备，击败遭遇战或开启秘宝宝库即可收获战利品。') +
-        '</div>';
-    }
+      // Extra sub-line: set / infusedSet / uniqueMech / implicit / heroRestrict
+      const subParts = [];
+      const setId = it && (it.infusedSetId || it.setId);
+      const setObj = setId && setsById[setId] ? setsById[setId] : null;
+      const setLabel = setObj
+        ? (isEn ? (setObj.en_name || setObj.nameEn || setObj.zh_name || setObj.name) : (setObj.zh_name || setObj.name))
+        : (it && (isEn ? (it.setEn || it.setZh) : it.setZh));
+      if (setLabel) subParts.push(`<span class="dd-loot-sub-tag dd-loot-sub-set">★ ${isEn ? 'Set' : '套装'}: ${esc(setLabel)}</span>`);
+      const mechTxt = it && (isEn ? (it.mechEn || it.uniqueMechEn || it.traitEn || '') : (it.mechZh || it.uniqueMech || it.traitZh));
+      if (mechTxt) subParts.push(`<span class="dd-loot-sub-tag dd-loot-sub-mech">⚡ ${esc(mechTxt)}</span>`);
+      const impTxt = it && (isEn ? (it.implicitEn || it.affixEn || '') : (it.implicitZh || it.affixZh));
+      if (impTxt) subParts.push(`<span class="dd-loot-sub-tag dd-loot-sub-imp">◈ ${esc(impTxt)}</span>`);
+      const restrictTxt = it && (isEn ? (it.heroRestrict || it.heroRestrictZh) : (it.heroRestrictZh || it.heroRestrict));
+      if (restrictTxt) subParts.push(`<span class="dd-loot-sub-tag dd-loot-sub-res">🔒 ${isEn ? 'Only' : '专属'}: ${esc(restrictTxt)}</span>`);
 
-    var SLOT_EN = { weapon: 'Weapon', offhand: 'Offhand', helm: 'Helm', armor: 'Armor', legs: 'Legs', boots: 'Boots', ring: 'Ring', amulet: 'Amulet', charm: 'Charm', signet: 'Signet', trinket: 'Trinket' };
-    var rowsHtml = sum.items.map(function (item) {
-      var rm = RARITY_META[item.rarity] || RARITY_META.uncommon;
-      var rawSet = en ? (item.setEn || '') : (item.setZh || '');
-      var setLabel = rawSet ? ('[' + escHtml(rawSet) + ']') : '';
-      var rawImp = en ? (item.implicitEn || item.implicitZh) : item.implicitZh;
-      var impLabel = rawImp ? ('<span class="dd-loot-item-set" style="color:#d8b4fe;">' + escHtml(rawImp) + '</span>') : '';
-      var dispName = en
-        ? (item.nameEn || (item.setEn ? (item.setEn + ' ' + (SLOT_EN[item.slot] || 'Gear')) : (rm.en + ' ' + (SLOT_EN[item.slot] || 'Gear'))))
-        : item.name;
-      return (
-        '<div class="dd-loot-item-row" data-rarity="' + escHtml(item.rarity) + '" style="border-left-color:' + rm.color + ';">' +
-          '<div class="dd-loot-item-main">' +
-            '<span class="dd-loot-rar-pill" style="color:' + rm.color + ';background:' + rm.bg + ';border-color:' + rm.border + ';">' + escHtml(en ? rm.en : rm.zh) + '</span>' +
-            '<span class="dd-loot-item-name" style="color:' + rm.color + ';">' + escHtml(dispName) + '</span>' +
-            (setLabel ? '<span class="dd-loot-item-set">' + setLabel + '</span>' : '') +
-            impLabel +
-          '</div>' +
-          '<span class="dd-loot-item-val">≈' + item.estGold + 'G</span>' +
-        '</div>'
-      );
+      const owner = findEquippedOwner(entry.id, partyHeroes);
+      const inVault = vault.indexOf(entry.id) >= 0;
+      const ownerHeroName = owner
+        ? (isEn ? (owner.hero.en_name || owner.hero.name || owner.hero.id) : (owner.hero.zh_name || owner.hero.name || owner.hero.id))
+        : '';
+
+      let actionBtnHtml = '';
+      if (owner) {
+        actionBtnHtml = `<span class="dd-loot-equipped-tag" title="${esc(ownerHeroName)}">✅ ${isEn ? 'Equipped' : '已装备'} · ${esc(ownerHeroName)}</span>`;
+      } else if (inVault && partyHeroes.length > 0) {
+        const cls = inCombat ? 'dd-loot-equip-btn dd-loot-equip-locked' : 'dd-loot-equip-btn';
+        const lbl = isEn ? 'Equip' : '穿戴';
+        actionBtnHtml = `<button type="button" class="${cls}" data-loot-equip-toggle="${rowIdx}" data-loot-item-id="${esc(entry.id)}" data-loot-in-combat="${inCombat ? '1' : '0'}">🛡️ ${lbl}</button>`;
+      }
+
+      // Build inline 4-hero quick-equip picker
+      let heroPickerHtml = '';
+      if (!owner && inVault && partyHeroes.length > 0 && it) {
+        const heroBtns = partyHeroes.map(h => {
+          const hName = isEn ? (h.en_name || h.name || h.id) : (h.zh_name || h.name || h.id);
+          const compat = !canEquipFn || canEquipFn(it, it.slot, h.id);
+          const curId = h.equipment ? h.equipment[it.slot] : null;
+          const curIt = curId && eqById ? eqById[curId] : null;
+          const curLbl = curIt ? (isEn ? (curIt.en_name || curIt.name) : curIt.name) : (isEn ? 'Empty' : '空槽');
+          return `<button type="button" class="dd-loot-hero-pick-btn${compat ? '' : ' disabled'}" ${compat ? '' : 'disabled'} data-loot-equip-hero="${esc(h.uid)}" data-loot-equip-item="${esc(entry.id)}"><b>${esc(hName)}</b><small>${esc(curLbl)}</small></button>`;
+        }).join('');
+        heroPickerHtml = `<div class="dd-loot-hero-picker" data-loot-picker-for="${rowIdx}">${heroBtns}</div>`;
+      }
+
+      // Expandable detail drawer
+      const srcLine = it && (isEn ? (it.bossEn || '') : it.bossZh)
+        ? (isEn ? `Drop: ${it.bossEn || (isEn ? (it.bossEn || '') : it.bossZh)}` : `掉落来源：${(isEn ? (it.bossEn || '') : it.bossZh)}`)
+        : (it && it.regionZh ? (isEn ? `Region: ${it.regionEn || it.regionZh}` : `出产区域：${it.regionZh}`) : '');
+      const setDetail = setObj
+        ? (isEn
+            ? [setObj.bonus2En || setObj.b2En, setObj.bonus4En || setObj.b4En].filter(Boolean).join(' · ')
+            : [setObj.bonus2Zh || setObj.b2Zh, setObj.bonus4Zh || setObj.b4Zh].filter(Boolean).join(' · '))
+        : '';
+      const detailHtml = `
+        <div class="dd-loot-detail" data-loot-detail-for="${rowIdx}">
+          ${srcLine ? `<div>📍 ${esc(srcLine)}</div>` : ''}
+          ${setDetail ? `<div>★ ${esc(setDetail)}</div>` : ''}
+          <div>💰 ${isEn ? `Est. Value: ≈${entry.val}G · Real-time in Vault` : `参考估值：≈${entry.val}G · 已实时进入仓库，脱战可随时穿戴`}</div>
+        </div>
+      `;
+
+      return `
+        <div class="dd-loot-card" style="border-left-color:${entry.meta.color};" data-loot-card="${rowIdx}">
+          <div class="dd-loot-card-head" data-loot-expand="${rowIdx}">
+            <span class="dd-loot-rtag" style="color:${entry.meta.color};background:${entry.meta.bg};">${isEn ? entry.meta.en : entry.meta.zh}</span>
+            ${slotTxt ? `<span class="dd-loot-slot-badge">${esc(slotTxt)}</span>` : ''}
+            <span class="dd-loot-name" title="${esc(name)}">${esc(name)}</span>
+            <span class="dd-loot-val">≈${entry.val}G</span>
+          </div>
+          <div class="dd-loot-stats-row" data-loot-expand="${rowIdx}">
+            <div class="dd-loot-stats-chips">${statsLine}</div>
+            ${actionBtnHtml ? `<div class="dd-loot-card-act">${actionBtnHtml}</div>` : ''}
+          </div>
+          ${subParts.length ? `<div class="dd-loot-sub-row" data-loot-expand="${rowIdx}">${subParts.join('')}</div>` : ''}
+          ${heroPickerHtml}
+          ${detailHtml}
+        </div>
+      `;
     }).join('');
 
-    return summaryHtml + '<div class="dd-loot-item-list">' + rowsHtml + '</div>';
+    return `${summaryCard}<div class="dd-loot-list">${listHtml}</div>`;
   }
 
   function syncLootTabBadge(exp, isEn) {
-    if (typeof document === 'undefined') return false;
-    var tab = document.getElementById('cTabLoot');
-    if (!tab) return false;
-    var n = (exp && Array.isArray(exp.lootItems)) ? exp.lootItems.length : 0;
-    var base = isEn ? '🎁 Loot' : '🎁 战利品';
-    var nextText = n > 0 ? (base + ' (' + n + ')') : base;
-    if (tab.textContent !== nextText) {
-      tab.textContent = nextText;
-    }
-    return true;
+    const btn = document.querySelector('#cSubTabBar .c-subtab[data-ctab="loot"]');
+    if (!btn) return;
+    const n = (exp && Array.isArray(exp.lootItems)) ? exp.lootItems.length : 0;
+    const base = isEn ? '🎁 Loot' : '🎁 战利品';
+    btn.textContent = n > 0 ? `${base} (${n})` : base;
   }
 
   global.DDDungeonLootSummary = {
-    version: 'm5_r57',
-    RARITY_META: RARITY_META,
-    computeLootSummary: computeLootSummary,
-    renderLootPaneHtml: renderLootPaneHtml,
-    syncLootTabBadge: syncLootTabBadge
+    computeHaulSummary,
+    renderLootPaneHtml,
+    syncLootTabBadge,
+    formatStatChips,
+    RARITY_META,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -20867,7 +20983,7 @@
     pop.innerHTML =
       '<div class="dd-ti-head">' +
         '<span style="color:' + info.color + ';">🔥 ' + info.torch + ' · ' + info.label + '</span>' +
-        '<button type="button" class="dd-ti-close" id="btnCloseTorchIntel">✕</button>' +
+        '<button type="button" class="dd-ti-close" id="btnCloseTorchIntel"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' +
       '</div>' +
       '<div class="dd-ti-row dd-ti-buff">★ ' + info.buff + '</div>' +
       '<div class="dd-ti-row dd-ti-risk">⚠ ' + info.risk + '</div>' +
@@ -22617,7 +22733,7 @@
       '<div style="width:min(560px,96vw);max-height:86vh;display:flex;flex-direction:column;border-radius:16px;background:linear-gradient(160deg,#1a1233 0%,#100b22 100%);border:1.5px solid rgba(168,85,247,0.55);color:#f8fafc;overflow:hidden;">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border-bottom:1px solid rgba(255,255,255,0.12);">' +
           '<strong id="ddChangelogModalTitle" style="font-size:15px;color:#fde68a;">' + (en ? ('📜 Changelog & Local Stats (' + CURRENT_VERSION + ')') : ('📜 版本日志 & 本地漏斗 (' + CURRENT_VERSION + ')')) + '</strong>' +
-          '<button type="button" id="btnCloseChangelogFunnel" class="q-btn q-btn-coral" style="min-height:44px;min-width:44px;padding:0 12px;">✕</button>' +
+          '<button type="button" id="btnCloseChangelogFunnel" class="q-btn q-btn-coral" style="min-height:44px;min-width:44px;padding:0 12px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' +
         '</div>' +
         '<div style="display:flex;gap:8px;padding:10px 14px 6px;">' +
           '<button type="button" id="ddTabChangelog" class="q-btn q-btn-gold" style="min-height:44px;flex:1;font-size:12.5px;">' + (en ? '📜 Changelog' : '📜 更新日志') + '</button>' +
@@ -22888,7 +23004,7 @@
         '<div style="width:min(440px,94vw);border-radius:16px;background:linear-gradient(160deg,#1a1233 0%,#100b22 100%);border:1.5px solid rgba(250,204,21,0.52);color:#f8fafc;overflow:hidden;">' +
           '<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid rgba(255,255,255,0.12);">' +
             '<strong style="font-size:15px;color:#fde68a;">' + (en ? '⌨️ Hotkeys & Layered WebAudio Guide' : '⌨️ 键鼠快捷键与音频分层说明') + '</strong>' +
-            '<button type="button" id="btnCloseHotkeyOverlay" class="q-btn q-btn-coral" style="min-height:44px;min-width:44px;padding:0 12px;">✕</button>' +
+            '<button type="button" id="btnCloseHotkeyOverlay" class="q-btn q-btn-coral" style="min-height:44px;min-width:44px;padding:0 12px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' +
           '</div>' +
           '<div style="padding:12px 14px;font-size:12.5px;line-height:1.65;">' +
             '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span><kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">1</kbd> – <kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">5</kbd></span><span>' + (en ? 'Quick-select combat skills 1–5' : '战斗中快速选中第 1–5 号技能') + '</span></div>' +

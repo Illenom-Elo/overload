@@ -155,6 +155,7 @@
       hook: 'on_attack_pre',
       name: '达贡深海压溃',
       descZh: '暗光 ≤35 增伤 +30% 并压碎护甲 -15%，穿戴者 +5 压力',
+      descEn: "<= 35 DMG boost +30% & PROT -15%, +5 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -172,6 +173,7 @@
       hook: 'on_hit',
       name: '海德深渊潮蚀',
       descZh: '对冻结/虚空目标附加剧毒（每回合5点·2回合）并自回 +6 生命，火把 -6',
+      descEn: "/ Void target Blight （ Each turn 5·2 T ） & +6 HP, Torch -6",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -189,6 +191,7 @@
       hook: 'on_turn_start',
       name: '黄衣之王疯语',
       descZh: '高压 ≥55 烙印敌方易伤 +25%（2回合），自身额外 +4 压力',
+      descEn: ">= 55 +25%（2 T ）, self bonus +4 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.stress || 0) < 55) return null;
@@ -208,6 +211,7 @@
       hook: 'on_hurt',
       name: '旧日沉睡梦魇',
       descZh: '受击拖慢攻击者速 -5 / 命 -12 并获 +8 护盾，火把 -7',
+      descEn: "When hit -5 / -12 & +8 Shield, Torch -7",
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -225,6 +229,7 @@
       hook: 'on_hit',
       name: '伏行混沌换位',
       descZh: '强行互换目标与敌方末尾站位并降闪 -14，自身 +4 压力',
+      descEn: "target & & -14, self +4 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -246,6 +251,7 @@
       hook: 'on_kill',
       name: '黑山羊血祭孕育',
       descZh: '击杀献祭自身 5 生命，令全体存活队友回复 +7 生命',
+      descEn: "On kill self 5 HP, restores +7 HP",
       run(state, ctx) {
         const { unit } = ctx;
         (state.heroes || []).forEach((h) => {
@@ -262,6 +268,7 @@
       hook: 'on_reaction',
       name: '万物归一门扉',
       descZh: '反应撕开时空裂隙追加 12 真伤并自身全部冷却 -1，承压 +6',
+      descEn: "Reaction 12 & self -1, +6",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -282,6 +289,7 @@
       hook: 'on_attack_pre',
       name: '盲目痴愚狂乱',
       descZh: '奇数回合增伤+32%、暴击+16%且火把-5；偶数回合伤害-12%并自身减压4',
+      descEn: "T DMG boost +32%、 Crit +16% & Torch -5; T DMG -12% & self Stress relief 4",
       run(state, ctx) {
         const { unit } = ctx;
         const torch = state.torch == null ? 60 : state.torch;
@@ -303,6 +311,7 @@
       hook: 'on_turn_start',
       name: '恩凯惰眠壁垒',
       descZh: '前排起手护甲 +20% 并减压 6，代价速度 -4',
+      descEn: "PROT +20% & Stress relief 6, SPD -4",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) > 2) return null;
@@ -315,18 +324,21 @@
     },
 
     rlyeh_abyss_eq_10: {
-      uniqueMechId: 'rly_m10',
-      hook: 'on_hit',
-      name: '风行者极寒割裂',
-      descZh: '暴击附加冻结并将目标吹退 1 格，自身1回合护甲 -10%',
+      uniqueMechId: 'rlyeh_m10',
+      hook: 'on_shield_shatter',
+      name: '拉莱耶星渊甲壳',
+      descZh: '护盾击碎时触发虚空坍缩：对攻击者造成 10 点真实伤害并自身减压 5，火炬 -8',
+      nameEn: "R'lyeh Star-Abyss Carapace",
+      descEn: "On Shield Shatter: deal 10 True DMG to attacker & relieve 5 Stress; Torch -8",
       run(state, ctx) {
-        const { unit, target, isCrit } = ctx;
-        if (!target || target.dead || target.isCorpse || !isCrit) return null;
-        if (!target.elements) target.elements = {};
-        target.elements.freeze = Math.max(target.elements.freeze || 0, 2);
-        safeMove(state, target, 1);
-        pushMod(unit, 'prot', -10, 1, '极风失衡', 'rly_m10:prot');
-        logMech(state, '❄️ [风行者极寒割裂] 暴击附加冻结并将目标吹退 1 格，自身1回合护甲 -10%！');
+        const { unit, attacker } = ctx;
+        if (attacker && !attacker.dead && !attacker.isCorpse) {
+          attacker.hp = Math.max(1, (attacker.hp || 1) - 10);
+        }
+        safeStress(state, unit, -5);
+        safeTorch(state, -8);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '虚空反噬' });
+        logMech(state, '🐙 [拉莱耶星渊甲壳] 护盾碎裂反噬攻击者 10 点真伤并减压 5，火炬 -8！');
         return { triggered: true };
       }
     },
@@ -337,6 +349,7 @@
       hook: 'on_turn_start',
       name: '死灵残页禁咒',
       descZh: '起手为敌方前排挂虚空（2回合），穿戴者 +5 压力',
+      descEn: "Void （2 T ）, +5 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         const living = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse);
@@ -355,6 +368,7 @@
       hook: 'on_hit',
       name: '黑曜触须缠绞',
       descZh: '将后排目标拉前 1 格并挂流血，自身1回合闪避 -5',
+      descEn: "target 1 & Bleed, self 1 T DODGE -5",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -372,6 +386,7 @@
       hook: 'on_hurt',
       name: '非欧魔方折跃',
       descZh: '受击空间折跃换位并获1回合闪避 +16，自身 +3 压力',
+      descEn: "When hit & 1 T DODGE +16, self +3 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         const oldRank = unit.rank || 1;
@@ -388,6 +403,7 @@
       hook: 'on_turn_start',
       name: '深海铜灯微芒',
       descZh: '极暗 ≤30 复燃火把 +10 且命中 +10，代价闪避 -6',
+      descEn: "<= 30 Torch +10 & On hit +10, DODGE -6",
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) > 30) return null;
@@ -400,16 +416,20 @@
     },
 
     rlyeh_abyss_eq_15: {
-      uniqueMechId: 'rly_l15',
+      uniqueMechId: 'rlyeh_l15',
       hook: 'on_kill',
-      name: '黄印狂热加速',
-      descZh: '击杀提速 +4 且暴击 +10%（2回合），承压 +6',
+      name: '旧日支配者骨铃',
+      descZh: '击杀敌人时立刻获得 +8 深渊护盾并叠加 2 回合再生（4 HP/T），火炬 -6',
+      nameEn: "Great Old One Bone Bell",
+      descEn: "On kill: gain +8 Abyssal Shield & 2-turn HoT (+4 HP/turn); Torch -6",
       run(state, ctx) {
         const { unit } = ctx;
-        pushMod(unit, 'spd', 4, 2, '黄印狂热', 'rly_l15:spd');
-        pushMod(unit, 'crit', 10, 2, '黄印锐目', 'rly_l15:crit');
-        safeStress(state, unit, 6, '黄印共振');
-        logMech(state, '⚜️ [黄印狂热加速] 击杀提速 +4 且暴击 +10%（2回合），承压 +6！');
+        unit.tempShield = Math.min(48, (unit.tempShield || 0) + 8);
+        if (!Array.isArray(unit.hots)) unit.hots = [];
+        unit.hots.push({ amount: 4, dur: 2, label: '深渊骨愈' });
+        safeTorch(state, -6);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '骨铃汲魂' });
+        logMech(state, '🔔 [旧日支配者骨铃] 击杀汲魂获 +8 护盾与再生(4 HP/T)，火炬 -6！');
         return { triggered: true };
       }
     },
@@ -419,6 +439,7 @@
       hook: 'on_reaction',
       name: '星辰棱镜折射',
       descZh: '反应星光折射另一名敌人造成 8 真伤，火把 -4',
+      descEn: "Reaction enemy deals 8, Torch -4",
       run(state, ctx) {
         const { unit, target } = ctx;
         const others = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse && e !== target);
@@ -435,6 +456,7 @@
       hook: 'on_attack_pre',
       name: '疯狂眼球直视',
       descZh: '压力 ≥40 洞察弱点增伤 +22%，自身 +3 压力',
+      descEn: "Stress >= 40 DMG boost +22%, self +3 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -450,6 +472,7 @@
       hook: 'on_hurt',
       name: '深渊铁锚定海',
       descZh: '受击抗移位 +60% 且拖慢攻击者速 -3，自身速 -2',
+      descEn: "When hit +60% & -3, self -2",
       run(state, ctx) {
         const { unit, attacker } = ctx;
         pushMod(unit, 'res_move', 60, 2, '铁锚锚定', 'rly_l18:resMove');
@@ -463,19 +486,22 @@
     },
 
     rlyeh_abyss_eq_19: {
-      uniqueMechId: 'rly_l19',
-      hook: 'on_turn_start',
-      name: '星海罗盘校准',
-      descZh: '后排起手为队友校准命中 +12 / 暴击 +8%，消耗火把 -3',
+      uniqueMechId: 'rlyeh_l19',
+      hook: 'on_heal',
+      name: '黄衣之王暗影印',
+      descZh: '受疗时随机对 1 名敌人施加 2 回合衰变易伤(护甲-10%)，自身压力 +3',
+      nameEn: "King in Yellow Shadow Seal",
+      descEn: "When healed: curse 1 random enemy (-10% PROT, 2 turns); self +3 Stress",
       run(state, ctx) {
-        const { unit } = ctx;
-        if ((unit.rank || 1) < 3) return null;
-        const allies = (state.heroes || []).filter((h) => !h.dead && h !== unit);
-        if (allies.length === 0) return null;
-        pushMod(allies[0], 'acc', 12, 1, '星盘校射', 'rly_l19:acc');
-        pushMod(allies[0], 'crit', 8, 1, '星盘寻隙', 'rly_l19:crit');
-        safeTorch(state, -3);
-        logMech(state, '🧭 [星海罗盘校准] 后排起手为队友校准命中 +12 / 暴击 +8%，消耗火把 -3！');
+        const { unit, isHot } = ctx;
+        if (isHot) return null;
+        const enemies = (state.enemies || []).filter(e => e && !e.dead && !e.isCorpse);
+        if (!enemies.length) return null;
+        const pick = enemies[Math.floor((state.round || 1) % enemies.length)];
+        pushMod(pick, 'prot', -10, 2, '黄衣衰变', 'rlyeh_l19:prot');
+        safeStress(state, unit, 3);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '黄衣诅咒' });
+        logMech(state, `👁️ [黄衣之王暗影印] 受疗反诅咒 ${pick.zh_name || '敌人'}(护甲-10%)，自身压力 +3！`);
         return { triggered: true };
       }
     },
@@ -485,6 +511,7 @@
       hook: 'on_kill',
       name: '古神香炉安魂雾',
       descZh: '击杀为最高压队友减压 10，代价火把 -5',
+      descEn: "On kill Stress relief 10, Torch -5",
       run(state, ctx) {
         const { unit } = ctx;
         const stressed = (state.heroes || []).filter((h) => !h.dead).sort((a, b) => (b.stress || 0) - (a.stress || 0))[0];

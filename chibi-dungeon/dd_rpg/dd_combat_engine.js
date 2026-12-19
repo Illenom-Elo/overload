@@ -145,12 +145,14 @@
       for (let i = unit.hots.length - 1; i >= 0; i--) {
         const h = unit.hots[i];
         const _curseHealMul = (unit.elements && unit.elements.curse > 0) ? Math.max(0.25, 1 - 0.16 * diminishingStackFactor(getElemStacks(unit, 'curse'))) : 1;
-        const amt = Math.max(1, Math.round((h.baseVal || 3) * diminishingStackFactor(h.stacks || 1) * _curseHealMul));
+        const _hotInMul = 1 + (((unit.progMods && unit.progMods.healInPct) || 0) / 100);
+        const amt = Math.max(1, Math.round((h.baseVal || 3) * diminishingStackFactor(h.stacks || 1) * _curseHealMul * Math.max(0.4, _hotInMul)));
         healed += amt;
         h.dur -= 1;
         if (h.dur <= 0) unit.hots.splice(i, 1);
       }
       if (healed > 0) {
+        unit._fxHotTickHeal = (unit._fxHotTickHeal || 0) + healed;
         applyHeal(state, unit, healed);
         logEvent(state, _isCombatEn(state) ? `💚 [Regen] ${_uName(unit, true)} restored ${healed} HP!` : `💚 [持续治疗] ${unit.zh_name} 恢复了 ${healed} 点生命！`);
         try {
@@ -230,7 +232,7 @@
     const idx = alive.indexOf(unit);
     if (idx === -1) return false;
     const targetIdx = clamp(idx + delta, 0, alive.length - 1);
-    if (targetIdx === idx) return false;
+    if (targetIdx === idx) { compactSide(units); return false; }
     alive.splice(idx, 1);
     alive.splice(targetIdx, 0, unit);
     const dead = units.filter((u) => u.dead);
@@ -672,8 +674,20 @@
     const baseHp = (opts && opts.floorOne) ? Math.max(1, before) : before;
     unit.hp = Math.min(maxHp, baseHp + amt);
     const healed = Math.max(0, unit.hp - before);
+    const overheal = Math.max(0, baseHp + amt - maxHp);
     if (!(opts && opts.skipDeathsDoor)) {
       clearDeathsDoorIfHealed(state, unit);
+    }
+    if (unit.side === 'hero' && !unit.dead && (healed > 0 || overheal > 0) && !(opts && opts.skipHealProc)) {
+      dispatchSetProcs(state, 'on_heal', {
+        unit,
+        healed,
+        overheal,
+        rawAmt: amt,
+        isCritHeal: Boolean(opts && opts.isCritHeal),
+        isHot: Boolean(opts && opts.isHot),
+        healer: (opts && opts.healer) || null
+      });
     }
     return healed;
   }
@@ -949,7 +963,8 @@
   }
 
   function instantiateMonster(template, diffObj, uid) {
-    const hp = Math.max(8, Math.round(template.stats.hp * diffObj.hpMul));
+    const _bossHpScale = 1.0;
+    const hp = Math.max(8, Math.round(template.stats.hp * diffObj.hpMul * _bossHpScale));
     const res = {};
     for (const k in template.res) {
       const _rawRes = (Number(template.res[k]) || 0) + (Number(diffObj.resAdd) || 0);
@@ -1544,6 +1559,17 @@
     if (state.status !== 'ongoing') return false;
     const aliveHeroes = state.heroes.filter((h) => !h.dead);
     const aliveEnemies = state.enemies.filter((e) => !e.dead && !e.isCorpse);
+    if (aliveHeroes.length === 0) {
+      state.status = 'defeat';
+      logEvent(state, _isCombatEn(state) ? `💀 Party Wiped... Expedition fell on Round ${state.round}.` : `💀 全军覆没……第 ${state.round} 回合探险队陨落。`);
+      try {
+        state.postmortem = diagnoseBattleOutcome(state);
+        if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+          global.DDEvents.emit('combat:defeat', { round: state.round, postmortem: state.postmortem, report: state.postmortem, onResult: function (r) { if (r) { if (global) (global.__ddLiveBusCache = global.__ddLiveBusCache || {}).battleReport = r; } } });
+        }
+      } catch (_ePm) {}
+      return true;
+    }
     if (aliveEnemies.length === 0) {
       state.status = 'victory';
       const tb = getTorchBracket(state.torch, state.torchBrackets);
@@ -1564,17 +1590,7 @@
       } catch (_ePm) {}
       return true;
     }
-    if (aliveHeroes.length === 0) {
-      state.status = 'defeat';
-      logEvent(state, _isCombatEn(state) ? `💀 Party Wiped... Expedition fell on Round ${state.round}.` : `💀 全军覆没……第 ${state.round} 回合探险队陨落。`);
-      try {
-        state.postmortem = diagnoseBattleOutcome(state);
-        if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
-          global.DDEvents.emit('combat:defeat', { round: state.round, postmortem: state.postmortem, report: state.postmortem, onResult: function (r) { if (r) { if (global) (global.__ddLiveBusCache = global.__ddLiveBusCache || {}).battleReport = r; } } });
-        }
-      } catch (_ePm) {}
-      return true;
-    }
+    if (aliveHeroes.length > 0 && aliveHeroes.length < state.heroes.length) compactSide(state.heroes);
     return false;
   }
 
@@ -1885,6 +1901,7 @@
   }
 
   function startNextRound(state) {
+    if (checkVictoryOrDefeat(state)) return;
     if (state.status !== 'ongoing') return;
     state.round += 1;
     if (state.dailySeed && state.dailySeed.mutator) { /* daily_round_hook */
@@ -2037,6 +2054,7 @@
             aliveHeroes[_sh].mods.push({ stat: 'acc', val: _heroCloseAcc, dur: 1, label: '破局专注' });
             if (_heroCloseCrit > 0) aliveHeroes[_sh].mods.push({ stat: 'crit', val: _heroCloseCrit, dur: 1, label: '收官破绽' });
             if (state.round >= 12 && (aliveHeroes[_sh].shield || 0) > 0) aliveHeroes[_sh].shield = Math.floor(aliveHeroes[_sh].shield * 0.5);
+            if (state.round >= 10 && (aliveHeroes[_sh].tempShield || 0) > 0) aliveHeroes[_sh].tempShield = Math.floor(aliveHeroes[_sh].tempShield * 0.35);
           }
         }
       }
@@ -2086,6 +2104,7 @@
     }
 
     const queue = [];
+    if (checkVictoryOrDefeat(state)) return;
     const allActors = aliveHeroes.concat(aliveEnemies);
     for (let i = 0; i < allActors.length; i++) {
       const u = allActors[i];
@@ -2437,7 +2456,17 @@
         const _abs = Math.min(target.tempShield, dmg);
         target.tempShield -= _abs;
         dmg -= _abs;
-        if (_abs > 0) logEvent(state, _isCombatEn(state) ? `🌊 [Tidal Shield] ${_uName(target, true)} absorbed ${_abs} DMG (${target.tempShield} left)!` : `🌊 [蓄潮护盾] ${target.zh_name} 吸收 ${_abs} 伤害（余盾 ${target.tempShield}）！`);
+        if (_abs > 0) {
+          target._fxShieldAbsorb = (target._fxShieldAbsorb || 0) + _abs;
+          if (target.tempShield <= 0) target._fxShieldShattered = true;
+          if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+            global.DDEvents.emit(target.tempShield <= 0 ? 'combat:shield_shatter' : 'combat:shield_absorb', { u: target, absorbed: _abs, remaining: target.tempShield });
+          }
+          logEvent(state, _isCombatEn(state) ? `🌊 [Tidal Shield] ${_uName(target, true)} absorbed ${_abs} DMG (${target.tempShield} left)!` : `🌊 [蓄潮护盾] ${target.zh_name} 吸收 ${_abs} 伤害（余盾 ${target.tempShield}）！`);
+          if (target.tempShield <= 0 && !target.dead) {
+            dispatchSetProcs(state, 'on_shield_shatter', { unit: target, attacker: killer, absorbed: _abs });
+          }
+        }
         if (dmg <= 0) return 0;
       }
       if (!isDot && (target.shield || 0) > 0 && dmg > 0) {
@@ -3117,6 +3146,8 @@
       const _wasCorpse = !!target.isCorpse;
 
       if (isSupport) {
+        const _supPreHp = (target && target.hp) || 0;
+        let _supCritHealed = false;
         const _supDurAdd = actor.side === 'hero' ? Math.max(0, Math.floor(getStat(actor, 'effectDurBonus', state))) : 0;
         const _supStkAdd = actor.side === 'hero' ? Math.max(0, Math.floor(getStat(actor, 'effectStackBonus', state))) : 0;
         for (let i = 0; i < effs.length; i++) {
@@ -3125,7 +3156,20 @@
           const hasSm = Array.isArray(actor.summons) && actor.summons.length > 0;
           if (hasSm) {
             actor.summons.shift();
-            const hAmt = Math.round(randInt(state.rng, ef.min || 14, ef.max || 20) * (1 + ((actor.healPctBonus || 0) / 100)));
+            const _qResLv = Math.max(0, Number(actor.resolveLv != null ? actor.resolveLv : (actor.level || 1)) - 1);
+            const _qHealPct = (actor.healPctBonus != null ? actor.healPctBonus : ((actor.eqBonus && actor.eqBonus.healPct) || 0)) || 0;
+            const _qInPct = (target.progMods && target.progMods.healInPct) || 0;
+            const _qMul = Math.max(0.25, (1 + _qHealPct / 100) * (1 + _qInPct / 100));
+            let hAmt = Math.max(1, Math.round(randInt(state.rng, ef.min || 14, ef.max || 20) * (1 + _qResLv * 0.06) * _qMul) + Math.round((target.maxHp || 40) * 0.03 * Math.min(1.35, _qMul)));
+            const _qCritChance = clamp(getStat(actor, 'crit', state) + (skill.crit || 0), 5, 45);
+            if (state.rng() * 100 < _qCritChance) {
+              _supCritHealed = true;
+              hAmt = Math.round(hAmt * 1.5);
+              if (target.side === 'hero') applyStress(state, target, -1, '暴击治疗');
+              if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+                global.DDEvents.emit('combat:crit_heal', { u: target, actor, amount: hAmt, isCrit: true });
+              }
+            }
             applyHeal(state, target, hAmt);
             if (Array.isArray(target.dots)) {
               target.dots = target.dots.filter((d) => d && d.type !== 'bleed' && d.type !== 'burn');
@@ -3207,7 +3251,22 @@
             const _curseSt = getElemStacks(target, 'curse');
             const _curseHealMul = _curseSt > 0 ? Math.max(0.40, 1 - 0.16 * diminishingStackFactor(_curseSt)) : 1;
             const healMul = Math.max(0.20, (1 + (healPctTot + _rgHeal) / 100) * (1 + healInPct / 100) * vampHealPen * grievousReapPen * _curseHealMul);
-            const hAmt = Math.max(1, Math.round(randInt(state.rng, ef.min || 4, ef.max || 8) * healMul));
+            const _isHeroCaster = (actor.side === 'hero');
+            const _hResLv = _isHeroCaster ? Math.max(0, Number(actor.resolveLv != null ? actor.resolveLv : (actor.level || 1)) - 1) : 0;
+            const _hResMul = _isHeroCaster ? (1 + _hResLv * 0.06) : 1.0;
+            const _hpFloorPct = (target.uid === actor.uid) ? 0.04 : ((skill.targetScope === 'all_allies') ? 0.02 : 0.03);
+            const _hpFloorAdd = _isHeroCaster ? Math.round((target.maxHp || 40) * _hpFloorPct * Math.min(1.35, healMul)) : 0;
+            let hAmt = Math.max(1, Math.round(randInt(state.rng, ef.min || 4, ef.max || 8) * _hResMul * healMul) + _hpFloorAdd);
+            const _healCritChance = clamp((actor.side === 'hero' ? getStat(actor, 'crit', state) : 5) + (skill.crit || 0), 5, 45);
+            const _isCritHeal = (actor.side === 'hero') && (state.rng() * 100 < _healCritChance);
+            if (_isCritHeal) {
+              _supCritHealed = true;
+              hAmt = Math.max(1, Math.round(hAmt * 1.4));
+              if (target.side === 'hero') applyStress(state, target, -1, '暴击治疗');
+              if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+                global.DDEvents.emit('combat:crit_heal', { u: target, actor, amount: hAmt, isCrit: true });
+              }
+            }
             const _preHp = target.hp;
             if (actor.id === 'minimax_conch' && skill.id === 'mmx_2') target._mmxPreHealRatio = _preHp / Math.max(1, target.maxHp || 1);
             if (actor.side === 'hero' && actor.evoDoctrineId === 'medic_sanctuary') {
@@ -3221,7 +3280,9 @@
               const _overHeal = (_preHp + hAmt) - target.maxHp;
               applyStress(state, target, -Math.min(6, Math.max(2, Math.round(_overHeal * 0.4))), '圣泉溢流');
             }
-            logEvent(state, _isCombatEn(state) ? `💚 ${_uName(actor, true)} cast [${skill.en_name || skill.name}], healing ${_uName(target, true)} for ${hAmt} HP.` : `💚 ${actor.zh_name} 施放「${skill.name}」，为 ${target.zh_name} 回复 ${hAmt} 生命。`);
+            logEvent(state, _isCombatEn(state)
+              ? (_isCritHeal ? `💚✨ [CRIT HEAL] ${_uName(actor, true)} cast [${skill.en_name || skill.name}], restoring ${hAmt} HP & -2 Stress to ${_uName(target, true)}!` : `💚 ${_uName(actor, true)} cast [${skill.en_name || skill.name}], healing ${_uName(target, true)} for ${hAmt} HP.`)
+              : (_isCritHeal ? `💚✨ [暴击治疗] ${actor.zh_name} 施放「${skill.name}」，为 ${target.zh_name} 回复 ${hAmt} 生命并减压 2！` : `💚 ${actor.zh_name} 施放「${skill.name}」，为 ${target.zh_name} 回复 ${hAmt} 生命。`));
           } else if (ef.type === 'stressHeal' && target.side === 'hero') {
             const shPct = (actor.healPctBonus != null ? actor.healPctBonus : 0) || 0;
             const v = Math.max(1, Math.round((ef.val || ef.amount || 8) * Math.max(0.6, 1 + shPct / 150)));
@@ -3229,7 +3290,10 @@
           } else if (ef.type === 'cureDots') {
             target.dots = [];
           } else if (ef.type === 'hot') {
-            applyHoT(target, ef.val || 4, (ef.dur || 3) + _supDurAdd, (ef.stacks || 1) + _supStkAdd, skill.name);
+            const _hotResLv = Math.max(0, Number(actor.resolveLv != null ? actor.resolveLv : (actor.level || 1)) - 1);
+            const _hotHealPct = (actor.healPctBonus != null ? actor.healPctBonus : ((actor.eqBonus && actor.eqBonus.healPct) || 0)) || 0;
+            const _hotScaledVal = Math.max(1, Math.round((ef.val || 4) * (1 + _hotResLv * 0.07) * Math.max(0.5, 1 + _hotHealPct / 100)));
+            applyHoT(target, _hotScaledVal, (ef.dur || 3) + _supDurAdd, (ef.stacks || 1) + _supStkAdd, skill.name);
           } else if (ef.type === 'sot' && target.side === 'hero') {
             applySoT(target, ef.val || 5, (ef.dur || 3) + _supDurAdd, (ef.stacks || 1) + _supStkAdd, skill.name);
           } else if (ef.type === 'buff') {
@@ -3281,8 +3345,10 @@
                 global.DDEvents.emit('combat:sig_mechanic', { heroId: 'ds_whale', unitUid: actor.uid, mechanic: 'tidePool', kind: 'release', val: actor._b1TideShieldAmt, evoStage: actor.evoStage || 0 });
               }
             }
-            const _shVal = actor._b1TideShieldAmt || (ef.baseShield || 8);
-            target.tempShield = Math.min(Math.round((target.maxHp || 40) * 0.9), (target.tempShield || 0) + _shVal);
+            const _tbResLv = Math.max(0, Number(actor.resolveLv != null ? actor.resolveLv : (actor.level || 1)) - 1);
+            const _shBase = actor._b1TideShieldAmt || (ef.baseShield || 8);
+            const _shVal = Math.max(1, Math.round(_shBase * (1 + _tbResLv * 0.07) + (target.maxHp || 40) * 0.03));
+            target.tempShield = Math.min(Math.round((target.maxHp || 40) * 0.55), (target.tempShield || 0) + _shVal);
             target.tideWaveMit = Math.max(target.tideWaveMit || 0, ef.mitDur || 1);
             const _bd = (ef.dur || 3) + _supDurAdd;
             if (ef.dmgVal) pushUniqueMod(target, { stat: 'dmgPct', val: ef.dmgVal, dur: _bd, label: '潮幕祝祷', sourceKey: 'tideBarrier:dmgPct' });
@@ -3313,6 +3379,9 @@
             if (ef.stressHeal) applyStress(state, target, -ef.stressHeal, '威压龙吟吼');
             if (!actor._b1HeatRoarGain) { actor._b1HeatRoarGain = true; actor.dragonHeat = Math.min(3, (actor.dragonHeat || 0) + 1); }
           } else if (ef.type === 'sunlitHearth') {
+            const _shResLv = Math.max(0, Number(actor.resolveLv != null ? actor.resolveLv : (actor.level || 1)) - 1);
+            const _sunShield = Math.max(4, Math.round(8 * (1 + _shResLv * 0.07) + (target.maxHp || 40) * 0.03));
+            target.tempShield = Math.min(Math.round((target.maxHp || 40) * 0.55), (target.tempShield || 0) + _sunShield);
             if (ef.stressHeal) applyStress(state, target, -ef.stressHeal, '暖炉护心盾');
             if (!actor._b1HearthTorch) {
               actor._b1HearthTorch = true;
@@ -3458,15 +3527,15 @@
         if (typeof DDR86PrimitivesSfxSweep !== 'undefined' && actor.side === 'hero' && !actor.isDegraded && typeof DDR86PrimitivesSfxSweep.executeSweptSkillPrimitive === 'function') {
           DDR86PrimitivesSfxSweep.executeSweptSkillPrimitive(state, actor, target, skill);
         }
-        logEvent(state, _isCombatEn(state) ? `✨ ${_uName(actor, true)} cast [${skill.en_name || skill.name}] on ${_uName(target, true)}!` : `✨ ${actor.zh_name} 对 ${target.zh_name} 施放「${skill.name}」！`);
-        hits.push({ targetUid: target.uid, hit: true, support: true });
+        const _isSelfTgt = !target || target.uid === actor.uid; logEvent(state, _isCombatEn(state) ? (_isSelfTgt ? `✨ ${_uName(actor, true)} casts "${skill.en_name || skill.name}"!` : `✨ ${_uName(actor, true)} cast [${skill.en_name || skill.name}] on ${_uName(target, true)}!`) : (_isSelfTgt ? `✨ ${actor.zh_name} 施放「${skill.name}」！` : `✨ ${actor.zh_name} 对 ${target.zh_name} 施放「${skill.name}」！`));
+        hits.push({ targetUid: target.uid, hit: true, support: true, crit: false, critHeal: !!_supCritHealed, dodge: false, riposte: false, dmg: 0, heal: Math.max(0, (target.hp || 0) - (_supPreHp || 0)) });
         continue;
       }
 
       // Offensive resolution
       if (typeof DDBattlefieldPrimitives !== 'undefined' && typeof DDBattlefieldPrimitives.isMeleeBlockedByStance === 'function' && DDBattlefieldPrimitives.isMeleeBlockedByStance(target, skill)) {
         const _stKey = typeof target.stance === 'string' ? target.stance : (target.stance && (target.stance.key || target.stance.id)); const _stMeta = _stKey && typeof DDBattlefieldPrimitives !== 'undefined' && DDBattlefieldPrimitives.STANCE_CATALOG ? DDBattlefieldPrimitives.STANCE_CATALOG[_stKey] : null; logEvent(state, _isCombatEn(state) ? `🪽 [Stance Evade] ${_uName(target, true)} (${(_stMeta && (_stMeta.en || _stMeta.label)) || 'Airborne'}) evaded ${_uName(actor, true)}'s melee [${skill.en_name || skill.name}]!` : `🪽 [姿态规避] ${target.zh_name} 处于【${(_stMeta && _stMeta.label) || (target.stance && target.stance.label) || '滞空'}】姿态，免疫了 ${actor.zh_name} 的近战「${skill.name}」！`);
-        hits.push({ targetUid: target.uid, hit: false, blockedByStance: true });
+        hits.push({ targetUid: target.uid, hit: false, support: false, blockedByStance: true, crit: false, dodge: true, riposte: !!isRiposte, dmg: 0, heal: 0 });
         continue;
       }
       const acc = (skill.acc || 85) + getStat(actor, 'acc', state) - (actor.blind > 0 ? 25 : 0);
@@ -3485,7 +3554,7 @@
           const _yhDmg = Math.max(3, Math.round(((target.dmgMax || 10) + (target.level || 1) * 2) * 0.45));
           applyDamage(state, actor, _yhDmg, { killer: target, sourceLabel: '妖影连闪' });
         }
-        hits.push({ targetUid: target.uid, hit: false });
+        hits.push({ targetUid: target.uid, hit: false, support: false, crit: false, dodge: true, riposte: !!isRiposte, dmg: 0, heal: 0 });
         continue;
       }
       if (actor.side === 'enemy' && hasEnemyAffix(actor, 'true_sight') && target.side === 'hero' && !target.dead && getStat(target, 'dodge', state) >= 45) {
@@ -3580,7 +3649,7 @@
 
       let dmg = 0;
       if ((skill.dmgMax || 0) > 0 || extraSummonDmg > 0) {
-        let _critMul = actor.side === 'hero' ? (getStat(actor, 'critDmg', state) / 100) : ((state.difficulty && state.difficulty.id === 'apprentice') ? 1.30 : 1.5);
+        let _critMul = actor.side === 'hero' ? (getStat(actor, 'critDmg', state) / 100) : ((state.difficulty && state.difficulty.id === 'apprentice') ? 1.30 : ((state.difficulty && state.difficulty.id === 'veteran') ? 1.38 : 1.5));
         if (actor.side === 'hero' && actor.evoDoctrineId === 'sniper_pierce' && actor.rank >= 3) _critMul += 0.25;
         if (actor.side === 'hero' && actor.evoDoctrineId === 'vuln_executioner' && target.vulnerable > 0) _critMul += 0.20;
         if (actor.side === 'hero' && actor.evoDoctrineId === 'assassin_shadow' && ((actor.stealth || 0) > 0 || (target.maxHp > 0 && target.hp / target.maxHp >= 0.85))) _critMul += 0.30;
@@ -3708,7 +3777,7 @@
             base *= 0.80;
           } else if (skill.id === 'mis_3' && _mis3Guillotine) {
             base *= 1.55;
-            logEvent(state, _isCombatEn(state) ? `🥖 [Guillotine] ${_uName(actor, true)} executed from Rank 1: guaranteed CRIT & +55% DMG!` : `🥖 [断头台] ${actor.zh_name} 1号位处决触发断头台，必暴且伤害 +55%！`);
+            logEvent(state, _isCombatEn(state) ? `🥖 [Guillotine] ${_uName(actor, true)} executed from Rank 1: guaranteed CRIT & +55% DMG!` : `🥖 [凌空断首] ${actor.zh_name} 1号位处决触发凌空断首，必暴且伤害 +55%！`);
           }
         }
         const bossEf = effs.find((e) => e.type === 'bonusVsBoss');
@@ -4506,6 +4575,7 @@
       }
       // Post-hit hero passives & 8-piece masteries (trigger even on killing blows)
       if (actor.side === 'hero' && actor.eqBonus && actor.eqBonus.lifesteal > 0 && dmg > 0) {
+        actor._trinketProcVfx = true;
         applyHeal(state, actor, Math.max(1, Math.round(dmg * actor.eqBonus.lifesteal)));
       }
       if (actor.side === 'hero' && !actor.dead && dmg > 0) dispatchSetProcs(state, 'on_hit', { unit: actor, target, skill, isCrit, dmg });
@@ -4637,7 +4707,12 @@
           crit: 8 + Math.min(10, tLv),
           stress: 0, effects: ripEffects,
         };
-        executeSkill(state, target, ripSkill, actor.uid, true, false);
+        const _ripRes1 = executeSkill(state, target, ripSkill, actor.uid, true, false);
+        if (_ripRes1 && Array.isArray(_ripRes1.hits)) {
+          for (let _ri = 0; _ri < _ripRes1.hits.length; _ri++) {
+            hits.push(Object.assign({}, _ripRes1.hits[_ri], { riposte: true }));
+          }
+        }
       }
 
       // Guard-Riposte Synergy: when a guarder intercepts an enemy attack, their guarded ally with Riposte
@@ -4656,7 +4731,12 @@
             stress: 0, effects: [],
           };
           logEvent(state, _isCombatEn(state) ? `🛡️⚔️ [Guard Riposte] ${_uName(_gAlly, true)} counterattacked while guarding ${_uName(target, true)}!` : `🛡️⚔️ [援护协反] ${_gAlly.zh_name} 借 ${target.zh_name} 掩护发起反击！`);
-          executeSkill(state, _gAlly, gRipSkill, actor.uid, true, false);
+          const _ripRes2 = executeSkill(state, _gAlly, gRipSkill, actor.uid, true, false);
+          if (_ripRes2 && Array.isArray(_ripRes2.hits)) {
+            for (let _ri2 = 0; _ri2 < _ripRes2.hits.length; _ri2++) {
+              hits.push(Object.assign({}, _ripRes2.hits[_ri2], { riposte: true }));
+            }
+          }
         }
         if (!actor.dead && actor.tier === 'boss') {
           const _shDmg = Math.max(8, Math.round((target.maxHp || 50) * 0.45));
@@ -4683,7 +4763,7 @@
         }
       }
 
-      hits.push({ targetUid: target.uid, hit: true, crit: isCrit, dmg, stress: stressAmt });
+      hits.push({ targetUid: target.uid, hit: true, support: false, crit: !!isCrit, dodge: false, riposte: !!isRiposte, dmg: Number(dmg) || 0, heal: 0, stress: stressAmt });
       } finally { if (target && target._elemPreExisting) delete target._elemPreExisting; }
     }
 
@@ -4841,7 +4921,35 @@
       if (typeof DDM5CombatFeelPolish.triggerImpactTier === 'function') DDM5CombatFeelPolish.triggerImpactTier(_hCtx);
       if (_hDmg > 0 && typeof DDM5CombatFeelPolish.spawnDamageFloat === 'function') DDM5CombatFeelPolish.spawnDamageFloat(_hDmg, _hCtx);
     }
-    return { ok: true, hits };
+    const hitMap = {};
+    for (let _hi = 0; _hi < hits.length; _hi++) {
+      const _h = hits[_hi];
+      if (!_h || !_h.targetUid) continue;
+      const _prev = hitMap[_h.targetUid];
+      if (!_prev) {
+        hitMap[_h.targetUid] = {
+          targetUid: _h.targetUid,
+          hit: !!_h.hit && !_h.support,
+          support: !!_h.support,
+          crit: !!_h.crit,
+          critHeal: !!_h.critHeal,
+          dodge: !!_h.dodge,
+          riposte: !!_h.riposte,
+          dmg: Number(_h.dmg) || 0,
+          heal: Number(_h.heal) || 0,
+        };
+      } else {
+        _prev.hit = _prev.hit || (!!_h.hit && !_h.support);
+        _prev.support = _prev.support && !!_h.support;
+        _prev.crit = _prev.crit || !!_h.crit;
+        _prev.critHeal = _prev.critHeal || !!_h.critHeal;
+        _prev.dodge = _prev.dodge || !!_h.dodge;
+        _prev.riposte = _prev.riposte || !!_h.riposte;
+        _prev.dmg += (Number(_h.dmg) || 0);
+        _prev.heal += (Number(_h.heal) || 0);
+      }
+    }
+    return { ok: true, hits, hitMap };
   }
 
   const _bossUniqueMechRoundMap = new WeakMap();
@@ -5288,13 +5396,17 @@
 
   function stepNextTurn(state, manualHeroDecision) {
     if (state.status !== 'ongoing') return { done: true, state };
+    if (checkVictoryOrDefeat(state)) return { done: true, state };
     let _tqGuard = 0;
     while (state.turnQueue.length === 0 && _tqGuard < 16) {
       _tqGuard++;
       startNextRound(state);
-      if (state.status !== 'ongoing') return { done: true, state };
+      if (checkVictoryOrDefeat(state) || state.status !== 'ongoing') return { done: true, state };
     }
-    if (state.turnQueue.length === 0) return { done: true, state };
+    if (state.turnQueue.length === 0) {
+      checkVictoryOrDefeat(state);
+      return { done: true, state };
+    }
     let token = null, actor = null, _skipGuard = 0;
     while (state.turnQueue.length > 0 && _skipGuard < 64) {
       _skipGuard++;
@@ -5321,6 +5433,8 @@
       ? manualHeroDecision
       : (actor.side === 'hero' ? chooseHeroAutoAction(state, actor) : chooseEnemyAction(state, actor))) || { action: 'pass' };
 
+    let turnHits = [];
+    let turnHitMap = {};
     if (decision.action === 'pass') {
       if (actor.side === 'hero' && !actor.dead) {
         pushUniqueMod(actor, { stat: 'prot', val: 8, dur: 1, label: '严阵以待', sourceKey: 'pass_brace:prot' });
@@ -5358,11 +5472,14 @@
       if (!execRes || !execRes.ok) {
         decision = { action: 'pass', noTarget: true };
         logEvent(state, _isCombatEn(state) ? `⏸️ ${_uName(actor, true)} had no valid target and skipped their turn.` : `⏸️ ${actor.zh_name} 无合法目标，自动跳过本回合。`);
+      } else {
+        turnHits = Array.isArray(execRes.hits) ? execRes.hits : [];
+        turnHitMap = (execRes.hitMap && typeof execRes.hitMap === 'object') ? execRes.hitMap : {};
       }
     }
 
     checkVictoryOrDefeat(state);
-    return { done: state.status !== 'ongoing', actor, decision, state };
+    return { done: state.status !== 'ongoing', actor, decision, hits: turnHits, hitMap: turnHitMap, state };
   }
 
   function simulateBattle(state, maxRounds) {

@@ -47,6 +47,7 @@
     return {
       diffId: dKey,
       diffZh: spec.zh || dKey,
+      diffEn: spec.en || ({ apprentice: 'Apprentice (Lv.1)', veteran: 'Veteran (Lv.3)', champion: 'Champion (Lv.5)', darkest: 'Darkest (Lv.6)' }[dKey] || spec.zh || dKey),
       floors: floors,
       hpMul: Number(spec.hpMul || 1),
       dmgMul: Number(spec.dmgMul || 1),
@@ -121,7 +122,7 @@
     bar.innerHTML =
       '<div class="dd-ei-top">' +
         '<div><b>🧭 ' + (isEn ? 'Expedition Intel' : '远征情报与补给预估') + '</b> · ' +
-          '<b style="color:#93c5fd">' + info.diffZh + '</b> · ' + info.floors + (isEn ? 'F' : ' 层') +
+          '<b style="color:#93c5fd">' + (isEn ? info.diffEn : info.diffZh) + '</b> · ' + info.floors + (isEn ? 'F' : ' 层') +
         '</div>' +
         '<span class="dd-ei-badge ' + info.matchupTier + '">' + badgeText + ' (Lv.' + info.avgLv + '/' + info.recLv + ')</span>' +
       '</div>' +

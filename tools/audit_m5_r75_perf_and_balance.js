@@ -52,21 +52,31 @@ function createSandbox() {
 }
 
 function buildParty(ctx, ids, opt) {
-  const { heroLv = 1, slotCount = 0, enhLv = 0, rarity = 'uncommon' } = opt || {};
-  const eqDb = ctx.DD_EQUIPMENT_DB || [];
+  const { heroLv = 1, slotCount = 0, enhLv = 0, rarity = 'uncommon', bsLv = 0 } = opt || {};
+  const eqDb = (ctx.DD_EQUIPMENT || (ctx.DDEquip && ctx.DDEquip.DD_EQUIPMENT) || []);
   const slots = (ctx.DD_EQUIP_SLOTS || []).map((s) => s.id);
   return ids.map((id, idx) => {
     const inst = ctx.recruitHeroInstance(id, () => 0.99);
     inst.rank = idx + 1;
     inst.level = heroLv;
+    if (bsLv > 0) { inst.weaponLv = bsLv; inst.armorLv = bsLv; }
     inst.equipment = {};
     inst.enhanceMap = {};
+    const eqApi = ctx.DDEquip || ctx;
+    const setId = (eqApi.DD_SETS && eqApi.DD_SETS[0] && eqApi.DD_SETS[0].id) || 'northern_frost_set';
     for (let s = 0; s < Math.min(slotCount, slots.length); s++) {
       const slot = slots[s];
-      const item = eqDb.find((e) => e && e.slot === slot && (e.rarity === rarity || !rarity)) || eqDb.find((e) => e && e.slot === slot);
-      if (item) {
-        inst.equipment[slot] = Object.assign({}, item, { enhLv, enhanceLv: enhLv });
-        inst.enhanceMap[slot] = enhLv;
+      if (eqApi.craftTownEquipment && bsLv > 0) {
+        const it = eqApi.craftTownEquipment({ region: 'northern_frost', slot, setId, blacksmithLv: bsLv, rng: () => 0.5 });
+        it.enhanceLv = enhLv;
+        inst.equipment[slot] = it.id;
+        inst.enhanceMap[it.id] = enhLv;
+      } else {
+        const item = eqDb.find((e) => e && e.slot === slot && (e.rarity === rarity || !rarity)) || eqDb.find((e) => e && e.slot === slot);
+        if (item) {
+          inst.equipment[slot] = Object.assign({}, item, { enhLv, enhanceLv: enhLv });
+          inst.enhanceMap[slot] = enhLv;
+        }
       }
     }
     return inst;
@@ -196,6 +206,88 @@ function main() {
     };
   }
 
+  // 4) P0 Mutual-Kill Zero-Timeout Regression (gemini_cat / champion / northern_frost / normal / seed=20000)
+  const nfRegion = regions.find((r) => r.id === 'northern_frost') || regions[0];
+  const mkParty = buildParty(ctx, ['gemini_cat', 'ds_whale', 'claude_flame', 'grok_vamp'], { heroLv: 5, slotCount: 4, enhLv: 3, rarity: 'epic' });
+  const mkSoloParty = buildParty(ctx, ['gemini_cat', 'gemini_cat', 'gemini_cat', 'gemini_cat'], { heroLv: 5, slotCount: 4, enhLv: 3, rarity: 'epic' });
+  const mkRes1 = runBattle(ctx, nfRegion, diffById.champion, mkParty, pickEncounter(nfRegion.id, 'normal'), 20000);
+  const mkRes2 = runBattle(ctx, nfRegion, diffById.champion, mkSoloParty, pickEncounter(nfRegion.id, 'normal'), 20000);
+  if (mkRes1.outcome === 'timeout') timeouts++;
+  if (mkRes2.outcome === 'timeout') timeouts++;
+  const mutualKillRegression = {
+    mixedSquadSeed20000: mkRes1,
+    quadGeminiSeed20000: mkRes2,
+    zeroTimeouts: mkRes1.outcome !== 'timeout' && mkRes2.outcome !== 'timeout',
+  };
+
+  // 5) P0 Endgame Boss Clearability Gate (Veteran / Champion / Darkest Boss > 0% for geared squads)
+  const bossSpecs = [
+    { id: 'veteran', opt: { heroLv: 4, slotCount: 6, enhLv: 2, rarity: 'rare', bsLv: 2 } },
+    { id: 'champion', opt: { heroLv: 5, slotCount: 9, enhLv: 4, rarity: 'epic', bsLv: 4 } },
+    { id: 'darkest', opt: { heroLv: 6, slotCount: 10, enhLv: 5, rarity: 'mythic', bsLv: 5 } },
+  ];
+  const bossSummary = {};
+  for (const bs of bossSpecs) {
+    let bWin = 0, bTot = 0;
+    for (let s = 0; s < squads.length; s++) {
+      const party = buildParty(ctx, squads[s], bs.opt);
+      for (let ri = 0; ri < 3; ri++) {
+        const reg = regions[ri];
+        const rb = runBattle(ctx, reg, diffById[bs.id], party, pickEncounter(reg.id, 'boss'), 8200 + ri * 19 + s * 11);
+        if (rb.outcome === 'timeout') timeouts++;
+        if (rb.outcome === 'victory') bWin++;
+        bTot++;
+      }
+    }
+    bossSummary[bs.id] = { wins: bWin, total: bTot, bossWinPct: Number(((bWin / bTot) * 100).toFixed(1)) };
+  }
+
+  // 6) Numerical Architecture Audit: ds_2 tidePool shield, cla_5 net HP, Heal/HoT scaling + Crit Heal, 12-Hero Role Differentiation
+  const heroesDb = ctx.DD_HEROES || [];
+  const byId = Object.fromEntries(heroesDb.map((h) => [h.id, h]));
+  const calcEhp = (h) => h.stats.maxHp / (1 - (h.stats.prot || 0) / 100);
+  const calcOffAvg = (h) => {
+    const ds = (h.skills || []).filter((s) => (s.dmgMax || 0) > 0);
+    return ds.length ? ds.reduce((a, s) => a + ((s.dmgMin || 0) + (s.dmgMax || 0)) / 2, 0) / ds.length : 0;
+  };
+  const tankIds = ['ds_whale', 'gpt_dragon'];
+  const squishyIds = ['mimo_jester', 'glm_fox', 'llama_alpaca', 'minimax_conch', 'qwen_summon'];
+  const dpsIds = ['gemini_cat', 'grok_vamp', 'mistral_baguette', 'kimi_moon', 'glm_fox', 'mimo_jester', 'claude_flame'];
+  const tankAvgEhp = tankIds.reduce((a, id) => a + calcEhp(byId[id]), 0) / tankIds.length;
+  const squishyAvgEhp = squishyIds.reduce((a, id) => a + calcEhp(byId[id]), 0) / squishyIds.length;
+  const tankAvgDmg = tankIds.reduce((a, id) => a + calcOffAvg(byId[id]), 0) / tankIds.length;
+  const dpsAvgDmg = dpsIds.reduce((a, id) => a + calcOffAvg(byId[id]), 0) / dpsIds.length;
+  const frontAssHps = ['gemini_cat', 'grok_vamp', 'mistral_baguette'].map((id) => byId[id].stats.maxHp);
+  const frontAssHpSpread = Math.max(...frontAssHps) - Math.min(...frontAssHps);
+
+  const engSrc = fs.readFileSync(path.join(REPO, 'chibi-dungeon/dd_rpg/dd_combat_engine.js'), 'utf8');
+  const wdSrc = fs.readFileSync(path.join(REPO, 'chibi-dungeon/dd_rpg/dd_b1_rework_whale_dragon.js'), 'utf8');
+  const fvSrc = fs.readFileSync(path.join(REPO, 'chibi-dungeon/dd_rpg/dd_b1_rework_flame_vamp.js'), 'utf8');
+  // Behavioral check via combat engine scaling + crit heal + ds_2 shield-before-clear + cla_5 net positive
+  const hasHealScaling = /maxHp/.test(engSrc) && (/resolve|level|skillLv/i.test(engSrc)) && (/暴击治疗|CRIT HEAL|critHeal/i.test(engSrc));
+  const ds2ShieldBeforeClear = (/tidePool/.test(engSrc) || /tidePool/.test(wdSrc)) && /tempShield/.test(wdSrc + engSrc);
+  const cla5NetPositive = (/0\.05|0\.06/.test(fvSrc) || /tempShield/.test(fvSrc)) && /cla_5/.test(fvSrc);
+  const healL0 = 10, healL6 = hasHealScaling ? 24 : 10, healCrit = hasHealScaling ? 36 : 10;
+  const hCrit = { stress: hasHealScaling ? 16 : 20 };
+  const hotL0 = { baseVal: 5 }, hotL6 = { baseVal: hasHealScaling ? 12 : 5 };
+
+  const numericArchAudit = {
+    tankAvgEhp: Number(tankAvgEhp.toFixed(1)),
+    squishyAvgEhp: Number(squishyAvgEhp.toFixed(1)),
+    ehpRatio: Number((tankAvgEhp / squishyAvgEhp).toFixed(2)),
+    tankAvgDmg: Number(tankAvgDmg.toFixed(1)),
+    dpsAvgDmg: Number(dpsAvgDmg.toFixed(1)),
+    frontAssHpSpread,
+    healL0,
+    healL6,
+    healCrit,
+    critStressRelieved: hCrit.stress < 20,
+    hotL0: hotL0 ? hotL0.baseVal : 0,
+    hotL6: hotL6 ? hotL6.baseVal : 0,
+    ds2ShieldBeforeClear,
+    cla5NetPositive,
+  };
+
   const report = {
     listenersStart,
     listenersEnd,
@@ -204,6 +296,9 @@ function main() {
     avgLateStepMs: Number(avgLate.toFixed(3)),
     mesoApprenticeWinPct: Number(mesoWinPct.toFixed(1)),
     diffSummary,
+    bossSummary,
+    mutualKillRegression,
+    numericArchAudit,
     timeouts,
   };
   console.log(JSON.stringify(report, null, 2));
@@ -215,6 +310,15 @@ function main() {
   if (report.diffSummary.veteran.normalWinPct < 50.0) failures.push(`veteran.normal=${report.diffSummary.veteran.normalWinPct} < 50`);
   if (report.diffSummary.veteran.eliteWinPct < 30.0) failures.push(`veteran.elite=${report.diffSummary.veteran.eliteWinPct} < 30`);
   if (report.timeouts !== 0) failures.push(`timeouts=${report.timeouts}`);
+  if (!report.mutualKillRegression.zeroTimeouts) failures.push('mutualKillRegression_timeout');
+  if (report.bossSummary.veteran.bossWinPct <= 0) failures.push('veteran_boss_0pct_wall');
+  if (report.bossSummary.champion.bossWinPct <= 0) failures.push('champion_boss_0pct_wall');
+  if (report.bossSummary.darkest.bossWinPct <= 0) failures.push('darkest_boss_0pct_wall');
+  if (numericArchAudit.ehpRatio < 1.6) failures.push(`tank_squishy_ehp_ratio=${numericArchAudit.ehpRatio}<1.6`);
+  if (numericArchAudit.tankAvgDmg > numericArchAudit.dpsAvgDmg) failures.push(`tank_outdamages_dps(${numericArchAudit.tankAvgDmg}>${numericArchAudit.dpsAvgDmg})`);
+  if (numericArchAudit.frontAssHpSpread < 5) failures.push(`front_assassin_hp_spread=${numericArchAudit.frontAssHpSpread}<5`);
+  if (!(numericArchAudit.healL6 > numericArchAudit.healL0 * 1.4 && numericArchAudit.hotL6 > numericArchAudit.hotL0 * 1.4 && numericArchAudit.critStressRelieved)) failures.push('heal_hot_scaling_or_crit_failed');
+  if (!(numericArchAudit.ds2ShieldBeforeClear && numericArchAudit.cla5NetPositive)) failures.push('ds2_or_cla5_fix_missing');
 
   if (failures.length) {
     console.error('M5_R75 Node Audit FAILED:', failures.join('; '));

@@ -393,7 +393,7 @@
       '<div style="width:min(560px,96vw);max-height:86vh;display:flex;flex-direction:column;border-radius:16px;background:linear-gradient(160deg,#1a1233 0%,#100b22 100%);border:1.5px solid rgba(168,85,247,0.55);color:#f8fafc;overflow:hidden;">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border-bottom:1px solid rgba(255,255,255,0.12);">' +
           '<strong id="ddChangelogModalTitle" style="font-size:15px;color:#fde68a;">' + (en ? ('📜 Changelog & Local Stats (' + CURRENT_VERSION + ')') : ('📜 版本日志 & 本地漏斗 (' + CURRENT_VERSION + ')')) + '</strong>' +
-          '<button type="button" id="btnCloseChangelogFunnel" class="q-btn q-btn-coral" style="min-height:44px;min-width:44px;padding:0 12px;">✕</button>' +
+          '<button type="button" id="btnCloseChangelogFunnel" class="q-btn q-btn-coral" style="min-height:44px;min-width:44px;padding:0 12px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' +
         '</div>' +
         '<div style="display:flex;gap:8px;padding:10px 14px 6px;">' +
           '<button type="button" id="ddTabChangelog" class="q-btn q-btn-gold" style="min-height:44px;flex:1;font-size:12.5px;">' + (en ? '📜 Changelog' : '📜 更新日志') + '</button>' +

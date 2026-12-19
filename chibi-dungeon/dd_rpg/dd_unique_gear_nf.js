@@ -170,19 +170,19 @@
 
     northern_frost_eq_02: {
       uniqueMechId: 'nf_m02',
-      hook: 'on_hit',
-      name: '耶梦加得环世毒',
-      descZh: '剧毒蔓延至相邻敌人，自身1回合速度 -2',
-      nameEn: "Jormungandr World-Venom",
-      descEn: "Spreads Blight to adjacent enemies; self -2 SPD (1 turn)",
+      hook: 'on_heal',
+      name: '冰霜女武神圣杯',
+      descZh: '受疗溢出的治疗量 100% 转为永冻护盾（上限14），但自身1回合速度 -1',
+      nameEn: "Frost Valkyrie's Chalice",
+      descEn: "100% of Overheal converts into Permafrost Shield (cap 14); self -1 SPD (1 turn)",
       run(state, ctx) {
-        const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        addDot(target, 'blight', 4, 2);
-        const adj = (state.enemies || []).find((e) => !e.dead && !e.isCorpse && Math.abs((e.rank || 1) - (target.rank || 1)) === 1);
-        if (adj) addDot(adj, 'blight', 3, 2);
-        pushMod(unit, 'spd', -2, 1, '巨蟒盘绕', 'nf_m02:spd');
-        logMech(state, '🐍 [耶梦加得环世毒] 剧毒蔓延至相邻敌人，自身1回合速度 -2！');
+        const { unit, overheal } = ctx;
+        if (!overheal || overheal <= 0) return null;
+        const sh = Math.min(14, Math.max(2, Math.round(overheal)));
+        unit.tempShield = Math.min(48, (unit.tempShield || 0) + sh);
+        pushMod(unit, 'spd', -1, 1, '冰杯沉重', 'nf_m02:spd');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '冰霜圣杯' });
+        logMech(state, `🧊 [冰霜女武神圣杯] 溢出治疗转化为 +${sh} 永冻护盾，自身1回合速度 -1！`);
         return { triggered: true };
       }
     },
@@ -229,17 +229,17 @@
     northern_frost_eq_05: {
       uniqueMechId: 'nf_m05',
       hook: 'on_reaction',
-      name: '尼德霍格噬根腐',
-      descZh: '反应啃蚀目标护甲 -18% 并追加 9 真伤，自身 +5 压力',
-      nameEn: "Nidhogg Root-Rot",
-      descEn: "On Reaction: strip target PROT -18% & deal 9 true DMG; self +5 Stress",
+      name: '海拉冥霜寒匣',
+      descZh: '触发元素反应时为自身赋予 +7 永冻护盾并亮灯 -3，下回合速度 -1',
+      nameEn: "Hel's Frost Casket",
+      descEn: "On Elemental Reaction: gain +7 Permafrost Shield; Torch -3, self -1 SPD (1 turn)",
       run(state, ctx) {
-        const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        pushMod(target, 'prot', -18, 2, '噬根腐甲', 'nf_m05:prot');
-        dealTrueDmg(target, 9);
-        safeStress(state, unit, 5, '绝望低语');
-        logMech(state, '🐉 [尼德霍格噬根腐] 反应啃蚀目标护甲 -18% 并追加 9 真伤，自身 +5 压力！');
+        const { unit } = ctx;
+        unit.tempShield = Math.min(48, (unit.tempShield || 0) + 7);
+        safeTorch(state, -3);
+        pushMod(unit, 'spd', -1, 1, '寒匣沉凝', 'nf_m05:spd');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '冥霜护盾' });
+        logMech(state, '🧊 [海拉冥霜寒匣] 元素反应凝聚 +7 护盾，火炬 -3 且速度 -1！');
         return { triggered: true };
       }
     },
@@ -281,19 +281,20 @@
 
     northern_frost_eq_08: {
       uniqueMechId: 'nf_m08',
-      hook: 'on_hit',
+      hook: 'on_shield_shatter',
       name: '堕落雷神链锤',
-      descZh: '暴击感电并击退目标 1 格，自身1回合闪避 -8',
+      descZh: '护盾击碎时向攻击者反震 8 点雷霜穿甲伤并附加感电，自身压力 +3',
       nameEn: "Fallen Thor Chain-Hammer",
-      descEn: "Crits inflict Shock & knockback 1 rank; self -8 DODGE (1 turn)",
+      descEn: "On Shield Shatter: counter-blast attacker for 8 Shock DMG & apply Shock; self +3 Stress",
       run(state, ctx) {
-        const { unit, target, isCrit } = ctx;
-        if (!target || target.dead || target.isCorpse || !isCrit) return null;
-        if (!target.elements) target.elements = {};
-        target.elements.shock = Math.max(target.elements.shock || 0, 2);
-        safeMove(state, target, 1);
-        pushMod(unit, 'dodge', -8, 1, '雷锤僵直', 'nf_m08:dodge');
-        logMech(state, '⚡ [堕落雷神链锤] 暴击感电并击退目标 1 格，自身1回合闪避 -8！');
+        const { unit, attacker } = ctx;
+        if (!attacker || attacker.dead || attacker.isCorpse) return null;
+        attacker.hp = Math.max(1, (attacker.hp || 1) - 8);
+        if (!attacker.elements) attacker.elements = {};
+        attacker.elements.shock = Math.max(attacker.elements.shock || 0, 2);
+        safeStress(state, unit, 3);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '雷锤反震' });
+        logMech(state, '⚡ [堕落雷神链锤] 护盾碎裂反震攻击者 8 点雷伤并感电，自身压力 +3！');
         return { triggered: true };
       }
     },
@@ -318,17 +319,18 @@
 
     northern_frost_eq_10: {
       uniqueMechId: 'nf_m10',
-      hook: 'on_kill',
-      name: '法夫纳贪金龙息',
-      descZh: '击杀掠金 +80G 且增伤 +15%（2回合），承压 +6',
-      nameEn: "Fafnir's Greed Breath",
-      descEn: "On kill: loot +80G & +15% DMG (2 turns); self +6 Stress",
+      hook: 'on_shield_shatter',
+      name: '永冬死神护符',
+      descZh: '护盾击碎时立刻获得 2 回合再生（每回合回 5 HP），但下回合命中 -5',
+      nameEn: "Permafrost Reaper Talisman",
+      descEn: "On Shield Shatter: gain 2-turn HoT (+5 HP/turn); self -5 ACC (1 turn)",
       run(state, ctx) {
         const { unit } = ctx;
-        state.bonusGold = (state.bonusGold || 0) + 80;
-        pushMod(unit, 'dmgPct', 15, 2, '龙金贪欲', 'nf_m10:dmg');
-        safeStress(state, unit, 6, '龙咒贪念');
-        logMech(state, '💰 [法夫纳贪金龙息] 击杀掠金 +80G 且增伤 +15%（2回合），承压 +6！');
+        if (!Array.isArray(unit.hots)) unit.hots = [];
+        unit.hots.push({ amount: 5, dur: 2, label: '永冬再生' });
+        pushMod(unit, 'acc', -5, 1, '寒雾迷目', 'nf_m10:acc');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '永冬再生' });
+        logMech(state, '❄️ [永冬死神护符] 护盾碎裂触发 2 回合再生（5 HP/T），自身1回合命中 -5！');
         return { triggered: true };
       }
     },
@@ -354,17 +356,18 @@
 
     northern_frost_eq_12: {
       uniqueMechId: 'nf_l12',
-      hook: 'on_turn_start',
+      hook: 'on_heal',
       name: '黑神暗球吸光',
-      descZh: '吞光 -10 换取1回合暴击 +12%',
+      descZh: '受疗时吞光 -6 换取下 2 回合暴击 +10%',
       nameEn: "Chernobog Light-Eater Orb",
-      descEn: "Turn start: drain -10 Torch for +12% CRIT (1 turn)",
+      descEn: "When healed: drain -6 Torch to gain +10% CRIT (2 turns)",
       run(state, ctx) {
         const { unit } = ctx;
-        if ((state.torch == null ? 60 : state.torch) < 40) return null;
-        safeTorch(state, -10);
-        pushMod(unit, 'crit', 12, 1, '暗球凝神', 'nf_l12:crit');
-        logMech(state, '⚫ [黑神暗球吸光] 吞光 -10 换取1回合暴击 +12%！');
+        if ((state.torch == null ? 60 : state.torch) < 25) return null;
+        safeTorch(state, -6);
+        pushMod(unit, 'crit', 10, 2, '暗球凝神', 'nf_l12:crit');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '暗球凝神' });
+        logMech(state, '⚫ [黑神暗球吸光] 受疗吞光 -6 换取 2 回合暴击 +10%！');
         return { triggered: true };
       }
     },
@@ -373,16 +376,17 @@
       uniqueMechId: 'nf_l13',
       hook: 'on_attack_pre',
       name: '莫拉娜冬镰收割',
-      descZh: '对冻结目标增伤 +22%，自身1回合护甲 -6%',
+      descZh: '身上存在持续治疗(HoT)时伤害 +20% 并回复 3 HP，自身火炬 -4',
       nameEn: "Morana's Winter Scythe",
-      descEn: "+22% DMG vs Frozen targets; self -6% PROT (1 turn)",
+      descEn: "While any HoT is active: +20% DMG & heal 3 HP; Torch -4",
       run(state, ctx) {
-        const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        if (!target.elements || !(target.elements.freeze > 0)) return null;
-        pushMod(unit, 'prot', -6, 1, '冬镰寒脆', 'nf_l13:prot');
-        logMech(state, '❄️ [莫拉娜冬镰收割] 对冻结目标增伤 +22%，自身1回合护甲 -6%！');
-        return { triggered: true, dmgMul: 1.22 };
+        const { unit } = ctx;
+        if (!Array.isArray(unit.hots) || unit.hots.length === 0) return null;
+        unit.hp = Math.min(unit.maxHp || 40, (unit.hp || 0) + 3);
+        safeTorch(state, -4);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '冬镰共鸣' });
+        logMech(state, '❄️ [莫拉娜冬镰收割] HoT 共鸣增伤 +20% 并回血 3，火炬 -4！');
+        return { triggered: true, dmgMul: 1.20 };
       }
     },
 
@@ -406,17 +410,18 @@
     northern_frost_eq_15: {
       uniqueMechId: 'nf_l15',
       hook: 'on_turn_start',
-      name: '斯瓦罗格锻炉护',
-      descZh: '前 2 回合淬甲 +12% 且火把 +5，代价闪避 -5',
-      nameEn: "Svarog's Forge Guard",
-      descEn: "First 2 rounds: +12% PROT & +5 Torch; self -5 DODGE",
+      name: '霜原篝火灯笼',
+      descZh: '身处 1 号先锋位时回合初获得 +6 护盾并亮灯 +5，但闪避 -6',
+      nameEn: "Tundra Hearth Lantern",
+      descEn: "In Rank 1: gain +6 Shield & +5 Torch at turn start; self -6 DODGE (1 turn)",
       run(state, ctx) {
         const { unit } = ctx;
-        if ((state.round || 1) > 2) return null;
-        pushMod(unit, 'prot', 12, 1, '锻锤淬甲', 'nf_l15:prot');
+        if ((unit.rank || 1) !== 1) return null;
+        unit.tempShield = Math.min(48, (unit.tempShield || 0) + 6);
         safeTorch(state, 5);
-        pushMod(unit, 'dodge', -5, 1, '铁砧负重', 'nf_l15:dodge');
-        logMech(state, '🔨 [斯瓦罗格锻炉护] 前 2 回合淬甲 +12% 且火把 +5，代价闪避 -5！');
+        pushMod(unit, 'dodge', -6, 1, '先锋定桩', 'nf_l15:dodge');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '篝火护盾' });
+        logMech(state, '🔥 [霜原篝火灯笼] 1号位触发 +6 护盾与火炬 +5，自身1回合闪避 -6！');
         return { triggered: true };
       }
     },

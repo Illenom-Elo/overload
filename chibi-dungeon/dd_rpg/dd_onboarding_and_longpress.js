@@ -515,12 +515,12 @@
           '<div class="dd-lpd-kind">' + escHtml(payload.kind || (en ? 'Detail' : '机制详情')) + '</div>' +
           '<div class="dd-lpd-title">' + escHtml(payload.title) + '</div>' +
         '</div>' +
-        '<button type="button" id="btnCloseLongPressDrawer" aria-label="关闭">✕</button>' +
+        '<button type="button" id="btnCloseLongPressDrawer" aria-label="Close"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' +
       '</div>' +
       (chipsHtml ? '<div class="dd-lpd-chips">' + chipsHtml + '</div>' : '') +
       '<div class="dd-lpd-body">' + escHtml(payload.body || '') + '</div>' +
       extraHtml +
-      '<div class="dd-lpd-hint">' + (en ? 'Tap outside or ✕ to close · Long-press never triggers accidental casts' : '点击空白处或 ✕ 关闭 · 长按查看不会误触施法或卸装') + '</div>';
+      '<div class="dd-lpd-hint">' + (en ? 'Tap outside or <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg> to close · Long-press never triggers accidental casts' : '点击空白处或 <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg> 关闭 · 长按查看不会误触施法或卸装') + '</div>';
 
     var closeBtn = document.getElementById('btnCloseLongPressDrawer');
     if (closeBtn) closeBtn.onclick = closeLongPressDrawer;

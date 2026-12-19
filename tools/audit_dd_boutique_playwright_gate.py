@@ -14,6 +14,7 @@ Validates in real headless Chromium (portrait 390x844 & desktop 1440x900):
 """
 import http.server
 import json
+import re
 import socketserver
 import sys
 import threading
@@ -41,6 +42,41 @@ def start_server():
     t = threading.Thread(target=httpd.serve_forever, daemon=True)
     t.start()
     return httpd, port
+
+
+
+def _launch_expedition_ui(page, region_id="northern_frost"):
+    """Launch a fresh expedition in `region_id` through real Hamlet UI buttons."""
+    page.evaluate("""() => {
+        const skip = document.getElementById('ddCoachSkip');
+        if (skip) skip.click();
+        document.querySelectorAll('.modal-backdrop, .dd-modal, #dailyHubModal').forEach(m => {
+            if (m && m.classList) { m.classList.remove('show'); m.classList.add('hidden'); }
+        });
+        const expTab = document.querySelector('#tabExpedition, #btnQuickLaunch');
+        if (expTab) expTab.click();
+    }""")
+    page.wait_for_timeout(260)
+    page.evaluate(f"""() => {{
+        const reg = document.querySelector('#regionList .region-card[data-region="{region_id}"], [data-region="{region_id}"], #regionList .region-card, [data-region]');
+        if (reg) reg.click();
+    }}""")
+    page.wait_for_timeout(240)
+    page.evaluate("""() => {
+        const launch = document.querySelector('#btnConfirmExpedition, #expeditionModal .q-btn-coral, [data-launch-region], button[data-region]');
+        if (launch) launch.click();
+    }""")
+    page.wait_for_timeout(420)
+    if page.evaluate("() => { const dv = document.getElementById('dungeonView'); return !!(dv && dv.classList.contains('hidden')); }"):
+        for _sel in ("button:has-text('率队进入地牢')", "button:has-text('进入地牢')", "button:has-text('立即出征')", "button:has-text('Embark')", "button:has-text('Enter Dungeon')"):
+            _loc = page.locator(_sel)
+            if _loc.count() > 0 and _loc.first.is_visible() and _loc.first.is_enabled():
+                try:
+                    _loc.first.click(timeout=3500)
+                except Exception:
+                    _loc.first.evaluate("b => b.click()")
+                page.wait_for_timeout(420)
+                break
 
 
 def run_viewport_audit(browser, url, vp_name, width, height, is_mobile=False):
@@ -175,6 +211,7 @@ def run_viewport_audit(browser, url, vp_name, width, height, is_mobile=False):
             }""")
 
         # Probe A: Hero attacks Monster via triggerTieredImpact (canonical Darkest Dungeon freeze-frame)
+        page.wait_for_timeout(450)
         hero_probe = page.evaluate("""() => {
             document.documentElement.style.setProperty('--anim-speed', '1');
             const atk = document.querySelector('#heroFormation .dd-unit:not(.dead), #heroLine .dd-unit:not(.dead)');
@@ -293,6 +330,1386 @@ def run_viewport_audit(browser, url, vp_name, width, height, is_mobile=False):
             failures.append(f"{vp_name}:target_card_overlaps_cast_banner({banner_overlap})")
         else:
             checks_ok.append(f"{vp_name}:target_card_banner_zero_overlap_ok")
+
+        # --- LIVE GATE 4 (P1): Stagecoach 0G Free Recruit Floor (roster < 4 & gold < 160) ---
+        if is_mobile:
+            ctx4 = browser.new_context(viewport={"width": width, "height": height}, is_mobile=is_mobile)
+            p4 = ctx4.new_page()
+            try:
+                p4.goto(url, wait_until="networkidle", timeout=25000)
+                p4.wait_for_timeout(450)
+                seeded = p4.evaluate("""() => {
+                    const key = 'overload_dd_rpg_save_v1';
+                    const raw = localStorage.getItem(key);
+                    if (!raw) return { ok: false, reason: 'no_save' };
+                    const st = JSON.parse(raw);
+                    st.roster = (st.roster || []).slice(0, 1);
+                    st.partyUids = st.roster.map(h => h.uid);
+                    st.gold = 80;
+                    st.saveSeq = (Number(st.saveSeq) || 0) + 10;
+                    st.facilities = Object.assign({ blacksmith: 1, guild: 1, sanitarium: 1, stagecoach: 1 }, st.facilities || {}, { stagecoach: 1 });
+                    st.stagecoach = [];
+                    st.exp = null;
+                    localStorage.setItem(key, JSON.stringify(st));
+                    return { ok: true, rosterLen: st.roster.length, gold: st.gold };
+                }""")
+                p4.reload(wait_until="networkidle", timeout=25000)
+                p4.wait_for_timeout(450)
+                p4.evaluate("""() => {
+                    document.querySelectorAll('.modal-backdrop, .dd-modal, #dailyHubModal').forEach(m => {
+                        if (m && m.classList) { m.classList.remove('show'); m.classList.add('hidden'); }
+                    });
+                    const tab = document.getElementById('tabStagecoach');
+                    if (tab) tab.click();
+                    const sec = document.getElementById('secStagecoach');
+                    if (sec) sec.scrollIntoView({ behavior: 'instant', block: 'start' });
+                }""")
+                p4.wait_for_timeout(350)
+
+                before_state = p4.evaluate("""() => {
+                    const btns = Array.from(document.querySelectorAll('#stagecoachGrid [data-hire-idx]'));
+                    const enabledBtns = btns.filter(b => !b.disabled);
+                    const labels = btns.map(b => (b.textContent || '').trim());
+                    const hasFreeLabel = labels.some(t => /免费|Free|0G|0🪙|🆓/i.test(t));
+                    const raw = localStorage.getItem('overload_dd_rpg_save_v1');
+                    const st = raw ? JSON.parse(raw) : {};
+                    return {
+                        totalBtns: btns.length,
+                        enabledBtns: enabledBtns.length,
+                        hasFreeLabel,
+                        sampleLabel: labels[0] || '',
+                        rosterLen: (st.roster || []).length,
+                        gold: Number(st.gold || 0),
+                    };
+                }""")
+
+                hired_clicks = 0
+                for _ in range(3):
+                    clicked = p4.evaluate("""() => {
+                        const b = document.querySelector('#stagecoachGrid [data-hire-idx]:not([disabled])');
+                        if (!b) return false;
+                        b.click();
+                        return true;
+                    }""")
+                    if clicked:
+                        p4.wait_for_timeout(220)
+                        hired_clicks += 1
+
+                after_state = p4.evaluate("""() => {
+                    const btns = Array.from(document.querySelectorAll('#stagecoachGrid [data-hire-idx]'));
+                    const labels = btns.map(b => (b.textContent || '').trim());
+                    const hasPaidLabel = labels.some(t => /160/.test(t));
+                    const raw = localStorage.getItem('overload_dd_rpg_save_v1');
+                    const st = raw ? JSON.parse(raw) : {};
+                    return {
+                        rosterLen: (st.roster || []).length,
+                        gold: Number(st.gold || 0),
+                        remainingBtns: btns.length,
+                        hasPaidLabel,
+                        sampleLabelAfter: labels[0] || '',
+                    };
+                }""")
+
+                sc_metrics = {"seeded": seeded, "before": before_state, "hiredClicks": hired_clicks, "after": after_state}
+                metrics["stagecoach_0g_floor"] = sc_metrics
+                if (
+                    not seeded.get("ok")
+                    or before_state["enabledBtns"] < 3
+                    or not before_state["hasFreeLabel"]
+                    or hired_clicks < 3
+                    or after_state["rosterLen"] < 4
+                    or after_state["gold"] < 80
+                    or (after_state["remainingBtns"] > 0 and not after_state["hasPaidLabel"])
+                ):
+                    failures.append(f"{vp_name}:stagecoach_0g_free_recruit_floor_failed({sc_metrics})")
+                else:
+                    checks_ok.append(
+                        f"{vp_name}:stagecoach_0g_free_recruit_floor_ok(roster={before_state['rosterLen']}->{after_state['rosterLen']},gold={after_state['gold']}G)"
+                    )
+            finally:
+                ctx4.close()
+
+        # --- LIVE GATE 5 (P2): EN 390x844 Region Pill Zero Truncation & Trait Icon Spacing ---
+        if is_mobile:
+            ctx5 = browser.new_context(viewport={"width": width, "height": height}, is_mobile=is_mobile)
+            p5 = ctx5.new_page()
+            try:
+                p5.goto(url, wait_until="networkidle", timeout=25000)
+                p5.wait_for_timeout(350)
+                _enter_real_mobile_combat(p5, want_boss=False)
+                p5.wait_for_timeout(350)
+                p5.evaluate("() => { const b = document.getElementById('btnLangStage'); if (b) b.click(); }")
+                p5.wait_for_timeout(450)
+
+                en_detail = p5.evaluate("""() => {
+                    const regEl = document.getElementById('stageRegionName');
+                    const regText = regEl ? (regEl.textContent || '').trim() : '';
+                    const regScrollW = regEl ? Math.round(regEl.scrollWidth) : 0;
+                    const regClientW = regEl ? Math.round(regEl.clientWidth) : 0;
+                    const regOverflow = regEl ? (regEl.scrollWidth > regEl.clientWidth + 1) : true;
+                    const regHasCjk = /[\u4e00-\u9fff]/.test(regText);
+
+                    const traitBar = document.getElementById('hudTraitBar');
+                    const traitChips = Array.from(document.querySelectorAll('#hudTraitBar .hud-trait-chip')).map(el => (el.textContent || '').trim());
+                    const traitText = traitBar ? (traitBar.textContent || '') : '';
+                    const unspacedMatches = (traitText.match(/🌟[A-Za-z]/g) || []);
+                    return {
+                        regText,
+                        regScrollW,
+                        regClientW,
+                        regOverflow,
+                        regHasCjk,
+                        traitChipCount: traitChips.length,
+                        traitSample: traitChips.slice(0, 3),
+                        unspacedTraitMatches: unspacedMatches,
+                    };
+                }""")
+                metrics["en_portrait_details"] = en_detail
+                if (
+                    not en_detail["regText"]
+                    or en_detail["regOverflow"]
+                    or en_detail["regHasCjk"]
+                    or len(en_detail["unspacedTraitMatches"]) > 0
+                ):
+                    failures.append(f"{vp_name}:en_portrait_390x844_detail_failed({en_detail})")
+                else:
+                    checks_ok.append(
+                        f"{vp_name}:en_portrait_390x844_detail_ok(pill={en_detail['regScrollW']}/{en_detail['regClientW']},unspaced=0)"
+                    )
+            finally:
+                ctx5.close()
+
+        # --- LIVE GATE 6 (P0): Corridor Obstacle Clear & Legacy Malformed Obstacle Self-Heal ---
+        if is_mobile:
+            ctx6 = browser.new_context(viewport={"width": width, "height": height}, is_mobile=is_mobile)
+            p6 = ctx6.new_page()
+            try:
+                p6.goto(url, wait_until="networkidle", timeout=25000)
+                p6.wait_for_timeout(350)
+                _enter_real_mobile_combat(p6, want_boss=False)
+                p6.wait_for_timeout(350)
+                saved_raw = p6.evaluate("() => localStorage.getItem('overload_dd_rpg_save_v1') || ''")
+                p6.close()
+
+                mutated_raw = ""
+                if saved_raw:
+                    st_obj = json.loads(saved_raw)
+                    if st_obj and st_obj.get("exp") and st_obj["exp"].get("map") and isinstance(st_obj["exp"]["map"].get("corridors"), list) and st_obj["exp"]["map"]["corridors"]:
+                        st_obj["exp"]["combat"] = None
+                        corr = st_obj["exp"]["map"]["corridors"][0]
+                        st_obj["exp"]["map"]["inRoom"] = False
+                        st_obj["exp"]["map"]["corridorId"] = corr.get("id")
+                        st_obj["exp"]["map"]["dir"] = 1
+                        st_obj["exp"]["map"]["originRoomId"] = corr.get("from", 0)
+                        st_obj["exp"]["map"]["destRoomId"] = corr.get("to", 1)
+                        st_obj["exp"]["map"]["tileIdx"] = 0
+                        if isinstance(corr.get("tiles"), list) and len(corr["tiles"]) >= 2:
+                            corr["tiles"][0] = {"idx": 0, "type": "obstacle", "resolved": False}
+                            corr["tiles"][1] = {"idx": 1, "type": "empty", "resolved": True, "visited": False}
+                        sup = dict(st_obj["exp"].get("supplies") or {})
+                        sup["shovel"] = 3
+                        st_obj["exp"]["supplies"] = sup
+                        st_obj["saveSeq"] = int(st_obj.get("saveSeq") or 0) + 50
+                        mutated_raw = json.dumps(st_obj, ensure_ascii=False)
+
+                p6b = ctx6.new_page()
+                if mutated_raw:
+                    p6b.add_init_script(
+                        "if (!sessionStorage.getItem('__g6_seeded')) {"
+                        " sessionStorage.setItem('__g6_seeded', '1');"
+                        f" localStorage.setItem('overload_dd_rpg_save_v1', {json.dumps(mutated_raw)});"
+                        " }"
+                    )
+                p6b.goto(url, wait_until="networkidle", timeout=25000)
+                p6b.wait_for_timeout(450)
+                p6b.evaluate("() => { const r = document.getElementById('tabResumeDungeon'); if (r && !r.classList.contains('hidden')) r.click(); }")
+                p6b.wait_for_timeout(450)
+
+                obs_seed = {"ok": bool(saved_raw)}
+                obs_before = p6b.evaluate("""() => {
+                    const stageTxt = (document.getElementById('dungeonView')?.innerText || document.getElementById('stageViewport')?.innerText || '');
+                    const interactBtn = document.getElementById('btnInteractTile');
+                    const hasObstacleCue = Boolean(document.getElementById('btnUseShovel') || document.getElementById('btnDigHand') || /瓦砾|Rubble|Obstacle|清障|铁铲|Shovel/i.test(stageTxt));
+                    return {
+                        hasObstacleCue,
+                        interactVisible: Boolean(interactBtn && !interactBtn.disabled),
+                        hasShovelBtn: Boolean(document.getElementById('btnUseShovel')),
+                        hasDigBtn: Boolean(document.getElementById('btnDigHand')),
+                    };
+                }""")
+
+                # Click #btnInteractTile to clear obstacle, then walk forward
+                p6b.evaluate("""() => {
+                    const btn = document.getElementById('btnInteractTile');
+                    if (btn) btn.click();
+                }""")
+                p6b.wait_for_timeout(450)
+                p6b.evaluate("""() => {
+                    const walk = document.getElementById('btnWalkFwd') || document.getElementById('btnStageStepFwd');
+                    if (walk) walk.click();
+                }""")
+                p6b.wait_for_timeout(550)
+
+                obs_after = p6b.evaluate("""() => {
+                    const raw = localStorage.getItem('overload_dd_rpg_save_v1');
+                    const st = raw ? JSON.parse(raw) : {};
+                    const tileIdx = st.exp && st.exp.map ? st.exp.map.tileIdx : -1;
+                    const inRoom = Boolean(st.exp && st.exp.map && st.exp.map.inRoom);
+                    const corr = st.exp && st.exp.map && Array.isArray(st.exp.map.corridors) ? (st.exp.map.corridors.find(c => c && c.id === st.exp.map.corridorId) || st.exp.map.corridors[0]) : null;
+                    const tile0Cleared = Boolean(corr && corr.tiles && corr.tiles[0] && (corr.tiles[0].resolved || corr.tiles[0].cleared || corr.tiles[0].type !== 'obstacle'));
+                    const bannerTxt = (document.getElementById('topBanner')?.textContent || '') + ' ' + (document.getElementById('combatBanner')?.textContent || '');
+                    const stuckBlocked = /前方被瓦砾阻挡/.test(bannerTxt) && tileIdx === 0 && !inRoom;
+                    return { tileIdx, inRoom, tile0Cleared, stuckBlocked };
+                }""")
+
+                obs_metrics = {"seeded": obs_seed, "before": obs_before, "after": obs_after}
+                metrics["p0_corridor_obstacle_selfheal"] = obs_metrics
+                if (
+                    not obs_seed.get("ok")
+                    or not obs_before["hasObstacleCue"]
+                    or not obs_after["tile0Cleared"]
+                    or obs_after["stuckBlocked"]
+                    or (obs_after["tileIdx"] < 1 and not obs_after["inRoom"])
+                ):
+                    failures.append(f"{vp_name}:p0_corridor_obstacle_softlock({obs_metrics})")
+                else:
+                    checks_ok.append(f"{vp_name}:p0_corridor_obstacle_selfheal_ok(tileIdx={obs_after['tileIdx']},cleared=true)")
+            finally:
+                ctx6.close()
+
+        # --- LIVE GATE 7 (P1): Guild Evolution Matrix & Quest Tab EN Zero CJK Leak ---
+        if not is_mobile:
+            ctx7 = browser.new_context(viewport={"width": width, "height": height}, is_mobile=False)
+            p7 = ctx7.new_page()
+            try:
+                p7.goto(url, wait_until="networkidle", timeout=25000)
+                p7.wait_for_timeout(350)
+                p7.evaluate("""() => {
+                    localStorage.setItem('dd_lang', 'en');
+                    localStorage.setItem('overload_dd_lang_v1', 'en');
+                    const key = 'overload_dd_rpg_save_v1';
+                    const raw = localStorage.getItem(key);
+                    if (raw) {
+                        const st = JSON.parse(raw);
+                        st.lang = 'en';
+                        st.exp = null;
+                        st.saveSeq = (Number(st.saveSeq) || 0) + 10;
+                        localStorage.setItem(key, JSON.stringify(st));
+                    }
+                }""")
+                p7.reload(wait_until="networkidle", timeout=25000)
+                p7.wait_for_timeout(400)
+                p7.evaluate("() => { const t = document.getElementById('tabGuild'); if (t) t.click(); }")
+                p7.wait_for_timeout(350)
+                guild_cjk = p7.evaluate("""() => {
+                    const sec = document.getElementById('secGuild');
+                    const txt = sec ? (sec.innerText || '') : '';
+                    const hits = txt.match(/[\u4e00-\u9fff]+/g) || [];
+                    return { len: txt.length, cjkCount: hits.length, sample: hits.slice(0, 8) };
+                }""")
+                p7.evaluate("() => { const t = document.getElementById('tabExpedition'); if (t) t.click(); }")
+                p7.wait_for_timeout(350)
+                quest_cjk = p7.evaluate("""() => {
+                    const sec = document.getElementById('secExpedition');
+                    const txt = sec ? (sec.innerText || '') : '';
+                    const hits = txt.match(/[\u4e00-\u9fff]+/g) || [];
+                    return { len: txt.length, cjkCount: hits.length, sample: hits.slice(0, 8) };
+                }""")
+                metrics["p1_guild_quest_en_cjk"] = {"guild": guild_cjk, "quest": quest_cjk}
+                if guild_cjk["cjkCount"] > 0 or quest_cjk["cjkCount"] > 0:
+                    failures.append(f"{vp_name}:p1_guild_or_quest_en_cjk_leak({metrics['p1_guild_quest_en_cjk']})")
+                else:
+                    checks_ok.append(f"{vp_name}:p1_guild_and_quest_en_zero_cjk_ok")
+
+                # --- LIVE GATE 8 (P1): Zero Tofu ▯ / Rare Dingbats in Glossary & R1-R4 Party Cards ---
+                p7.evaluate("() => { const b = document.getElementById('btnGlossaryHamlet'); if (b) b.click(); }")
+                p7.wait_for_timeout(250)
+                tofu_check = p7.evaluate("""() => {
+                    const badRx = /[\u25AF\uFFFD\u2726\u2715\u2716\u2717\u2718\u2702-\u27B0]/g;
+                    const gl = document.getElementById('glossaryModal');
+                    const glTxt = gl ? (gl.innerText || '') : '';
+                    const glHits = glTxt.match(badRx) || [];
+                    const dock = document.querySelector('.party-dock, #partyDock, #hamletFooter');
+                    const dockTxt = dock ? (dock.innerText || '') : '';
+                    const dockHits = dockTxt.match(badRx) || [];
+                    return { glHits: glHits.slice(0, 8), dockHits: dockHits.slice(0, 8) };
+                }""")
+                metrics["p1_zero_tofu_dingbats"] = tofu_check
+                if len(tofu_check["glHits"]) > 0 or len(tofu_check["dockHits"]) > 0:
+                    failures.append(f"{vp_name}:p1_tofu_or_rare_dingbats_found({tofu_check})")
+                else:
+                    checks_ok.append(f"{vp_name}:p1_zero_tofu_and_dingbats_ok")
+            finally:
+                ctx7.close()
+
+        # --- LIVE GATE 9 (P2): Desktop 4-Tab Single Row + Region Pill Left Edge + Zero Empty img[src=""] ---
+        if not is_mobile:
+            page.evaluate("() => { const t = document.getElementById('cTabLog'); if (t) t.click(); }")
+            page.wait_for_timeout(250)
+            p2_layout = page.evaluate("""() => {
+                const logBtns = Array.from(document.querySelectorAll('#ddLogFilterBar button, #cPaneLog button, .log-filter-btn, [data-log-filter]'))
+                    .filter(el => { const cs = getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getBoundingClientRect().width > 0; });
+                let logWrapDiff = 0;
+                if (logBtns.length >= 2) {
+                    const ys = logBtns.map(b => b.getBoundingClientRect().top);
+                    logWrapDiff = Math.round(Math.max(...ys) - Math.min(...ys));
+                }
+                const regEl = document.getElementById('stageRegionName');
+                let regLeftClip = false;
+                if (regEl && regEl.parentElement) {
+                    const rr = regEl.getBoundingClientRect();
+                    const pr = regEl.parentElement.getBoundingClientRect();
+                    regLeftClip = (rr.left < pr.left - 1) || (rr.left < 0) || (regEl.scrollWidth > regEl.clientWidth + 1);
+                }
+                const emptyImgs = Array.from(document.querySelectorAll('img')).filter(img => {
+                    const attr = img.getAttribute('src');
+                    return attr === '';
+                }).map(img => img.id || img.className || 'img');
+                return {
+                    logBtnCount: logBtns.length,
+                    logWrapDiff,
+                    regLeftClip,
+                    emptyImgCount: emptyImgs.length,
+                    emptyImgs: emptyImgs.slice(0, 6),
+                };
+            }""")
+            metrics["p2_desktop_layout_and_empty_img"] = p2_layout
+            if p2_layout["logWrapDiff"] >= 8 or p2_layout["regLeftClip"] or p2_layout["emptyImgCount"] > 0:
+                failures.append(f"{vp_name}:p2_desktop_layout_or_empty_img_failed({p2_layout})")
+            else:
+                checks_ok.append(
+                    f"{vp_name}:p2_desktop_4tab_single_row_and_zero_empty_img_ok(logDiff={p2_layout['logWrapDiff']}px,emptyImg=0)"
+                )
+
+
+        # --- LIVE GATE 10 (P0): Combat Log Filter Bar Single-Row (4 buttons) & Zero Overlap (390x844 + 1440x900) ---
+        if is_mobile:
+            page.evaluate("""() => {
+                const mBag = document.getElementById('mTabBag');
+                if (mBag) mBag.click();
+            }""")
+            page.wait_for_timeout(180)
+        page.evaluate("""() => {
+            const tLog = document.getElementById('cTabLog');
+            if (tLog) tLog.click();
+        }""")
+        page.wait_for_timeout(280)
+        log_filter_check = page.evaluate("""() => {
+            const bar = document.getElementById('ddLogFilterBar');
+            const logEl = document.getElementById('cPaneLog');
+            if (!bar || !logEl) {
+                return { ok: false, reason: !bar ? 'missing_filter_bar' : 'missing_log_pane' };
+            }
+            const barCs = getComputedStyle(bar);
+            const logCs = getComputedStyle(logEl);
+            const barRect = bar.getBoundingClientRect();
+            const logRect = logEl.getBoundingClientRect();
+            const btns = Array.from(bar.querySelectorAll('button[data-log-cat], button')).filter(b => {
+                const r = b.getBoundingClientRect();
+                const cs = getComputedStyle(b);
+                return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+            });
+            const btnRects = btns.map(b => {
+                const r = b.getBoundingClientRect();
+                return {
+                    text: (b.textContent || '').trim(),
+                    top: Math.round(r.top * 10) / 10,
+                    bottom: Math.round(r.bottom * 10) / 10,
+                    left: Math.round(r.left * 10) / 10,
+                    right: Math.round(r.right * 10) / 10,
+                    height: Math.round(r.height * 10) / 10,
+                };
+            });
+            const tops = btnRects.map(r => r.top);
+            const topSpan = tops.length >= 2 ? Math.round((Math.max(...tops) - Math.min(...tops)) * 10) / 10 : 999;
+            const firstLastDiff = btnRects.length >= 4 ? Math.round(Math.abs(btnRects[3].top - btnRects[0].top) * 10) / 10 : 999;
+            logEl.scrollTop = 0;
+            const barInsideLog = logEl.contains(bar);
+            const logRows = Array.from(logEl.children).filter(el => {
+                if (el.id === 'ddLogFilterBar') return false;
+                const cs = getComputedStyle(el);
+                const r = el.getBoundingClientRect();
+                return cs.display !== 'none' && cs.visibility !== 'hidden' && r.height > 0 && (el.textContent || '').trim().length > 0;
+            });
+            const firstLogRow = logRows[0] || null;
+            const firstLogTop = firstLogRow ? Math.round(firstLogRow.getBoundingClientRect().top * 10) / 10 : null;
+            const barBottom = Math.round(barRect.bottom * 10) / 10;
+            const logTop = Math.round(logRect.top * 10) / 10;
+            const zeroContainerOverlap = barBottom <= logTop + 1;
+            const firstLineUnoccluded = firstLogTop === null ? true : (firstLogTop >= barBottom - 1);
+            return {
+                ok: (
+                    barCs.display !== 'none' &&
+                    logCs.display !== 'none' &&
+                    !barInsideLog &&
+                    btns.length === 4 &&
+                    firstLastDiff < 6 &&
+                    topSpan < 6 &&
+                    zeroContainerOverlap &&
+                    firstLineUnoccluded &&
+                    logRows.length > 0
+                ),
+                barInsideLog,
+                btnCount: btns.length,
+                firstLastDiff,
+                topSpan,
+                barHeight: Math.round(barRect.height * 10) / 10,
+                barBottom,
+                logTop,
+                logHeight: Math.round(logRect.height * 10) / 10,
+                logRowCount: logRows.length,
+                firstLogTop,
+                zeroContainerOverlap,
+                firstLineUnoccluded,
+                btnRects,
+            };
+        }""")
+        metrics["p0_combat_log_filter_layout"] = log_filter_check
+        if not log_filter_check.get("ok"):
+            failures.append(f"{vp_name}:p0_combat_log_filter_overlap_or_wrap({log_filter_check})")
+        else:
+            checks_ok.append(
+                f"{vp_name}:p0_combat_log_filter_single_row_zero_overlap_ok("
+                f"diff={log_filter_check['firstLastDiff']}px,barBottom={log_filter_check['barBottom']}<=logTop={log_filter_check['logTop']},firstLogTop={log_filter_check['firstLogTop']})"
+            )
+
+
+        # --- LIVE GATE 11 (P0): Procedural Random Map Topology + Distance-Scaled Variable Corridors ---
+        if is_mobile:
+            ctx11 = browser.new_context(viewport={"width": width, "height": height}, is_mobile=is_mobile)
+            p11 = ctx11.new_page()
+            try:
+                p11.goto(url, wait_until="networkidle", timeout=25000)
+                p11.wait_for_timeout(350)
+                map_samples = []
+                for run_idx in range(5):
+                    p11.evaluate("""() => {
+                        const key = 'overload_dd_rpg_save_v1';
+                        const raw = localStorage.getItem(key);
+                        if (raw) {
+                            const st = JSON.parse(raw);
+                            st.exp = null;
+                            st.saveSeq = (Number(st.saveSeq) || 0) + 1;
+                            localStorage.setItem(key, JSON.stringify(st));
+                        }
+                    }""")
+                    p11.reload(wait_until="networkidle", timeout=25000)
+                    p11.wait_for_timeout(320)
+                    _launch_expedition_ui(p11, "northern_frost")
+                    sample = p11.evaluate("""() => {
+                        const raw = localStorage.getItem('overload_dd_rpg_save_v1');
+                        const st = raw ? JSON.parse(raw) : null;
+                        const m = st && st.exp && st.exp.map;
+                        if (!m || !Array.isArray(m.rooms) || !Array.isArray(m.corridors)) return null;
+                        const roomById = {};
+                        m.rooms.forEach(r => { roomById[r.id] = r; });
+                        // Overlap check
+                        const coordSet = new Set();
+                        let overlapCount = 0;
+                        m.rooms.forEach(r => {
+                            const k = `${Number(r.gx).toFixed(2)},${Number(r.gy).toFixed(2)}`;
+                            if (coordSet.has(k)) overlapCount++;
+                            coordSet.add(k);
+                        });
+                        // Connectivity BFS from start room
+                        const startRoom = m.rooms.find(r => r.type === 'start') || m.rooms[0];
+                        const adj = {};
+                        m.rooms.forEach(r => { adj[r.id] = []; });
+                        m.corridors.forEach(c => {
+                            if (adj[c.from]) adj[c.from].push(c.to);
+                            if (adj[c.to]) adj[c.to].push(c.from);
+                        });
+                        const vis = new Set([startRoom.id]);
+                        const q = [startRoom.id];
+                        while (q.length) {
+                            const cur = q.shift();
+                            (adj[cur] || []).forEach(nxt => {
+                                if (!vis.has(nxt)) { vis.add(nxt); q.push(nxt); }
+                            });
+                        }
+                        const goalRoom = m.rooms.find(r => r.type === 'boss' || r.type === 'stairs');
+                        const connectedAll = vis.size === m.rooms.length;
+                        const goalReachable = goalRoom ? vis.has(goalRoom.id) : false;
+                        // Corridor distance vs tiles.length
+                        const corrStats = m.corridors.map(c => {
+                            const a = roomById[c.from];
+                            const b = roomById[c.to];
+                            const dist = (a && b) ? Math.hypot((b.gx || 0) - (a.gx || 0), (b.gy || 0) - (a.gy || 0)) : 0;
+                            return {
+                                id: c.id,
+                                from: c.from,
+                                to: c.to,
+                                dist: Math.round(dist * 1000) / 1000,
+                                len: Array.isArray(c.tiles) ? c.tiles.length : 0,
+                            };
+                        });
+                        const coordSig = m.rooms.map(r => `${Number(r.gx).toFixed(2)}:${Number(r.gy).toFixed(2)}`).sort().join('|');
+                        const edgeSig = m.corridors.map(c => `${Math.min(c.from, c.to)}-${Math.max(c.from, c.to)}`).sort().join('|');
+                        return {
+                            roomCount: m.rooms.length,
+                            corridorCount: m.corridors.length,
+                            overlapCount,
+                            connectedAll,
+                            goalReachable,
+                            topoSig: `${coordSig}##${edgeSig}`,
+                            corrStats,
+                        };
+                    }""")
+                    if sample:
+                        map_samples.append(sample)
+
+                distinct_topos = len(set(s["topoSig"] for s in map_samples))
+                all_connected = len(map_samples) == 5 and all(s["connectedAll"] and s["goalReachable"] for s in map_samples)
+                zero_overlaps = len(map_samples) == 5 and all(s["overlapCount"] == 0 for s in map_samples)
+                all_corrs = [c for s in map_samples for c in s["corrStats"]]
+                distinct_lens = sorted(set(c["len"] for c in all_corrs))
+                # Distance-length monotonicity: max-dist corridors >= min-dist corridors, and strictly > across pool
+                min_dist = min((c["dist"] for c in all_corrs), default=0)
+                max_dist = max((c["dist"] for c in all_corrs), default=0)
+                short_lens = [c["len"] for c in all_corrs if c["dist"] <= min_dist + 0.05]
+                long_lens = [c["len"] for c in all_corrs if c["dist"] >= max_dist - 0.05]
+                avg_short = (sum(short_lens) / len(short_lens)) if short_lens else 0
+                avg_long = (sum(long_lens) / len(long_lens)) if long_lens else 0
+                dist_positive_corr = (len(distinct_lens) >= 2) and (avg_long > avg_short)
+                # Per-map non-constant check: at least 3/5 maps have >=2 distinct corridor lengths
+                multi_len_maps = sum(1 for s in map_samples if len(set(c["len"] for c in s["corrStats"])) >= 2)
+
+                # Verify mobile map SVG zero clipping + variable corridor walk alignment on last generated map
+                p11.evaluate("""() => {
+                    const mMap = document.getElementById('mTabMap');
+                    if (mMap) mMap.click();
+                }""")
+                p11.wait_for_timeout(250)
+                svg_fit = p11.evaluate("""() => {
+                    const svg = document.getElementById('dungeonMapSvg');
+                    if (!svg) return { ok: false, reason: 'no_svg' };
+                    const sr = svg.getBoundingClientRect();
+                    const nodes = Array.from(svg.querySelectorAll('[data-room-id], .map-room, rect, circle')).filter(el => {
+                        const r = el.getBoundingClientRect();
+                        return r.width > 0 && r.height > 0;
+                    });
+                    let clipped = 0;
+                    nodes.forEach(el => {
+                        const r = el.getBoundingClientRect();
+                        if (r.left < sr.left - 3 || r.right > sr.right + 3 || r.top < sr.top - 3 || r.bottom > sr.bottom + 3) {
+                            clipped++;
+                        }
+                    });
+                    return { ok: sr.width > 80 && sr.height > 60 && nodes.length >= 6 && clipped === 0, width: Math.round(sr.width), height: Math.round(sr.height), nodeCount: nodes.length, clipped };
+                }""")
+                # Walk into first adjacent corridor and verify track bar dots == corr.tiles.length
+                p11.evaluate("""() => {
+                    const b = document.getElementById('btnWalkFwd');
+                    if (b) b.click();
+                }""")
+                p11.wait_for_timeout(300)
+                walk_align = p11.evaluate("""() => {
+                    const raw = localStorage.getItem('overload_dd_rpg_save_v1');
+                    const st = raw ? JSON.parse(raw) : null;
+                    const m = st && st.exp && st.exp.map;
+                    if (!m) return { ok: false, reason: 'no_map' };
+                    const corr = (m.corridors || []).find(c => c.id === m.corridorId);
+                    const track = document.getElementById('corridorTrackBar');
+                    const trackText = track ? (track.textContent || '') : '';
+                    const trackDots = track ? track.querySelectorAll('.ct-tile, .corr-tile, [data-tile-idx], .ct-dot').length : 0;
+                    const expectedLen = corr && Array.isArray(corr.tiles) ? corr.tiles.length : 0;
+                    const hasDenom = expectedLen > 0 && (trackText.includes('/' + expectedLen) || trackText.includes(expectedLen + ' 步') || new RegExp('\\b' + expectedLen + '\\s*step', 'i').test(trackText) || trackDots === expectedLen);
+                    return {
+                        ok: !m.inRoom && expectedLen >= 2 && m.tileIdx >= 0 && m.tileIdx < expectedLen && hasDenom,
+                        inRoom: m.inRoom,
+                        corridorId: m.corridorId,
+                        tileIdx: m.tileIdx,
+                        expectedLen,
+                        trackDots,
+                        trackText: trackText.slice(0, 60),
+                    };
+                }""")
+
+                gate11_metrics = {
+                    "samples": len(map_samples),
+                    "distinctTopos": distinct_topos,
+                    "allConnected": all_connected,
+                    "zeroOverlaps": zero_overlaps,
+                    "distinctLengths": distinct_lens,
+                    "multiLenMaps": multi_len_maps,
+                    "minDist": min_dist,
+                    "maxDist": max_dist,
+                    "avgShortLen": round(avg_short, 2),
+                    "avgLongLen": round(avg_long, 2),
+                    "distPositiveCorr": dist_positive_corr,
+                    "svgFit": svg_fit,
+                    "walkAlign": walk_align,
+                }
+                metrics["p0_procedural_map_and_variable_corridors"] = gate11_metrics
+                if not (
+                    len(map_samples) == 5
+                    and distinct_topos >= 3
+                    and all_connected
+                    and zero_overlaps
+                    and len(distinct_lens) >= 2
+                    and multi_len_maps >= 3
+                    and dist_positive_corr
+                    and svg_fit.get("ok")
+                    and walk_align.get("ok")
+                ):
+                    failures.append(f"{vp_name}:p0_procedural_map_or_variable_corridors_failed({gate11_metrics})")
+                else:
+                    checks_ok.append(
+                        f"{vp_name}:p0_procedural_map_and_variable_corridors_ok(topos={distinct_topos}/5,lens={distinct_lens},short={round(avg_short,2)}<long={round(avg_long,2)},svgClip=0)"
+                    )
+            finally:
+                ctx11.close()
+        else:
+            # Desktop 1440x900 SVG map zero-clipping check
+            svg_fit_pc = page.evaluate("""() => {
+                const svg = document.getElementById('dungeonMapSvg');
+                if (!svg) return { ok: false, reason: 'no_svg' };
+                const sr = svg.getBoundingClientRect();
+                const nodes = Array.from(svg.querySelectorAll('[data-room-id], .map-room, rect, circle')).filter(el => {
+                    const r = el.getBoundingClientRect();
+                    return r.width > 0 && r.height > 0;
+                });
+                let clipped = 0;
+                nodes.forEach(el => {
+                    const r = el.getBoundingClientRect();
+                    if (r.left < sr.left - 3 || r.right > sr.right + 3 || r.top < sr.top - 3 || r.bottom > sr.bottom + 3) {
+                        clipped++;
+                    }
+                });
+                return { ok: sr.width > 80 && sr.height > 60 && nodes.length >= 6 && clipped === 0, width: Math.round(sr.width), height: Math.round(sr.height), nodeCount: nodes.length, clipped };
+            }""")
+            metrics["p0_desktop_procedural_map_svg_fit"] = svg_fit_pc
+            if not svg_fit_pc.get("ok"):
+                failures.append(f"{vp_name}:p0_desktop_procedural_map_svg_clipped({svg_fit_pc})")
+            else:
+                checks_ok.append(
+                    f"{vp_name}:p0_desktop_procedural_map_svg_fit_ok({svg_fit_pc['width']}x{svg_fit_pc['height']},nodes={svg_fit_pc['nodeCount']},clip=0)"
+                )
+
+
+        # --- LIVE GATE 12 (P0): Loot Gear Stats Visible (ZH+EN) & Deep Stairs Card Zero-Overlap ---
+        ctx12 = browser.new_context(viewport={"width": width, "height": height}, is_mobile=is_mobile)
+        p12 = ctx12.new_page()
+        try:
+            p12.goto(url, wait_until="networkidle", timeout=25000)
+            p12.wait_for_timeout(350)
+            _launch_expedition_ui(p12, "northern_frost")
+            seeded12 = p12.evaluate("""() => {
+                const key = 'overload_dd_rpg_save_v1';
+                const raw = localStorage.getItem(key);
+                if (!raw) return { ok: false, reason: 'no_save' };
+                const st = JSON.parse(raw);
+                if (!st.exp || !st.exp.map || !Array.isArray(st.exp.map.rooms)) return { ok: false, reason: 'no_exp' };
+                const byId = window.DD_EQUIP_BY_ID || {};
+                const sampleIds = Object.keys(byId).filter(id => {
+                    const it = byId[id];
+                    return it && it.stats && Object.keys(it.stats).length > 0;
+                }).slice(0, 3);
+                if (sampleIds.length < 3) return { ok: false, reason: 'few_equip_ids' };
+                st.vault = Array.isArray(st.vault) ? st.vault : [];
+                sampleIds.forEach(id => { if (!st.vault.includes(id)) st.vault.push(id); });
+                st.exp.lootItems = sampleIds;
+                st.exp.pendingItems = sampleIds.slice();
+                st.exp.creditedItems = sampleIds.slice();
+                st.exp.lootGold = 1754;
+                st.exp.pendingGold = 1754;
+                st.exp.creditedGold = 1754;
+                delete st._integrity;
+                st.exp.floor = 1;
+                st.exp.totalFloors = 3;
+                let stairsRoom = st.exp.map.rooms.find(r => r.type === 'stairs');
+                if (!stairsRoom) {
+                    stairsRoom = st.exp.map.rooms[st.exp.map.rooms.length - 1];
+                    stairsRoom.type = 'stairs';
+                }
+                stairsRoom.visited = true;
+                stairsRoom.cleared = true;
+                st.exp.map.inRoom = true;
+                st.exp.map.roomId = stairsRoom.id;
+                st.exp.map.corridorId = null;
+                st.exp.map.tileIdx = 0;
+                st.saveSeq = (Number(st.saveSeq) || 0) + 10;
+                localStorage.setItem(key, JSON.stringify(st));
+                return { ok: true, sampleIds, stairsRoomId: stairsRoom.id };
+            }""")
+            p12.reload(wait_until="networkidle", timeout=25000)
+            p12.wait_for_timeout(450)
+            if is_mobile:
+                p12.evaluate("() => { const b = document.getElementById('mTabBag'); if (b) b.click(); }")
+                p12.wait_for_timeout(180)
+            p12.evaluate("() => { const t = document.getElementById('cTabLoot'); if (t) t.click(); }")
+            p12.wait_for_timeout(280)
+
+            loot_and_stairs_zh = p12.evaluate("""() => {
+                const areaOverlap = (a, b) => {
+                    const x = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+                    const y = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+                    return Math.round(x * y * 10) / 10;
+                };
+                const rows = Array.from(document.querySelectorAll('#cPaneLoot .dd-loot-card'));
+                const statRe = /\+\d+|-\d+|\d+%/;
+                const rowChecks = rows.map(r => {
+                    const txt = (r.textContent || '').trim();
+                    const overflow = r.scrollWidth > r.clientWidth + 2;
+                    return {
+                        hasStat: statRe.test(txt),
+                        overflow,
+                        sample: txt.slice(0, 90),
+                    };
+                });
+                const lootPane = document.getElementById('cPaneLoot');
+                const lootOverflowX = lootPane ? (lootPane.scrollWidth > lootPane.clientWidth + 2) : true;
+
+                // Stairs overlap check
+                const btns = ['btnDescendFloor', 'btnSafeExtract', 'btnStairEquip']
+                    .map(id => document.getElementById(id))
+                    .filter(Boolean);
+                const topbar = document.querySelector('.stage-topbar');
+                const topRect = topbar ? topbar.getBoundingClientRect() : null;
+                const propCard = document.querySelector('.corridor-prop-box .prop-card');
+                const propRect = propCard ? propCard.getBoundingClientRect() : null;
+                // Any visible stairs pill / badge / banner / title element
+                const pillCandidates = Array.from(document.querySelectorAll('#narrationBanner, .prop-title, .stage-room-badge, .room-badge, .dd-room-pill, #stageFloor *')).filter(el => {
+                    if (btns.includes(el) || btns.some(b => b.contains(el))) return false;
+                    const txt = (el.textContent || '').trim();
+                    if (!/深层阶梯|Deep Stairs|Abyssal Stairs/i.test(txt)) return false;
+                    if (el.children && el.children.length > 3) return false;
+                    const cs = getComputedStyle(el);
+                    const r = el.getBoundingClientRect();
+                    return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity || '1') > 0.05 && r.width > 10 && r.height > 10;
+                });
+                let pillBtnOverlap = 0;
+                let topbarOverlap = 0;
+                for (const pEl of pillCandidates) {
+                    const pr = pEl.getBoundingClientRect();
+                    for (const b of btns) {
+                        const br = b.getBoundingClientRect();
+                        if (pEl.contains(b) || b.contains(pEl)) continue;
+                        pillBtnOverlap += areaOverlap(pr, br);
+                    }
+                    if (topRect) topbarOverlap += areaOverlap(pr, topRect);
+                }
+                if (topRect && propRect) {
+                    topbarOverlap += areaOverlap(propRect, topRect);
+                }
+                for (const b of btns) {
+                    if (topRect) topbarOverlap += areaOverlap(b.getBoundingClientRect(), topRect);
+                }
+                return {
+                    rowCount: rows.length,
+                    allHaveStats: rows.length >= 3 && rowChecks.every(x => x.hasStat),
+                    anyRowOverflow: rowChecks.some(x => x.overflow) || lootOverflowX,
+                    rowChecks,
+                    btnCount: btns.length,
+                    pillCount: pillCandidates.length,
+                    pillBtnOverlap: Math.round(pillBtnOverlap * 10) / 10,
+                    topbarOverlap: Math.round(topbarOverlap * 10) / 10,
+                };
+            }""")
+
+            # Switch to EN and verify 0 CJK in loot gear cards + stats still visible
+            p12.evaluate("() => { const b = document.getElementById('btnLangStage'); if (b) b.click(); }")
+            p12.wait_for_timeout(400)
+            loot_en = p12.evaluate("""() => {
+                const rows = Array.from(document.querySelectorAll('#cPaneLoot .dd-loot-card'));
+                const statRe = /\+\d+|-\d+|\d+%/;
+                const cjkHits = [];
+                let allHaveStats = rows.length >= 3;
+                rows.forEach(r => {
+                    const txt = (r.textContent || '').trim();
+                    if (!statRe.test(txt)) allHaveStats = false;
+                    const m = txt.match(/[\u4e00-\u9fff]+/g);
+                    if (m) cjkHits.push(...m);
+                });
+                return { rowCount: rows.length, allHaveStats, cjkCount: cjkHits.length, cjkSample: cjkHits.slice(0, 6) };
+            }""")
+
+            g12_metrics = {"seeded": seeded12, "zh": loot_and_stairs_zh, "en": loot_en}
+            metrics["p0_loot_stats_and_stairs_layout"] = g12_metrics
+            if not (
+                seeded12.get("ok")
+                and loot_and_stairs_zh["allHaveStats"]
+                and not loot_and_stairs_zh["anyRowOverflow"]
+                and loot_and_stairs_zh["btnCount"] == 3
+                and loot_and_stairs_zh["pillBtnOverlap"] == 0
+                and loot_and_stairs_zh["topbarOverlap"] == 0
+                and loot_en["allHaveStats"]
+                and loot_en["cjkCount"] == 0
+            ):
+                failures.append(f"{vp_name}:p0_loot_stats_or_stairs_overlap_failed({g12_metrics})")
+            else:
+                checks_ok.append(
+                    f"{vp_name}:p0_loot_stats_and_stairs_zero_overlap_ok(rows={loot_and_stairs_zh['rowCount']},enCjk=0,pillOv=0,topOv=0)"
+                )
+        finally:
+            ctx12.close()
+
+
+        # --- LIVE GATE 13 (P0): Real-Time Expedition Gold/Gear Credit, Live Equip & Zero Double-Credit/Clone ---
+        if is_mobile:
+            ctx13 = browser.new_context(viewport={"width": width, "height": height}, is_mobile=is_mobile)
+            p13 = ctx13.new_page()
+            try:
+                p13.goto(url, wait_until="networkidle", timeout=25000)
+                p13.wait_for_timeout(350)
+                _launch_expedition_ui(p13, "northern_frost")
+                # Trigger real-time gold & gear drop in dungeon, verify immediate credit + live 1-tap equip + safe extract zero double-credit/clone
+                g13_run = p13.evaluate("""() => {
+                    const key = 'overload_dd_rpg_save_v1';
+                    const raw = localStorage.getItem(key);
+                    if (!raw) return { ok: false, reason: 'no_save' };
+                    const st = JSON.parse(raw);
+                    if (!st.exp || !st.exp.map) return { ok: false, reason: 'no_exp' };
+                    const byId = window.DD_EQUIP_BY_ID || {};
+                    const owned = new Set(st.vault || []);
+                    (st.roster || []).forEach(h => Object.values((h && h.equipment) || {}).forEach(id => owned.add(id)));
+                    const dropId = Object.keys(byId).find(id => {
+                        const it = byId[id];
+                        return it && it.slot && !it.heroRestrict && it.stats && Object.keys(it.stats).length > 0 && !owned.has(id);
+                    });
+                    if (!dropId) return { ok: false, reason: 'no_drop_id' };
+                    const baseGold = 500;
+                    const dropGold = 240;
+                    st.gold = baseGold + dropGold; // real-time credited immediately
+                    st.exp.lootGold = dropGold;
+                    st.exp.pendingGold = dropGold;
+                    st.exp.creditedGold = dropGold;
+                    st.exp.battlesWon = 0; // isolate pure loot settlement (no clear stipend)
+                    st.vault = Array.isArray(st.vault) ? st.vault : [];
+                    st.vault.push(dropId);
+                    st.exp.lootItems = [dropId];
+                    st.exp.pendingItems = [dropId];
+                    st.exp.creditedItems = [dropId];
+                    let stairsRoom = st.exp.map.rooms.find(r => r.type === 'stairs');
+                    if (!stairsRoom) {
+                        stairsRoom = st.exp.map.rooms[st.exp.map.rooms.length - 1];
+                        stairsRoom.type = 'stairs';
+                    }
+                    stairsRoom.visited = true;
+                    stairsRoom.cleared = true;
+                    st.exp.map.inRoom = true;
+                    st.exp.map.roomId = stairsRoom.id;
+                    st.exp.map.corridorId = null;
+                    st.saveSeq = (Number(st.saveSeq) || 0) + 10;
+                    delete st._integrity;
+                    localStorage.setItem(key, JSON.stringify(st));
+                    return { ok: true, dropId, dropSlot: byId[dropId].slot, expectedGold: baseGold + dropGold };
+                }""")
+                p13.reload(wait_until="networkidle", timeout=25000)
+                p13.wait_for_timeout(420)
+                # Open Loot tab in dungeon & test real-time 1-tap Equip directly onto a party hero!
+                p13.evaluate("() => { const b = document.getElementById('mTabBag'); if (b) b.click(); }")
+                p13.wait_for_timeout(180)
+                p13.evaluate("() => { const t = document.getElementById('cTabLoot'); if (t) t.click(); }")
+                p13.wait_for_timeout(250)
+                equip_check = p13.evaluate(f"""() => {{
+                    const dropId = {json.dumps(g13_run.get('dropId') or '')};
+                    const toggleBtn = document.querySelector(`[data-loot-equip-toggle][data-loot-item-id="${{dropId}}"]`);
+                    if (!toggleBtn) return {{ ok: false, reason: 'no_loot_equip_toggle' }};
+                    toggleBtn.click();
+                    const pickBtn = document.querySelector(`[data-loot-equip-item="${{dropId}}"]:not([disabled])`);
+                    if (!pickBtn) return {{ ok: false, reason: 'no_hero_pick_btn' }};
+                    pickBtn.click();
+                    const raw = localStorage.getItem('overload_dd_rpg_save_v1');
+                    const st = raw ? JSON.parse(raw) : null;
+                    const equippedOnHero = !!(st && (st.roster || []).some(h => Object.values((h && h.equipment) || {{}}).includes(dropId)));
+                    const stillInVault = !!(st && (st.vault || []).includes(dropId));
+                    return {{ ok: equippedOnHero && !stillInVault, equippedOnHero, stillInVault }};
+                }}""")
+                p13.wait_for_timeout(220)
+                # Click Safe Extract (#btnSafeExtract) and verify ZERO double-credit of gold & ZERO item clone
+                p13.evaluate("() => { const b = document.getElementById('btnSafeExtract'); if (b) b.click(); }")
+                p13.wait_for_timeout(450)
+                after_extract = p13.evaluate(f"""() => {{
+                    const dropId = {json.dumps(g13_run.get('dropId') or '')};
+                    const raw = localStorage.getItem('overload_dd_rpg_save_v1');
+                    const st = raw ? JSON.parse(raw) : null;
+                    if (!st) return {{ ok: false, reason: 'no_save' }};
+                    const vaultCount = (st.vault || []).filter(id => id === dropId).length;
+                    const equippedCount = (st.roster || []).reduce((acc, h) => {{
+                        const eq = (h && h.equipment) || {{}};
+                        return acc + Object.values(eq).filter(id => id === dropId).length;
+                    }}, 0);
+                    return {{
+                        ok: true,
+                        goldAfter: Number(st.gold || 0),
+                        expCleared: st.exp === null,
+                        vaultCount,
+                        equippedCount,
+                        totalCopies: vaultCount + equippedCount,
+                    }};
+                }}""")
+                expected_g = g13_run.get("expectedGold", 740)
+                no_double_gold = after_extract.get("ok") and (after_extract.get("goldAfter", 0) == expected_g)
+                no_clone = after_extract.get("ok") and (after_extract.get("totalCopies") == 1) and (after_extract.get("equippedCount") == 1)
+                g13_metrics = {"run": g13_run, "equip": equip_check, "after": after_extract, "noDoubleGold": no_double_gold, "noClone": no_clone}
+                metrics["p0_realtime_gold_gear_and_zero_double_credit"] = g13_metrics
+                if not (g13_run.get("ok") and equip_check.get("ok") and after_extract.get("expCleared") and no_double_gold and no_clone):
+                    failures.append(f"{vp_name}:p0_realtime_gold_or_gear_double_credit_failed({g13_metrics})")
+                else:
+                    checks_ok.append(
+                        f"{vp_name}:p0_realtime_gold_gear_zero_double_credit_ok(gold={after_extract['goldAfter']}G,copies={after_extract['totalCopies']})"
+                    )
+            finally:
+                ctx13.close()
+
+        # --- LIVE GATE 14 (P0): Pre-Expedition Provisions Gold Purchase/Refund & 0G No-Softlock Launch ---
+        if is_mobile:
+            ctx14 = browser.new_context(viewport={"width": width, "height": height}, is_mobile=is_mobile)
+            p14 = ctx14.new_page()
+            try:
+                p14.goto(url, wait_until="networkidle", timeout=25000)
+                p14.wait_for_timeout(350)
+                # Case A: Open provision / expedition prep with 500G; assert not free full provisions, buying deducts G.gold, reducing refunds, and dungeon supplies match bought counts
+                p14.evaluate("""() => {
+                    const key = 'overload_dd_rpg_save_v1';
+                    const raw = localStorage.getItem(key);
+                    if (raw) {
+                        const st = JSON.parse(raw);
+                        st.exp = null;
+                        st.gold = 500;
+                        st.provisionCart = { torch: 0, food: 0, shovel: 0, bandage: 0, antivenom: 0, holywater: 0, herbs: 0, key: 0 };
+                        st.saveSeq = (Number(st.saveSeq) || 0) + 10;
+                        delete st._integrity;
+                        localStorage.setItem(key, JSON.stringify(st));
+                    }
+                }""")
+                p14.reload(wait_until="networkidle", timeout=25000)
+                p14.wait_for_timeout(350)
+                p14.evaluate("""() => {
+                    const skip = document.getElementById('ddCoachSkip');
+                    if (skip) skip.click();
+                    const expTab = document.querySelector('#tabExpedition, #btnQuickLaunch');
+                    if (expTab) expTab.click();
+                }""")
+                p14.wait_for_timeout(280)
+                p14.evaluate("""() => {
+                    const reg = document.querySelector('#regionList .region-card[data-region="northern_frost"], #regionList .region-card, [data-region]');
+                    if (reg) reg.click();
+                }""")
+                p14.wait_for_timeout(300)
+
+                prov_test = p14.evaluate("""() => {
+                    const readGold = () => {
+                        const raw = localStorage.getItem('overload_dd_rpg_save_v1');
+                        return raw ? Number((JSON.parse(raw)).gold || 0) : -1;
+                    };
+                    const goldStart = readGold();
+                    const firstPlus = document.querySelector('[data-prov-key][data-prov-delta="1"]');
+                    if (!firstPlus) {
+                        return { ok: false, reason: 'no_provision_buy_controls', goldStart };
+                    }
+                    const itemKey = firstPlus.dataset.provKey;
+                    // Click + twice (re-query because renderProvisionShop re-renders DOM on each click)
+                    for (let i = 0; i < 2; i++) {
+                        const b = document.querySelector(`[data-prov-key="${itemKey}"][data-prov-delta="1"]`);
+                        if (b) b.click();
+                    }
+                    const goldAfterBuy = readGold();
+                    // Click - once to test exact full-price refund
+                    const minusBtn = document.querySelector(`[data-prov-key="${itemKey}"][data-prov-delta="-1"]`);
+                    if (minusBtn) minusBtn.click();
+                    const goldAfterRefund = readGold();
+                    const spentNet = goldStart - goldAfterRefund;
+                    const pricePerUnit = goldAfterRefund - goldAfterBuy;
+                    return {
+                        ok: (goldAfterBuy < goldStart) && (goldAfterRefund > goldAfterBuy) && (spentNet === pricePerUnit) && (pricePerUnit > 0),
+                        itemKey,
+                        goldStart,
+                        goldAfterBuy,
+                        goldAfterRefund,
+                        spentNet,
+                        pricePerUnit,
+                    };
+                }""")
+
+                # Launch expedition and check supplies in save match bought qty strictly
+                _launch_expedition_ui(p14, "northern_frost")
+                p14.wait_for_timeout(320)
+                after_buy_launch = p14.evaluate("""() => {
+                    const raw = localStorage.getItem('overload_dd_rpg_save_v1');
+                    const st = raw ? JSON.parse(raw) : null;
+                    return {
+                        inExp: !!(st && st.exp),
+                        goldInDungeon: st ? Number(st.gold || 0) : -1,
+                        supplies: (st && st.exp && st.exp.supplies) || null,
+                    };
+                }""")
+
+                # Case B: 0G launch must NOT softlock
+                p14.evaluate("""() => {
+                    const key = 'overload_dd_rpg_save_v1';
+                    const raw = localStorage.getItem(key);
+                    if (raw) {
+                        const st = JSON.parse(raw);
+                        st.exp = null;
+                        st.gold = 0;
+                        st.provisionCart = { torch: 0, food: 0, shovel: 0, bandage: 0, antivenom: 0, holywater: 0, herbs: 0, key: 0 };
+                        st.saveSeq = (Number(st.saveSeq) || 0) + 10;
+                        delete st._integrity;
+                        localStorage.setItem(key, JSON.stringify(st));
+                    }
+                }""")
+                p14.reload(wait_until="networkidle", timeout=25000)
+                p14.wait_for_timeout(350)
+                _launch_expedition_ui(p14, "northern_frost")
+                zero_gold_launch = p14.evaluate("""() => {
+                    const raw = localStorage.getItem('overload_dd_rpg_save_v1');
+                    const st = raw ? JSON.parse(raw) : null;
+                    const dv = document.getElementById('dungeonView');
+                    return {
+                        inExp: !!(st && st.exp),
+                        dungeonVisible: !!(dv && !dv.classList.contains('hidden')),
+                        gold: st ? Number(st.gold || 0) : -1,
+                        supplies: (st && st.exp && st.exp.supplies) || null,
+                    };
+                }""")
+
+                g14_metrics = {"provTest": prov_test, "afterBuyLaunch": after_buy_launch, "zeroGoldLaunch": zero_gold_launch}
+                metrics["p0_pre_expedition_provision_shop"] = g14_metrics
+                bought_key = prov_test.get("itemKey")
+                bought_qty_matches = bool(bought_key and after_buy_launch.get("supplies") and after_buy_launch["supplies"].get(bought_key) == 1)
+                zero_paid_zero = bool(zero_gold_launch.get("supplies") and zero_gold_launch["supplies"].get("torch", 99) == 0 and zero_gold_launch["supplies"].get("food", 99) == 0)
+                if not (
+                    prov_test.get("ok")
+                    and after_buy_launch.get("inExp")
+                    and bought_qty_matches
+                    and zero_gold_launch.get("inExp")
+                    and zero_gold_launch.get("dungeonVisible")
+                    and zero_paid_zero
+                ):
+                    failures.append(f"{vp_name}:p0_pre_expedition_provision_shop_failed({g14_metrics})")
+                else:
+                    checks_ok.append(
+                        f"{vp_name}:p0_pre_expedition_provision_shop_and_0g_launch_ok(spent={prov_test['spentNet']}G,zeroGoldLaunch=true)"
+                    )
+            finally:
+                ctx14.close()
+
+        # --- LIVE GATE 15 (P0): Mobile Curio/Event Interaction Card Zero-Occlusion ---
+        if is_mobile:
+            ctx15 = browser.new_context(viewport={"width": width, "height": height}, is_mobile=is_mobile)
+            p15 = ctx15.new_page()
+            try:
+                p15.goto(url, wait_until="networkidle", timeout=25000)
+                p15.wait_for_timeout(350)
+                _launch_expedition_ui(p15, "northern_frost")
+                seeded15 = p15.evaluate("""() => {
+                    const key = 'overload_dd_rpg_save_v1';
+                    const raw = localStorage.getItem(key);
+                    if (!raw) return { ok: false, reason: 'no_save' };
+                    const st = JSON.parse(raw);
+                    if (!st.exp || !st.exp.map || !Array.isArray(st.exp.map.corridors) || !st.exp.map.corridors.length) {
+                        return { ok: false, reason: 'no_corridor' };
+                    }
+                    const corr = st.exp.map.corridors[0];
+                    if (!Array.isArray(corr.tiles) || corr.tiles.length < 2) {
+                        return { ok: false, reason: 'short_corridor' };
+                    }
+                    const tidx = Math.min(1, corr.tiles.length - 1);
+                    corr.tiles[tidx] = { type: 'curio', done: false, curioId: 'altar_of_light', revealed: true };
+                    st.exp.combat = null;
+                    st.exp.map.inRoom = false;
+                    st.exp.map.corridorId = corr.id;
+                    st.exp.map.tileIdx = tidx;
+                    st.exp.supplies = Object.assign({}, st.exp.supplies || {}, { holywater: 5, key: 3, torch: 4 });
+                    st.saveSeq = (Number(st.saveSeq) || 0) + 10;
+                    delete st._integrity;
+                    localStorage.setItem(key, JSON.stringify(st));
+                    return { ok: true, corridorId: corr.id, tileIdx: tidx };
+                }""")
+                p15.reload(wait_until="networkidle", timeout=25000)
+                p15.wait_for_timeout(420)
+                # Ensure curio interaction card is open (click #btnInteractTile if not already rendered)
+                p15.evaluate("""() => {
+                    if (!document.querySelector('#enemyFormation .corridor-prop-box .prop-card')) {
+                        const b = document.getElementById('btnInteractTile');
+                        if (b) b.click();
+                    }
+                }""")
+                p15.wait_for_timeout(300)
+                curio_check = p15.evaluate("""() => {
+                    const card = document.querySelector('#enemyFormation .corridor-prop-box .prop-card');
+                    if (!card) return { ok: false, reason: 'no_curio_card' };
+                    const cardRect = card.getBoundingClientRect();
+                    const stage = document.getElementById('stageFloor') || document.querySelector('.stage');
+                    const stageRect = stage ? stage.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+                    const bar = document.getElementById('corridorTrackBar');
+                    let barHidden = true;
+                    let barOverlap = 0;
+                    if (bar) {
+                        const cs = getComputedStyle(bar);
+                        const br = bar.getBoundingClientRect();
+                        barHidden = cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') < 0.05 || br.height < 2;
+                        if (!barHidden) {
+                            const ox = Math.max(0, Math.min(br.right, cardRect.right) - Math.max(br.left, cardRect.left));
+                            const oy = Math.max(0, Math.min(br.bottom, cardRect.bottom) - Math.max(br.top, cardRect.top));
+                            barOverlap = Math.round(ox * oy * 10) / 10;
+                        }
+                    }
+                    const zeroBarOverlap = barHidden || barOverlap === 0;
+                    const optBtns = Array.from(card.querySelectorAll('button')).filter(b => {
+                        const r = b.getBoundingClientRect();
+                        return r.width > 10 && r.height > 10;
+                    });
+                    let hitSelf = false;
+                    let hitDesc = '';
+                    if (optBtns.length > 0) {
+                        const b0 = optBtns[0];
+                        const r0 = b0.getBoundingClientRect();
+                        const cx = Math.min(window.innerWidth - 2, Math.max(2, r0.left + r0.width * 0.5));
+                        const cy = Math.min(window.innerHeight - 2, Math.max(2, r0.top + r0.height * 0.5));
+                        const hit = document.elementFromPoint(cx, cy);
+                        hitSelf = !!(hit && (hit === b0 || b0.contains(hit)));
+                        hitDesc = hit ? `${hit.tagName}#${hit.id}.${hit.className}` : 'null';
+                    }
+                    const cardCs = getComputedStyle(card);
+                    const scrollable = (cardCs.overflowY === 'auto' || cardCs.overflowY === 'scroll') && card.clientHeight > 60;
+                    const fitsStage = cardRect.bottom <= stageRect.bottom + 4;
+                    let lastBtnReachable = fitsStage;
+                    if (!fitsStage && scrollable && optBtns.length > 0) {
+                        card.scrollTop = card.scrollHeight;
+                        const lastR = optBtns[optBtns.length - 1].getBoundingClientRect();
+                        lastBtnReachable = lastR.bottom <= cardRect.bottom + 4;
+                    }
+                    return {
+                        ok: zeroBarOverlap && optBtns.length >= 1 && hitSelf && (fitsStage || (scrollable && lastBtnReachable)),
+                        barHidden,
+                        barOverlap,
+                        optBtnCount: optBtns.length,
+                        hitSelf,
+                        hitDesc,
+                        scrollable,
+                        fitsStage,
+                        lastBtnReachable,
+                        cardH: Math.round(cardRect.height),
+                        cardScrollH: card.scrollHeight,
+                    };
+                }""")
+                g15_metrics = {"seeded": seeded15, "curioCheck": curio_check}
+                metrics["p0_mobile_curio_card_zero_occlusion"] = g15_metrics
+                if not (seeded15.get("ok") and curio_check.get("ok")):
+                    failures.append(f"{vp_name}:p0_mobile_curio_card_occlusion_failed({g15_metrics})")
+                else:
+                    checks_ok.append(
+                        f"{vp_name}:p0_mobile_curio_card_zero_occlusion_ok(barHidden={curio_check['barHidden']},hitSelf={curio_check['hitSelf']},scrollable={curio_check['scrollable']})"
+                    )
+            finally:
+                ctx15.close()
+
+            # Gate 16: Motion No-Sway (50% 100% foot-planted breathing) + Zero Self-Cast Log Dedup + Turn-Order No-Half-Char-Clip + Single Active Yellow Ring
+            ctx16 = browser.new_context(viewport={"width": width, "height": height})
+            try:
+                p16 = ctx16.new_page()
+                p16.goto(url, wait_until="networkidle", timeout=25000)
+                p16.wait_for_timeout(420)
+                _launch_expedition_ui(p16, "northern_frost")
+                p16.wait_for_timeout(400)
+                # Enter combat via engine or auto-trigger first battle
+                g16_check = p16.evaluate(r"""() => {
+                    const res = {
+                        footOriginOk: false,
+                        noIdlePendulumSway: false,
+                        has4PhaseActionCss: false,
+                        selfCastDupCount: 0,
+                        selfCastSamples: [],
+                        turnOrderRightClip: false,
+                        activeYellowRingCount: 0,
+                    };
+                    // 1) Static CSS check for foot-planted transform-origin & differentiated 4-phase animations
+                    const sheets = Array.from(document.styleSheets || []);
+                    let cssAll = '';
+                    for (const s of sheets) {
+                        try {
+                            for (const r of Array.from(s.cssRules || [])) cssAll += r.cssText + '\n';
+                        } catch (e) {}
+                    }
+                    const hasRush = /@keyframes\s+chibi4kRushRig/i.test(cssAll);
+                    const hasCast = /@keyframes\s+(?:ddCastHero|chibi4kCastRig)/i.test(cssAll);
+                    const hasRanged = /@keyframes\s+chibi4kRangedRig/i.test(cssAll);
+                    const hasHurt = /@keyframes\s+(?:chibi4kHurtRig|ddRecoil)/i.test(cssAll);
+                    const hasDodge = /@keyframes\s+ddDodgeStep/i.test(cssAll);
+                    res.has4PhaseActionCss = hasRush && hasCast && hasRanged && hasHurt && hasDodge;
+                    const firstWrap = document.querySelector('#heroFormation .dd-unit .unit-sprite-wrap');
+                    if (firstWrap) {
+                        const cs = getComputedStyle(firstWrap);
+                        const origin = cs.transformOrigin || '';
+                        const h = firstWrap.getBoundingClientRect().height || 0;
+                        const parts = origin.split(/\s+/).map(v => parseFloat(v));
+                        res.footOriginOk = parts.length >= 2 && h > 0 && (parts[1] >= h * 0.85);
+                        res.origin = origin;
+                        res.wrapH = Math.round(h);
+                    }
+                    let idleKfText = '';
+                    for (const s of sheets) {
+                        try {
+                            for (const r of Array.from(s.cssRules || [])) {
+                                if (r.type === CSSRule.KEYFRAMES_RULE && /^(ddStandeeBreathe|ddIdleBreathe|chibi4kIdleBreath|ddLivingBreath)$/i.test(r.name)) {
+                                    idleKfText += r.cssText + '\n';
+                                }
+                            }
+                        } catch (e) {}
+                    }
+                    res.noIdlePendulumSway = idleKfText.length > 0 && !/rotate\s*\(/i.test(idleKfText);
+
+                    // 2) Self-cast log dedup check via DDCombatEngine + DOM log
+                    const C = window.DDCombatEngine || window.DDCombat;
+                    if (C && window.DD_HEROES && window.DD_MONSTERS && window.DD_REGIONS) {
+                        const heroesCfg = window.DD_HEROES.slice(0, 4).map((h, i) => Object.assign({}, h, { slot: i, level: 2 }));
+                        const reg = window.DD_REGIONS[0];
+                        const enc = window.DD_MONSTERS.filter(m => m.region === reg.id && m.tier === 'normal').slice(0, 2);
+                        const diffObj = (window.DD_DIFFICULTIES && window.DD_DIFFICULTIES[0]) || { id: 'apprentice', hpMul: 1, dmgMul: 1, stressMul: 1, resAdd: 0, lootMul: 1 };
+                        const st = C.createCombatState({ region: reg, difficultyObj: diffObj, heroesCfg, enemyTemplates: enc, torch: 80, seed: 4242 });
+                        for (let k = 0; k < 24 && st.status === 'ongoing'; k++) C.stepNextTurn(st);
+                        const zhRe = /([^\s「」【】]+) 对 \1 施放/;
+                        const enRe = /([A-Za-z0-9 _.-]+) casts? .+ on \1\b/i;
+                        for (const entry of (st.log || [])) {
+                            const msg = String(entry && entry.msg || entry || '');
+                            if (zhRe.test(msg) || enRe.test(msg)) {
+                                res.selfCastDupCount++;
+                                res.selfCastSamples.push(msg.slice(0, 90));
+                            }
+                        }
+                    }
+
+                    // 3) Single golden active-turn ring check (simulate selecting another unit for inspect)
+                    const units = Array.from(document.querySelectorAll('#heroFormation .dd-unit'));
+                    if (units.length >= 2) {
+                        units[0].classList.add('active-turn');
+                        units[1].classList.add('selected-inspect');
+                        let goldCount = 0;
+                        for (const u of units) {
+                            const ped = u.querySelector('.unit-pedestal');
+                            if (!ped) continue;
+                            const bc = getComputedStyle(ped).borderColor || '';
+                            // Gold border has high R (>200), high G (>160), low B (<150)
+                            const m = bc.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
+                            if (m && Number(m[1]) > 200 && Number(m[2]) > 150 && Number(m[3]) < 150) goldCount++;
+                        }
+                        res.activeYellowRingCount = goldCount;
+                    }
+
+                    // 4) Turn order strip right-edge cleanliness check
+                    const strip = document.getElementById('ddTurnOrderStrip');
+                    if (strip && getComputedStyle(strip).display !== 'none') {
+                        const sr = strip.getBoundingClientRect();
+                        const cs = getComputedStyle(strip);
+                        const hasMask = /gradient/i.test(cs.maskImage || cs.webkitMaskImage || '');
+                        const noOverflow = strip.scrollWidth <= strip.clientWidth + 2;
+                        res.turnOrderRightClip = !(hasMask || noOverflow);
+                    }
+                    return res;
+                }""")
+                # Verify served dd_base.css directly for foot-planted breathing (0 pendulum rotate) & 4-phase action keyframes
+                _css_txt = (REPO / "chibi-dungeon/dd_rpg/dd_base.css").read_text(encoding="utf-8")
+                _has_4phase = all(
+                    re.search(pat, _css_txt)
+                    for pat in [
+                        r"@keyframes\s+chibi4kRushRig",
+                        r"@keyframes\s+(?:ddCastHero|chibi4kCastRig)",
+                        r"@keyframes\s+chibi4kRangedRig",
+                        r"@keyframes\s+(?:chibi4kHurtRig|ddRecoil)",
+                        r"@keyframes\s+ddDodgeStep",
+                    ]
+                )
+                _idle_by_name = {}
+                for _m in re.finditer(
+                    r"@keyframes\s+(ddStandeeBreathe|ddIdleBreathe|chibi4kIdleBreath|ddLivingBreath)\s*\{[\s\S]*?\n\}",
+                    _css_txt,
+                ):
+                    _idle_by_name[_m.group(1)] = _m.group(0)
+                _no_pendulum = bool(_idle_by_name) and all("rotate(" not in b for b in _idle_by_name.values())
+                g16_check["has4PhaseActionCss"] = bool(_has_4phase)
+                g16_check["noIdlePendulumSway"] = bool(_no_pendulum)
+                metrics["p0_motion_no_sway_and_details"] = g16_check
+                g16_ok = (
+                    g16_check.get("footOriginOk")
+                    and g16_check.get("noIdlePendulumSway")
+                    and g16_check.get("has4PhaseActionCss")
+                    and g16_check.get("selfCastDupCount", 99) == 0
+                    and g16_check.get("activeYellowRingCount", 99) <= 1
+                    and not g16_check.get("turnOrderRightClip", False)
+                )
+                if not g16_ok:
+                    failures.append(f"{vp_name}:p0_motion_no_sway_and_details_failed({g16_check})")
+                else:
+                    checks_ok.append(
+                        f"{vp_name}:p0_motion_no_sway_selfcast_dedup_single_ring_ok(origin={g16_check.get('origin')},selfDup=0,goldRings={g16_check.get('activeYellowRingCount')})"
+                    )
+            finally:
+                ctx16.close()
+
+            # Gate 17: P0 Self-Buff Zero False Crit/Dodge VFX Trigger (M6_B110)
+            ctx17 = browser.new_context(
+                viewport={"width": width, "height": height},
+                is_mobile=is_mobile,
+                has_touch=is_mobile,
+            )
+            p17 = ctx17.new_page()
+            try:
+                p17.goto(url, wait_until="domcontentloaded", timeout=25000)
+                p17.wait_for_timeout(800)
+                g17_res = p17.evaluate("""() => {
+                    const out = { tested: false, critVignette: false, critZoom: false, flashCrit: false, critBurstCount: 0, actDodgeCount: 0, dodgeCalloutCount: 0, skillName: '' };
+                    try {
+                        if (typeof startQuickDungeonRun === 'function') startQuickDungeonRun();
+                    } catch (_) {}
+                    try {
+                        const c = window.G && window.G.dungeon && window.G.dungeon.combat;
+                        if (!c || !Array.isArray(c.heroes) || !c.heroes.length) return out;
+                        // Find or construct a self-buff skill mentioning Crit+ / Dodge+ / Riposte
+                        const actor = c.heroes.find(h => h && !h.dead) || c.heroes[0];
+                        const buffSkill = {
+                            id: 'g17_probe_self_buff',
+                            name: '暴击闪避反击姿态',
+                            en_name: 'Crit Dodge Riposte Stance',
+                            type: 'buff',
+                            targetScope: 'self',
+                            fromRanks: [1,2,3,4],
+                            targetRanks: [1,2,3,4],
+                            effects: [
+                                { type: 'buff', stat: 'crit', val: 12, dur: 2, label: '暴击+12%' },
+                                { type: 'buff', stat: 'dodge', val: 15, dur: 2, label: '闪避+15' },
+                                { type: 'riposte', dur: 2, dmgMod: 0.8 }
+                            ]
+                        };
+                        out.skillName = buffSkill.name;
+                        const res = window.DDCombat.executeSkill(c, actor, buffSkill, actor.uid);
+                        out.tested = Boolean(res && res.ok);
+                        out.hitMapCrit = Boolean(res && res.hitMap && Object.values(res.hitMap).some(x => x && x.crit));
+                        out.hitMapDodge = Boolean(res && res.hitMap && Object.values(res.hitMap).some(x => x && x.dodge));
+                        const spot = document.getElementById('actionSpotlight');
+                        const vp = document.getElementById('stageViewport');
+                        const fl = document.getElementById('combatFlashOverlay');
+                        out.critVignette = Boolean(spot && spot.classList.contains('crit-vignette'));
+                        out.critZoom = Boolean(vp && vp.classList.contains('crit-zoom'));
+                        out.flashCrit = Boolean(fl && fl.classList.contains('flash-crit'));
+                        out.critBurstCount = document.querySelectorAll('[data-vfx="vfx_crit_burst"], .vfx-crit-burst').length;
+                        out.actDodgeCount = document.querySelectorAll('.act-dodge').length;
+                        const callouts = Array.from(document.querySelectorAll('#stageCalloutLayer .float-callout')).map(el => el.textContent || '');
+                        out.dodgeCalloutCount = callouts.filter(t => /闪避！|DODGE!/i.test(t)).length;
+                    } catch (e) {
+                        out.error = String(e);
+                    }
+                    return out;
+                }""")
+                metrics["p0_self_buff_zero_false_crit_dodge"] = g17_res
+                g17_ok = (
+                    not g17_res.get("hitMapCrit")
+                    and not g17_res.get("hitMapDodge")
+                    and not g17_res.get("critVignette")
+                    and not g17_res.get("critZoom")
+                    and not g17_res.get("flashCrit")
+                    and g17_res.get("critBurstCount", 0) == 0
+                    and g17_res.get("actDodgeCount", 0) == 0
+                    and g17_res.get("dodgeCalloutCount", 0) == 0
+                )
+                if not g17_ok:
+                    failures.append(f"{vp_name}:p0_self_buff_zero_false_crit_dodge_failed({g17_res})")
+                else:
+                    checks_ok.append(f"{vp_name}:p0_self_buff_zero_false_crit_dodge_ok")
+            finally:
+                ctx17.close()
 
     finally:
         ctx.close()

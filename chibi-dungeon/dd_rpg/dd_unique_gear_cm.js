@@ -267,17 +267,18 @@
     celtic_mists_eq_07: {
       uniqueMechId: 'cm_m07',
       hook: 'on_reaction',
-      name: '死王暴君威压',
-      descZh: '反应削弱目标攻击 -22%（2回合）并追加 9 真伤，自身 +5 压力',
-      nameEn: "Bres' Tyrant Dread",
-      descEn: "On Reaction: -22% target DMG (2 turns) & 9 true DMG; self +5 Stress",
+      name: '莫莉甘鸦羽铃',
+      descZh: '触发元素反应时叠加 2 回合再生（4 HP/T）并标记目标，自身压力 +3',
+      nameEn: "Morrigan's Raven Bell",
+      descEn: "On Elemental Reaction: gain 2-turn HoT (+4 HP/turn) & Mark target; self +3 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        pushMod(target, 'dmgPct', -22, 2, '死王慑服', 'cm_m07:dmg');
-        dealTrueDmg(target, 9);
-        safeStress(state, unit, 5, '暴君冷血');
-        logMech(state, '👑 [死王暴君威压] 反应削弱目标攻击 -22%（2回合）并追加 9 真伤，自身 +5 压力！');
+        if (!Array.isArray(unit.hots)) unit.hots = [];
+        unit.hots.push({ amount: 4, dur: 2, label: '鸦羽再生' });
+        if (target && !target.dead) target.marked = Math.max(target.marked || 0, 2);
+        safeStress(state, unit, 3);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '鸦羽共鸣' });
+        logMech(state, '🪶 [莫莉甘鸦羽铃] 元素反应赐予 2 回合再生(4 HP/T)并标记目标，压力 +3！');
         return { triggered: true };
       }
     },
@@ -303,19 +304,18 @@
 
     celtic_mists_eq_09: {
       uniqueMechId: 'cm_m09',
-      hook: 'on_turn_start',
-      name: '斯卡哈影枪教导',
-      descZh: '指导前排队友暴击 +12% / 命中 +8，自身1回合闪避 -8',
-      nameEn: "Scathach's Shadow Tutelage",
-      descEn: "Turn start: frontline allies +12% CRIT & +8 ACC; self -8 DODGE (1 turn)",
+      hook: 'on_heal',
+      name: '德鲁伊翡翠圣环',
+      descZh: '受疗时获得 +5 圣盾并减压 3 点，但自身1回合伤害 -8%',
+      nameEn: "Druid's Emerald Circlet",
+      descEn: "When healed: gain +5 Shield & relieve 3 Stress; self -8% DMG (1 turn)",
       run(state, ctx) {
         const { unit } = ctx;
-        const front = (state.heroes || []).find((h) => !h.dead && h !== unit && (h.rank || 1) <= 2);
-        if (!front) return null;
-        pushMod(front, 'crit', 12, 1, '影国枪术', 'cm_m09:crit');
-        pushMod(front, 'acc', 8, 1, '影枪指点', 'cm_m09:acc');
-        pushMod(unit, 'dodge', -8, 1, '示枪破绽', 'cm_m09:dodge');
-        logMech(state, '⚔️ [斯卡哈影枪教导] 指导前排队友暴击 +12% / 命中 +8，自身1回合闪避 -8！');
+        unit.tempShield = Math.min(48, (unit.tempShield || 0) + 5);
+        safeStress(state, unit, -3);
+        pushMod(unit, 'dmgPct', -8, 1, '翡翠静心', 'cm_m09:dmg');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '翡翠圣盾' });
+        logMech(state, '🌿 [德鲁伊翡翠圣环] 受疗附赠 +5 护盾与减压 3，自身1回合伤害 -8%！');
         return { triggered: true };
       }
     },
@@ -376,35 +376,37 @@
     celtic_mists_eq_13: {
       uniqueMechId: 'cm_l13',
       hook: 'on_hurt',
-      name: '翡翠荆棘反刺',
-      descZh: '受击反刺攻击者 6 真伤并挂流血，自身闪避 -5',
-      nameEn: "Emerald Briar Counter",
-      descEn: "When hit: deal 6 true DMG & Bleed attacker; self -5 DODGE",
+      name: '黑森林荆棘披风',
+      descZh: '受击时立刻获得 +5 荆棘护盾并对攻击者反伤 5 点，自身火炬 -4',
+      nameEn: "Blackwood Thorn Cloak",
+      descEn: "When hit: gain +5 Thorn Shield & counter-deal 5 DMG to attacker; Torch -4",
       run(state, ctx) {
         const { unit, attacker } = ctx;
-        if (!attacker || attacker.dead || attacker.isCorpse) return null;
-        dealTrueDmg(attacker, 6);
-        addDot(attacker, 'bleed', 2, 2);
-        pushMod(unit, 'dodge', -5, 1, '荆棘缠身', 'cm_l13:dodge');
-        logMech(state, '🌿 [翡翠荆棘反刺] 受击反刺攻击者 6 真伤并挂流血，自身闪避 -5！');
+        unit.tempShield = Math.min(48, (unit.tempShield || 0) + 5);
+        if (attacker && !attacker.dead && !attacker.isCorpse) attacker.hp = Math.max(1, (attacker.hp || 1) - 5);
+        safeTorch(state, -4);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '荆棘反伤' });
+        logMech(state, '🌿 [黑森林荆棘披风] 受击凝结 +5 护盾并反刺攻击者 5 伤，火炬 -4！');
         return { triggered: true };
       }
     },
 
     celtic_mists_eq_14: {
       uniqueMechId: 'cm_l14',
-      hook: 'on_turn_start',
-      name: '巨石阵古铭稳阵',
-      descZh: '奇数回合抗移位 +60% / 护甲 +10%，代价速度 -2',
-      nameEn: "Stonehenge Rune Anchor",
-      descEn: "Odd rounds: +60% Move Res & +10% PROT; self -2 SPD",
+      hook: 'on_heal',
+      name: '雾林古橡露瓶',
+      descZh: '受疗时额外叠加 2 回合再生（4 HP/T）并提升速度 +2，但护甲 -5%',
+      nameEn: "Mistwood Ancient Oak Vial",
+      descEn: "When healed: gain 2-turn HoT (+4 HP/turn) & +2 SPD; self -5% PROT (1 turn)",
       run(state, ctx) {
-        const { unit } = ctx;
-        if ((state.round || 1) % 2 !== 1) return null;
-        pushMod(unit, 'res_move', 60, 1, '巨石定锚', 'cm_l14:resMove');
-        pushMod(unit, 'prot', 10, 1, '巨石石肤', 'cm_l14:prot');
-        pushMod(unit, 'spd', -2, 1, '巨石迟重', 'cm_l14:spd');
-        logMech(state, '🪨 [巨石阵古铭稳阵] 奇数回合抗移位 +60% / 护甲 +10%，代价速度 -2！');
+        const { unit, isHot } = ctx;
+        if (isHot) return null;
+        if (!Array.isArray(unit.hots)) unit.hots = [];
+        unit.hots.push({ amount: 4, dur: 2, label: '古橡甘露' });
+        pushMod(unit, 'spd', 2, 1, '橡露轻身', 'cm_l14:spd');
+        pushMod(unit, 'prot', -5, 1, '树皮褪甲', 'cm_l14:prot');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '古橡再生' });
+        logMech(state, '🍃 [雾林古橡露瓶] 受疗叠加 2 回合再生(4 HP/T)与速度 +2，护甲 -5%！');
         return { triggered: true };
       }
     },
@@ -446,17 +448,18 @@
     celtic_mists_eq_17: {
       uniqueMechId: 'cm_l17',
       hook: 'on_turn_start',
-      name: '泥炭护符吸毒',
-      descZh: '净除自身全部剧毒并闪避 +12，自身 +3 压力',
-      nameEn: "Peat Bog Antidote Charm",
-      descEn: "Turn start: cleanse all self Blight & +12 DODGE; self +3 Stress",
+      name: '异界妖精冠冕',
+      descZh: '身处 3/4 后排位时回合初获得闪避 +12 与暴击 +8%，压力 +3',
+      nameEn: "Unseelie Crown of Mists",
+      descEn: "In Rank 3-4: gain +12 DODGE & +8% CRIT (1 turn) at turn start; self +3 Stress",
       run(state, ctx) {
         const { unit } = ctx;
-        if (!Array.isArray(unit.dots) || !unit.dots.some((d) => d.type === 'blight')) return null;
-        unit.dots = unit.dots.filter((d) => d.type !== 'blight');
-        pushMod(unit, 'dodge', 12, 1, '泥炭净体', 'cm_l17:dodge');
-        safeStress(state, unit, 3, '泥炭腥味');
-        logMech(state, '🟤 [泥炭护符吸毒] 净除自身全部剧毒并闪避 +12，自身 +3 压力！');
+        if ((unit.rank || 1) < 3) return null;
+        pushMod(unit, 'dodge', 12, 1, '妖精隐身', 'cm_l17:dodge');
+        pushMod(unit, 'crit', 8, 1, '迷雾窥隙', 'cm_l17:crit');
+        safeStress(state, unit, 3);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '后排迷雾' });
+        logMech(state, '🌫️ [异界妖精冠冕] 后排位触发闪避 +12 与暴击 +8%，压力 +3！');
         return { triggered: true };
       }
     },
@@ -484,17 +487,18 @@
     celtic_mists_eq_19: {
       uniqueMechId: 'cm_l19',
       hook: 'on_attack_pre',
-      name: '荆棘长弓穿林箭',
-      descZh: '狙击后排（3–4 号位）增伤 +21%，自身1回合闪避 -6',
-      nameEn: "Briar Longbow Piercer",
-      descEn: "Sniping backline (Rank 3-4): +21% DMG; self -6 DODGE (1 turn)",
+      name: '野猎鹿角短弓',
+      descZh: '火炬 ≤ 45 时攻击增伤 +24% 并附加 1 层中毒，自身压力 +3',
+      nameEn: "Wild Hunt Antler Shortbow",
+      descEn: "At Torch <= 45: +24% DMG & apply Blight; self +3 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        if ((target.rank || 1) < 3) return null;
-        pushMod(unit, 'dodge', -6, 1, '拉弓驻足', 'cm_l19:dodge');
-        logMech(state, '🏹 [荆棘长弓穿林箭] 狙击后排（3–4 号位）增伤 +21%，自身1回合闪避 -6！');
-        return { triggered: true, dmgMul: 1.21 };
+        if ((state.torch == null ? 60 : state.torch) > 45 || !target || target.dead) return null;
+        addDot(target, 'blight', 3, 2);
+        safeStress(state, unit, 3);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '暗影猎杀' });
+        logMech(state, '🦌 [野猎鹿角短弓] 低光增伤 +24% 并附加瘟疫，自身压力 +3！');
+        return { triggered: true, dmgMul: 1.24 };
       }
     },
 

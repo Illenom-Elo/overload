@@ -155,6 +155,7 @@
       hook: 'on_hit',
       name: '十首罗刹连斩',
       descZh: '暴击横斩另一名敌人造成9点真伤，穿戴者+5压力',
+      descEn: "Crit enemy deals 9, +5 Stress",
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
@@ -172,6 +173,7 @@
       hook: 'on_attack_pre',
       name: '水牛魔皇狂冲',
       descZh: '前排重撞击退目标 1 格且增伤 +25%，代价1回合闪避 -12',
+      descEn: "target 1 & DMG boost +25%, 1 T DODGE -12",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse || (unit.rank || 1) > 2) return null;
@@ -187,6 +189,7 @@
       hook: 'on_reaction',
       name: '旱灾雷龙焦土',
       descZh: '反应灼烧敌全体并火把 +10，自身2回合受疗 -20%',
+      descEn: "Reaction Burn & Torch +10, self 2 T -20%",
       run(state, ctx) {
         const { unit } = ctx;
         (state.enemies || []).forEach((e) => {
@@ -204,6 +207,7 @@
       hook: 'on_kill',
       name: '迦梨黑母血舞',
       descZh: '击杀增伤 +24% / 速 +3（2回合），代价护甲 -12%',
+      descEn: "On kill DMG boost +24% / +3（2 T ）, PROT -12%",
       run(state, ctx) {
         const { unit } = ctx;
         pushMod(unit, 'dmgPct', 24, 2, '黑母狂舞', 'ac_m04:dmg');
@@ -219,6 +223,7 @@
       hook: 'on_turn_start',
       name: '阎摩业报秤',
       descZh: '凭敌方亡魂自回血并减压 5，消耗火把 -6',
+      descEn: "HP restore & Stress relief 5, spends Torch -6",
       run(state, ctx) {
         const { unit } = ctx;
         const deadCount = (state.enemies || []).filter((e) => e.dead || e.isCorpse).length;
@@ -233,33 +238,39 @@
 
     ancient_cradle_eq_06: {
       uniqueMechId: 'ac_m06',
-      hook: 'on_turn_start',
-      name: '罗睺蚀日疾步',
-      descZh: '吞噬火把 -15 换取1回合速度 +5 与暴击 +12%',
+      hook: 'on_heal',
+      name: '圣殿黄金圣杯',
+      descZh: '受疗溢出转为 120% 圣光护盾（上限16）并亮灯 +4，自身1回合闪避 -5',
+      nameEn: "Ziggurat Golden Chalice",
+      descEn: "120% of Overheal converts to Sacred Shield (cap 16) & +4 Torch; self -5 DODGE (1 turn)",
       run(state, ctx) {
-        const { unit } = ctx;
-        if ((state.torch == null ? 60 : state.torch) < 55) return null;
-        safeTorch(state, -15);
-        pushMod(unit, 'spd', 5, 1, '蚀日掠影', 'ac_m06:spd');
-        pushMod(unit, 'crit', 12, 1, '蚀日断首', 'ac_m06:crit');
-        logMech(state, '🌒 [罗睺蚀日疾步] 吞噬火把 -15 换取1回合速度 +5 与暴击 +12%！');
+        const { unit, overheal } = ctx;
+        if (!overheal || overheal <= 0) return null;
+        const sh = Math.min(16, Math.max(3, Math.round(overheal * 1.2)));
+        unit.tempShield = Math.min(48, (unit.tempShield || 0) + sh);
+        safeTorch(state, 4);
+        pushMod(unit, 'dodge', -5, 1, '圣杯庄严', 'ac_m06:dodge');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '圣光护盾' });
+        logMech(state, `🏆 [圣殿黄金圣杯] 溢出治疗化为 +${sh} 圣光护盾并亮灯 +4，闪避 -5！`);
         return { triggered: true };
       }
     },
 
     ancient_cradle_eq_07: {
       uniqueMechId: 'ac_m07',
-      hook: 'on_hit',
-      name: '计都彗尾毒蚀',
-      descZh: '命中后排挂剧毒（每回合5点·3回合）与降命 -12，反噬自身 3 生命',
+      hook: 'on_shield_shatter',
+      name: '太阳法老权杖',
+      descZh: '护盾击碎时耀斑致盲攻击者（命中 -14，2回合）并亮灯 +8，自身压力 +3',
+      nameEn: "Solar Pharaoh's Scepter",
+      descEn: "On Shield Shatter: blind attacker (-14 ACC, 2 turns) & +8 Torch; self +3 Stress",
       run(state, ctx) {
-        const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        if ((target.rank || 1) < 3) return null;
-        addDot(target, 'blight', 5, 3);
-        pushMod(target, 'acc', -12, 2, '彗尾迷雾', 'ac_m07:acc');
-        unit.hp = Math.max(1, (unit.hp || 1) - 3);
-        logMech(state, '☄️ [计都彗尾毒蚀] 命中后排挂剧毒（每回合5点·3回合）与降命 -12，反噬自身 3 生命！');
+        const { unit, attacker } = ctx;
+        if (!attacker || attacker.dead) return null;
+        pushMod(attacker, 'acc', -14, 2, '日轮耀斑', 'ac_m07:acc');
+        safeTorch(state, 8);
+        safeStress(state, unit, 3);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '耀斑致盲' });
+        logMech(state, '☀️ [太阳法老权杖] 护盾碎裂触发耀斑致盲攻击者(命中-14)并亮灯 +8，自身压力 +3！');
         return { triggered: true };
       }
     },
@@ -269,6 +280,7 @@
       hook: 'on_hurt',
       name: '黄金阿修罗战意',
       descZh: '受击激发1回合反击且暴击 +15%（2回合），自身 +6 压力',
+      descEn: "When hit 1 T Riposte & Crit +15%（2 T ）, self +6 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         pushMod(unit, 'crit', 15, 2, '阿修罗战意', 'ac_m08:crit');
@@ -284,6 +296,7 @@
       hook: 'on_turn_start',
       name: '昆巴卡纳沉眠甲',
       descZh: '偶数回合获 +14 护盾并减压 6，代价速度 -5',
+      descEn: "T +14 Shield & Stress relief 6, SPD -5",
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.round || 1) % 2 !== 0) return null;
@@ -300,6 +313,7 @@
       hook: 'on_attack_pre',
       name: '婆苏吉七首毒牙',
       descZh: '对中毒目标增伤 +28% 并融甲 -14%，自身 +3 压力',
+      descEn: "Blight target DMG boost +28% & -14%, self +3 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -318,6 +332,7 @@
       hook: 'on_hurt',
       name: '蚀日颚噬光盾',
       descZh: '受击吞光 -8 化作 +10 护盾',
+      descEn: "When hit -8 +10 Shield",
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) < 30) return null;
@@ -333,6 +348,7 @@
       hook: 'on_reaction',
       name: '七首玉毒雾弥散',
       descZh: '反应追加剧毒（每回合4点·2回合），自身1回合闪避 -5',
+      descEn: "Reaction Blight （ Each turn 4·2 T ）, self 1 T DODGE -5",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -346,15 +362,18 @@
     ancient_cradle_eq_13: {
       uniqueMechId: 'ac_l13',
       hook: 'on_hurt',
-      name: '巨钟震荡余波',
-      descZh: '受击回震攻击者 5 真伤并降命 -10，自身速 -2',
+      name: '圣碑青铜护肩',
+      descZh: '受击时立刻亮灯 +5 并获得 2 回合再生（3 HP/T），自身1回合速度 -1',
+      nameEn: "Stele Bronze Pauldrons",
+      descEn: "When hit: +5 Torch & gain 2-turn HoT (+3 HP/turn); self -1 SPD (1 turn)",
       run(state, ctx) {
-        const { unit, attacker } = ctx;
-        if (!attacker || attacker.dead || attacker.isCorpse) return null;
-        pushMod(attacker, 'acc', -10, 2, '钟声耳鸣', 'ac_l13:acc');
-        dealTrueDmg(attacker, 5);
-        pushMod(unit, 'spd', -2, 1, '巨钟震手', 'ac_l13:spd');
-        logMech(state, '🔔 [巨钟震荡余波] 受击回震攻击者 5 真伤并降命 -10，自身速 -2！');
+        const { unit } = ctx;
+        safeTorch(state, 5);
+        if (!Array.isArray(unit.hots)) unit.hots = [];
+        unit.hots.push({ amount: 3, dur: 2, label: '圣碑微愈' });
+        pushMod(unit, 'spd', -1, 1, '青铜沉重', 'ac_l13:spd');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '圣碑再生' });
+        logMech(state, '🏛️ [圣碑青铜护肩] 受击亮灯 +5 并获 2 回合再生(3 HP/T)，速度 -1！');
         return { triggered: true };
       }
     },
@@ -364,6 +383,7 @@
       hook: 'on_hit',
       name: '金刚杵破邪雷',
       descZh: '挂感电并击碎至多 8 点护盾，自身 +3 压力',
+      descEn: "Shock & 8 Shield, self +3 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -378,17 +398,19 @@
 
     ancient_cradle_eq_15: {
       uniqueMechId: 'ac_l15',
-      hook: 'on_turn_start',
-      name: '青金石楔形密律',
-      descZh: '首回合全队速度 +2（2回合），消耗火把 -5',
+      hook: 'on_heal',
+      name: '巴比伦星盘',
+      descZh: '受疗时全队火炬 +6 且自身下回合极速/速度 +2，但下回合伤害 -6%',
+      nameEn: "Babylonian Astrolabe",
+      descEn: "When healed: +6 Torch & +2 SPD (1 turn); self -6% DMG (1 turn)",
       run(state, ctx) {
-        const { unit } = ctx;
-        if ((state.round || 1) !== 1) return null;
-        (state.heroes || []).forEach((h) => {
-          if (!h.dead) pushMod(h, 'spd', 2, 2, '苏美尔律令', 'ac_l15:spd');
-        });
-        safeTorch(state, -5);
-        logMech(state, '🪨 [青金石楔形密律] 首回合全队速度 +2（2回合），消耗火把 -5！');
+        const { unit, isHot } = ctx;
+        if (isHot) return null;
+        safeTorch(state, 6);
+        pushMod(unit, 'spd', 2, 1, '星盘校准', 'ac_l15:spd');
+        pushMod(unit, 'dmgPct', -6, 1, '星象克制', 'ac_l15:dmg');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '星盘亮灯' });
+        logMech(state, '🌟 [巴比伦星盘] 受疗亮灯 +6 并提速 +2，下回合伤害 -6%！');
         return { triggered: true };
       }
     },
@@ -396,30 +418,37 @@
     ancient_cradle_eq_16: {
       uniqueMechId: 'ac_l16',
       hook: 'on_attack_pre',
-      name: '黄金战轮回旋斩',
-      descZh: '专克中排（2–3 号位）增伤 +20%，自身1回合护甲 -6%',
+      name: '阿修罗业火战轮',
+      descZh: '自身拥有护盾时攻击增伤 +22% 并消耗 4 点护盾化为必中破甲冲击',
+      nameEn: "Asura's Karmic Chakram",
+      descEn: "While shielded: consume 4 Shield for +22% DMG & +10 ACC (1 turn)",
       run(state, ctx) {
-        const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        if ((target.rank || 1) !== 2 && (target.rank || 1) !== 3) return null;
-        pushMod(unit, 'prot', -6, 1, '投轮空门', 'ac_l16:prot');
-        logMech(state, '☸️ [黄金战轮回旋斩] 专克中排（2–3 号位）增伤 +20%，自身1回合护甲 -6%！');
-        return { triggered: true, dmgMul: 1.20 };
+        const { unit } = ctx;
+        if ((unit.tempShield || 0) < 4) return null;
+        unit.tempShield = Math.max(0, (unit.tempShield || 0) - 4);
+        pushMod(unit, 'acc', 10, 1, '业火锁定', 'ac_l16:acc');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '燃盾重击' });
+        logMech(state, '🔥 [阿修罗业火战轮] 消耗 4 护盾爆发 +22% 伤害与命中 +10！');
+        return { triggered: true, dmgMul: 1.22 };
       }
     },
 
     ancient_cradle_eq_17: {
       uniqueMechId: 'ac_l17',
       hook: 'on_turn_start',
-      name: '拉玛苏门神庇佑',
-      descZh: '为残血队友赋予 +15% 护甲（1回合），自身攻击 -10%',
+      name: '黄金圣甲虫徽章',
+      descZh: '火炬 ≥ 75 时回合初自动赋予 2 回合再生（4 HP/T）并减压 2，火炬 -5',
+      nameEn: "Golden Scarab Signet",
+      descEn: "At Torch >= 75: gain 2-turn HoT (+4 HP/turn) & relieve 2 Stress; Torch -5",
       run(state, ctx) {
         const { unit } = ctx;
-        const low = (state.heroes || []).find((h) => !h.dead && (h.hp || 0) <= (h.maxHp || 50) * 0.4);
-        if (!low) return null;
-        pushMod(low, 'prot', 15, 1, '翼牛守护', 'ac_l17:prot');
-        pushMod(unit, 'dmgPct', -10, 1, '分神护佑', 'ac_l17:dmg');
-        logMech(state, '🪽 [拉玛苏门神庇佑] 为残血队友赋予 +15% 护甲（1回合），自身攻击 -10%！');
+        if ((state.torch == null ? 60 : state.torch) < 75) return null;
+        if (!Array.isArray(unit.hots)) unit.hots = [];
+        unit.hots.push({ amount: 4, dur: 2, label: '圣甲再生' });
+        safeStress(state, unit, -2);
+        safeTorch(state, -5);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '圣甲再生' });
+        logMech(state, '🪲 [黄金圣甲虫徽章] 满光赐予 2 回合再生(4 HP/T)与减压 2，火炬 -5！');
         return { triggered: true };
       }
     },
@@ -429,6 +458,7 @@
       hook: 'on_kill',
       name: '那伽毒匕淬刃',
       descZh: '击杀回血 +5 且闪避 +14（2回合），自身 +4 压力',
+      descEn: "On kill HP restore +5 & DODGE +14（2 T ）, self +4 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         pushMod(unit, 'dodge', 14, 2, '那伽蛇步', 'ac_l18:dodge');
@@ -444,6 +474,7 @@
       hook: 'on_turn_start',
       name: '黑曜莲花静心',
       descZh: '高压 ≥40 自损 3 生命 换取减压 9',
+      descEn: ">= 40 3 HP Stress relief 9",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.stress || 0) < 40) return null;
@@ -459,6 +490,7 @@
       hook: 'on_hit',
       name: '业火青铜鼎熔铸',
       descZh: '命中灼烧目标追加 7 真伤并回火把 +5，自身 +3 压力',
+      descEn: "On hit Burn target 7 & Torch +5, self +3 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;

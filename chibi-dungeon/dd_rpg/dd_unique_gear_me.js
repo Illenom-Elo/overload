@@ -155,6 +155,7 @@
       hook: 'on_attack_pre',
       name: '堕落羽蛇风雷斩',
       descZh: '晨昏光段（40–65）增伤 +27% 且提速 +4，火把 -6',
+      descEn: "（40–65） DMG boost +27% & +4, Torch -6",
       run(state, ctx) {
         const { unit } = ctx;
         const torch = state.torch == null ? 60 : state.torch;
@@ -171,6 +172,7 @@
       hook: 'on_hurt',
       name: '烟雾镜幻影反蚀',
       descZh: '受击遁入1回合潜行并令攻击者失明（命 -16），火把 -8',
+      descEn: "When hit 1 T Stealth & （ -16）, Torch -8",
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -187,6 +189,7 @@
       hook: 'on_kill',
       name: '米克特兰骸骨税',
       descZh: '击杀全技能冷却 -1 且全队获 +6 护盾，自身 +5 压力',
+      descEn: "On kill -1 & party-wide +6 Shield, self +5 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         if (unit.cooldowns && typeof unit.cooldowns === 'object') {
@@ -208,6 +211,7 @@
       hook: 'on_turn_start',
       name: '血阳战神献心燃',
       descZh: '献祭 5 生命 换取火把 +15 与1回合增伤 +24%',
+      descEn: "5 HP Torch +15 & 1 T DMG boost +24%",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.hp || 0) <= 8) return null;
@@ -224,6 +228,7 @@
       hook: 'on_hurt',
       name: '蛇裙大地毒棘',
       descZh: '受击反挂剧毒与流血（2回合），自身1回合速度 -3',
+      descEn: "When hit Blight & Bleed （2 T ）, self 1 T SPD -3",
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -240,6 +245,7 @@
       hook: 'on_hit',
       name: '西巴尔巴暗影步',
       descZh: '暗光命中后换位并获1回合闪避 +16，自身 +3 压力',
+      descEn: "On hit & 1 T DODGE +16, self +3 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -257,6 +263,7 @@
       hook: 'on_reaction',
       name: '玛雅飓风卷阵',
       descZh: '反应吹退敌方全员并降闪 -10（2回合），自身1回合命中 -6',
+      descEn: "Reaction & -10（2 T ）, self 1 T On hit -6",
       run(state, ctx) {
         const { unit } = ctx;
         const living = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse);
@@ -275,6 +282,7 @@
       hook: 'on_turn_start',
       name: '腐朽铃冠冥唱',
       descZh: '残血起手摇铃令敌全体降攻 -16%（1回合），自身 +5 压力',
+      descEn: "-16%（1 T ）, self +5 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.hp || 0) > (unit.maxHp || 50) * 0.45) return null;
@@ -292,6 +300,7 @@
       hook: 'on_reaction',
       name: '雷暴玉面暴雨疗',
       descZh: '反应唤雨回复全队 +6 生命，代价火把 -5',
+      descEn: "Reaction restores party-wide +6 HP, Torch -5",
       run(state, ctx) {
         const { unit } = ctx;
         (state.heroes || []).forEach((h) => {
@@ -308,6 +317,7 @@
       hook: 'on_hit',
       name: '剥皮之主蜕生刃',
       descZh: '命中流血目标破甲 -12% 并自回 +8 生命，自身 +4 压力',
+      descEn: "On hit Bleed target Sunder -12% & +8 HP, self +4 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -327,6 +337,7 @@
       hook: 'on_hit',
       name: '黑曜锯剑裂伤',
       descZh: '暴击造成重流血（每回合5点·3回合），自身1回合护甲 -6%',
+      descEn: "Crit deals Bleed （ Each turn 5·3 T ）, self 1 T PROT -6%",
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
@@ -340,31 +351,36 @@
     mesoamerica_eclipse_eq_12: {
       uniqueMechId: 'me_l12',
       hook: 'on_attack_pre',
-      name: '美洲豹暗扑',
-      descZh: '潜行或暗光 ≤45 增伤 +22% 且暴击 +12%，代价护甲 -8%',
+      name: '黑曜日蚀祭刃',
+      descZh: '目标血量 ≤ 50% 时处决增伤 +25% 并回复 4 HP，自身压力 +3',
+      nameEn: "Obsidian Eclipse Ritual Blade",
+      descEn: "Vs targets <= 50% HP: +25% Execute DMG & heal 4 HP; self +3 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        if (!(unit.stealth > 0) && (state.torch == null ? 60 : state.torch) > 45) return null;
-        pushMod(unit, 'crit', 12, 1, '豹影袭喉', 'me_l12:crit');
-        pushMod(unit, 'prot', -8, 1, '猛扑露背', 'me_l12:prot');
-        logMech(state, '🐆 [美洲豹暗扑] 潜行或暗光 <=45 增伤 +22% 且暴击 +12%，代价护甲 -8%！');
-        return { triggered: true, dmgMul: 1.22 };
+        if (!target || target.dead || (target.hp || 0) > (target.maxHp || 40) * 0.5) return null;
+        unit.hp = Math.min(unit.maxHp || 40, (unit.hp || 0) + 4);
+        safeStress(state, unit, 3);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '日蚀处决' });
+        logMech(state, '🌑 [黑曜日蚀祭刃] 斩杀增伤 +25% 并吸血回 4 HP，自身压力 +3！');
+        return { triggered: true, dmgMul: 1.25 };
       }
     },
 
     mesoamerica_eclipse_eq_13: {
       uniqueMechId: 'me_l13',
-      hook: 'on_turn_start',
-      name: '太阳历盘日冕',
-      descZh: '每 3 回合首轮回火把 +10 并护甲 +12%，自身闪避 -6',
+      hook: 'on_heal',
+      name: '羽蛇神翡翠面具',
+      descZh: '受疗时亮灯 +6 并赋予自身 +5 翡翠护盾，自身下回合命中 -4',
+      nameEn: "Quetzalcoatl Jade Mask",
+      descEn: "When healed: +6 Torch & gain +5 Jade Shield; self -4 ACC (1 turn)",
       run(state, ctx) {
-        const { unit } = ctx;
-        if ((state.round || 1) % 3 !== 1) return null;
-        safeTorch(state, 10);
-        pushMod(unit, 'prot', 12, 1, '太阳历护', 'me_l13:prot');
-        pushMod(unit, 'dodge', -6, 1, '金盘耀目', 'me_l13:dodge');
-        logMech(state, '🌞 [太阳历盘日冕] 每 3 回合首轮回火把 +10 并护甲 +12%，自身闪避 -6！');
+        const { unit, isHot } = ctx;
+        if (isHot) return null;
+        safeTorch(state, 6);
+        unit.tempShield = Math.min(48, (unit.tempShield || 0) + 5);
+        pushMod(unit, 'acc', -4, 1, '翡翠眩光', 'me_l13:acc');
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '翡翠圣盾' });
+        logMech(state, '🐍 [羽蛇神翡翠面具] 受疗亮灯 +6 并获 +5 护盾，命中 -4！');
         return { triggered: true };
       }
     },
@@ -374,6 +390,7 @@
       hook: 'on_hurt',
       name: '翡翠葬面镇魂',
       descZh: '高压受击自减压 7，代价1回合速度 -2',
+      descEn: "When hit Stress relief 7, 1 T SPD -2",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.stress || 0) < 35) return null;
@@ -389,6 +406,7 @@
       hook: 'on_kill',
       name: '挖心黑曜祭匕',
       descZh: '击杀献心回血 +9 并回火把 +8，自身 +6 压力',
+      descEn: "On kill HP restore +9 & Torch +8, self +6 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         safeHeal(state, unit, 9);
@@ -402,16 +420,19 @@
     mesoamerica_eclipse_eq_16: {
       uniqueMechId: 'me_l16',
       hook: 'on_turn_start',
-      name: '血祭圣杯共饮',
-      descZh: '吸净队友流血换取自身 +18% 伤害（2回合），自身 +4 压力',
+      name: '血蝠暗翼斗篷',
+      descZh: '火炬 ≤ 40 时回合初获得 2 回合再生（4 HP/T）与闪避 +10，压力 +3',
+      nameEn: "Camazotz Blood-Wing Cloak",
+      descEn: "At Torch <= 40: gain 2-turn HoT (+4 HP/turn) & +10 DODGE; self +3 Stress",
       run(state, ctx) {
         const { unit } = ctx;
-        const bleedingAlly = (state.heroes || []).find((h) => !h.dead && Array.isArray(h.dots) && h.dots.some((d) => d.type === 'bleed'));
-        if (!bleedingAlly) return null;
-        bleedingAlly.dots = bleedingAlly.dots.filter((d) => d.type !== 'bleed');
-        pushMod(unit, 'dmgPct', 18, 2, '圣杯饮血', 'me_l16:dmg');
-        safeStress(state, unit, 4, '圣杯血誓');
-        logMech(state, '🏆 [血祭圣杯共饮] 吸净队友流血换取自身 +18% 伤害（2回合），自身 +4 压力！');
+        if ((state.torch == null ? 60 : state.torch) > 40) return null;
+        if (!Array.isArray(unit.hots)) unit.hots = [];
+        unit.hots.push({ amount: 4, dur: 2, label: '血蝠暗愈' });
+        pushMod(unit, 'dodge', 10, 1, '暗翼闪避', 'me_l16:dodge');
+        safeStress(state, unit, 3);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '暗翼再生' });
+        logMech(state, '🦇 [血蝠暗翼斗篷] 低光触发再生(4 HP/T)与闪避 +10，压力 +3！');
         return { triggered: true };
       }
     },
@@ -421,6 +442,7 @@
       hook: 'on_hurt',
       name: '雄鹰金羽振翼',
       descZh: '前排受击后撤 1 格并获 +8 护盾，代价1回合命中 -5',
+      descEn: "When hit 1 & +8 Shield, 1 T On hit -5",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) > 2) return null;
@@ -437,6 +459,7 @@
       hook: 'on_turn_start',
       name: '冥界骨笛招魂曲',
       descZh: '后排吹笛削弱敌首速 -3 / 抗移位 -35%，自身 +3 压力',
+      descEn: "-3 / -35%, self +3 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) < 3) return null;
@@ -455,6 +478,7 @@
       hook: 'on_hit',
       name: '绿松石火蛇噬炎',
       descZh: '明光命中附加灼烧（每回合4点·2回合），消耗火把 -5',
+      descEn: "On hit Burn （ Each turn 4·2 T ）, spends Torch -5",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -468,18 +492,21 @@
 
     mesoamerica_eclipse_eq_20: {
       uniqueMechId: 'me_l20',
-      hook: 'on_attack_pre',
-      name: '日蚀石盘阴阳逆',
-      descZh: '极暗或极亮触发日蚀增伤 +23%，自身 +4 压力',
+      hook: 'on_shield_shatter',
+      name: '烟镜日蚀神徽',
+      descZh: '护盾击碎时反转暗影：全敌减命中 -8（2回合）并自身回复 6 HP，火炬 -6',
+      nameEn: "Tezcatlipoca Smoking Mirror",
+      descEn: "On Shield Shatter: all enemies -8 ACC (2 turns) & heal self 6 HP; Torch -6",
       run(state, ctx) {
         const { unit } = ctx;
-        const torch = state.torch == null ? 60 : state.torch;
-        if (torch <= 25 || torch >= 80) {
-          safeStress(state, unit, 4, '日蚀极象');
-          logMech(state, '🌗 [日蚀石盘阴阳逆] 极暗或极亮触发日蚀增伤 +23%，自身 +4 压力！');
-          return { triggered: true, dmgMul: 1.23 };
-        }
-        return null;
+        (state.enemies || []).forEach(e => {
+          if (e && !e.dead && !e.isCorpse) pushMod(e, 'acc', -8, 2, '烟镜迷障', 'me_l20:acc');
+        });
+        unit.hp = Math.min(unit.maxHp || 40, (unit.hp || 0) + 6);
+        safeTorch(state, -6);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '烟镜反转' });
+        logMech(state, '🌘 [烟镜日蚀神徽] 护盾碎裂致盲全体敌人(命中-8)并自愈 6 HP，火炬 -6！');
+        return { triggered: true };
       }
     }
   });

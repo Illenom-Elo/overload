@@ -8,7 +8,7 @@
   const LOG_CATS = [
     { id: 'all', labelZh: '全部', labelEn: 'All' },
     { id: 'damage', labelZh: '⚔️ 伤害', labelEn: '⚔️ Damage' },
-    { id: 'reaction', labelZh: '⚡ 反应', labelEn: '⚡ Reactions' },
+    { id: 'reaction', labelZh: '⚡ 反应', labelEn: '⚡ React' },
     { id: 'boss', labelZh: '👑 首领', labelEn: '👑 Boss' },
   ];
   function _isEn() {
@@ -104,19 +104,22 @@
       row.style.display = show ? '' : 'none';
     });
 
+    const host = logEl.parentElement;
     let bar = document.getElementById('ddLogFilterBar');
-    if (!bar || bar.parentElement !== logEl) {
+    if (!bar) {
       bar = document.createElement('div');
       bar.id = 'ddLogFilterBar';
-      bar.style.cssText = 'position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 6px;margin-bottom:4px;background:#140f28;border-bottom:1px solid rgba(168,85,247,0.28);';
-      logEl.insertBefore(bar, logEl.firstChild);
+    }
+    bar.className = 'dd-log-filter-bar' + (logEl.classList.contains('hidden') ? ' hidden' : '');
+    bar.removeAttribute('style');
+    if (host && (bar.parentElement !== host || bar.nextElementSibling !== logEl)) {
+      host.insertBefore(bar, logEl);
     }
 
     bar.innerHTML = LOG_CATS.map(function (c) {
       const active = _activeCat === c.id;
       return (
-        '<button type="button" class="q-btn ' + (active ? 'q-btn-gold' : '') + '" data-log-cat="' + c.id + '" ' +
-        'style="min-height:44px;min-width:68px;padding:0 10px;font-size:11.5px;flex:1 1 auto;">' +
+        '<button type="button" class="q-btn dd-log-cat-btn ' + (active ? 'q-btn-gold' : '') + '" data-log-cat="' + c.id + '">' +
         (_isEn() ? c.labelEn : c.labelZh) + ' (' + counts[c.id] + ')</button>'
       );
     }).join('');

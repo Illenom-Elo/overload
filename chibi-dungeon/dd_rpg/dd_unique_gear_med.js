@@ -155,6 +155,7 @@
       hook: 'on_kill',
       name: '冥王双叉摄魂',
       descZh: '击杀赐予最残血队友 +12 护盾并自身增伤 +16%（2回合），代价火把 -8',
+      descEn: "On kill +12 Shield & self DMG boost +16%（2 T ）, Torch -8",
       run(state, ctx) {
         const { unit } = ctx;
         const lowest = (state.heroes || []).filter((h) => !h.dead).sort((a, b) => (a.hp || 0) - (b.hp || 0))[0];
@@ -173,6 +174,7 @@
       hook: 'on_hit',
       name: '堕落雷霆过载',
       descZh: '引爆感电追加9点真伤并击晕，反噬自身4生命',
+      descEn: "Shock 9 &, self 4 HP",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -191,6 +193,7 @@
       hook: 'on_reaction',
       name: '堕落海皇逆潮',
       descZh: '反应掀翻敌方前排击退 1 格且降命 -10，穿戴者 +5 压力',
+      descEn: "Reaction 1 & -10, +5 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         (state.enemies || []).forEach((e) => {
@@ -210,6 +213,7 @@
       hook: 'on_hurt',
       name: '万妖之父炎甲',
       descZh: '受击灼烧攻击者并破甲 -12%（2回合），自身1回合闪避 -10',
+      descEn: "When hit Burn & Sunder -12%（2 T ）, self 1 T DODGE -10",
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -226,6 +230,7 @@
       hook: 'on_turn_start',
       name: '时间泰坦回溯',
       descZh: '第 3 的倍数回合重置全部技能冷却，代价承压 +7',
+      descEn: "Unique Boss relic passive effect with tactical trade-off.",
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.round || 1) % 3 !== 0) return null;
@@ -240,17 +245,18 @@
 
     mediterranean_hades_eq_06: {
       uniqueMechId: 'med_m06',
-      hook: 'on_hit',
-      name: '蛇发女妖石化瞳',
-      descZh: '凝视前排目标令其速 -5、闪 -15（2回合），自身后退 1 格',
+      hook: 'on_shield_shatter',
+      name: '冥府看门犬项圈',
+      descZh: '护盾击碎时立刻进入 2 回合反击姿态并减压 4 点，但自身流血 2/T',
+      nameEn: "Cerberus Iron Collar",
+      descEn: "On Shield Shatter: gain 2-turn Riposte & relieve 4 Stress; self Bleed 2/T (2 turns)",
       run(state, ctx) {
-        const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        if ((target.rank || 1) !== 1 && (target.rank || 1) !== 2) return null;
-        pushMod(target, 'spd', -5, 2, '石化凝滞', 'med_m06:spd');
-        pushMod(target, 'dodge', -15, 2, '石化僵直', 'med_m06:dodge');
-        safeMove(state, unit, 1);
-        logMech(state, '🐍 [蛇发女妖石化瞳] 凝视前排目标令其速 -5、闪 -15（2回合），自身后退 1 格！');
+        const { unit } = ctx;
+        unit.riposte = Math.max(unit.riposte || 0, 2);
+        safeStress(state, unit, -4);
+        addDot(unit, 'bleed', 2, 2);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '冥犬反击' });
+        logMech(state, '🐕 [冥府看门犬项圈] 护盾碎裂激怒进入 2 回合反击并减压 4，自身流血！');
         return { triggered: true };
       }
     },
@@ -258,17 +264,18 @@
     mediterranean_hades_eq_07: {
       uniqueMechId: 'med_m07',
       hook: 'on_attack_pre',
-      name: '地狱三头连噬',
-      descZh: '目标身负 ≥2 持续伤，本次增伤 +26% 且暴击 +14%，代价护甲 -8%',
+      name: '死神镰刃指环',
+      descZh: '自身生命 ≤ 35% 时触发死门逆转：伤害 +32% 并获得 +8 冥盾，火炬 -5',
+      nameEn: "Thanatos Reaping Signet",
+      descEn: "At <= 35% HP: Death's Door reversal (+32% DMG & +8 Shield); Torch -5",
       run(state, ctx) {
-        const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        const dotCount = Array.isArray(target.dots) ? target.dots.length : 0;
-        if (dotCount < 2) return null;
-        pushMod(unit, 'crit', 14, 1, '三头狂噬', 'med_m07:crit');
-        pushMod(unit, 'prot', -8, 1, '扑咬露绽', 'med_m07:prot');
-        logMech(state, '🐕 [地狱三头连噬] 目标身负 >=2 持续伤，本次增伤 +26% 且暴击 +14%，代价护甲 -8%！');
-        return { triggered: true, dmgMul: 1.26 };
+        const { unit } = ctx;
+        if ((unit.hp || 0) > (unit.maxHp || 40) * 0.35) return null;
+        unit.tempShield = Math.min(48, (unit.tempShield || 0) + 8);
+        safeTorch(state, -5);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '死门逆转' });
+        logMech(state, '⚰️ [死神镰刃指环] 濒死逆转增伤 +32% 并获 +8 护盾，火炬 -5！');
+        return { triggered: true, dmgMul: 1.32 };
       }
     },
 
@@ -277,6 +284,7 @@
       hook: 'on_hurt',
       name: '勒拿七头断再生',
       descZh: '残血受击自回 +8 生命 并反喷剧毒，代价1回合攻击 -10%',
+      descEn: "When hit +8 HP & Blight, 1 T -10%",
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if ((unit.hp || 0) > (unit.maxHp || 50) * 0.45) return null;
@@ -295,6 +303,7 @@
       hook: 'on_turn_start',
       name: '血战之神嗜血令',
       descZh: '前排起手增伤 +22%（1回合），代价自挂1回合流血',
+      descEn: "DMG boost +22%（1 T ）, 1 T Bleed",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) > 2) return null;
@@ -307,22 +316,22 @@
 
     mediterranean_hades_eq_10: {
       uniqueMechId: 'med_m10',
-      hook: 'on_attack_pre',
-      name: '死神塔纳断命斩',
-      descZh: '目标生命 ≤35%，触发处决增伤 +35%',
+      hook: 'on_heal',
+      name: '冥河摆渡人铜币',
+      descZh: '暴击治疗或单次受疗 ≥ 12 时，全队最低血量队友同步获 +6 护盾，自身压力 +2',
+      nameEn: "Charon's Obol",
+      descEn: "On Crit Heal or heal >= 12: lowest-HP ally gains +6 Shield; self +2 Stress",
       run(state, ctx) {
-        const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        const hpRatio = (target.hp || 0) / Math.max(1, target.maxHp || 50);
-        if (hpRatio <= 0.35) {
-          logMech(state, '☠️ [死神塔纳断命斩] 目标生命 <=35%，触发处决增伤 +35%！');
-          return { triggered: true, dmgMul: 1.35 };
-        }
-        if (hpRatio >= 0.85) {
-          safeStress(state, unit, 3, '死神无功');
-          return { triggered: true, dmgMul: 0.92 };
-        }
-        return null;
+        const { unit, healed, isCritHeal } = ctx;
+        if (!isCritHeal && (healed || 0) < 12) return null;
+        const allies = (state.heroes || []).filter(h => h && !h.dead);
+        allies.sort((a, b) => (a.hp / (a.maxHp || 1)) - (b.hp / (b.maxHp || 1)));
+        const ally = allies[0] || unit;
+        ally.tempShield = Math.min(48, (ally.tempShield || 0) + 6);
+        safeStress(state, unit, 2);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: ally, label: '冥币护盾' });
+        logMech(state, `🪙 [冥河摆渡人铜币] 强效受疗为 ${ally.zh_name || '队友'} 赋予 +6 冥盾，自身压力 +2！`);
+        return { triggered: true };
       }
     },
 
@@ -330,16 +339,18 @@
     mediterranean_hades_eq_11: {
       uniqueMechId: 'med_l11',
       hook: 'on_turn_start',
-      name: '黑日圆盘灼耀',
-      descZh: '高亮献祭火把 -10，全队获得 +8 命中（1回合）',
+      name: '赫卡忒冥火提灯',
+      descZh: '火炬 ≤ 50 时回合初为自身附加 2 回合护盾(+6)与暴击 +10%，火炬 -4',
+      nameEn: "Hecate's Underworld Lantern",
+      descEn: "At Torch <= 50: gain +6 Shield & +10% CRIT (1 turn) at turn start; Torch -4",
       run(state, ctx) {
         const { unit } = ctx;
-        if ((state.torch == null ? 60 : state.torch) < 70) return null;
-        safeTorch(state, -10);
-        (state.heroes || []).forEach((h) => {
-          if (!h.dead) pushMod(h, 'acc', 8, 1, '拉神日耀', 'med_l11:acc');
-        });
-        logMech(state, '☀️ [黑日圆盘灼耀] 高亮献祭火把 -10，全队获得 +8 命中（1回合）！');
+        if ((state.torch == null ? 60 : state.torch) > 50) return null;
+        unit.tempShield = Math.min(48, (unit.tempShield || 0) + 6);
+        pushMod(unit, 'crit', 10, 1, '冥火洞察', 'med_l11:crit');
+        safeTorch(state, -4);
+        if (global && global.DDEvents) global.DDEvents.emit('combat:trinket_proc', { u: unit, label: '冥火提灯' });
+        logMech(state, '🕯️ [赫卡忒冥火提灯] 低光赐予 +6 冥盾与暴击 +10%，火炬 -4！');
         return { triggered: true };
       }
     },
@@ -349,6 +360,7 @@
       hook: 'on_kill',
       name: '塞赫麦特狮血狂饮',
       descZh: '击杀回血 +7 且暴击 +12%（2回合），自身 +5 压力',
+      descEn: "On kill HP restore +7 & Crit +12%（2 T ）, self +5 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         safeHeal(state, unit, 7);
@@ -364,6 +376,7 @@
       hook: 'on_reaction',
       name: '托特禁忌密录',
       descZh: '触发反应使自身全技能冷却 -1，代价承压 +4',
+      descEn: "triggers Reaction self -1, +4",
       run(state, ctx) {
         const { unit } = ctx;
         if (unit.cooldowns && typeof unit.cooldowns === 'object') {
@@ -382,6 +395,7 @@
       hook: 'on_hurt',
       name: '斯巴达青铜方阵',
       descZh: '1 号位受击获得 +9 护盾，代价1回合速度 -2',
+      descEn: "1 When hit grants +9 Shield, 1 T SPD -2",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) !== 1) return null;
@@ -397,6 +411,7 @@
       hook: 'on_hit',
       name: '科佩弯刀勾裂',
       descZh: '击碎目标全部护盾并挂流血（每回合3点·2回合），自身1回合闪避 -5',
+      descEn: "target Shield & Bleed （ Each turn 3·2 T ）, self 1 T DODGE -5",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -414,6 +429,7 @@
       hook: 'on_turn_start',
       name: '安卡十字逆死门',
       descZh: '垂危起手回血 +11 并减压 6，代价1回合伤害 -12%',
+      descEn: "HP restore +11 & Stress relief 6, 1 T DMG -12%",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.hp || 0) > (unit.maxHp || 50) * 0.25) return null;
@@ -430,6 +446,7 @@
       hook: 'on_kill',
       name: '卡诺匹斯圣罐储魂',
       descZh: '击杀为全队减压 4，自身1回合速度 -2',
+      descEn: "On kill party-wide Stress relief 4, self 1 T SPD -2",
       run(state, ctx) {
         const { unit } = ctx;
         (state.heroes || []).forEach((h) => {
@@ -446,6 +463,7 @@
       hook: 'on_turn_start',
       name: '圣甲虫晨光再生',
       descZh: '暗光回合回火把 +12 并护甲 +10%，穿戴者 +3 压力',
+      descEn: "T Torch +12 & PROT +10%, +3 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) > 45) return null;
@@ -462,6 +480,7 @@
       hook: 'on_attack_pre',
       name: '冥河渡魂灯幽火',
       descZh: '对虚空目标增伤 +20%，消耗火把 -4',
+      descEn: "Void target DMG boost +20%, spends Torch -4",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -478,6 +497,7 @@
       hook: 'on_hit',
       name: '荷鲁斯真视破隐',
       descZh: '破除潜行/高闪目标隐身并挂标记与闪避 -14，自身 +3 压力',
+      descEn: "Stealth / target & Mark & DODGE -14, self +3 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;

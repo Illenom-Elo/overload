@@ -16,35 +16,35 @@
   const HERO_STAGE2_AWAKENINGS_B1 = {
     ds_whale: [
       {
-        idx: 0, id: 'whale_s2_abyssal_fortress', zh: '深渊潮堡觉醒', en: 'Abyssal Tide Fortress', nameEn: 'Abyssal Tide Fortress', icon: '🏰',
+        idx: 0, id: 'whale_s2_abyssal_fortress', zh: '深渊潮堡', en: 'Abyssal Fortress', nameEn: 'Abyssal Fortress', icon: '🏰',
         primitive: 'tile_zone',
         rule: { expandTileZoneAdj: 'tide_wall', durBonus: 1 },
         desc: '潮墙格向左右相邻我方格扩散，持续+1回合。',
         synergyHook: '潮墙反震击退时，引爆潜冰雷或刷新同潮护链。'
       },
       {
-        idx: 1, id: 'whale_s2_maelstrom_anchor', zh: '海眼锚定觉醒', en: 'Maelstrom Anchor', nameEn: 'Maelstrom Anchor', icon: '⚓',
+        idx: 1, id: 'whale_s2_maelstrom_anchor', zh: '海眼铁锚', en: 'Maelstrom Anchor', nameEn: 'Maelstrom Anchor', icon: '⚓',
         primitive: 'rank_disrupt',
         rule: { pullTriggersTileZoneTwice: true, rootOnPull: 1 },
         desc: '拖拽/击退强制触发沿途全部陷阱，并定身1回合。',
         synergyHook: '拖推入潮墙或陷阱时立即触发双次结算。'
       },
       {
-        idx: 2, id: 'whale_s2_glacier_chain_detonate', zh: '永冻连环引爆', en: 'Glacier Chain Detonation', nameEn: 'Glacier Chain Detonation', icon: '❄️',
+        idx: 2, id: 'whale_s2_glacier_chain_detonate', zh: '永冻崩裂', en: 'Glacier Shatter', nameEn: 'Glacier Shatter', icon: '❄️',
         primitive: 'delayed_bomb',
         rule: { bombSpreadFreezeAdj: true, detonateOnGuardStrike: true },
         desc: '受护队友挨打时提前引爆潜冰雷，冻结扩散至邻格。',
         synergyHook: '一阶技命中带引信敌，倒计时-1并叠1层寒霜。'
       },
       {
-        idx: 3, id: 'whale_s2_martyr_tideshare', zh: '沧海共命圣契', en: 'Martyr Tideshare Pact', nameEn: 'Martyr Tideshare Pact', icon: '⛓️',
+        idx: 3, id: 'whale_s2_martyr_tideshare', zh: '沧海共命', en: 'Tideshare Pact', nameEn: 'Tideshare Pact', icon: '⛓️',
         primitive: 'unit_link',
         rule: { linkCleanseToEnemy: true, maxLinks: 2 },
         desc: '同潮链可绑2名队友，代承异常自动反弹给攻击者。',
         synergyHook: '净潮域或潮墙触发时，为连结队友刷1回合护盾。'
       },
       {
-        idx: 4, id: 'whale_s2_leviathan_vanguard', zh: '利维坦换阵压制', en: 'Leviathan Vanguard', nameEn: 'Leviathan Vanguard', icon: '🐋',
+        idx: 4, id: 'whale_s2_leviathan_vanguard', zh: '巨鲸破浪', en: 'Leviathan Surge', nameEn: 'Leviathan Surge', icon: '🐋',
         primitive: 'range_rewrite',
         rule: { freeShiftToRank1: true, ignoreEnemyGuard: true },
         desc: '任意技后可切回1号位，1号位出手无视护卫反击。',
@@ -53,35 +53,35 @@
     ],
     gpt_dragon: [
       {
-        idx: 0, id: 'dragon_s2_stratosphere_reign', zh: '平流层制空权', en: 'Stratosphere Reign', nameEn: 'Stratosphere Reign', icon: '🦅',
+        idx: 0, id: 'dragon_s2_stratosphere_reign', zh: '苍穹龙威', en: 'Sky Sovereign', nameEn: 'Sky Sovereign', icon: '🦅',
         primitive: 'stance_shift',
         rule: { airborneExtendTurns: 1, airborneAllSkillsRanged: true },
         desc: '滞空态全技无视前排格挡，额外免疫1次远程集火。',
-        synergyHook: '滞空期每次炽翼龙息焰将熔岩格蔓延至相邻空位。'
+        synergyHook: '滞空期每次炽焰龙息将熔岩格蔓延至相邻空位。'
       },
       {
-        idx: 1, id: 'dragon_s2_cataclysm_touchdown', zh: '陨星贯地俯冲', en: 'Cataclysm Touchdown', nameEn: 'Cataclysm Touchdown', icon: '☄️',
+        idx: 1, id: 'dragon_s2_cataclysm_touchdown', zh: '陨星灭世', en: 'Cataclysm Dive', nameEn: 'Cataclysm Dive', icon: '☄️',
         primitive: 'stance_shift',
         rule: { diveDetonatesAllEnemyTiles: true, diveShuffleEnemies: true },
         desc: '滞空俯冲落地时引爆全场熔岩格并洗牌敌方站位。',
         synergyHook: '落地眩晕命中余烬核敌，推入邻格连锁爆燃。'
       },
       {
-        idx: 2, id: 'dragon_s2_caldera_sea', zh: '火山口焦土阵', en: 'Caldera Scorch Field', nameEn: 'Caldera Scorch Field', icon: '🌋',
+        idx: 2, id: 'dragon_s2_caldera_sea', zh: '焦土熔狱', en: 'Caldera Inferno', nameEn: 'Caldera Inferno', icon: '🌋',
         primitive: 'tile_zone',
         rule: { magmaPersistOnDetonate: true, meltEnemyProt: 15 },
         desc: '熔岩/熔壳引爆后留1回合余烬地表，站立敌护甲归0。',
         synergyHook: '震狱龙啸洗牌敌阵时，踩过熔岩格敌额外吃1灼烧。'
       },
       {
-        idx: 3, id: 'dragon_s2_supernova_fuse', zh: '超新星连环核', en: 'Supernova Chain Fuse', nameEn: 'Supernova Chain Fuse', icon: '💣',
+        idx: 3, id: 'dragon_s2_supernova_fuse', zh: '超新星焚', en: 'Supernova Burn', nameEn: 'Supernova Burn', icon: '💣',
         primitive: 'delayed_bomb',
         rule: { bombChainReplantOnKill: true, detonateOnStanceSwap: true },
         desc: '切换滞空/落地即引爆全场余烬核，击杀向邻敌续埋。',
         synergyHook: '一阶技触发推拉/洗牌时，引爆路径上全部核。'
       },
       {
-        idx: 4, id: 'dragon_s2_sovereign_roar_break', zh: '龙皇威压破警', en: 'Sovereign Roar Break', nameEn: 'Sovereign Roar Break', icon: '👑',
+        idx: 4, id: 'dragon_s2_sovereign_roar_break', zh: '龙皇慑狱', en: 'Sovereign Dread', nameEn: 'Sovereign Dread', icon: '👑',
         primitive: 'rank_disrupt',
         rule: { roarInterruptsBossTelegraph: true, forceEnemyBacklineFront: true },
         desc: '震狱龙啸/俯冲打断Boss预告，将敌4号位拖至1号位。',
@@ -90,35 +90,35 @@
     ],
     claude_flame: [
       {
-        idx: 0, id: 'flame_s2_solar_arbitrage', zh: '日曜火把套利', en: 'Solar Torch Arbitrage', nameEn: 'Solar Torch Arbitrage', icon: '☀️',
+        idx: 0, id: 'flame_s2_solar_arbitrage', zh: '日曜权衡', en: 'Solar Arbitrage', nameEn: 'Solar Arbitrage', icon: '☀️',
         primitive: 'torch_trade',
         rule: { torchBurnRefundOnKill: 20, ignoreProtAlwaysAtHighTorch: true },
         desc: '燃炬击杀返还20火把；火把≥70时全队无视护卫。',
         synergyHook: '燃炬罚或圣火葬引爆后，目标格留日冕灼烧格。'
       },
       {
-        idx: 1, id: 'flame_s2_martyr_lighthouse', zh: '燃血灯塔觉醒', en: 'Martyr Lighthouse', nameEn: 'Martyr Lighthouse', icon: '🗼',
+        idx: 1, id: 'flame_s2_martyr_lighthouse', zh: '燃血圣塔', en: 'Martyr Beacon', nameEn: 'Martyr Beacon', icon: '🗼',
         primitive: 'torch_trade',
         rule: { bloodIgniteGrantsTeamShield: true, cleanseStealthAndMark: true },
         desc: '燃血点灯将耗血等额转全队护盾，并标记破潜敌。',
         synergyHook: '暖炉链每次转火把，为最脆队友解1层异常。'
       },
       {
-        idx: 2, id: 'flame_s2_corona_sanctum', zh: '日冕圣域格网', en: 'Corona Sanctum Grid', nameEn: 'Corona Sanctum Grid', icon: '🌻',
+        idx: 2, id: 'flame_s2_corona_sanctum', zh: '日冕圣域', en: 'Corona Sanctum', nameEn: 'Corona Sanctum', icon: '🌻',
         primitive: 'tile_zone',
         rule: { solarTileSpreadsOnTurnEnd: true, blindInSolarTile: true },
         desc: '日冕格回合末向邻空位蔓延1格，格内敌人必致盲。',
-        synergyHook: '焚典日冕罚/向阳齐燃火命中日冕格目标，火把+10并引爆灼烧。'
+        synergyHook: '日冕裁决/阳炎花雨命中日冕格目标，火把+10并引爆灼烧。'
       },
       {
-        idx: 3, id: 'flame_s2_pyre_judgement', zh: '圣火审判引信', en: 'Pyre Judgement Fuse', nameEn: 'Pyre Judgement Fuse', icon: '⏳',
+        idx: 3, id: 'flame_s2_pyre_judgement', zh: '圣火终审', en: 'Pyre Verdict', nameEn: 'Pyre Verdict', icon: '⏳',
         primitive: 'delayed_bomb',
         rule: { pyreDetonateAtTorchThreshold: 85, splashAllAtHighTorch: true },
         desc: '火把升至≥85瞬间，全场圣火引信提前引爆波及全体。',
-        synergyHook: '燃血明炬照拉高火把可直接手动引爆上回合圣火葬。'
+        synergyHook: '燃血圣灯拉高火把可直接手动引爆上回合圣火葬。'
       },
       {
-        idx: 4, id: 'flame_s2_hearth_covenant', zh: '炉火共明血契', en: 'Hearth Blood Covenant', nameEn: 'Hearth Blood Covenant', icon: '🕯️',
+        idx: 4, id: 'flame_s2_hearth_covenant', zh: '圣炉血契', en: 'Hearth Covenant', nameEn: 'Hearth Covenant', icon: '🕯️',
         primitive: 'unit_link',
         rule: { linkSharesTorchHeal: true, preventAfflictionOnce: true },
         desc: '链队友压满时耗30火把免崩溃，压力反倾敌方前排。',
@@ -127,35 +127,35 @@
     ],
     gemini_cat: [
       {
-        idx: 0, id: 'cat_s2_eclipse_paradox', zh: '日月蚀瞬切觉醒', en: 'Eclipse Paradox Shift', nameEn: 'Eclipse Paradox Shift', icon: '🌗',
+        idx: 0, id: 'cat_s2_eclipse_paradox', zh: '日月双蚀', en: 'Eclipse Paradox', nameEn: 'Eclipse Paradox', icon: '🌗',
         primitive: 'stance_shift',
         rule: { dualStanceFreeFollowup: true, alternateStanceBonusEffect: 'strip_buffs' },
         desc: '昼阳/夜幕交替当回合剥除目标全增益并可再移1格。',
-        synergyHook: '昼阳破晓刺后切夜幕隐匿瞬间，原格留星影替身格。'
+        synergyHook: '破晓利爪后切夜幕隐匿瞬间，原格留星影替身格。'
       },
       {
-        idx: 1, id: 'cat_s2_astral_decoy_maze', zh: '星影替身迷宫', en: 'Astral Decoy Maze', nameEn: 'Astral Decoy Maze', icon: '✨',
+        idx: 1, id: 'cat_s2_astral_decoy_maze', zh: '星影迷阵', en: 'Astral Maze', nameEn: 'Astral Maze', icon: '✨',
         primitive: 'tile_zone',
         rule: { decoyAbsorbsAndCounters: true, swapEnemyOnDecoyBreak: true },
         desc: '星影替身格被击碎时，攻击者与敌4号位互换站位。',
         synergyHook: '替身格破碎瞬间在攻击者脚下埋1回合折叠雷。'
       },
       {
-        idx: 2, id: 'cat_s2_singularity_fold', zh: '奇点折叠延时核', en: 'Singularity Fold Core', nameEn: 'Singularity Fold Core', icon: '🌌',
+        idx: 2, id: 'cat_s2_singularity_fold', zh: '奇点折跃', en: 'Singularity Fold', nameEn: 'Singularity Fold', icon: '🌌',
         primitive: 'delayed_bomb',
         rule: { foldBombPullsAllToCenter: true, detonateTriggersEchoLink: true },
         desc: '折叠雷引爆将敌1/4号位拉向中排，触发星索链共鸣。',
-        synergyHook: '昼阳破晓刺命中折叠雷目标，引信转双目标穿透爆。'
+        synergyHook: '破晓利爪命中折叠雷目标，引信转双目标穿透爆。'
       },
       {
-        idx: 3, id: 'cat_s2_twin_constellation', zh: '双子星图共鸣链', en: 'Twin Constellation Link', nameEn: 'Twin Constellation Link', icon: '🔗',
+        idx: 3, id: 'cat_s2_twin_constellation', zh: '双子星图', en: 'Twin Constellation', nameEn: 'Twin Constellation', icon: '🔗',
         primitive: 'unit_link',
         rule: { linkMirrorsStunAndMark: true, linkDurationBonus: 1 },
         desc: '星索链除传导反应外，双方共享标记、破甲与推拉。',
         synergyHook: '对星索链任一目标埋折叠雷，另一目标同步获雷。'
       },
       {
-        idx: 4, id: 'cat_s2_horizon_piercer', zh: '视界全图贯刺', en: 'Horizon Line Piercer', nameEn: 'Horizon Line Piercer', icon: '☄️',
+        idx: 4, id: 'cat_s2_horizon_piercer', zh: '视界贯锋', en: 'Horizon Piercer', nameEn: 'Horizon Piercer', icon: '☄️',
         primitive: 'range_rewrite',
         rule: { allSkillsIgnoreStealthAndGuard: true, nightBacklineExecute: true },
         desc: '夜幕态无视潜行护卫；昼阳态贯刺穿透1+2+3号位。',
@@ -164,35 +164,35 @@
     ],
     grok_vamp: [
       {
-        idx: 0, id: 'vamp_s2_crimson_pact_lord', zh: '猩红血契领主', en: 'Crimson Pact Lord', nameEn: 'Crimson Pact Lord', icon: '🩸',
+        idx: 0, id: 'vamp_s2_crimson_pact_lord', zh: '猩红血主', en: 'Crimson Lord', nameEn: 'Crimson Lord', icon: '🩸',
         primitive: 'unit_link',
         rule: { allowDualBloodLinks: true, redirectFatalToLinkedEnemy: true },
         desc: '血链上限升至2敌；触发死门伤害由血链目标代承1次。',
-        synergyHook: '燃血利牙咬拖拽或血池跳字时，双血链同步回血。'
+        synergyHook: '猩红噬咬拖拽或血池跳字时，双血链同步回血。'
       },
       {
-        idx: 1, id: 'vamp_s2_sanguine_lake', zh: '永夜血湖领域', en: 'Sanguine Lake Domain', nameEn: 'Sanguine Lake Domain', icon: '🦇',
+        idx: 1, id: 'vamp_s2_sanguine_lake', zh: '永夜血湖', en: 'Sanguine Lake', nameEn: 'Sanguine Lake', icon: '🦇',
         primitive: 'tile_zone',
         rule: { bloodPoolSpreadsOnBleed: true, healTeamFromBloodPool: true },
         desc: '血池格每结算流血向邻格扩张，并为最低血队友回血。',
         synergyHook: '噬喉牙将敌人拖入血池格时，触发免费血链虹吸。'
       },
       {
-        idx: 2, id: 'vamp_s2_hemorrhage_clock', zh: '凝血丧钟引爆', en: 'Hemorrhage Toll Clock', nameEn: 'Hemorrhage Toll Clock', icon: '💢',
+        idx: 2, id: 'vamp_s2_hemorrhage_clock', zh: '凝血丧钟', en: 'Hemorrhage Toll', nameEn: 'Hemorrhage Toll', icon: '💢',
         primitive: 'delayed_bomb',
         rule: { clotBombSpreadsBleedToAll: true, detonateWhenVampLowHp: true },
         desc: '自身血跌破40%瞬间，提前引爆全场凝血咒并泼流血。',
         synergyHook: '主动透支血线即可精准掌控凝血丧钟引爆时机。'
       },
       {
-        idx: 3, id: 'vamp_s2_nosferatu_swarm', zh: '夜蝠化身全排袭', en: 'Nosferatu Swarm Raid', nameEn: 'Nosferatu Swarm Raid', icon: '🌑',
+        idx: 3, id: 'vamp_s2_nosferatu_swarm', zh: '夜蝠狂潮', en: 'Nosferatu Swarm', nameEn: 'Nosferatu Swarm', icon: '🌑',
         primitive: 'stance_shift',
         rule: { batSwarmDodgeMelee: true, swarmBiteHitsAllLinked: true },
         desc: '蝠群虚化态咬击命中全部血链敌人，且无视站位限制。',
         synergyHook: '蝠群后撤至4号位时，原1号位留2回合血池格。'
       },
       {
-        idx: 4, id: 'vamp_s2_execution_overdraft', zh: '死境透支处决', en: 'Death\'s Door Overdraft', nameEn: 'Death\'s Door Overdraft', icon: '⚰️',
+        idx: 4, id: 'vamp_s2_execution_overdraft', zh: '死境处决', en: 'Death Overdraft', nameEn: 'Death Overdraft', icon: '⚰️',
         primitive: 'range_rewrite',
         rule: { overdraftExecuteIgnoreShield: true, refundHpOnKillPct: 30 },
         desc: '低血透支改写为无视盾斩杀，击杀回30%血并续血链。',

@@ -2215,3 +2215,10 @@ body.dd-settlement-open .dd-mech-toast-host { display: none !important; }
     text-overflow: ellipsis !important;
   }
 }
+
+/* M6_B62_R210: Landscape #stageFloor bottom clearance for .u-sig-badge */
+@media (max-width: 960px) and (max-height: 500px) {
+  #dungeonView #stageFloor {
+    padding-bottom: 30px !important;
+  }
+}

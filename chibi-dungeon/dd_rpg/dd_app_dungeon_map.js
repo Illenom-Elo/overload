@@ -1,38 +1,324 @@
 /* M5_R41 Module 2/3: Dungeon Map, Corridor & Combat Setup */
   function createDungeonMap(regionId, floorNum, totalFloors, dailySeedSpec) {
     const fl = floorNum || 1, tot = totalFloors || 3, reg = DD_REGION_BY_ID[regionId];
-    const _mapRng = (dailySeedSpec && window.DDDailySeedAndShare && typeof window.DDDailySeedAndShare.createSeededRng === 'function') ? window.DDDailySeedAndShare.createSeededRng(dailySeedSpec.seedCode + ':MAP:F' + fl) : Math.random;
+    const _mapRng = (dailySeedSpec && window.DDDailySeedAndShare && typeof window.DDDailySeedAndShare.createSeededRng === 'function')
+      ? window.DDDailySeedAndShare.createSeededRng(dailySeedSpec.seedCode + ':MAP:F' + fl)
+      : Math.random;
     const pickCurio = () => reg.curios[Math.floor(_mapRng() * reg.curios.length)];
-    const coords = [
-      { id: 0,  gx: 0, gy: 1 }, { id: 1,  gx: 1, gy: 1 }, { id: 2,  gx: 1, gy: 0 }, { id: 3,  gx: 1, gy: 2 },
-      { id: 4,  gx: 2, gy: 1 }, { id: 5,  gx: 2, gy: 0 }, { id: 6,  gx: 3, gy: 2 }, { id: 7,  gx: 3, gy: 1 },
-      { id: 8,  gx: 3, gy: 0 }, { id: 9,  gx: 4, gy: 1 }, { id: 10, gx: 4, gy: 2 }, { id: 11, gx: 5, gy: 1 },
-    ];
+    const rInt = (lo, hi) => lo + Math.floor(_mapRng() * (hi - lo + 1));
+    const rFloat = (lo, hi) => lo + _mapRng() * (hi - lo);
+
+    // 1. Procedural topology generator with 5 distinct archetypes & variable room distances
+    const targetRooms = tot === 1 ? rInt(8, 10) : (tot === 2 ? rInt(10, 12) : rInt(11, 13));
+    const ARCHETYPES = ['spine_branches', 'crossroads', 'ring_cloister', 'twin_wings', 'procedural_walk'];
+    const topology = ARCHETYPES[Math.floor(_mapRng() * ARCHETYPES.length)];
+
+    function segsIntersect(a, b, c, d) {
+      if (a.id === c.id || a.id === d.id || b.id === c.id || b.id === d.id) return false;
+      const ccw = (p1, p2, p3) => (p3.gy - p1.gy) * (p2.gx - p1.gx) > (p2.gy - p1.gy) * (p3.gx - p1.gx);
+      return (ccw(a, c, d) !== ccw(b, c, d)) && (ccw(a, b, c) !== ccw(a, b, d));
+    }
+
+    function dist2d(a, b) {
+      return Math.hypot((b.gx - a.gx), (b.gy - a.gy));
+    }
+
+    function buildProceduralGraph(arch, count) {
+      const nodes = [];
+      const edges = [];
+      const edgeSet = new Set();
+      const addNode = (gx, gy) => {
+        const id = nodes.length;
+        nodes.push({ id, gx: Number(gx.toFixed(2)), gy: Number(gy.toFixed(2)) });
+        return id;
+      };
+      const hasEdge = (u, v) => edgeSet.has(u < v ? `${u}_${v}` : `${v}_${u}`);
+      const addEdge = (u, v, checkCross) => {
+        if (u === v || u < 0 || v < 0 || u >= nodes.length || v >= nodes.length || hasEdge(u, v)) return false;
+        if (checkCross) {
+          for (let i = 0; i < edges.length; i++) {
+            const [eu, ev] = edges[i];
+            if (segsIntersect(nodes[u], nodes[v], nodes[eu], nodes[ev])) return false;
+          }
+        }
+        edgeSet.add(u < v ? `${u}_${v}` : `${v}_${u}`);
+        edges.push([u, v]);
+        return true;
+      };
+      const tooClose = (gx, gy, minSep) => nodes.some(n => Math.hypot(n.gx - gx, n.gy - gy) < minSep);
+      const stepLens = [1.15, 1.55, 2.15, 2.75];
+      const pickStep = (bias) => {
+        if (bias === 'short') return rFloat(1.08, 1.32);
+        if (bias === 'long') return rFloat(2.35, 3.05);
+        return stepLens[Math.floor(_mapRng() * stepLens.length)] * rFloat(0.92, 1.08);
+      };
+
+      if (arch === 'spine_branches') {
+        // Winding main spine with deliberately varied short/medium/long steps + asymmetric side wings
+        const spineLen = Math.max(5, Math.min(7, count - 3));
+        let cx = 0, cy = rFloat(1.4, 2.2);
+        addNode(cx, cy);
+        for (let i = 1; i < spineLen; i++) {
+          const bias = i === 1 ? 'short' : (i % 2 === 0 ? 'long' : 'med');
+          const dx = pickStep(bias);
+          const dy = rFloat(-0.65, 0.65);
+          cx += dx;
+          cy = Math.max(0.5, Math.min(3.3, cy + dy));
+          addNode(cx, cy);
+          addEdge(i - 1, i, false);
+        }
+        let guard = 0;
+        while (nodes.length < count && guard < 80) {
+          guard++;
+          const hostIdx = rInt(1, Math.min(nodes.length - 1, spineLen - 1));
+          const host = nodes[hostIdx];
+          const side = (_mapRng() < 0.5 ? -1 : 1);
+          const distY = (_mapRng() < 0.45 ? rFloat(1.05, 1.32) : rFloat(1.75, 2.55));
+          const nx = host.gx + rFloat(-0.45, 0.75);
+          const ny = host.gy + side * distY;
+          if (!tooClose(nx, ny, 1.02)) {
+            const nid = addNode(nx, ny);
+            addEdge(hostIdx, nid, true);
+            if (nodes.length < count && _mapRng() < 0.45) {
+              const nx2 = nx + pickStep(_mapRng() < 0.5 ? 'short' : 'long') * (_mapRng() < 0.7 ? 1 : -0.6);
+              const ny2 = ny + rFloat(-0.35, 0.35);
+              if (!tooClose(nx2, ny2, 1.02)) {
+                const nid2 = addNode(nx2, ny2);
+                addEdge(nid, nid2, true);
+              }
+            }
+          }
+        }
+      } else if (arch === 'crossroads') {
+        // West entrance -> Central Hub -> 3-4 arms of distinct lengths
+        addNode(0, 2.0);
+        const hubX = rFloat(1.15, 1.45);
+        addNode(hubX, 2.0 + rFloat(-0.2, 0.2));
+        addEdge(0, 1, false);
+        const arms = [
+          { dx: 1.0, dy: 0.0, len: rInt(2, 3), bias: 'long' },
+          { dx: 0.25, dy: -1.0, len: rInt(1, 2), bias: 'short' },
+          { dx: 0.35, dy: 1.0, len: rInt(1, 2), bias: 'med' },
+          { dx: 0.85, dy: -0.55, len: 2, bias: 'med' },
+          { dx: 0.85, dy: 0.55, len: 2, bias: 'long' },
+        ];
+        for (let a = 0; a < arms.length && nodes.length < count; a++) {
+          let prev = 1;
+          for (let s = 0; s < arms[a].len && nodes.length < count; s++) {
+            const step = pickStep(s === 0 ? arms[a].bias : (s % 2 === 1 ? 'short' : 'long'));
+            const p = nodes[prev];
+            const nx = p.gx + arms[a].dx * step + rFloat(-0.2, 0.2);
+            const ny = p.gy + arms[a].dy * step + rFloat(-0.2, 0.2);
+            if (!tooClose(nx, ny, 1.02)) {
+              const nid = addNode(nx, ny);
+              addEdge(prev, nid, true);
+              prev = nid;
+            }
+          }
+        }
+      } else if (arch === 'ring_cloister') {
+        // Entrance -> Oval Cloister Ring (5-7 nodes with uneven spacing) + outer spurs
+        const ringN = Math.min(7, Math.max(5, count - 3));
+        const rx = rFloat(2.4, 3.2), ry = rFloat(1.45, 1.95);
+        const cx = rx + rFloat(1.2, 1.6), cy = ry + 0.5;
+        addNode(0, cy);
+        const ringIds = [];
+        for (let i = 0; i < ringN; i++) {
+          const ang = Math.PI + (2 * Math.PI * i) / ringN + rFloat(-0.18, 0.18);
+          const nx = cx + Math.cos(ang) * rx * rFloat(0.88, 1.12);
+          const ny = cy + Math.sin(ang) * ry * rFloat(0.88, 1.12);
+          ringIds.push(addNode(nx, ny));
+        }
+        addEdge(0, ringIds[0], false);
+        for (let i = 0; i < ringIds.length; i++) {
+          addEdge(ringIds[i], ringIds[(i + 1) % ringIds.length], false);
+        }
+        let guard = 0;
+        while (nodes.length < count && guard < 60) {
+          guard++;
+          const host = nodes[ringIds[rInt(1, ringIds.length - 1)]];
+          const vx = host.gx - cx, vy = host.gy - cy;
+          const vlen = Math.hypot(vx, vy) || 1;
+          const sp = pickStep(_mapRng() < 0.5 ? 'short' : 'long');
+          const nx = host.gx + (vx / vlen) * sp;
+          const ny = host.gy + (vy / vlen) * sp;
+          if (!tooClose(nx, ny, 1.02)) {
+            const nid = addNode(nx, ny);
+            addEdge(host.id, nid, true);
+          }
+        }
+      } else if (arch === 'twin_wings') {
+        // Entrance splits into Upper Wing & Lower Wing at asymmetric distances, converging on far sanctum
+        addNode(0, 1.8);
+        const wingCount = Math.max(3, Math.floor((count - 2) / 2));
+        const upper = [], lower = [];
+        let ux = 0, lx = 0;
+        for (let i = 0; i < wingCount && nodes.length < count - 1; i++) {
+          ux += pickStep(i % 2 === 0 ? 'short' : 'long');
+          const uy = rFloat(0.35, 0.95);
+          const uid = addNode(ux, uy);
+          upper.push(uid);
+          addEdge(i === 0 ? 0 : upper[i - 1], uid, false);
+
+          if (nodes.length < count - 1) {
+            lx += pickStep(i % 2 === 0 ? 'long' : 'short');
+            const ly = rFloat(2.65, 3.35);
+            const lid = addNode(lx, ly);
+            lower.push(lid);
+            addEdge(i === 0 ? 0 : lower[i - 1], lid, false);
+          }
+        }
+        const farX = Math.max(ux, lx) + pickStep('med');
+        const endId = addNode(farX, 1.8 + rFloat(-0.25, 0.25));
+        if (upper.length) addEdge(upper[upper.length - 1], endId, false);
+        if (lower.length) addEdge(lower[lower.length - 1], endId, false);
+        // Optional cross-bridge between wings
+        if (upper.length >= 2 && lower.length >= 2) {
+          addEdge(upper[1], lower[1], true);
+        }
+      } else {
+        // procedural_walk: organic lattice growth with variable step lengths (1.1 to 2.9)
+        addNode(0, 1.8);
+        const dirs = [
+          [1, 0], [1, 0], [1, -0.7], [1, 0.7], [0.2, -1], [0.2, 1], [-0.4, -0.9], [-0.4, 0.9]
+        ];
+        let guard = 0;
+        while (nodes.length < count && guard < 180) {
+          guard++;
+          const host = nodes[Math.floor(_mapRng() * nodes.length)];
+          const d = dirs[Math.floor(_mapRng() * dirs.length)];
+          const dlen = Math.hypot(d[0], d[1]) || 1;
+          const step = pickStep(_mapRng() < 0.35 ? 'short' : (_mapRng() < 0.65 ? 'long' : 'med'));
+          const nx = host.gx + (d[0] / dlen) * step;
+          const ny = host.gy + (d[1] / dlen) * step;
+          if (nx < -0.5 || nx > 10.5 || ny < -0.2 || ny > 4.2) continue;
+          if (!tooClose(nx, ny, 1.05)) {
+            const nid = addNode(nx, ny);
+            addEdge(host.id, nid, true);
+          }
+        }
+      }
+
+      // Fill any remaining nodes if target count not yet reached
+      let fillGuard = 0;
+      while (nodes.length < count && fillGuard < 120) {
+        fillGuard++;
+        const host = nodes[rInt(0, nodes.length - 1)];
+        const ang = _mapRng() * Math.PI * 2;
+        const step = pickStep(fillGuard % 2 === 0 ? 'short' : 'long');
+        const nx = host.gx + Math.cos(ang) * step;
+        const ny = host.gy + Math.sin(ang) * step;
+        if (!tooClose(nx, ny, 1.02)) {
+          const nid = addNode(nx, ny);
+          addEdge(host.id, nid, true);
+        }
+      }
+
+      // Add 1-2 extra non-crossing loop corridors between nearby rooms for tactical routing
+      const extraLoops = rInt(1, 2);
+      let addedLoops = 0;
+      const candPairs = [];
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          if (hasEdge(i, j)) continue;
+          const d = dist2d(nodes[i], nodes[j]);
+          if (d >= 1.05 && d <= 2.95) candPairs.push({ u: i, v: j, d });
+        }
+      }
+      for (let i = candPairs.length - 1; i > 0; i--) {
+        const j = Math.floor(_mapRng() * (i + 1));
+        [candPairs[i], candPairs[j]] = [candPairs[j], candPairs[i]];
+      }
+      for (let i = 0; i < candPairs.length && addedLoops < extraLoops; i++) {
+        if (addEdge(candPairs[i].u, candPairs[i].v, true)) addedLoops++;
+      }
+
+      // Random vertical flip for extra visual variety
+      if (_mapRng() < 0.5) {
+        const maxY = Math.max(...nodes.map(n => n.gy));
+        nodes.forEach(n => { n.gy = Number((maxY - n.gy).toFixed(2)); });
+      }
+
+      return { nodes, edges };
+    }
+
+    const { nodes: coords, edges: edgePairs } = buildProceduralGraph(topology, targetRooms);
+
+    // 2. BFS from Room 0 to verify 100% connectivity & pick furthest room for Boss / Stairs
+    const adjList = coords.map(() => []);
+    edgePairs.forEach(([u, v]) => { adjList[u].push(v); adjList[v].push(u); });
+    const bfsDist = new Array(coords.length).fill(-1);
+    bfsDist[0] = 0;
+    const q = [0];
+    while (q.length) {
+      const cur = q.shift();
+      for (const nxt of adjList[cur]) {
+        if (bfsDist[nxt] === -1) { bfsDist[nxt] = bfsDist[cur] + 1; q.push(nxt); }
+      }
+    }
+    // Safety connect any unreachable node (should never happen, defensive guard)
+    for (let i = 1; i < coords.length; i++) {
+      if (bfsDist[i] === -1) {
+        let best = 0, bestD = Infinity;
+        for (let j = 0; j < coords.length; j++) {
+          if (bfsDist[j] !== -1) {
+            const d = dist2d(coords[i], coords[j]);
+            if (d < bestD) { bestD = d; best = j; }
+          }
+        }
+        edgePairs.push([best, i]);
+        adjList[best].push(i); adjList[i].push(best);
+        bfsDist[i] = bfsDist[best] + 1;
+      }
+    }
+    let goalRoomId = coords.length - 1;
+    let bestScore = -1;
+    for (let i = 1; i < coords.length; i++) {
+      const sc = bfsDist[i] * 100 + dist2d(coords[0], coords[i]);
+      if (sc > bestScore) { bestScore = sc; goalRoomId = i; }
+    }
+
+    // 3. Assign room roles (Entrance at 0, Boss/Stairs at furthest goalRoomId, shuffled middle rooms)
     const isFinalFloor = fl >= tot;
-    const roomSpecs = [
-      { type: 'start',    zh: `第${fl}层入口`, en: `Floor ${fl} Entrance`, icon: '🚪', visited: true, cleared: true },
-      { type: 'normal',   zh: '前哨战室',      en: 'Outpost Chamber', icon: '⚔️' },
-      { type: 'treasure', zh: '秘宝宝库',      en: 'Relic Vault', icon: '🎁' },
-      { type: 'curio',    zh: '古代祭坛',      en: 'Ancient Altar', icon: '🏛️' },
-      { type: 'normal',   zh: '回廊交汇',      en: 'Corridor Junction', icon: '⚔️' },
-      { type: 'peddler',  zh: '地牢游商',      en: 'Dungeon Peddler', icon: '🛒' },
-      { type: 'elite',    zh: '精英伏击室',    en: 'Elite Ambush', icon: '💀' },
-      { type: 'normal',   zh: '中枢石厅',      en: 'Central Stone Hall', icon: '⚔️' },
-      { type: 'camp',     zh: '篝火休整室',    en: 'Campfire Rest', icon: '🏕️' },
-      { type: 'elite',    zh: '深渊守卫',      en: 'Abyssal Guard', icon: '💀' },
-      { type: 'treasure', zh: '远古藏宝库',    en: 'Ancient Treasury', icon: '🎁' },
-      isFinalFloor
-        ? { type: 'boss',   zh: '区域首领圣殿',    en: 'Boss Sanctum', icon: '👑' }
-        : { type: 'stairs', zh: `通往第${fl+1}层阶梯`, en: `Stairs to F${fl+1}`, icon: '⬇️' },
+    const startSpec = { type: 'start', zh: `第${fl}层入口`, en: `Floor ${fl} Entrance`, icon: '🚪', visited: true, cleared: true };
+    const goalSpec = isFinalFloor
+      ? { type: 'boss',   zh: '区域首领圣殿',    en: 'Boss Sanctum', icon: '👑' }
+      : { type: 'stairs', zh: `通往第${fl+1}层阶梯`, en: `Stairs to F${fl+1}`, icon: '⬇️' };
+    const baseMidPool = [
+      { type: 'normal',   zh: '前哨战室',   en: 'Outpost Chamber',   icon: '⚔️' },
+      { type: 'treasure', zh: '秘宝宝库',   en: 'Relic Vault',       icon: '🎁' },
+      { type: 'curio',    zh: '古代祭坛',   en: 'Ancient Altar',     icon: '🏛️' },
+      { type: 'normal',   zh: '回廊交汇',   en: 'Corridor Junction', icon: '⚔️' },
+      { type: 'peddler',  zh: '地牢游商',   en: 'Dungeon Peddler',   icon: '🛒' },
+      { type: 'elite',    zh: '精英伏击室', en: 'Elite Ambush',      icon: '💀' },
+      { type: 'camp',     zh: '篝火休整室', en: 'Campfire Rest',     icon: '🏕️' },
+      { type: 'normal',   zh: '中枢石厅',   en: 'Central Stone Hall',icon: '⚔️' },
+      { type: 'elite',    zh: '深渊守卫',   en: 'Abyssal Guard',     icon: '💀' },
+      { type: 'treasure', zh: '远古藏宝库', en: 'Ancient Treasury',  icon: '🎁' },
+      { type: 'curio',    zh: '幽影秘匣室', en: 'Shadow Reliquary',  icon: '🏛️' },
+      { type: 'normal',   zh: '裂隙前厅',   en: 'Rift Antechamber',  icon: '⚔️' },
     ];
-    // Procedural shuffle of the 10 middle rooms per floor so 1F/2F/3F feel distinct
-    const midSpecs = roomSpecs.slice(1, 11);
-    if (dailySeedSpec && dailySeedSpec.mutator && dailySeedSpec.mutator.id === 'relic_feast') { const _nIdx = midSpecs.findIndex(r => r.type === 'normal'); if (_nIdx !== -1) midSpecs[_nIdx] = { type: 'elite', zh: '秘宝精英室', en: 'Relic Elite Hall', icon: '💀' }; }
+    const midNeeded = Math.max(0, coords.length - 2);
+    const midSpecs = baseMidPool.slice(0, midNeeded);
+    if (dailySeedSpec && dailySeedSpec.mutator && dailySeedSpec.mutator.id === 'relic_feast') {
+      const _nIdx = midSpecs.findIndex(r => r.type === 'normal');
+      if (_nIdx !== -1) midSpecs[_nIdx] = { type: 'elite', zh: '秘宝精英室', en: 'Relic Elite Hall', icon: '💀' };
+    }
     for (let i = midSpecs.length - 1; i > 0; i--) {
       const j = Math.floor(_mapRng() * (i + 1));
       [midSpecs[i], midSpecs[j]] = [midSpecs[j], midSpecs[i]];
     }
-    const orderedSpecs = [roomSpecs[0], ...midSpecs, roomSpecs[11]];
+    let midPtr = 0;
+    const rooms = coords.map((c) => {
+      const sp = c.id === 0 ? startSpec : (c.id === goalRoomId ? goalSpec : midSpecs[midPtr++ % midSpecs.length]);
+      return {
+        id: c.id, gx: c.gx, gy: c.gy,
+        type: sp.type, zh: sp.zh, en: sp.en, icon: sp.icon,
+        visited: !!sp.visited, cleared: !!sp.cleared,
+        curio: pickCurio(),
+      };
+    });
+
     const FLOOR_AFFIXES = [
       { id: 'bloodmoon', zh: '🩸 血月狂潮', en: '🩸 Bloodmoon Surge', desc: '全员伤害+15%，精英/首领掉率+30%', descEn: 'All DMG +15%, Elite/Boss drops +30%' },
       { id: 'fog',       zh: '🌫️ 幽雾迷宫', en: '🌫️ Shrouded Labyrinth', desc: '火把消耗+20%，全队暴击率+18%', descEn: 'Torch drain +20%, Party CRIT +18%' },
@@ -41,38 +327,85 @@
     ];
     const affix = fl >= 2 ? FLOOR_AFFIXES[Math.floor(_mapRng() * FLOOR_AFFIXES.length)] : null;
     const nextAffix = !isFinalFloor ? FLOOR_AFFIXES[Math.floor(_mapRng() * FLOOR_AFFIXES.length)] : null;
-    const rooms = coords.map((c, idx) => ({
-      id: c.id, gx: c.gx, gy: c.gy,
-      type: orderedSpecs[idx].type, zh: orderedSpecs[idx].zh, en: orderedSpecs[idx].en, icon: orderedSpecs[idx].icon,
-      visited: !!orderedSpecs[idx].visited, cleared: !!orderedSpecs[idx].cleared,
-      curio: pickCurio(),
-    }));
-    const edgePairs = [
-      [0,1],[1,2],[1,3],[1,4],[2,5],[3,6],[4,5],[4,7],[5,8],[6,7],[6,10],[7,8],[7,9],[9,10],[9,11]
-    ];
-    const tilePool = ['empty','curio','battle','trap','empty','empty','battle','obstacle','empty','trap'];
-    const _corrSteps = (tot === 1) ? 2 : 3;
+
+    // 4. Distance-driven corridor tile count (2-6 tiles strictly correlated with room distance)
+    const edgeDists = edgePairs.map(([u, v]) => dist2d(rooms[u], rooms[v]));
+    const minEdgeD = Math.min(...edgeDists);
+    const maxEdgeD = Math.max(...edgeDists);
+    const spanD = Math.max(0.01, maxEdgeD - minEdgeD);
+
+    function computeTileCountFromDist(d) {
+      // Blend absolute geometric distance with relative rank within this floor so every map has 2-6 tile variety
+      const norm = (d - minEdgeD) / spanD;
+      let steps;
+      if (d <= 1.32) steps = norm < 0.25 ? 2 : 3;
+      else if (d <= 1.85) steps = norm < 0.45 ? 3 : 4;
+      else if (d <= 2.45) steps = norm < 0.7 ? 4 : 5;
+      else steps = norm > 0.8 ? 6 : 5;
+      if (tot === 1) steps = Math.max(2, Math.min(5, steps));
+      return Math.max(2, Math.min(6, steps));
+    }
+
+    const rawCounts = edgeDists.map(computeTileCountFromDist);
+    // Guarantee visible in-map corridor length variety (>= 3 distinct lengths when >= 5 corridors exist)
+    if (edgePairs.length >= 5 && new Set(rawCounts).size < 3) {
+      const order = edgeDists.map((d, i) => ({ i, d })).sort((a, b) => a.d - b.d);
+      rawCounts[order[0].i] = 2;
+      rawCounts[order[Math.floor(order.length / 2)].i] = 4;
+      rawCounts[order[order.length - 1].i] = tot === 1 ? 5 : 6;
+    }
+
+    const eventPool = ['battle', 'curio', 'trap', 'obstacle', 'battle', 'curio'];
     const _shortEntryPool = ['battle', 'curio', 'battle', 'trap', 'battle'];
-    function rollCorridorTiles(edgeIdx) {
-      const out = [];
-      for (let i = 0; i < _corrSteps; i++) {
-        if (i === 0 && edgeIdx === 0) { out.push('empty'); continue; }
-        if (tot === 1 && edgeIdx === 0 && i === 1) {
-          out.push(_shortEntryPool[(fl + Math.floor(_mapRng() * _shortEntryPool.length)) % _shortEntryPool.length]);
+    function rollCorridorTiles(edgeIdx, tileCount, touchesStart) {
+      const out = new Array(tileCount).fill('empty');
+      // Length-balanced event budget so short corridors don't chain-block & long corridors stay engaging
+      const maxEvents = tileCount <= 2 ? 1 : (tileCount === 3 ? 1 : (tileCount === 4 ? 2 : (tileCount === 5 ? 2 : 3)));
+      let placed = 0, obstacles = 0;
+      for (let i = 0; i < tileCount; i++) {
+        if (touchesStart && i === 0) { out[i] = 'empty'; continue; }
+        if (tot === 1 && touchesStart && edgeIdx === 0 && i === 1) {
+          out[i] = _shortEntryPool[(fl + Math.floor(_mapRng() * _shortEntryPool.length)) % _shortEntryPool.length];
+          placed++;
           continue;
         }
-        out.push(tilePool[(edgeIdx * 3 + i * 5 + fl * 2 + Math.floor(_mapRng() * 4)) % tilePool.length]);
+        if (placed >= maxEvents) continue;
+        // Spread events smoothly across corridor length
+        const pEvent = tileCount <= 3 ? 0.55 : (tileCount === 4 ? 0.48 : 0.44);
+        if (_mapRng() < pEvent) {
+          let ev = eventPool[(edgeIdx * 3 + i * 5 + fl * 2 + Math.floor(_mapRng() * eventPool.length)) % eventPool.length];
+          // Avoid back-to-back battles or multiple obstacles in one corridor
+          if (ev === 'obstacle' && (obstacles >= 1 || tileCount <= 2)) ev = 'curio';
+          if (ev === 'battle' && i > 0 && out[i - 1] === 'battle') ev = 'empty';
+          if (ev !== 'empty') {
+            out[i] = ev;
+            placed++;
+            if (ev === 'obstacle') obstacles++;
+          }
+        }
+      }
+      // Ensure non-start corridors of length >= 3 have at least 1 interactive tile
+      if (!touchesStart && placed === 0 && tileCount >= 3) {
+        const mid = Math.floor(tileCount / 2);
+        out[mid] = _mapRng() < 0.5 ? 'curio' : 'battle';
       }
       return out;
     }
-    const corridors = edgePairs.map(([from, to], idx) => ({
-      id: `c_${from}_${to}`, from, to,
-      tiles: rollCorridorTiles(idx).map((t, ti) => ({
+
+    const corridors = edgePairs.map(([from, to], idx) => {
+      const tileCount = rawCounts[idx];
+      const d = Number(edgeDists[idx].toFixed(2));
+      const tiles = rollCorridorTiles(idx, tileCount, from === 0 || to === 0).map((t, ti) => ({
         idx: ti, type: t, resolved: t === 'empty', visited: false, scouted: ti === 0,
         curio: t === 'curio' ? pickCurio() : null,
-      })),
-    }));
-    return { rooms, corridors, affix, nextAffix, inRoom: true, roomId: 0, corridorId: null, tileIdx: 0, dir: 1, destRoomId: null, originRoomId: 0 };
+      }));
+      return { id: `c_${from}_${to}`, from, to, distance: d, tileCount: tiles.length, tiles };
+    });
+
+    return {
+      rooms, corridors, topology, affix, nextAffix,
+      inRoom: true, roomId: 0, corridorId: null, tileIdx: 0, dir: 1, destRoomId: null, originRoomId: 0,
+    };
   }
 
   function getAdjacentLinks(map, roomId) {
@@ -344,10 +677,10 @@
     const en = isEn();
     const sanLv = (G.facilities && G.facilities.sanitarium) || 1;
     const disc = Math.max(0.4, 1 - (sanLv - 1) * 0.12);
-    const earlySafe = (Number(G.week) || 1) <= 3;
+    const earlySafe = (Number(G.week) || 1) <= 5;
     const earlyFree = earlySafe && (Number(G.gold) || 0) < 260;
-    const cDrink = earlyFree ? 0 : Math.round(120 * disc * (earlySafe ? 0.5 : 1));
-    const cPray = earlyFree ? 0 : Math.round(160 * disc * (earlySafe ? 0.5 : 1));
+    const cDrink = earlyFree ? 0 : Math.round(90 * disc * (earlySafe ? 0.5 : 1));
+    const cPray = earlyFree ? 0 : Math.round(120 * disc * (earlySafe ? 0.5 : 1));
     const earlyTag = earlyFree ? (en ? ' · 🛡️Free' : ' · 🛡️免单') : (earlySafe ? (en ? ' · 🛡️-50%' : ' · 🛡️新手半价') : '');
     grid.innerHTML = G.roster.map(h => {
       ensureHeroRpgFields(h);
@@ -361,7 +694,7 @@
           </div>
         </div>
         <div class="facility-btns">
-          <button class="q-btn q-btn-gold" data-tav-drink="${h.uid}" ${(st <= 0 || h._drankWeek === G.week || G.gold < cDrink) ? 'disabled' : ''}>${h._drankWeek === G.week ? (en ? '✅ Ale Used This Week' : '✅ 本周已饮酒') : (en ? `🍺 Quick Ale -25 (${cDrink}🪙${earlyTag})` : `🍺 应急畅饮 -25压 (${cDrink}🪙${earlyTag})`)}</button>
+          <button class="q-btn q-btn-gold" data-tav-drink="${h.uid}" ${(st <= 0 || h._drankWeek === G.week || G.gold < cDrink) ? 'disabled' : ''}>${h._drankWeek === G.week ? (en ? '✅ Ale Used This Week' : '✅ 本周已饮酒') : (en ? `🍺 Quick Ale -35 (${cDrink}🪙${earlyTag})` : `🍺 应急畅饮 -35压 (${cDrink}🪙${earlyTag})`)}</button>
           <button class="q-btn q-btn-mint" data-tav-pray="${h.uid}" ${((G.restingUids || []).includes(h.uid) || G.gold < cPray) ? 'disabled' : ''}>${(G.restingUids || []).includes(h.uid) ? (en ? '⛪ Resting This Week' : '🍺 周目休养中') : (en ? `⛪ Weekly Rest (${cPray}🪙${earlyTag})` : `⛪ 驻留修道院·周目清压 (${cPray}🪙${earlyTag})`)}</button>
         </div>
       </div>`;
@@ -370,8 +703,8 @@
       b.onclick = () => {
         const h = G.roster.find(x => x.uid === b.dataset.tavDrink);
         if (!h || (h.stress || 0) <= 0 || h._drankWeek === G.week || G.gold < cDrink) return;
-        G.gold -= cDrink; h.stress = Math.max(0, (h.stress || 0) - 25); if (h.stress <= 0 && h.resolveState && h.resolveState.type === 'affliction') h.resolveState = null; h._drankWeek = G.week;
-        showBanner(isEn() ? `🍺 ${h.en_name || h.zh_name} had a quick ale (-25 Stress; 1/week).` : `🍺 ${h.zh_name} 应急小酌，压力 -25（每周限 1 次，深度清压请驻留周目休养）。`);
+        G.gold -= cDrink; h.stress = Math.max(0, (h.stress || 0) - 35); if (h.stress <= 0 && h.resolveState && h.resolveState.type === 'affliction') h.resolveState = null; h._drankWeek = G.week;
+        showBanner(isEn() ? `🍺 ${h.en_name || h.zh_name} had a quick ale (-35 Stress; 1/week).` : `🍺 ${h.zh_name} 应急小酌，压力 -35（每周限 1 次，深度清压请驻留周目休养）。`);
         persist(); updateHamletHud(); renderTavern();
       };
     });
@@ -558,7 +891,7 @@
           if (!def) return '';
           const qNm = isEn() ? (def.en || def.zh) : def.zh;
           const qDs = isEn() ? (def.descEn || def.desc) : def.desc;
-          return `<span class="prog-pill prog-neg">✖${escapeHtml(qNm)}<span class="trait-pill-desc">(${escapeHtml(qDs)})</span></span>`;
+          return `<span class="prog-pill prog-neg"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg> ${escapeHtml(qNm)}<span class="trait-pill-desc">(${escapeHtml(qDs)})</span></span>`;
         }),
         ...(unit.diseases || []).map(d => {
           const def = DDSystems.DD_QUIRK_BY_ID[typeof d === 'string' ? d : d.id];
@@ -602,7 +935,7 @@
     box.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <strong style="font-size:16px;color:#ffe799;">📖 ${escapeHtml(isEn() ? (unit.en_name || unit.zh_name) : unit.zh_name)} · ${isEnemy ? (unit.tier === 'boss' ? (isEn() ? '👑 Boss' : '👑 首领') : (unit.tier === 'elite' ? (isEn() ? '⭐ Elite' : '⭐ 精英') : (isEn() ? 'Enemy' : '敌方单位'))) : (isEn() ? (unit.classEn || unit.classZh || 'Adventurer') : (unit.classZh || '冒险者'))}</strong>
-        <button class="q-btn q-btn-coral" id="btnCloseUnitDetail">${isEn() ? '✕ Close' : '✕ 关闭'}</button>
+        <button class="q-btn q-btn-coral" id="btnCloseUnitDetail"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg> ${isEn() ? 'Close' : '关闭'}</button>
       </div>
       <div class="detail-hero-top">
         <img src="${escapeHtml(unit.sprite)}" class="detail-hero-img" alt="${escapeHtml(unit.zh_name)}">
@@ -754,9 +1087,9 @@
             <div class="dock-meta">
               <div class="dock-name">R${rank} ${escapeHtml(isEn() ? (h.en_name || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].en_name) || h.zh_name) : h.zh_name)}${warnPill}</div>
               <div class="dock-btns">
-                <button class="dock-mini-btn" data-swap="${rank-1}:${rank}">←</button>
-                <button class="dock-mini-btn" data-swap="${rank-1}:${rank-2}">→</button>
-                <button class="dock-mini-btn" style="background:#b82a4e" data-unparty="${h.uid}">✕</button>
+                <button class="dock-mini-btn" data-swap="${rank-1}:${rank}" aria-label="Move Left"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M10.5 3.5L6 8l4.5 4.5"/></svg></button>
+                <button class="dock-mini-btn" data-swap="${rank-1}:${rank-2}" aria-label="Move Right"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:auto"><path d="M5.5 3.5L10 8l-4.5 4.5"/></svg></button>
+                <button class="dock-mini-btn" style="background:#b82a4e" data-unparty="${h.uid}" aria-label="Remove"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
               </div>
             </div>
           </div>`;
@@ -879,12 +1212,14 @@
       const _filteredCoach = G.stagecoach.filter(h => h && !_ownedHeroIds.has(h.id));
       if (_filteredCoach.length !== G.stagecoach.length) { G.stagecoach = _filteredCoach; persist(true); }
     }
-    if ((G.roster || []).length < 4 && (!G.stagecoach || G.stagecoach.length === 0)) { G.stagecoach = rollStagecoachBatch(4, G.roster); persist(true); }
+    const _livingRosterCnt = (G.roster || []).filter(Boolean).length;
+    const _needFreeSlots = Math.max(0, 4 - _livingRosterCnt);
+    if (_needFreeSlots > 0 && (!G.stagecoach || G.stagecoach.length < _needFreeSlots)) { G.stagecoach = rollStagecoachBatch(Math.max(4, _needFreeSlots), G.roster); persist(true); }
     const coach = G.stagecoach || [];
     const allRosterOwned = _ownedHeroIds.size >= DD_HEROES.length;
     const coachLv = (G.facilities && G.facilities.stagecoach) || 1;
     const baseHireCost = 160 + (coachLv - 1) * 55;
-    const isEmergencyFree = G.roster.length < 4 && G.gold < baseHireCost;
+    const isEmergencyFree = _livingRosterCnt < 4;
     const hireCost = isEmergencyFree ? 0 : baseHireCost;
     document.getElementById('stagecoachGrid').innerHTML = coach.length ? coach.map((h, idx) => {
       const st = h.stats;
@@ -892,7 +1227,7 @@
       const skTags = (h.skills || []).map(s => { const sNm = isEn() ? (s.en_name || s.nameEn || s.name) : s.name; return `<span class="q-tag qt-skill" data-coach-sk="${idx}:${s.id}" title="${isEn() ? `Tap to view [${sNm}] details` : `点击查看「${sNm}」详细效果`}">${sNm}</span>`; }).join('');
       const cantAfford = hireCost > 0 && G.gold < hireCost;
       const btnLabel = isEmergencyFree
-        ? (isEn() ? '🆓 Emergency Hire (Free)' : '🆓 应急征召（不足4人免费）')
+        ? (isEn() ? '🆓 Free Reinforcement (0🪙)' : '🆓 免费援军（0🪙）')
         : `${t.hireBtn} (${hireCost}🪙)`;
       return `
         <div class="story-card">
@@ -900,7 +1235,7 @@
             <img src="${escapeHtml(h.sprite)}" class="chibi-avatar" style="cursor:pointer" data-coach-inspect="${idx}" title="${isEn() ? 'Tap to inspect full skills & passives' : '点击查看完整技能与被动'}" alt="${escapeHtml(isEn() ? (h.en_name || h.zh_name) : h.zh_name)}">
             <div style="min-width:0;flex:1">
               <div class="hero-name" style="font-weight:900;font-size:14px;color:#fff5de">${escapeHtml(isEn() ? (h.en_name || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].en_name) || h.zh_name) : h.zh_name)} ${aff ? `<span class="prog-pill prog-aff">${aff.icon}${isEn() ? (aff.en || aff.zh) : aff.zh}</span>` : ''}</div>
-              <div class="c-sub" style="color:#d6b8ff">${isEn() ? `${h.classEn || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].classEn) || h.classZh} · Lv.${coachLv}` : `${h.classZh} · 起步 Lv.${coachLv}`}</div>
+              <div class="c-sub" style="color:#d6b8ff">${isEn() ? `${h.classEn || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].classEn) || h.classZh} · Lv.${isEmergencyFree ? 0 : coachLv}${isEmergencyFree ? ' · Free' : ''}` : `${h.classZh} · ${isEmergencyFree ? '免费援军 Lv.0' : `起步 Lv.${coachLv}`}`}</div>
             </div>
           </div>
           <div class="hero-stat-pills">
@@ -931,7 +1266,9 @@
     document.getElementById('stagecoachGrid').querySelectorAll('[data-hire-idx]').forEach(b => {
       b.onclick = () => {
         const curCoachLv = (G.facilities && G.facilities.stagecoach) || 1;
-        const reqCost = (G.roster.length < 4 && G.gold < (160 + (curCoachLv - 1) * 55)) ? 0 : (160 + (curCoachLv - 1) * 55);
+        const _curLivingCnt = (G.roster || []).filter(Boolean).length;
+        const _isFreeReinforce = _curLivingCnt < 4;
+        const reqCost = _isFreeReinforce ? 0 : (160 + (curCoachLv - 1) * 55);
         if (reqCost > 0 && G.gold < reqCost) {
           showBanner(isEn() ? `⚠️ Recruiting this hero requires ${reqCost} Gold!` : `⚠️ 招募该英雄需要 ${reqCost} 金币！`, true);
           return;
@@ -948,7 +1285,7 @@
         if (!hired) return;
         if (reqCost > 0) G.gold -= reqCost;
         hired.uid = 'r_' + (G.nextUid++);
-        hired.level = Math.min(6, coachLv);
+        hired.level = _isFreeReinforce ? 0 : Math.min(6, curCoachLv);
         ensureHeroRpgFields(hired);
         if (window.DDSystems && coachLv >= 2) {
           const wantPos = Math.min(3, 1 + Math.floor(coachLv / 2));
@@ -1089,7 +1426,7 @@
           const def = DDSystems.DD_QUIRK_BY_ID[typeof q === 'string' ? q : q.id]; if (!def) return '';
           const qNm = isEn() ? (def.en || def.name || def.zh) : def.zh;
           const qDesc = isEn() ? (def.descEn || def.desc) : def.desc;
-          return `<span class="prog-pill prog-neg" title="${escapeHtml(qDesc)}">✖${escapeHtml(qNm)}<span class="trait-pill-desc">(${escapeHtml(qDesc)})</span><button class="prog-mini-btn" data-rem-q="${h.uid}:${def.id}" title="${isEn() ? `Remove negative quirk (${remCost}G)` : `移除负面怪癖(${remCost}G)`}">${isEn() ? 'Purge' : '除'}</button></span>`;
+          return `<span class="prog-pill prog-neg" title="${escapeHtml(qDesc)}"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg> ${escapeHtml(qNm)}<span class="trait-pill-desc">(${escapeHtml(qDesc)})</span><button class="prog-mini-btn" data-rem-q="${h.uid}:${def.id}" title="${isEn() ? `Remove negative quirk (${remCost}G)` : `移除负面怪癖(${remCost}G)`}">${isEn() ? 'Purge' : '除'}</button></span>`;
         }),
         ...(h.diseases || []).map(d => {
           const def = DDSystems.DD_QUIRK_BY_ID[typeof d === 'string' ? d : d.id]; if (!def) return '';
@@ -1119,7 +1456,7 @@
             <img src="${escapeHtml(h.sprite)}" class="chibi-avatar" style="cursor:pointer" data-roster-inspect="${h.uid}" title="${isEn() ? 'Tap to inspect skills & passives' : '点击查看技能与被动'}" alt="${escapeHtml(isEn() ? (h.en_name || h.zh_name) : h.zh_name)}">
             <div style="min-width:0;flex:1">
               <div style="font-weight:900;font-size:13.5px">${escapeHtml(isEn() ? (h.en_name || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].en_name) || h.zh_name) : h.zh_name)} ${inParty ? `<span class="q-tag qt-party">${t.inParty}</span>` : ''} ${h.isDegraded ? (isEn() ? '<span class="prog-pill prog-neg">⚠️Degraded</span>' : '<span class="prog-pill prog-neg">⚠️算力降频</span>') : ((h.awakened || h.awakenedFromDegrade) ? (isEn() ? '<span class="prog-pill prog-pos">✨Awakened</span>' : '<span class="prog-pill prog-pos">✨觉醒完整体</span>') : '')} ${isResting ? (isEn() ? '<span class="prog-pill prog-pos">🍺Resting</span>' : '<span class="prog-pill prog-pos">🍺周目休养中</span>') : ''} ${aff ? `<span class="prog-pill prog-aff">${aff.icon}${isEn() ? (aff.en || aff.zh) : aff.zh}</span>` : ''}</div>
-              <div class="c-sub">${isEn() ? `${h.classEn || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].classEn) || h.classZh} · Lv.${h.level} · Gear ${eqCnt}/10${curEvoSpec ? ` · 🌟${curEvoSpec.en || curEvoSpec.zh}` : ''}` : `${h.classZh} · Lv.${h.level} · 装备 ${eqCnt}/10 ${curEvoSpec ? `· 🌟${curEvoSpec.zh}` : ''}`}</div>
+              <div class="c-sub">${isEn() ? `${h.classEn || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].classEn) || h.classZh} · Lv.${h.level} · Gear ${eqCnt}/10${curEvoSpec ? ` · 🌟 ${curEvoSpec.en || curEvoSpec.zh}` : ''}` : `${h.classZh} · Lv.${h.level} · 装备 ${eqCnt}/10 ${curEvoSpec ? `· 🌟 ${curEvoSpec.zh}` : ''}`}</div>
             </div>
           </div>
           <div class="hero-stat-pills">
@@ -1823,7 +2160,187 @@
     });
   }
 
+  // ===== PRE-EXPEDITION PAID PROVISIONING SHOP (Darkest Dungeon Style) =====
+  const DD_PROVISION_CATALOG = [
+    { key: 'torch',     icon: '🔥', zh: '火把', en: 'Torch',      price: 15, max: 16 },
+    { key: 'food',      icon: '🍖', zh: '食物', en: 'Food',       price: 15, max: 16 },
+    { key: 'shovel',    icon: '⛏️', zh: '铁铲', en: 'Shovel',     price: 25, max: 6  },
+    { key: 'bandage',   icon: '🩹', zh: '绷带', en: 'Bandage',    price: 20, max: 6  },
+    { key: 'antivenom', icon: '🧪', zh: '解毒', en: 'Antivenom',  price: 20, max: 6  },
+    { key: 'holywater', icon: '💧', zh: '圣水', en: 'Holy Water', price: 20, max: 6  },
+    { key: 'herbs',     icon: '🌿', zh: '药草', en: 'Herbs',      price: 20, max: 6  },
+    { key: 'key',       icon: '🗝️', zh: '钥匙', en: 'Key',        price: 25, max: 6  },
+  ];
+
+  function ensureProvisionCart() {
+    if (!G.provisionCart || typeof G.provisionCart !== 'object') {
+      G.provisionCart = { torch: 0, food: 0, shovel: 0, bandage: 0, antivenom: 0, holywater: 0, herbs: 0, key: 0 };
+    }
+    DD_PROVISION_CATALOG.forEach(item => {
+      const v = Number(G.provisionCart[item.key] || 0);
+      G.provisionCart[item.key] = Number.isFinite(v) ? Math.max(0, Math.min(item.max, Math.floor(v))) : 0;
+    });
+    return G.provisionCart;
+  }
+
+  function getProvisionCartCost(cart) {
+    const c = cart || ensureProvisionCart();
+    return DD_PROVISION_CATALOG.reduce((sum, item) => sum + (Number(c[item.key] || 0) * item.price), 0);
+  }
+
+  function adjustProvisionItem(key, delta) {
+    const item = DD_PROVISION_CATALOG.find(x => x.key === key);
+    if (!item || !delta) return false;
+    const cart = ensureProvisionCart();
+    const cur = cart[key] || 0;
+    if (delta > 0) {
+      if (cur >= item.max) return false;
+      if ((G.gold || 0) < item.price) {
+        showBanner(isEn() ? `🪙 Need ${item.price}G to buy ${item.en}!` : `🪙 金币不足（需 ${item.price}G）无法继续加购${item.zh}！`, true);
+        return false;
+      }
+      G.gold -= item.price;
+      cart[key] = cur + 1;
+    } else {
+      if (cur <= 0) return false;
+      cart[key] = cur - 1;
+      G.gold = (G.gold || 0) + item.price;
+    }
+    persist();
+    updateHamletHud();
+    renderProvisionShop();
+    return true;
+  }
+
+  function refundProvisionCart() {
+    const cart = ensureProvisionCart();
+    const refund = getProvisionCartCost(cart);
+    if (refund > 0) {
+      G.gold = (G.gold || 0) + refund;
+    }
+    DD_PROVISION_CATALOG.forEach(item => { cart[item.key] = 0; });
+    persist();
+    updateHamletHud();
+    renderProvisionShop();
+    return refund;
+  }
+
+  function getProvisionPresetTarget(presetId) {
+    const floors = Number((document.getElementById('mapLengthSelect') && document.getElementById('mapLengthSelect').value) || 1);
+    const mul = floors === 3 ? 1.5 : (floors === 2 ? 1.25 : 1);
+    if (presetId === 'basic') {
+      return {
+        torch: Math.round(4 * mul), food: Math.round(3 * mul),
+        shovel: 1, bandage: 1, antivenom: 0, holywater: 0, herbs: 0, key: 0,
+      };
+    }
+    return {
+      torch: Math.round(6 * mul), food: Math.round(5 * mul),
+      shovel: Math.round(2 * mul), bandage: Math.round(2 * mul),
+      antivenom: 1, holywater: 1, herbs: 1, key: 1,
+    };
+  }
+
+  function computePresetCost(target) {
+    return DD_PROVISION_CATALOG.reduce((sum, item) => sum + ((target[item.key] || 0) * item.price), 0);
+  }
+
+  function applyProvisionPreset(presetId) {
+    // Refund current cart first so presets are idempotent & predictable
+    refundProvisionCart();
+    const cart = ensureProvisionCart();
+    const target = getProvisionPresetTarget(presetId);
+    let spent = 0;
+    let boughtItems = 0;
+    // Buy in priority order (torch & food first, then shovel/bandage, etc.) up to affordable G.gold
+    for (let i = 0; i < DD_PROVISION_CATALOG.length; i++) {
+      const item = DD_PROVISION_CATALOG[i];
+      const want = Math.min(item.max, Number(target[item.key] || 0));
+      for (let q = 0; q < want; q++) {
+        if ((G.gold || 0) >= item.price) {
+          G.gold -= item.price;
+          cart[item.key] = (cart[item.key] || 0) + 1;
+          spent += item.price;
+          boughtItems++;
+        } else {
+          break;
+        }
+      }
+    }
+    persist();
+    updateHamletHud();
+    renderProvisionShop();
+    const label = presetId === 'basic'
+      ? (isEn() ? 'Basic Kit' : '基础补给')
+      : (isEn() ? 'Standard Kit' : '标准补给');
+    if (boughtItems === 0) {
+      showBanner(isEn() ? '🪙 Low Gold — you can still embark with 0 supplies!' : '🪙 金币不足，未能购入补给（仍可零补给轻装出征）！', true);
+    } else {
+      showBanner(isEn() ? `🎒 ${label} packed (${boughtItems} items · -${spent}G)` : `🎒 已一键购齐【${label}】（共 ${boughtItems} 件 · 花费 ${spent}G）`);
+    }
+  }
+
+  window.DDApplyProvisionPreset = applyProvisionPreset;
+
+  function renderProvisionShop() {
+    const box = document.getElementById('ddProvisionShopBox');
+    if (!box) return;
+    const cart = ensureProvisionCart();
+    const totalSpent = getProvisionCartCost(cart);
+    const totalCount = DD_PROVISION_CATALOG.reduce((s, x) => s + (cart[x.key] || 0), 0);
+    const floors = Number((document.getElementById('mapLengthSelect') && document.getElementById('mapLengthSelect').value) || 1);
+    const basicCost = computePresetCost(getProvisionPresetTarget('basic'));
+    const stdCost = computePresetCost(getProvisionPresetTarget('standard'));
+    const en = isEn();
+
+    box.innerHTML = `
+      <div class="dd-prov-head">
+        <div class="dd-prov-title">
+          <b>🎒 ${en ? 'Pre-Expedition Provisioning' : '行前补给采购'}</b>
+          <span class="dd-prov-meta">${en ? `Gold: <b>${G.gold || 0}G</b> · Packed: <b>${totalCount}</b> (${totalSpent}G) · 🔥 Firewood ×${floors} Free` : `当前余额 <b>${G.gold || 0}G</b> · 已购 <b>${totalCount}</b> 件（花费 ${totalSpent}G）· 营地柴火 ×${floors} 免费`}</span>
+        </div>
+        <div class="dd-prov-presets">
+          <button type="button" class="q-btn dd-prov-preset-btn" data-prov-preset="basic">🎒 ${en ? `Basic (${basicCost}G)` : `基础补给 (${basicCost}G)`}</button>
+          <button type="button" class="q-btn dd-prov-preset-btn dd-prov-preset-std" data-prov-preset="standard">⚔️ ${en ? `Standard (${stdCost}G)` : `标准补给 (${stdCost}G)`}</button>
+          ${totalSpent > 0 ? `<button type="button" class="q-btn dd-prov-preset-btn dd-prov-preset-refund" data-prov-refund="1">↩️ ${en ? `Refund (${totalSpent}G)` : `清空退回 (${totalSpent}G)`}</button>` : ''}
+        </div>
+      </div>
+      <div class="dd-prov-grid">
+        ${DD_PROVISION_CATALOG.map(item => {
+          const qty = cart[item.key] || 0;
+          return `
+            <div class="dd-prov-item${qty > 0 ? ' has-qty' : ''}">
+              <div class="dd-prov-item-top">
+                <span class="dd-prov-item-name">${item.icon} ${en ? item.en : item.zh}</span>
+                <span class="dd-prov-item-price">${item.price}G</span>
+              </div>
+              <div class="dd-prov-ctrl">
+                <button type="button" class="dd-prov-step" data-prov-key="${item.key}" data-prov-delta="-1" ${qty <= 0 ? 'disabled' : ''}>−</button>
+                <span class="dd-prov-qty">${qty}</span>
+                <button type="button" class="dd-prov-step" data-prov-key="${item.key}" data-prov-delta="1" ${qty >= item.max || (G.gold || 0) < item.price ? 'disabled' : ''}>+</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    box.querySelectorAll('[data-prov-preset]').forEach(btn => {
+      btn.onclick = () => applyProvisionPreset(btn.dataset.provPreset);
+    });
+    const refBtn = box.querySelector('[data-prov-refund]');
+    if (refBtn) refBtn.onclick = () => {
+      const r = refundProvisionCart();
+      if (r > 0) showBanner(en ? `↩️ Refunded ${r}G from provisions.` : `↩️ 已清空补给并原价退回 ${r}G。`);
+    };
+    box.querySelectorAll('[data-prov-key]').forEach(btn => {
+      btn.onclick = () => adjustProvisionItem(btn.dataset.provKey, Number(btn.dataset.provDelta || 0));
+    });
+  }
+
   function renderExpeditionSelect() {
+    renderProvisionShop();
+    const _mlSel = document.getElementById('mapLengthSelect'); if (_mlSel && !_mlSel.dataset.provBound) { _mlSel.dataset.provBound = '1'; _mlSel.addEventListener('change', () => renderProvisionShop()); }
     if (window.DDSquadPowerGear && typeof window.DDSquadPowerGear.renderExpeditionPowerBar === 'function') {
       window.DDSquadPowerGear.renderExpeditionPowerBar(G, {
         eqById: DD_EQUIP_BY_ID, slots: DD_EQUIP_SLOTS, canEquipFn: canEquipInSlot,
@@ -1889,46 +2406,51 @@
     const diffId = document.getElementById('mapDiffSelect').value || 'apprentice';
     const totalFloors = Number((document.getElementById('mapLengthSelect') && document.getElementById('mapLengthSelect').value) || 3);
     const reg = DD_REGION_BY_ID[regionId];
-    const supMult = totalFloors === 3 ? 2 : (totalFloors === 2 ? 1.5 : 1);
-    // Never hard-lock players out of dungeons for having low gold:
-    // 1-floor is always free (0G); 2/3-floor charges for full supplies when affordable, or falls back to free light-kit entry.
-    const _supplyFee = ((G.week || 1) <= 4 || totalFloors <= 1) ? 0 : (totalFloors === 3 ? 200 : 120);
-    const _barebones = _supplyFee > 0 && G.gold < _supplyFee;
-    const _paidFee = _barebones ? 0 : _supplyFee;
-    if (_paidFee > 0) G.gold -= _paidFee;
+    // Pre-expedition paid provisioning: carry exact supplies purchased in G.provisionCart (0-supply barebones allowed).
+    const _cart = ensureProvisionCart();
+    const _boughtCount = DD_PROVISION_CATALOG.reduce((s, item) => s + (_cart[item.key] || 0), 0);
+    const _barebones = _boughtCount === 0;
     const _torchesSpent = (G.torches || 0) >= 2 ? 2 : 0;
     if (_torchesSpent > 0) G.torches -= _torchesSpent;
-    const _supplies = _barebones
-      ? { torch: 5, food: 4, bandage: 1, antivenom: 1, holywater: 1, shovel: 1, herbs: 1, key: 1, firewood: 1 }
-      : {
-          torch: Math.round(9 * supMult), food: Math.round(8 * supMult),
-          bandage: Math.round(3 * supMult), antivenom: Math.round(3 * supMult),
-          holywater: Math.round(2.5 * supMult), shovel: Math.round(2.5 * supMult),
-          herbs: Math.round(2.5 * supMult), key: Math.round(2 * supMult), firewood: totalFloors,
-        };
+    const _supplies = {
+      torch: _cart.torch || 0,
+      food: _cart.food || 0,
+      bandage: _cart.bandage || 0,
+      antivenom: _cart.antivenom || 0,
+      holywater: _cart.holywater || 0,
+      shovel: _cart.shovel || 0,
+      herbs: _cart.herbs || 0,
+      key: _cart.key || 0,
+      firewood: totalFloors,
+    };
+    // Lock & reset pre-expedition cart on embark
+    DD_PROVISION_CATALOG.forEach(item => { _cart[item.key] = 0; });
     const _dailySeed = (window.DDDailySeedAndShare && typeof window.DDDailySeedAndShare.consumePendingDailySeed === 'function') ? window.DDDailySeedAndShare.consumePendingDailySeed() : null;
     G.exp = {
       regionId, diffId, floor: 1, totalFloors, dailySeed: _dailySeed, torch: (window.DDSanctuaryUX && window.DDSanctuaryUX.getSavedSupplyPresetId && window.DDSanctuaryUX.getSavedSupplyPresetId() === 'dark_loot') ? 70 : 100,
       torchesSpent: _torchesSpent, hasLeftEntry: false,
       map: createDungeonMap(regionId, 1, totalFloors, _dailySeed),
-      supplies: (window.DDSanctuaryUX && typeof window.DDSanctuaryUX.applySupplyPresetToSupplies === 'function') ? window.DDSanctuaryUX.applySupplyPresetToSupplies(_supplies, window.DDSanctuaryUX.getSavedSupplyPresetId()) : _supplies,
+      supplies: _supplies,
       pendingHeirlooms: 0, campBuffs: [], activeCamp: null,
       battlesWon: 0, roomsExplored: 0,
-      lootGold: 0, lootItems: [],
-      log: [`[远征] 踏入【${reg.zh_name}】第 1/${totalFloors} 层${_barebones ? '（金币不足，已免费配发救急轻装补给强闯）' : ''}，点击右下角地图或按 D 开始走格子！`],
+      lootGold: 0, lootItems: [], creditedGold: 0, creditedOre: 0, creditedItems: [],
+      log: [`[远征] 踏入【${reg.zh_name}】第 1/${totalFloors} 层${_barebones ? '（零补给轻装出征）' : `（携带已购补给 ${_boughtCount} 件）`}，金币与装备掉落将实时入账！`],
     };
     combat = null; inspectHeroUid = G.partyUids[0]; selectedSkillId = null; bgScrollPx = 0;
     persist();
+    updateHamletHud();
     showDungeon();
     showBanner(_barebones
-      ? (isEn() ? `🎒 Low gold (need ${_supplyFee}🪙) — entered ${reg.en_name || reg.zh_name} F1/${totalFloors} with free emergency supplies!` : `🎒 金币不足（需 ${_supplyFee}🪙），已零成本轻装踏入【${reg.zh_name}】第 1/${totalFloors} 层！`)
-      : (isEn() ? `Entered ${reg.en_name || reg.zh_name} · Floor 1/${totalFloors}!` : `踏入【${reg.zh_name}】第 1/${totalFloors} 层！`));
+      ? (isEn() ? `🎒 Barebones run (0 supplies) — entered ${reg.en_name || reg.zh_name} F1/${totalFloors}!` : `🎒 零补给轻装踏入【${reg.zh_name}】第 1/${totalFloors} 层！`)
+      : (isEn() ? `Entered ${reg.en_name || reg.zh_name} · Floor 1/${totalFloors} (${_boughtCount} supplies packed)!` : `踏入【${reg.zh_name}】第 1/${totalFloors} 层（携带 ${_boughtCount} 件补给）！`));
   }
 
-  function addExpLog(msg) {
+  function addExpLog(msg, zhAlt, enAlt) {
     if (!G.exp) return;
-    G.exp.log.push(msg);
-    if (G.exp.log.length > 80) G.exp.log.shift(); if (window.DDEvents) DDEvents.emit('log:add', { msg });
+    const entry = (zhAlt && enAlt) ? { zh: zhAlt, en: enAlt } : msg;
+    G.exp.log.push(entry);
+    if (G.exp.log.length > 80) G.exp.log.shift();
+    if (window.DDEvents) DDEvents.emit('log:add', { msg: typeof entry === 'object' ? (isEn() ? entry.en : entry.zh) : entry });
   }
 
   function startStageCombat(encounterType, onWin, opts) {
@@ -2113,6 +2635,8 @@
         guarded: !!(u.guardedByUid || u.guardingUid),
         deathsDoor: !!u.deathsDoor,
         resolveType: u.resolveState ? u.resolveState.type : null,
+        tempShield: (u.tempShield || 0) + (u.shield || 0),
+        hotCount: Array.isArray(u.hots) ? u.hots.reduce((acc, h) => acc + (h && h.dur > 0 ? (h.stacks || 1) : 0), 0) : 0,
         dots, elems, posMods, negMods,
       };
     });

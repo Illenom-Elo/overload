@@ -178,7 +178,7 @@
     pop.innerHTML =
       '<div class="dd-ti-head">' +
         '<span style="color:' + info.color + ';">🔥 ' + info.torch + ' · ' + info.label + '</span>' +
-        '<button type="button" class="dd-ti-close" id="btnCloseTorchIntel">✕</button>' +
+        '<button type="button" class="dd-ti-close" id="btnCloseTorchIntel"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' +
       '</div>' +
       '<div class="dd-ti-row dd-ti-buff">★ ' + info.buff + '</div>' +
       '<div class="dd-ti-row dd-ti-risk">⚠ ' + info.risk + '</div>' +

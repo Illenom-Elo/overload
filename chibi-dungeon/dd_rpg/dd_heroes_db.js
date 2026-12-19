@@ -36,7 +36,7 @@
     "stats": {
       "maxHp": 56,
       "dodge": 8,
-      "prot": 16,
+      "prot": 17,
       "spd": 4,
       "deathblowResist": 75
     },
@@ -73,9 +73,9 @@
           2
         ],
         "targetScope": "single",
-        "dmgMin": 24,
-        "dmgMax": 32,
-        "acc": 90,
+        "dmgMin": 13,
+        "dmgMax": 17,
+        "acc": 88,
         "crit": 12,
         "effects": [
           {
@@ -219,9 +219,9 @@
           2
         ],
         "targetScope": "front2",
-        "dmgMin": 14,
-        "dmgMax": 20,
-        "acc": 92,
+        "dmgMin": 11,
+        "dmgMax": 15,
+        "acc": 88,
         "crit": 8,
         "effects": [
           {
@@ -257,7 +257,7 @@
       2
     ],
     "stats": {
-      "maxHp": 64,
+      "maxHp": 65,
       "dodge": 8,
       "prot": 24,
       "spd": 5,
@@ -299,8 +299,8 @@
           3
         ],
         "targetScope": "front2",
-        "dmgMin": 11,
-        "dmgMax": 15,
+        "dmgMin": 10,
+        "dmgMax": 14,
         "acc": 95,
         "crit": 6,
         "effects": [
@@ -345,7 +345,7 @@
         "effects": [
           {
             "type": "heatVent",
-            "baseProt": 25,
+            "baseProt": 29,
             "protPerHeat": 8,
             "dur": 2
           },
@@ -374,9 +374,9 @@
           2
         ],
         "targetScope": "single",
-        "dmgMin": 12,
+        "dmgMin": 11,
         "dmgMax": 15,
-        "acc": 95,
+        "acc": 88,
         "crit": 10,
         "effects": [
           {
@@ -441,9 +441,9 @@
           3
         ],
         "targetScope": "single",
-        "dmgMin": 15,
-        "dmgMax": 18,
-        "acc": 95,
+        "dmgMin": 13,
+        "dmgMax": 16,
+        "acc": 89,
         "crit": 10,
         "effects": [
           {
@@ -599,8 +599,8 @@
         ],
         "targetScope": "single",
         "dmgMin": 9,
-        "dmgMax": 14,
-        "acc": 98,
+        "dmgMax": 15,
+        "acc": 100,
         "crit": 8,
         "effects": [
           {
@@ -713,7 +713,7 @@
         "targetScope": "single",
         "dmgMin": 7,
         "dmgMax": 11,
-        "acc": 98,
+        "acc": 100,
         "crit": 10,
         "cooldown": 1,
         "effects": [
@@ -729,7 +729,7 @@
         "id": "cla_5",
         "name": "炽阳心盾",
         "en_name": "Solar Aegis",
-        "en_desc": "Spends 10% HP to raise Torch by 20, shield the party with Sun Ward, and soothe Stress.",
+        "en_desc": "Spends 5% HP to raise Torch by 20, shield the party with Sun Ward, apply scaling Regen, and soothe Stress.",
         "icon": "🛡️",
         "type": "buff",
         "element": null,
@@ -795,7 +795,7 @@
             "chance": 70
           }
         ],
-        "desc": "降智弱化技：失去焚典日冕罚，只能擦出微弱火星。"
+        "desc": "降智弱化技：失去日冕裁决，只能擦出微弱火星。"
       },
       {
         "id": "cla_d2",
@@ -847,9 +847,9 @@
       3
     ],
     "stats": {
-      "maxHp": 40,
-      "dodge": 24,
-      "prot": 5,
+      "maxHp": 38,
+      "dodge": 29,
+      "prot": 4,
       "spd": 10,
       "deathblowResist": 67
     },
@@ -926,9 +926,9 @@
           4
         ],
         "targetScope": "single",
-        "dmgMin": 11,
-        "dmgMax": 14,
-        "acc": 98,
+        "dmgMin": 12,
+        "dmgMax": 16,
+        "acc": 101,
         "crit": 16,
         "effects": [
           {
@@ -959,9 +959,9 @@
           4
         ],
         "targetScope": "single",
-        "dmgMin": 7,
-        "dmgMax": 11,
-        "acc": 98,
+        "dmgMin": 8,
+        "dmgMax": 12,
+        "acc": 100,
         "crit": 12,
         "effects": [
           {
@@ -991,8 +991,8 @@
           3
         ],
         "targetScope": "single",
-        "dmgMin": 8,
-        "dmgMax": 13,
+        "dmgMin": 9,
+        "dmgMax": 14,
         "acc": 96,
         "crit": 14,
         "effects": [
@@ -1025,8 +1025,8 @@
           4
         ],
         "targetScope": "single",
-        "dmgMin": 6,
-        "dmgMax": 10,
+        "dmgMin": 7,
+        "dmgMax": 11,
         "acc": 96,
         "crit": 10,
         "effects": [
@@ -1121,9 +1121,9 @@
       3
     ],
     "stats": {
-      "maxHp": 44,
-      "dodge": 20,
-      "prot": 6,
+      "maxHp": 48,
+      "dodge": 18,
+      "prot": 9,
       "spd": 9,
       "deathblowResist": 70
     },
@@ -1310,7 +1310,7 @@
         "targetScope": "single",
         "dmgMin": 11,
         "dmgMax": 18,
-        "acc": 96,
+        "acc": 89,
         "crit": 14,
         "cooldown": 1,
         "effects": [
@@ -1418,181 +1418,193 @@
     },
     "fixedSkillId": "mmx_passive",
     "fixedPassive": {
-          "id": "mmx_double_beat",
-          "name": "双拍节拍奏",
+      "id": "mmx_double_beat",
+      "name": "双拍节拍奏",
       "en_name": "Dual Cadence",
       "en_desc": "Alternates Chord & Forte beats; switching skills chains harmony for -4 Stress and +4 HP.",
-          "desc": "在【和弦】与【强音】节拍间交替施法；换技触发音律连携，减压4点并回血4点。"
+      "desc": "在【和弦】与【强音】节拍间交替施法；换技触发音律连携，减压4点并回血4点。"
     },
     "skills": [
-          {
-                "id": "mmx_1",
-                "name": "螺音穿刺",
+      {
+        "id": "mmx_1",
+        "name": "螺音穿刺",
         "en_name": "Sonic Lance",
         "en_desc": "Chord: 2T Mark & -8 Stress. Forte: ignores 30% Armor, bonus DMG, and knockback.",
         "icon": "🐚",
-                "type": "ranged",
-                "fromRanks": [
-                      2,
-                      3,
-                      4
-                ],
-                "targetRanks": [
-                      1,
-                      2,
-                      3
-                ],
-                "targetScope": "single",
-                "acc": 95,
-                "dmgMin": 6,
-                "dmgMax": 10,
-                "crit": 8,
-                "stress": 0,
-                "effects": [{"type": "conchBeat"}],
-                "desc": "【和弦】挂2回合【标记】并减压8点；【强音】无视30%护甲增伤并击退。"
-          },
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetScope": "single",
+        "acc": 95,
+        "dmgMin": 6,
+        "dmgMax": 10,
+        "crit": 8,
+        "stress": 0,
+        "effects": [
           {
-                "id": "mmx_2",
-                "name": "潮汐愈曲",
+            "type": "conchBeat"
+          }
+        ],
+        "desc": "【和弦】挂2回合【标记】并减压8点；【强音】无视30%护甲增伤并击退。"
+      },
+      {
+        "id": "mmx_2",
+        "name": "潮汐愈曲",
         "en_name": "Tidal Hymn",
         "en_desc": "Heals an ally and lays 2T Acoustic tile; Chord also cleanses DoTs.",
         "icon": "💧",
-                "type": "heal",
-                "fromRanks": [
-                      2,
-                      3,
-                      4
-                ],
-                "targetRanks": [
-                      1,
-                      2,
-                      3,
-                      4
-                ],
-                "targetScope": "ally",
-                "acc": 100,
-                "dmgMin": 0,
-                "dmgMax": 0,
-                "crit": 0,
-                "stress": 0,
-                "cooldown": 2,
-                "effects": [
-                      {
-                            "type": "heal",
-                            "min": 9,
-                            "max": 14
-                      }
-                ],
-                "desc": "治疗指定队友并铺设2回合音域格；【和弦】状态下额外净化持续伤害。"
-          },
+        "type": "heal",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "ally",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "cooldown": 2,
+        "effects": [
           {
-                "id": "mmx_3",
-                "name": "珊瑚双斩",
+            "type": "heal",
+            "min": 9,
+            "max": 14
+          }
+        ],
+        "desc": "治疗指定队友并铺设2回合音域格；【和弦】状态下额外净化持续伤害。"
+      },
+      {
+        "id": "mmx_3",
+        "name": "珊瑚双斩",
         "en_name": "Coral Twin-Cut",
         "en_desc": "Strikes enemy front 2 ranks and shifts to Forte; Forte also applies Vulnerable & Armor shred.",
         "icon": "🪸",
-                "type": "ranged",
-                "fromRanks": [
-                      2,
-                      3,
-                      4
-                ],
-                "targetRanks": [
-                      1,
-                      2
-                ],
-                "targetScope": "front2",
-                "acc": 93,
-                "dmgMin": 5,
-                "dmgMax": 8,
-                "crit": 7,
-                "stress": 0,
-                "cooldown": 1,
-                "effects": [{"type": "conchCrescendo"}],
-                "desc": "打击敌方前排2人并切换为强拍激昂态；【强音】下额外施加易伤与破甲。"
-          },
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2
+        ],
+        "targetScope": "front2",
+        "acc": 93,
+        "dmgMin": 5,
+        "dmgMax": 8,
+        "crit": 7,
+        "stress": 0,
+        "cooldown": 1,
+        "effects": [
           {
-                "id": "mmx_4",
-                "name": "塞壬寒歌",
+            "type": "conchCrescendo"
+          }
+        ],
+        "desc": "打击敌方前排2人并切换为强拍激昂态；【强音】下额外施加易伤与破甲。"
+      },
+      {
+        "id": "mmx_4",
+        "name": "塞壬寒歌",
         "en_name": "Siren Dirge",
         "en_desc": "Shocks & slows all foes; Chord heals 5 party Stress, Forte boosts DMG & CRIT.",
         "icon": "🎵",
-                "type": "ranged",
-                "fromRanks": [
-                      2,
-                      3,
-                      4
-                ],
-                "targetRanks": [
-                      1,
-                      2,
-                      3,
-                      4
-                ],
-                "targetScope": "all",
-                "acc": 94,
-                "dmgMin": 4,
-                "dmgMax": 7,
-                "crit": 6,
-                "stress": 0,
-                "cooldown": 2,
-                "effects": [
-                      {
-                            "type": "shock",
-                            "dur": 2,
-                            "chance": 115
-                      },
-                      {
-                            "type": "debuff",
-                            "stat": "spd",
-                            "val": -3,
-                            "dur": 2,
-                            "chance": 115
-                      },
-          {"type": "stressHeal", "val": 5, "harmonyOnly": true}
-                ],
-                "desc": "对敌方全体施加感电与减速；【和弦】全队减压5点，【强音】增伤提暴。"
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all",
+        "acc": 94,
+        "dmgMin": 4,
+        "dmgMax": 7,
+        "crit": 6,
+        "stress": 0,
+        "cooldown": 2,
+        "effects": [
+          {
+            "type": "shock",
+            "dur": 2,
+            "chance": 115
           },
           {
-                "id": "mmx_5",
-                "name": "螺壳共鸣",
+            "type": "debuff",
+            "stat": "spd",
+            "val": -3,
+            "dur": 2,
+            "chance": 115
+          },
+          {
+            "type": "stressHeal",
+            "val": 5,
+            "harmonyOnly": true
+          }
+        ],
+        "desc": "对敌方全体施加感电与减速；【和弦】全队减压5点，【强音】增伤提暴。"
+      },
+      {
+        "id": "mmx_5",
+        "name": "螺壳共鸣",
         "en_name": "Shell Ward",
         "en_desc": "Grants ally +16% Armor, 2T Riposte, and delayed chord; Forte also staggers foes.",
         "icon": "🛡️",
-                "type": "buff",
-                "fromRanks": [
-                      1,
-                      2,
-                      3,
-                      4
-                ],
-                "targetRanks": [
-                      1,
-                      2,
-                      3,
-                      4
-                ],
-                "targetScope": "ally",
-                "acc": 100,
-                "dmgMin": 0,
-                "dmgMax": 0,
-                "crit": 0,
-                "stress": 0,
-                "cooldown": 3,
-                "effects": [
-                      {
-                            "type": "buff",
-                            "stat": "prot",
-                            "val": 16,
-                            "dur": 2
-                      },
-                      {
-                            "type": "torchDelta",
-                            "val": 10
-                      }
-                ],
-                "desc": "为队友加16%护甲与2回合反击并埋延迟和弦；【强音】额外震荡敌人。"
+        "type": "buff",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "ally",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "cooldown": 3,
+        "effects": [
+          {
+            "type": "buff",
+            "stat": "prot",
+            "val": 16,
+            "dur": 2
+          },
+          {
+            "type": "torchDelta",
+            "val": 10
           }
+        ],
+        "desc": "为队友加16%护甲与2回合反击并埋延迟和弦；【强音】额外震荡敌人。"
+      }
     ],
     "degradedSkills": [
       {
@@ -1716,7 +1728,7 @@
           4
         ],
         "targetScope": "single",
-        "acc": 98,
+        "acc": 101,
         "dmgMin": 12,
         "dmgMax": 19,
         "crit": 20,
@@ -1975,9 +1987,9 @@
       4
     ],
     "stats": {
-      "maxHp": 54,
+      "maxHp": 44,
       "dodge": 26,
-      "prot": 12,
+      "prot": 7,
       "spd": 10,
       "deathblowResist": 67
     },
@@ -2064,7 +2076,7 @@
           4
         ],
         "targetScope": "all",
-        "acc": 92,
+        "acc": 88,
         "dmgMin": 9,
         "dmgMax": 14,
         "crit": 12,
@@ -2107,7 +2119,7 @@
           4
         ],
         "targetScope": "single",
-        "acc": 98,
+        "acc": 100,
         "dmgMin": 16,
         "dmgMax": 22,
         "crit": 22,
@@ -2181,7 +2193,7 @@
           2
         ],
         "targetScope": "single",
-        "acc": 92,
+        "acc": 89,
         "dmgMin": 9,
         "dmgMax": 14,
         "crit": 14,
@@ -2548,8 +2560,8 @@
       3
     ],
     "stats": {
-      "maxHp": 41,
-      "dodge": 22,
+      "maxHp": 43,
+      "dodge": 25,
       "prot": 8,
       "spd": 10,
       "deathblowResist": 70
@@ -2589,8 +2601,8 @@
         ],
         "targetScope": "single",
         "acc": 96,
-        "dmgMin": 14,
-        "dmgMax": 21,
+        "dmgMin": 15,
+        "dmgMax": 23,
         "crit": 16,
         "stress": 0,
         "effects": [
@@ -2623,9 +2635,9 @@
           2
         ],
         "targetScope": "single",
-        "acc": 98,
-        "dmgMin": 20,
-        "dmgMax": 29,
+        "acc": 100,
+        "dmgMin": 22,
+        "dmgMax": 32,
         "crit": 26,
         "stress": 0,
         "effects": [
@@ -2667,9 +2679,9 @@
           3
         ],
         "targetScope": "single",
-        "acc": 98,
-        "dmgMin": 16,
-        "dmgMax": 25,
+        "acc": 90,
+        "dmgMin": 18,
+        "dmgMax": 28,
         "crit": 25,
         "stress": 0,
         "effects": [
@@ -2698,8 +2710,8 @@
         ],
         "targetScope": "single",
         "acc": 94,
-        "dmgMin": 15,
-        "dmgMax": 20,
+        "dmgMin": 16,
+        "dmgMax": 22,
         "crit": 14,
         "stress": 0,
         "effects": [
@@ -2775,9 +2787,9 @@
       4
     ],
     "stats": {
-      "maxHp": 54,
+      "maxHp": 46,
       "dodge": 17,
-      "prot": 15,
+      "prot": 10,
       "spd": 7,
       "deathblowResist": 72
     },
@@ -2790,233 +2802,233 @@
       "move": 50
     },
     "fixedPassive": {
-          "id": "lla_pact_exchange",
-          "name": "承伤反咒契",
+      "id": "lla_pact_exchange",
+      "name": "承伤反咒契",
       "en_name": "Hex Exchange",
       "en_desc": "Trades own Stress, HP, or DoTs for potent hexes and reflects all self-DoTs back at foes.",
-          "desc": "以自身压力、生命或持续伤害换取强力诅咒，并将自身全部持续伤害反噬给敌人。"
+      "desc": "以自身压力、生命或持续伤害换取强力诅咒，并将自身全部持续伤害反噬给敌人。"
     },
     "skills": [
-          {
-                "id": "lla_1",
-                "name": "衰变锁链",
+      {
+        "id": "lla_1",
+        "name": "衰变锁链",
         "en_name": "Decay Chain",
         "en_desc": "Takes +8 Stress to pull, stun & Decay target; at >=40 Stress also applies Vulnerable & 40% Armor shred.",
         "icon": "⛓️",
-                "type": "ranged",
-                "fromRanks": [
-                      2,
-                      3,
-                      4
-                ],
-                "targetRanks": [
-                      1,
-                      2,
-                      3,
-                      4
-                ],
-                "targetScope": "single",
-                "acc": 94,
-                "dmgMin": 10,
-                "dmgMax": 15,
-                "crit": 8,
-                "stress": 0,
-                "effects": [
-                      {
-                            "type": "stun",
-                            "chance": 135
-                      },
-                      {
-                            "type": "pull",
-                            "amount": 2,
-                            "chance": 130
-                      },
-                      {
-                            "type": "curse",
-                            "dur": 3,
-                            "chance": 140
-                      }
-                ],
-                "desc": "自身增压8点，拉近眩晕目标并挂衰变；自身压力≥40时附易伤并破甲40%。"
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "acc": 89,
+        "dmgMin": 10,
+        "dmgMax": 15,
+        "crit": 8,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "stun",
+            "chance": 135
           },
           {
-                "id": "lla_2",
-                "name": "割血破抗",
+            "type": "pull",
+            "amount": 2,
+            "chance": 130
+          },
+          {
+            "type": "curse",
+            "dur": 3,
+            "chance": 140
+          }
+        ],
+        "desc": "自身增压8点，拉近眩晕目标并挂衰变；自身压力≥40时附易伤并破甲40%。"
+      },
+      {
+        "id": "lla_2",
+        "name": "割血破抗",
         "en_name": "Blood Hex",
         "en_desc": "Spends 12% HP & self-Bleeds to shred all foes Resist, inflict Void, and -12% Armor.",
         "icon": "🩸",
-                "type": "ranged",
-                "fromRanks": [
-                      3,
-                      4
-                ],
-                "targetRanks": [
-                      1,
-                      2,
-                      3,
-                      4
-                ],
-                "targetScope": "all",
-                "acc": 93,
-                "dmgMin": 8,
-                "dmgMax": 12,
-                "crit": 5,
-                "stress": 0,
-                "cooldown": 3,
-                "effects": [
-                      {
-                            "type": "debuff",
-                            "stat": "res_all",
-                            "val": -25,
-                            "dur": 2,
-                            "chance": 140
-                      },
-                      {
-                            "type": "void",
-                            "dur": 3,
-                            "chance": 125
-                      },
-                      {
-                            "type": "debuff",
-                            "stat": "spd",
-                            "val": -4,
-                            "dur": 3,
-                            "chance": 130
-                      }
-                ],
-                "desc": "自身消耗12%生命并承流血，换取敌方全体降抗、挂虚空并破甲12%。"
+        "type": "ranged",
+        "fromRanks": [
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all",
+        "acc": 88,
+        "dmgMin": 8,
+        "dmgMax": 12,
+        "crit": 5,
+        "stress": 0,
+        "cooldown": 3,
+        "effects": [
+          {
+            "type": "debuff",
+            "stat": "res_all",
+            "val": -25,
+            "dur": 2,
+            "chance": 140
           },
           {
-                "id": "lla_3",
-                "name": "噬毒疗伤",
+            "type": "void",
+            "dur": 3,
+            "chance": 125
+          },
+          {
+            "type": "debuff",
+            "stat": "spd",
+            "val": -4,
+            "dur": 3,
+            "chance": 130
+          }
+        ],
+        "desc": "自身消耗12%生命并承流血，换取敌方全体降抗、挂虚空并破甲12%。"
+      },
+      {
+        "id": "lla_3",
+        "name": "噬毒疗伤",
         "en_name": "Venom Siphon",
         "en_desc": "Heals ally, absorbs all their DoTs onto self, and deals True DMG to foes per stack absorbed.",
         "icon": "💚",
-                "type": "heal",
-                "fromRanks": [
-                      3,
-                      4
-                ],
-                "targetRanks": [
-                      1,
-                      2,
-                      3,
-                      4
-                ],
-                "targetScope": "ally",
-                "acc": 100,
-                "dmgMin": 0,
-                "dmgMax": 0,
-                "crit": 0,
-                "stress": 0,
-                "cooldown": 3,
-                "effects": [
-                      {
-                            "type": "heal",
-                            "min": 10,
-                            "max": 16
-                      },
-                      {
-                            "type": "buff",
-                            "stat": "prot",
-                            "val": 10,
-                            "dur": 2
-                      },
-                      {
-                            "type": "hot",
-                            "val": 3,
-                            "dur": 3,
-                            "stacks": 1
-                      },
-                      {
-                            "type": "sot",
-                            "val": 6,
-                            "dur": 3,
-                            "stacks": 1
-                      }
-                ],
-                "desc": "治疗队友并将目标全部持续伤害吸至自身，再按吸收层数对敌人造成真实伤害。"
+        "type": "heal",
+        "fromRanks": [
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "ally",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "cooldown": 3,
+        "effects": [
+          {
+            "type": "heal",
+            "min": 10,
+            "max": 16
           },
           {
-                "id": "lla_4",
-                "name": "血咒增幅",
+            "type": "buff",
+            "stat": "prot",
+            "val": 10,
+            "dur": 2
+          },
+          {
+            "type": "hot",
+            "val": 3,
+            "dur": 3,
+            "stacks": 1
+          },
+          {
+            "type": "sot",
+            "val": 6,
+            "dur": 3,
+            "stacks": 1
+          }
+        ],
+        "desc": "治疗队友并将目标全部持续伤害吸至自身，再按吸收层数对敌人造成真实伤害。"
+      },
+      {
+        "id": "lla_4",
+        "name": "血咒增幅",
         "en_name": "Blood Oath",
         "en_desc": "Grants ally +32% DMG & +12% CRIT with Blood Oath link, then steps forward 1 rank.",
         "icon": "🔥",
-                "type": "buff",
-                "fromRanks": [
-                      3,
-                      4
-                ],
-                "targetRanks": [
-                      1,
-                      2,
-                      3,
-                      4
-                ],
-                "targetScope": "ally",
-                "acc": 100,
-                "dmgMin": 0,
-                "dmgMax": 0,
-                "crit": 0,
-                "stress": 0,
-                "cooldown": 2,
-                "effects": [
-                      {
-                            "type": "buff",
-                            "stat": "dmgPct",
-                            "val": 32,
-                            "dur": 2
-                      },
-                      {
-                            "type": "buff",
-                            "stat": "crit",
-                            "val": 12,
-                            "dur": 2
-                      }
-                ],
-                "desc": "赋予队友32%伤害加成与12%暴击并建立血咒链接，施放后自身前移1格。"
+        "type": "buff",
+        "fromRanks": [
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "ally",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "cooldown": 2,
+        "effects": [
+          {
+            "type": "buff",
+            "stat": "dmgPct",
+            "val": 32,
+            "dur": 2
           },
           {
-                "id": "lla_5",
-                "name": "剧毒反噬",
+            "type": "buff",
+            "stat": "crit",
+            "val": 12,
+            "dur": 2
+          }
+        ],
+        "desc": "赋予队友32%伤害加成与12%暴击并建立血咒链接，施放后自身前移1格。"
+      },
+      {
+        "id": "lla_5",
+        "name": "剧毒反噬",
         "en_name": "Plague Backlash",
         "en_desc": "Inflicts Blight & Decay, reflects all self-DoTs to foes with True DMG, and vents Stress at high Stress.",
         "icon": "☠️",
-                "type": "ranged",
-                "fromRanks": [
-                      1,
-                      2,
-                      3
-                ],
-                "targetRanks": [
-                      1,
-                      2,
-                      3,
-                      4
-                ],
-                "targetScope": "single",
-                "acc": 94,
-                "dmgMin": 12,
-                "dmgMax": 18,
-                "crit": 8,
-                "stress": 0,
-                "cooldown": 2,
-                "effects": [
-                      {
-                            "type": "blight",
-                            "dmg": 6,
-                            "dur": 2,
-                            "chance": 120
-                      },
-                      {
-                            "type": "curse",
-                            "dur": 3,
-                            "chance": 125
-                      }
-                ],
-                "desc": "挂剧毒与衰变，将自身全部持续伤害反噬给敌人并附真伤，高压时可顺势泄压。"
+        "type": "ranged",
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "acc": 88,
+        "dmgMin": 12,
+        "dmgMax": 18,
+        "crit": 8,
+        "stress": 0,
+        "cooldown": 2,
+        "effects": [
+          {
+            "type": "blight",
+            "dmg": 6,
+            "dur": 2,
+            "chance": 120
+          },
+          {
+            "type": "curse",
+            "dur": 3,
+            "chance": 125
           }
+        ],
+        "desc": "挂剧毒与衰变，将自身全部持续伤害反噬给敌人并附真伤，高压时可顺势泄压。"
+      }
     ]
   },
   {
@@ -3035,9 +3047,9 @@
       4
     ],
     "stats": {
-      "maxHp": 51,
+      "maxHp": 42,
       "dodge": 28,
-      "prot": 12,
+      "prot": 6,
       "spd": 11,
       "deathblowResist": 70
     },
@@ -3205,7 +3217,7 @@
           4
         ],
         "targetScope": "all",
-        "acc": 94,
+        "acc": 89,
         "dmgMin": 9,
         "dmgMax": 15,
         "crit": 10,

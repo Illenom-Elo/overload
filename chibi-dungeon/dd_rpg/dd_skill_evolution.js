@@ -33,7 +33,7 @@
           "onEnemyStrike": "push_1_and_recoil"
         }
       },
-      "desc": "【结构突变】水幕潮墙盾在受护格位立起「潮墙格(2回合)」，攻击该格的敌人必被浪涌反震击退1格。",
+      "desc": "【结构突变】渊潮壁垒在受护格位立起「潮墙格(2回合)」，攻击该格的敌人必被浪涌反震击退1格。",
       "addEff": {
         "type": "struct_whale_s1_tidewall",
         "structKind": "tile_zone",
@@ -41,7 +41,7 @@
       },
       "passive": {
         "zh": "潮墙护阵·构型",
-        "desc": "【结构突变】水幕潮墙盾在受护格位立起「潮墙格(2回合)」，攻击该格的敌人必被浪涌反震击退1格。",
+        "desc": "【结构突变】渊潮壁垒在受护格位立起「潮墙格(2回合)」，攻击该格的敌人必被浪涌反震击退1格。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "freeze"
@@ -71,7 +71,7 @@
           "chance": 115
         }
       },
-      "desc": "【结构突变】惊涛鲸尾斩射程延展至3号位，命中后将后排目标强拖2格至前排贴脸。",
+      "desc": "【结构突变】沧澜尾击射程延展至3号位，命中后将后排目标强拖2格至前排贴脸。",
       "addEff": {
         "type": "struct_whale_s1_abyss_pull",
         "structKind": "rank_disrupt",
@@ -79,7 +79,7 @@
       },
       "passive": {
         "zh": "漩涡拖阵·构型",
-        "desc": "【结构突变】惊涛鲸尾斩射程延展至3号位，命中后将后排目标强拖2格至前排贴脸。",
+        "desc": "【结构突变】沧澜尾击射程延展至3号位，命中后将后排目标强拖2格至前排贴脸。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "freeze"
@@ -88,7 +88,7 @@
     },
     {
       "id": "whale_s1_frost_mine",
-      "zh": "潜冰延迟雷",
+      "zh": "潜冰暗涌",
       "icon": "🧊",
       "color": "#7dd3fc",
       "elem": "freeze",
@@ -105,7 +105,7 @@
           "splashAdj": true
         }
       },
-      "desc": "【结构突变】深海深海寒流扫在目标脚下埋设「潜冰引信(2回合)」，倒计时归零冻结目标并波及相邻格位。",
+      "desc": "【结构突变】深渊寒潮在目标脚下埋设「潜冰引信(2回合)」，倒计时归零冻结目标并波及相邻格位。",
       "addEff": {
         "type": "struct_whale_s1_frost_mine",
         "structKind": "delayed_bomb",
@@ -113,7 +113,7 @@
       },
       "passive": {
         "zh": "潜冰延迟雷·构型",
-        "desc": "【结构突变】深海深海寒流扫在目标脚下埋设「潜冰引信(2回合)」，倒计时归零冻结目标并波及相邻格位。",
+        "desc": "【结构突变】深渊寒潮在目标脚下埋设「潜冰引信(2回合)」，倒计时归零冻结目标并波及相邻格位。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "freeze"
@@ -122,7 +122,7 @@
     },
     {
       "id": "whale_s1_martyr_link",
-      "zh": "同潮承伤链",
+      "zh": "同潮代承",
       "icon": "⛓️",
       "color": "#0ea5e9",
       "elem": "freeze",
@@ -156,7 +156,7 @@
     },
     {
       "id": "whale_s1_backline_tea",
-      "zh": "全阵净潮域",
+      "zh": "净潮涤阵",
       "icon": "🍵",
       "color": "#34d399",
       "elem": "freeze",
@@ -194,7 +194,7 @@
   "gpt_dragon": [
     {
       "id": "dragon_s1_sky_stance",
-      "zh": "滞空吐息态",
+      "zh": "凌空炽息",
       "icon": "🐉",
       "color": "#f97316",
       "elem": "burn",
@@ -212,7 +212,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】炽翼龙息焰升空切换「滞空形态」，免疫近战攻击并在目标脚下铺设2回合熔岩格。",
+      "desc": "【结构突变】炽焰龙息升空切换「滞空形态」，免疫近战攻击并在目标脚下铺设2回合熔岩格。",
       "addEff": {
         "type": "struct_dragon_s1_sky_stance",
         "structKind": "stance_shift",
@@ -220,7 +220,7 @@
       },
       "passive": {
         "zh": "滞空吐息态·构型",
-        "desc": "【结构突变】炽翼龙息焰升空切换「滞空形态」，免疫近战攻击并在目标脚下铺设2回合熔岩格。",
+        "desc": "【结构突变】炽焰龙息升空切换「滞空形态」，免疫近战攻击并在目标脚下铺设2回合熔岩格。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "burn"
@@ -229,7 +229,7 @@
     },
     {
       "id": "dragon_s1_meteor_dive",
-      "zh": "俯冲砸地态",
+      "zh": "陨翼破城",
       "icon": "☄️",
       "color": "#ef4444",
       "elem": "burn",
@@ -264,7 +264,7 @@
     },
     {
       "id": "dragon_s1_cinder_bomb",
-      "zh": "余烬延时核",
+      "zh": "余烬焚印",
       "icon": "💣",
       "color": "#fb923c",
       "elem": "burn",
@@ -281,7 +281,7 @@
           "detonateOnPush": true
         }
       },
-      "desc": "【结构突变】逆鳞坠天爆改写为埋设「余烬核(1回合)」，若目标在倒计时内被推拉移位则立刻提前引爆。",
+      "desc": "【结构突变】陨翼坠击改写为埋设「余烬核(1回合)」，若目标在倒计时内被推拉移位则立刻提前引爆。",
       "addEff": {
         "type": "struct_dragon_s1_cinder_bomb",
         "structKind": "delayed_bomb",
@@ -289,7 +289,7 @@
       },
       "passive": {
         "zh": "余烬延时核·构型",
-        "desc": "【结构突变】逆鳞坠天爆改写为埋设「余烬核(1回合)」，若目标在倒计时内被推拉移位则立刻提前引爆。",
+        "desc": "【结构突变】陨翼坠击改写为埋设「余烬核(1回合)」，若目标在倒计时内被推拉移位则立刻提前引爆。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "burn"
@@ -298,7 +298,7 @@
     },
     {
       "id": "dragon_s1_roar_scatter",
-      "zh": "龙威碎阵吼",
+      "zh": "震狱碎阵",
       "icon": "📢",
       "color": "#f59e0b",
       "elem": "burn",
@@ -331,7 +331,7 @@
     },
     {
       "id": "dragon_s1_molten_tile",
-      "zh": "泄压熔壳格",
+      "zh": "熔鳞焦土",
       "icon": "🛡️",
       "color": "#ea580c",
       "elem": "burn",
@@ -348,7 +348,7 @@
           "onEnemyStrike": "inflict_burn"
         }
       },
-      "desc": "【结构突变】腾空龙鳞甲不再单纯叠甲，而在自身格位铺设「熔壳格(2回合)」，近战触碰者必吃灼烧。",
+      "desc": "【结构突变】龙鳞壁垒不再单纯叠甲，而在自身格位铺设「熔壳格(2回合)」，近战触碰者必吃灼烧。",
       "addEff": {
         "type": "struct_dragon_s1_molten_tile",
         "structKind": "tile_zone",
@@ -356,7 +356,7 @@
       },
       "passive": {
         "zh": "泄压熔壳格·构型",
-        "desc": "【结构突变】腾空龙鳞甲不再单纯叠甲，而在自身格位铺设「熔壳格(2回合)」，近战触碰者必吃灼烧。",
+        "desc": "【结构突变】龙鳞壁垒不再单纯叠甲，而在自身格位铺设「熔壳格(2回合)」，近战触碰者必吃灼烧。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "burn"
@@ -367,7 +367,7 @@
   "claude_flame": [
     {
       "id": "flame_s1_torch_smite",
-      "zh": "燃炬破甲罚",
+      "zh": "燃炬神罚",
       "icon": "🔥",
       "color": "#fbbf24",
       "elem": "burn",
@@ -386,7 +386,7 @@
           4
         ]
       },
-      "desc": "【结构突变】焚典日冕罚直接消耗25点全局火把，改写为无视护甲与站位的全排神罚射线。",
+      "desc": "【结构突变】日冕裁决直接消耗25点全局火把，改写为无视护甲与站位的全排神罚射线。",
       "addEff": {
         "type": "struct_flame_s1_torch_smite",
         "structKind": "torch_trade",
@@ -394,7 +394,7 @@
       },
       "passive": {
         "zh": "燃炬破甲罚·构型",
-        "desc": "【结构突变】焚典日冕罚直接消耗25点全局火把，改写为无视护甲与站位的全排神罚射线。",
+        "desc": "【结构突变】日冕裁决直接消耗25点全局火把，改写为无视护甲与站位的全排神罚射线。",
         "mods": {
           "structKind": "torch_trade",
           "onHitElem": "burn"
@@ -403,7 +403,7 @@
     },
     {
       "id": "flame_s1_blood_beacon",
-      "zh": "血燃照耀域",
+      "zh": "血燃圣炬",
       "icon": "☀️",
       "color": "#fde047",
       "elem": "burn",
@@ -417,7 +417,7 @@
         "torchDelta": 35,
         "revealStealth": true
       },
-      "desc": "【结构突变】燃血明炬照牺牲10%当前生命瞬间拉升35点全局火把，并剥除敌方全体潜行。",
+      "desc": "【结构突变】燃血圣灯牺牲10%当前生命瞬间拉升35点全局火把，并剥除敌方全体潜行。",
       "addEff": {
         "type": "struct_flame_s1_blood_beacon",
         "structKind": "torch_trade",
@@ -425,7 +425,7 @@
       },
       "passive": {
         "zh": "血燃照耀域·构型",
-        "desc": "【结构突变】燃血明炬照牺牲10%当前生命瞬间拉升35点全局火把，并剥除敌方全体潜行。",
+        "desc": "【结构突变】燃血圣灯牺牲10%当前生命瞬间拉升35点全局火把，并剥除敌方全体潜行。",
         "mods": {
           "structKind": "torch_trade",
           "onHitElem": "burn"
@@ -434,7 +434,7 @@
     },
     {
       "id": "flame_s1_sun_tile",
-      "zh": "日冕灼烧格",
+      "zh": "日冕焦域",
       "icon": "🌻",
       "color": "#f59e0b",
       "elem": "burn",
@@ -451,7 +451,7 @@
           "onEnter": "burn_and_mark"
         }
       },
-      "desc": "【结构突变】向阳齐燃火在敌方前两格种下「日冕格(2回合)」，敌方踏入或被推入时附加灼烧与标记。",
+      "desc": "【结构突变】阳炎花雨在敌方前两格种下「日冕格(2回合)」，敌方踏入或被推入时附加灼烧与标记。",
       "addEff": {
         "type": "struct_flame_s1_sun_tile",
         "structKind": "tile_zone",
@@ -459,7 +459,7 @@
       },
       "passive": {
         "zh": "日冕灼烧格·构型",
-        "desc": "【结构突变】向阳齐燃火在敌方前两格种下「日冕格(2回合)」，敌方踏入或被推入时附加灼烧与标记。",
+        "desc": "【结构突变】阳炎花雨在敌方前两格种下「日冕格(2回合)」，敌方踏入或被推入时附加灼烧与标记。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "burn"
@@ -468,7 +468,7 @@
     },
     {
       "id": "flame_s1_delayed_pyre",
-      "zh": "延时圣火葬",
+      "zh": "圣火焚葬",
       "icon": "⏳",
       "color": "#fb923c",
       "elem": "burn",
@@ -502,7 +502,7 @@
     },
     {
       "id": "flame_s1_hearth_link",
-      "zh": "暖炉共明链",
+      "zh": "圣火共明",
       "icon": "🕯️",
       "color": "#fcd34d",
       "elem": "burn",
@@ -536,7 +536,7 @@
   "gemini_cat": [
     {
       "id": "cat_s1_solar_form",
-      "zh": "昼阳穿刺态",
+      "zh": "昼阳贯锋",
       "icon": "☀️",
       "color": "#facc15",
       "elem": "void",
@@ -549,7 +549,7 @@
         "setStance": "day_solar",
         "targetScopeOverride": "pierce_1_3"
       },
-      "desc": "【结构突变】昼阳破晓刺切换「昼阳形态」，技能改写为穿透1+3号位的直线星光贯刺。",
+      "desc": "【结构突变】破晓利爪切换「昼阳形态」，技能改写为穿透1+3号位的直线星光贯刺。",
       "addEff": {
         "type": "struct_cat_s1_solar_form",
         "structKind": "stance_shift",
@@ -557,7 +557,7 @@
       },
       "passive": {
         "zh": "昼阳穿刺态·构型",
-        "desc": "【结构突变】昼阳破晓刺切换「昼阳形态」，技能改写为穿透1+3号位的直线星光贯刺。",
+        "desc": "【结构突变】破晓利爪切换「昼阳形态」，技能改写为穿透1+3号位的直线星光贯刺。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "void"
@@ -566,7 +566,7 @@
     },
     {
       "id": "cat_s1_lunar_form",
-      "zh": "夜幕隐匿态",
+      "zh": "夜幕潜影",
       "icon": "🌙",
       "color": "#818cf8",
       "elem": "void",
@@ -600,7 +600,7 @@
     },
     {
       "id": "cat_s1_phase_swap",
-      "zh": "双相换位影",
+      "zh": "双相折跃",
       "icon": "✨",
       "color": "#a78bfa",
       "elem": "void",
@@ -630,7 +630,7 @@
     },
     {
       "id": "cat_s1_rift_bomb",
-      "zh": "维度折叠雷",
+      "zh": "裂隙星印",
       "icon": "🌌",
       "color": "#c084fc",
       "elem": "void",
@@ -663,7 +663,7 @@
     },
     {
       "id": "cat_s1_twin_tether",
-      "zh": "双子星索链",
+      "zh": "双星共鸣",
       "icon": "🔗",
       "color": "#6366f1",
       "elem": "void",
@@ -679,7 +679,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】双星牵引索将两名敌人绑成「星索链(2回合)」，任一目标受元素反应时另一目标同步承受40%溅射。",
+      "desc": "【结构突变】双星锁链将两名敌人绑成「星索链(2回合)」，任一目标受元素反应时另一目标同步承受40%溅射。",
       "addEff": {
         "type": "struct_cat_s1_twin_tether",
         "structKind": "unit_link",
@@ -687,7 +687,7 @@
       },
       "passive": {
         "zh": "双子星索链·构型",
-        "desc": "【结构突变】双星牵引索将两名敌人绑成「星索链(2回合)」，任一目标受元素反应时另一目标同步承受40%溅射。",
+        "desc": "【结构突变】双星锁链将两名敌人绑成「星索链(2回合)」，任一目标受元素反应时另一目标同步承受40%溅射。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "void"
@@ -698,7 +698,7 @@
   "grok_vamp": [
     {
       "id": "vamp_s1_blood_tether",
-      "zh": "鲜血透支链",
+      "zh": "血契透支",
       "icon": "🩸",
       "color": "#e11d48",
       "elem": "bleed",
@@ -714,7 +714,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】红酒血幕洒将自身与目标绑为「鲜血链接(2回合)」：目标掉血自身回血，自身受击45%转嫁目标。",
+      "desc": "【结构突变】血宴幕帘将自身与目标绑为「鲜血链接(2回合)」：目标掉血自身回血，自身受击45%转嫁目标。",
       "addEff": {
         "type": "struct_vamp_s1_blood_tether",
         "structKind": "unit_link",
@@ -722,7 +722,7 @@
       },
       "passive": {
         "zh": "鲜血透支链·构型",
-        "desc": "【结构突变】红酒血幕洒将自身与目标绑为「鲜血链接(2回合)」：目标掉血自身回血，自身受击45%转嫁目标。",
+        "desc": "【结构突变】血宴幕帘将自身与目标绑为「鲜血链接(2回合)」：目标掉血自身回血，自身受击45%转嫁目标。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "bleed"
@@ -731,7 +731,7 @@
     },
     {
       "id": "vamp_s1_crimson_trap",
-      "zh": "血池陷落格",
+      "zh": "猩红血池",
       "icon": "🦇",
       "color": "#be123c",
       "elem": "bleed",
@@ -765,7 +765,7 @@
     },
     {
       "id": "vamp_s1_clot_bomb",
-      "zh": "凝血延时爆",
+      "zh": "凝血绝印",
       "icon": "💢",
       "color": "#f43f5e",
       "elem": "bleed",
@@ -798,7 +798,7 @@
     },
     {
       "id": "vamp_s1_bat_stance",
-      "zh": "蝠群虚化态",
+      "zh": "血雾化蝠",
       "icon": "🌑",
       "color": "#9f1239",
       "elem": "bleed",
@@ -817,7 +817,7 @@
         ],
         "pushSelfBack": 2
       },
-      "desc": "【结构突变】沸血反击斩切换「蝠群形态」并后撤2格，期间所有咬击改写为全排远程血蝠穿透。",
+      "desc": "【结构突变】沸血反击切换「蝠群形态」并后撤2格，期间所有咬击改写为全排远程血蝠穿透。",
       "addEff": {
         "type": "struct_vamp_s1_bat_stance",
         "structKind": "stance_shift",
@@ -825,7 +825,7 @@
       },
       "passive": {
         "zh": "蝠群虚化态·构型",
-        "desc": "【结构突变】沸血反击斩切换「蝠群形态」并后撤2格，期间所有咬击改写为全排远程血蝠穿透。",
+        "desc": "【结构突变】沸血反击切换「蝠群形态」并后撤2格，期间所有咬击改写为全排远程血蝠穿透。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "bleed"
@@ -834,7 +834,7 @@
     },
     {
       "id": "vamp_s1_fang_pull",
-      "zh": "噬喉拽杀牙",
+      "zh": "噬喉拖杀",
       "icon": "🦷",
       "color": "#fb7185",
       "elem": "bleed",
@@ -855,7 +855,7 @@
           "chance": 115
         }
       },
-      "desc": "【结构突变】燃血利牙咬改写为可咬击3号位并将猎物拖前1格，若目标处于流血则额外触发鲜血链接续杯。",
+      "desc": "【结构突变】猩红噬咬改写为可咬击3号位并将猎物拖前1格，若目标处于流血则额外触发鲜血链接续杯。",
       "addEff": {
         "type": "struct_vamp_s1_fang_pull",
         "structKind": "rank_disrupt",
@@ -863,7 +863,7 @@
       },
       "passive": {
         "zh": "噬喉拽杀牙·构型",
-        "desc": "【结构突变】燃血利牙咬改写为可咬击3号位并将猎物拖前1格，若目标处于流血则额外触发鲜血链接续杯。",
+        "desc": "【结构突变】猩红噬咬改写为可咬击3号位并将猎物拖前1格，若目标处于流血则额外触发鲜血链接续杯。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "bleed"
@@ -874,7 +874,7 @@
   "minimax_conch": [
     {
       "id": "mmx_s1_sonic_zone",
-      "zh": "共鸣音域格",
+      "zh": "共鸣音域",
       "icon": "🐚",
       "color": "#38bdf8",
       "elem": "freeze",
@@ -908,7 +908,7 @@
     },
     {
       "id": "mmx_s1_duo_stance",
-      "zh": "强弱拍双态",
+      "zh": "强弱双拍",
       "icon": "🎵",
       "color": "#60a5fa",
       "elem": "freeze",
@@ -938,7 +938,7 @@
     },
     {
       "id": "mmx_s1_siren_pull",
-      "zh": "海妖诱潮拉",
+      "zh": "塞壬暗流",
       "icon": "🌊",
       "color": "#0ea5e9",
       "elem": "freeze",
@@ -955,7 +955,7 @@
           "chance": 115
         }
       },
-      "desc": "【结构突变】海妖寒潮音改写为锁定后排双格并同时前拉1格，强制打散远程阵容。",
+      "desc": "【结构突变】塞壬寒歌改写为锁定后排双格并同时前拉1格，强制打散远程阵容。",
       "addEff": {
         "type": "struct_mmx_s1_siren_pull",
         "structKind": "rank_disrupt",
@@ -963,7 +963,7 @@
       },
       "passive": {
         "zh": "海妖诱潮拉·构型",
-        "desc": "【结构突变】海妖寒潮音改写为锁定后排双格并同时前拉1格，强制打散远程阵容。",
+        "desc": "【结构突变】塞壬寒歌改写为锁定后排双格并同时前拉1格，强制打散远程阵容。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "freeze"
@@ -972,7 +972,7 @@
     },
     {
       "id": "mmx_s1_echo_bomb",
-      "zh": "延迟和弦爆",
+      "zh": "余音碎盾",
       "icon": "🔔",
       "color": "#818cf8",
       "elem": "freeze",
@@ -1005,7 +1005,7 @@
     },
     {
       "id": "mmx_s1_harmony_link",
-      "zh": "和声共鸣链",
+      "zh": "潮汐和声",
       "icon": "🎼",
       "color": "#2dd4bf",
       "elem": "freeze",
@@ -1020,7 +1020,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】破浪音波刺同时连结1名队友进入「和声链(2回合)」，海螺每次治疗或减压同步共享给连结队友。",
+      "desc": "【结构突变】螺音穿刺同时连结1名队友进入「和声链(2回合)」，海螺每次治疗或减压同步共享给连结队友。",
       "addEff": {
         "type": "struct_mmx_s1_harmony_link",
         "structKind": "unit_link",
@@ -1028,7 +1028,7 @@
       },
       "passive": {
         "zh": "和声共鸣链·构型",
-        "desc": "【结构突变】破浪音波刺同时连结1名队友进入「和声链(2回合)」，海螺每次治疗或减压同步共享给连结队友。",
+        "desc": "【结构突变】螺音穿刺同时连结1名队友进入「和声链(2回合)」，海螺每次治疗或减压同步共享给连结队友。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "freeze"
@@ -1039,7 +1039,7 @@
   "kimi_moon": [
     {
       "id": "kimi_s1_snipe_rewrite",
-      "zh": "全排月轮狙",
+      "zh": "贯阵月狙",
       "icon": "🌙",
       "color": "#e2e8f0",
       "elem": "sunder",
@@ -1080,7 +1080,7 @@
     },
     {
       "id": "kimi_s1_bounty_bomb",
-      "zh": "悬赏定时印",
+      "zh": "死刑悬赏",
       "icon": "🎯",
       "color": "#facc15",
       "elem": "sunder",
@@ -1113,7 +1113,7 @@
     },
     {
       "id": "kimi_s1_flare_torch",
-      "zh": "信号照明域",
+      "zh": "月辉破隐",
       "icon": "🔦",
       "color": "#fde047",
       "elem": "sunder",
@@ -1147,7 +1147,7 @@
     },
     {
       "id": "kimi_s1_hook_swap",
-      "zh": "钩锁逆向换",
+      "zh": "银钩错位",
       "icon": "🪝",
       "color": "#94a3b8",
       "elem": "sunder",
@@ -1160,7 +1160,7 @@
         "pushSelfBack": 2,
         "pullTargetForward": 2
       },
-      "desc": "【结构突变】撤步银钩锁同时将自己撤至4号位并将目标强拉2格至前排暴露给近战队友。",
+      "desc": "【结构突变】银钩撤步同时将自己撤至4号位并将目标强拉2格至前排暴露给近战队友。",
       "addEff": {
         "type": "struct_kimi_s1_hook_swap",
         "structKind": "rank_disrupt",
@@ -1168,7 +1168,7 @@
       },
       "passive": {
         "zh": "钩锁逆向换·构型",
-        "desc": "【结构突变】撤步银钩锁同时将自己撤至4号位并将目标强拉2格至前排暴露给近战队友。",
+        "desc": "【结构突变】银钩撤步同时将自己撤至4号位并将目标强拉2格至前排暴露给近战队友。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "sunder"
@@ -1177,7 +1177,7 @@
     },
     {
       "id": "kimi_s1_barrage_zone",
-      "zh": "新月弹幕区",
+      "zh": "新月封锁",
       "icon": "🌠",
       "color": "#cbd5e1",
       "elem": "sunder",
@@ -1213,7 +1213,7 @@
   "glm_fox": [
     {
       "id": "fox_s1_ink_trap",
-      "zh": "狐火墨阵格",
+      "zh": "狐火墨阵",
       "icon": "🦊",
       "color": "#f97316",
       "elem": "burn",
@@ -1247,7 +1247,7 @@
     },
     {
       "id": "fox_s1_blackout_torch",
-      "zh": "熄灯暗幕潮",
+      "zh": "熄灯暗幕",
       "icon": "🕯️",
       "color": "#6366f1",
       "elem": "curse",
@@ -1278,7 +1278,7 @@
     },
     {
       "id": "fox_s1_soul_tether",
-      "zh": "九尾窃魂链",
+      "zh": "九尾窃魂",
       "icon": "⛓️",
       "color": "#a855f7",
       "elem": "void",
@@ -1310,7 +1310,7 @@
     },
     {
       "id": "fox_s1_mist_stance",
-      "zh": "幻狐虚实态",
+      "zh": "幻狐迷踪",
       "icon": "🌫️",
       "color": "#818cf8",
       "elem": "void",
@@ -1341,7 +1341,7 @@
     },
     {
       "id": "fox_s1_acupoint_bomb",
-      "zh": "寒霜延时穴",
+      "zh": "寒霜封脉",
       "icon": "❄️",
       "color": "#38bdf8",
       "elem": "freeze",
@@ -1377,7 +1377,7 @@
   "qwen_summon": [
     {
       "id": "qwen_s1_hive_tile",
-      "zh": "蜂巢雷域格",
+      "zh": "感电蜂巢",
       "icon": "🐝",
       "color": "#facc15",
       "elem": "shock",
@@ -1411,7 +1411,7 @@
     },
     {
       "id": "qwen_s1_crossfire_range",
-      "zh": "全域集火网",
+      "zh": "全域集火",
       "icon": "🎯",
       "color": "#38bdf8",
       "elem": "shock",
@@ -1435,7 +1435,7 @@
         ],
         "ignoreGuard": true
       },
-      "desc": "【结构突变】机群集火令改写为无视护卫的全排锁定，强制所有已部署召唤体同时转向该目标。",
+      "desc": "【结构突变】机群集火改写为无视护卫的全排锁定，强制所有已部署召唤体同时转向该目标。",
       "addEff": {
         "type": "struct_qwen_s1_crossfire_range",
         "structKind": "range_rewrite",
@@ -1443,7 +1443,7 @@
       },
       "passive": {
         "zh": "全域集火网·构型",
-        "desc": "【结构突变】机群集火令改写为无视护卫的全排锁定，强制所有已部署召唤体同时转向该目标。",
+        "desc": "【结构突变】机群集火改写为无视护卫的全排锁定，强制所有已部署召唤体同时转向该目标。",
         "mods": {
           "structKind": "range_rewrite",
           "onHitElem": "shock"
@@ -1452,7 +1452,7 @@
     },
     {
       "id": "qwen_s1_pyro_sentry_stance",
-      "zh": "哨兵炮台态",
+      "zh": "烈焰哨阵",
       "icon": "🔥",
       "color": "#fb923c",
       "elem": "burn",
@@ -1486,7 +1486,7 @@
     },
     {
       "id": "qwen_s1_spirit_link",
-      "zh": "灵阵共生链",
+      "zh": "灵阵共生",
       "icon": "🔗",
       "color": "#34d399",
       "elem": "heal",
@@ -1518,7 +1518,7 @@
     },
     {
       "id": "qwen_s1_swarm_bomb",
-      "zh": "蜂群延时核",
+      "zh": "超载蜂群",
       "icon": "💣",
       "color": "#ef4444",
       "elem": "shock",
@@ -1554,7 +1554,7 @@
   "mistral_baguette": [
     {
       "id": "mis_s1_lunge_rewrite",
-      "zh": "长棍穿刺步",
+      "zh": "贯阵突刺",
       "icon": "🥖",
       "color": "#f59e0b",
       "elem": "sunder",
@@ -1572,7 +1572,7 @@
         "targetScopeOverride": "pierce_1_2",
         "swapSelfRank": 1
       },
-      "desc": "【结构突变】恩加德突刺可从3号位突进至1号位，并将攻击改写为穿透敌方前两格的直线突刺。",
+      "desc": "【结构突变】剑锋突刺可从3号位突进至1号位，并将攻击改写为穿透敌方前两格的直线突刺。",
       "addEff": {
         "type": "struct_mis_s1_lunge_rewrite",
         "structKind": "range_rewrite",
@@ -1580,7 +1580,7 @@
       },
       "passive": {
         "zh": "长棍穿刺步·构型",
-        "desc": "【结构突变】恩加德突刺可从3号位突进至1号位，并将攻击改写为穿透敌方前两格的直线突刺。",
+        "desc": "【结构突变】剑锋突刺可从3号位突进至1号位，并将攻击改写为穿透敌方前两格的直线突刺。",
         "mods": {
           "structKind": "range_rewrite",
           "onHitElem": "sunder"
@@ -1589,7 +1589,7 @@
     },
     {
       "id": "mis_s1_waltz_disrupt",
-      "zh": "华尔兹乱舞",
+      "zh": "剑舞乱阵",
       "icon": "⚔️",
       "color": "#fbbf24",
       "elem": "bleed",
@@ -1623,7 +1623,7 @@
     },
     {
       "id": "mis_s1_guillotine_bomb",
-      "zh": "断头台死刑印",
+      "zh": "断首死印",
       "icon": "🪓",
       "color": "#ef4444",
       "elem": "bleed",
@@ -1640,15 +1640,15 @@
           "executeBelowPct": 30
         }
       },
-      "desc": "【结构突变】断头台斩决改为挂上「死刑判决(1回合)」，下回合末无视护甲落下斩首处决。",
+      "desc": "【结构突变】凌空断首斩决改为挂上「死刑判决(1回合)」，下回合末无视护甲落下斩首处决。",
       "addEff": {
         "type": "struct_mis_s1_guillotine_bomb",
         "structKind": "delayed_bomb",
         "mutationId": "mis_s1_guillotine_bomb"
       },
       "passive": {
-        "zh": "断头台死刑印·构型",
-        "desc": "【结构突变】断头台斩决改为挂上「死刑判决(1回合)」，下回合末无视护甲落下斩首处决。",
+        "zh": "凌空断首死刑印·构型",
+        "desc": "【结构突变】凌空断首斩决改为挂上「死刑判决(1回合)」，下回合末无视护甲落下斩首处决。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "bleed"
@@ -1657,7 +1657,7 @@
     },
     {
       "id": "mis_s1_parry_stance",
-      "zh": "剑舞格挡态",
+      "zh": "破锋反制",
       "icon": "🛡️",
       "color": "#38bdf8",
       "elem": "sunder",
@@ -1692,7 +1692,7 @@
     },
     {
       "id": "mis_s1_duel_link",
-      "zh": "决斗挑衅链",
+      "zh": "决斗誓约",
       "icon": "🤺",
       "color": "#c084fc",
       "elem": "sunder",
@@ -1726,7 +1726,7 @@
   "llama_alpaca": [
     {
       "id": "lla_s1_fate_link",
-      "zh": "宿命转嫁链",
+      "zh": "宿命转嫁",
       "icon": "⛓️",
       "color": "#a855f7",
       "elem": "curse",
@@ -1758,7 +1758,7 @@
     },
     {
       "id": "lla_s1_hex_tile",
-      "zh": "剥抗血阵格",
+      "zh": "剥抗血阵",
       "icon": "🩸",
       "color": "#e11d48",
       "elem": "curse",
@@ -1792,7 +1792,7 @@
     },
     {
       "id": "lla_s1_martyr_rewrite",
-      "zh": "全排蚀命渡",
+      "zh": "全阵蚀命",
       "icon": "💜",
       "color": "#c084fc",
       "elem": "heal",
@@ -1828,7 +1828,7 @@
     },
     {
       "id": "lla_s1_pact_torch",
-      "zh": "血咒熄灯契",
+      "zh": "绝暗血契",
       "icon": "🕯️",
       "color": "#7c3aed",
       "elem": "curse",
@@ -1859,7 +1859,7 @@
     },
     {
       "id": "lla_s1_doom_bomb",
-      "zh": "厄运延时咒",
+      "zh": "厄运终咒",
       "icon": "⏳",
       "color": "#f43f5e",
       "elem": "curse",
@@ -1895,7 +1895,7 @@
   "mimo_jester": [
     {
       "id": "mimo_s1_charm_link",
-      "zh": "魅惑傀儡链",
+      "zh": "魅惑傀儡",
       "icon": "💋",
       "color": "#f472b6",
       "elem": "curse",
@@ -1927,7 +1927,7 @@
     },
     {
       "id": "mimo_s1_encore_stance",
-      "zh": "安可双拍态",
+      "zh": "聚光安可",
       "icon": "🎭",
       "color": "#ec4899",
       "elem": "light",
@@ -1958,7 +1958,7 @@
     },
     {
       "id": "mimo_s1_knife_shuffle",
-      "zh": "杂耍乱阵刀",
+      "zh": "飞刀乱阵",
       "icon": "🗡️",
       "color": "#fb7185",
       "elem": "bleed",
@@ -1991,7 +1991,7 @@
     },
     {
       "id": "mimo_s1_perfume_tile",
-      "zh": "迷香幻雾格",
+      "zh": "迷香幻雾",
       "icon": "🌸",
       "color": "#f9a8d4",
       "elem": "void",
@@ -2025,7 +2025,7 @@
     },
     {
       "id": "mimo_s1_finale_bomb",
-      "zh": "谢幕礼花弹",
+      "zh": "谢幕焰火",
       "icon": "🎆",
       "color": "#f43f5e",
       "elem": "burn",
@@ -2197,7 +2197,7 @@
       "🌊 潮墙格 2回合反震",
       "⬅️ 受击击退1格"
     ],
-    "loopShort": "【潮墙护阵】水幕潮墙盾在受护格立2回合潮墙格，敌方命中该格必吃浪涌反震并击退1格",
+    "loopShort": "【潮墙护阵】渊潮壁垒在受护格立2回合潮墙格，敌方命中该格必吃浪涌反震并击退1格",
     "tradeoffShort": "代价：潮墙重锚负重，速度-1",
     "tradeoffMods": {
       "spd": -1
@@ -2210,7 +2210,7 @@
       "🌀 鲸尾拖拉 2格",
       "🎯 射程延展3位"
     ],
-    "loopShort": "【漩涡强曳】惊涛鲸尾斩探至3号位将后排强拖2格贴脸，撞入前排格区即触发潮汐压制",
+    "loopShort": "【漩涡强曳】沧澜尾击探至3号位将后排强拖2格贴脸，撞入前排格区即触发潮汐压制",
     "tradeoffShort": "代价：漩涡摆尾露绽，闪避-6",
     "tradeoffMods": {
       "dodge": -6
@@ -2223,7 +2223,7 @@
       "🧊 潜冰雷 2回合延时",
       "❄️ 邻格溅射冻结"
     ],
-    "loopShort": "【潜冰延时】深海深海寒流扫在敌脚下埋2回合潜冰引信，归零冻结目标并波及左右相邻格位",
+    "loopShort": "【潜冰延时】深渊寒潮在敌脚下埋2回合潜冰引信，归零冻结目标并波及左右相邻格位",
     "tradeoffShort": "代价：潜冰盲埋校准慢，命中-4",
     "tradeoffMods": {
       "acc": -4
@@ -2262,7 +2262,7 @@
       "🦅 滞空态 挡近战",
       "🌋 熔岩格 2回合灼烧"
     ],
-    "loopShort": "【龙翼升空】炽翼龙息焰升空切换滞空态抵挡近战，并在目标脚下铺设2回合持续灼烧的熔岩格",
+    "loopShort": "【龙翼升空】炽焰龙息升空切换滞空态抵挡近战，并在目标脚下铺设2回合持续灼烧的熔岩格",
     "tradeoffShort": "代价：滞空迎风目标显眼，闪避-7",
     "tradeoffMods": {
       "dodge": -7
@@ -2288,7 +2288,7 @@
       "💣 余烬核 1回合延时",
       "💥 推拉提前引爆"
     ],
-    "loopShort": "【移位引核】逆鳞坠天爆在目标体内埋设1回合余烬核，倒计时内被推拉移位即刻提前引爆",
+    "loopShort": "【移位引核】陨翼坠击在目标体内埋设1回合余烬核，倒计时内被推拉移位即刻提前引爆",
     "tradeoffShort": "代价：余烬蓄势引爆偏慢，速度-1且命中-3",
     "tradeoffMods": {
       "spd": -1,
@@ -2315,7 +2315,7 @@
       "🔥 熔壳格 2回合护身",
       "🛡️ 触碰必吃灼烧"
     ],
-    "loopShort": "【熔壳护格】腾空龙鳞甲在自身脚下铺设2回合熔壳格，任何近战触碰龙娘的敌人必吃灼烧",
+    "loopShort": "【熔壳护格】龙鳞壁垒在自身脚下铺设2回合熔壳格，任何近战触碰龙娘的敌人必吃灼烧",
     "tradeoffShort": "代价：熔壳凝甲倾注守势，直伤-6%",
     "tradeoffMods": {
       "dmgPct": -6
@@ -2328,7 +2328,7 @@
       "🔦 燃炬-25火把",
       "☀️ 无甲全排射线"
     ],
-    "loopShort": "【燃炬贯罚】焚典日冕罚直耗25点全局火把，改写为无视护甲与站位限制的全排神罚射线",
+    "loopShort": "【燃炬贯罚】日冕裁决直耗25点全局火把，改写为无视护甲与站位限制的全排神罚射线",
     "tradeoffShort": "代价：燃炬孤注灼身，腐蚀抗性-15%",
     "tradeoffMods": {
       "res_blight": -15
@@ -2341,7 +2341,7 @@
       "🩸 燃血10% +35光",
       "👁️ 全排剥除潜行"
     ],
-    "loopShort": "【血燃强光】燃血明炬照献祭10%当前生命瞬拉+35全局火把，并剥除敌方全体潜行状态",
+    "loopShort": "【血燃强光】燃血圣灯献祭10%当前生命瞬拉+35全局火把，并剥除敌方全体潜行状态",
     "tradeoffShort": "代价：血燃耀域透支生机，最大生命-6%",
     "tradeoffMods": {
       "maxHpPct": -6
@@ -2354,7 +2354,7 @@
       "🌞 日冕格 2回合前排",
       "🎯 踏入灼烧+标记"
     ],
-    "loopShort": "【日冕种格】向阳齐燃火在敌方1-2号位种下2回合日冕格，敌方踏入或被推入即挂灼烧与标记",
+    "loopShort": "【日冕种格】阳炎花雨在敌方1-2号位种下2回合日冕格，敌方踏入或被推入即挂灼烧与标记",
     "tradeoffShort": "代价：日冕立阵步履沉缓，速度-1且闪避-4",
     "tradeoffMods": {
       "spd": -1,
@@ -2394,7 +2394,7 @@
       "☀️ 昼阳态 切换",
       "⚡ 穿透1+3号位"
     ],
-    "loopShort": "【昼阳星贯】昼阳破晓刺切换昼阳形态，将技能改写为穿透敌方1+3号位的直线星光贯刺",
+    "loopShort": "【昼阳星贯】破晓利爪切换昼阳形态，将技能改写为穿透敌方1+3号位的直线星光贯刺",
     "tradeoffShort": "代价：昼阳亮影舍弃潜匿，闪避-5",
     "tradeoffMods": {
       "dodge": -5
@@ -2446,7 +2446,7 @@
       "🔗 星索链 绑双敌",
       "✨ 反应40%溅射"
     ],
-    "loopShort": "【双子星链】双星牵引索将两名敌人绑成2回合星索链，任一触发元素反应另一名同步吃40%溅射",
+    "loopShort": "【双子星链】双星锁链将两名敌人绑成2回合星索链，任一触发元素反应另一名同步吃40%溅射",
     "tradeoffShort": "代价：星索分流牵扯单体，直伤-5%",
     "tradeoffMods": {
       "dmgPct": -5
@@ -2459,7 +2459,7 @@
       "🩸 鲜血链 2回合绑敌",
       "♻️ 45%受击转嫁"
     ],
-    "loopShort": "【鲜血透支】红酒血幕洒将自身与目标绑为2回合鲜血链接：敌掉血己回血，自身受击45%转嫁目标",
+    "loopShort": "【鲜血透支】血宴幕帘将自身与目标绑为2回合鲜血链接：敌掉血己回血，自身受击45%转嫁目标",
     "tradeoffShort": "代价：鲜血转嫁排斥外疗，治疗效果-18%",
     "tradeoffMods": {
       "healPct": -18
@@ -2499,7 +2499,7 @@
       "🦇 蝠群态 后撤2格",
       "🏹 全排血蝠穿透"
     ],
-    "loopShort": "【蝠群虚化】沸血反击斩切换蝠群形态并后撤2格，期间所有咬击改写为全排远程血蝠穿透",
+    "loopShort": "【蝠群虚化】沸血反击切换蝠群形态并后撤2格，期间所有咬击改写为全排远程血蝠穿透",
     "tradeoffShort": "代价：蝠群虚化削弱体魄，护甲-4且最大生命-5%",
     "tradeoffMods": {
       "prot": -4,
@@ -2513,7 +2513,7 @@
       "🪝 3位拽前1格",
       "🩸 流血续杯血链"
     ],
-    "loopShort": "【噬喉拖咬】燃血利牙咬探至3号位将猎物拖前1格，若目标正流血则额外为鲜血链接续杯1回合",
+    "loopShort": "【噬喉拖咬】猩红噬咬探至3号位将猎物拖前1格，若目标正流血则额外为鲜血链接续杯1回合",
     "tradeoffShort": "代价：噬喉拽杀透支血契，最大生命-8%",
     "tradeoffMods": {
       "maxHpPct": -8
@@ -2580,7 +2580,7 @@
       "🔗 和声链 2回合队友",
       "💚 治疗减压同步享"
     ],
-    "loopShort": "【和声共振】破浪音波刺连结1名队友入2回合和声链，海螺每次治疗或减压同步共享给该队友",
+    "loopShort": "【和声共振】螺音穿刺连结1名队友入2回合和声链，海螺每次治疗或减压同步共享给该队友",
     "tradeoffShort": "代价：和声共链专注辅唱，直伤-7%",
     "tradeoffMods": {
       "dmgPct": -7
@@ -2619,7 +2619,7 @@
       "🔦 拉升+25火把",
       "🌕 后排聚光破潜行"
     ],
-    "loopShort": "【信号聚光】月光照明弹瞬拉+25全局火把并在敌后排立2回合聚光格，彻底破除潜行与闪避",
+    "loopShort": "【信号聚光】月辉照明瞬拉+25全局火把并在敌后排立2回合聚光格，彻底破除潜行与闪避",
     "tradeoffShort": "代价：月光聚域照亮自身，闪避-8",
     "tradeoffMods": {
       "dodge": -8
@@ -2712,7 +2712,7 @@
       "❄️ 霜穴引信 2回合",
       "🛑 归零冻结断蓄力"
     ],
-    "loopShort": "【点穴霜爆】寒霜点穴在敌体内封入2回合霜穴引信，倒计时归零立刻冻结并打断敌方蓄力",
+    "loopShort": "【点穴霜爆】霜尾点穴在敌体内封入2回合霜穴引信，倒计时归零立刻冻结并打断敌方蓄力",
     "tradeoffShort": "代价：寒霜延时凝滞步态，速度-1且灼烧抗性-10%",
     "tradeoffMods": {
       "spd": -1,
@@ -2822,7 +2822,7 @@
       "⚖️ 死刑印 1回合延时",
       "🗡️ 下回合无甲斩首"
     ],
-    "loopShort": "【断头判决】断头台处决改为挂上1回合死刑判决，下回合末无视护甲落下斩首处决一击",
+    "loopShort": "【断头判决】凌空断首处决改为挂上1回合死刑判决，下回合末无视护甲落下斩首处决一击",
     "tradeoffShort": "代价：断头死刑蓄势偏慢，速度-1且命中-4",
     "tradeoffMods": {
       "spd": -1,
@@ -3323,6 +3323,88 @@
       : HERO_STAGE1_STYLES.gpt_dragon;
   }
 
+
+  // === M6_B99_R262: Complete EN Localization for Stage-1 Primitives, Tags, Loops & Tradeoffs ===
+  const EVO_TAG_EN = Object.freeze({
+    '格位结界': 'Tile Zone',
+    '强制换位': 'Forced Shift',
+    '延迟引信': 'Delayed Fuse',
+    '实体链接': 'Entity Link',
+    '射程改写': 'Range Rewrite',
+    '双态切换': 'Dual Stance',
+    '火把交易': 'Torch Pact',
+    '格位陷阱': 'Tile Trap',
+    '灵魂链接': 'Soul Link',
+    '格位部署': 'Tile Deploy',
+    '实体联动': 'Entity Sync',
+    '决斗链接': 'Duel Link',
+    '负面转嫁': 'Debuff Transfer',
+    '傀儡链接': 'Puppet Link',
+  });
+
+  const S1_SPEC_EN = Object.freeze({
+    whale_s1_tidewall: { en: 'Tidewall Bulwark', role: 'Tidewall Recoil', loop: 'Waterwall Shield deploys a 2-rd Tidewall tile; attackers suffer recoil and Push 1.', trade: 'Cost: Heavy tide anchor, SPD -1', statuses: ['🌊 Tidewall Tile (2rd)', '⬅️ On-Hit Push 1'] },
+    whale_s1_abyss_pull: { en: 'Maelstrom Drag', role: 'Vortex Pull', loop: 'Tail Cleave extends to Rank 3 and yanks backline foes forward 2 ranks.', trade: 'Cost: Wide tail swing, Dodge -6', statuses: ['🌀 Pull 2 Ranks', '🎯 Range +Rank 3'] },
+    whale_s1_frost_mine: { en: 'Subzero Undertow', role: 'Frost Fuse', loop: 'Deep Chill plants a 2-rd Frost Mine that detonates to Freeze target + adjacent tiles.', trade: 'Cost: Blind fuse aim, ACC -4', statuses: ['🧊 Frost Mine (2rd)', '❄️ Adjacent Freeze'] },
+    whale_s1_martyr_link: { en: 'Tidal Martyrdom', role: 'Tidal Link', loop: 'Penance Pact links an ally for 2rd (50% shared DMG) and converts 1 ally debuff into Shield.', trade: 'Cost: Shared dread, Stress Taken +8%', statuses: ['🔗 50% Shared DMG', '🛡️ Debuff to Shield'] },
+    whale_s1_backline_tea: { en: 'Tidal Purge', role: 'Tide Surge', loop: 'Tidal Surge reaches all ranks to cleanse and pressure backline targets.', trade: 'Cost: Vanguard rush, Armor -4', statuses: ['🌊 Full-Rank Reach', '✨ Tide Cleanse'] },
+    dragon_s1_sky_stance: { en: 'Skyborne Breath', role: 'Aerial Breath', loop: 'Toggles Aerial Stance to rain Dragonfire across multiple ranks from above.', trade: 'Cost: Exposed aloft, Dodge -7', statuses: ['🐉 Aerial Stance', '🔥 Wide Breath'] },
+    dragon_s1_meteor_dive: { en: 'Meteor Cataclysm', role: 'Meteor Slam', loop: 'Toggles Dive Stance to slam frontline foes with heavy stagger and AoE Burn.', trade: 'Cost: Cracked scales, Armor -5', statuses: ['☄️ Dive Stance', '💥 Frontline Slam'] },
+    dragon_s1_cinder_bomb: { en: 'Cinder Brand', role: 'Cinder Fuse', loop: 'Implants a delayed Cinder Core that erupts into heavy Burn across adjacent ranks.', trade: 'Cost: Slow ignition, SPD -1 & ACC -3', statuses: ['💣 Cinder Fuse (2rd)', '🔥 AoE Eruption'] },
+    dragon_s1_roar_scatter: { en: 'Shatter Roar', role: 'Scatter Roar', loop: 'Dragon Roar shatters enemy formation with forced Shuffle and Push.', trade: 'Cost: Heavy recovery, SPD -2', statuses: ['🐲 Formation Shuffle', '⬅️ Forced Push'] },
+    dragon_s1_molten_tile: { en: 'Molten Carapace', role: 'Molten Zone', loop: 'Deploys a Molten Tile that sears attackers and vents Stress into Armor.', trade: 'Cost: Defensive posture, Direct DMG -6%', statuses: ['🌋 Molten Tile', '🛡️ Thorns Burn'] },
+    flame_s1_torch_smite: { en: 'Torchburn Smite', role: 'Torch Smite', loop: 'Spends Torchlight to unleash Armor-Piercing radiant judgment.', trade: 'Cost: Self-scorch, Blight RES -15%', statuses: ['🔥 Torch Spend', '⚔️ Armor Pierce'] },
+    flame_s1_blood_beacon: { en: 'Bloodlit Beacon', role: 'Blood Beacon', loop: 'Sacrifices vitality to surge Torchlight and empower radiant team buffs.', trade: 'Cost: Life drain, Max HP -6%', statuses: ['🩸 Torch Surge', '✨ Radiant Aura'] },
+    flame_s1_sun_tile: { en: 'Corona Sanctum', role: 'Corona Zone', loop: 'Consecrates an enemy tile with Solar Fire that burns anyone stepping on it.', trade: 'Cost: Heavy stance, SPD -1 & Dodge -4', statuses: ['☀️ Corona Tile', '🔥 Turn-Start Burn'] },
+    flame_s1_delayed_pyre: { en: 'Sacred Pyre', role: 'Sacred Fuse', loop: 'Marks target with a Sacred Pyre fuse that detonates with radiant AoE Burn.', trade: 'Cost: Dispersed focus, CRIT -4%', statuses: ['🕯️ Pyre Fuse (2rd)', '🔥 Radiant Blast'] },
+    flame_s1_hearth_link: { en: 'Hearthlight Pact', role: 'Hearth Link', loop: 'Links party morale to share Stress relief and radiant protection.', trade: 'Cost: Split light, Heal Power -15%', statuses: ['🔗 Stress Share', '💛 Hearth Ward'] },
+    cat_s1_solar_form: { en: 'Solar Pierce', role: 'Solar Pierce', loop: 'Toggles Solar Stance for relentless piercing strikes that ignore Guard.', trade: 'Cost: Drops stealth, Dodge -5', statuses: ['☀️ Solar Stance', '🎯 Pierce Guard'] },
+    cat_s1_lunar_form: { en: 'Lunar Veil', role: 'Lunar Snipe', loop: 'Toggles Lunar Stance to snipe from Stealth with amplified Shock bursts.', trade: 'Cost: Mental strain, Stress Taken +10%', statuses: ['🌙 Lunar Stance', '⚡ Stealth Snipe'] },
+    cat_s1_phase_swap: { en: 'Phase Mirage', role: 'Mirage Shift', loop: 'Blinks across ranks leaving an astral mirage that disrupts enemy positioning.', trade: 'Cost: Split form, Max HP -7%', statuses: ['✨ Mirage Clone', '🔄 Phase Swap'] },
+    cat_s1_rift_bomb: { en: 'Rift Singularity', role: 'Rift Fuse', loop: 'Plants a Dimensional Fold charge that detonates and scrambles enemy ranks.', trade: 'Cost: Light frame, Armor -3', statuses: ['🌀 Rift Fuse (2rd)', '🔀 Rank Scramble'] },
+    cat_s1_twin_tether: { en: 'Twin-Star Resonance', role: 'Star Tether', loop: 'Tethers two enemies so single-target strikes splash cosmic DMG between them.', trade: 'Cost: Split focus, Direct DMG -5%', statuses: ['🔗 Damage Splash', '✨ Twin Link'] },
+    vamp_s1_blood_tether: { en: 'Sanguine Overdraft', role: 'Blood Link', loop: 'Tethers a foe to siphon vitality and transfer incoming wounds.', trade: 'Cost: Rejects aid, Heal Received -18%', statuses: ['🩸 Life Siphon', '🔗 Wound Transfer'] },
+    vamp_s1_crimson_trap: { en: 'Crimson Mire', role: 'Blood Pool', loop: 'Floods an enemy tile with Crimson Blood that inflicts Bleed and heals self.', trade: 'Cost: Fears holy fire, Burn RES -15%', statuses: ['🩸 Crimson Tile', '💚 Blood Leech'] },
+    vamp_s1_clot_bomb: { en: 'Coagulate Verdict', role: 'Clot Fuse', loop: 'Injects a delayed Blood Clot that detonates all Bleed stacks at once.', trade: 'Cost: Slow chant, SPD -1 & Burn RES -12%', statuses: ['💣 Clot Fuse (2rd)', '🩸 Bleed Detonate'] },
+    vamp_s1_bat_stance: { en: 'Bat Swarm Veil', role: 'Bat Swarm', loop: 'Toggles Bat Form for ranged backline pierce and agile repositioning.', trade: 'Cost: Frail swarm, Armor -4 & Max HP -5%', statuses: ['🦇 Swarm Stance', '🎯 Backline Pierce'] },
+    vamp_s1_fang_pull: { en: 'Throatfang Drag', role: 'Fang Pull', loop: 'Hooks backline prey forward into melee range with guaranteed Bleed.', trade: 'Cost: Blood pact, Max HP -8%', statuses: ['🩸 Pull Forward', '🦷 Heavy Bleed'] },
+    mmx_s1_sonic_zone: { en: 'Resonance Field', role: 'Sonic Zone', loop: 'Establishes a Sonic Zone that amplifies Freeze/Shock reactions on that tile.', trade: 'Cost: Vocal strain, Max HP -5%', statuses: ['🎵 Sonic Tile', '⚡ Reaction Amp'] },
+    mmx_s1_duo_stance: { en: 'Forte-Piano Cadence', role: 'Tempo Stance', loop: 'Alternates Forte (Armor Break) and Piano (Stress Relief) stances each cast.', trade: 'Cost: Split cadence, Heal Power -16%', statuses: ['🎼 Dual Tempo', '🛡️ Sunder / Calm'] },
+    mmx_s1_siren_pull: { en: 'Siren Undertow', role: 'Siren Pull', loop: 'Lures backline foes forward with hypnotic song and strips Dodge.', trade: 'Cost: Exposed pose, Armor -4 & Dodge -4', statuses: ['🌊 Siren Pull', '🎯 Dodge Break'] },
+    mmx_s1_echo_bomb: { en: 'Resonant Shatter', role: 'Chord Fuse', loop: 'Sustains a Delayed Chord that shatters enemy guards after 2 rounds.', trade: 'Cost: Slower beat, SPD -1 & CRIT -3%', statuses: ['🎵 Chord Fuse (2rd)', '💥 Guard Break'] },
+    mmx_s1_harmony_link: { en: 'Harmonic Chorus', role: 'Chorus Link', loop: 'Links allies in harmony to echo healing and Stress relief across the squad.', trade: 'Cost: Support focus, Direct DMG -7%', statuses: ['🔗 Echo Heal', '🎶 Stress Relief'] },
+    kimi_s1_snipe_rewrite: { en: 'Full-Rank Snipe', role: 'Omni Snipe', loop: 'Rewrites targeting to snipe any enemy rank (1-4) with high CRIT precision.', trade: 'Cost: Long-range drift, ACC -5', statuses: ['🌙 Any-Rank Snipe', '🎯 High Precision'] },
+    kimi_s1_bounty_bomb: { en: 'Bounty Warrant', role: 'Bounty Fuse', loop: 'Places a Timed Bounty Mark that detonates for massive execute damage.', trade: 'Cost: Finisher bias, CRIT DMG -12%', statuses: ['🎯 Bounty Fuse', '💥 Execute Burst'] },
+    kimi_s1_flare_torch: { en: 'Moonflare Reveal', role: 'Flare Beacon', loop: 'Ignites a Moonflare to surge Torchlight and expose all Stealthed foes.', trade: 'Cost: Self-lit, Dodge -8', statuses: ['🔥 Torch Surge', '👁️ Anti-Stealth'] },
+    kimi_s1_hook_swap: { en: 'Grapple Invert', role: 'Grapple Swap', loop: 'Grapples enemies to invert their ranks while vaulting to safety.', trade: 'Cost: Light armor, Armor -5', statuses: ['🪝 Rank Invert', '🔄 Backstep'] },
+    kimi_s1_barrage_zone: { en: 'Crescent Lockdown', role: 'Barrage Zone', loop: 'Locks down an enemy tile with suppressing moonlight volleys.', trade: 'Cost: Braced stance, SPD -1 & DMG -4%', statuses: ['🌙 Barrage Tile', '🎯 Suppress Fire'] },
+    fox_s1_ink_trap: { en: 'Foxfire Ink Trap', role: 'Ink Trap', loop: 'Paints an Ink Trap tile that ignites Foxfire Burn when triggered.', trade: 'Cost: Thin guard, Bleed RES -15%', statuses: ['🦊 Ink Tile Trap', '🔥 Foxfire Burn'] },
+    fox_s1_blackout_torch: { en: 'Blackout Veil', role: 'Blackout Veil', loop: 'Dims Torchlight to empower dark-state ambush damage and Stealth.', trade: 'Cost: Mind strain, Stress Taken +9%', statuses: ['🌑 Torch Drain', '👻 Stealth Amp'] },
+    fox_s1_soul_tether: { en: 'Nine-Tail Siphon', role: 'Soul Link', loop: 'Links target souls to siphon buffs and mirror Curse/Burn damage.', trade: 'Cost: Frail vessel, Max HP -6% & Armor -3', statuses: ['🔗 Soul Siphon', '✨ Buff Steal'] },
+    fox_s1_mist_stance: { en: 'Mirage Fox', role: 'Mirage Stance', loop: 'Toggles Illusion Stance, leaving a decoy that absorbs the next strike.', trade: 'Cost: Split focus, Direct DMG -4%', statuses: ['🦊 Illusion Stance', '🛡️ Decoy Evade'] },
+    fox_s1_acupoint_bomb: { en: 'Frost Meridian', role: 'Acupoint Fuse', loop: 'Seals an enemy meridian with a delayed Frost-Curse detonation.', trade: 'Cost: Slow step, SPD -1 & Burn RES -10%', statuses: ['❄️ Meridian Fuse', '☠️ Delayed Freeze'] },
+    qwen_s1_hive_tile: { en: 'Volt Hive Zone', role: 'Hive Zone', loop: 'Deploys a Thunder Hive tile that shocks any enemy acting on it.', trade: 'Cost: Remote focus, Dodge -5 & Armor -3', statuses: ['🐝 Hive Tile', '⚡ Shock Relay'] },
+    qwen_s1_crossfire_range: { en: 'Omni Crossfire', role: 'Crossfire Net', loop: 'Expands drone targeting to lock onto all enemy ranks simultaneously.', trade: 'Cost: Wide spread, CRIT -5%', statuses: ['🎯 All-Rank Lock', '⚡ Volley Net'] },
+    qwen_s1_pyro_sentry_stance: { en: 'Pyro Overwatch', role: 'Sentry Stance', loop: 'Anchors into Sentry Mode to fire automatic Burn/Shock overwatch volleys.', trade: 'Cost: Heavy setup, SPD -2 & Dodge -5', statuses: ['🤖 Sentry Stance', '🔥 Overwatch'] },
+    qwen_s1_spirit_link: { en: 'Matrix Symbiosis', role: 'Matrix Link', loop: 'Links ally drones to share Shields and trigger synchronized follow-up heals.', trade: 'Cost: Shared core, Max HP -5% & Heal -12%', statuses: ['🔗 Shield Sync', '💚 Drone Aid'] },
+    qwen_s1_swarm_bomb: { en: 'Overcharge Swarm', role: 'Swarm Fuse', loop: 'Attaches an Overcharge Drone that detonates in an AoE Shock wave.', trade: 'Cost: Mental load, Stress RES -6', statuses: ['💣 Swarm Fuse', '⚡ AoE Shock'] },
+    mis_s1_lunge_rewrite: { en: 'Piercing Lunge', role: 'Piercing Lunge', loop: 'Rewrites lunge range to skewer through frontline into Rank 3.', trade: 'Cost: Overextend, Dodge -6 & Bleed RES -10%', statuses: ['🥖 Piercing Reach', '⚔️ Forward Lunge'] },
+    mis_s1_waltz_disrupt: { en: 'Waltz Disruptor', role: 'Waltz Shift', loop: 'Spins through enemy lines, shuffling formations and applying Bleed.', trade: 'Cost: Light poise, Armor -4 & CRIT DMG -10%', statuses: ['💃 Rank Shuffle', '🩸 Dancing Cut'] },
+    mis_s1_guillotine_bomb: { en: 'Sky-Guillotine Seal', role: 'Guillotine Fuse', loop: 'Marks target for delayed execution that scales with missing HP.', trade: 'Cost: Heavy windup, SPD -1 & ACC -4', statuses: ['⚔️ Execute Fuse', '💥 Missing-HP Burst'] },
+    mis_s1_parry_stance: { en: 'Blade-Dance Parry', role: 'Parry Stance', loop: 'Toggles Riposte Stance to parry incoming blows with counter-strikes.', trade: 'Cost: Guard focus, DMG -6% & SPD -1', statuses: ['🛡️ Parry Stance', '⚔️ Riposte Counter'] },
+    mis_s1_duel_link: { en: 'Duelist Oath', role: 'Duel Link', loop: 'Locks a rival into a 1v1 duel, intercepting their attacks with Riposte.', trade: 'Cost: Tunnel vision, CRIT -4% & Dodge -4', statuses: ['🔗 Duel Lock', '⚔️ Riposte Intercept'] },
+    lla_s1_fate_link: { en: 'Fate Transfer', role: 'Fate Transfer', loop: 'Links an enemy to transfer party debuffs and Stress backlash onto them.', trade: 'Cost: Mind backlash, Stress Taken +12%', statuses: ['🔗 Debuff Transfer', '☠️ Stress Mirror'] },
+    lla_s1_hex_tile: { en: 'Blood-Hex Field', role: 'Hex Tile', loop: 'Curses an enemy tile to strip elemental resistances every round.', trade: 'Cost: Blood toll, Max HP -8% & Bleed RES -12%', statuses: ['🩸 Hex Tile', '⬇️ RES Strip'] },
+    lla_s1_martyr_rewrite: { en: 'Full-Rank Siphon', role: 'Siphon Rite', loop: 'Extends soul-drain reach across all ranks to cleanse and leech vitality.', trade: 'Cost: Toxic load, Blight RES -16%', statuses: ['🌑 Full-Rank Drain', '💚 Soul Leech'] },
+    lla_s1_pact_torch: { en: 'Blackout Bloodpact', role: 'Blackout Pact', loop: 'Extinguishes Torchlight to unleash catastrophic Curse/Blight amplification.', trade: 'Cost: Resolve toll, Stress RES -10', statuses: ['🌑 Torch Pact', '☠️ Curse Surge'] },
+    lla_s1_doom_bomb: { en: 'Doom Curse', role: 'Doom Fuse', loop: 'Plants a ticking Doom Curse that erupts into heavy Blight and Stress.', trade: 'Cost: Seals holy aid, Heal Power -14%', statuses: ['💣 Doom Fuse (2rd)', '☠️ Blight Eruption'] },
+    mimo_s1_charm_link: { en: 'Puppet Charm', role: 'Puppet Link', loop: 'Strings enemies together so debuffs and displacement echo between them.', trade: 'Cost: Light attire, Armor -5 & Stress RES -6', statuses: ['🎭 Puppet Link', '🔀 Echo Debuff'] },
+    mimo_s1_encore_stance: { en: 'Spotlight Encore', role: 'Encore Stance', loop: 'Toggles Spotlight Stance to grant party CRIT/Stress buffs on every beat.', trade: 'Cost: Draws focus, Dodge -6 & Stress Taken +8%', statuses: ['🎪 Encore Stance', '✨ Party CRIT'] },
+    mimo_s1_knife_shuffle: { en: 'Juggler Shuffle', role: 'Knife Shuffle', loop: 'Hurls juggling daggers that scramble enemy ranks and inflict Bleed.', trade: 'Cost: Wide scatter, ACC -5 & CRIT DMG -10%', statuses: ['🗡️ Rank Shuffle', '🩸 Bleed Volley'] },
+    mimo_s1_perfume_tile: { en: 'Mirage Perfume', role: 'Mirage Tile', loop: 'Shrouds an enemy tile in dizzying mist that lowers ACC and Dodge.', trade: 'Cost: Trickster bias, DMG -7% & Max HP -5%', statuses: ['🌫️ Mirage Tile', '😵 Blind / Daze'] },
+    mimo_s1_finale_bomb: { en: 'Finale Pyre', role: 'Finale Fuse', loop: 'Primes a grand Finale charge that detonates in an explosive curtain call.', trade: 'Cost: Grand windup, SPD -1 & CRIT -5%', statuses: ['🎆 Finale Fuse', '💥 Curtain Burst'] },
+  });
+
   function getStyleSpec(heroId, s1Idx, s2Idx) {
     const list = getHeroStage1List(heroId);
     const n1 = (s1Idx === null || s1Idx === undefined || s1Idx === '') ? NaN : Number(s1Idx);
@@ -3342,13 +3424,24 @@
     const effMech = uCard
       ? { id: `${heroId}_s1_${s1Idx}`, loopZh: uCard.loopShort, tradeoffZh: uCard.tradeoffShort, tradeoffMods: Object.assign({}, activeTradeoffMods) }
       : { id: doctrineId, loopZh: s1.desc || '', tradeoffZh: '', tradeoffMods: {} };
+    const _s1En = S1_SPEC_EN[s1.id] || null;
+    const _tagEn = EVO_TAG_EN[s1.tag] || s1.tag || 'Doctrine';
+    const _s1TitleEn = (_s1En && _s1En.en) || _tagEn;
+    const _s1LoopEn = (_s1En && _s1En.loop) || `[${_tagEn}] Structural skill mutation.`;
+    const _s1TradeEn = (_s1En && _s1En.trade) || '';
+    const _s1RoleEn = (_s1En && _s1En.role) || _tagEn;
+    const _s1StatusesEn = (_s1En && Array.isArray(_s1En.statuses)) ? _s1En.statuses.slice() : [_tagEn];
     const makeHook = (kIdx, s2Obj) => ({
       id: uCard ? `${heroId}_s1_${s1Idx}` : doctrineId,
       roleTag: effBadge.roleTag,
+      roleTagEn: _s1RoleEn,
       roleColor: effBadge.roleColor,
       tacticalStatuses: (effBadge.statuses || []).slice(),
+      tacticalStatusesEn: _s1StatusesEn,
       loopShort: effMech.loopZh,
+      loopShortEn: _s1LoopEn,
       tradeoffShort: effMech.tradeoffZh,
+      tradeoffShortEn: _s1TradeEn,
       tradeoffMods: Object.assign({}, activeTradeoffMods),
       s2Synergy: (s2Obj && s2Obj.synergyHook)
         ? (_isEvoS2En() ? `[${s2Obj.tag || 'Stage 2'} Synergy] ${s2Obj.synergyHook}` : `【${s2Obj.zh || '二阶'}联动】${s2Obj.synergyHook}`)
@@ -3366,10 +3459,12 @@
         s2Idx: null,
         id: `${heroId}_s1_${s1.id}`,
         zh: s1.zh,
+        en: _s1TitleEn,
         icon: s1.icon,
         color: s1.color,
         elem: s1.elem,
         tag: s1.tag,
+        tagEn: _tagEn,
         doctrineId,
         doctrineZh: doctrine.zh,
         doctrineSummary: uCard ? `${uCard.loopShort}（${uCard.tradeoffShort}）` : `${doctrine.summary} ｜ ${effMech.loopZh}`,
@@ -3381,8 +3476,15 @@
         targetSkillIdx: s1.targetSkillIdx,
         mutation: s1.mutation,
         desc: s1.desc,
+        descEn: _s1LoopEn,
         addEff: s1.addEff,
-        passive: { zh: s1.passive.zh, desc: uCard ? `${uCard.loopShort}（${uCard.tradeoffShort}）` : `${s1.passive.desc}`, mods: s1Mods },
+        passive: {
+          zh: s1.passive.zh,
+          en: _s1TitleEn + ' Form',
+          desc: uCard ? `${uCard.loopShort}（${uCard.tradeoffShort}）` : `${s1.passive.desc}`,
+          descEn: _s1TradeEn ? `${_s1LoopEn} (${_s1TradeEn})` : _s1LoopEn,
+          mods: s1Mods,
+        },
       };
     }
     const s2 = getStage2QualitativeBranch(heroId, s2Idx);
@@ -3397,10 +3499,13 @@
       s2Idx: s2.idx,
       id: `${heroId}_s2_${s1.id}_${s2.key}`,
       zh: `${s1.zh}${s2.suffix}`,
+      en: `${_s1TitleEn}${s2.suffix && !/[\u4e00-\u9fff]/.test(s2.suffix) ? s2.suffix : (' · ' + (s2.tag && !/[\u4e00-\u9fff]/.test(s2.tag) ? s2.tag : 'Apex'))}`,
       icon: s1.icon,
       color: s1.color,
       elem: s1.elem,
       tag: `${s1.tag}×${s2.tag}`,
+      tagEn: `${_tagEn} × ${s2.tag && !/[\u4e00-\u9fff]/.test(s2.tag) ? s2.tag : 'Stage 2'}`,
+      descEn: (s2.kitTag && !/[\u4e00-\u9fff]/.test(s2.kitTag)) ? `[Stage 2] ${s2.kitTag}` : `[Stage 2] ${_s1LoopEn}`,
       structKind: s1.structKind,
       targetSkillIdx: s1.targetSkillIdx,
       mutation: s1.mutation,
@@ -3864,14 +3969,16 @@
     const transformed = transformHeroSkills(baseSkills, spec);
     const items = transformed.map((sk, idx) => ({
       idx,
+      skillId: (baseSkills[idx] && baseSkills[idx].id) || sk.id || '',
       baseName: sk.baseName || (baseSkills[idx] && baseSkills[idx].name) || sk.name,
+      baseNameEn: (baseSkills[idx] && (baseSkills[idx].en_name || baseSkills[idx].nameEn)) || sk.en_name || sk.baseName || sk.name,
       newName: sk.name,
       changes: Array.isArray(sk.evoChanges) ? sk.evoChanges : [],
     }));
     const changedCount = items.filter(it => it.changes.length > 0).length;
     const totalCount = items.length;
     const summaryText = `${changedCount}/${totalCount} 技能重构（${spec.zh || spec.tag}）`;
-    const summaryEn = `${changedCount}/${totalCount} Skills Reworked (${spec.en || spec.tag || spec.zh})`;
+    const summaryEn = `${changedCount}/${totalCount} Skills Reworked (${spec.en || spec.tagEn || EVO_TAG_EN[spec.tag] || 'Doctrine'})`;
     return { changedCount, totalCount, summaryText, summaryEn, items };
   }
 
@@ -3973,7 +4080,7 @@
         ? `📈 距${stageLbl}【${specZh}】还差 ${remainingUses} 次「${best.skillName}」（${best.pct}%）`
         : `🏛️ 熟练度已达 ${best.pct}%，需升级公会至 Lv.${best.cost.guildLv} 解锁${stageLbl}`);
     const stageLblEn = best.nextStage === 1 ? 'Stage 1 Doctrine' : 'Stage 2 Apex';
-    const specEn = (best.previewSpec && (best.previewSpec.en || best.previewSpec.tag)) ? (best.previewSpec.en || best.previewSpec.tag) : specZh;
+    const specEn = (best.previewSpec && (best.previewSpec.en || best.previewSpec.tagEn || EVO_TAG_EN[best.previewSpec.tag])) ? (best.previewSpec.en || best.previewSpec.tagEn || EVO_TAG_EN[best.previewSpec.tag]) : 'Doctrine';
     const summaryEn = best.ready
       ? `✨ Ready to unlock ${stageLblEn} [${specEn}] (Mastery ${best.uses}/${best.reqUses})`
       : (best.guildOk
@@ -4305,9 +4412,9 @@
     if (!spec) return { ok: false, heroId, title: '', coreLoop: '', summaryText: '' };
     const docId = spec.doctrineId || '';
     const uCard = getUniqueStage1Card(heroId, idx1);
-    const title = isEn ? (spec.en || spec.zh || spec.tag || docId) : (spec.zh || spec.tag || docId);
+    const title = isEn ? (spec.en || spec.tagEn || EVO_TAG_EN[spec.tag] || docId) : (spec.zh || spec.tag || docId);
     const coreLoop = isEn
-      ? (spec.desc || (uCard && uCard.loopShort) || 'Hero primitive combat loop')
+      ? (spec.descEn || (spec.branchHook && spec.branchHook.loopShortEn) || 'Hero primitive combat loop')
       : (spec.desc || (uCard && uCard.loopShort) || '英雄专属原语循环');
     const stageTag = idx2 != null ? (isEn ? 'Stage-2 Ultimate' : '二阶终极流派') : (isEn ? 'Stage-1 Primitive' : '一阶专属突变');
     const summaryText = `📘 [${stageTag}] ${title} — ${coreLoop}`;

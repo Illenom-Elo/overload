@@ -309,7 +309,7 @@
       maxLv: 5,
       descByLv: (lv) => `周目休养槽位 ${lv + 1} 个 · 怪癖/疾病/减压费用 -${(lv - 1) * 12}%`,
       descByLvEn: (lv) => `Rest Slots: ${lv + 1} · Quirk / Disease / Stress Relief Cost -${(lv - 1) * 12}%`,
-      cost: (lv) => ({ gold: [0, 280, 840, 1750, 3180][lv] || 3180, heirlooms: [0, 8, 22, 42, 70][lv] || 70 }),
+      cost: (lv) => ({ gold: [0, 220, 620, 1300, 2400][lv] || 2400, heirlooms: [0, 6, 18, 34, 56][lv] || 56 }),
     },
     {
       id: 'stagecoach',
@@ -319,7 +319,7 @@
       maxLv: 5,
       descByLv: (lv) => `招募英雄自带决心 Lv.${lv} · 初始正面怪癖 ${Math.min(3, 1 + Math.floor(lv / 2))} 条`,
       descByLvEn: (lv) => `Recruits Start at Resolve Lv.${lv} · ${Math.min(3, 1 + Math.floor(lv / 2))} Starting Positive Quirk(s)`,
-      cost: (lv) => ({ gold: [0, 240, 780, 1620, 2920][lv] || 2920, heirlooms: [0, 6, 20, 38, 64][lv] || 64 }),
+      cost: (lv) => ({ gold: [0, 200, 580, 1220, 2250][lv] || 2250, heirlooms: [0, 6, 16, 32, 52][lv] || 52 }),
     },
   ];
 

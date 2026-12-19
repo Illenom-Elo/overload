@@ -124,7 +124,7 @@
       if (sid === 'mis_3' && primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
         const bomb = prim.plantDelayedBomb(state, primaryTarget, {
           id: 'guillotine_verdict',
-          label: _isB4En() ? 'Guillotine Verdict' : '断头台预告',
+          label: _isB4En() ? 'Guillotine Verdict' : '凌空断首预告',
           icon: '🪓',
           turns: 1,
           baseDmg: 10,

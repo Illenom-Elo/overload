@@ -292,7 +292,7 @@ function simulate180WeekCampaign(ctx, arch, mode) {
     bossRelics: 0,
     week: 1,
     championClears: 0,
-    facilities: { blacksmith: 1, guild: 1, sanitarium: 1, stagecoach: 1 },
+    facilities: { blacksmith: 1, guild: 1, sanitarium: 1, tavern: 1, stagecoach: 1 },
     roster: [],
     graveyard: [],
     abyssForge: { abyss_might: 0, abyss_vital: 0, abyss_tempo: 0, abyss_fortune: 0 },
@@ -328,6 +328,11 @@ function simulate180WeekCampaign(ctx, arch, mode) {
     finalGold: 0,
     finalOre: 0,
     finalHeirlooms: 0,
+    veteranDeaths: 0,
+    veteranAfflictions: 0,
+    totalDeaths: 0,
+    totalAfflictions: 0,
+    finalFacilities: {},
   };
 
   const TIER_RANK = { apprentice: 0, veteran: 1, champion: 2, darkest: 3 };
@@ -342,8 +347,8 @@ function simulate180WeekCampaign(ctx, arch, mode) {
   for (let week = 1; week <= 180; week++) {
     G.week = week;
 
-    // 1. Town progression: upgrade facilities
-    for (const fk of ['blacksmith', 'guild', 'sanitarium', 'stagecoach']) {
+    // 1. Town progression: upgrade facilities (including tavern & sanitarium)
+    for (const fk of ['blacksmith', 'guild', 'tavern', 'sanitarium', 'stagecoach']) {
       const curLv = G.facilities[fk] || 1;
       if (curLv < 5) {
         const fc = FAC_COSTS[curLv + 1];
@@ -353,6 +358,25 @@ function simulate180WeekCampaign(ctx, arch, mode) {
           G.facilities[fk] = curLv + 1;
           stats.totalTownInvestedGold += fc.gold;
         }
+      }
+    }
+
+    // 1b. Weekly Tavern Ale (-35 @ 90G*disc) & Abbey/Sanitarium Rest (full clear @ 120G*disc when >=85 stress)
+    const stressFacLv = Math.max(G.facilities.tavern || 1, G.facilities.sanitarium || 1);
+    const sanDisc = Math.max(0.4, 1 - (stressFacLv - 1) * 0.12);
+    const aleCost = Math.round(90 * sanDisc);
+    const restCost = Math.round(120 * sanDisc);
+    for (const h of party) {
+      if ((h.stress || 0) >= 85 && G.gold >= restCost + 120) {
+        G.gold -= restCost;
+        h.stress = 0;
+        stats.totalTownInvestedGold += restCost;
+      } else if ((h.stress || 0) >= 25 && G.gold >= aleCost + 120) {
+        G.gold -= aleCost;
+        h.stress = Math.max(0, (h.stress || 0) - (35 + (stressFacLv - 1) * 8));
+        stats.totalTownInvestedGold += aleCost;
+      } else if ((h.stress || 0) > 0) {
+        h.stress = Math.max(0, (h.stress || 0) - (12 + (stressFacLv - 1) * 4));
       }
     }
 
@@ -406,7 +430,7 @@ function simulate180WeekCampaign(ctx, arch, mode) {
         const batches = Math.floor((G.forgeOre - 80) / 15);
         if (batches > 0) AP.exchangeSurplusToGold(G, 'forgeOre', batches);
       }
-      if (typeof AP.upgradeAbyssSink === 'function' && (bsLv >= 2 || G.gold > 1400 || G.heirlooms > 35 || G.forgeOre > 60)) {
+      if (typeof AP.upgradeAbyssSink === 'function' && (bsLv >= 4 || G.gold > 2100 || G.heirlooms > 45 || G.forgeOre > 75)) {
         for (const sid of ['abyss_might', 'abyss_vital', 'abyss_tempo', 'abyss_fortune']) {
           if (G.gold > 900 || G.heirlooms > 30 || G.forgeOre > 50) {
             const ur = AP.upgradeAbyssSink(G, sid);
@@ -452,7 +476,7 @@ function simulate180WeekCampaign(ctx, arch, mode) {
     const battleParty = party.map((h, idx) => {
       const clone = Object.assign({}, h, {
         rank: idx + 1,
-        stress: 0,
+        stress: Math.min(180, Math.max(0, Number(h.stress || 0))),
         hp: undefined,
         equipment: Object.assign({}, h.equipment),
         enhanceMap: Object.assign({}, h.enhanceMap),
@@ -479,6 +503,33 @@ function simulate180WeekCampaign(ctx, arch, mode) {
 
     stats.tierAttempts[diffId]++;
     const res = (mode === 'HUMAN') ? runHumanBattle(C, st, 35) : C.simulateBattle(st, 35);
+
+    // Sync post-battle stress, afflictions, and hero deaths (no immortal heroes)
+    for (let i = 0; i < party.length; i++) {
+      const sh = st.heroes && st.heroes[i];
+      if (!sh) continue;
+      const postStress = Math.min(200, Math.max(0, Number(sh.stress || 0)));
+      if (postStress >= 100 || sh.afflicted) {
+        stats.totalAfflictions++;
+        if (diffId === 'veteran') stats.veteranAfflictions++;
+      }
+      if (sh.dead || sh.hp <= 0) {
+        stats.totalDeaths++;
+        if (diffId === 'veteran') stats.veteranDeaths++;
+        // Replace fallen hero via Stagecoach (0G floor if roster < 4 & low gold)
+        const repl = ctx.recruitHeroInstance(arch.heroes[i], () => 0.5);
+        repl.rank = i + 1;
+        repl.level = Math.max(0, Math.min(2, (G.facilities.stagecoach || 1) - 1));
+        repl.xp = XP_NEED[repl.level] || 0;
+        repl.stress = 0;
+        // Salvage equipment from fallen hero back into replacement
+        repl.equipment = Object.assign({}, party[i].equipment);
+        repl.enhanceMap = Object.assign({}, party[i].enhanceMap);
+        party[i] = repl;
+      } else {
+        party[i].stress = postStress;
+      }
+    }
 
     if (res.status === 'victory') {
       stats.tierWins[diffId]++;
@@ -515,6 +566,7 @@ function simulate180WeekCampaign(ctx, arch, mode) {
   stats.finalGold = G.gold;
   stats.finalOre = G.forgeOre;
   stats.finalHeirlooms = G.heirlooms;
+  stats.finalFacilities = Object.assign({}, G.facilities);
   stats.overallWinPct = Number(((stats.totalWins / stats.weeks) * 100).toFixed(1));
   stats.apprenticeWinPct = stats.tierAttempts.apprentice > 0
     ? Number(((stats.tierWins.apprentice / stats.tierAttempts.apprentice) * 100).toFixed(1))
@@ -602,22 +654,37 @@ function main() {
     }
   }
 
-  // Assert tier progression (all 4 archetypes reach Veteran & Champion, >=3/4 reach Darkest)
+  // Assert tier progression: REAL Champion wins > 0, Darkest progress > 0, Tavern/Sanitarium > Lv.1, bounded Veteran casualties
   let champArchs = 0;
   let darkestArchs = 0;
   let abyssArchs = 0;
   let prestigeArchs = 0;
+  let tavernUpArchs = 0;
+  let sanitariumUpArchs = 0;
   for (const arch of ARCHETYPES) {
     const aruns = runs.filter(r => r.arch === arch.id);
-    if (aruns.some(r => r.tierWins.champion > 0 || r.tierAttempts.champion > 0)) champArchs++;
+    if (aruns.some(r => r.tierWins.champion > 0)) champArchs++;
     if (aruns.some(r => r.tierAttempts.darkest > 0)) darkestArchs++;
     if (aruns.some(r => r.abyssForgeTotalLv > 0)) abyssArchs++;
     if (aruns.some(r => r.prestigeRank > 0)) prestigeArchs++;
+    if (aruns.some(r => (r.finalFacilities.tavern || 1) > 1)) tavernUpArchs++;
+    if (aruns.some(r => (r.finalFacilities.sanitarium || 1) > 1)) sanitariumUpArchs++;
   }
-  if (champArchs < 4) failures.push(`gate3_champion_progression_failed(${champArchs}/4)`);
-  else checksOk.push(`gate3_champion_progression_ok(${champArchs}/4)`);
+  if (champArchs < 4) failures.push(`gate3_champion_wins_failed(${champArchs}/4)`);
+  else checksOk.push(`gate3_champion_wins_ok(${champArchs}/4)`);
   if (darkestArchs < 3) failures.push(`gate3_darkest_progression_failed(${darkestArchs}/4<3)`);
   else checksOk.push(`gate3_darkest_progression_ok(${darkestArchs}/4)`);
+  if (tavernUpArchs < 4 || sanitariumUpArchs < 4) {
+    failures.push(`gate3b_tavern_sanitarium_stuck_lv1(tavern=${tavernUpArchs}/4,sanitarium=${sanitariumUpArchs}/4)`);
+  } else {
+    checksOk.push(`gate3b_tavern_sanitarium_organic_upgrade_ok(tavern=${tavernUpArchs}/4,sanitarium=${sanitariumUpArchs}/4)`);
+  }
+  const vetCasualtyFails = runs.filter(r => r.veteranDeaths > 55 || r.veteranAfflictions > 80);
+  if (vetCasualtyFails.length > 0) {
+    failures.push(`gate3c_veteran_casualty_spike(${vetCasualtyFails.map(x => `${x.arch}/${x.mode}:d=${x.veteranDeaths},aff=${x.veteranAfflictions}`).join(';')})`);
+  } else {
+    checksOk.push(`gate3c_veteran_casualties_bounded(maxVetDeaths=${Math.max(...runs.map(r => r.veteranDeaths))},maxVetAff=${Math.max(...runs.map(r => r.veteranAfflictions))})`);
+  }
 
   // Assert Abyss Forge & Prestige closure
   if (abyssArchs < 4) failures.push(`gate4_abyss_forge_zero(${abyssArchs}/4)`);

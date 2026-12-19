@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-19T08:12:48Z",
+  "generated_at_utc": "2026-12-19T13:35:02Z",
   "passed": true,
   "total_cases": 21,
   "cases": [
@@ -157,15 +157,15 @@
       "src": "new_player_pc_1440x900.png"
     },
     "edge_pc_combat.webp": {
-      "kb": 63.9,
+      "kb": 56.3,
       "src": "e2e_frame2_clash.png"
     },
     "edge_mobile_town.webp": {
-      "kb": 35.2,
+      "kb": 36.2,
       "src": "qa_mobile_hamlet.png"
     },
     "edge_mobile_combat.webp": {
-      "kb": 39.4,
+      "kb": 43.0,
       "src": "qa_mobile_combat_375x812.png"
     },
     "edge_mobile_equip.webp": {
@@ -173,7 +173,7 @@
       "src": "qa_mobile_equip.png"
     },
     "edge_mobile_landscape.webp": {
-      "kb": 58.4,
+      "kb": 57.9,
       "src": "qa_mobile_landscape_844x390.png"
     }
   },
@@ -216,56 +216,56 @@
     "dim1": {
       "apprentice": {
         "winPct": 100,
-        "avgTtk": 3.08,
-        "rngSpread": 1.21,
+        "avgTtk": 3.17,
+        "rngSpread": 1.36,
         "afflictPct": 0,
-        "avgDmgTaken": 24
+        "avgDmgTaken": 12
       },
       "veteran": {
         "winPct": 100,
-        "avgTtk": 5.06,
-        "rngSpread": 1.25,
-        "afflictPct": 75,
-        "avgDmgTaken": 164
+        "avgTtk": 5.31,
+        "rngSpread": 1.16,
+        "afflictPct": 92.2,
+        "avgDmgTaken": 172
       },
       "champion": {
-        "winPct": 37.5,
-        "avgTtk": 6.5,
-        "rngSpread": 1.18,
-        "afflictPct": 75,
-        "avgDmgTaken": 427
+        "winPct": 31.3,
+        "avgTtk": 8,
+        "rngSpread": 1.44,
+        "afflictPct": 84.4,
+        "avgDmgTaken": 430
       },
       "darkest": {
         "winPct": 0,
-        "avgTtk": 4.06,
-        "rngSpread": 1.5,
-        "afflictPct": 96.9,
-        "avgDmgTaken": 458
+        "avgTtk": 4.19,
+        "rngSpread": 1.6,
+        "afflictPct": 95.3,
+        "avgDmgTaken": 451
       },
       "monotonic": true,
-      "rngMax": 1.5
+      "rngMax": 1.6
     },
     "dim2": {
       "w5_apprentice": {
         "winPct": 100,
-        "avgTtk": 2.8,
-        "rngSpread": 1.07,
+        "avgTtk": 3,
+        "rngSpread": 1.21,
         "afflictPct": 0,
-        "avgDmgTaken": 8
+        "avgDmgTaken": 1
       },
       "w12_veteran_c3": {
         "winPct": 100,
-        "avgTtk": 4.7,
-        "rngSpread": 1.14,
-        "afflictPct": 22.5,
-        "avgDmgTaken": 69
+        "avgTtk": 4.8,
+        "rngSpread": 1.5,
+        "afflictPct": 25,
+        "avgDmgTaken": 35
       },
       "w20_champion": {
         "winPct": 70,
-        "avgTtk": 7.3,
-        "rngSpread": 1.41,
-        "afflictPct": 52.5,
-        "avgDmgTaken": 407
+        "avgTtk": 7.8,
+        "rngSpread": 1.29,
+        "afflictPct": 77.5,
+        "avgDmgTaken": 396
       }
     },
     "dim3": {
@@ -311,161 +311,161 @@
       ]
     },
     "dim4": {
-      "winRateGap": 12.5,
-      "ttkSpread": 1.3,
+      "winRateGap": 0,
+      "ttkSpread": 1.36,
       "builds": {
         "DirectCrit": {
           "winPct": 100,
-          "avgTtk": 5.88,
-          "rngSpread": 1.14,
-          "afflictPct": 40.6,
-          "avgDmgTaken": 144
+          "avgTtk": 6,
+          "rngSpread": 1.05,
+          "afflictPct": 37.5,
+          "avgDmgTaken": 140
         },
         "ElemReaction": {
-          "winPct": 87.5,
-          "avgTtk": 7.63,
-          "rngSpread": 1.21,
-          "afflictPct": 84.4,
-          "avgDmgTaken": 274
+          "winPct": 100,
+          "avgTtk": 8,
+          "rngSpread": 1.25,
+          "afflictPct": 87.5,
+          "avgDmgTaken": 167
         },
         "DotBleedBlight": {
           "winPct": 100,
           "avgTtk": 5.88,
-          "rngSpread": 1.5,
-          "afflictPct": 71.9,
-          "avgDmgTaken": 136
+          "rngSpread": 1.27,
+          "afflictPct": 84.4,
+          "avgDmgTaken": 67
         },
         "RiposteGuard": {
           "winPct": 100,
-          "avgTtk": 7,
+          "avgTtk": 8,
           "rngSpread": 1.41,
-          "afflictPct": 65.6,
-          "avgDmgTaken": 134
+          "afflictPct": 62.5,
+          "avgDmgTaken": 165
         },
         "SummonSustain": {
-          "winPct": 87.5,
-          "avgTtk": 7.25,
-          "rngSpread": 1.15,
-          "afflictPct": 75,
-          "avgDmgTaken": 246
+          "winPct": 100,
+          "avgTtk": 7.38,
+          "rngSpread": 1.14,
+          "afflictPct": 93.8,
+          "avgDmgTaken": 242
         }
       },
       "coldEdge": {
         "WhaleJesterMoonConch": {
-          "winPct": 100,
-          "avgTtk": 6.63,
-          "rngSpread": 1.12,
-          "afflictPct": 75,
-          "avgDmgTaken": 148
+          "winPct": 87.5,
+          "avgTtk": 7.25,
+          "rngSpread": 1.84,
+          "afflictPct": 50,
+          "avgDmgTaken": 145
         },
         "CatFoxAntiqueConch": {
           "winPct": 87.5,
-          "avgTtk": 7.75,
-          "rngSpread": 1.33,
-          "afflictPct": 90.6,
-          "avgDmgTaken": 287
+          "avgTtk": 6.5,
+          "rngSpread": 1.05,
+          "afflictPct": 96.9,
+          "avgDmgTaken": 258
         }
       },
       "chpRegions": {
         "northern_frost": {
-          "winPct": 75,
-          "avgTtk": 6.5,
-          "rngSpread": 1.34,
-          "afflictPct": 62.5,
-          "avgDmgTaken": 401
+          "winPct": 62.5,
+          "avgTtk": 6.88,
+          "rngSpread": 1.17,
+          "afflictPct": 84.4,
+          "avgDmgTaken": 480
         },
         "celtic_mists": {
           "winPct": 87.5,
-          "avgTtk": 7.63,
-          "rngSpread": 1.35,
-          "afflictPct": 68.8,
-          "avgDmgTaken": 322
+          "avgTtk": 6.88,
+          "rngSpread": 1.44,
+          "afflictPct": 65.6,
+          "avgDmgTaken": 350
         },
         "mediterranean_hades": {
           "winPct": 87.5,
-          "avgTtk": 5.5,
-          "rngSpread": 1.39,
-          "afflictPct": 56.3,
-          "avgDmgTaken": 346
+          "avgTtk": 5.75,
+          "rngSpread": 1.3,
+          "afflictPct": 84.4,
+          "avgDmgTaken": 379
         },
         "ancient_cradle": {
           "winPct": 75,
-          "avgTtk": 6.13,
-          "rngSpread": 1.52,
-          "afflictPct": 62.5,
-          "avgDmgTaken": 394
+          "avgTtk": 6.25,
+          "rngSpread": 1.19,
+          "afflictPct": 81.3,
+          "avgDmgTaken": 408
         },
         "yomi_hyakki": {
           "winPct": 75,
-          "avgTtk": 7.38,
-          "rngSpread": 1.47,
-          "afflictPct": 46.9,
-          "avgDmgTaken": 388
+          "avgTtk": 7.88,
+          "rngSpread": 1.49,
+          "afflictPct": 75,
+          "avgDmgTaken": 391
         },
         "mesoamerica_eclipse": {
-          "winPct": 62.5,
-          "avgTtk": 7,
-          "rngSpread": 1.18,
-          "afflictPct": 62.5,
-          "avgDmgTaken": 452
+          "winPct": 100,
+          "avgTtk": 7.63,
+          "rngSpread": 1.39,
+          "afflictPct": 59.4,
+          "avgDmgTaken": 390
         },
         "rlyeh_abyss": {
-          "winPct": 75,
-          "avgTtk": 6.63,
-          "rngSpread": 1.25,
+          "winPct": 50,
+          "avgTtk": 8.38,
+          "rngSpread": 1.45,
           "afflictPct": 78.1,
-          "avgDmgTaken": 429
+          "avgDmgTaken": 478
         }
       },
       "darkestW20": {
         "northern_frost": {
-          "winPct": 66,
-          "avgTtk": 7.32,
-          "rngSpread": 1.34,
-          "afflictPct": 60,
-          "avgDmgTaken": 440
+          "winPct": 70,
+          "avgTtk": 6.44,
+          "rngSpread": 1.5,
+          "afflictPct": 73,
+          "avgDmgTaken": 489
         },
         "celtic_mists": {
-          "winPct": 66,
-          "avgTtk": 6.96,
-          "rngSpread": 1.24,
-          "afflictPct": 71.5,
-          "avgDmgTaken": 451
+          "winPct": 48,
+          "avgTtk": 7.6,
+          "rngSpread": 1.53,
+          "afflictPct": 78,
+          "avgDmgTaken": 523
         },
         "mediterranean_hades": {
-          "winPct": 62,
-          "avgTtk": 6.84,
-          "rngSpread": 1.21,
-          "afflictPct": 63,
-          "avgDmgTaken": 458
+          "winPct": 42,
+          "avgTtk": 6.96,
+          "rngSpread": 1.4,
+          "afflictPct": 71.5,
+          "avgDmgTaken": 537
         },
         "ancient_cradle": {
-          "winPct": 36,
-          "avgTtk": 7.34,
-          "rngSpread": 1.39,
-          "afflictPct": 72,
-          "avgDmgTaken": 465
+          "winPct": 50,
+          "avgTtk": 7,
+          "rngSpread": 1.37,
+          "afflictPct": 79.5,
+          "avgDmgTaken": 539
         },
         "yomi_hyakki": {
-          "winPct": 42,
-          "avgTtk": 7.32,
-          "rngSpread": 1.29,
-          "afflictPct": 75.5,
-          "avgDmgTaken": 472
+          "winPct": 52,
+          "avgTtk": 6.76,
+          "rngSpread": 1.31,
+          "afflictPct": 76,
+          "avgDmgTaken": 552
         },
         "mesoamerica_eclipse": {
-          "winPct": 50,
-          "avgTtk": 7.8,
-          "rngSpread": 1.42,
+          "winPct": 40,
+          "avgTtk": 8.44,
+          "rngSpread": 1.37,
           "afflictPct": 75,
-          "avgDmgTaken": 468
+          "avgDmgTaken": 547
         },
         "rlyeh_abyss": {
-          "winPct": 40,
-          "avgTtk": 7.36,
-          "rngSpread": 1.62,
-          "afflictPct": 75.5,
-          "avgDmgTaken": 469
+          "winPct": 32,
+          "avgTtk": 6.26,
+          "rngSpread": 1.58,
+          "afflictPct": 78.5,
+          "avgDmgTaken": 567
         }
       },
       "p16StressMul": 4.5,
@@ -473,32 +473,32 @@
       "torchTension": {
         "radiant95": {
           "winPct": 100,
-          "avgTtk": 4.9,
-          "rngSpread": 1.63,
-          "afflictPct": 25,
-          "avgDmgTaken": 42
+          "avgTtk": 5.2,
+          "rngSpread": 1.5,
+          "afflictPct": 27.5,
+          "avgDmgTaken": 47
         },
         "pitchBlack10": {
           "winPct": 100,
-          "avgTtk": 5.4,
-          "rngSpread": 1.23,
+          "avgTtk": 5.1,
+          "rngSpread": 1.4,
           "afflictPct": 52.5,
-          "avgDmgTaken": 147
+          "avgDmgTaken": 92
         }
       }
     },
     "s1_stats": {
       "battles": 100,
       "shufflePct": 52,
-      "endgameAvgStress": 26.5,
+      "endgameAvgStress": 25.2,
       "rankDist": {
         "1": 104,
-        "2": 109,
+        "2": 105,
         "3": 99,
-        "4": 88
+        "4": 92
       },
-      "deathsDoorTriggered": 37,
-      "deathsDoorRecovered": 16,
+      "deathsDoorTriggered": 33,
+      "deathsDoorRecovered": 13,
       "formLe2Pct": 45,
       "formEq4Pct": 6.7
     },
@@ -515,61 +515,61 @@
         {
           "region": "northern_frost",
           "count": 10,
-          "avg": 67.83,
+          "avg": 68.11,
           "target": 68,
-          "err": 0.17
+          "err": 0.11
         },
         {
           "region": "celtic_mists",
           "count": 10,
-          "avg": 70.85,
+          "avg": 70.62,
           "target": 70.5,
-          "err": 0.35
+          "err": 0.12
         },
         {
           "region": "mediterranean_hades",
           "count": 10,
-          "avg": 73.4,
+          "avg": 73.24,
           "target": 73,
-          "err": 0.4
+          "err": 0.24
         },
         {
           "region": "ancient_cradle",
           "count": 10,
-          "avg": 75.84,
+          "avg": 75.6,
           "target": 75.5,
-          "err": 0.34
+          "err": 0.1
         },
         {
           "region": "yomi_hyakki",
           "count": 10,
-          "avg": 78.11,
+          "avg": 77.97,
           "target": 78,
-          "err": 0.11
+          "err": 0.03
         },
         {
           "region": "mesoamerica_eclipse",
           "count": 10,
-          "avg": 81,
+          "avg": 80.76,
           "target": 80.5,
-          "err": 0.5
+          "err": 0.26
         },
         {
           "region": "rlyeh_abyss",
           "count": 10,
-          "avg": 82.93,
+          "avg": 82.86,
           "target": 83,
-          "err": 0.07
+          "err": 0.14
         }
       ],
-      "mytSpan": 15.1,
+      "mytSpan": 14.75,
       "epic3Plus": 245,
       "epicPlusTotal": 245,
       "subBossCount": 30,
-      "subMinPct": 32.4,
-      "subMaxPct": 38.5,
+      "subMinPct": 31.2,
+      "subMaxPct": 37.8,
       "craftScores": {
-        "rare": 38.4,
+        "rare": 40,
         "epic": 41.7,
         "legendary": 43.1,
         "mythic": 54.1,
@@ -590,8 +590,8 @@
       "uniqueBossImplicits": 42,
       "crossRegionDupes": 0,
       "nonStackOk": true,
-      "legAvg": 62,
-      "mytAvg": 75.7,
+      "legAvg": 61.8,
+      "mytAvg": 75.6,
       "regSetSpread": 1.24,
       "clsRelicSpread": 1.15,
       "rollVarOk": true
@@ -610,10 +610,10 @@
       "m960": 4.0,
       "m480": 4.0
     },
-    "effective_foot_px": 75.8,
-    "floor_band_px": 80.4,
+    "effective_foot_px": 70.8,
+    "floor_band_px": 78.0,
     "checks_ok": [
-      "pixel_geometry_mobile_grounding_ok(foot=75.8px<=band=80.4px,pad=3.91%)"
+      "pixel_geometry_mobile_grounding_ok(foot=70.8px<=band=78.0px,pad=3.91%)"
     ],
     "failures": []
   }

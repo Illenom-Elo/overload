@@ -1,215 +1,321 @@
-/**
- * Overload: Chibi-Dungeon — M5_R57 Dungeon Loot Haul Summary, Rarity Color-Coding & Live Bag Counter
- * Renders #ddLootHaulSummaryBar inside #cPaneLoot with live gold/ore/heirloom totals,
- * rarity breakdown, estimated liquidation value, room exploration progress, rarity-sorted items,
- * and live item count badge on #cTabLoot.
- * Zero MutationObserver, zero backdrop-filter, mobile-safe layout.
- */
+// Dungeon Live Loot Haul Summary — Full Stats, Affixes, Tap-to-Expand & Real-Time Equip (ZH/EN)
 (function (global) {
   'use strict';
 
-  var STYLE_ID = 'ddDungeonLootSummaryStyles';
-
-  var RARITY_META = {
-    mythic:    { order: 0, zh: '神话', en: 'Mythic',    color: '#fb7185', bg: 'rgba(244,63,94,0.18)',  border: 'rgba(251,113,133,0.52)', estGold: 320 },
-    legendary: { order: 1, zh: '传说', en: 'Legendary', color: '#fbbf24', bg: 'rgba(245,158,11,0.18)', border: 'rgba(251,191,36,0.52)',  estGold: 180 },
-    epic:      { order: 2, zh: '史诗', en: 'Epic',      color: '#c084fc', bg: 'rgba(168,85,247,0.18)', border: 'rgba(192,132,252,0.5)',  estGold: 95  },
-    rare:      { order: 3, zh: '精良', en: 'Rare',      color: '#38bdf8', bg: 'rgba(56,189,248,0.16)', border: 'rgba(56,189,248,0.48)',  estGold: 45  },
-    uncommon:  { order: 4, zh: '优秀', en: 'Uncommon',  color: '#4ade80', bg: 'rgba(74,222,128,0.15)', border: 'rgba(74,222,128,0.45)',  estGold: 20  }
+  const RARITY_ORDER = ['mythic', 'legendary', 'epic', 'rare', 'uncommon', 'common'];
+  const RARITY_META = {
+    mythic:    { zh: '神话', en: 'Mythic',    color: '#ff6b6b', bg: 'rgba(255,107,107,0.16)', val: 260 },
+    legendary: { zh: '传说', en: 'Legendary', color: '#f5b041', bg: 'rgba(245,176,65,0.16)',  val: 170 },
+    epic:      { zh: '史诗', en: 'Epic',      color: '#c084fc', bg: 'rgba(192,132,252,0.16)', val: 95  },
+    rare:      { zh: '精良', en: 'Rare',      color: '#60a5fa', bg: 'rgba(96,165,250,0.16)',  val: 45  },
+    uncommon:  { zh: '优秀', en: 'Uncommon',  color: '#4ade80', bg: 'rgba(74,222,128,0.15)',  val: 22  },
+    common:    { zh: '普通', en: 'Common',    color: '#cbd5e1', bg: 'rgba(203,213,225,0.12)', val: 10  },
   };
-  var RARITY_ORDER = ['mythic', 'legendary', 'epic', 'rare', 'uncommon'];
 
-  function escHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+  const SLOT_LABEL = {
+    hat:      { zh: '帽子',   en: 'Hat' },
+    weapon_l: { zh: '主手',   en: 'L-Wpn' },
+    weapon_r: { zh: '副手',   en: 'R-Wpn' },
+    clothes:  { zh: '护甲',   en: 'Armor' },
+    bracer:   { zh: '护腕',   en: 'Bracer' },
+    pants:    { zh: '腿甲',   en: 'Pants' },
+    boots:    { zh: '战靴',   en: 'Boots' },
+    earring:  { zh: '耳坠',   en: 'Earring' },
+    acc_l:    { zh: '左饰',   en: 'L-Acc' },
+    acc_r:    { zh: '右饰',   en: 'R-Acc' },
+  };
+
+  const STAT_META = {
+    maxHp:           { zh: '生命',     en: 'HP',        pct: false },
+    dmgPct:          { zh: '伤害',     en: 'DMG',       pct: true  },
+    crit:            { zh: '暴击',     en: 'CRIT',      pct: true  },
+    acc:             { zh: '命中',     en: 'ACC',       pct: false },
+    prot:            { zh: '护甲',     en: 'PROT',      pct: true  },
+    dodge:           { zh: '闪避',     en: 'DODGE',     pct: false },
+    spd:             { zh: '速度',     en: 'SPD',       pct: false },
+    reactDmgPct:     { zh: '反应伤',   en: 'React',     pct: true  },
+    stressResist:    { zh: '抗压',     en: 'StressRes', pct: true  },
+    stressTakenPct:  { zh: '承压',     en: 'StressIn',  pct: true  },
+    healPct:         { zh: '治疗',     en: 'Heal',      pct: true  },
+    lifesteal:       { zh: '吸血',     en: 'Leech',     pct: true  },
+    deathblowResist: { zh: '死门抗',   en: 'DBRes',     pct: true  },
+    goldBonus:       { zh: '金币',     en: 'Gold',      pct: true  },
+    virtueBonus:     { zh: '美德',     en: 'Virtue',    pct: true  },
+    lowLightCrit:    { zh: '暗暴',     en: 'DarkCrit',  pct: true  },
+    lowLightDmg:     { zh: '暗伤',     en: 'DarkDMG',   pct: true  },
+    riposteBonus:    { zh: '反击',     en: 'Riposte',   pct: true  },
+    res_bleed:       { zh: '流血抗',   en: 'BleedRes',  pct: true  },
+    res_blight:      { zh: '瘟疫抗',   en: 'BlightRes', pct: true  },
+    res_burn:        { zh: '灼烧抗',   en: 'BurnRes',   pct: true  },
+    res_stun:        { zh: '眩晕抗',   en: 'StunRes',   pct: true  },
+    res_debuff:      { zh: '减益抗',   en: 'DebuffRes', pct: true  },
+    res_move:        { zh: '位移抗',   en: 'MoveRes',   pct: true  },
+    skillHaste:      { zh: '技能急速', en: 'Haste',     pct: true  },
+    armorPen:        { zh: '穿甲',     en: 'ArmorPen',  pct: true  },
+    critDmgPct:      { zh: '暴伤',     en: 'CritDMG',   pct: true  },
+    procRate:        { zh: '触发率',   en: 'Proc',      pct: true  },
+    dotDmgPct:       { zh: '持续伤',   en: 'DoT',       pct: true  },
+    debuffChance:    { zh: '减益率',   en: 'Debuff',    pct: true  },
+    stunChance:      { zh: '眩晕率',   en: 'Stun',      pct: true  },
+    bleedChance:     { zh: '流血率',   en: 'Bleed',     pct: true  },
+    blightChance:    { zh: '瘟疫率',   en: 'Blight',    pct: true  },
+    burnChance:      { zh: '灼烧率',   en: 'Burn',      pct: true  },
+    dmgMin:          { zh: '最小攻',   en: 'MinDMG',    pct: false },
+    dmgMax:          { zh: '最大攻',   en: 'MaxDMG',    pct: false },
+    stressHealPct:   { zh: '减压',     en: 'DeStress',  pct: true  },
+    scoutChance:     { zh: '侦查率',   en: 'Scout',     pct: true  },
+    trapDisarm:      { zh: '拆陷',     en: 'Trap',      pct: true  },
+    critDmg:         { zh: '爆伤',     en: 'CritDMG',   pct: true  },
+    statusPotency:   { zh: '异常效能', en: 'Potency',   pct: true  },
+    executeBonus:    { zh: '斩杀',     en: 'Execute',   pct: true  },
+    bonusVsMarked:   { zh: '标记增伤', en: 'vsMarked',  pct: true  },
+    armorPierce:     { zh: '破甲穿透', en: 'Pierce',    pct: false },
+    stressTakenPct:  { zh: '承压',     en: 'StressTkn', pct: true,  negWhenPos: true },
+    critTakenPct:    { zh: '受暴增伤', en: 'CritTkn',   pct: true,  negWhenPos: true },
+    rxSelfStress:    { zh: '反应自压', en: 'RxStress',  pct: false, negWhenPos: true },
+    actSelfHpPct:    { zh: '行动自损', en: 'ActSelfHP', pct: true,  negWhenPos: true },
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function injectStyles() {
-    if (typeof document === 'undefined' || !document.head) return;
-    if (document.getElementById(STYLE_ID)) return;
-    var st = document.createElement('style');
-    st.id = STYLE_ID;
-    st.textContent = [
-      '#ddLootHaulSummaryBar{display:flex;flex-direction:column;gap:5px;padding:7px 9px;margin-bottom:6px;border-radius:8px;background:rgba(15,23,42,0.92);border:1px solid rgba(250,204,21,0.32);box-sizing:border-box;max-width:100%;}',
-      '.dd-loot-sum-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11.5px;color:#f8fafc;}',
-      '.dd-loot-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:6px;background:rgba(30,41,59,0.88);border:1px solid rgba(148,163,184,0.28);font-weight:700;font-size:11px;white-space:nowrap;}',
-      '.dd-loot-chip.gold{color:#fde047;border-color:rgba(250,204,21,0.42);}',
-      '.dd-loot-chip.est{color:#86efac;border-color:rgba(74,222,128,0.4);}',
-      '.dd-loot-chip.room{color:#7dd3fc;border-color:rgba(56,189,248,0.38);}',
-      '.dd-loot-sum-rarities{display:flex;flex-wrap:wrap;gap:4px;align-items:center;}',
-      '.dd-loot-rar-pill{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:800;border:1px solid transparent;white-space:nowrap;}',
-      '.dd-loot-item-list{display:flex;flex-direction:column;gap:4px;max-width:100%;box-sizing:border-box;}',
-      '.dd-loot-item-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 7px;border-radius:6px;background:rgba(20,16,40,0.84);border-left:3px solid #94a3b8;font-size:11.5px;box-sizing:border-box;max-width:100%;}',
-      '.dd-loot-item-main{display:flex;align-items:center;gap:5px;min-width:0;flex:1 1 auto;overflow:hidden;}',
-      '.dd-loot-item-name{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
-      '.dd-loot-item-set{font-size:10.5px;color:#cbd5e1;white-space:nowrap;flex-shrink:0;}',
-      '.dd-loot-item-val{font-size:10.5px;color:#fde68a;font-weight:700;white-space:nowrap;flex-shrink:0;}',
-      '.dd-loot-empty{padding:8px 6px;font-size:11.5px;color:#94a3b8;text-align:center;}'
-    ].join('');
-    document.head.appendChild(st);
-  }
-
-  function normalizeRarity(r) {
-    var k = String(r || 'uncommon').toLowerCase();
-    return RARITY_META[k] ? k : 'uncommon';
-  }
-
-  function computeLootSummary(exp, equipById) {
-    var e = exp || {};
-    var db = equipById || (global && global.DD_EQUIP_BY_ID) || {};
-    var rawItems = Array.isArray(e.lootItems) ? e.lootItems : [];
-    var counts = { mythic: 0, legendary: 0, epic: 0, rare: 0, uncommon: 0 };
-    var estGearGold = 0;
-    var items = [];
-
-    for (var i = 0; i < rawItems.length; i++) {
-      var id = rawItems[i];
-      var it = db[id];
-      if (!it) continue;
-      var rar = normalizeRarity(it.rarity);
-      var meta = RARITY_META[rar];
-      counts[rar] = (counts[rar] || 0) + 1;
-      estGearGold += meta.estGold;
-      var sid = it.setId || it.infusedSetId || '';
-      var setDef = (sid && global.DD_SET_BY_ID && Object.prototype.hasOwnProperty.call(global.DD_SET_BY_ID, sid)) ? global.DD_SET_BY_ID[sid] : null;
-      items.push({
-        id: id,
-        name: it.name || id,
-        nameEn: it.en_name || it.nameEn || '',
-        setZh: it.setZh || it.infusedSetZh || (setDef && setDef.zh) || '',
-        setEn: it.setEn || it.infusedSetEn || (setDef && (setDef.en || setDef.nameEn)) || '',
-        implicitZh: it.implicitZh || '',
-        implicitEn: it.implicitEn || '',
-        slot: it.slot || '',
-        rarity: rar,
-        order: meta.order,
-        estGold: meta.estGold
-      });
+  function formatStatChipsRich(statsObj, isEn) {
+    if (!statsObj || typeof statsObj !== 'object') return [];
+    const out = [];
+    const keys = Object.keys(statsObj);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      const v = Number(statsObj[k]);
+      if (!Number.isFinite(v) || v === 0) continue;
+      const m = STAT_META[k];
+      const lbl = m ? (isEn ? m.en : m.zh) : k;
+      const isNeg = (m && m.negWhenPos) ? (v > 0) : (v < 0);
+      const dispNum = (k === 'lifesteal' && Math.abs(v) < 1) ? Math.round(v * 100) : v;
+      const sign = dispNum > 0 ? '+' : '';
+      const unit = ((m && m.pct) || (k === 'lifesteal' && Math.abs(v) < 1)) ? '%' : '';
+      out.push({ text: `${lbl} ${sign}${dispNum}${unit}`, isNeg });
     }
+    out.sort((a, b) => Number(a.isNeg) - Number(b.isNeg));
+    return out;
+  }
 
-    items.sort(function (a, b) {
-      if (a.order !== b.order) return a.order - b.order;
-      return String(a.name).localeCompare(String(b.name));
-    });
+  function formatStatChips(statsObj, isEn) {
+    return formatStatChipsRich(statsObj, isEn).map(x => x.text);
+  }
 
-    var rooms = (e.map && Array.isArray(e.map.rooms)) ? e.map.rooms : (Array.isArray(e.rooms) ? e.rooms : []);
-    var visitedRooms = 0;
-    for (var ri = 0; ri < rooms.length; ri++) {
-      if (rooms[ri] && rooms[ri].visited) visitedRooms++;
+  function computeHaulSummary(exp, eqById) {
+    const safeExp = exp || {};
+    const items = Array.isArray(safeExp.lootItems) ? safeExp.lootItems : [];
+    const counts = { mythic: 0, legendary: 0, epic: 0, rare: 0, uncommon: 0, common: 0 };
+    let estItemGold = 0;
+    const resolved = [];
+    for (let i = 0; i < items.length; i++) {
+      const id = items[i];
+      const it = (eqById && eqById[id]) ? eqById[id] : null;
+      const r = (it && it.rarity && counts[it.rarity] !== undefined) ? it.rarity : 'common';
+      counts[r]++;
+      const meta = RARITY_META[r] || RARITY_META.common;
+      const val = (it && Number.isFinite(it.sellGold)) ? it.sellGold : meta.val;
+      estItemGold += val;
+      resolved.push({ id, it, rarity: r, meta, val, idx: i });
     }
-
-    var gold = Math.max(0, Math.round(Number(e.lootGold || 0)));
-    var ore = Math.max(0, Math.round(Number(e.lootOre || 0)));
-    var heirlooms = Math.max(0, Math.round(Number(e.lootHeirlooms || 0)));
-
+    const rooms = (safeExp.map && Array.isArray(safeExp.map.rooms))
+      ? safeExp.map.rooms
+      : (Array.isArray(safeExp.rooms) ? safeExp.rooms : []);
+    const visitedRooms = rooms.filter(r => r && r.visited).length;
+    const totalRooms = rooms.length || 12;
+    const gold = Number(safeExp.lootGold || 0);
+    const ore = Number(safeExp.lootOre || 0);
+    const heirlooms = Number(safeExp.lootHeirlooms || safeExp.pendingHeirlooms || 0);
     return {
-      gold: gold,
-      ore: ore,
-      heirlooms: heirlooms,
+      gold,
+      ore,
+      heirlooms,
       itemCount: items.length,
-      counts: counts,
-      estGearGold: estGearGold,
-      totalEstGold: gold + estGearGold,
-      floor: Number(e.floor || 1),
-      visitedRooms: visitedRooms,
-      totalRooms: rooms.length,
-      items: items
+      estItemGold,
+      totalEstGold: gold + estItemGold,
+      counts,
+      resolved,
+      floor: Number(safeExp.floor || 1),
+      visitedRooms,
+      totalRooms,
     };
   }
 
-  function renderLootPaneHtml(exp, equipById, isEn) {
-    injectStyles();
-    var en = !!isEn;
-    var sum = computeLootSummary(exp, equipById);
-
-    var topChips = [
-      '<span class="dd-loot-chip gold">🪙 +' + sum.gold + 'G</span>',
-      '<span class="dd-loot-chip">📦 ' + (en ? (sum.itemCount + ' Gear') : ('装备 ' + sum.itemCount + ' 件')) + '</span>',
-      '<span class="dd-loot-chip est">💰 ' + (en ? ('Est. ' + sum.totalEstGold + 'G') : ('总估值 ≈ ' + sum.totalEstGold + 'G')) + '</span>'
-    ];
-    if (sum.ore > 0) {
-      topChips.push('<span class="dd-loot-chip">⚒️ +' + sum.ore + '</span>');
+  function findEquippedOwner(itemId, partyHeroes) {
+    if (!itemId || !Array.isArray(partyHeroes)) return null;
+    for (let i = 0; i < partyHeroes.length; i++) {
+      const h = partyHeroes[i];
+      if (!h || !h.equipment) continue;
+      const slots = Object.keys(h.equipment);
+      for (let j = 0; j < slots.length; j++) {
+        if (h.equipment[slots[j]] === itemId) {
+          return { hero: h, slotId: slots[j] };
+        }
+      }
     }
-    if (sum.heirlooms > 0) {
-      topChips.push('<span class="dd-loot-chip">🏺 +' + sum.heirlooms + '</span>');
-    }
-    if (sum.totalRooms > 0) {
-      topChips.push('<span class="dd-loot-chip room">🗺️ ' + (en ? ('F' + sum.floor + ' · ' + sum.visitedRooms + '/' + sum.totalRooms) : ('第' + sum.floor + '层 · ' + sum.visitedRooms + '/' + sum.totalRooms + '房')) + '</span>');
+    return null;
+  }
+
+  function renderLootPaneHtml(exp, eqById, isEn, opts) {
+    const s = computeHaulSummary(exp, eqById);
+    const o = opts || {};
+    const partyHeroes = Array.isArray(o.partyHeroes) ? o.partyHeroes : [];
+    const inCombat = Boolean(o.inCombat);
+    const vault = Array.isArray(o.vault) ? o.vault : [];
+    const liveGold = Number.isFinite(o.liveGold) ? o.liveGold : null;
+    const canEquipFn = typeof o.canEquipFn === 'function' ? o.canEquipFn : null;
+    const setsById = o.setsById || {};
+
+    const breakdownBadges = RARITY_ORDER
+      .filter(r => s.counts[r] > 0)
+      .map(r => {
+        const m = RARITY_META[r];
+        return `<span class="dd-loot-chip" style="border-color:${m.color};background:${m.bg};color:${m.color};">${isEn ? m.en : m.zh} ×${s.counts[r]}</span>`;
+      }).join('');
+
+    const liveCredTag = isEn ? 'Live Credited' : '已实时入账';
+    const liveBalPill = liveGold !== null
+      ? `<span class="dd-loot-pill dd-loot-bal">💰 ${isEn ? 'Bal' : '余额'} ${liveGold}G</span>`
+      : '';
+
+    const summaryCard = `
+      <div class="dd-loot-summary-card" id="ddLootSummaryCard">
+        <div class="dd-loot-summary-row">
+          <span class="dd-loot-pill dd-loot-gold">🪙 +${s.gold}G <em class="dd-loot-live-tag">${liveCredTag}</em></span>
+          ${liveBalPill}
+          <span class="dd-loot-pill dd-loot-items">📦 ${isEn ? `${s.itemCount} Gear` : `装备 ${s.itemCount} 件`}</span>
+          <span class="dd-loot-pill dd-loot-est">💰 ${isEn ? `Haul ≈ ${s.totalEstGold}G` : `总估值 ≈ ${s.totalEstGold}G`}</span>
+        </div>
+        <div class="dd-loot-summary-row dd-loot-summary-sub">
+          ${s.ore > 0 ? `<span class="dd-loot-pill">⚒️ +${s.ore}</span>` : ''}
+          ${s.heirlooms > 0 ? `<span class="dd-loot-pill">🏛️ +${s.heirlooms}</span>` : ''}
+          <span class="dd-loot-pill">🗺️ ${isEn ? `F${s.floor} · ${s.visitedRooms}/${s.totalRooms} Rooms` : `第${s.floor}层 · ${s.visitedRooms}/${s.totalRooms}房`}</span>
+        </div>
+        ${breakdownBadges ? `<div class="dd-loot-rarity-bar">${breakdownBadges}</div>` : ''}
+      </div>
+    `;
+
+    if (s.resolved.length === 0) {
+      return summaryCard + `<div class="dd-loot-empty">${isEn ? 'No gear looted yet — defeats, chests, and curios credit Gold & Gear in real time.' : '尚未拾取装备——战斗掉落、宝箱与奇物的金币和装备都会实时入账，可随时穿戴或消费。'}</div>`;
     }
 
-    var rarPills = [];
-    for (var i = 0; i < RARITY_ORDER.length; i++) {
-      var rk = RARITY_ORDER[i];
-      var cnt = sum.counts[rk] || 0;
-      if (cnt <= 0) continue;
-      var rm = RARITY_META[rk];
-      rarPills.push(
-        '<span class="dd-loot-rar-pill" style="color:' + rm.color + ';background:' + rm.bg + ';border-color:' + rm.border + ';">' +
-          escHtml(en ? rm.en : rm.zh) + ' ×' + cnt +
-        '</span>'
-      );
-    }
+    const sorted = s.resolved.slice().sort((a, b) => {
+      const ra = RARITY_ORDER.indexOf(a.rarity);
+      const rb = RARITY_ORDER.indexOf(b.rarity);
+      if (ra !== rb) return ra - rb;
+      return b.idx - a.idx;
+    });
 
-    var summaryHtml =
-      '<div id="ddLootHaulSummaryBar">' +
-        '<div class="dd-loot-sum-top">' + topChips.join('') + '</div>' +
-        (rarPills.length ? '<div class="dd-loot-sum-rarities">' + rarPills.join('') + '</div>' : '') +
-      '</div>';
+    const listHtml = sorted.map((entry, rowIdx) => {
+      const it = entry.it;
+      const name = it ? (isEn ? (it.en_name || it.enName || it.nameEn || it.id) : (it.name || it.id)) : entry.id;
+      const slotInfo = it && it.slot ? (SLOT_LABEL[it.slot] || { zh: it.slotZh || it.slot, en: it.slot }) : null;
+      const slotTxt = slotInfo ? (isEn ? slotInfo.en : slotInfo.zh) : '';
+      const statChips = it ? formatStatChipsRich(it.stats, isEn) : [];
+      const statsLine = statChips.length
+        ? statChips.map(st => `<span class="dd-loot-stat-chip ${st.isNeg ? 'dd-loot-stat-neg' : 'dd-loot-stat-pos'}">${esc(st.text)}</span>`).join('')
+        : `<span class="dd-loot-stat-chip dd-loot-stat-muted">${isEn ? 'Utility Relic' : '特殊圣物'}</span>`;
 
-    if (!sum.items.length) {
-      return summaryHtml +
-        '<div class="dd-loot-empty">' +
-          (en ? 'No gear looted yet — defeat enemies or open curios/vaults to collect loot.' : '尚未拾取装备，击败遭遇战或开启秘宝宝库即可收获战利品。') +
-        '</div>';
-    }
+      // Extra sub-line: set / infusedSet / uniqueMech / implicit / heroRestrict
+      const subParts = [];
+      const setId = it && (it.infusedSetId || it.setId);
+      const setObj = setId && setsById[setId] ? setsById[setId] : null;
+      const setLabel = setObj
+        ? (isEn ? (setObj.en_name || setObj.nameEn || setObj.zh_name || setObj.name) : (setObj.zh_name || setObj.name))
+        : (it && (isEn ? (it.setEn || it.setZh) : it.setZh));
+      if (setLabel) subParts.push(`<span class="dd-loot-sub-tag dd-loot-sub-set">★ ${isEn ? 'Set' : '套装'}: ${esc(setLabel)}</span>`);
+      const mechTxt = it && (isEn ? (it.mechEn || it.uniqueMechEn || it.traitEn || '') : (it.mechZh || it.uniqueMech || it.traitZh));
+      if (mechTxt) subParts.push(`<span class="dd-loot-sub-tag dd-loot-sub-mech">⚡ ${esc(mechTxt)}</span>`);
+      const impTxt = it && (isEn ? (it.implicitEn || it.affixEn || '') : (it.implicitZh || it.affixZh));
+      if (impTxt) subParts.push(`<span class="dd-loot-sub-tag dd-loot-sub-imp">◈ ${esc(impTxt)}</span>`);
+      const restrictTxt = it && (isEn ? (it.heroRestrict || it.heroRestrictZh) : (it.heroRestrictZh || it.heroRestrict));
+      if (restrictTxt) subParts.push(`<span class="dd-loot-sub-tag dd-loot-sub-res">🔒 ${isEn ? 'Only' : '专属'}: ${esc(restrictTxt)}</span>`);
 
-    var SLOT_EN = { weapon: 'Weapon', offhand: 'Offhand', helm: 'Helm', armor: 'Armor', legs: 'Legs', boots: 'Boots', ring: 'Ring', amulet: 'Amulet', charm: 'Charm', signet: 'Signet', trinket: 'Trinket' };
-    var rowsHtml = sum.items.map(function (item) {
-      var rm = RARITY_META[item.rarity] || RARITY_META.uncommon;
-      var rawSet = en ? (item.setEn || '') : (item.setZh || '');
-      var setLabel = rawSet ? ('[' + escHtml(rawSet) + ']') : '';
-      var rawImp = en ? (item.implicitEn || item.implicitZh) : item.implicitZh;
-      var impLabel = rawImp ? ('<span class="dd-loot-item-set" style="color:#d8b4fe;">' + escHtml(rawImp) + '</span>') : '';
-      var dispName = en
-        ? (item.nameEn || (item.setEn ? (item.setEn + ' ' + (SLOT_EN[item.slot] || 'Gear')) : (rm.en + ' ' + (SLOT_EN[item.slot] || 'Gear'))))
-        : item.name;
-      return (
-        '<div class="dd-loot-item-row" data-rarity="' + escHtml(item.rarity) + '" style="border-left-color:' + rm.color + ';">' +
-          '<div class="dd-loot-item-main">' +
-            '<span class="dd-loot-rar-pill" style="color:' + rm.color + ';background:' + rm.bg + ';border-color:' + rm.border + ';">' + escHtml(en ? rm.en : rm.zh) + '</span>' +
-            '<span class="dd-loot-item-name" style="color:' + rm.color + ';">' + escHtml(dispName) + '</span>' +
-            (setLabel ? '<span class="dd-loot-item-set">' + setLabel + '</span>' : '') +
-            impLabel +
-          '</div>' +
-          '<span class="dd-loot-item-val">≈' + item.estGold + 'G</span>' +
-        '</div>'
-      );
+      const owner = findEquippedOwner(entry.id, partyHeroes);
+      const inVault = vault.indexOf(entry.id) >= 0;
+      const ownerHeroName = owner
+        ? (isEn ? (owner.hero.en_name || owner.hero.name || owner.hero.id) : (owner.hero.zh_name || owner.hero.name || owner.hero.id))
+        : '';
+
+      let actionBtnHtml = '';
+      if (owner) {
+        actionBtnHtml = `<span class="dd-loot-equipped-tag" title="${esc(ownerHeroName)}">✅ ${isEn ? 'Equipped' : '已装备'} · ${esc(ownerHeroName)}</span>`;
+      } else if (inVault && partyHeroes.length > 0) {
+        const cls = inCombat ? 'dd-loot-equip-btn dd-loot-equip-locked' : 'dd-loot-equip-btn';
+        const lbl = isEn ? 'Equip' : '穿戴';
+        actionBtnHtml = `<button type="button" class="${cls}" data-loot-equip-toggle="${rowIdx}" data-loot-item-id="${esc(entry.id)}" data-loot-in-combat="${inCombat ? '1' : '0'}">🛡️ ${lbl}</button>`;
+      }
+
+      // Build inline 4-hero quick-equip picker
+      let heroPickerHtml = '';
+      if (!owner && inVault && partyHeroes.length > 0 && it) {
+        const heroBtns = partyHeroes.map(h => {
+          const hName = isEn ? (h.en_name || h.name || h.id) : (h.zh_name || h.name || h.id);
+          const compat = !canEquipFn || canEquipFn(it, it.slot, h.id);
+          const curId = h.equipment ? h.equipment[it.slot] : null;
+          const curIt = curId && eqById ? eqById[curId] : null;
+          const curLbl = curIt ? (isEn ? (curIt.en_name || curIt.name) : curIt.name) : (isEn ? 'Empty' : '空槽');
+          return `<button type="button" class="dd-loot-hero-pick-btn${compat ? '' : ' disabled'}" ${compat ? '' : 'disabled'} data-loot-equip-hero="${esc(h.uid)}" data-loot-equip-item="${esc(entry.id)}"><b>${esc(hName)}</b><small>${esc(curLbl)}</small></button>`;
+        }).join('');
+        heroPickerHtml = `<div class="dd-loot-hero-picker" data-loot-picker-for="${rowIdx}">${heroBtns}</div>`;
+      }
+
+      // Expandable detail drawer
+      const srcLine = it && (isEn ? (it.bossEn || '') : it.bossZh)
+        ? (isEn ? `Drop: ${it.bossEn || (isEn ? (it.bossEn || '') : it.bossZh)}` : `掉落来源：${(isEn ? (it.bossEn || '') : it.bossZh)}`)
+        : (it && it.regionZh ? (isEn ? `Region: ${it.regionEn || it.regionZh}` : `出产区域：${it.regionZh}`) : '');
+      const setDetail = setObj
+        ? (isEn
+            ? [setObj.bonus2En || setObj.b2En, setObj.bonus4En || setObj.b4En].filter(Boolean).join(' · ')
+            : [setObj.bonus2Zh || setObj.b2Zh, setObj.bonus4Zh || setObj.b4Zh].filter(Boolean).join(' · '))
+        : '';
+      const detailHtml = `
+        <div class="dd-loot-detail" data-loot-detail-for="${rowIdx}">
+          ${srcLine ? `<div>📍 ${esc(srcLine)}</div>` : ''}
+          ${setDetail ? `<div>★ ${esc(setDetail)}</div>` : ''}
+          <div>💰 ${isEn ? `Est. Value: ≈${entry.val}G · Real-time in Vault` : `参考估值：≈${entry.val}G · 已实时进入仓库，脱战可随时穿戴`}</div>
+        </div>
+      `;
+
+      return `
+        <div class="dd-loot-card" style="border-left-color:${entry.meta.color};" data-loot-card="${rowIdx}">
+          <div class="dd-loot-card-head" data-loot-expand="${rowIdx}">
+            <span class="dd-loot-rtag" style="color:${entry.meta.color};background:${entry.meta.bg};">${isEn ? entry.meta.en : entry.meta.zh}</span>
+            ${slotTxt ? `<span class="dd-loot-slot-badge">${esc(slotTxt)}</span>` : ''}
+            <span class="dd-loot-name" title="${esc(name)}">${esc(name)}</span>
+            <span class="dd-loot-val">≈${entry.val}G</span>
+          </div>
+          <div class="dd-loot-stats-row" data-loot-expand="${rowIdx}">
+            <div class="dd-loot-stats-chips">${statsLine}</div>
+            ${actionBtnHtml ? `<div class="dd-loot-card-act">${actionBtnHtml}</div>` : ''}
+          </div>
+          ${subParts.length ? `<div class="dd-loot-sub-row" data-loot-expand="${rowIdx}">${subParts.join('')}</div>` : ''}
+          ${heroPickerHtml}
+          ${detailHtml}
+        </div>
+      `;
     }).join('');
 
-    return summaryHtml + '<div class="dd-loot-item-list">' + rowsHtml + '</div>';
+    return `${summaryCard}<div class="dd-loot-list">${listHtml}</div>`;
   }
 
   function syncLootTabBadge(exp, isEn) {
-    if (typeof document === 'undefined') return false;
-    var tab = document.getElementById('cTabLoot');
-    if (!tab) return false;
-    var n = (exp && Array.isArray(exp.lootItems)) ? exp.lootItems.length : 0;
-    var base = isEn ? '🎁 Loot' : '🎁 战利品';
-    var nextText = n > 0 ? (base + ' (' + n + ')') : base;
-    if (tab.textContent !== nextText) {
-      tab.textContent = nextText;
-    }
-    return true;
+    const btn = document.querySelector('#cSubTabBar .c-subtab[data-ctab="loot"]');
+    if (!btn) return;
+    const n = (exp && Array.isArray(exp.lootItems)) ? exp.lootItems.length : 0;
+    const base = isEn ? '🎁 Loot' : '🎁 战利品';
+    btn.textContent = n > 0 ? `${base} (${n})` : base;
   }
 
   global.DDDungeonLootSummary = {
-    version: 'm5_r57',
-    RARITY_META: RARITY_META,
-    computeLootSummary: computeLootSummary,
-    renderLootPaneHtml: renderLootPaneHtml,
-    syncLootTabBadge: syncLootTabBadge
+    computeHaulSummary,
+    renderLootPaneHtml,
+    syncLootTabBadge,
+    formatStatChips,
+    RARITY_META,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

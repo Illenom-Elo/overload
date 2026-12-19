@@ -3,10 +3,10 @@
  * Connects true visible dual-stance swapping, tile zones, delayed bombs, and
  * unit links for two signature stance heroes:
  *   1) gemini_cat (昼阳 / 夜幕真双形态):
- *      - gem_2 (昼阳破晓刺) -> shifts to `day_solar` (pierces front+back, strips guard)
+ *      - gem_2 (破晓利爪) -> shifts to `day_solar` (pierces front+back, strips guard)
  *      - gem_3 (夜幕折星雷) -> shifts to `night_lunar` (grants 1T stealth + plants
  *        `astral_fold_bomb` 1T delayed bomb)
- *      - gem_5 (双星牵引索) -> creates `enemy_echo_damage` link between 2 enemies
+ *      - gem_5 (双星锁链) -> creates `enemy_echo_damage` link between 2 enemies
  *        splash + deploys `porcelain_caltrops` tile zones on enemy front ranks)
  *        establishes `guard_share` link with lowest-HP ally)
  * ============================================================================ */
