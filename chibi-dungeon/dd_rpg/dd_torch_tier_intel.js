@@ -88,6 +88,9 @@
   }
 
   function readLiveTorch() {
+    if (global.__DD_LIVE_COMBAT__ && global.__DD_LIVE_COMBAT__.status === 'ongoing' && typeof global.__DD_LIVE_COMBAT__.torch === 'number') {
+      return Math.max(0, Math.min(100, Math.round(global.__DD_LIVE_COMBAT__.torch)));
+    }
     if (typeof global.__DD_GET_SAVE_SNAPSHOT__ === 'function') {
       try {
         var snap = global.__DD_GET_SAVE_SNAPSHOT__();
@@ -177,7 +180,7 @@
         '<span style="color:' + info.color + ';">🔥 ' + info.torch + ' · ' + info.label + '</span>' +
         '<button type="button" class="dd-ti-close" id="btnCloseTorchIntel">✕</button>' +
       '</div>' +
-      '<div class="dd-ti-row dd-ti-buff">✦ ' + info.buff + '</div>' +
+      '<div class="dd-ti-row dd-ti-buff">★ ' + info.buff + '</div>' +
       '<div class="dd-ti-row dd-ti-risk">⚠ ' + info.risk + '</div>' +
       (info.deltaToNext > 0
         ? ('<div class="dd-ti-next">' + (en ? ('Next tier in -' + info.deltaToNext + ' torch') : ('再降 ' + info.deltaToNext + ' 点火把 → 进入「' + info.nextLabel + '」')) + '</div>')

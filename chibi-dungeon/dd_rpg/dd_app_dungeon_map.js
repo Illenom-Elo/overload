@@ -356,7 +356,7 @@
         <div class="facility-head">
           <img src="${escapeHtml(h.sprite)}" alt="${escapeHtml(h.zh_name)}">
           <div>
-            <div style="font-size:13.5px;font-weight:900;color:var(--gold-hi)">${escapeHtml(h.zh_name)}</div>
+            <div style="font-size:13.5px;font-weight:900;color:var(--gold-hi)">${escapeHtml(isEn() ? (h.en_name || h.zh_name) : h.zh_name)}</div>
             <div class="c-sub">${getResolveTitle(h.level)} · ${en ? 'Stress' : '当前压力'} <b style="color:${st >= 80 ? '#ff6b6b' : '#b197fc'}">${st}/200</b></div>
           </div>
         </div>
@@ -496,7 +496,7 @@
       else if (ef.type === 'stressHeal') tags.push(`${_en ? '✨ Stress' : '✨ 减压'} -${ef.val || 8}`);
       else if (ef.type === 'bonusVsMarked') tags.push(`${_en ? '🎯 vs Marked' : '🎯 对标记'} +${Math.round((ef.val || 0.5) * 100)}%`);
       else if (ef.type === 'bleed' || ef.type === 'blight' || ef.type === 'burn') tags.push(`🔥 ${nm} ${ef.dmg || 2}${_en ? '/T×' : '/回合×'}${ef.dur || 3}`);
-      else tags.push(`✦ ${nm}`);
+      else tags.push(`★ ${nm}`);
     });
     return tags;
   }
@@ -551,7 +551,7 @@
           if (!def) return '';
           const qNm = isEn() ? (def.en || def.zh) : def.zh;
           const qDs = isEn() ? (def.descEn || def.desc) : def.desc;
-          return `<span class="prog-pill prog-pos">${q.locked ? '🔒' : '✦'}${escapeHtml(qNm)}<span class="trait-pill-desc">(${escapeHtml(qDs)})</span></span>`;
+          return `<span class="prog-pill prog-pos">${q.locked ? '🔒' : '★'}${escapeHtml(qNm)}<span class="trait-pill-desc">(${escapeHtml(qDs)})</span></span>`;
         }),
         ...(unit.negQuirks || []).map(q => {
           const def = DDSystems.DD_QUIRK_BY_ID[typeof q === 'string' ? q : q.id];
@@ -591,7 +591,7 @@
       return `
         <div class="detail-skill-card ${isFocus ? 'highlight' : ''}">
           <div class="detail-skill-head">
-            <strong style="font-size:13.5px;color:#ffe799;">${sk.name}</strong>
+            <strong style="font-size:13.5px;color:#ffe799;display:inline-flex;align-items:center;">${(!isEnemy && window.DDSkillIcons && typeof window.DDSkillIcons.renderSkillIcon === 'function') ? window.DDSkillIcons.renderSkillIcon(sk, unit, sk.icon, 24) : ''}${escapeHtml(isEn() ? (sk.en_name || sk.name) : sk.name)}</strong>
             <span style="font-size:11px;color:#b8a9de;">${isEn() ? `Pos ${formatRanksText(sk.fromRanks)} ➔ Target ${formatRanksText(sk.targetRanks)}` : `站位 ${formatRanksText(sk.fromRanks)} ➔ 目标 ${formatRanksText(sk.targetRanks)}`}</span>
           </div>
           <div style="font-size:12.5px;color:#ede7ff;line-height:1.48;">${window.DDFormatSkillDescHtml ? window.DDFormatSkillDescHtml(sk.desc || (isEn() ? 'No additional description' : '无额外描述')) : escapeHtml(sk.desc || (isEn() ? 'No additional description' : '无额外描述'))}</div>
@@ -611,11 +611,12 @@
             const bSpd = st.spd || unit.spd || 5, bDdg = st.dodge || unit.dodge || 0, bProt = st.prot || unit.prot || 0;
             const liveFn = (window.DDCombat && typeof DDCombat.getStat === 'function' && combat) ? (k, fb) => DDCombat.getStat(unit, k, combat) : (_, fb) => fb;
             const lSpd = liveFn('spd', bSpd), lDdg = liveFn('dodge', bDdg), lProt = liveFn('prot', bProt);
-            const fmtS = (l, b, suf) => (l !== b ? `${l}${suf} <span style="color:#a7f3d0;font-weight:700;">(基础${b}${suf})</span>` : `${l}${suf}`);
-            return `<div style="font-size:12.5px;color:#e4daf8;margin-bottom:4px;">HP <b>${curHp}/${maxHp}</b> · 速度 <b>${fmtS(lSpd, bSpd, '')}</b> · 闪避 <b>${fmtS(lDdg, bDdg, '')}</b> · 护甲 <b>${fmtS(lProt, bProt, '%')}</b>${!isEnemy ? ` · 压力 <b>${unit.stress || 0}/200</b>` : ''}</div>`;
+            const _uEn = isEn();
+            const fmtS = (l, b, suf) => (l !== b ? `${l}${suf} <span style="color:#a7f3d0;font-weight:700;">(${_uEn ? 'Base ' : '基础'}${b}${suf})</span>` : `${l}${suf}`);
+            return `<div style="font-size:12.5px;color:#e4daf8;margin-bottom:4px;">HP <b>${curHp}/${maxHp}</b> · ${_uEn ? 'SPD' : '速度'} <b>${fmtS(lSpd, bSpd, '')}</b> · ${_uEn ? 'DODGE' : '闪避'} <b>${fmtS(lDdg, bDdg, '')}</b> · ${_uEn ? 'PROT' : '护甲'} <b>${fmtS(lProt, bProt, '%')}</b>${!isEnemy ? ` · ${_uEn ? 'Stress' : '压力'} <b>${unit.stress || 0}/200</b>` : ''}</div>`;
           })()}
-          <div style="font-size:12px;color:#b8f3d4;margin-bottom:4px;">🎯 推荐站位：<b>${prefStr}</b>${unit.rank ? `（当前 R${unit.rank}）` : ''}</div>
-          ${passiveText ? `<div style="font-size:12px;color:#ffd166;line-height:1.45;">🌟 专属被动：${passiveText}</div>` : ''}
+          <div style="font-size:12px;color:#b8f3d4;margin-bottom:4px;">🎯 ${isEn() ? 'Preferred Pos: ' : '推荐站位：'}<b>${prefStr}</b>${unit.rank ? (isEn() ? ` (Current R${unit.rank})` : `（当前 R${unit.rank}）`) : ''}</div>
+          ${passiveText ? `<div style="font-size:12px;color:#ffd166;line-height:1.45;">🌟 ${isEn() ? 'Innate Passive: ' : '专属被动：'}${passiveText}</div>` : ''}
         </div>
       </div>
       ${degradeBanner}
@@ -623,8 +624,8 @@
       ${(window.DDCombatTooltip && DDCombatTooltip.renderUnitDetailMechHtml) ? DDCombatTooltip.renderUnitDetailMechHtml(unit, isEn()) : ''}
       ${resHtml}
       ${statusHtml}
-      <div style="font-size:13px;font-weight:900;color:#ffe799;margin-bottom:6px;">⚔️ 技能效果详情（${(unit.skills || []).length} 项）</div>
-      ${skillsHtml || '<div class="c-sub">暂无技能信息</div>'}
+      <div style="font-size:13px;font-weight:900;color:#ffe799;margin-bottom:6px;">⚔️ ${isEn() ? `Skill Details (${(unit.skills || []).length})` : `技能效果详情（${(unit.skills || []).length} 项）`}</div>
+      ${skillsHtml || `<div class="c-sub">${isEn() ? 'No skill details available' : '暂无技能信息'}</div>`}
     `;
     modal.classList.remove('hidden');
     document.getElementById('btnCloseUnitDetail').onclick = () => modal.classList.add('hidden');
@@ -662,7 +663,7 @@
         <div class="facility-head">
           <img src="${escapeHtml(h.sprite)}" alt="${escapeHtml(h.zh_name)}">
           <div>
-            <div style="font-size:13.5px;font-weight:900;color:var(--gold-hi)">${escapeHtml(h.zh_name)}</div>
+            <div style="font-size:13.5px;font-weight:900;color:var(--gold-hi)">${escapeHtml(isEn() ? (h.en_name || h.zh_name) : h.zh_name)}</div>
             <div class="c-sub">HP ${h.hp}/${maxHp} · ${hasTonic ? (en ? '🧪 Tonic +12% RES' : '🧪 已服全抗性+12%药剂') : (en ? 'No Tonic' : '未服用抗性药剂')}</div>
           </div>
         </div>
@@ -819,15 +820,24 @@
           const lv = G.facilities[f.id] || 1;
           const isMax = lv >= f.maxLv;
           const c = f.cost(lv);
-          const canUp = !isMax && G.gold >= c.gold && (G.heirlooms || 0) >= c.heirlooms;
+          const off = (!isMax && DDSystems.computeMaterialGoldOffset)
+            ? DDSystems.computeMaterialGoldOffset(c.gold, c.heirlooms, 0, G)
+            : { affordable: !isMax && G.gold >= c.gold && (G.heirlooms || 0) >= c.heirlooms, goldPay: c.gold, extraHeirlooms: 0, extraOre: 0, offsetGold: 0, totalHeirlooms: c.heirlooms, totalOre: 0 };
+          const canUp = !isMax && off.affordable;
           const fName = isEn() ? (f.en || f.zh) : f.zh;
           const fDesc = (isEn() && typeof f.descByLvEn === 'function') ? f.descByLvEn(lv) : f.descByLv(lv);
+          const offsetTag = (off.offsetGold > 0)
+            ? (isEn() ? ` · Mat Offset -${off.offsetGold}🪙` : ` · 材抵-${off.offsetGold}🪙`)
+            : '';
+          const costStr = isEn()
+            ? `${off.goldPay}🪙 + ${off.totalHeirlooms}🏺${off.totalOre > 0 ? ` + ${off.totalOre}⚒️` : ''}${offsetTag}`
+            : `${off.goldPay}🪙 + ${off.totalHeirlooms}🏺${off.totalOre > 0 ? ` + ${off.totalOre}⚒️` : ''}${offsetTag}`;
           return `
             <div class="fac-card">
               <div class="fac-card-top"><span>${f.icon} ${fName}</span><span>Lv.${lv}/${f.maxLv}</span></div>
               <div class="fac-card-desc">${fDesc}</div>
               <button class="q-btn ${canUp ? 'q-btn-gold' : ''}" style="margin-top:auto;padding:4px 8px;font-size:11px;" data-up-fac="${f.id}" ${canUp ? '' : 'disabled'}>
-                ${isMax ? (isEn() ? '✅ Max Level' : '✅ 已满级') : (isEn() ? `⬆️ Upgrade to Lv.${lv + 1} (${c.gold}🪙 + ${c.heirlooms}🏺)` : `⬆️ 升至 Lv.${lv + 1} (${c.gold}🪙 + ${c.heirlooms}🏺)`)}
+                ${isMax ? (isEn() ? '✅ Max Level' : '✅ 已满级') : (isEn() ? `⬆️ Upgrade to Lv.${lv + 1} (${costStr})` : `⬆️ 升至 Lv.${lv + 1} (${costStr})`)}
               </button>
             </div>`;
         }).join('')}
@@ -840,11 +850,18 @@
         const lv = G.facilities[fid] || 1;
         if (lv >= f.maxLv) return;
         const c = f.cost(lv);
-        if (G.gold < c.gold || (G.heirlooms || 0) < c.heirlooms) return;
-        G.gold -= c.gold;
-        G.heirlooms = (G.heirlooms || 0) - c.heirlooms;
+        const off = DDSystems.computeMaterialGoldOffset
+          ? DDSystems.computeMaterialGoldOffset(c.gold, c.heirlooms, 0, G)
+          : { affordable: G.gold >= c.gold && (G.heirlooms || 0) >= c.heirlooms, goldPay: c.gold, extraHeirlooms: 0, extraOre: 0, offsetGold: 0, totalHeirlooms: c.heirlooms, totalOre: 0 };
+        if (!off.affordable) return;
+        G.gold -= off.goldPay;
+        G.heirlooms = (G.heirlooms || 0) - off.totalHeirlooms;
+        if (off.totalOre > 0) G.forgeOre = (G.forgeOre || 0) - off.totalOre;
         G.facilities[fid] = lv + 1;
-        showBanner(isEn() ? `🏰 [${f.en || f.zh}] upgraded to Lv.${lv + 1}!` : `🏰 【${f.zh}】已升级至 Lv.${lv + 1}！`);
+        const offNote = off.offsetGold > 0
+          ? (isEn() ? ` (surplus materials offset ${off.offsetGold}🪙)` : `（盈余材料自动抵扣 ${off.offsetGold}🪙）`)
+          : '';
+        showBanner(isEn() ? `🏰 [${f.en || f.zh}] upgraded to Lv.${lv + 1}!${offNote}` : `🏰 【${f.zh}】已升级至 Lv.${lv + 1}！${offNote}`);
         persist(); updateHamletHud(); renderStagecoach();
       };
     });
@@ -1050,8 +1067,8 @@
       const curEvoPassive = evoKitCard ? evoKitCard.passive : null;
       const pathHtml = `
         <div class="prog-row" style="align-items:center;">
-          <span style="font-size:10.5px;font-weight:800;color:#d6b8ff;">🌟 技能流派：</span>
-          <span class="prog-pill ${curEvoSpec ? 'prog-pos' : 'prog-aff'}" title="${curEvoPassive ? curEvoPassive.desc : (isEn() ? 'Cast skills in combat to build mastery, then unlock Tier 1/2 awakenings at the Guild' : '战斗中多施放技能累积熟练度后于冒险者工会学习一阶/二阶进阶')}">${curEvoSpec ? `${curEvoSpec.stage === 2 ? (isEn() ? '👑T2' : '👑二阶') : (isEn() ? '✦T1' : '✦一阶')}·${isEn() ? (curEvoSpec.en || curEvoSpec.zh) : curEvoSpec.zh}` : (isEn() ? 'Base Form (0/2)' : '基础形态 (0/2阶)')}</span>
+          <span style="font-size:10.5px;font-weight:800;color:#d6b8ff;">🌟 ${isEn() ? 'Skill Path:' : '技能流派：'}</span>
+          <span class="prog-pill ${curEvoSpec ? 'prog-pos' : 'prog-aff'}" title="${curEvoPassive ? curEvoPassive.desc : (isEn() ? 'Cast skills in combat to build mastery, then unlock Tier 1/2 awakenings at the Guild' : '战斗中多施放技能累积熟练度后于冒险者工会学习一阶/二阶进阶')}">${curEvoSpec ? `${curEvoSpec.stage === 2 ? (isEn() ? '👑T2' : '👑二阶') : (isEn() ? '★T1' : '★一阶')}·${isEn() ? (curEvoSpec.en || curEvoSpec.zh) : curEvoSpec.zh}` : (isEn() ? 'Base Form (0/2)' : '基础形态 (0/2阶)')}</span>
           ${curEvoPassive ? `<span class="prog-pill prog-mem" title="${curEvoPassive.desc}">✨${isEn() ? (curEvoPassive.en || curEvoPassive.zh) : curEvoPassive.zh}</span>` : ''}
           <button class="prog-mini-btn" style="padding:2px 7px;border-radius:8px;background:#5a3b8c;color:#ffe799;" data-goto-guild="${h.uid}">${isEn() ? '📜 Guild Rank' : '📜 公会进阶'}</button>
         </div>`;
@@ -1066,7 +1083,7 @@
           const def = DDSystems.DD_QUIRK_BY_ID[q.id]; if (!def) return '';
           const qNm = isEn() ? (def.en || def.name || def.zh) : def.zh;
           const qDesc = isEn() ? (def.descEn || def.desc) : def.desc;
-          return `<span class="prog-pill prog-pos" title="${escapeHtml(qDesc)}">${q.locked ? '🔒' : '✦'}${escapeHtml(qNm)}<span class="trait-pill-desc">(${escapeHtml(qDesc)})</span>${q.locked ? `<button class="prog-mini-btn" data-unlock-q="${h.uid}:${q.id}" title="${isEn() ? 'Unlock quirk (no refund)' : '解锁此怪癖（不退还金币）'}">${isEn() ? 'Unlock' : '解'}</button>` : `<button class="prog-mini-btn" data-lock-q="${h.uid}:${q.id}" title="${isEn() ? `Lock positive quirk (${lockCost}G, max 3)` : `锁定正面怪癖(${lockCost}G，上限3个)`}">${isEn() ? 'Lock' : '锁'}</button>`}</span>`;
+          return `<span class="prog-pill prog-pos" title="${escapeHtml(qDesc)}">${q.locked ? '🔒' : '★'}${escapeHtml(qNm)}<span class="trait-pill-desc">(${escapeHtml(qDesc)})</span>${q.locked ? `<button class="prog-mini-btn" data-unlock-q="${h.uid}:${q.id}" title="${isEn() ? 'Unlock quirk (no refund)' : '解锁此怪癖（不退还金币）'}">${isEn() ? 'Unlock' : '解'}</button>` : `<button class="prog-mini-btn" data-lock-q="${h.uid}:${q.id}" title="${isEn() ? `Lock positive quirk (${lockCost}G, max 3)` : `锁定正面怪癖(${lockCost}G，上限3个)`}">${isEn() ? 'Lock' : '锁'}</button>`}</span>`;
         }),
         ...(h.negQuirks || []).map(q => {
           const def = DDSystems.DD_QUIRK_BY_ID[typeof q === 'string' ? q : q.id]; if (!def) return '';
@@ -1297,7 +1314,7 @@
       const estDodge = (baseStats.dodge || 10) + (pm.dodge || 0);
       const estDmg = (pm.dmgPct || 0);
       const estRx = (pm.reactDmgPct || 0);
-      const sigBadge = (p.sigHook && p.sigHook.label) ? `<div class="camp-path-sig">✦ ${escapeHtml(isEn() ? (p.sigHook.labelEn || p.sigHook.label) : p.sigHook.label)}</div>` : '';
+      const sigBadge = (p.sigHook && p.sigHook.label) ? `<div class="camp-path-sig">★ ${escapeHtml(isEn() ? (p.sigHook.labelEn || p.sigHook.label) : p.sigHook.label)}</div>` : '';
       return `<button type="button" class="camp-path-card${isAct ? ' active' : ''}" data-camp-path-id="${escapeHtml(p.id)}" aria-pressed="${isAct ? 'true' : 'false'}">
         <div class="camp-path-head"><span>${p.icon || '🧭'} ${escapeHtml(isEn() ? (p.en || p.zh) : p.zh)}</span>${isAct ? `<span class="camp-path-tag">${isEn() ? 'Active' : '已启用'}</span>` : ''}</div>
         <div class="camp-path-desc">${escapeHtml(isEn() ? (p.descEn || p.desc || '') : (p.desc || ''))}</div>
@@ -1346,24 +1363,24 @@
           <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px;">
             <img src="${resolvePropPath('prop_resurrection')}" style="width:76px;height:76px;border-radius:12px;border:2px solid #f5b83d;box-shadow:0 0 18px rgba(94,234,212,0.45);object-fit:cover;" alt="resurrect">
             <div>
-              <div style="font-weight:900;font-size:15px;color:#ffe799;">🕯️ 彼岸回响 · 墓地复活奇遇！</div>
-              <div class="prop-lore" style="margin:4px 0 0;">“墓园深处的旧石碑在今夜亮起幽金色的魂火，迷雾中浮现出昔日战友模糊的轮廓——冥界裂隙仅能维持片刻，你只能将一位亡魂唤回尘世。”</div>
+              <div style="font-weight:900;font-size:15px;color:#ffe799;">${isEn() ? '🕯️ From Beyond · Graveyard Resurrection!' : '🕯️ 彼岸回响 · 墓地复活奇遇！'}</div>
+              <div class="prop-lore" style="margin:4px 0 0;">${isEn() ? '"Pale golden soulfire flickers atop the ancient headstones tonight as fallen comrades emerge from the mist — the rift holds only long enough to call one soul back."' : '“墓园深处的旧石碑在今夜亮起幽金色的魂火，迷雾中浮现出昔日战友模糊的轮廓——冥界裂隙仅能维持片刻，你只能将一位亡魂唤回尘世。”'}</div>
             </div>
           </div>
           <div class="grave-grid">
             ${pr.candidates.map(c => `
               <div class="grave-card" style="border-color:#f5b83d;">
-                <img src="${escapeHtml(c.sprite)}" alt="${escapeHtml(c.zh_name)}" style="filter:none;">
+                <img src="${escapeHtml(c.sprite)}" alt="${escapeHtml(isEn() ? (c.en_name || c.zh_name) : c.zh_name)}" style="filter:none;">
                 <div style="min-width:0;flex:1">
-                  <div style="font-weight:900;font-size:12.5px;color:#ffe799;">${escapeHtml(c.zh_name)} · Lv.${c.level || 0}</div>
-                  <div style="font-size:10.5px;color:#d6c9ef;">${c.classZh} · 第${c.weekDied}周陨落</div>
-                  <button class="q-btn q-btn-gold" style="margin-top:4px;padding:3px 8px;font-size:11px;" data-resurrect-uid="${c.uid}">✨ 唤回尘世</button>
+                  <div style="font-weight:900;font-size:12.5px;color:#ffe799;">${escapeHtml(isEn() ? (c.en_name || c.zh_name) : c.zh_name)} · Lv.${c.level || 0}</div>
+                  <div style="font-size:10.5px;color:#d6c9ef;">${escapeHtml(isEn() ? (c.classEn || c.classZh) : c.classZh)} · ${isEn() ? `Fallen Week ${c.weekDied}` : `第${c.weekDied}周陨落`}</div>
+                  <button class="q-btn q-btn-gold" style="margin-top:4px;padding:3px 8px;font-size:11px;" data-resurrect-uid="${c.uid}">${isEn() ? '✨ Call Back' : '✨ 唤回尘世'}</button>
                 </div>
               </div>
             `).join('')}
           </div>
           <div style="margin-top:8px;text-align:right;">
-            <button class="q-btn" id="btnDeclineResurrect" style="font-size:11px;">🕯️ 令其安息（放弃本次复活）</button>
+            <button class="q-btn" id="btnDeclineResurrect" style="font-size:11px;">${isEn() ? '🕯️ Let Them Rest (Decline)' : '🕯️ 令其安息（放弃本次复活）'}</button>
           </div>
         </div>`;
     }
@@ -1833,9 +1850,9 @@
         <div>
           <div style="font-size:15px;font-weight:900;color:#fff5de">${r.order}. ${isEn() ? (r.en_name || r.zh_name) : r.zh_name}</div>
           <div class="c-sub" style="margin:3px 0">${isEn() ? `${r.factions.join(' + ')} · ${r.counts.total} Monsters (${r.counts.boss} Boss) · 50 Gear` : `${r.factions.map(f => ({norse:'北欧',slavic:'斯拉夫',celtic:'凯尔特',greek:'希腊',egyptian:'古埃及',mesopotamian:'两河',sumerian:'苏美尔',indian:'古印度',hindu:'印度',japanese:'东瀛百鬼',aztec:'阿兹特克',cthulhu:'克苏鲁'}[f] || f)).join(' · ')} · ${r.counts.total} 怪物 (${r.counts.boss} 首领) · 50 装备`}</div>
-          <div style="font-size:12px;color:#d7cbb4;line-height:1.45">${r.lore}</div>
+          <div style="font-size:12px;color:#d7cbb4;line-height:1.45">${isEn() ? (r.loreEn || r.lore) : r.lore}</div>
           <div style="margin-top:6px;padding:6px 8px;background:rgba(44,35,66,0.92);border:1px solid #6f5838;border-radius:9px;font-size:11.5px;color:#efe5cf">
-            <b>⚡ ${r.mechanic.zh_name}: </b>${r.mechanic.desc}
+            <b>⚡ ${isEn() ? (r.mechanic.en_name || r.mechanic.zh_name) : r.mechanic.zh_name}: </b>${isEn() ? (r.mechanic.descEn || r.mechanic.desc) : r.mechanic.desc}
           </div>
         </div>
         <button class="q-btn q-btn-coral" data-launch="${r.id}">${t.launchRegion}</button>
@@ -1875,7 +1892,7 @@
     const supMult = totalFloors === 3 ? 2 : (totalFloors === 2 ? 1.5 : 1);
     // Never hard-lock players out of dungeons for having low gold:
     // 1-floor is always free (0G); 2/3-floor charges for full supplies when affordable, or falls back to free light-kit entry.
-    const _supplyFee = ((G.week || 1) <= 2 || totalFloors <= 1) ? 0 : (totalFloors === 3 ? 420 : 260);
+    const _supplyFee = ((G.week || 1) <= 4 || totalFloors <= 1) ? 0 : (totalFloors === 3 ? 200 : 120);
     const _barebones = _supplyFee > 0 && G.gold < _supplyFee;
     const _paidFee = _barebones ? 0 : _supplyFee;
     if (_paidFee > 0) G.gold -= _paidFee;
@@ -2003,8 +2020,8 @@
     armedAoeSkillId = null;
     setMobileHudCol('hudLeftCol');
     const surpMsg = combat.surprisedEnemies
-      ? '⚡ 先制突袭！我方首轮全员先攻 +12 精准！'
-      : (combat.ambushed ? '⚠️ 遭遇伏击夜袭！队形被打乱、敌方先攻！' : null);
+      ? (isEn() ? '⚡ Surprise Strike! Party acts first with +12 ACC on Round 1!' : '⚡ 先制突袭！我方首轮全员先攻 +12 精准！')
+      : (combat.ambushed ? (isEn() ? '⚠️ Ambushed! Party formation shuffled and enemies act first!' : '⚠️ 遭遇伏击夜袭！队形被打乱、敌方先攻！') : null);
     showBanner(surpMsg || (isEn()
       ? (encounterType === 'boss' ? '💀 Region Boss Appeared!' : '⚔️ Battle Start!')
       : (encounterType === 'boss' ? '💀 区域首领现身！迎战最终之敌！' : '⚔️ 遭遇战！准备迎敌！')), true);

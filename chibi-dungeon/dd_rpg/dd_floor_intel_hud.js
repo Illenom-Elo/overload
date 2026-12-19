@@ -44,6 +44,32 @@
     document.head.appendChild(st);
   }
 
+  var ROOM_TYPE_EN = {
+    start: 'Entrance',
+    entry: 'Entrance',
+    entrance: 'Entrance',
+    normal: 'Battle',
+    battle: 'Battle',
+    elite: 'Elite',
+    treasure: 'Vault',
+    camp: 'Campfire',
+    curio: 'Curio',
+    peddler: 'Peddler',
+    boss: 'Boss',
+    stairs: 'Stairs'
+  };
+
+  function getRoomLabel(r, en) {
+    if (!r) return en ? 'Room' : '房间';
+    if (en) {
+      if (r.en && !/[\u4e00-\u9fff]/.test(r.en)) return r.en;
+      if (r.en_name && !/[\u4e00-\u9fff]/.test(r.en_name)) return r.en_name;
+      if (r.type && ROOM_TYPE_EN[r.type]) return ROOM_TYPE_EN[r.type];
+      return 'Room ' + (r.id != null ? r.id : '');
+    }
+    return r.zh || ('房间 ' + (r.id != null ? r.id : ''));
+  }
+
   function computeFloorIntel(exp) {
     var e = exp || {};
     var map = e.map || {};
@@ -96,6 +122,7 @@
             id: nr.id,
             type: nr.type,
             zh: nr.zh || ('Room ' + nr.id),
+            en: nr.en || nr.en_name || '',
             icon: nr.icon || '🚪',
             visited: !!nr.visited,
             cleared: !!nr.cleared
@@ -141,8 +168,10 @@
       }
       topChips.push('<span class="dd-fi-chip ' + (intel.goal.cleared ? 'done' : 'goal') + '">' + escHtml(goalText) + '</span>');
     }
-    if (intel.affix && intel.affix.zh) {
-      topChips.push('<span class="dd-fi-chip affix" title="' + escHtml(intel.affix.desc || '') + '">' + escHtml(intel.affix.zh) + '</span>');
+    if (intel.affix && (intel.affix.zh || intel.affix.en)) {
+      var afName = en ? (intel.affix.en || intel.affix.nameEn || intel.affix.id || 'Floor Affix') : (intel.affix.zh || intel.affix.en);
+      var afDesc = en ? (intel.affix.descEn || intel.affix.desc || '') : (intel.affix.desc || '');
+      topChips.push('<span class="dd-fi-chip affix" title="' + escHtml(afDesc) + '">' + escHtml(afName) + '</span>');
     }
 
     var poiChips = [
@@ -165,7 +194,7 @@
         var tag = r.cleared ? (en ? 'Cleared' : '已清') : (r.visited ? (en ? 'Visited' : '已探') : (en ? 'New' : '未探'));
         var arrow = r.visited ? '↩' : '➡';
         return '<button type="button" class="dd-floor-adj-btn' + (r.visited ? ' visited' : '') + '" data-intel-room="' + r.id + '">' +
-          arrow + ' ' + escHtml(r.icon) + ' ' + escHtml(r.zh) + ' (' + escHtml(tag) + ')' +
+          arrow + ' ' + escHtml(r.icon) + ' ' + escHtml(getRoomLabel(r, en)) + ' (' + escHtml(tag) + ')' +
         '</button>';
       }).join('');
       adjHtml = '<div class="dd-fi-adj-row"><span class="dd-fi-adj-label">' + (en ? 'Quick Move:' : '相邻直达：') + '</span>' + btns + '</div>';

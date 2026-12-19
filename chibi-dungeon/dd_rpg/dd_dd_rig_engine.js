@@ -343,28 +343,28 @@
       '#stageCamera.dd-rig-clash.clash-heavy.clash-from-enemy{transform:scale(1.28) translateX(24px)!important;}',
       '#stageCamera.dd-rig-resolve-zoom{transform:scale(1.26)!important;transition:transform .18s cubic-bezier(0.16,1,0.3,1)!important;}',
       '#stageFloor.dd-clash-active .dd-unit:not(.clash-attacker):not(.clash-target){',
-        'opacity:0.48!important;filter:brightness(0.68) saturate(0.72)!important;transform:scale(0.94)!important;transition:opacity .12s ease,filter .12s ease,transform .16s ease!important;}',
+        'opacity:0.45!important;filter:brightness(0.42) saturate(0.68)!important;transform:scale(0.92)!important;transition:opacity .12s ease,filter .12s ease,transform .16s ease!important;}',
       '@keyframes ddRigHeroFreezeHold{',
         '0%{transform:translate3d(0,0,0) scale(1);}',
         '10%{transform:translate3d(-10px,2px,0) scale(0.97,1.03);}',
-        '18%{transform:translate3d(var(--dd-clash-tx,110px),-4px,0) scale(var(--dd-clash-scale,1.22));filter:contrast(1.18) drop-shadow(-6px 10px 0 rgba(8,5,14,0.92));}',
-        '84%{transform:translate3d(var(--dd-clash-tx-peak,122px),-5px,0) scale(var(--dd-clash-scale-peak,1.24));filter:contrast(1.14) drop-shadow(-8px 11px 0 rgba(8,5,14,0.88));}',
+        '16%{transform:translate3d(var(--dd-clash-tx,114px),-6px,0) scale(var(--dd-clash-scale,1.26)) rotate(2.5deg);filter:contrast(1.20) drop-shadow(-6px 10px 0 rgba(8,5,14,0.94));}',
+        '86%{transform:translate3d(var(--dd-clash-tx-peak,126px),-7px,0) scale(var(--dd-clash-scale-peak,1.28)) rotate(3deg);filter:contrast(1.16) drop-shadow(-8px 11px 0 rgba(8,5,14,0.90));}',
         '100%{transform:translate3d(0,0,0) scale(1);filter:none;}}',
       '@keyframes ddRigEnemyFreezeHold{',
         '0%{transform:translate3d(0,0,0) scale(1);}',
         '10%{transform:translate3d(10px,2px,0) scale(0.97,1.03);}',
-        '18%{transform:translate3d(var(--dd-clash-tx,-110px),-4px,0) scale(var(--dd-clash-scale,1.22));filter:contrast(1.18) drop-shadow(6px 10px 0 rgba(8,5,14,0.92));}',
-        '84%{transform:translate3d(var(--dd-clash-tx-peak,-122px),-5px,0) scale(var(--dd-clash-scale-peak,1.24));filter:contrast(1.14) drop-shadow(8px 11px 0 rgba(8,5,14,0.88));}',
+        '16%{transform:translate3d(var(--dd-clash-tx,-114px),-6px,0) scale(var(--dd-clash-scale,1.26)) rotate(-2.5deg);filter:contrast(1.20) drop-shadow(6px 10px 0 rgba(8,5,14,0.94));}',
+        '86%{transform:translate3d(var(--dd-clash-tx-peak,-126px),-7px,0) scale(var(--dd-clash-scale-peak,1.28)) rotate(-3deg);filter:contrast(1.16) drop-shadow(8px 11px 0 rgba(8,5,14,0.90));}',
         '100%{transform:translate3d(0,0,0) scale(1);filter:none;}}',
       '@keyframes ddRigTargetBraceHold{',
         '0%{transform:translate3d(0,0,0) scale(1);}',
-        '16%{transform:translate3d(var(--dd-clash-tgt-tx,-96px),-3px,0) scale(var(--dd-clash-tgt-scale,1.12));filter:brightness(1.38) contrast(1.22);}',
-        '82%{transform:translate3d(var(--dd-clash-tgt-recoil,-84px),-2px,0) scale(var(--dd-clash-tgt-scale,1.10));filter:brightness(1.10) contrast(1.14);}',
+        '14%{transform:translate3d(var(--dd-clash-tgt-tx,-98px),-4px,0) scale(var(--dd-clash-tgt-scale,1.16)) rotate(4deg);filter:brightness(1.48) contrast(1.26);}',
+        '84%{transform:translate3d(var(--dd-clash-tgt-recoil,-84px),-2px,0) scale(var(--dd-clash-tgt-scale,1.14)) rotate(2.5deg);filter:brightness(1.14) contrast(1.16);}',
         '100%{transform:translate3d(0,0,0) scale(1);filter:none;}}',
       '@keyframes ddRigTargetHeroBraceHold{',
         '0%{transform:translate3d(0,0,0) scale(1);}',
-        '16%{transform:translate3d(var(--dd-clash-tgt-tx,96px),-3px,0) scale(var(--dd-clash-tgt-scale,1.12));filter:brightness(1.38) contrast(1.22);}',
-        '82%{transform:translate3d(var(--dd-clash-tgt-recoil,84px),-2px,0) scale(var(--dd-clash-tgt-scale,1.10));filter:brightness(1.10) contrast(1.14);}',
+        '14%{transform:translate3d(var(--dd-clash-tgt-tx,98px),-4px,0) scale(var(--dd-clash-tgt-scale,1.16)) rotate(-4deg);filter:brightness(1.48) contrast(1.26);}',
+        '84%{transform:translate3d(var(--dd-clash-tgt-recoil,84px),-2px,0) scale(var(--dd-clash-tgt-scale,1.14)) rotate(-2.5deg);filter:brightness(1.14) contrast(1.16);}',
         '100%{transform:translate3d(0,0,0) scale(1);filter:none;}}',
       '.dd-unit.hero-unit.clash-attacker.act-rush-hero,.dd-unit.hero-unit.clash-attacker.act-cast-hero,.dd-unit.hero-unit.clash-attacker.act-slam-hero,.dd-unit.hero-unit.clash-attacker.act-ranged-hero,.dd-unit.hero-unit.clash-attacker.act-flurry-hero,.dd-unit.hero-unit.clash-attacker.act-execute-hero,.dd-unit.hero-unit.clash-attacker.act-throw-hero,.dd-unit.hero-unit.clash-attacker.act-retreat-hero,.dd-unit.hero-unit.clash-attacker.act-detonate-hero{',
         'z-index:49!important;animation:ddRigHeroFreezeHold calc(0.56s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards!important;}',
@@ -390,7 +390,21 @@
       '.unit-sprite-wrap.dd-grimoire-pose-hide .chibi4k-prop-grimoire,.dd-unit.dead .chibi4k-prop-grimoire,.dd-unit.corpse .chibi4k-prop-grimoire{opacity:0!important;visibility:hidden!important;}',
       '@media (prefers-reduced-motion:reduce){#stageCamera.dd-rig-clash,.dd-unit,.dd-rig-ink-burst,.dd-rig-resolve-crown{animation:none!important;transition:none!important;}}'
     ].join('');
-    style.textContent += '\n@media (max-width:640px){#stageFloor.dd-clash-active .dd-unit.clash-attacker{--dd-clash-scale:1.10;--dd-clash-scale-peak:1.12;}#stageFloor.dd-clash-active .dd-unit.clash-target{--dd-clash-tgt-scale:1.05;}.dd-rig-ink-burst{width:128px!important;height:128px!important;margin:-64px 0 0 -64px!important;}}';
+    style.textContent += '\n@media (max-width:640px){#stageFloor.dd-clash-active .dd-unit.clash-attacker{--dd-clash-scale:1.22;--dd-clash-scale-peak:1.25;}#stageFloor.dd-clash-active .dd-unit.clash-target{--dd-clash-tgt-scale:1.14;}.dd-rig-ink-burst{width:128px!important;height:128px!important;margin:-64px 0 0 -64px!important;}}' +
+      '\n#ddRigSpotlightBackdrop.active::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(-18deg,rgba(255,244,214,0.06) 0px,rgba(255,244,214,0.06) 2px,transparent 2px,transparent 14px),radial-gradient(ellipse at 50% 58%,transparent 22%,rgba(4,2,10,0.78) 100%);}' +
+      '\n#ddRigSpotlightBackdrop.active.is-crit{background:radial-gradient(ellipse at 50% 58%,rgba(127,29,29,0.22) 0%,rgba(69,10,10,0.68) 54%,rgba(8,2,8,0.92) 100%)!important;}' +
+      '\n.dd-unit.dd-crit-hold{animation-duration:calc(0.66s / var(--anim-speed,1))!important;}' +
+      '\n@keyframes ddMonsterAtkSnap{0%{transform:scale(1) skewX(0deg);}18%{transform:translateX(-14px) scale(1.12,0.96) skewX(6deg) rotate(-4deg);filter:contrast(1.25) drop-shadow(4px 0 0 rgba(220,38,38,0.85)) drop-shadow(-3px 0 0 rgba(11,10,14,0.95));}84%{transform:translateX(-12px) scale(1.10,0.97) skewX(4deg) rotate(-3deg);filter:contrast(1.18) drop-shadow(3px 0 0 rgba(220,38,38,0.72));}100%{transform:scale(1) skewX(0deg);filter:none;}}' +
+      '\n.dd-unit.dd-monster-atk-pose .unit-sprite-wrap{animation:ddMonsterAtkSnap calc(0.42s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards!important;}' +
+      '\n@keyframes ddMonsterHurtSnap{0%{transform:scale(1);}15%{transform:translateX(12px) scale(0.95,1.06) rotate(6deg);filter:brightness(2.1) contrast(1.3) drop-shadow(0 0 8px rgba(239,68,68,0.85));}45%{transform:translateX(7px) scale(0.98,1.03) rotate(3deg);filter:brightness(1.35) contrast(1.18);}100%{transform:scale(1);filter:none;}}' +
+      '\n.dd-unit.dd-monster-hurt-pose .unit-sprite-wrap{animation:ddMonsterHurtSnap calc(0.38s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards!important;}' +
+      '\n@keyframes ddDodgeEvadeHero{0%{transform:translate3d(0,0,0) rotate(0deg);opacity:1;}22%{transform:translate3d(-24px,-6px,0) rotate(-11deg) skewX(-6deg);opacity:0.86;filter:drop-shadow(12px 0 0 rgba(147,197,253,0.45)) drop-shadow(22px 0 0 rgba(147,197,253,0.22));}76%{transform:translate3d(-20px,-4px,0) rotate(-8deg);opacity:0.92;}100%{transform:translate3d(0,0,0) rotate(0deg);opacity:1;filter:none;}}' +
+      '\n@keyframes ddDodgeEvadeEnemy{0%{transform:translate3d(0,0,0) rotate(0deg);opacity:1;}22%{transform:translate3d(24px,-6px,0) rotate(11deg) skewX(6deg);opacity:0.86;filter:drop-shadow(-12px 0 0 rgba(147,197,253,0.45)) drop-shadow(-22px 0 0 rgba(147,197,253,0.22));}76%{transform:translate3d(20px,-4px,0) rotate(8deg);opacity:0.92;}100%{transform:translate3d(0,0,0) rotate(0deg);opacity:1;filter:none;}}' +
+      '\n.dd-unit.hero-unit.dd-dodge-evade-pose .unit-sprite-wrap{animation:ddDodgeEvadeHero calc(0.42s / var(--anim-speed,1)) cubic-bezier(0.16,0.96,0.24,1) forwards!important;}' +
+      '\n.dd-unit:not(.hero-unit).dd-dodge-evade-pose .unit-sprite-wrap{animation:ddDodgeEvadeEnemy calc(0.42s / var(--anim-speed,1)) cubic-bezier(0.16,0.96,0.24,1) forwards!important;}' +
+      '\n@keyframes ddBlockBraceSnap{0%{transform:scale(1);}18%{transform:scale(1.06,0.94) translateY(3px);filter:brightness(1.38) drop-shadow(0 0 8px rgba(251,191,36,0.88));}78%{transform:scale(1.03,0.97) translateY(1px);filter:brightness(1.16) drop-shadow(0 0 4px rgba(251,191,36,0.55));}100%{transform:scale(1);filter:none;}}' +
+      '\n.dd-unit.dd-block-brace-pose .unit-sprite-wrap{animation:ddBlockBraceSnap calc(0.38s / var(--anim-speed,1)) cubic-bezier(0.16,0.96,0.24,1) forwards!important;}' +
+      '\n.callout.dodge{font-weight:900!important;letter-spacing:0.06em;text-shadow:-2px -2px 0 #0b0a0e,2px -2px 0 #0b0a0e,-2px 2px 0 #0b0a0e,2px 2px 0 #0b0a0e,0 3px 6px rgba(0,0,0,0.9)!important;}';
     style.textContent +=
       '\n.dd-rig-walk-layer{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:4;transition:opacity 0.06s linear;}' +
       '\n.dd-rig-walk-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;transform:translateY(6%);pointer-events:none;user-select:none;}' +
@@ -446,6 +460,13 @@
     if (!wrap || !wrap.querySelectorAll) return;
     try {
       if (wrap.classList) { wrap.classList.remove('dd-keypose-active'); wrap.classList.remove('dd-grimoire-pose-hide'); }
+      var innerWraps = wrap.querySelectorAll('.unit-sprite-wrap');
+      for (var wi = 0; wi < innerWraps.length; wi++) {
+        if (innerWraps[wi] && innerWraps[wi].classList) {
+          innerWraps[wi].classList.remove('dd-keypose-active');
+          innerWraps[wi].classList.remove('dd-grimoire-pose-hide');
+        }
+      }
       var imgs = wrap.querySelectorAll('img:not(.dd-rig-keypose-overlay):not(.dd-rig-walk-frame)');
       for (var i = 0; i < imgs.length; i++) {
         if (imgs[i] && imgs[i].style) { imgs[i].style.opacity = ''; imgs[i].style.visibility = ''; }
@@ -631,7 +652,9 @@
       ov.alt = '';
       ov.setAttribute('aria-hidden', 'true');
       var baseImgs = wrap.querySelectorAll ? wrap.querySelectorAll('img:not(.dd-rig-keypose-overlay):not(.dd-rig-walk-frame)') : [];
+      var cleaned = false;
       var dimBase = function () {
+        if (cleaned || !ov.isConnected) return;
         if (wrap.classList) { wrap.classList.add('dd-keypose-active'); if (/pose_claude_flame_(?:clash|charge)\.webp(?:$|[?#])/i.test(poseAssetUrl)) wrap.classList.add('dd-grimoire-pose-hide'); else wrap.classList.remove('dd-grimoire-pose-hide'); }
         for (var i = 0; i < baseImgs.length; i++) {
           if (baseImgs[i] && baseImgs[i].style) baseImgs[i].style.opacity = '0';
@@ -641,10 +664,10 @@
         restoreUnitBaseOpacity(wrap);
         return null;
       }
-      var cleaned = false;
       var cleanup = function () {
         if (cleaned) return;
         cleaned = true;
+        try { if (ov) { ov.onload = null; ov.onerror = null; } } catch (_) {}
         try { if (ov && ov.remove) ov.remove(); } catch (_) {}
         restoreUnitBaseOpacity(wrap);
       };
@@ -654,10 +677,10 @@
       ov.src = poseAssetUrl;
       // P1-1: Only dim base rig synchronously when keypose asset is already decoded in memory;
       // otherwise wait for ov.onload so caster sprite NEVER vanishes on dash/cast frame f1!
+      wrap.appendChild(ov);
       if (ov.complete && ov.naturalWidth > 0) {
         dimBase();
       }
-      wrap.appendChild(ov);
       var _kpTimer = setTimeout(cleanup, Math.max(180, Math.round(520 / getAnimSpeed())));
       _activeKeyPoseCleanups.push({ timer: _kpTimer, cleanup: cleanup });
       return ov;
@@ -693,7 +716,7 @@
       try {
         if (crown && crown.remove) crown.remove();
         if (cam && cam.classList) cam.classList.remove('dd-rig-resolve-zoom');
-        if (bd) bd.classList.remove('active');
+        if (bd) bd.classList.remove('active', 'is-crit');
       } catch (_) {}
     }, Math.max(240, Math.round(900 / spd)));
     return true;
@@ -879,6 +902,7 @@
           global.DDHeroMotionVfxOverhaul.triggerHeroAttackMotion(attackerEl, _hidAct);
         }
       } else if (!isHero) {
+        if (attackerEl && attackerEl.classList) { attackerEl.classList.remove('dd-monster-atk-pose'); void attackerEl.offsetWidth; attackerEl.classList.add('dd-monster-atk-pose'); }
         // P0-2: Only bespoke Boss key-poses may overlay; regular mobs keep original chibi art (never generic skeleton silhouette)
         var mobPose = (isBoss && rig && rig.poseAsset && String(rig.poseAsset).indexOf('pose_boss_') !== -1) ? rig.poseAsset : null;
         if (mobPose) spawnKeyPoseOverlay(attackerEl, mobPose);
@@ -1012,7 +1036,7 @@
       if (floor.querySelectorAll) {
         var units = floor.querySelectorAll('.dd-unit');
         for (var i = 0; i < units.length; i++) {
-          if (units[i] && units[i].classList) units[i].classList.remove('clash-attacker', 'clash-target');
+          if (units[i] && units[i].classList) units[i].classList.remove('clash-attacker', 'clash-target', 'dd-monster-atk-pose', 'dd-monster-hurt-pose', 'dd-dodge-evade-pose', 'dd-block-brace-pose', 'dd-crit-hold');
           if (units[i] && units[i].style && units[i].style.removeProperty) {
             units[i].style.removeProperty('--dd-clash-tx');
             units[i].style.removeProperty('--dd-clash-tx-peak');
@@ -1024,6 +1048,7 @@
           if (wrapEl && wrapEl._ddRigPoseTimer) { clearTimeout(wrapEl._ddRigPoseTimer); wrapEl._ddRigPoseTimer = null; }
           var ovs = units[i].querySelectorAll ? units[i].querySelectorAll('.dd-rig-keypose-overlay, .dd-rig-resolve-crown') : [];
           for (var j = 0; j < ovs.length; j++) { if (ovs[j] && ovs[j].remove) ovs[j].remove(); }
+          if (wrapEl && wrapEl !== units[i]) restoreUnitBaseOpacity(wrapEl);
           restoreUnitBaseOpacity(units[i]);
         }
       }
@@ -1047,7 +1072,21 @@
           if (ev && ev.el) triggerResolveSpotlight(ev.el, !!ev.isVirtue);
         });
         global.DDEvents.on('combat:dodge', function (ev) {
-          if (ev && ev.el && ev.el.classList && ev.el.classList.contains('hero-unit')) triggerHeroDodgePose(ev.el);
+          if (ev && ev.el && ev.el.classList) {
+            ev.el.classList.remove('dd-dodge-evade-pose');
+            void ev.el.offsetWidth;
+            ev.el.classList.add('dd-dodge-evade-pose');
+            setTimeout(function () { if (ev.el && ev.el.classList) ev.el.classList.remove('dd-dodge-evade-pose'); }, 460);
+            if (ev.el.classList.contains('hero-unit')) triggerHeroDodgePose(ev.el);
+          }
+        });
+        global.DDEvents.on('combat:block', function (ev) {
+          if (ev && ev.el && ev.el.classList) {
+            ev.el.classList.remove('dd-block-brace-pose');
+            void ev.el.offsetWidth;
+            ev.el.classList.add('dd-block-brace-pose');
+            setTimeout(function () { if (ev.el && ev.el.classList) ev.el.classList.remove('dd-block-brace-pose'); }, 420);
+          }
         });
         global.DDEvents.on('combat:deaths_door', function (ev) {
           if (ev && ev.el && ev.el.classList && ev.el.classList.contains('hero-unit')) triggerDeathsDoorKneel(ev.el);
@@ -1064,11 +1103,22 @@
         global.DDEvents.on('stage:rendered', function () { syncWalkOverlays(document.getElementById('heroFormation')); });
         global.DDEvents.on('combat:walk', function () { syncWalkOverlays(document.getElementById('heroFormation')); });
         global.DDEvents.on('combat:hit', function (ev) {
+          if (ev && ev.isCrit) {
+            var _bdCrit = document.getElementById('ddRigSpotlightBackdrop');
+            if (_bdCrit && _bdCrit.classList) _bdCrit.classList.add('is-crit');
+            if (ev.el && ev.el.classList) ev.el.classList.add('dd-crit-hold');
+          }
           if (ev && ev.el && ev.el.classList && ev.el.classList.contains('hero-unit')) {
-            triggerHeroHurtPose(ev.el, ev.isCrit ? 460 : 360);
-          } else if (ev && ev.el && ev.unit && ev.unit.id) {
-            var _mHurt = resolveMonsterHurtAsset(ev.unit.id, ev.regionId);
-            if (_mHurt) ev.el.dataset.hurtAsset = _mHurt;
+            triggerHeroHurtPose(ev.el, ev.isCrit ? 480 : 380);
+          } else if (ev && ev.el && ev.el.classList) {
+            ev.el.classList.remove('dd-monster-hurt-pose');
+            void ev.el.offsetWidth;
+            ev.el.classList.add('dd-monster-hurt-pose');
+            setTimeout(function () { if (ev.el && ev.el.classList) ev.el.classList.remove('dd-monster-hurt-pose'); }, ev.isCrit ? 480 : 390);
+            if (ev.unit && ev.unit.id) {
+              var _mHurt = resolveMonsterHurtAsset(ev.unit.id, ev.regionId);
+              if (_mHurt) ev.el.dataset.hurtAsset = _mHurt;
+            }
           }
           if (ev && ev.unit && ev.unit.id) {
             var _gspec = resolveGroundedPoseAnimationSpec(ev.unit.id, ev.isCrit ? 'crit' : 'hurt', { baseSpec: resolvePoseAnimationSpec(ev.isCrit ? 'crit' : 'hurt') });

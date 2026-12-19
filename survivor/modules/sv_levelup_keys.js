@@ -233,7 +233,6 @@
       #startOverlay.show .pill-opt,
       #startOverlay.show .ui-detail-toggle,
       #startOverlay.show .btn,
-      #startOverlay.show #btnArtModeBadge,
       #startOverlay.show #svDiffCollapseBtn,
       #startOverlay.show .sv-starter-pill,
       #ecoOverlay.show button,
@@ -397,29 +396,36 @@
           ft.id = 'svLvKeyFooter';
           grid.insertAdjacentElement('afterend', ft);
         }
+        const _isEn = Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
         let th = ov.querySelector('#svLvTouchHint');
         if (!th) {
           th = document.createElement('div');
           th.id = 'svLvTouchHint';
-          th.textContent = '👆轻点卡片即选';
           ft.insertAdjacentElement('afterend', th);
         }
+        th.textContent = _isEn ? '👆 Tap card to pick' : '👆轻点卡片即选';
         if (focusedIdx < 0) {
-          const rerollAvail = Boolean(ov.querySelector('#btnRerollLevel:not(:disabled), #btnLvReroll:not(:disabled)') || Array.from(ov.querySelectorAll('button')).some((b) => (b.textContent || '').includes('刷新') && !b.disabled && b.offsetWidth > 0));
+          const rerollAvail = Boolean(ov.querySelector('#btnRerollLevel:not(:disabled), #btnLvReroll:not(:disabled)') || Array.from(ov.querySelectorAll('button')).some((b) => /(?:刷新|Reroll)/i.test(b.textContent || '') && !b.disabled && b.offsetWidth > 0));
           const lastRerollLeft = Boolean(rerollAvail && rBtn && /(?:剩余|剩|\(|\b)1(?:次|\)|\b)/.test(rBtn.textContent || ''));
           const hasInstantFuseCard = cards.some((c) => Boolean(c.querySelector('.sv-instant-fuse')));
-          const enterFuseTag = hasInstantFuseCard ? ' · ⚡回车直融' : '';
-          const dualRecTag = comboIdxs.length >= 2 ? ' · ⚡双推任选' : '';
-          const finalGambleTag = (lastRerollLeft && uniqueBestIdx < 0 && comboIdxs.length === 0) ? ' · 🎲放手一搏' : '';
-          const rerollTag = (lastRerollLeft ? (uniqueBestIdx < 0 ? ' · [R] 最后一搏刷新' : ' · [R] 仅余1次刷新') : (rerollAvail ? ' · [R] 换一批' : ' · [R] 刷新')) + enterFuseTag + dualRecTag + finalGambleTag;
+          const enterFuseTag = hasInstantFuseCard ? (_isEn ? ' · ⚡Enter to Fuse' : ' · ⚡回车直融') : '';
+          const dualRecTag = comboIdxs.length >= 2 ? (_isEn ? ' · ⚡Dual Picks' : ' · ⚡双推任选') : '';
+          const finalGambleTag = (lastRerollLeft && uniqueBestIdx < 0 && comboIdxs.length === 0) ? (_isEn ? ' · 🎲Final Roll' : ' · 🎲放手一搏') : '';
+          const rerollTag = (lastRerollLeft
+            ? (uniqueBestIdx < 0 ? (_isEn ? ' · [R] Final Reroll' : ' · [R] 最后一搏刷新') : (_isEn ? ' · [R] 1 Reroll Left' : ' · [R] 仅余1次刷新'))
+            : (rerollAvail ? (_isEn ? ' · [R] Reroll' : ' · [R] 换一批') : (_isEn ? ' · [R] Reroll' : ' · [R] 刷新'))) + enterFuseTag + dualRecTag + finalGambleTag;
           ft.style.color = uniqueBestIdx >= 0 ? '#fde047' : (rerollAvail ? '#bae6fd' : '#94a3b8');
           ft.textContent = cards.length === 1
-            ? '⌨ [1/Enter] 确认'
+            ? (_isEn ? '⌨ [1/Enter] Confirm' : '⌨ [1/Enter] 确认')
             : (cards.length === 2
-              ? '⌨ [1/2] 秒选 · [Enter] 确认'
+              ? (_isEn ? '⌨ [1/2] Pick · [Enter] Confirm' : '⌨ [1/2] 秒选 · [Enter] 确认')
               : (uniqueBestIdx >= 0
-              ? ('★优先按 [' + (uniqueBestIdx + 1) + '] 秒选融合 · [Enter] 直选推荐 · [←/→/A/D] 切换' + rerollTag)
-              : ('⌨ [1/2/3] 秒选 · [←/→/A/D/Tab] 切换 · [Enter] 确认' + rerollTag)));
+              ? (_isEn
+                  ? ('★ Press [' + (uniqueBestIdx + 1) + '] for Fusion · [Enter] Pick Top · [←/→/A/D] Move' + rerollTag)
+                  : ('★优先按 [' + (uniqueBestIdx + 1) + '] 秒选融合 · [Enter] 直选推荐 · [←/→/A/D] 切换' + rerollTag))
+              : (_isEn
+                  ? ('⌨ [1/2/3] Pick · [←/→/A/D/Tab] Move · [Enter] Confirm' + rerollTag)
+                  : ('⌨ [1/2/3] 秒选 · [←/→/A/D/Tab] 切换 · [Enter] 确认' + rerollTag))));
         }
       }
     }
@@ -444,8 +450,9 @@
 
   function syncFooterText(txt) {
     try {
+      const _isEn = Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
       const ft = _lkGetEl('svLvKeyFooter');
-      if (ft) ft.textContent = txt || '⌨ [1/2/3] 秒选 · [←/→/A/D/Tab] 切换 · [Enter] 确认 · [R] 刷新';
+      if (ft) ft.textContent = txt || (_isEn ? '⌨ [1/2/3] Pick · [←/→/A/D/Tab] Move · [Enter] Confirm · [R] Reroll' : '⌨ [1/2/3] 秒选 · [←/→/A/D/Tab] 切换 · [Enter] 确认 · [R] 刷新');
     } catch (_) {}
   }
 
@@ -459,7 +466,10 @@
     const isFuseReadyCard = Boolean(focusedCard && (focusedCard.classList.contains('sv-synergy-card-ready') || focusedCard.classList.contains('sv-ready-fusion') || focusedCard.querySelector('.sv-synergy-pulse, .sv-instant-fuse')));
     const isRecCard = Boolean(isFuseReadyCard || (focusedCard && (focusedCard.classList.contains('sv-synergy-card') || focusedCard.classList.contains('sv-synergy-best') || focusedCard.querySelector('.sv-synergy-badge'))));
     try { const ftEl = _lkGetEl('svLvKeyFooter'); if (ftEl) ftEl.style.color = isFuseReadyCard ? '#fde047' : ''; } catch (_) {}
-    syncFooterText('⌨ 当前焦点: #' + (focusedIdx + 1) + (isFuseReadyCard ? ' · ⏎ 回车立合超武' : (isRecCard ? ' · ★当前聚焦推荐卡' : '')) + ' · [Enter] 确认 · [Esc] 取消');
+    const _isEnF = Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
+    syncFooterText(_isEnF
+      ? ('⌨ Focus: #' + (focusedIdx + 1) + (isFuseReadyCard ? ' · ⏎ Enter to Fuse' : (isRecCard ? ' · ★Recommended' : '')) + ' · [Enter] Confirm · [Esc] Cancel')
+      : ('⌨ 当前焦点: #' + (focusedIdx + 1) + (isFuseReadyCard ? ' · ⏎ 回车立合超武' : (isRecCard ? ' · ★当前聚焦推荐卡' : '')) + ' · [Enter] 确认 · [Esc] 取消'));
     return true;
   }
 
@@ -604,7 +614,7 @@
   // RT201-C2: Mobile Portrait & Landscape Level-Up Compact Fit Guard (zero bottom clip)
   (function injectLevelCompactStyle() {
     try {
-      _svCss('@media (max-width:520px){#levelOverlay .panel{padding:6px 9px 7px!important;}#levelOverlay .grid-3{gap:5px!important;}#levelOverlay .card{padding:6px 9px!important;gap:2px!important;}#levelOverlay .card .sv-synergy-chip:nth-of-type(n+2){display:none!important;}#levelOverlay .card canvas,#levelOverlay .card .preview-box,#levelOverlay .card .skill-preview{height:46px!important;max-height:46px!important;}}@media (max-height:460px){#levelOverlay .panel{padding:7px 12px 10px!important;max-height:96vh!important;}#levelOverlay .card{padding:6px 9px!important;gap:3px!important;}#levelOverlay .card canvas,#levelOverlay .card .preview-box,#levelOverlay .card .skill-preview{height:44px!important;max-height:44px!important;}}');
+      _svCss('@media (max-width:520px){#levelOverlay .panel{padding:6px 9px 7px!important;max-height:calc(100dvh - 16px)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;box-sizing:border-box!important;}#levelOverlay .grid-3{gap:5px!important;}#levelOverlay .card{padding:6px 9px!important;gap:2px!important;}#levelOverlay .card .sv-synergy-chip:nth-of-type(n+2){display:none!important;}#levelOverlay .card canvas,#levelOverlay .card .preview-box,#levelOverlay .card .skill-preview{height:42px!important;max-height:42px!important;}}@media (max-height:460px){#levelOverlay .panel{padding:7px 12px 10px!important;max-height:96vh!important;}#levelOverlay .card{padding:6px 9px!important;gap:3px!important;}#levelOverlay .card canvas,#levelOverlay .card .preview-box,#levelOverlay .card .skill-preview{height:44px!important;max-height:44px!important;}}');
     } catch (_) {}
   })();
 
@@ -648,12 +658,23 @@
     zStyle.id = 'svR351ZIndexLadderCss';
     zStyle.textContent = [
       '.overlay:not(#startOverlay), #lootModal { z-index: 9000 !important; }',
+      '.overlay#autoRulesOverlay, #autoRulesOverlay { z-index: 9200 !important; }',
       '.overlay#overOverlay, .overlay#svModalPromptOverlay, #overOverlay, #svModalPromptOverlay { z-index: 9500 !important; }',
       '.overlay#svModalConfirmOverlay, #svModalConfirmOverlay { z-index: 9600 !important; }',
       '@media (max-width: 960px) { #hud #btnPause, #pauseOverlay #btnResume, #overOverlay.show #btnRestartOver, #overOverlay #btnRestartOver, #btnCloseMeta, #btnCloseMarket, #btnCloseBuild, #btnCloseAutoRules, #btnCloseCloudSave, #btnCloseCodex, #btnCloseArchive { min-width: 44px !important; min-height: 44px !important; max-height: none !important; height: auto !important; padding: 10px 16px !important; line-height: 1.2 !important; box-sizing: border-box !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; } }',
       '@media (max-height: 440px) and (orientation: landscape) { #bossBarWrap { padding: 3px 10px !important; gap: 2px !important; max-height: 56px !important; overflow: hidden !important; } #bossBarWrap .boss-foot-row, #bossBarWrap #svBossSkillDrawer, #bossBarWrap .boss-skill-drawer, #bossBarWrap #svBossPhaseStrip { display: none !important; } }'
     ].join('\n');
     (document.head || document.documentElement).appendChild(zStyle);
+    const _mountAutoRulesBody = function () {
+      const ar = document.getElementById('autoRulesOverlay');
+      if (ar && document.body && ar.parentNode !== document.body) document.body.appendChild(ar);
+    };
+    _mountAutoRulesBody();
+    const _ecoRulesBtn = document.getElementById('btnEcoRules');
+    if (_ecoRulesBtn && !_ecoRulesBtn.__svR374Bound) {
+      _ecoRulesBtn.__svR374Bound = true;
+      _ecoRulesBtn.addEventListener('click', _mountAutoRulesBody, true);
+    }
 
     if (!window.__svR351EscBound) {
       window.__svR351EscBound = true;
@@ -716,4 +737,6 @@
       }, true);
     }
   } catch (_) {}
+
+  try { if (typeof window.__svInjectCss === 'function') window.__svInjectCss('#btnBuild{min-width:44px!important;min-height:44px!important;box-sizing:border-box!important;}'); } catch (_) {}
 })();

@@ -6,6 +6,8 @@
  * - Strictly read-only on vaultGears (NEVER auto-equips or overwrites equipped/vault gear)
  */
 (function () {
+  function _gxIsEn() { return !!(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en'); }
+  function _gxVaultBadge(n) { return (_gxIsEn() ? '🔒 Vault · ' : '🔒 神装保护 · ') + n; }
   // M713 [红队·减法]: Fold module dynamic <style> tags into shared window.__svInjectCss
   function _svCss(css) {
     if (typeof window.__svInjectCss === 'function') { window.__svInjectCss(css); return; }
@@ -69,7 +71,6 @@
       '#buildOverlay .ui-detail-toggle,#buildOverlay #btnBuildTabGear,#buildOverlay #btnBuildTabCodex,#buildOverlay #btnCloseBuild{min-height:44px!important;font-size:12.5px!important;padding:0 12px!important;white-space:nowrap!important;}' +
       '#buildOverlay .card, #lootModal .card{word-break:break-word;overflow-wrap:anywhere;}' +
       '#autoRulesOverlay button,#autoRulesOverlay .pill-opt,#autoRulesOverlay .ui-detail-toggle,#archiveOverlay .ui-detail-toggle,#marketOverlay .ui-detail-toggle{min-height:40px!important;padding-top:6px!important;padding-bottom:6px!important;touch-action:manipulation;}' +
-      '#startOverlay #btnArtModeBadge{min-height:44px!important;padding:6px 12px!important;display:inline-flex!important;align-items:center!important;touch-action:manipulation;}' +
       '#neonTooltip{display:none!important;opacity:0!important;pointer-events:none!important;}' +
       '}' +
       'body:has(.overlay.show) #neonTooltip{display:none!important;opacity:0!important;pointer-events:none!important;}' +
@@ -254,7 +255,7 @@
         const cap = Math.max(1, Number(o.capacity || 40));
         const ratio = used / cap;
         const warn = ratio >= 0.90;
-        const panel = document.querySelector('#buildOverlay .panel');
+        const _bo = _guGetEl('buildOverlay'); const panel = _bo ? _bo.querySelector('.panel') : null;
         if (panel) {
           let pill = _gxGetEl('svVaultCapWarnPill');
           if (!pill) {
@@ -276,10 +277,10 @@
     // M667 [红队·减法]: Shared read-only mobile overlay header helper replacing 4 duplicate DOM factories (preserves 44px back button & vaultGears read-only guard)
     _ensureMobileOverlayHeader: function (cfg) {
       try {
-        const ov = document.getElementById(cfg.overlayId);
+        const ov = _guGetEl(cfg.overlayId);
         const panel = ov ? (ov.querySelector('.panel') || ov.firstElementChild) : null;
         if (!panel) return null;
-        let hdr = document.getElementById(cfg.headerId);
+        let hdr = _guGetEl(cfg.headerId);
         if (!hdr) {
           hdr = document.createElement('div');
           hdr.id = cfg.headerId;
@@ -316,7 +317,7 @@
       try {
         const meta = _readMetaSafe();
         const vaultCnt = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
-        const ok = Boolean(this._ensureMobileOverlayHeader({ overlayId: 'autoRulesOverlay', headerId: 'svAutoRulesMobileHeader', textClass: 'sv-autorules-summary-txt', backBtnId: 'svAutoRulesOneHandBackBtn', closeSel: '#btnCloseAutoRules', border: 'rgba(56,189,248,0.48)', color: '#bae6fd', text: '🤖 挂机策略只读保护 · 🛡仓库神装 vaultGears ' + vaultCnt + ' 件永不自动分解' }));
+        const ok = Boolean(this._ensureMobileOverlayHeader({ overlayId: 'autoRulesOverlay', headerId: 'svAutoRulesMobileHeader', textClass: 'sv-autorules-summary-txt', backBtnId: 'svAutoRulesOneHandBackBtn', closeSel: '#btnCloseAutoRules', border: 'rgba(56,189,248,0.48)', color: '#bae6fd', text: (_gxIsEn() ? '🤖 Auto Rules · ' : '🤖 挂机规则 · ') + _gxVaultBadge(vaultCnt) }));
         return { rendered: ok, readOnly: true, vaultCnt: vaultCnt };
       } catch (_) { return { rendered: false, readOnly: true }; }
     },
@@ -327,7 +328,7 @@
         const activeCnt = Array.isArray(st.activeChallenges) ? st.activeChallenges.length : 0;
         const meta = _readMetaSafe();
         const vaultCnt = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
-        const ok = Boolean(this._ensureMobileOverlayHeader({ overlayId: 'challengeOverlay', headerId: 'svChallengeMobileHeader', textClass: 'sv-challenge-summary-txt', backBtnId: 'svChallengeOneHandBackBtn', closeSel: '#btnCloseChallenge', border: 'rgba(168,85,247,0.52)', color: '#f3e8ff', text: '🏆 已激活试炼 ' + activeCnt + ' 项 · 🛡仓库神装只读守护 ' + vaultCnt + ' 件' }));
+        const ok = Boolean(this._ensureMobileOverlayHeader({ overlayId: 'challengeOverlay', headerId: 'svChallengeMobileHeader', textClass: 'sv-challenge-summary-txt', backBtnId: 'svChallengeOneHandBackBtn', closeSel: '#btnCloseChallenge', border: 'rgba(168,85,247,0.52)', color: '#f3e8ff', text: (_gxIsEn() ? ('🏆 Trials ' + activeCnt + ' · ') : ('🏆 试炼 ' + activeCnt + ' · ')) + _gxVaultBadge(vaultCnt) }));
         return { rendered: ok, readOnly: true, activeCnt: activeCnt, vaultCnt: vaultCnt };
       } catch (_) { return { rendered: false, readOnly: true }; }
     },
@@ -337,14 +338,14 @@
         const meta = _readMetaSafe();
         const shards = Number(meta.shards || meta.geneShards || 0);
         const vaultCnt = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
-        const ok = Boolean(this._ensureMobileOverlayHeader({ overlayId: 'metaOverlay', headerId: 'svMetaMobileHeader', textClass: 'sv-meta-summary-txt', backBtnId: 'svMetaOneHandBackBtn', closeSel: '#btnCloseMeta', border: 'rgba(192,132,252,0.45)', color: '#e9d5ff', text: '🧬 基因碎片 ' + shards + ' · 🛡仓库神装只读守护 ' + vaultCnt + ' 件' }));
+        const ok = Boolean(this._ensureMobileOverlayHeader({ overlayId: 'metaOverlay', headerId: 'svMetaMobileHeader', textClass: 'sv-meta-summary-txt', backBtnId: 'svMetaOneHandBackBtn', closeSel: '#btnCloseMeta', border: 'rgba(192,132,252,0.45)', color: '#e9d5ff', text: (_gxIsEn() ? ('🧬 Shards ' + shards + ' · ') : ('🧬 碎片 ' + shards + ' · ')) + _gxVaultBadge(vaultCnt) }));
         return { rendered: ok, readOnly: true, shards: shards, vaultCnt: vaultCnt };
       } catch (_) { return { rendered: false, readOnly: true }; }
     },
     saveVaultIntegrityBarReady: true,
     renderSaveVaultIntegrityBar: function () {
       try {
-        const dup = document.getElementById('svSaveVaultIntegrityBar');
+        const dup = _guGetEl('svSaveVaultIntegrityBar');
         if (dup && dup.parentNode) dup.parentNode.removeChild(dup);
         const mod = window.SurvivorModules && window.SurvivorModules.gearUx;
         const res = (mod && typeof mod.renderCloudSaveMobileHeader === 'function') ? mod.renderCloudSaveMobileHeader() : null;
@@ -356,14 +357,14 @@
         const meta = _readMetaSafe();
         const unlocked = Array.isArray(meta.unlockedWeapons) ? meta.unlockedWeapons.length : (Array.isArray(meta.archiveWeapons) ? meta.archiveWeapons.length : 0);
         const vaultCnt = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
-        const ok = Boolean(this._ensureMobileOverlayHeader({ overlayId: 'archiveOverlay', headerId: 'svArchiveMobileHeader', textClass: 'sv-archive-summary-txt', backBtnId: 'svArchiveOneHandBackBtn', closeSel: '#btnCloseArchive', border: 'rgba(147,197,253,0.42)', color: '#dbeafe', text: '📚 图鉴已解锁 ' + unlocked + ' 项 · 🛡仓库神装只读守护 ' + vaultCnt + ' 件' }));
+        const ok = Boolean(this._ensureMobileOverlayHeader({ overlayId: 'archiveOverlay', headerId: 'svArchiveMobileHeader', textClass: 'sv-archive-summary-txt', backBtnId: 'svArchiveOneHandBackBtn', closeSel: '#btnCloseArchive', border: 'rgba(147,197,253,0.42)', color: '#dbeafe', text: (_gxIsEn() ? ('📚 Codex ' + unlocked + ' · ') : ('📚 图鉴 ' + unlocked + ' · ')) + _gxVaultBadge(vaultCnt) }));
         return { rendered: ok, readOnly: true, unlocked: unlocked, vaultCnt: vaultCnt };
       } catch (_) { return { rendered: false, readOnly: true }; }
     },
     mobileBuildQuickFilterBarReady: true,
     renderMobileBuildFilterSummary: function (gears) {
       try {
-        const panel = document.querySelector('#buildOverlay .panel');
+        const _bo = _guGetEl('buildOverlay'); const panel = _bo ? _bo.querySelector('.panel') : null;
         if (!panel) return { rendered: false, readOnly: true, btnCount: 0 };
         const st = window.__SV_STATE__ || window.state;
         const list = Array.isArray(gears) ? gears : (st && Array.isArray(st.vaultGears) ? st.vaultGears : []);
@@ -434,7 +435,7 @@
     if (!document.getElementById('svMobileOverlayTouchGuardCss')) {
       const st44 = document.createElement('style');
       st44.id = 'svMobileOverlayTouchGuardCss';
-      st44.textContent = '@media (max-width:640px),(max-height:460px),(pointer:coarse){html body #marketOverlay button,html body #marketOverlay button.ui-detail-toggle,html body #buildOverlay button,html body #pauseOverlay button,html body #pauseOverlay button.btn,html body #relicOverlay button,html body #curseOverlay button,html body #autoRulesOverlay button,html body #autoRulesOverlay button.ui-detail-toggle,html body #archiveOverlay button,html body #archiveOverlay button.ui-detail-toggle,html body #challengeOverlay button,html body #overOverlay button,html body #metaOverlay button,html body #ecoOverlay button,html body #startOverlay button,html body #startOverlay button.pill-opt,html body #startOverlay button.sv-starter-pill,html body #startOverlay button.ui-detail-toggle,html body #startOverlay button.btn,html body #startOverlay #btnArtModeBadge,html body #startOverlay.show button,html body #startOverlay.show .btn,html body #startOverlay.show .pill-opt,html body #startOverlay.show .sv-starter-pill,html body #startOverlay.show .ui-detail-toggle,html body #startOverlay.show #btnStartReplayTut,html body #startOverlay.show #btnArtModeBadge,html body #startOverlay.show #svDiffCollapseBtn,html body #startOverlay.show #btnShowMoreDiffs,html body #startOverlay.show #btnRerollStartW{min-height:44px!important;min-width:44px!important;height:auto!important;max-height:none!important;box-sizing:border-box!important;}}@media (max-width:640px){#levelOverlay,#relicOverlay,#curseOverlay{padding-bottom:max(24px,env(safe-area-inset-bottom,24px))!important;box-sizing:border-box!important;}}';
+      st44.textContent = '@media (max-width:640px),(max-height:460px),(pointer:coarse){html body #marketOverlay button,html body #marketOverlay button.ui-detail-toggle,html body #buildOverlay button,html body #pauseOverlay button,html body #pauseOverlay button.btn,html body #relicOverlay button,html body #curseOverlay button,html body #autoRulesOverlay button,html body #autoRulesOverlay button.ui-detail-toggle,html body #archiveOverlay button,html body #archiveOverlay button.ui-detail-toggle,html body #challengeOverlay button,html body #overOverlay button,html body #metaOverlay button,html body #ecoOverlay button,html body #startOverlay button,html body #startOverlay button.pill-opt,html body #startOverlay button.sv-starter-pill,html body #startOverlay button.ui-detail-toggle,html body #startOverlay button.btn,html body #startOverlay.show button,html body #startOverlay.show .btn,html body #startOverlay.show .pill-opt,html body #startOverlay.show .sv-starter-pill,html body #startOverlay.show .ui-detail-toggle,html body #startOverlay.show #btnStartReplayTut,html body #startOverlay.show #svDiffCollapseBtn,html body #startOverlay.show #btnShowMoreDiffs,html body #startOverlay.show #btnRerollStartW{min-height:44px!important;min-width:44px!important;height:auto!important;max-height:none!important;box-sizing:border-box!important;}}@media (max-width:640px){#levelOverlay,#relicOverlay,#curseOverlay{padding-bottom:max(24px,env(safe-area-inset-bottom,24px))!important;box-sizing:border-box!important;}}';
       document.head.appendChild(st44);
     }
   } catch (_) {}
@@ -445,10 +446,10 @@
     window.SurvivorModules.gearUx = window.SurvivorModules.gearUx || {};
     // RT313-S1 (M668) [红队·减法]: Unified Market/LootModal/Eco/CloudSave mobile summary bars via shared factory helper
     function _ensureCompactBar(cfg) {
-      const ov = document.getElementById(cfg.overlayId);
+      const ov = _guGetEl(cfg.overlayId);
       const panel = ov ? (ov.querySelector(cfg.panelSel || '.panel') || (cfg.fallbackSelf ? ov : ov.firstElementChild)) : null;
       if (!panel) return false;
-      let bar = document.getElementById(cfg.barId);
+      let bar = _guGetEl(cfg.barId);
       if (!bar) {
         bar = document.createElement('div');
         bar.id = cfg.barId;
@@ -476,7 +477,7 @@
         if (head && head.nextSibling) panel.insertBefore(bar, head.nextSibling);
         else panel.insertBefore(bar, panel.firstChild);
       }
-      const infoEl = document.getElementById(cfg.infoId);
+      const infoEl = _guGetEl(cfg.infoId);
       if (infoEl) infoEl.textContent = cfg.text;
       return true;
     }
@@ -488,7 +489,7 @@
         const vaultCount = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
         const gold = Math.floor(Number((st.player && st.player.gold) || st.gold || 0));
-        const ok = _ensureCompactBar({ overlayId: 'marketOverlay', barId: 'svMarketMobileSummaryBar', infoId: 'svMarketMobileSummaryInfo', backBtnId: 'svMarketMobileBackBtn', backText: (window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en') ? '← Leave' : '← 离开', border: 'rgba(251,191,36,0.42)', color: '#fef3c7', btnBorder: 'rgba(251,191,36,0.65)', btnColor: '#fde68a', closeFn: () => document.getElementById('btnNextStage') || document.getElementById('btnCloseMarket'), text: '🪙 金币 ¥' + gold + ' · 🛡神装库 ' + vaultCount + ' 件只读守护' });
+        const ok = _ensureCompactBar({ overlayId: 'marketOverlay', barId: 'svMarketMobileSummaryBar', infoId: 'svMarketMobileSummaryInfo', backBtnId: 'svMarketMobileBackBtn', backText: (window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en') ? '← Leave' : '← 离开', border: 'rgba(251,191,36,0.42)', color: '#fef3c7', btnBorder: 'rgba(251,191,36,0.65)', btnColor: '#fde68a', closeFn: () => document.getElementById('btnNextStage') || document.getElementById('btnCloseMarket'), text: '🪙 ¥' + gold + ' · ' + _gxVaultBadge(vaultCount) });
         return { rendered: ok, readOnly: true, gold: gold, vaultCount: vaultCount };
       } catch (_) { return { rendered: false, readOnly: true }; }
     };
@@ -506,8 +507,8 @@
           const pCur = Number((cur && (cur.power || cur.score)) || 0);
           if (pNew > 0 || pCur > 0) deltaVal = Math.round(pNew - pCur);
         }
-        const deltaTxt = (deltaVal !== null) ? ('战力差 ' + (deltaVal >= 0 ? ('+' + deltaVal) : String(deltaVal))) : '装备对比';
-        const ok = _ensureCompactBar({ overlayId: 'lootModal', panelSel: '.panel, .modal-card, .card', fallbackSelf: true, prependOnly: true, margin: '4px 0 8px', barId: 'svLootModalMobileHeader', infoId: 'svLootModalMobileInfo', backBtnId: 'svLootModalMobileBackBtn', border: 'rgba(110,243,197,0.42)', color: '#d1fae5', btnBorder: 'rgba(110,243,197,0.68)', btnColor: '#a7f3d0', closeSel: '#btnLootCancel, #btnCloseLoot, .btn-cancel, .btn-close', text: '⚖ ' + deltaTxt + ' · 🛡神装库 ' + vaultCount + ' 件只读守护' });
+        const deltaTxt = (deltaVal !== null) ? ((_gxIsEn() ? 'Power ' : '战力 ') + (deltaVal >= 0 ? ('+' + deltaVal) : String(deltaVal))) : (_gxIsEn() ? 'Compare' : '对比');
+        const ok = _ensureCompactBar({ overlayId: 'lootModal', panelSel: '.panel, .modal-card, .card', fallbackSelf: true, prependOnly: true, margin: '4px 0 8px', barId: 'svLootModalMobileHeader', infoId: 'svLootModalMobileInfo', backBtnId: 'svLootModalMobileBackBtn', border: 'rgba(110,243,197,0.42)', color: '#d1fae5', btnBorder: 'rgba(110,243,197,0.68)', btnColor: '#a7f3d0', closeSel: '#btnLootCancel, #btnCloseLoot, .btn-cancel, .btn-close', text: '⚖ ' + deltaTxt + ' · ' + _gxVaultBadge(vaultCount) });
         return { rendered: ok, readOnly: true, delta: deltaVal, vaultCount: vaultCount };
       } catch (_) { return { rendered: false, readOnly: true }; }
     };
@@ -517,7 +518,7 @@
         const meta = _readMetaSafe();
         const shards = Math.floor(Number(meta.shards || 0));
         const vaultCount = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
-        const ok = _ensureCompactBar({ overlayId: 'ecoOverlay', barId: 'svEcoMobileSummaryBar', infoId: 'svEcoMobileSummaryInfo', backBtnId: 'svEcoMobileBackBtn', border: 'rgba(56,189,248,0.45)', color: '#e0f2fe', btnBorder: 'rgba(56,189,248,0.68)', btnColor: '#bae6fd', closeSel: '#btnCloseEco, .btn-close', text: '💎 局外碎片 ' + shards + ' · 🛡神装库 ' + vaultCount + ' 件只读守护' });
+        const ok = _ensureCompactBar({ overlayId: 'ecoOverlay', barId: 'svEcoMobileSummaryBar', infoId: 'svEcoMobileSummaryInfo', backBtnId: 'svEcoMobileBackBtn', border: 'rgba(56,189,248,0.45)', color: '#e0f2fe', btnBorder: 'rgba(56,189,248,0.68)', btnColor: '#bae6fd', closeSel: '#btnCloseEco, .btn-close', text: (_gxIsEn() ? ('💎 Shards ' + shards + ' · ') : ('💎 碎片 ' + shards + ' · ')) + _gxVaultBadge(vaultCount) });
         return { rendered: ok, readOnly: true, shards: shards, vaultCount: vaultCount };
       } catch (_) { return { rendered: false, readOnly: true }; }
     };
@@ -526,9 +527,9 @@
       try {
         const meta = _readMetaSafe();
         const vaultCount = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
-        let lastSync = '本地就绪';
+        let lastSync = _gxIsEn() ? 'Local Ready' : '本地就绪';
         try { const ts = localStorage.getItem('survivor_cloud_last_sync'); if (ts) lastSync = ts; } catch (_) {}
-        const ok = _ensureCompactBar({ overlayId: 'cloudSaveOverlay', barId: 'svCloudSaveMobileHeader', infoId: 'svCloudSaveMobileInfo', backBtnId: 'svCloudSaveMobileBackBtn', border: 'rgba(125,211,252,0.45)', color: '#e0f2fe', btnBorder: 'rgba(125,211,252,0.7)', btnColor: '#bae6fd', closeFn: () => document.getElementById('btnCloseCloudSave'), text: '☁ 同步状态：' + lastSync + ' · 🛡神装库 ' + vaultCount + ' 件完整保护' });
+        const ok = _ensureCompactBar({ overlayId: 'cloudSaveOverlay', barId: 'svCloudSaveMobileHeader', infoId: 'svCloudSaveMobileInfo', backBtnId: 'svCloudSaveMobileBackBtn', border: 'rgba(125,211,252,0.45)', color: '#e0f2fe', btnBorder: 'rgba(125,211,252,0.7)', btnColor: '#bae6fd', closeFn: () => document.getElementById('btnCloseCloudSave'), text: (_gxIsEn() ? ('☁ Sync: ' + lastSync + ' · ') : ('☁ 同步：' + lastSync + ' · ')) + _gxVaultBadge(vaultCount) });
         return { rendered: ok, readOnly: true, vaultCount: vaultCount, lastSync: lastSync };
       } catch (_) { return { rendered: false, readOnly: true }; }
     };
@@ -546,7 +547,7 @@
         if (!ov) return { rendered: false };
         const panel = ov.querySelector('.panel');
         if (!panel) return { rendered: false };
-        let bar = document.getElementById('svRT296ACurseSummary');
+        let bar = _guGetEl('svRT296ACurseSummary');
         if (!bar) {
           bar = document.createElement('div');
           bar.id = 'svRT296ACurseSummary';
@@ -560,7 +561,7 @@
         const curseCnt = (st && Array.isArray(st.activeCurses)) ? st.activeCurses.length : 0;
         bar.textContent = '⚠ 已激活诅咒 ' + curseCnt + ' 项 · 🛡 仓库已锁 ' + vaultCount + ' 件';
         ['btnAutoAllCurses', 'btnCurseSelectAll', 'btnCurseConfirm'].forEach(function (id) {
-          const b = document.getElementById(id);
+          const b = _guGetEl(id);
           if (b) {
             b.style.setProperty('min-height', '44px', 'important');
             b.style.flexShrink = '0';
@@ -584,7 +585,7 @@
         if (!ov) return { rendered: false, readOnly: true, vaultCount: 0 };
         const panel = ov.querySelector('.panel') || ov;
         const _mSafe = _readMetaSafe(); const vaultCount = Array.isArray(_mSafe.vaultGears) ? _mSafe.vaultGears.length : 0;
-        let tag = document.getElementById('svM625VaultSafeBadge');
+        let tag = _guGetEl('svM625VaultSafeBadge');
         if (!tag) {
           tag = document.createElement('div');
           tag.id = 'svM625VaultSafeBadge';
@@ -612,7 +613,7 @@
         if (!ov) return { rendered: false, readOnly: true, vaultCount: 0 };
         const panel = ov.querySelector('.panel') || ov;
         const _mSafeG = _readMetaSafe(); const vaultCount = Array.isArray(_mSafeG.vaultGears) ? _mSafeG.vaultGears.length : 0; const metaGold = (typeof _mSafeG.gold === 'number' && isFinite(_mSafeG.gold)) ? Math.floor(_mSafeG.gold) : null;
-        let bar = document.getElementById('svM635MetaVaultSummary');
+        let bar = _guGetEl('svM635MetaVaultSummary');
         if (!bar) {
           bar = document.createElement('div');
           bar.id = 'svM635MetaVaultSummary';
@@ -642,7 +643,7 @@
         if (!ov) return { rendered: false, readOnly: true, vaultCount: 0 };
         const panel = ov.querySelector('.panel') || ov;
         const _mSafe = _readMetaSafe(); const vaultCount = Array.isArray(_mSafe.vaultGears) ? _mSafe.vaultGears.length : 0;
-        let tag = document.getElementById('svM642MarketVaultSafeTag');
+        let tag = _guGetEl('svM642MarketVaultSafeTag');
         if (!tag) {
           tag = document.createElement('div');
           tag.id = 'svM642MarketVaultSafeTag';
@@ -652,7 +653,7 @@
           if (header && header.parentNode === panel) header.insertAdjacentElement('afterend', tag);
           else panel.insertBefore(tag, panel.firstChild);
         }
-        tag.textContent = '🛡 配装保护：保险库已锁 ' + vaultCount + ' 件装备（交易/换装绝不误删）';
+        tag.textContent = _gxVaultBadge(vaultCount);
         return { rendered: true, readOnly: true, vaultCount: vaultCount };
       } catch (_) { return { rendered: false, readOnly: true, vaultCount: 0 }; }
     }

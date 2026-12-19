@@ -269,15 +269,59 @@ def run_vfx_motion_static_gate(repo_root: Path, min_512_count: int = 33) -> dict
     eng_p = dd_rpg / "dd_combat_engine.js"
     eng_src = eng_p.read_text(encoding="utf-8", errors="ignore") if eng_p.exists() else ""
     has_w1_cal = bool(
-        re.search(r"effDiff\.id\s*===\s*['\"]apprentice['\"]\s*&&\s*Number\(gameWeek(?:\s*\|\|\s*1)?\)\s*<=\s*1", eng_src)
-        and "effDiff.hpMul *= 0.62" in eng_src
-        and "effDiff.dmgMul *= 0.75" in eng_src
+        (
+            (re.search(r"effDiff\.id\s*===\s*['\"]apprentice['\"]\s*&&\s*_wkNum\s*<=\s*3", eng_src) and "effDiff.hpMul *= _rampMul" in eng_src and "effDiff.dmgMul *= _rampMul" in eng_src)
+            or ("effDiff.hpMul *= 0.62" in eng_src and "effDiff.dmgMul *= 0.75" in eng_src)
+        )
         and "_week1OpeningGuard" in eng_src
     )
     if not has_w1_cal:
         failures.append("p0_senior2_week0_opening_pacing_calibration_missing")
     else:
         checks_ok.append("p0_senior2_week0_opening_pacing_static_ok")
+
+    # P0 R195 Static Gate 1: Zero U+2726 (✦) tofu glyph residue across all non-bundle UI/JS/CSS sources
+    u2726_hits = []
+    scan_files = [dd_rpg.parent / "index.html"] + sorted(dd_rpg.glob("*.js")) + sorted(dd_rpg.glob("*.css"))
+    for sf in scan_files:
+        if not sf.exists() or sf.name.endswith(".bundle.js"):
+            continue
+        stxt = sf.read_text(encoding="utf-8", errors="ignore")
+        cnt = stxt.count("\u2726")
+        if cnt > 0:
+            u2726_hits.append(f"{sf.name}:{cnt}")
+    if u2726_hits:
+        failures.append(f"p0_r195_u2726_tofu_static_residue({','.join(u2726_hits[:10])})")
+    else:
+        checks_ok.append("p0_r195_zero_u2726_tofu_static_ok")
+
+    # P0 R195 Static Gate 2: Zero outer .dd-unit.ddoor-tremble & zero .dd-stress-pips.stress-crit translate jitter
+    hud_p = dd_rpg / "dd_app_combat_hud.js"
+    css_p = dd_rpg / "dd_base.css"
+    hud_src = hud_p.read_text(encoding="utf-8", errors="ignore") if hud_p.exists() else ""
+    css_src_base = css_p.read_text(encoding="utf-8", errors="ignore") if css_p.exists() else ""
+    has_outer_ddoor_mount = bool(
+        re.search(r"cls\s*\+=\s*['\"]\s*ddoor-tremble['\"]", hud_src)
+        or re.search(r"el\.classList\.toggle\(\s*['\"]ddoor-tremble['\"]", hud_src)
+    )
+    m_stress_crit = re.search(r"\.dd-stress-pips\.stress-crit\s*\{([^}]*)\}", css_src_base, re.S)
+    stress_crit_has_shake = bool(
+        m_stress_crit and re.search(r"animation\s*:[^;]*(ddDdoorShake|shake|tremble)", m_stress_crit.group(1), re.I)
+    )
+    if has_outer_ddoor_mount or stress_crit_has_shake:
+        failures.append(f"p0_r195_ddoor_outer_or_stress_crit_jitter_static(outerDdoor={has_outer_ddoor_mount},stressShake={stress_crit_has_shake})")
+    else:
+        checks_ok.append("p0_r195_zero_ddoor_outer_and_stress_crit_jitter_static_ok")
+
+    # P0 R195 Static Gate 3: Claude dodge/keypose async onload race guard in dd_dd_rig_engine.js
+    has_keypose_race_guard = bool(
+        re.search(r"ov\.onload\s*=\s*null", rig_src)
+        and re.search(r"dimBase\s*=\s*function\s*\(\)\s*\{\s*if\s*\(\s*cleaned", rig_src)
+    )
+    if not has_keypose_race_guard:
+        failures.append("p0_r195_claude_keypose_onload_race_unguarded")
+    else:
+        checks_ok.append("p0_r195_claude_keypose_onload_race_guard_static_ok")
 
     return {
         "passed": len(failures) == 0,
@@ -506,8 +550,9 @@ def run_vfx_motion_runtime_gate(page, viewport_tag: str) -> dict:
         const heroEl = document.querySelector('#heroLine .dd-unit[data-unit-uid]:not(.dead), #heroFormation .dd-unit[data-unit-uid]:not(.dead)');
         if (!heroEl) return { found: false };
         const uid = heroEl.getAttribute('data-unit-uid') || '';
-        const hadCls = heroEl.classList.contains('ddoor-tremble');
-        heroEl.classList.add('ddoor-tremble');
+        const wrap = heroEl.querySelector('.unit-sprite-wrap') || heroEl;
+        const hadCls = wrap.classList.contains('ddoor-tremble');
+        wrap.classList.add('ddoor-tremble');
         const inner = heroEl.querySelector('.chibi4k-puppet, img.unit-sprite');
         const innerAnim = inner ? (getComputedStyle(inner).animationName || '') : '';
         const rects = [];
@@ -545,7 +590,8 @@ def run_vfx_motion_runtime_gate(page, viewport_tag: str) -> dict:
     if ddoor_rt.get("found") and not ddoor_rt.get("hadCls"):
         page.evaluate("""(uid) => {
             const el = document.querySelector('[data-unit-uid="' + uid + '"]');
-            if (el) el.classList.remove('ddoor-tremble');
+            const w = el ? (el.querySelector('.unit-sprite-wrap') || el) : null;
+            if (w) w.classList.remove('ddoor-tremble');
         }""", ddoor_rt.get("uid", ""))
     if (
         not ddoor_rt.get("found")
@@ -609,6 +655,184 @@ def run_vfx_motion_runtime_gate(page, viewport_tag: str) -> dict:
         failures.append(f"{viewport_tag}:p0_senior2_week0_opening_pacing_failed({w0_rt})")
     else:
         checks_ok.append(f"{viewport_tag}:p0_senior2_week0_opening_pacing_ok(hp={w0_rt.get('minMobHp')}-{w0_rt.get('maxMobHp')},maxCrit={w0_rt.get('maxCritDmg')})")
+
+    # --- P0_R195_1: Claude dodge sprite visible (zero lingering .dd-keypose-active & opacity > 0.9) ---
+    claude_dodge_rt = page.evaluate("""async () => {
+        const units = Array.from(document.querySelectorAll('#heroFormation .dd-unit:not(.dead), #heroLine .dd-unit:not(.dead)'));
+        const claude = units.find(u => (u.dataset && u.dataset.heroId === 'claude_flame') || /claude/i.test(u.innerHTML || '')) || units[0];
+        if (!claude) return { ok: false, reason: 'no_hero_unit' };
+        const wrap = claude.querySelector('.unit-sprite-wrap') || claude;
+        if (window.DDRigEngine && typeof window.DDRigEngine.triggerKeyPose === 'function') {
+            try { window.DDRigEngine.triggerKeyPose(claude, 'dodge', 'claude_flame'); } catch (_) {}
+        }
+        await new Promise(r => setTimeout(r, 700));
+        const hasKeyposeActive = Boolean(wrap.classList && wrap.classList.contains('dd-keypose-active'));
+        const rig = claude.querySelector('.chibi4k-rig, img.unit-sprite');
+        const cs = rig ? getComputedStyle(rig) : null;
+        const opacity = cs ? parseFloat(cs.opacity || '0') : 0;
+        const visible = Boolean(cs && cs.visibility !== 'hidden' && cs.display !== 'none');
+        return {
+            ok: !hasKeyposeActive && visible && opacity > 0.9,
+            hasKeyposeActive,
+            opacity,
+            visible,
+        };
+    }""")
+    if not claude_dodge_rt.get("ok"):
+        failures.append(f"{viewport_tag}:p0_r195_claude_dodge_sprite_failed({claude_dodge_rt})")
+    else:
+        checks_ok.append(f"{viewport_tag}:p0_r195_claude_dodge_sprite_visible_ok(opacity={claude_dodge_rt.get('opacity')})")
+
+    # --- P0_R195_2: Zero U+2726 (✦) tofu glyph in live DOM ---
+    u2726_dom = page.evaluate("""() => {
+        const txt = (document.body && document.body.innerText) || '';
+        const matches = txt.match(/\u2726/g) || [];
+        return { count: matches.length };
+    }""")
+    if u2726_dom.get("count", 0) > 0:
+        failures.append(f"{viewport_tag}:p0_r195_u2726_tofu_dom_residue(count={u2726_dom.get('count')})")
+    else:
+        checks_ok.append(f"{viewport_tag}:p0_r195_zero_u2726_tofu_dom_ok")
+
+    # --- P0_R195_3: Torch topbar (#stageTorchVal) vs overlay (#ddTorchTierIntelPop) strict sync ---
+    torch_sync = page.evaluate("""() => {
+        const valEl = document.getElementById('stageTorchVal');
+        if (!valEl) return { ok: false, reason: 'missing_stageTorchVal' };
+        const top1 = parseInt((valEl.textContent || '').trim(), 10);
+        if (isNaN(top1)) return { ok: false, reason: 'nan_stageTorchVal' };
+        if (!window.DDTorchTierIntel || typeof window.DDTorchTierIntel.showIntel !== 'function') {
+            return { ok: false, reason: 'missing_DDTorchTierIntel' };
+        }
+        window.DDTorchTierIntel.showIntel();
+        const pop = document.getElementById('ddTorchTierIntelPop');
+        const m1 = pop ? /🔥\s*(\d{1,3})/.exec(pop.textContent || '') : null;
+        const pop1 = m1 ? parseInt(m1[1], 10) : -1;
+        window.DDTorchTierIntel.showIntel(62);
+        const m2 = pop ? /🔥\s*(\d{1,3})/.exec(pop.textContent || '') : null;
+        const pop2 = m2 ? parseInt(m2[1], 10) : -1;
+        if (typeof window.DDTorchTierIntel.hideIntel === 'function') window.DDTorchTierIntel.hideIntel();
+        return {
+            ok: Math.abs(top1 - pop1) === 0 && Math.abs(62 - pop2) === 0,
+            top1,
+            pop1,
+            pop2,
+        };
+    }""")
+    if not torch_sync.get("ok"):
+        failures.append(f"{viewport_tag}:p0_r195_torch_topbar_overlay_desync({torch_sync})")
+    else:
+        checks_ok.append(f"{viewport_tag}:p0_r195_torch_topbar_overlay_sync_ok({torch_sync.get('top1')}=={torch_sync.get('pop1')},dyn62=={torch_sync.get('pop2')})")
+
+    # --- P0_R195_4: Zero outer .dd-unit.ddoor-tremble & zero .dd-stress-pips.stress-crit translate jitter (DOM) ---
+    jitter_dom = page.evaluate("""() => {
+        const outerDdoor = document.querySelectorAll('.dd-unit.ddoor-tremble').length;
+        const probe = document.createElement('div');
+        probe.className = 'dd-stress-pips stress-crit';
+        probe.style.position = 'fixed';
+        probe.style.left = '-9999px';
+        document.body.appendChild(probe);
+        const animName = getComputedStyle(probe).animationName || 'none';
+        probe.remove();
+        const hasShakeAnim = /ddDdoorShake|shake|tremble/i.test(animName);
+        return {
+            ok: outerDdoor === 0 && !hasShakeAnim,
+            outerDdoor,
+            animName,
+        };
+    }""")
+    if not jitter_dom.get("ok"):
+        failures.append(f"{viewport_tag}:p0_r195_ddoor_or_stress_crit_jitter_dom({jitter_dom})")
+    else:
+        checks_ok.append(f"{viewport_tag}:p0_r195_zero_ddoor_outer_and_stress_crit_jitter_dom_ok(anim={jitter_dom.get('animName')})")
+
+    # --- P0_R195_5: Mid-combat EN live switch zero CJK & combat log filter instant sync ---
+    en_log_rt = page.evaluate("""async () => {
+        const langBtn = document.getElementById('btnLangStage');
+        const wasEn = document.documentElement.lang === 'en' || /中文/.test((langBtn && langBtn.textContent) || '');
+        if (!wasEn && langBtn) {
+            langBtn.click();
+            await new Promise(r => setTimeout(r, 120));
+        }
+        const cjkHits = [];
+        for (const id of ['stageTopBar', 'hudLeftCol', 'hudCenterCol', 'hudRightCol']) {
+            const el = document.getElementById(id);
+            if (!el) continue;
+            const clone = el.cloneNode(true);
+            clone.querySelectorAll('#btnLangStage, #btnLangHamlet, #btnLangEquip, .hidden').forEach(n => n.remove());
+            const txt = (clone.textContent || '').replace(/\s+/g, ' ').trim();
+            const m = txt.match(/[\u4e00-\u9fff]+/g);
+            if (m && m.length) cjkHits.push(id + ':' + m.slice(0, 4).join(','));
+        }
+        const logTab = document.getElementById('cTabLog');
+        if (logTab) logTab.click();
+        await new Promise(r => setTimeout(r, 60));
+        const filterBar = document.getElementById('ddLogFilterBar');
+        let filterInstantOk = true;
+        if (filterBar) {
+            const btns = Array.from(filterBar.querySelectorAll('button'));
+            if (btns.length >= 2) {
+                btns[1].click();
+                const b1 = document.querySelectorAll('#ddLogFilterBar button')[1];
+                const isActiveNow = Boolean(b1 && (b1.classList.contains('q-btn-gold') || b1.classList.contains('active') || b1.getAttribute('aria-pressed') === 'true'));
+                const b0 = document.querySelectorAll('#ddLogFilterBar button')[0];
+                if (b0) b0.click();
+                filterInstantOk = isActiveNow;
+            }
+        }
+        if (!wasEn && langBtn) {
+            langBtn.click();
+            await new Promise(r => setTimeout(r, 100));
+        }
+        return {
+            ok: cjkHits.length === 0 && filterInstantOk,
+            cjkHits,
+            filterInstantOk,
+        };
+    }""")
+    if not en_log_rt.get("ok"):
+        failures.append(f"{viewport_tag}:p0_r195_en_live_cjk_or_log_filter_failed({en_log_rt})")
+    else:
+        checks_ok.append(f"{viewport_tag}:p0_r195_en_live_combat_zero_cjk_and_log_filter_instant_ok")
+
+    # --- P0_R195_6: Desktop 1280x800 Bag bar zero horizontal clip & skill button zero mid-word break ---
+    if viewport_tag.startswith("pc_"):
+        prev_vp = page.viewport_size
+        try:
+            page.set_viewport_size({"width": 1280, "height": 800})
+            page.wait_for_timeout(120)
+            desk_1280 = page.evaluate("""() => {
+                const bagCol = document.getElementById('hudCenterCol');
+                const supPane = document.getElementById('cPaneSupplies');
+                const bagColClip = bagCol ? (bagCol.scrollWidth - bagCol.clientWidth) : 0;
+                const supClip = supPane ? (supPane.scrollWidth - supPane.clientWidth) : 0;
+                const bagRect = bagCol ? bagCol.getBoundingClientRect() : null;
+                const parentRect = (bagCol && bagCol.parentElement) ? bagCol.parentElement.getBoundingClientRect() : null;
+                const exceedsParent = Boolean(bagRect && parentRect && (bagRect.right > parentRect.right + 2 || bagRect.left < parentRect.left - 2));
+                const skBtns = Array.from(document.querySelectorAll('#hudSkillRow button, #hudSkillRow .skill-btn, #hudSkillRow .sk-btn'));
+                const badBreakBtns = [];
+                for (const b of skBtns) {
+                    const cs = getComputedStyle(b);
+                    if (cs.wordBreak === 'break-all' || cs.overflowWrap === 'anywhere') {
+                        badBreakBtns.push((b.textContent || '').trim().slice(0, 16));
+                    }
+                }
+                return {
+                    ok: bagColClip <= 1 && supClip <= 1 && !exceedsParent && badBreakBtns.length === 0,
+                    bagColClip,
+                    supClip,
+                    exceedsParent,
+                    badBreakBtns,
+                    skCount: skBtns.length,
+                };
+            }""")
+            if not desk_1280.get("ok"):
+                failures.append(f"pc_1280x800:p0_r195_desktop_bag_or_skill_wrap_failed({desk_1280})")
+            else:
+                checks_ok.append(f"pc_1280x800:p0_r195_desktop_bag_and_skill_wrap_ok(bagClip={desk_1280.get('bagColClip')},sk={desk_1280.get('skCount')})")
+        finally:
+            if prev_vp:
+                page.set_viewport_size(prev_vp)
+                page.wait_for_timeout(80)
 
     return {
         "viewport": viewport_tag,

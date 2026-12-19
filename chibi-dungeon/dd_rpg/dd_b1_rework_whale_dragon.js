@@ -13,7 +13,7 @@
  *         - Casting ds-lift skills gpt_1 (炽翼龙息焰) / gpt_2 (腾空龙鳞甲) lifts gpt_dragon
  *           into `airborne` stance (immune to melee attacks!) and scorches the
  *           target's rank with a visible `magma_strip` tile zone (2T).
- *         - Casting gpt_5 (裂地冲锋撞) / gpt_3 (逆鳞坠天爆) while `airborne` slams down
+ *         - Casting gpt_5 (破阵龙冲) / gpt_3 (逆鳞坠天爆) while `airborne` slams down
  *           into `grounded_dive` stance: stuns front targets, detonates any
  *           enemy `magma_strip` / `delayedBombs`, and drops melee immunity
  *           (real tactical positioning/risk-reward, zero 0->3 counter bar!).
@@ -177,7 +177,8 @@
       return {
         heroId: 'ds_whale',
         key: 'tideWallStance',
-        label: isEnLang() ? (hasWall ? '🌊 Tide Wall Active' : '🌊 Tide Wall Ready') : (hasWall ? '🌊 潮墙护阵中' : '🌊 待立潮墙'),
+        stanceKey: 'tide_wall',
+        label: isEnLang() ? (hasWall ? 'Tide Wall Active' : 'Tide Wall Ready') : (hasWall ? '潮墙护阵中' : '待立潮墙'),
         tone: hasWall ? 'ready' : 'neutral',
         isLegacyCounterBar: false,
       };
@@ -188,7 +189,8 @@
       return {
         heroId: 'gpt_dragon',
         key: 'dragonFlightStance',
-        label: isEnLang() ? '☄️ Grounded' : '☄️ 接地态',
+        stanceKey: 'grounded',
+        label: isEnLang() ? 'Grounded' : '接地态',
         tone: 'neutral',
         isLegacyCounterBar: false,
       };

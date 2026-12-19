@@ -11,11 +11,16 @@
   window.__SV_DAMAGE_TEXT_OPT_INIT__ = true;
 
   const TEXT_CAP_TRIGGER = 45;
+  const NARROW_CAP_TRIGGER = 26;
   const CELL_SIZE = 56;
+  const NARROW_CELL_SIZE = 68;
   const NUM_RE = /^(\d+(?:\.\d+)?)([kKmM]?)(!*)$/;
   let totalMerged = 0;
   let peakMerged = 0;
   let mergePasses = 0;
+  // R378 BP-R378-2 [蓝队·窄屏防遮挡 + 零GC]: Reusable buffers & packed int keys (zero per-pass Map/Array/String churn)
+  const _dtKeptBuf = [];
+  const _dtBucketMap = new Map();
 
   function getState() {
     try {
@@ -44,22 +49,27 @@
   }
 
   function compactDamageTexts(texts) {
-    if (!Array.isArray(texts) || texts.length <= TEXT_CAP_TRIGGER) {
+    const isNarrow = (typeof window !== 'undefined' && window.innerWidth > 0 && window.innerWidth <= 420);
+    const cap = isNarrow ? NARROW_CAP_TRIGGER : TEXT_CAP_TRIGGER;
+    const cell = isNarrow ? NARROW_CELL_SIZE : CELL_SIZE;
+    if (!Array.isArray(texts) || texts.length <= cap) {
       return { merged: 0, before: texts ? texts.length : 0, after: texts ? texts.length : 0 };
     }
     const before = texts.length;
-    const kept = [];
-    const buckets = new Map();
+    _dtKeptBuf.length = 0;
+    _dtBucketMap.clear();
 
     for (let i = 0; i < texts.length; i++) {
       const it = texts[i];
       const parsed = it ? parseDamage(String(it.txt ?? '')) : null;
       if (!parsed || !Number.isFinite(it.x) || !Number.isFinite(it.y)) {
-        kept.push(it);
+        _dtKeptBuf.push(it);
         continue;
       }
-      const key = `${Math.floor(it.x / CELL_SIZE)}:${Math.floor(it.y / CELL_SIZE)}`;
-      let b = buckets.get(key);
+      const gx = Math.floor(it.x / cell);
+      const gy = Math.floor(it.y / cell);
+      const key = ((gx + 32768) << 16) | ((gy + 32768) & 0xffff);
+      let b = _dtBucketMap.get(key);
       if (!b) {
         b = {
           item: Object.assign({}, it),
@@ -67,7 +77,7 @@
           bangs: parsed.bangs,
           count: 1,
         };
-        buckets.set(key, b);
+        _dtBucketMap.set(key, b);
       } else {
         b.sum += parsed.val;
         b.count += 1;
@@ -80,7 +90,7 @@
       }
     }
 
-    buckets.forEach((b) => {
+    _dtBucketMap.forEach((b) => {
       b.item.txt = formatDamage(b.sum, b.bangs);
       if (b.count > 1) {
         b.item.size = Math.min(20, (b.item.size || 12) + 1.5);
@@ -89,17 +99,19 @@
           b.item.mergedCrit = true;
         }
       }
-      kept.push(b.item);
+      _dtKeptBuf.push(b.item);
     });
 
-    const merged = before - kept.length;
+    const merged = before - _dtKeptBuf.length;
     if (merged > 0) {
       texts.length = 0;
-      for (let i = 0; i < kept.length; i++) texts.push(kept[i]);
+      for (let i = 0; i < _dtKeptBuf.length; i++) texts.push(_dtKeptBuf[i]);
       totalMerged += merged;
       mergePasses += 1;
       if (merged > peakMerged) peakMerged = merged;
     }
+    _dtKeptBuf.length = 0;
+    _dtBucketMap.clear();
     return { merged, before, after: texts.length };
   }
 
@@ -117,6 +129,8 @@
     ready: true,
     critMergeHighlightReady: true,
     dmgTextOptStatsReady: true,
+    zeroAllocReady: true,
+    narrowCapReady: true,
     compactDamageTexts,
     getTotalMerged() { return totalMerged; },
     getStats() { return { totalMerged, peakMerged, mergePasses }; },

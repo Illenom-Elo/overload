@@ -161,7 +161,7 @@
     const synHtml = res.synergies.length
       ? res.synergies.map((s) =>
           '<span class="dd-syn-pill" data-syn-id="' + escHtml(s.id) + '" title="' + escHtml(s.desc) + '">' +
-            '✦ ' + escHtml(s.name) + ' ×' + escHtml(s.count) +
+            '★ ' + escHtml(s.name) + ' ×' + escHtml(s.count) +
           '</span>'
         ).join('')
       : ('<span class="dd-syn-empty">' + (en ? 'Equip Unique Gear, Sets, or Evo Branches to activate squad synergies' : '装配独有装备、套装或进化分支以激活小队协同') + '</span>');

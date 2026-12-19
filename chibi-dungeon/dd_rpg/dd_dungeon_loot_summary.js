@@ -73,10 +73,16 @@
       var meta = RARITY_META[rar];
       counts[rar] = (counts[rar] || 0) + 1;
       estGearGold += meta.estGold;
+      var sid = it.setId || it.infusedSetId || '';
+      var setDef = (sid && global.DD_SET_BY_ID && Object.prototype.hasOwnProperty.call(global.DD_SET_BY_ID, sid)) ? global.DD_SET_BY_ID[sid] : null;
       items.push({
         id: id,
         name: it.name || id,
-        setZh: it.setZh || '',
+        nameEn: it.en_name || it.nameEn || '',
+        setZh: it.setZh || it.infusedSetZh || (setDef && setDef.zh) || '',
+        setEn: it.setEn || it.infusedSetEn || (setDef && (setDef.en || setDef.nameEn)) || '',
+        implicitZh: it.implicitZh || '',
+        implicitEn: it.implicitEn || '',
         slot: it.slot || '',
         rarity: rar,
         order: meta.order,
@@ -160,15 +166,23 @@
         '</div>';
     }
 
+    var SLOT_EN = { weapon: 'Weapon', offhand: 'Offhand', helm: 'Helm', armor: 'Armor', legs: 'Legs', boots: 'Boots', ring: 'Ring', amulet: 'Amulet', charm: 'Charm', signet: 'Signet', trinket: 'Trinket' };
     var rowsHtml = sum.items.map(function (item) {
       var rm = RARITY_META[item.rarity] || RARITY_META.uncommon;
-      var setLabel = item.setZh ? ('[' + escHtml(item.setZh) + ']') : '';
+      var rawSet = en ? (item.setEn || '') : (item.setZh || '');
+      var setLabel = rawSet ? ('[' + escHtml(rawSet) + ']') : '';
+      var rawImp = en ? (item.implicitEn || item.implicitZh) : item.implicitZh;
+      var impLabel = rawImp ? ('<span class="dd-loot-item-set" style="color:#d8b4fe;">' + escHtml(rawImp) + '</span>') : '';
+      var dispName = en
+        ? (item.nameEn || (item.setEn ? (item.setEn + ' ' + (SLOT_EN[item.slot] || 'Gear')) : (rm.en + ' ' + (SLOT_EN[item.slot] || 'Gear'))))
+        : item.name;
       return (
         '<div class="dd-loot-item-row" data-rarity="' + escHtml(item.rarity) + '" style="border-left-color:' + rm.color + ';">' +
           '<div class="dd-loot-item-main">' +
             '<span class="dd-loot-rar-pill" style="color:' + rm.color + ';background:' + rm.bg + ';border-color:' + rm.border + ';">' + escHtml(en ? rm.en : rm.zh) + '</span>' +
-            '<span class="dd-loot-item-name" style="color:' + rm.color + ';">' + escHtml(item.name) + '</span>' +
+            '<span class="dd-loot-item-name" style="color:' + rm.color + ';">' + escHtml(dispName) + '</span>' +
             (setLabel ? '<span class="dd-loot-item-set">' + setLabel + '</span>' : '') +
+            impLabel +
           '</div>' +
           '<span class="dd-loot-item-val">≈' + item.estGold + 'G</span>' +
         '</div>'

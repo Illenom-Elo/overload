@@ -143,7 +143,7 @@
   function buildDeltaChipsHtml(deltas, isActive, lang) {
     var en = lang === 'en';
     if (isActive) {
-      return '<div class="dd-hp-delta-row"><span class="dd-hp-d-cur">✦ ' + (en ? 'Active Path Baseline' : '当前启用道途基准') + '</span></div>';
+      return '<div class="dd-hp-delta-row"><span class="dd-hp-d-cur">★ ' + (en ? 'Active Path Baseline' : '当前启用道途基准') + '</span></div>';
     }
     if (!deltas || !deltas.length) {
       return '<div class="dd-hp-delta-row"><span class="dd-hp-d-eq">' + (en ? 'Same base stats' : '基础属性持平') + '</span></div>';

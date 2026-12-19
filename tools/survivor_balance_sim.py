@@ -129,6 +129,14 @@ process.exit(report.passed ? 0 : 1);
 
 
 def main():
+    if "--matrix30" in sys.argv:
+        sim30 = Path(__file__).resolve().parent / "survivor_headless_30run_sim.py"
+        r30 = subprocess.run([sys.executable, str(sim30)], capture_output=True, text=True)
+        if r30.stdout.strip():
+            print(r30.stdout.strip())
+        if r30.returncode != 0 and r30.stderr.strip():
+            print(r30.stderr.strip(), file=sys.stderr)
+        return r30.returncode
     r = subprocess.run(["node", "-e", NODE_SIM_SCRIPT, str(ENTRY_HTML)], capture_output=True, text=True)
     if r.stdout.strip():
         print(r.stdout.strip())

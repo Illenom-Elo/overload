@@ -86,7 +86,7 @@
       rosterCount: Array.isArray(g.roster) ? g.roster.length : 0,
       vaultCount: Array.isArray(g.vault) ? g.vault.length : 0,
       gold: Math.max(0, Math.round(Number(g.gold || 0))),
-      ore: Math.max(0, Math.round(Number(g.ore || 0))),
+      ore: Math.max(0, Math.round(Number((g.forgeOre != null ? g.forgeOre : g.ore) || 0))),
       heirlooms: Math.max(0, Math.round(Number(g.heirlooms || 0))),
       saveBytes: bytes,
       saveKb: saveKb,
@@ -110,6 +110,8 @@
         '<span class="dd-ss-chip">👥 ' + (en ? (snap.rosterCount + ' Heroes') : (snap.rosterCount + ' 名英雄')) + '</span>' +
         '<span class="dd-ss-chip">🎒 ' + (en ? (snap.vaultCount + ' Vault') : ('仓库 ' + snap.vaultCount + ' 件')) + '</span>' +
         '<span class="dd-ss-chip gold">🪙 ' + snap.gold + 'G</span>' +
+        '<span class="dd-ss-chip">⚒️ ' + snap.ore + '</span>' +
+        '<span class="dd-ss-chip">🏺 ' + snap.heirlooms + '</span>' +
         '<span class="dd-ss-chip">💾 ' + snap.saveKb.toFixed(1) + ' KB</span>' +
       '</div>' +
       '<div class="dd-ss-foot">' +
@@ -148,11 +150,25 @@
         var kb = (raw.length / 1024).toFixed(1);
         var statusEl = document.getElementById(STATUS_ID);
         var doneMsg = isEn ? ('✅ Copied (' + kb + ' KB)') : ('✅ 已复制 (' + kb + ' KB)');
+        var fallbackCopy = function (text) {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch (_) {}
+        };
         try {
           if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-            navigator.clipboard.writeText(raw).catch(function () {});
+            navigator.clipboard.writeText(raw).catch(function () { fallbackCopy(raw); });
+          } else {
+            fallbackCopy(raw);
           }
-        } catch (_) {}
+        } catch (_) { fallbackCopy(raw); }
         if (statusEl) statusEl.textContent = doneMsg;
       };
     }

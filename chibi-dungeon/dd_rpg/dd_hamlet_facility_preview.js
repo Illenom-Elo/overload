@@ -37,9 +37,12 @@
       var c = (!isMax && typeof f.cost === 'function') ? (f.cost(lv) || {}) : { gold: 0, heirlooms: 0 };
       var costGold = Math.max(0, Number(c.gold) || 0);
       var costHeirlooms = Math.max(0, Number(c.heirlooms) || 0);
-      var needGold = isMax ? 0 : Math.max(0, costGold - gold);
+      var off = (!isMax && root.DDSystems && typeof root.DDSystems.computeMaterialGoldOffset === 'function')
+        ? root.DDSystems.computeMaterialGoldOffset(costGold, costHeirlooms, 0, state)
+        : null;
+      var needGold = isMax ? 0 : (off ? off.shortfallGold : Math.max(0, costGold - gold));
       var needHeirlooms = isMax ? 0 : Math.max(0, costHeirlooms - heirlooms);
-      var canUpgrade = !isMax && needGold === 0 && needHeirlooms === 0;
+      var canUpgrade = !isMax && (off ? off.affordable : (needGold === 0 && needHeirlooms === 0));
 
       totalLv += lv;
       maxTotalLv += maxLv;

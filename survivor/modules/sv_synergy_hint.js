@@ -6,6 +6,7 @@
  */
 (function () {
   'use strict';
+  const _isEn = () => Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
   // R368 BP-R368-2 [红队·减法]: Connected-node DOM cache for synergy hint lookups
   const _shElCache = Object.create(null);
   function _shGetEl(id) {
@@ -141,7 +142,7 @@
       if (!slotPill) {
         slotPill = document.createElement('div');
         slotPill.id = 'svSlotSummaryPill';
-        slotPill.style.cssText = 'display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:2px 0 6px;padding:4px 10px;border-radius:12px;background:rgba(15,23,48,0.85);border:1px solid rgba(125,211,252,0.38);color:#bae6fd;font:700 11px/1.35 system-ui,sans-serif;max-width:100%;box-sizing:border-box;white-space:normal;';
+        slotPill.style.cssText = 'display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:2px 6px 6px 0;padding:4px 14px;border-radius:12px;background:rgba(15,23,48,0.85);border:1px solid rgba(125,211,252,0.38);color:#bae6fd;font:700 11px/1.35 system-ui,sans-serif;max-width:100%;box-sizing:border-box;white-space:normal;';
         grid.parentNode.insertBefore(slotPill, grid);
       }
       const wCnt = ownedIds.size;
@@ -162,9 +163,10 @@
       const fusedLabel = comboCnt > 0
         ? (isEn ? ` · ⚡Fused ×${comboCnt}${fusedStar}` : ` · ⚡超武×${comboCnt}${fusedStar}`)
         : (isEn ? ' · 0 Fused' : ' · 已融合 0 项');
+      slotPill.style.whiteSpace = 'nowrap';
       slotPill.textContent = isEn
-        ? (`Weapons: ${wCnt}/6` + (freeCnt > 0 ? ` · ${freeCnt} Free` : ' · Full · Fuse Now') + (maxLvCnt > 0 ? ` · Max ${maxLvCnt}` : '') + fusedLabel + sprintLv5)
-        : (`武器槽位: ${wCnt}/6` + (freeCnt > 0 ? ` · 剩${freeCnt}空位` : ' · 满槽·优先融合进化') + (maxLvCnt > 0 ? ` · 满级${maxLvCnt}` : '') + fusedLabel + sprintLv5);
+        ? (`Weapons ${wCnt}/6` + (freeCnt > 0 ? ` · ${freeCnt} Free` : ' · Full') + (maxLvCnt > 0 ? ` · Max ${maxLvCnt}` : '') + fusedLabel + sprintLv5)
+        : (`武器 ${wCnt}/6` + (freeCnt > 0 ? ` · 剩${freeCnt}位` : ' · 满槽') + (maxLvCnt > 0 ? ` · 满${maxLvCnt}` : '') + fusedLabel + sprintLv5);
       try {
         let fsBadge = _shGetEl('svFullSlotFusionBadge');
         if (freeCnt === 0) {
@@ -400,7 +402,7 @@
         const fsChip = document.createElement('div');
         fsChip.className = 'sv-fullslot-chip';
         fsChip.style.cssText = 'display:inline-block;margin:2px 0 4px;padding:2px 7px;border-radius:999px;background:rgba(251,146,60,0.14);border:1px solid rgba(251,146,60,0.45);color:#fdba74;font:700 10.5px/1.2 system-ui,sans-serif;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
-        fsChip.textContent = '🔒 槽位已满 · 建议升满已有武器';
+        fsChip.textContent = _isEn() ? '🔒 Slots Full · Max Owned First' : '🔒 槽位已满 · 建议升满已有武器';
         const hd = card.querySelector('.lv-card-head, .lv-card-title, h3, h4') || card.firstElementChild;
         if (hd && hd.parentNode === card) hd.insertAdjacentElement('afterend', fsChip);
         else card.insertBefore(fsChip, card.firstChild);
@@ -471,19 +473,19 @@
             ? (Array.isArray(rawW) ? (Number((rawW.find((w) => w && w.id === matchedWeapon.id) || {}).lv) || 1) : (Number(rawW && (typeof rawW[matchedWeapon.id] === 'number' ? rawW[matchedWeapon.id] : (rawW[matchedWeapon.id] && rawW[matchedWeapon.id].lv))) || 1))
             : 0;
           const progTag = readyNow ? ' · 2/2就绪' : ` · 进度 ${Math.min(5, selfLvNow)}/5 + ${partnerName}Lv.${partnerLv}`;
-          chip.textContent = `${readyNow ? '🔥' : '✨'} 融合→${cb.name}${progTag}`;
+          chip.textContent = _isEn() ? `${readyNow ? '🔥' : '✨'} Fuse → ${cb.nameEn || cb.name}${progTag}` : `${readyNow ? '🔥' : '✨'} 融合→${cb.name}${progTag}`;
           const zeroCombos = !Array.isArray(st.activeCombos) || st.activeCombos.length === 0;
           if (readyNow && zeroCombos && !card.querySelector('.sv-first-evo-crown')) {
             const crown = document.createElement('span');
             crown.className = 'sv-first-evo-crown';
-            crown.textContent = '👑首把超武';
+            crown.textContent = _isEn() ? '👑 1st Fusion' : '👑首把超武';
             chip.appendChild(crown);
           }
           const head = card.querySelector('.lv-card-head, .lv-card-title, h3, h4') || card.firstElementChild;
           if (head && !head.querySelector('.sv-upgrade-match-badge')) {
             const mb = document.createElement('span');
             mb.className = 'sv-upgrade-match-badge' + (readyNow ? ' evo-now' : '');
-            mb.textContent = readyNow ? '⚡可进化' : '✦契合主武';
+            mb.textContent = _isEn() ? (readyNow ? '⚡ Evo Ready' : '✦ Core Match') : (readyNow ? '⚡可进化' : '✦契合主武');
             head.appendChild(mb);
           }
           if (head && head.parentNode === card) {
@@ -691,7 +693,7 @@
               const pEl = document.createElement('span');
               pEl.className = 'sv-fusion-complete-pill';
               pEl.style.cssText = 'display:inline-flex;align-items:center;margin:2px 4px 0 0;padding:1px 6px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.72);color:#fef08a;font:700 10px/1.3 system-ui,sans-serif;white-space:nowrap;pointer-events:none;';
-              pEl.textContent = '✨ 补齐融合';
+              pEl.textContent = _isEn() ? '✨ Completes Fusion' : '✨ 补齐融合';
               const hd = card.querySelector('h3, h4, .title, .name, b, strong');
               if (hd && hd.parentNode) hd.insertAdjacentElement('afterend', pEl);
               else card.appendChild(pEl);
@@ -748,7 +750,7 @@
         const pill = document.createElement('span');
         pill.className = 'sv-market-core-fit-pill';
         pill.style.cssText = 'display:inline-flex;align-items:center;margin:2px 0 3px;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.62);color:#6ee7b7;font:700 10px/1.25 system-ui,sans-serif;white-space:nowrap;';
-        pill.textContent = '🎯 流派核心';
+        pill.textContent = _isEn() ? '🎯 Build Core' : '🎯 流派核心';
         const hd = card.querySelector('h3, h4, .title, .name') || card.firstElementChild;
         if (hd && hd.parentNode === card) hd.insertAdjacentElement('afterend', pill);
       });
@@ -836,7 +838,7 @@
             const tag = document.createElement('span');
             tag.className = 'sv-lvl-one-away-tag';
             tag.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.68);color:#fef08a;font:700 10.5px/1.25 system-ui,sans-serif;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;';
-            tag.textContent = '⚡差1件融合·' + (hint.target || hint.label || '');
+            tag.textContent = (_isEn() ? '⚡ 1 Away · ' : '⚡差1件融合·') + (hint.target || hint.label || '');
             c.appendChild(tag);
             annotated++;
           }
@@ -882,7 +884,7 @@
             tag.className = 'sv-lvl-set-syn-badge';
             tag.setAttribute('data-readonly', 'true');
             tag.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.72);color:#a7f3d0;font:700 10.5px/1.25 system-ui,sans-serif;white-space:nowrap;vertical-align:middle;';
-            tag.textContent = '🧩套装协同';
+            tag.textContent = _isEn() ? '🧩 Set Synergy' : '🧩套装协同';
             c.appendChild(tag);
             annotated++;
           }
@@ -911,7 +913,7 @@
               badge.className = 'sv-market-synergy-tag';
               badge.setAttribute('data-readonly', 'true');
               badge.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(250,204,21,0.2);border:1px solid rgba(250,204,21,0.68);color:#fef08a;font:700 10.5px/1.25 system-ui,sans-serif;white-space:nowrap;';
-              badge.textContent = '⚡流派共鸣';
+              badge.textContent = _isEn() ? '⚡ Build Match' : '⚡流派共鸣';
               c.appendChild(badge);
             }
           }
@@ -931,7 +933,7 @@
             else panel.appendChild(banner);
           }
           banner.style.display = 'block';
-          banner.textContent = '⚡ 流派共鸣 · 命中 ' + matched + ' 件契合商品';
+          banner.textContent = _isEn() ? ('⚡ Build Resonance · ' + matched + ' Matching Items') : ('⚡ 流派共鸣 · 命中 ' + matched + ' 件契合商品');
         }
         return { rendered: true, readOnly: true, matched: matched, weaponCount: tokens.length };
       } catch (_) { return { rendered: false, readOnly: true, matched: 0 }; }
@@ -947,10 +949,10 @@
         const crit = Number(pl.crit || pl.critRate || 0);
         const spd = Number(pl.speed || pl.spd || 220);
         const hpRatio = (pl.maxHp > 0) ? (Number(pl.hp || 0) / Number(pl.maxHp)) : 1;
-        let advice = '攻防均衡 · 优先推进主武器融合与套装 4 件质变';
-        if (hpRatio < 0.45) advice = '生存偏紧 · 建议优先补护盾/减伤或留好冲刺无敌帧';
-        else if (crit < 0.25) advice = '暴击偏低 · 下次升级可优先拿暴击/攻速放大输出';
-        else if (spd < 200) advice = '机动偏慢 · 建议补移速以提升高密弹幕走位容错';
+        let advice = _isEn() ? 'Balanced · Push main weapon fusion & 4pc set bonus' : '攻防均衡 · 优先推进主武器融合与套装 4 件质变';
+        if (hpRatio < 0.45) advice = _isEn() ? 'Low HP · Add shield/DR or save Dash i-frames' : '生存偏紧 · 建议优先补护盾/减伤或留好冲刺无敌帧';
+        else if (crit < 0.25) advice = _isEn() ? 'Low Crit · Pick Crit/Atk Speed on next level-up' : '暴击偏低 · 下次升级可优先拿暴击/攻速放大输出';
+        else if (spd < 200) advice = _isEn() ? 'Low Speed · Boost Move Speed to weave bullet storms' : '机动偏慢 · 建议补移速以提升高密弹幕走位容错';
         // M729 [红队·减法]: Remove QA '只读诊断' jargon and nest #svPauseBuildDiagStrip inside #svPauseMoreStats when available
         let strip = _shGetEl('svPauseBuildDiagStrip');
         const moreHost = document.getElementById('svPauseMoreStats');
@@ -968,7 +970,7 @@
         } else if (!strip.parentNode) {
           panel.appendChild(strip);
         }
-        strip.textContent = '🧭 构筑建议 · ' + advice;
+        strip.textContent = (_isEn() ? '🧭 Build Tip · ' : '🧭 构筑建议 · ') + advice;
         return { rendered: true, readOnly: true, advice: advice };
       } catch (_) { return { rendered: false, readOnly: true }; }
     },
@@ -987,7 +989,7 @@
           tag.className = 'sv-curse-risk-badge';
           tag.setAttribute('data-readonly', 'true');
           tag.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:' + (isHighRisk ? 'rgba(244,63,94,0.22)' : 'rgba(56,189,248,0.2)') + ';border:1px solid ' + (isHighRisk ? 'rgba(251,113,133,0.78)' : 'rgba(125,211,252,0.72)') + ';color:' + (isHighRisk ? '#fecdd3' : '#bae6fd') + ';font:700 10.5px/1.25 system-ui,sans-serif;white-space:nowrap;vertical-align:middle;';
-          tag.textContent = isHighRisk ? '🔥高风险高回报' : '⚖稳健收益';
+          tag.textContent = _isEn() ? (isHighRisk ? '🔥 High Risk/Reward' : '⚖ Steady Gain') : (isHighRisk ? '🔥高风险高回报' : '⚖稳健收益');
           c.appendChild(tag);
           annotated++;
         });
@@ -1024,7 +1026,7 @@
             tag.className = 'sv-relic-weapon-syn-badge';
             tag.setAttribute('data-readonly', 'true');
             tag.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(168,85,247,0.24);border:1px solid rgba(192,132,252,0.78);color:#e9d5ff;font:700 10.5px/1.25 system-ui,sans-serif;white-space:nowrap;vertical-align:middle;';
-            tag.textContent = '✨核心武器联动';
+            tag.textContent = _isEn() ? '✨ Core Synergy' : '✨核心武器联动';
             c.appendChild(tag);
             annotated++;
           }
@@ -1155,7 +1157,7 @@
           b.className = 'sv-m624-res-badge';
           b.setAttribute('data-readonly', 'true');
           b.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.2);border:1px solid rgba(52,211,153,0.75);color:#a7f3d0;font:700 10.5px/1.25 system-ui,sans-serif;white-space:nowrap;vertical-align:middle;';
-          b.textContent = '✨套装共鸣';
+          b.textContent = _isEn() ? '✨ Set Resonance' : '✨套装共鸣';
           c.appendChild(b);
           annotated++;
         });
@@ -1200,7 +1202,7 @@
           b.className = 'sv-m634-newslot-badge';
           b.setAttribute('data-readonly', 'true');
           b.style.cssText = 'display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.7);color:#bae6fd;font:700 10.5px/1.25 system-ui,sans-serif;white-space:nowrap;vertical-align:middle;';
-          b.textContent = '🆕新槽位';
+          b.textContent = _isEn() ? '🆕 New Slot' : '🆕新槽位';
           const titleEl = c.querySelector('.choice-title, .title, h3, h4, strong') || c;
           titleEl.appendChild(b);
           annotated++;

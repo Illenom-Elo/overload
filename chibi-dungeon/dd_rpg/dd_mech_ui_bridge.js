@@ -219,29 +219,34 @@
     const map = mod && mod.REGION_SET_MECHS;
     if (!map || !Object.prototype.hasOwnProperty.call(map, setId)) return null;
     const entry = map[setId];
-    const ddSet = (global && global.DD_SETS && global.DD_SETS[setId]) || null;
+    const ddSet = (global && global.DD_SET_BY_ID && Object.prototype.hasOwnProperty.call(global.DD_SET_BY_ID, setId) && global.DD_SET_BY_ID[setId]) || (global && global.DD_SETS && global.DD_SETS[setId]) || null;
     const setZh = (ddSet && (ddSet.zh || ddSet.name)) || '区域套装';
+    const setEn = (ddSet && (ddSet.en || ddSet.nameEn)) || 'Regional Set';
     const d4 = (typeof mod.getSetMechDisplay === 'function') ? mod.getSetMechDisplay(setId, 'p4') : null;
     const d6 = (typeof mod.getSetMechDisplay === 'function') ? mod.getSetMechDisplay(setId, 'p6') : null;
     const p4Zh = (d4 && d4.name) || (entry.p4 && (entry.p4.nameZh || entry.p4.name)) || (ddSet && ddSet.p4Title) || (setZh + '·四件套战术特效');
     const p6Zh = (d6 && d6.name) || (entry.p6 && (entry.p6.nameZh || entry.p6.name)) || (ddSet && ddSet.p6Title) || (setZh + '·六件套基石律令');
+    const p4En = (d4 && d4.nameEn) || (setEn + ' · 4pc Tactical Proc');
+    const p6En = (d6 && d6.nameEn) || (setEn + ' · 6pc Keystone Decree');
     return {
       setId,
+      setZh,
+      setEn,
       p4: entry.p4 ? {
         uniqueMechId: entry.p4.uniqueMechId || (setId + '_p4'),
         nameZh: p4Zh,
-        nameEn: (d4 && d4.nameEn) || p4Zh,
+        nameEn: p4En,
         descZh: (d4 && d4.desc) || (entry.p4 && entry.p4.descZh) || '',
-        descEn: (d4 && d4.descEn) || (entry.p4 && entry.p4.descZh) || '',
+        descEn: (d4 && d4.descEn) || (ddSet && ddSet.descEn) || (entry.p4 && entry.p4.descZh) || '',
         hook: entry.p4.hook || 'on_hit',
         hookZh: hookLabel(entry.p4.hook),
       } : null,
       p6: entry.p6 ? {
         uniqueMechId: entry.p6.uniqueMechId || (setId + '_p6'),
         nameZh: p6Zh,
-        nameEn: (d6 && d6.nameEn) || p6Zh,
+        nameEn: p6En,
         descZh: (d6 && d6.desc) || (entry.p6 && entry.p6.descZh) || '',
-        descEn: (d6 && d6.descEn) || (entry.p6 && entry.p6.descZh) || '',
+        descEn: (d6 && d6.descEn) || (ddSet && ddSet.descEn) || (entry.p6 && entry.p6.descZh) || '',
         hook: entry.p6.hook || 'on_attack_pre',
         hookZh: hookLabel(entry.p6.hook),
       } : null,

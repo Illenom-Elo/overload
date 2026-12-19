@@ -5,6 +5,15 @@
  * - Exposes benchmark300() / benchmark600() & scoreLevelCard() for L3 automated soak verification
  */
 (function () {
+  // R374 BP-R374-2 [红队·减法]: Lightweight connected DOM cache for high-frequency auto-idle lookups
+  const _aiDomCache = Object.create(null);
+  function _aiGetEl(id) {
+    let el = _aiDomCache[id];
+    if (el && el.isConnected) return el;
+    el = document.getElementById(id);
+    if (el) _aiDomCache[id] = el;
+    return el;
+  }
   // M719 [红队·减法]: Fold module dynamic <style> into shared #svSharedModuleCss
   function _svCss(css) {
     if (typeof window.__svInjectCss === 'function') { window.__svInjectCss(css); return; }
@@ -31,21 +40,36 @@
   let lastObservedHp = null;
   let noHitSince = 0;
 
-  function scoreLevelCard(cardEl) {
-    if (!cardEl) return 0;
-    const txt = (cardEl.innerText || cardEl.textContent || '');
+  // R390: Bilingual + stance-aware level card scoring (looter vs turret vs kite genuinely pick different cards)
+  function scoreLevelCard(cardEl, stanceOverride) {
+    if (!cardEl) return -999;
+    const txt = cardEl.textContent || '';
     let score = 10;
-    if (txt.includes('★可立即融合') || txt.includes('融合神器') || txt.includes('组合技')) score += 100;
-    if (cardEl.classList.contains('lv-card-prio') || txt.includes('⚡优先')) score += 60;
+    if (txt.includes('★可立即融合') || txt.includes('融合神器') || txt.includes('组合技') || /Fusion\+?|Artifact/i.test(txt)) score += 100;
+    if ((cardEl.classList && cardEl.classList.contains('lv-card-prio')) || txt.includes('⚡优先') || /Priority/i.test(txt)) score += 60;
     if (cardEl.querySelector && cardEl.querySelector('.sv-synergy-chip')) score += 35;
-    if (txt.includes('黑名单')) score -= 80;
+    if (txt.includes('黑名单') || /\bBanned\b/i.test(txt)) score -= 80;
+    let stance = stanceOverride;
+    if (!stance) {
+      try {
+        const s = (typeof state !== 'undefined' && state) ? state : window.state;
+        stance = (s && s.settings && s.settings.aiStance) || 'kite';
+      } catch (_) { stance = 'kite'; }
+    }
+    if (stance === 'looter' || stance === 'loot_clear') {
+      if (/范围|群攻|磁|金币|掉宝|移速|AoE|Magnet|Gold|Loot|SPD/i.test(txt)) score += 28;
+    } else if (stance === 'turret' || stance === 'boss_dps') {
+      if (/首领|破甲|穿透|暴击|爆发|单体|Boss|Sunder|Pierce|Crit|Burst|Single/i.test(txt)) score += 28;
+    } else {
+      if (/护盾|护甲|生命|回复|减伤|闪避|减速|控制|Shield|Armor|HP|Regen|\bDR\b|Dodge|Slow|\bCC\b/i.test(txt)) score += 28;
+    }
     return score;
   }
 
   function pickBestAutoCard() {
     try {
       if (typeof state === 'undefined' || !state || !state.settings || !state.settings.autoPickSkill) return false;
-      const ov = document.getElementById('levelOverlay');
+      const ov = _aiGetEl('levelOverlay');
       if (!ov || !ov.classList.contains('show')) return false;
       const cards = Array.from(ov.querySelectorAll('.grid-3 > .card')).filter(function (el) {
         return el.offsetWidth > 0 && el.offsetHeight > 0;
@@ -79,7 +103,7 @@
     try {
       if (typeof state === 'undefined' || !state || !state.player) return;
       if (state.settings && state.settings.autoPickSkill) {
-        const ov = document.getElementById('levelOverlay');
+        const ov = _aiGetEl('levelOverlay');
         if (ov && ov.classList.contains('show')) {
           const nowTs = Date.now();
           if (!levelOverlayShownAt) levelOverlayShownAt = nowTs;
@@ -254,7 +278,7 @@
           s.settings = s.settings || {};
           s.settings.aiStance = saved;
         }
-        const pEl = document.getElementById('svAutoIdlePill');
+        const pEl = _aiGetEl('svAutoIdlePill');
         if (pEl) {
           pEl.setAttribute('data-ai-stance', saved);
           pEl.setAttribute('data-stance-persisted', '1');
@@ -274,7 +298,7 @@
     s.settings.aiStance = next;
     try { localStorage.setItem(STANCE_STORAGE_KEY, next); } catch (_) {}
     try {
-      const pEl = document.getElementById('svAutoIdlePill');
+      const pEl = _aiGetEl('svAutoIdlePill');
       if (pEl) {
         pEl.setAttribute('data-ai-stance', next);
         pEl.setAttribute('data-stance-persisted', '1');
@@ -290,7 +314,7 @@
   }
 
   (function injectAutoIdlePill() {
-    if (typeof document === 'undefined' || document.getElementById('svAutoIdlePill')) return;
+    if (typeof document === 'undefined' || _aiGetEl('svAutoIdlePill')) return;
     _svCss(`
       @keyframes svIdleDotPulse {
         0%, 100% { opacity: 0.45; transform: scale(0.85); }
@@ -615,7 +639,7 @@
         const mins = typeof o.minutes === 'number' ? o.minutes : Number(((totalIdleSafeMs > 0 ? totalIdleSafeMs : (autoIdleStartedAt > 0 ? Math.max(0, Date.now() - autoIdleStartedAt) : 0)) / 60000).toFixed(1));
         const avgMs = typeof o.avgMsPerTick === 'number' ? o.avgMsPerTick : 0.05;
         const stable = avgMs <= 0.15;
-        let badge = document.getElementById('svIdleHeartbeatBadge');
+        let badge = _aiGetEl('svIdleHeartbeatBadge');
         if (!badge) {
           badge = document.createElement('div');
           badge.id = 'svIdleHeartbeatBadge';
@@ -682,7 +706,7 @@
         const now = Date.now();
         if (window.__svLowHpPulseLastTs && now - window.__svLowHpPulseLastTs < 4000) return false;
         window.__svLowHpPulseLastTs = now;
-        let pulse = document.getElementById('svLowHpCornerPulse');
+        let pulse = _aiGetEl('svLowHpCornerPulse');
         if (!pulse) {
           pulse = document.createElement('div');
           pulse.id = 'svLowHpCornerPulse';
@@ -740,7 +764,7 @@
 
   // M610: Long-run auto-idle particle & floating DOM pool cap self-check (never cuts enemy/horde density, never touches equip/vaultGears)
   try {
-    const autoApi2 = window.__svAutoIdlePro || {};
+    const autoApi2 = (window.__svAutoIdlePro = window.__svAutoIdlePro || {});
     autoApi2.longRunPoolSweepReady = true;
     autoApi2.sweepLongRunPools = function (maxParticles) {
       try {
@@ -758,7 +782,6 @@
         return { swept: true, cap: cap, trimmedParticles: trimmedParticles, cleanedNodes: cleanedNodes };
       } catch (_) { return { swept: false, trimmedParticles: 0, cleanedNodes: 0 }; }
     };
-    window.__svAutoIdlePro = autoApi2;
     window.__svM610PoolSweepInit = true;
   } catch (_) {}
 
@@ -767,7 +790,7 @@
     let m615ShownRunId = -1;
     let m615LowStreak = 0;
     let m615HideTimer = null;
-    const autoApi3 = window.__svAutoIdlePro || {};
+    const autoApi3 = (window.__svAutoIdlePro = window.__svAutoIdlePro || {});
     autoApi3.lowFpsPowerSaveHintReady = true;
     autoApi3.checkLowFpsPowerSaveHint = function (fps, forceTrigger) {
       try {
@@ -775,7 +798,7 @@
         const runId = Number(st.runId || st.startTime || 1);
         if (!forceTrigger && m615ShownRunId === runId) return { shown: false, reason: 'already_shown' };
         if (!forceTrigger && st.settings && st.settings.powerSave) return { shown: false, reason: 'already_powersave' };
-        const tut = document.getElementById('tutCard');
+        const tut = _aiGetEl('tutCard');
         const tutVis = tut && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
         const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
         if (tutVis || hasOv) return { shown: false, suppressed: true };
@@ -787,7 +810,7 @@
         }
         m615ShownRunId = runId;
         m615LowStreak = 0;
-        let pill = document.getElementById('svM615PowerSaveHintPill');
+        let pill = _aiGetEl('svM615PowerSaveHintPill');
         if (!pill) {
           pill = document.createElement('div');
           pill.id = 'svM615PowerSaveHintPill';
@@ -804,19 +827,18 @@
         return { shown: true, durationMs: 1800, optInOnly: true };
       } catch (_) { return { shown: false }; }
     };
-    window.__svAutoIdlePro = autoApi3;
   } catch (_) {}
 
   // M620: Auto-idle tab-return 1.2s read-only seamless-resume micro-pill (mutex with overlays)
   try {
     let m620HideTimer = null;
-    const autoApi4 = window.__svAutoIdlePro || {};
+    const autoApi4 = (window.__svAutoIdlePro = window.__svAutoIdlePro || {});
     autoApi4.autoIdleResumePillReady = true;
     autoApi4.triggerAutoIdleResumePill = function () {
       try {
         const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
         if (hasOv) return { shown: false, suppressed: true };
-        let pill = document.getElementById('svM620AutoResumePill');
+        let pill = _aiGetEl('svM620AutoResumePill');
         if (!pill) {
           pill = document.createElement('div');
           pill.id = 'svM620AutoResumePill';
@@ -833,7 +855,6 @@
         return { shown: true, durationMs: 1200 };
       } catch (_) { return { shown: false }; }
     };
-    window.__svAutoIdlePro = autoApi4;
     if (!window.__svM620VisListenerInit && typeof document !== 'undefined') {
       window.__svM620VisListenerInit = true;
       document.addEventListener('visibilitychange', function () {
@@ -852,7 +873,7 @@
 
   // M626: Long-run auto-idle silent cleanup of expired hidden floating toast/pill clones (zero idle disruption)
   try {
-    const autoApi5 = window.__svAutoIdlePro || {};
+    const autoApi5 = (window.__svAutoIdlePro = window.__svAutoIdlePro || {});
     autoApi5.idleDomSweepReady = true;
     autoApi5.sweepIdleExpiredNodes = function () {
       try {
@@ -864,14 +885,13 @@
         return { swept: true, removed: removed };
       } catch (_) { return { swept: false, removed: 0 }; }
     };
-    window.__svAutoIdlePro = autoApi5;
   } catch (_) {}
 
 
 
   // M636: Auto-idle 10-min long-run lightweight read-only health snapshot probe (zero timers, zero loop disruption)
   try {
-    const autoApi6 = window.__svAutoIdlePro || {};
+    const autoApi6 = (window.__svAutoIdlePro = window.__svAutoIdlePro || {});
     const healthRing = [];
     autoApi6.longRunHealthProbeReady = true;
     autoApi6.recordAutoIdleHealthSnapshot = function (sample) {
@@ -896,14 +916,13 @@
         return snap;
       } catch (_) { return { readOnly: true, error: true }; }
     };
-    window.__svAutoIdlePro = autoApi6;
   } catch (_) {}
 
 
 
   // M643: Auto-idle Boss-phase safe-orbit distance read-only diagnostic helper (zero timers, zero loop disruption)
   try {
-    const autoApi7 = window.__svAutoIdlePro || {};
+    const autoApi7 = (window.__svAutoIdlePro = window.__svAutoIdlePro || {});
     autoApi7.bossOrbitSafetyProbeReady = true;
     autoApi7.evaluateBossOrbitSafety = function (opts) {
       try {
@@ -920,13 +939,12 @@
         return { bossActive: true, safeOrbit: distPx >= minSafe, distPx: distPx, minSafePx: minSafe, readOnly: true };
       } catch (_) { return { bossActive: false, safeOrbit: true, distPx: null, readOnly: true }; }
     };
-    window.__svAutoIdlePro = autoApi7;
   } catch (_) {}
 
 
   // M661 [蓝队·加法]: Zero-DOM smooth steering damping during dense Boss fan-bullet waves (prevents jitter, read-only pure vector math)
   try {
-    const autoApi8 = window.__svAutoIdlePro || {};
+    const autoApi8 = (window.__svAutoIdlePro = window.__svAutoIdlePro || {});
     const _steerState = { vx: 0, vy: 0 };
     autoApi8.bossFanSteerDampingReady = true;
     autoApi8.computeDampedBossFanSteer = function (rawVx, rawVy, bulletDensity) {
@@ -941,7 +959,6 @@
       _steerState.vy = mag > 1 ? ny / mag : ny;
       return { vx: Number(_steerState.vx.toFixed(4)), vy: Number(_steerState.vy.toFixed(4)), alpha: alpha, damped: dens >= 6 };
     };
-    window.__svAutoIdlePro = autoApi8;
   } catch (_) {}
 
 })();

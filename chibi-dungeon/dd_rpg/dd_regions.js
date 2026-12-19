@@ -28,18 +28,23 @@
     "accentColor": "#a8dadc",
     "torchDrainMod": 1.15,
     "lore": "世界树霜寒根须与东欧斯拉夫黑森林古沼交汇的永冬荒域。尸鬼、霜巨人、林妖与不死巫妖在寒雾中猎杀迷失者。",
+    "loreEn": "An eternal winter frontier where Yggdrasil's frozen roots meet the Slavic blackwood mire. Draugr, frost giants, leshy, and undying liches stalk the lost through icy fog.",
     "mechanic": {
       "id": "frostbite",
       "zh_name": "极寒霜蚀",
-      "desc": "光照低于 50 时，英雄全员速度 -2；每回合开始时有 35% 概率叠加「冻伤」（速度 -2、闪避 -8，持续 2 回合）；火把消耗 +15%。"
+      "en_name": "Biting Frostbite",
+      "desc": "光照低于 50 时，英雄全员速度 -2；每回合开始时有 35% 概率叠加「冻伤」（速度 -2、闪避 -8，持续 2 回合）；火把消耗 +15%。",
+      "descEn": "Below 50 Torch, all heroes suffer -2 SPD; each turn start has a 35% chance to inflict Frostbite (-2 SPD, -8 DODGE, 2 turns); Torch drains +15% faster."
     },
     "gimmick": {
       "id": "frostbite",
       "zh_name": "极寒霜蚀",
+      "en_name": "Biting Frostbite",
       "lowTorchThreshold": 50,
       "lowTorchSpdDelta": -2,
       "frostChance": 0.35,
-      "desc": "低光(<50)全队速-2，每回合35%叠冻伤"
+      "desc": "低光(<50)全队速-2，每回合35%叠冻伤",
+      "descEn": "Low Torch (<50): Party -2 SPD; 35% Frostbite per turn"
     },
     "curios": [
       {
@@ -206,10 +211,13 @@
     "accentColor": "#b7e4c7",
     "torchDrainMod": 1.0,
     "lore": "凯尔特高地的永恒迷雾与提尔纳诺裂隙。无头骑士、报丧女妖与德鲁伊古尸在巨石阵间扭曲空间与心智。",
+    "loreEn": "Timeless highland mists and rifts to Tir na nOg. Dullahan, banshees, and ancient druidic corpses warp space and sanity among the megaliths.",
     "mechanic": {
       "id": "fae_mist",
       "zh_name": "异界幻雾",
-      "desc": "战斗开始时，异界迷雾有 60% 概率随机打乱我方 1 名英雄站位；偶数回合开始时所有带「潜行」或高闪避敌方获得 +6 闪避。"
+      "en_name": "Fae Mirage Mist",
+      "desc": "战斗开始时，异界迷雾有 60% 概率随机打乱我方 1 名英雄站位；偶数回合开始时所有带「潜行」或高闪避敌方获得 +6 闪避。",
+      "descEn": "At combat start, 60% chance to shuffle 1 hero's rank; on even rounds, stealthed or high-dodge foes gain +6 DODGE."
     },
     "curios": [
       {
@@ -325,10 +333,13 @@
     "accentColor": "#f4a261",
     "torchDrainMod": 1.0,
     "lore": "坍塌的奥林匹斯青铜神庙与尼罗河冥界杜阿特墓室相连。斯巴达骸兵、戈耳工、阿努比斯墓卫与木乃伊审判着闯入者的灵魂。",
+    "loreEn": "Collapsed Olympian bronze temples linked to the Nile's Duat tombs. Spartan shades, gorgons, Anubis wardens, and mummies weigh the souls of trespassers.",
     "mechanic": {
       "id": "scales_of_duat",
       "zh_name": "冥界天平",
-      "desc": "任意单位打出暴击时，会为目标施加 2 回合「审判印记」；双方攻击带有印记的目标时额外造成 +25% 伤害。"
+      "en_name": "Scales of Duat",
+      "desc": "任意单位打出暴击时，会为目标施加 2 回合「审判印记」；双方攻击带有印记的目标时额外造成 +25% 伤害。",
+      "descEn": "Any Critical Hit marks the target with Judgment for 2 turns; all units deal +25% bonus damage against marked targets."
     },
     "curios": [
       {
@@ -494,10 +505,13 @@
     "accentColor": "#ffb703",
     "torchDrainMod": 0.9,
     "lore": "美索不达米亚的青金石通天塔延伸至古印度阿修罗火狱。翼牛拉玛苏、风暴恶魔、多臂阿修罗与毒蛇那伽在此燃起不灭神罚业火。",
+    "loreEn": "Lapis lazuli ziggurats of Mesopotamia stretching into the Asura fire-hells. Lamassu, storm fiends, multi-armed asuras, and venomous nagas fuel an undying divine pyre.",
     "mechanic": {
       "id": "karmic_pyre",
       "zh_name": "业火神罚",
-      "desc": "每逢第 3 回合开始时，神坛业火爆发：对场上所有护甲(PROT)低于 20% 的英雄施加 2 点灼烧(2回合)，并使敌方随机 1 人获得 1 回合「反击」。"
+      "en_name": "Karmic Pyre",
+      "desc": "每逢第 3 回合开始时，神坛业火爆发：对场上所有护甲(PROT)低于 20% 的英雄施加 2 点灼烧(2回合)，并使敌方随机 1 人获得 1 回合「反击」。",
+      "descEn": "At the start of every 3rd round, sacred fire erupts: heroes with <20% PROT suffer 2 Burn (2 turns), and 1 random foe gains Riposte (1 turn)."
     },
     "curios": [
       {
@@ -662,10 +676,13 @@
     "accentColor": "#f77f00",
     "torchDrainMod": 1.1,
     "lore": "鸟居结界崩坏后的逢魔时刻。鬼族、天狗、妖狐与黄泉污秽怨灵沿朱红参道蜂拥而出，擅长高速换位、幻术与蚀骨怨念。",
+    "loreEn": "The witching hour after the torii barrier shattered. Oni, tengu, kitsune, and defiled Yomi spirits surge down the vermilion path with swift swaps, illusions, and lingering malice.",
     "mechanic": {
       "id": "yokai_miasma",
       "zh_name": "百鬼怨念",
-      "desc": "每当一只妖怪被击杀，其残余怨念立即对击杀者造成 6 点压力，并有 40% 概率降低击杀者 10% 减益抗性(2回合)。"
+      "en_name": "Hyakki Miasma",
+      "desc": "每当一只妖怪被击杀，其残余怨念立即对击杀者造成 6 点压力，并有 40% 概率降低击杀者 10% 减益抗性(2回合)。",
+      "descEn": "Whenever a yokai is slain, its dying grudge inflicts 6 Stress on the killer with a 40% chance to lower Debuff Resist by 10% (2 turns)."
     },
     "curios": [
       {
@@ -780,10 +797,13 @@
     "accentColor": "#ee9b00",
     "torchDrainMod": 1.25,
     "lore": "被黑曜石与干涸血迹覆盖的丛林金字塔与米克特兰冥渊。美洲豹武士、血蝠与骷髅星魔以鲜血为祭，吞噬光明。",
+    "loreEn": "Obsidian jungle pyramids stained with dried blood above Mictlan's abyss. Jaguar warriors, blood bats, and star-demons feed on crimson sacrifice to devour the light.",
     "mechanic": {
       "id": "blood_eclipse",
       "zh_name": "血祭日蚀",
-      "desc": "场上每有 1 名处于「流血」状态的英雄，所有敌方伤害 +5%、暴击 +2%（至多 3 层）；每回合结束时黑曜石日蚀额外吞噬 3 点光照。"
+      "en_name": "Blood Eclipse",
+      "desc": "场上每有 1 名处于「流血」状态的英雄，所有敌方伤害 +5%、暴击 +2%（至多 3 层）；每回合结束时黑曜石日蚀额外吞噬 3 点光照。",
+      "descEn": "Each Bleeding hero grants all enemies +5% DMG and +2% CRIT (up to 3 stacks); at round end, the obsidian eclipse drains 3 extra Torch."
     },
     "curios": [
       {
@@ -898,10 +918,13 @@
     "accentColor": "#72efdd",
     "torchDrainMod": 1.3,
     "lore": "沉没海底的非欧几里得终局禁区。沉没海底的非欧几里得古城已然升起，旧日支配者与外神的低语将彻底瓦解凡人的理智。",
+    "loreEn": "The sunken non-Euclidean endgame sanctum. The drowned cyclopean city has risen, and whispers of Great Old Ones and Outer Gods unmake mortal sanity.",
     "mechanic": {
       "id": "eldritch_whisper",
       "zh_name": "不可名状低语",
-      "desc": "所有英雄承受的压力伤害 +20%；每回合开始时光照低于 75 会使随机 1 名英雄受到 4 点不可闪避的低语压力；所有古神 Boss 拥有额外眩晕抗性。"
+      "en_name": "Eldritch Whisper",
+      "desc": "所有英雄承受的压力伤害 +20%；每回合开始时光照低于 75 会使随机 1 名英雄受到 4 点不可闪避的低语压力；所有古神 Boss 拥有额外眩晕抗性。",
+      "descEn": "All heroes take +20% Stress damage; below 75 Torch at round start, 1 random hero suffers 4 unavoidable Whisper Stress; Elder Bosses gain extra Stun Resist."
     },
     "curios": [
       {
@@ -995,9 +1018,9 @@
   const DD_REGION_BY_ID = Object.create(null);
   for (let i = 0; i < DD_REGIONS.length; i++) DD_REGION_BY_ID[DD_REGIONS[i].id] = DD_REGIONS[i];
   const DD_DIFFICULTIES = {
-    apprentice: { id: 'apprentice', zh: '学徒 (Lv.1)', hpMul: 9.05, dmgMul: 2.65, accAdd: 7, dodgeAdd: 4, protAdd: 4, resAdd: 0, spdAdd: 0, stressMul: 1.62, lootMul: 1.0 },
-    veteran:    { id: 'veteran',    zh: '老兵 (Lv.3)', hpMul: 8.95, dmgMul: 3.65, accAdd: 12, dodgeAdd: 8, protAdd: 14, resAdd: 8, spdAdd: 3, stressMul: 2.62, lootMul: 1.35 },
-    champion:   { id: 'champion',   zh: '冠军 (Lv.5)', hpMul: 12.65, dmgMul: 8.85, accAdd: 26, dodgeAdd: 17, protAdd: 19, resAdd: 22, spdAdd: 9, stressMul: 3.05, lootMul: 1.75 },
+    apprentice: { id: 'apprentice', zh: '学徒 (Lv.1)', hpMul: 6.95, dmgMul: 1.72, accAdd: 2, dodgeAdd: 2, protAdd: 2, resAdd: 0, spdAdd: 0, stressMul: 1.35, lootMul: 1.0 },
+    veteran:    { id: 'veteran',    zh: '老兵 (Lv.3)', hpMul: 8.75, dmgMul: 3.40, accAdd: 8, dodgeAdd: 6, protAdd: 9, resAdd: 6, spdAdd: 2, stressMul: 2.58, lootMul: 1.35 },
+    champion:   { id: 'champion',   zh: '冠军 (Lv.5)', hpMul: 12.65, dmgMul: 8.85, accAdd: 26, dodgeAdd: 17, protAdd: 19, resAdd: 22, spdAdd: 9, stressMul: 3.40, lootMul: 1.75 },
     darkest:    { id: 'darkest',    zh: '极暗 (Lv.6)', hpMul: 15.00, dmgMul: 16.80, accAdd: 40, dodgeAdd: 18, protAdd: 24, resAdd: 44, spdAdd: 12, stressMul: 3.60, lootMul: 2.25 }
   };
   const DD_TORCH_BRACKETS = [
@@ -1007,7 +1030,7 @@
     { min: 1,  max: 25,  id: 'dark',     zh: '漆黑 (1-25)',   en: 'Dark (1-25)',   heroCritAdd: 5, heroDodgeAdd: -3, enemyAccAdd: 6,  enemyDmgMul: 1.14, stressMul: 1.35, lootMul: 1.57 },
     { min: 0,  max: 0,   id: 'blackout', zh: '极暗 (0)',      en: 'Blackout (0)',      heroCritAdd: 7, heroDodgeAdd: -5, enemyAccAdd: 9,  enemyDmgMul: 1.20, stressMul: 1.50, lootMul: 1.70 }
   ];
-  const DD_CURIO_SUPPLY_MATRIX = {"runestone_altar": {"optimalSupplyRewards": {"gold": 115, "heirlooms": 1, "stressDelta": -18, "msgZh": "圣水/火光唤醒符文石坛，赐福全队减压并献出古老遗物！"}, "wrongSupplyEffects": {"stressDelta": 14, "hpPct": -0.08, "msgZh": "错配补给激怒霜寒符文，冰刺反噬全队并引发恐慌！"}}, "yaga_cauldron": {"optimalSupplyRewards": {"gold": 95, "healPct": 0.25, "cureDisease": true, "stressDelta": -10, "msgZh": "草药/绷带调和黑锅秘药，全队大口回血并净化疫病！"}, "wrongSupplyEffects": {"stressDelta": 12, "hpPct": -0.1, "msgZh": "错投补给令毒锅沸腾炸裂，腐蚀毒雾灼伤全队！"}}, "frozen_longship": {"optimalSupplyRewards": {"gold": 165, "heirlooms": 2, "guaranteedLoot": true, "msgZh": "撬开冰封长船秘舱，搜获海量金币、传家宝与精良装备！"}, "wrongSupplyEffects": {"stressDelta": 14, "hpPct": -0.09, "torchDelta": -12, "msgZh": "强拆引发冰船暗机关，寒风熄火并划伤全队！"}}, "standing_stones": {"optimalSupplyRewards": {"gold": 110, "stressDelta": -20, "torchDelta": 15, "msgZh": "德鲁伊立石回应净礼，驱散迷雾并大幅安抚心智！"}, "wrongSupplyEffects": {"stressDelta": 16, "torchDelta": -14, "msgZh": "亵渎凯尔特石阵招致迷雾反噬，光照骤降且心神动摇！"}}, "fairy_ring": {"optimalSupplyRewards": {"gold": 105, "healPct": 0.22, "stressDelta": -16, "heirlooms": 1, "msgZh": "净草与圣水安抚妖精蘑菇环，全队沐浴林间生机！"}, "wrongSupplyEffects": {"stressDelta": 18, "hpPct": -0.08, "msgZh": "错配器物扰乱妖精之环，幻惑孢子令全队压力飙升！"}}, "peat_cairn": {"optimalSupplyRewards": {"gold": 145, "heirlooms": 2, "guaranteedLoot": true, "msgZh": "净化泥炭古冢，安葬英灵后获赠尘封珍宝！"}, "wrongSupplyEffects": {"stressDelta": 15, "hpPct": -0.1, "msgZh": "错用器具惊动古冢怨念，寒煞反噬全队！"}}, "bronze_oracle": {"optimalSupplyRewards": {"gold": 120, "torchDelta": 20, "stressDelta": -15, "heirlooms": 1, "msgZh": "火光映照青铜神谕，显现吉兆并照亮前路！"}, "wrongSupplyEffects": {"stressDelta": 16, "torchDelta": -15, "msgZh": "错配仪式触发神谕厄兆，火把黯淡、全队心神震颤！"}}, "canopic_shrine": {"optimalSupplyRewards": {"gold": 175, "heirlooms": 2, "guaranteedLoot": true, "msgZh": "精准开启卡诺匹斯祭龛，完好取出冥界黄金与秘器！"}, "wrongSupplyEffects": {"stressDelta": 15, "hpPct": -0.11, "msgZh": "错触封蜡引爆木乃伊毒尘，全队受创并染上诅咒恐惧！"}}, "styx_basin": {"optimalSupplyRewards": {"gold": 100, "healPct": 0.24, "cureDisease": true, "stressDelta": -18, "msgZh": "圣水净化冥河石盆，全队涤荡病痛与压力！"}, "wrongSupplyEffects": {"stressDelta": 17, "hpPct": -0.09, "msgZh": "异物落入冥河之水激起亡灵低语，全队遭受冰寒反噬！"}}, "clay_tablet_pedestal": {"optimalSupplyRewards": {"gold": 130, "heirlooms": 2, "stressDelta": -14, "msgZh": "明火细读楔形泥板，破译古巴比伦密藏坐标！"}, "wrongSupplyEffects": {"stressDelta": 14, "hpPct": -0.08, "msgZh": "错配器具损毁泥板封印，古代咒文反噬全队！"}}, "asura_brazier": {"optimalSupplyRewards": {"gold": 125, "torchDelta": 30, "stressDelta": -12, "heirlooms": 1, "msgZh": "顺势引燃阿修罗圣火盆，火把大振、士气如虹！"}, "wrongSupplyEffects": {"stressDelta": 15, "hpPct": -0.11, "msgZh": "错投补给令业火盆爆燃，烈焰灼伤全队！"}}, "naga_treasury": {"optimalSupplyRewards": {"gold": 185, "heirlooms": 2, "guaranteedLoot": true, "msgZh": "巧解蛇神机关锁，满载纳迦秘库珍宝！"}, "wrongSupplyEffects": {"stressDelta": 14, "hpPct": -0.12, "msgZh": "错配撬具触发毒针暗箭，全队鲜血淋漓！"}}, "torii_shrine": {"optimalSupplyRewards": {"gold": 115, "cureDisease": true, "stressDelta": -20, "heirlooms": 1, "msgZh": "清酒圣水参拜鸟居神龛，清净灵气庇护全队！"}, "wrongSupplyEffects": {"stressDelta": 18, "torchDelta": -12, "msgZh": "失礼供奉激怒荒魂，阴风扑灭火把并震慑心神！"}}, "paper_lantern": {"optimalSupplyRewards": {"gold": 120, "torchDelta": 25, "stressDelta": -14, "msgZh": "续明百鬼纸灯笼，幽暗退散、前路尽显！"}, "wrongSupplyEffects": {"stressDelta": 15, "torchDelta": -16, "msgZh": "错配器物弄灭妖灯，鬼影骤聚吞噬光照！"}}, "katana_rack": {"optimalSupplyRewards": {"gold": 140, "heirlooms": 1, "guaranteedLoot": true, "stressDelta": -10, "msgZh": "布帛拭刃净礼名刀架，获赠锋锐宝具与战利品！"}, "wrongSupplyEffects": {"stressDelta": 12, "hpPct": -0.12, "msgZh": "错触妖刀刀刃，妖煞割伤全队引发流血恐慌！"}}, "obsidian_altar": {"optimalSupplyRewards": {"gold": 135, "heirlooms": 2, "stressDelta": -16, "torchDelta": 15, "msgZh": "净礼平息黑曜石祭坛血煞，赐予丰厚祭金与光辉！"}, "wrongSupplyEffects": {"stressDelta": 16, "hpPct": -0.11, "msgZh": "错配供品触发血祭诅咒，黑曜利刃反噬全队！"}}, "jade_cenote": {"optimalSupplyRewards": {"gold": 160, "heirlooms": 2, "healPct": 0.2, "msgZh": "净水草药安抚圣井亡灵，打捞起玛雅古玉与黄金！"}, "wrongSupplyEffects": {"stressDelta": 16, "hpPct": -0.09, "msgZh": "异物惊扰沉井怨灵，冰冷井水反卷侵袭全队！"}}, "sun_calendar": {"optimalSupplyRewards": {"gold": 150, "torchDelta": 35, "heirlooms": 2, "guaranteedLoot": true, "msgZh": "密钥拨正太阳历石盘，耀阳光柱重燃并开启暗格！"}, "wrongSupplyEffects": {"stressDelta": 15, "torchDelta": -22, "msgZh": "错拨历盘引发日蚀倒转，光照暴跌、寒意袭心！"}}, "necronomicon_lectern": {"optimalSupplyRewards": {"gold": 155, "heirlooms": 2, "stressDelta": -14, "torchDelta": 18, "msgZh": "明火镇压禁典讲台低语，安全抄录高价秘闻！"}, "wrongSupplyEffects": {"stressDelta": 22, "hpPct": -0.08, "msgZh": "错配器物翻开疯狂书页，不可名状之音重创理智！"}}, "star_idol": {"optimalSupplyRewards": {"gold": 170, "heirlooms": 2, "guaranteedLoot": true, "stressDelta": -15, "msgZh": "圣水封印星辰邪像，剥离出纯净深渊秘宝！"}, "wrongSupplyEffects": {"stressDelta": 20, "hpPct": -0.1, "msgZh": "错触邪像唤醒旧日凝视，理智与血气双双受挫！"}}, "abyssal_prism": {"optimalSupplyRewards": {"gold": 190, "heirlooms": 2, "healPct": 0.22, "stressDelta": -18, "guaranteedLoot": true, "msgZh": "精准解锁深渊棱镜，折射净光治愈全队并掉落秘宝！"}, "wrongSupplyEffects": {"stressDelta": 18, "hpPct": -0.1, "torchDelta": -16, "msgZh": "错配折射令棱镜崩散虚空乱流，全队受创失光！"}}};
+  const DD_CURIO_SUPPLY_MATRIX = {"runestone_altar": {"optimalSupplyRewards": {"gold": 115, "heirlooms": 1, "stressDelta": -18, "msgZh": "圣水/火光唤醒符文石坛，赐福全队减压并献出古老遗物！", "msgEn": "Holy Water / Torch awakened the Runestone Altar, easing party Stress and yielding ancient relics!"}, "wrongSupplyEffects": {"stressDelta": 14, "hpPct": -0.08, "msgZh": "错配补给激怒霜寒符文，冰刺反噬全队并引发恐慌！", "msgEn": "Wrong supply angered the frost runes—ice shards lashed the party and sparked panic!"}}, "yaga_cauldron": {"optimalSupplyRewards": {"gold": 95, "healPct": 0.25, "cureDisease": true, "stressDelta": -10, "msgZh": "草药/绷带调和黑锅秘药，全队大口回血并净化疫病！", "msgEn": "Herbs / Bandage tempered the cauldron's brew, restoring party HP and purging diseases!"}, "wrongSupplyEffects": {"stressDelta": 12, "hpPct": -0.1, "msgZh": "错投补给令毒锅沸腾炸裂，腐蚀毒雾灼伤全队！", "msgEn": "Wrong supply boiled the toxic cauldron over, scalding the party in corrosive fumes!"}}, "frozen_longship": {"optimalSupplyRewards": {"gold": 165, "heirlooms": 2, "guaranteedLoot": true, "msgZh": "撬开冰封长船秘舱，搜获海量金币、传家宝与精良装备！", "msgEn": "Pried open the frozen longship's hidden hold for abundant Gold, Heirlooms, and fine gear!"}, "wrongSupplyEffects": {"stressDelta": 14, "hpPct": -0.09, "torchDelta": -12, "msgZh": "强拆引发冰船暗机关，寒风熄火并划伤全队！", "msgEn": "Forced entry tripped the longship's trap—a frigid gust snuffed the torch and cut the party!"}}, "standing_stones": {"optimalSupplyRewards": {"gold": 110, "stressDelta": -20, "torchDelta": 15, "msgZh": "德鲁伊立石回应净礼，驱散迷雾并大幅安抚心智！", "msgEn": "The druidic standing stones answered the rite, parting the mist and calming shaken minds!"}, "wrongSupplyEffects": {"stressDelta": 16, "torchDelta": -14, "msgZh": "亵渎凯尔特石阵招致迷雾反噬，光照骤降且心神动摇！", "msgEn": "Profaning the Celtic stones drew a misty backlash—torchlight plunged and nerves frayed!"}}, "fairy_ring": {"optimalSupplyRewards": {"gold": 105, "healPct": 0.22, "stressDelta": -16, "heirlooms": 1, "msgZh": "净草与圣水安抚妖精蘑菇环，全队沐浴林间生机！", "msgEn": "Purifying herbs and Holy Water appeased the Fairy Ring, bathing the party in forest vigor!"}, "wrongSupplyEffects": {"stressDelta": 18, "hpPct": -0.08, "msgZh": "错配器物扰乱妖精之环，幻惑孢子令全队压力飙升！", "msgEn": "Wrong item disturbed the Fairy Ring—hallucinogenic spores spiked the party's Stress!"}}, "peat_cairn": {"optimalSupplyRewards": {"gold": 145, "heirlooms": 2, "guaranteedLoot": true, "msgZh": "净化泥炭古冢，安葬英灵后获赠尘封珍宝！", "msgEn": "Sanctified the peat cairn and laid the fallen to rest, earning long-buried treasures!"}, "wrongSupplyEffects": {"stressDelta": 15, "hpPct": -0.1, "msgZh": "错用器具惊动古冢怨念，寒煞反噬全队！", "msgEn": "Wrong tool stirred the cairn's restless spirits—a chilling hex struck the party!"}}, "bronze_oracle": {"optimalSupplyRewards": {"gold": 120, "torchDelta": 20, "stressDelta": -15, "heirlooms": 1, "msgZh": "火光映照青铜神谕，显现吉兆并照亮前路！", "msgEn": "Flame illuminated the Bronze Oracle, revealing a favorable omen and brightening the path!"}, "wrongSupplyEffects": {"stressDelta": 16, "torchDelta": -15, "msgZh": "错配仪式触发神谕厄兆，火把黯淡、全队心神震颤！", "msgEn": "Wrong rite triggered an ill omen—the torch dimmed and dread shook the expedition!"}}, "canopic_shrine": {"optimalSupplyRewards": {"gold": 175, "heirlooms": 2, "guaranteedLoot": true, "msgZh": "精准开启卡诺匹斯祭龛，完好取出冥界黄金与秘器！", "msgEn": "Cleanly unsealed the Canopic Shrine, recovering underworld gold and pristine relics!"}, "wrongSupplyEffects": {"stressDelta": 15, "hpPct": -0.11, "msgZh": "错触封蜡引爆木乃伊毒尘，全队受创并染上诅咒恐惧！", "msgEn": "Breaking the wax seal released mummified blight dust, wounding and terrifying the party!"}}, "styx_basin": {"optimalSupplyRewards": {"gold": 100, "healPct": 0.24, "cureDisease": true, "stressDelta": -18, "msgZh": "圣水净化冥河石盆，全队涤荡病痛与压力！", "msgEn": "Holy Water purified the Styx Basin, washing away disease and easing heavy minds!"}, "wrongSupplyEffects": {"stressDelta": 17, "hpPct": -0.09, "msgZh": "异物落入冥河之水激起亡灵低语，全队遭受冰寒反噬！", "msgEn": "Tainted offering stirred the Styx—spectral whispers and freezing waters lashed the party!"}}, "clay_tablet_pedestal": {"optimalSupplyRewards": {"gold": 130, "heirlooms": 2, "stressDelta": -14, "msgZh": "明火细读楔形泥板，破译古巴比伦密藏坐标！", "msgEn": "Torchlight decoded the cuneiform tablets, uncovering coordinates to an ancient Babylonian cache!"}, "wrongSupplyEffects": {"stressDelta": 14, "hpPct": -0.08, "msgZh": "错配器具损毁泥板封印，古代咒文反噬全队！", "msgEn": "Wrong tool cracked the tablet seal, unleashing an ancient curse upon the party!"}}, "asura_brazier": {"optimalSupplyRewards": {"gold": 125, "torchDelta": 30, "stressDelta": -12, "heirlooms": 1, "msgZh": "顺势引燃阿修罗圣火盆，火把大振、士气如虹！", "msgEn": "Kindled the Asura Brazier cleanly—torchlight blazed high and party morale surged!"}, "wrongSupplyEffects": {"stressDelta": 15, "hpPct": -0.11, "msgZh": "错投补给令业火盆爆燃，烈焰灼伤全队！", "msgEn": "Wrong supply detonated the karmic brazier, scorching the entire party!"}}, "naga_treasury": {"optimalSupplyRewards": {"gold": 185, "heirlooms": 2, "guaranteedLoot": true, "msgZh": "巧解蛇神机关锁，满载纳迦秘库珍宝！", "msgEn": "Disarmed the serpent lock and plundered the Naga Treasury's finest riches!"}, "wrongSupplyEffects": {"stressDelta": 14, "hpPct": -0.12, "msgZh": "错配撬具触发毒针暗箭，全队鲜血淋漓！", "msgEn": "Wrong tool sprung poisoned dart traps, leaving the party bleeding!"}}, "torii_shrine": {"optimalSupplyRewards": {"gold": 115, "cureDisease": true, "stressDelta": -20, "heirlooms": 1, "msgZh": "清酒圣水参拜鸟居神龛，清净灵气庇护全队！", "msgEn": "Offered pure water at the Torii Shrine—serene spirit energy blessed and cleansed the party!"}, "wrongSupplyEffects": {"stressDelta": 18, "torchDelta": -12, "msgZh": "失礼供奉激怒荒魂，阴风扑灭火把并震慑心神！", "msgEn": "Disrespectful offering provoked a wrathful spirit—an icy gale dimmed the torch and shook morale!"}}, "paper_lantern": {"optimalSupplyRewards": {"gold": 120, "torchDelta": 25, "stressDelta": -14, "msgZh": "续明百鬼纸灯笼，幽暗退散、前路尽显！", "msgEn": "Rekindled the Hundred-Demon Lantern, banishing shadows and illuminating the corridor!"}, "wrongSupplyEffects": {"stressDelta": 15, "torchDelta": -16, "msgZh": "错配器物弄灭妖灯，鬼影骤聚吞噬光照！", "msgEn": "Wrong item snuffed the phantom lantern—lurking shades surged to devour the light!"}}, "katana_rack": {"optimalSupplyRewards": {"gold": 140, "heirlooms": 1, "guaranteedLoot": true, "stressDelta": -10, "msgZh": "布帛拭刃净礼名刀架，获赠锋锐宝具与战利品！", "msgEn": "Wiped the blades with clean cloth in respect, earning a keen relic and spoils!"}, "wrongSupplyEffects": {"stressDelta": 12, "hpPct": -0.12, "msgZh": "错触妖刀刀刃，妖煞割伤全队引发流血恐慌！", "msgEn": "Careless touch woke the cursed katana—wicked steel slashed the party and sparked dread!"}}, "obsidian_altar": {"optimalSupplyRewards": {"gold": 135, "heirlooms": 2, "stressDelta": -16, "torchDelta": 15, "msgZh": "净礼平息黑曜石祭坛血煞，赐予丰厚祭金与光辉！", "msgEn": "A cleansing rite quelled the Obsidian Altar's bloodlust, granting generous gold and radiance!"}, "wrongSupplyEffects": {"stressDelta": 16, "hpPct": -0.11, "msgZh": "错配供品触发血祭诅咒，黑曜利刃反噬全队！", "msgEn": "Wrong offering triggered a blood-sacrifice hex—obsidian shards struck the party!"}}, "jade_cenote": {"optimalSupplyRewards": {"gold": 160, "heirlooms": 2, "healPct": 0.2, "msgZh": "净水草药安抚圣井亡灵，打捞起玛雅古玉与黄金！", "msgEn": "Pure water and herbs calmed the sacred cenote's spirits, dredging up Mayan jade and gold!"}, "wrongSupplyEffects": {"stressDelta": 16, "hpPct": -0.09, "msgZh": "异物惊扰沉井怨灵，冰冷井水反卷侵袭全队！", "msgEn": "Disturbing the sunken well roused vengeful spirits—freezing waters surged over the party!"}}, "sun_calendar": {"optimalSupplyRewards": {"gold": 150, "torchDelta": 35, "heirlooms": 2, "guaranteedLoot": true, "msgZh": "密钥拨正太阳历石盘，耀阳光柱重燃并开启暗格！", "msgEn": "Aligned the Sun Calendar disc cleanly—a radiant beam reignited the torch and opened a secret vault!"}, "wrongSupplyEffects": {"stressDelta": 15, "torchDelta": -22, "msgZh": "错拨历盘引发日蚀倒转，光照暴跌、寒意袭心！", "msgEn": "Misaligning the disc triggered a reverse eclipse—light plummeted and chill dread crept in!"}}, "necronomicon_lectern": {"optimalSupplyRewards": {"gold": 155, "heirlooms": 2, "stressDelta": -14, "torchDelta": 18, "msgZh": "明火镇压禁典讲台低语，安全抄录高价秘闻！", "msgEn": "Flame suppressed the forbidden tome's whispers, letting you transcribe priceless lore safely!"}, "wrongSupplyEffects": {"stressDelta": 22, "hpPct": -0.08, "msgZh": "错配器物翻开疯狂书页，不可名状之音重创理智！", "msgEn": "Wrong tool turned a maddening page—unspeakable murmurs shattered the party's sanity!"}}, "star_idol": {"optimalSupplyRewards": {"gold": 170, "heirlooms": 2, "guaranteedLoot": true, "stressDelta": -15, "msgZh": "圣水封印星辰邪像，剥离出纯净深渊秘宝！", "msgEn": "Holy Water sealed the Star Idol's malice, extracting a purified abyssal treasure!"}, "wrongSupplyEffects": {"stressDelta": 20, "hpPct": -0.1, "msgZh": "错触邪像唤醒旧日凝视，理智与血气双双受挫！", "msgEn": "Touching the idol woke an Eldritch gaze, battering both body and sanity!"}}, "abyssal_prism": {"optimalSupplyRewards": {"gold": 190, "heirlooms": 2, "healPct": 0.22, "stressDelta": -18, "guaranteedLoot": true, "msgZh": "精准解锁深渊棱镜，折射净光治愈全队并掉落秘宝！", "msgEn": "Unlocked the Abyssal Prism cleanly—refracted light mended the party and revealed hidden relics!"}, "wrongSupplyEffects": {"stressDelta": 18, "hpPct": -0.1, "torchDelta": -16, "msgZh": "错配折射令棱镜崩散虚空乱流，全队受创失光！", "msgEn": "Wrong refraction shattered the prism into void turbulence, wounding the party and draining light!"}}};
   const DD_CURIO_OUTCOME_EFFECTS = {"全队压力 -15": {"stress": -15}, "获得霜寒抗性增益": {"buff": {"prot": 6, "dodge": 6, "battles": 3}}, "触发寒霜陷阱(流血/冻伤)": {"hpPct": -0.1, "stress": 8}, "回复 30% 生命并清除枯萎": {"healPct": 0.3, "cureDisease": true}, "施加 3 点枯萎(3回合)": {"hpPct": -0.1, "stress": 6}, "获得稀世饰品碎片": {"gold": 95, "heirlooms": 1, "loot": true}, "搜刮大量金币与补给": {"gold": 120, "supplies": {"food": 2, "torch": 2}}, "惊动尸鬼伏兵": {"ambush": true, "stress": 8}, "移除一项负面怪癖/压力 -20": {"removeNegQuirk": true, "stress": -20}, "全队混乱换位并受 12 压力": {"shuffle": true, "stress": 12}, "全队闪避 +10(整场战斗)": {"buff": {"dodge": 10, "battles": 2}}, "全队中幻觉压力 +15": {"stress": 15}, "获得高额战利品": {"gold": 130, "heirlooms": 1, "loot": true}, "触发报丧诅咒(标记+降抗)": {"stress": 14, "hpPct": -0.06}, "侦察地图并全队暴击 +6%": {"scout": true, "buff": {"crit": 6, "battles": 3}}, "吸入毒烟(枯萎+压力)": {"hpPct": -0.09, "stress": 12}, "获取海量黄金与宝石": {"gold": 160, "heirlooms": 2}, "木乃伊诅咒(全抗性 -15%)": {"stress": 14, "hpPct": -0.07}, "全队护甲 +10%(3回合)": {"buff": {"prot": 10, "battles": 2}}, "损失 15% 生命换取压力 -25": {"hpPct": -0.15, "stress": -25}, "全队命中 +10(整场战斗)": {"buff": {"acc": 10, "battles": 2}}, "触发神罚灼烧(3点/3回合)": {"hpPct": -0.1, "stress": 8}, "光照恢复 +40 且伤害 +12%": {"torch": 40, "buff": {"dmgPct": 12, "battles": 3}}, "引燃灼烧并压力 +12": {"hpPct": -0.08, "stress": 12}, "获得高阶饰品与金币": {"gold": 115, "loot": true, "heirlooms": 1}, "剧毒针刺(4点枯萎/3回合)": {"hpPct": -0.12, "stress": 6}, "净化全队异常状态并压力 -18": {"cureDisease": true, "stress": -18}, "荒魂降临(压力 +18)": {"stress": 18}, "光照 +25 并揭示前方敌情": {"torch": 25, "scout": true}, "引出百鬼奇袭": {"ambush": true, "stress": 10}, "获得锋锐增益(暴击 +10%)": {"buff": {"crit": 10, "battles": 3}}, "遭受流血诅咒(3点/3回合)": {"hpPct": -0.1, "stress": 6}, "以 15% 生命换取全队伤害 +20%": {"hpPct": -0.15, "buff": {"dmgPct": 20, "battles": 3}}, "触发血祭流血(4点/3回合)": {"hpPct": -0.12, "stress": 8}, "捞出古玉与黄金": {"gold": 145, "heirlooms": 2}, "溺亡怨灵袭击(压力 +15)": {"ambush": true, "stress": 15}, "光照回复至 85 并减压 15": {"torchSet": 85, "stress": -15}, "日蚀骤降(光照 -35)": {"torch": -35, "stress": 8}, "获得强力暴击与增伤但压力 +25": {"buff": {"dmgPct": 18, "crit": 10, "battles": 3}, "stress": 25}, "理智崩溃(压力 +35)": {"stress": 35}, "获取远古秘宝": {"gold": 140, "heirlooms": 2, "loot": true}, "施加枯萎与疯狂低语": {"hpPct": -0.1, "stress": 18}, "全队回复 25% 生命与压力 -15": {"healPct": 0.25, "stress": -15}, "全队强制乱序换位": {"shuffle": true, "stress": 10}};
   function scoutRegionBestiaryProfile(regionId, monstersList, opts) {
     if (typeof regionId !== 'string' || !regionId || !Object.prototype.hasOwnProperty.call(DD_REGION_BY_ID, regionId) || !DD_REGION_BY_ID[regionId]) return null;
@@ -1190,11 +1213,12 @@
       descZh: x.desc || ''
     }));
     const mechZh = (reg.mechanic && (reg.mechanic.zh_name || reg.mechanic.name || reg.mechanic.desc)) || '';
+    const mechEn = (reg.mechanic && (reg.mechanic.en_name || reg.mechanic.name || reg.mechanic.zh_name)) || '';
     const rZh = reg.zh_name || reg.name || rid;
     const rEn = reg.en_name || reg.name || rid;
     const bossNames = bosses.map(b => isEn ? b.nameEn : b.nameZh).join(' / ') || (isEn ? 'Regional Boss' : '区域首领');
     const summaryText = isEn
-      ? `👑 ${rEn} Boss Dossier: ${bossNames} · ${bossImplicits.length} Exclusive Boss Implicits`
+      ? `👑 ${rEn} Boss Dossier: ${bossNames}${mechEn ? (' · Mechanic: ' + mechEn) : ''} · ${bossImplicits.length} Exclusive Boss Implicits`
       : `👑 ${rZh} 首领档案：${bossNames}${mechZh ? (' · 机制：' + mechZh) : ''} · ${bossImplicits.length} 种专属基底`;
     return {
       ok: true,

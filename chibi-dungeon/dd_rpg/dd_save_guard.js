@@ -477,6 +477,8 @@
             var tsk = rsk && rsk.id ? rSkMap[rsk.id] : null;
             if (!tsk) continue;
             if (tsk.icon && rsk.icon !== tsk.icon) { rsk.icon = tsk.icon; repaired = true; }
+            if (tsk.name && rsk.name !== tsk.name) { rsk.name = tsk.name; repaired = true; }
+            if (tsk.en_name && rsk.en_name !== tsk.en_name) { rsk.en_name = tsk.en_name; repaired = true; }
             if (!rsk._evoRenamed && tsk.name && rsk.name !== tsk.name) { rsk.name = tsk.name; repaired = true; }
             if (!rsk._evoRenamed && tsk.desc && rsk.desc !== tsk.desc) { rsk.desc = tsk.desc; repaired = true; }
           }

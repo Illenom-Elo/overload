@@ -152,6 +152,12 @@
     } else {
       syncSpeedOnBoot();
     }
+    if (global.DDEvents && typeof global.DDEvents.on === 'function') {
+      global.DDEvents.on('log:add', function () {
+        var lg = document.getElementById('cPaneLog');
+        if (lg && !lg.classList.contains('hidden')) enhanceLogPane(lg);
+      });
+    }
   }
 
   const api = {

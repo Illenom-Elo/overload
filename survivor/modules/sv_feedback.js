@@ -190,6 +190,8 @@
     const _lvOv = document.getElementById('levelOverlay');
     const _bdOv = document.getElementById('buildOverlay');
     const _ltOv = document.getElementById('lootModal');
+    // R377 BP-R377-3 [红队·减法]: Cache static .overlay nodes once to eliminate per-tick document.querySelector('.overlay.show')
+    const _allOverlays = Array.from(document.querySelectorAll('.overlay'));
     let _lastBtnDisp = '';
     window.__svFeedbackVisTick = function () {
       try {
@@ -198,7 +200,11 @@
           (_bdOv && _bdOv.classList.contains('show')) ||
           (_ltOv && _ltOv.classList.contains('show'))
         );
-        const inActiveCombat = blockingHudModal || (typeof state !== 'undefined' && state && state.mode === 'play' && !document.querySelector('.overlay.show'));
+        let anyOverlayOpen = false;
+        for (let oi = 0; oi < _allOverlays.length; oi++) {
+          if (_allOverlays[oi].classList.contains('show')) { anyOverlayOpen = true; break; }
+        }
+        const inActiveCombat = blockingHudModal || (typeof state !== 'undefined' && state && state.mode === 'play' && !anyOverlayOpen);
         const nextDisp = inActiveCombat ? 'none' : 'flex';
         if (nextDisp !== _lastBtnDisp) {
           _lastBtnDisp = nextDisp;
@@ -209,9 +215,10 @@
     window.__svFeedbackVisTick();
 
     let selectedCat = '手感与爽感';
-    modal.querySelectorAll('.sv-fb-cat').forEach(function (el) {
+    const _catBtns = Array.from(modal.querySelectorAll('.sv-fb-cat'));
+    _catBtns.forEach(function (el) {
       el.addEventListener('click', function () {
-        modal.querySelectorAll('.sv-fb-cat').forEach(function (b) { b.classList.remove('active'); });
+        for (let bi = 0; bi < _catBtns.length; bi++) _catBtns[bi].classList.remove('active');
         el.classList.add('active');
         selectedCat = el.getAttribute('data-cat') || '其他建议';
       });

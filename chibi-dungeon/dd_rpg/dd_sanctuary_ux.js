@@ -679,9 +679,9 @@
       : ((h.skillLv || 1) >= 5 ? '✅ 阶位已满' : (maxed ? '🔒 需公会 Lv.' + ((h.skillLv || 1) + 1) : '⬆️ 升级技能阶位 (' + cost + '🪙)'));
 
     var bannerHtml = '<div class="guild-hero-banner">' +
-      '<img src="' + esc(h.sprite) + '" alt="' + esc(h.zh_name) + '">' +
+      '<img src="' + esc(h.sprite) + '" alt="' + esc(en ? (h.en_name || h.zh_name) : h.zh_name) + '">' +
       '<div class="ghb-info">' +
-        '<div class="ghb-title"><span>' + esc(h.zh_name) + '</span>' +
+        '<div class="ghb-title"><span>' + esc(en ? (h.en_name || h.zh_name) : h.zh_name) + '</span>' +
         '<span class="guild-role-pill" style="background:' + (stage === 2 ? '#facc15' : (stage === 1 ? '#38bdf8' : '#cbd5e1')) + ';">' + stagePillTxt + '</span></div>' +
         '<div class="ghb-sub">' + subStatsTxt + '</div>' +
         curSpecHtml +
@@ -705,11 +705,14 @@
       var mKit = (evos[0].kitPreview && evos[0].kitPreview.items && evos[0].kitPreview.items.length)
         ? '<details class="guild-kit-diff" open><summary style="color:#fde68a;font-weight:800;cursor:pointer;">👑 ' + esc(evos[0].kitPreview.summaryText || (en ? 'Stage 2 Full 5-Skill Overhaul' : '二阶完全体5技重构总览')) + '</summary>' +
           evos[0].kitPreview.items.filter(function (it) { return it.changes && it.changes.length; }).slice(0, 5).map(function (it) {
-            return '<div class="guild-kit-diff-item"><span style="color:#a5f3fc;">• ' + esc(it.baseName) + '</span><span>→ ' + esc(it.changes.join(' · ')) + '</span></div>';
+            var _skIco = (global.DDSkillIcons && typeof global.DDSkillIcons.renderSkillIcon === 'function' && (it.skillId || it.id))
+              ? global.DDSkillIcons.renderSkillIcon(it.skillId || it.id, h, '', 18)
+              : '• ';
+            return '<div class="guild-kit-diff-item"><span style="color:#a5f3fc;display:inline-flex;align-items:center;gap:4px;">' + _skIco + esc(it.baseName) + '</span><span>→ ' + esc(it.changes.join(' · ')) + '</span></div>';
           }).join('') + '</details>'
         : '';
       cardsHtml = '<div class="guild-branch-card ready" style="border-color:rgba(250,204,21,0.55);">' +
-        '<div class="guild-bc-head"><div class="guild-bc-title">👑 ' + esc(mSpec.zh) + mRole + '</div><span class="guild-role-pill" style="background:#facc15;color:#140e24;">' + (en ? '✅ Stage 2 Mastered' : '✅ 已达二阶完全体') + '</span></div>' +
+        '<div class="guild-bc-head"><div class="guild-bc-title">👑 ' + esc(en ? (mSpec.en || mSpec.zh) : mSpec.zh) + mRole + '</div><span class="guild-role-pill" style="background:#facc15;color:#140e24;">' + (en ? '✅ Stage 2 Mastered' : '✅ 已达二阶完全体') + '</span></div>' +
         mLoop + mChips + mSyn + mTrade + mKit + '</div>';
     } else cardsHtml = '<div class="guild-branch-grid">' + evos.map(function (ev) {
       var pSpec = ev.previewSpec;
@@ -748,14 +751,17 @@
       var diffHtml = (ev.nextStage > 0 && ev.kitPreview && ev.kitPreview.items && ev.kitPreview.items.length)
         ? '<details class="guild-kit-diff"><summary style="color:#fde68a;font-weight:800;cursor:pointer;">🔄 ' + esc(en ? (ev.kitPreview.summaryEn || ev.kitPreview.summaryText) : ev.kitPreview.summaryText) + '<span class="gk-hint-closed">' + diffClosed + '</span><span class="gk-hint-open">' + diffOpen + '</span></summary>' +
           ev.kitPreview.items.filter(function (it) { return it.changes && it.changes.length; }).slice(0, 5).map(function (it) {
-            return '<div class="guild-kit-diff-item"><span style="color:#a5f3fc;">• ' + esc(it.baseName) + '</span><span>→ ' + esc(it.changes.join(' · ')) + '</span></div>';
+            var _skIco = (global.DDSkillIcons && typeof global.DDSkillIcons.renderSkillIcon === 'function' && (it.skillId || it.id))
+              ? global.DDSkillIcons.renderSkillIcon(it.skillId || it.id, h, '', 18)
+              : '• ';
+            return '<div class="guild-kit-diff-item"><span style="color:#a5f3fc;display:inline-flex;align-items:center;gap:4px;">' + _skIco + esc(it.baseName) + '</span><span>→ ' + esc(it.changes.join(' · ')) + '</span></div>';
           }).join('') + '</details>'
         : '';
 
       return '<div class="guild-branch-card' + (canLearn ? ' ready' : '') + '">' +
         '<div class="guild-bc-head">' +
-          '<div><div class="guild-bc-title">' + esc(ev.nextStage > 0 && pSpec ? pSpec.zh : ev.skillName) + rolePill + '</div>' +
-          '<div style="font-size:11px;color:#93c5fd;margin-top:2px;">' + (en ? 'Trigger Skill: ' : '触发技：') + esc(ev.skillName) + ' (' + ev.uses + '/' + ev.reqUses + ')</div></div>' +
+          '<div><div class="guild-bc-title">' + esc(ev.nextStage > 0 && pSpec ? (en ? (pSpec.en || pSpec.zh) : pSpec.zh) : ev.skillName) + rolePill + '</div>' +
+          '<div style="font-size:11px;color:#93c5fd;margin-top:2px;display:inline-flex;align-items:center;gap:4px;">' + ((global.DDSkillIcons && typeof global.DDSkillIcons.renderSkillIcon === 'function' && h.skills && h.skills[ev.idx] && h.skills[ev.idx].id) ? global.DDSkillIcons.renderSkillIcon(h.skills[ev.idx].id, h, '', 16) : '') + (en ? 'Trigger Skill: ' : '触发技：') + esc(en && h.skills && h.skills[ev.idx] && h.skills[ev.idx].en_name ? h.skills[ev.idx].en_name : ev.skillName) + ' (' + ev.uses + '/' + ev.reqUses + ')</div></div>' +
           '<button class="q-btn ' + (canLearn ? 'q-btn-mint' : '') + '" style="min-height:44px;padding:6px 12px;font-size:12px;white-space:nowrap;" data-guild-evo="' + esc(h.uid) + ':' + ev.idx + ':' + ev.nextStage + '"' + (canLearn ? '' : ' disabled') + '>' + btnTxt + '</button>' +
         '</div>' +
         buildTipHtml + loopHtml + statusChips + synHtml + tradeHtml +
@@ -831,7 +837,7 @@
     var maxTier = tiers.length ? tiers[tiers.length - 1].count : 2;
     var rows = tiers.map(function (t) {
       var cls = cnt >= 0 ? (cnt >= t.count ? 'active' : 'dim') : '';
-      var mark = cnt >= 0 ? (cnt >= t.count ? '✓ ' : '○ ') : '✦ ';
+      var mark = cnt >= 0 ? (cnt >= t.count ? '✓ ' : '○ ') : '★ ';
       var rowTxt = (global.DDM5TooltipHighlightPolish && typeof global.DDM5TooltipHighlightPolish.highlightKeywordsHtml === 'function')
         ? global.DDM5TooltipHighlightPolish.highlightKeywordsHtml(t.text)
         : escHtml(t.text);
@@ -1014,7 +1020,7 @@
         if (rx.req.indexOf(elems[i]) === -1) return false;
       }
       if (q) {
-        var hay = (rx.name || '') + ' ' + (rx.desc || '') + ' ' + (rx.id || '') + ' ' + rx.req.map(function (k) {
+        var hay = (rx.name || '') + ' ' + (rx.en || '') + ' ' + (rx.desc || '') + ' ' + (rx.descEn || '') + ' ' + (rx.id || '') + ' ' + rx.req.map(function (k) {
           var meta = elemMap[k];
           return k + ' ' + (meta ? meta.name : '') + ' ' + (RX_ELEM_EN[k] || '');
         }).join(' ');
@@ -1125,7 +1131,7 @@
         var _m0 = _pm.missingForNextTriple[0];
         var _mElName = en ? (RX_ELEM_EN[_m0.missingElement] || _m0.missingElement) : ((elemMap[_m0.missingElement] && elemMap[_m0.missingElement].name) || _m0.missingElement);
         _nextTip = en
-          ? (' · Add <strong>' + _escRx(_mElName) + '</strong> to unlock Triple <strong>' + _escRx(_m0.reaction.name) + '</strong>')
+          ? (' · Add <strong>' + _escRx(_mElName) + '</strong> to unlock Triple <strong>' + _escRx(_m0.reaction.en || _m0.reaction.name) + '</strong>')
           : (' · 再补 <strong>' + _escRx(_mElName) + '</strong> 可解锁三元素终极「<strong>' + _escRx(_m0.reaction.name) + '</strong>」');
       }
       rulesHtml += '<div class="dd-rx-party-match" style="margin-top:8px;padding:7px 10px;border-radius:8px;background:rgba(56,189,248,0.10);border:1px solid rgba(56,189,248,0.28);font-size:11.5px;color:#e0f2fe;">' +
@@ -1196,11 +1202,11 @@
         : '<span class="dd-rx-disc-tag">' + (en ? '○ Unseen' : '○ 未探索') + '</span>';
       return '<div class="dd-rx-card' + (isDisc ? ' discovered' : '') + '" style="--rx-col:' + _escRx(rx.color || '#f59e0b') + ';">' +
         '<div class="dd-rx-card-head">' +
-          '<span class="dd-rx-name">' + _escRx(rx.name) + ' ' + discBadge + '</span>' +
+          '<span class="dd-rx-name">' + _escRx(en ? (rx.en || rx.name) : rx.name) + ' ' + discBadge + '</span>' +
           '<span class="dd-rx-tier-badge' + (isTriple ? ' triple' : '') + '">' + _escRx(tierLabel) + '</span>' +
         '</div>' +
         '<div class="dd-rx-formula">' + formula + '</div>' +
-        '<div class="dd-rx-desc">' + _escRx(rx.desc || '') + '</div>' +
+        '<div class="dd-rx-desc">' + _escRx(en ? (rx.descEn || rx.desc || '') : (rx.desc || '')) + '</div>' +
         (metaParts.length ? '<div class="dd-rx-meta">' + metaParts.map(function (p) { return '<span>• ' + _escRx(p) + '</span>'; }).join('') + '</div>' : '') +
       '</div>';
     }).join('') : '<div style="padding:18px;text-align:center;color:#94a3b8;font-size:12.5px;">' + (en ? 'No matching reactions for selected elements (max 3 elements).' : '当前元素组合无对应反应（最多同时选择 3 种元素）。') + '</div>';
@@ -1235,7 +1241,7 @@
       if (found) {
         m5Cards.push(
           '<div class="dd-m5-codex-card" style="padding:7px 9px;border-radius:7px;background:rgba(20,27,45,0.88);border:1px solid rgba(56,189,248,0.34);">' +
-            '<div style="font-weight:800;color:#7dd3fc;font-size:12px;margin-bottom:2px;">✦ ' + escHtml(en ? found.en : found.zh) + '</div>' +
+            '<div style="font-weight:800;color:#7dd3fc;font-size:12px;margin-bottom:2px;">★ ' + escHtml(en ? found.en : found.zh) + '</div>' +
             '<div style="font-size:11.5px;color:#e2e8f0;line-height:1.4;">' + escHtml(en ? found.descEn : found.descZh) + '</div>' +
           '</div>'
         );
@@ -3821,7 +3827,7 @@
       return '<span class="dossier-boss-chip">👑 ' + nm + wk + '</span>';
     }).join(' ');
     var impLine = imps.map(function (im) {
-      return '<span class="dossier-imp-chip">✦ ' + _escH13(isEn ? (im.nameEn || im.nameZh || im.id) : (im.nameZh || im.id)) + '</span>';
+      return '<span class="dossier-imp-chip">★ ' + _escH13(isEn ? (im.nameEn || im.nameZh || im.id) : (im.nameZh || im.id)) + '</span>';
     }).join(' ');
     return '<div class="dd-boss-dossier-card" data-region="' + _escH13(dossier.regionId || '') + '">' +
       '<div class="dossier-head"><strong>' + _escH13(dossier.summaryText || '') + '</strong></div>' +

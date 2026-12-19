@@ -845,6 +845,7 @@
   }
 
   function toggleLanguage() {
+    try { const _nb = document.getElementById('narrationBanner'); if (_nb) { _nb.classList.remove('show'); _nb.textContent = ''; } } catch (_) {}
     G.lang = G.lang === 'en' ? 'zh' : 'en';
     persist();
     applyLanguageUI(); if (window.DDEvents) DDEvents.emit('sanctuary:lang_change', { lang: G.lang });
@@ -1027,6 +1028,8 @@
           if (!ts) return;
           if (!sk.icon && ts.icon) { sk.icon = ts.icon; anyMigrated = true; }
           else if (ts.icon && sk.icon !== ts.icon) { sk.icon = ts.icon; anyMigrated = true; }
+          if (ts.name && sk.name !== ts.name) { sk.name = ts.name; anyMigrated = true; }
+          if (ts.en_name && sk.en_name !== ts.en_name) { sk.en_name = ts.en_name; anyMigrated = true; }
           if (!sk._evoRenamed && ts.name && sk.name !== ts.name) { sk.name = ts.name; anyMigrated = true; }
           if (!sk._evoRenamed && ts.desc && sk.desc !== ts.desc) { sk.desc = ts.desc; anyMigrated = true; }
         });
@@ -1171,20 +1174,24 @@
     const matIdx = findMonsterDropSacrificeIdx();
     const useOreFallback = (matIdx === -1);
     const totalOreNeed = oreCost + (useOreFallback ? 8 : 0);
-    if (G.gold < goldCost) {
-      showBanner(isEn() ? `⚠️ Not enough Gold (need ${goldCost}G)!` : `⚠️ 金币不足（需要 ${goldCost}G）！`, true);
-      return;
-    }
     if ((G.forgeOre || 0) < totalOreNeed) {
       showBanner(useOreFallback
-        ? `⚠️ 仓库无怪物掉落素材，改用精铁替代强化需 ${totalOreNeed}⚒️ 精铁！`
-        : `⚠️ 强化至 +${curLv + 1} 额外需要 ${totalOreNeed}⚒️ 精铁！`, true);
+        ? (isEn() ? `⚠️ No monster-drop fodder in Vault; Ore substitute requires ${totalOreNeed}⚒️!` : `⚠️ 仓库无怪物掉落素材，改用精铁替代强化需 ${totalOreNeed}⚒️ 精铁！`)
+        : (isEn() ? `⚠️ Enhancing to +${curLv + 1} requires ${totalOreNeed}⚒️ Ore!` : `⚠️ 强化至 +${curLv + 1} 额外需要 ${totalOreNeed}⚒️ 精铁！`), true);
+      return;
+    }
+    const enhOff = (window.DDSystems && typeof DDSystems.computeMaterialGoldOffset === 'function')
+      ? DDSystems.computeMaterialGoldOffset(goldCost, 0, totalOreNeed, G)
+      : { affordable: G.gold >= goldCost, goldPay: goldCost, extraHeirlooms: 0, extraOre: 0, offsetGold: 0, totalHeirlooms: 0, totalOre: totalOreNeed };
+    if (!enhOff.affordable) {
+      showBanner(isEn() ? `⚠️ Not enough Gold (need ${enhOff.goldPay}G, surplus materials can offset up to 50%)!` : `⚠️ 金币不足（仍需 ${enhOff.goldPay}G，盈余传家宝/精铁可自动抵扣最高 50%）！`, true);
       return;
     }
     const sacId = useOreFallback ? null : G.vault.splice(matIdx, 1)[0];
     const sacIt = sacId ? DD_EQUIP_BY_ID[sacId] : null;
-    G.gold -= goldCost;
-    if (totalOreNeed > 0) G.forgeOre = (G.forgeOre || 0) - totalOreNeed;
+    G.gold -= enhOff.goldPay;
+    if (enhOff.totalOre > 0) G.forgeOre = (G.forgeOre || 0) - enhOff.totalOre;
+    if (enhOff.totalHeirlooms > 0) G.heirlooms = (G.heirlooms || 0) - enhOff.totalHeirlooms;
     eqIt.enhanceLv = curLv + 1;
     hero.enhanceMap[eqIt.id] = curLv + 1;
     if (Array.isArray(G.craftedItems)) {
@@ -1200,8 +1207,11 @@
   function craftGearForSelectedSlot(hero) {
     const cc = getCraftCost();
     const goldCost = cc.gold, oreCost = cc.ore, hlCost = cc.heirlooms || 2;
-    if (G.gold < goldCost || (G.forgeOre || 0) < oreCost || (G.heirlooms || 0) < hlCost) {
-      showBanner(isEn() ? `⚠️ Forging Set Gear requires ${goldCost}🪙 + ${oreCost}⚒️ + ${hlCost}🏺 Heirlooms!` : `⚠️ 打造套装装备需要 ${goldCost}🪙 + ${oreCost}⚒️ + ${hlCost}🏺 传家宝！`, true);
+    const crOff = (window.DDSystems && typeof DDSystems.computeMaterialGoldOffset === 'function')
+      ? DDSystems.computeMaterialGoldOffset(goldCost, hlCost, oreCost, G)
+      : { affordable: G.gold >= goldCost && (G.forgeOre || 0) >= oreCost && (G.heirlooms || 0) >= hlCost, goldPay: goldCost, extraHeirlooms: 0, extraOre: 0, offsetGold: 0, totalHeirlooms: hlCost, totalOre: oreCost };
+    if (!crOff.affordable) {
+      showBanner(isEn() ? `⚠️ Forging Set Gear requires ${crOff.goldPay}🪙 + ${crOff.totalOre}⚒️ + ${crOff.totalHeirlooms}🏺 Heirlooms!` : `⚠️ 打造套装装备需要 ${crOff.goldPay}🪙 + ${crOff.totalOre}⚒️ + ${crOff.totalHeirlooms}🏺 传家宝！`, true);
       return;
     }
     const slotId = (eqSelectedSlotId && DD_SLOT_BY_ID[eqSelectedSlotId]) ? eqSelectedSlotId : 'weapon_l';
@@ -1215,9 +1225,9 @@
       ? craftTownEquipment({ regionId: targetRegion, slotId, setId: chosenSetId, blacksmithLv: bLv, heroLevel: hero ? (hero.level || 0) : 0 })
       : null;
     if (!crafted) return;
-    G.gold -= goldCost;
-    G.forgeOre -= oreCost;
-    G.heirlooms = (G.heirlooms || 0) - hlCost;
+    G.gold -= crOff.goldPay;
+    G.forgeOre = (G.forgeOre || 0) - crOff.totalOre;
+    G.heirlooms = (G.heirlooms || 0) - crOff.totalHeirlooms;
     if (cc.isNoviceDiscount) G._noviceCraftsUsed = Math.max(0, Number(G._noviceCraftsUsed || 0)) + 1;
     if (!Array.isArray(G.craftedItems)) G.craftedItems = [];
     G.craftedItems.push(crafted);
@@ -1245,8 +1255,11 @@
       showBanner(isEn() ? `🔒 Forging Ancestral Class Relics requires Blacksmith Lv.${cost.reqBsLv}!` : `🔒 锻造职业专属先祖圣物需将城镇「铁匠铺」升级至 Lv.${cost.reqBsLv}！`, true);
       return;
     }
-    if (G.gold < cost.gold || (G.forgeOre || 0) < cost.ore || (G.heirlooms || 0) < cost.heirlooms || (G.bossRelics || 0) < cost.bossRelics) {
-      showBanner(isEn() ? `⚠️ Requires ${cost.gold}🪙 + ${cost.ore}⚒️ + ${cost.heirlooms}🏺 + ${cost.bossRelics}💎 Boss Seals (dropped by Region Bosses)!` : `⚠️ 需要 ${cost.gold}🪙 + ${cost.ore}⚒️ + ${cost.heirlooms}🏺 + ${cost.bossRelics}💎 首领印记（讨伐区域首领掉落）！`, true);
+    const rlOff = (window.DDSystems && typeof DDSystems.computeMaterialGoldOffset === 'function')
+      ? DDSystems.computeMaterialGoldOffset(cost.gold, cost.heirlooms, cost.ore, G)
+      : { affordable: G.gold >= cost.gold && (G.forgeOre || 0) >= cost.ore && (G.heirlooms || 0) >= cost.heirlooms, goldPay: cost.gold, extraHeirlooms: 0, extraOre: 0, offsetGold: 0, totalHeirlooms: cost.heirlooms, totalOre: cost.ore };
+    if (!rlOff.affordable || (G.bossRelics || 0) < cost.bossRelics) {
+      showBanner(isEn() ? `⚠️ Requires ${rlOff.goldPay}🪙 + ${rlOff.totalOre}⚒️ + ${rlOff.totalHeirlooms}🏺 + ${cost.bossRelics}💎 Boss Seals (dropped by Region Bosses)!` : `⚠️ 需要 ${rlOff.goldPay}🪙 + ${rlOff.totalOre}⚒️ + ${rlOff.totalHeirlooms}🏺 + ${cost.bossRelics}💎 首领印记（讨伐区域首领掉落）！`, true);
       return;
     }
     // Smartly pick whichever of the 2 class pieces the hero doesn't own yet
@@ -1269,9 +1282,9 @@
     else if (ownedSlots.has(cs.sigSlot) && !ownedSlots.has('acc_c')) targetSlot = 'acc_c';
     const crafted = craftClassRelicEquipment({ heroId: hero.id, slotId: targetSlot, blacksmithLv: bLv });
     if (!crafted) return;
-    G.gold -= cost.gold;
-    G.forgeOre -= cost.ore;
-    G.heirlooms -= cost.heirlooms;
+    G.gold -= rlOff.goldPay;
+    G.forgeOre = (G.forgeOre || 0) - rlOff.totalOre;
+    G.heirlooms = (G.heirlooms || 0) - rlOff.totalHeirlooms;
     G.bossRelics -= cost.bossRelics;
     if (!Array.isArray(G.craftedItems)) G.craftedItems = [];
     G.craftedItems.push(crafted);
@@ -1527,7 +1540,7 @@
       const enh = (it && it.isCrafted) ? Math.min(5, Math.max(0, Number(it.enhanceLv != null ? it.enhanceLv : (hero.enhanceMap[it.id] || 0)))) : 0;
       const isSel = eqSelectedSlotId === sid;
       const rCls = it ? `r-${it.rarity || 'common'}` : '';
-      const traitTag = (it && it.traitZh) ? `<span class="eq-rune-badge" style="background:#164e63;border-color:#22d3ee;color:#cffafe;">✦${it.traitZh}</span> ` : '';
+      const traitTag = (it && it.traitZh) ? `<span class="eq-rune-badge" style="background:#164e63;border-color:#22d3ee;color:#cffafe;">★${it.traitZh}</span> ` : '';
       return `
         <div class="pd-slot ${it ? 'filled ' + rCls : ''} ${enh > 0 ? 'enh-tier-' + enh : ''} ${isSel ? 'selected-slot' : ''}" data-pd-slot="${sid}">
           <img class="pd-slot-ico ${it ? '' : 'placeholder'}" src="${it ? it.icon : (typeof getHeroSlotPlaceholder === 'function' ? getHeroSlotPlaceholder(hero.id, sid) : resolveSlotIcon(sl.icon))}" alt="${sl.zh}">
@@ -1575,50 +1588,58 @@
       const nextReq = evoStage === 0 ? 6 : 14;
       const counts = hero.skillUseCounts || {};
       const fpObj = (DD_HERO_BY_ID[hero.id] && DD_HERO_BY_ID[hero.id].fixedPassive) || hero.fixedPassive || null;
+      const _pdEn = isEn();
       const pdQuirkChips = window.DDSystems ? [
         ...(hero.posQuirks || []).map(q => {
           const def = DDSystems.DD_QUIRK_BY_ID[q.id];
-          return def ? `<span class="prog-pill prog-pos">${q.locked ? '🔒' : '✦'}${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span></span>` : '';
+          return def ? `<span class="prog-pill prog-pos">${q.locked ? '🔒' : '★'}${escapeHtml(_pdEn ? (def.en || def.zh) : def.zh)}<span class="trait-pill-desc">(${escapeHtml(_pdEn ? (def.descEn || def.desc) : def.desc)})</span></span>` : '';
         }),
         ...(hero.negQuirks || []).map(q => {
           const def = DDSystems.DD_QUIRK_BY_ID[typeof q === 'string' ? q : q.id];
-          return def ? `<span class="prog-pill prog-neg">✖${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span></span>` : '';
+          return def ? `<span class="prog-pill prog-neg">✖${escapeHtml(_pdEn ? (def.en || def.zh) : def.zh)}<span class="trait-pill-desc">(${escapeHtml(_pdEn ? (def.descEn || def.desc) : def.desc)})</span></span>` : '';
         }),
         ...(hero.diseases || []).map(d => {
           const def = DDSystems.DD_QUIRK_BY_ID[typeof d === 'string' ? d : d.id];
-          return def ? `<span class="prog-pill prog-dis">☣️${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span></span>` : '';
+          return def ? `<span class="prog-pill prog-dis">☣️${escapeHtml(_pdEn ? (def.en || def.zh) : def.zh)}<span class="trait-pill-desc">(${escapeHtml(_pdEn ? (def.descEn || def.desc) : def.desc)})</span></span>` : '';
         }),
       ].filter(Boolean).join('') : '';
       skillStripEl.innerHTML = `
         <div class="pd-skill-strip-head">
           <div style="font-size:12px;font-weight:900;color:var(--gold-hi);">
-            ⚔️ 当前流派技能组 ${evoSpec ? `<span class="eq-class-relic-badge" style="margin-left:4px;">${evoSpec.stage === 2 ? '二阶终极' : '一阶流派'} · ${escapeHtml(evoSpec.zh)}</span>` : '<span style="color:#a89ec9;font-weight:600;font-size:11px;">（基础形态 · 战斗施放技能累积熟练度后可于冒险者工会二阶进阶）</span>'}
+            ⚔️ ${_pdEn ? 'Active Skill Kit' : '当前流派技能组'} ${evoSpec ? `<span class="eq-class-relic-badge" style="margin-left:4px;">${_pdEn ? (evoSpec.stage === 2 ? 'Stage 2 Master' : 'Stage 1 Path') : (evoSpec.stage === 2 ? '二阶终极' : '一阶流派')} · ${escapeHtml(_pdEn ? (evoSpec.en || evoSpec.zh) : evoSpec.zh)}</span>` : (_pdEn ? '<span style="color:#a89ec9;font-weight:600;font-size:11px;">(Base Form · Cast skills in combat to unlock Stage 2 paths at the Guild)</span>' : '<span style="color:#a89ec9;font-weight:600;font-size:11px;">（基础形态 · 战斗施放技能累积熟练度后可于冒险者工会二阶进阶）</span>')}
           </div>
-          ${evoKit && evoKit.kitSummary ? `<div style="font-size:10.5px;color:#fde68a;font-weight:700;">🔄 ${escapeHtml(evoKit.kitSummary)}</div>` : ''}
+          ${evoKit && evoKit.kitSummary ? `<div style="font-size:10.5px;color:#fde68a;font-weight:700;">🔄 ${escapeHtml(_pdEn ? (evoKit.kitSummaryEn || evoKit.kitSummary) : evoKit.kitSummary)}</div>` : ''}
         </div>
         <div class="trait-inline-box" style="margin-bottom:8px;">
-          ${fpObj ? `<div class="trait-fixed-line">🌟 <b>原生被动【${escapeHtml(fpObj.name)}】</b>：${formatSkillDescHtml(fpObj.desc)}</div>` : ''}
-          ${evoPassive ? `<div class="trait-passive-line">✨ <b>流派被动【${escapeHtml(evoPassive.zh)}】</b>：${formatSkillDescHtml(evoPassive.desc)}</div>` : ''}
-          ${pdQuirkChips ? `<div class="trait-inline-row">${pdQuirkChips}</div>` : '<div style="font-size:10.5px;color:#a89ec9;">当前无怪癖/疾病</div>'}
+          ${fpObj ? `<div class="trait-fixed-line">🌟 <b>${_pdEn ? `Innate Passive [${escapeHtml(fpObj.en_name || fpObj.name)}]` : `原生被动【${escapeHtml(fpObj.name)}】`}</b>${_pdEn ? ': ' : '：'}${_pdEn ? escapeHtml(fpObj.en_desc || fpObj.desc) : formatSkillDescHtml(fpObj.desc)}</div>` : ''}
+          ${evoPassive ? `<div class="trait-passive-line">✨ <b>${_pdEn ? `Path Passive [${escapeHtml(evoPassive.en || evoPassive.zh)}]` : `流派被动【${escapeHtml(evoPassive.zh)}】`}</b>${_pdEn ? ': ' : '：'}${_pdEn ? escapeHtml(evoPassive.descEn || evoPassive.desc) : formatSkillDescHtml(evoPassive.desc)}</div>` : ''}
+          ${pdQuirkChips ? `<div class="trait-inline-row">${pdQuirkChips}</div>` : `<div style="font-size:10.5px;color:#a89ec9;">${_pdEn ? 'No quirks or diseases' : '当前无怪癖/疾病'}</div>`}
         </div>
         <div class="pd-skill-cards">
           ${skillsToShow.map((sk, idx) => {
             const baseId = sk.baseId || sk.id;
+            const tplH = DD_HERO_BY_ID[hero.id];
+            const tplS = tplH && Array.isArray(tplH.skills) ? tplH.skills.find(x => x && x.id === baseId) : null;
+            const skTitle = _pdEn ? (sk.en_name || (tplS && tplS.en_name) || sk.name) : sk.name;
+            const skDesc = _pdEn ? (sk.en_desc || (tplS && tplS.en_desc) || sk.desc || '') : (sk.desc || '');
+            const skIcoHtml = (window.DDSkillIcons && typeof window.DDSkillIcons.renderSkillIcon === 'function')
+              ? window.DDSkillIcons.renderSkillIcon(baseId, hero, sk.icon, 22)
+              : '';
             const uses = Number(counts[baseId] || 0);
             const pct = evoStage >= 2 ? 100 : Math.min(100, Math.round((uses / nextReq) * 100));
-            const dmgTxt = (sk.dmgMax > 0) ? `伤害 ${sk.dmgMin}-${sk.dmgMax}` : (sk.type === 'heal' ? '治疗' : '辅助');
-            const ranksTxt = `站位 ${(sk.fromRanks || [1,2,3,4]).join('/')}`;
+            const dmgTxt = (sk.dmgMax > 0) ? (_pdEn ? `DMG ${sk.dmgMin}-${sk.dmgMax}` : `伤害 ${sk.dmgMin}-${sk.dmgMax}`) : (sk.type === 'heal' ? (_pdEn ? 'Heal' : '治疗') : (_pdEn ? 'Support' : '辅助'));
+            const ranksTxt = (_pdEn ? 'Pos ' : '站位 ') + (sk.fromRanks || [1,2,3,4]).join('/');
             const evoTags = Array.isArray(sk.evoChanges) && sk.evoChanges.length
               ? `<div class="pd-sk-evo-tags">${sk.evoChanges.map(c => `<span class="pd-sk-evo-tag">${escapeHtml(c)}</span>`).join('')}</div>`
               : '';
-            return `<div class="pd-sk-card ${evoStage === 2 ? 'evo-s2' : (evoStage === 1 ? 'evo-s1' : '')}" data-pd-demo-idx="${idx}" title="点击在上方展示台实时演示该技能动作与特效">
+            return `<div class="pd-sk-card ${evoStage === 2 ? 'evo-s2' : (evoStage === 1 ? 'evo-s1' : '')}" data-pd-demo-idx="${idx}" title="${_pdEn ? 'Click to preview skill animation & VFX on stage' : '点击在上方展示台实时演示该技能动作与特效'}">
               <div class="pd-sk-top">
-                <div class="pd-sk-name" title="${escapeHtml(sk.name)}">${escapeHtml(sk.name)}</div>
-                <span class="pd-sk-demo-pill">▶ 演示</span>
+                <div class="pd-sk-name" style="display:inline-flex;align-items:center;gap:5px;" title="${escapeHtml(skTitle)}">${skIcoHtml}<span>${escapeHtml(skTitle)}</span></div>
+                <span class="pd-sk-demo-pill">${_pdEn ? '▶ Demo' : '▶ 演示'}</span>
               </div>
-              <div class="pd-sk-meta"><span>${dmgTxt} · ${ranksTxt}</span><span style="color:#7dd3fc;">${evoStage >= 2 ? '👑 满阶 · ' + uses : '熟练 ' + uses + '/' + nextReq}</span></div>
+              <div class="pd-sk-meta"><span>${dmgTxt} · ${ranksTxt}</span><span style="color:#7dd3fc;">${evoStage >= 2 ? (_pdEn ? '👑 Max · ' + uses : '👑 满阶 · ' + uses) : (_pdEn ? 'Uses ' + uses + '/' + nextReq : '熟练 ' + uses + '/' + nextReq)}</span></div>
               ${evoTags}
-              <div class="pd-sk-desc" title="${escapeHtml(sk.desc || '')}">${formatSkillDescHtml(sk.desc || '')}</div>
+              <div class="pd-sk-desc" title="${escapeHtml(skDesc)}">${_pdEn ? escapeHtml(skDesc) : formatSkillDescHtml(skDesc)}</div>
               <div class="pd-sk-bar"><i style="width:${pct}%"></i></div>
             </div>`;
           }).join('')}
@@ -1767,7 +1788,7 @@
           ${it.infusedSetZh ? `<div style="margin-top:2px;"><span class="eq-infuse-badge" data-set-id="${it.infusedSetId || ''}">🔮 秘法注魂·${escapeHtml(it.infusedSetZh)}</span></div>` : ''}
           ${it.implicitZh ? `<div class="eq-implicit-line"><b>👑 固有·${escapeHtml(it.implicitZh)}</b>：${escapeHtml(it.implicitDesc || '')}</div>` : ''}
           ${it.corruptionZh ? `<div class="eq-corrupt-line"><b>☠️ 腐化·${escapeHtml(it.corruptionZh)}</b>：${escapeHtml(it.corruptionDesc || '')}</div>` : ''}
-          ${it.traitZh ? `<div style="font-size:10.5px;color:#67e8f9;background:rgba(22,78,99,0.45);border:1px solid rgba(34,211,238,0.45);border-radius:6px;padding:3px 6px;line-height:1.35;"><b>✦ ${escapeHtml(it.traitZh)}</b>：${escapeHtml(it.traitDesc || '')}</div>` : ''}
+          ${it.traitZh ? `<div style="font-size:10.5px;color:#67e8f9;background:rgba(22,78,99,0.45);border:1px solid rgba(34,211,238,0.45);border-radius:6px;padding:3px 6px;line-height:1.35;"><b>★ ${escapeHtml(it.traitZh)}</b>：${escapeHtml(it.traitDesc || '')}</div>` : ''}
           ${it.tradeoffZh ? `<div class="eq-tradeoff-line">⚠️ ${escapeHtml(it.tradeoffZh)}</div>` : ''}
           ${(() => {
             if (it.heroRestrict && it.heroRestrict !== hero.id) return `<div style="font-size:10px;color:#fda4af;">⛔ 专属职业圣物（不可穿戴）</div>`;

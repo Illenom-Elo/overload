@@ -272,6 +272,8 @@
 
     var resolvedLang = lang === 'en' ? 'en' : 'zh';
     var data = collectCodexData({
+      lang: resolvedLang,
+      en: resolvedLang === 'en',
       terms: _cachedTerms,
       DD_SETS: root.DD_SETS,
       DD_CLASS_RELIC_BY_HERO: root.DD_CLASS_RELIC_BY_HERO,

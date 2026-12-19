@@ -589,7 +589,7 @@
   }
   /* M6_B28_R176: Prevent landscape .u-sig-badge text clipping across all hero labels while preserving >=10px inter-unit gap */
   #dungeonView .dd-unit .u-sig-badge {
-    max-width: 96px !important;
+    max-width: 118px !important;
     font-size: 7.5px !important;
     padding: 0 2px !important;
   }

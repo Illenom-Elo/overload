@@ -15,10 +15,12 @@
     if (el && el.isConnected) _goElCache[id] = el;
     return el;
   }
+  let _goCanvasC = null;
+  function _goGetCanvas() { return (_goCanvasC && _goCanvasC.isConnected) ? _goCanvasC : (_goCanvasC = _goGetEl('gameCanvas') || document.querySelector('canvas')); }
   // M719 [红队·减法]: Fold module dynamic <style> into shared #svSharedModuleCss
   function _svCss(css) {
     if (typeof window.__svInjectCss === 'function') { window.__svInjectCss(css); return; }
-    let s = document.getElementById('svSharedModuleCss');
+    let s = _goGetEl('svSharedModuleCss');
     if (!s) { s = document.createElement('style'); s.id = 'svSharedModuleCss'; (document.head || document.documentElement).appendChild(s); }
     s.textContent += '\n' + css;
   }
@@ -233,7 +235,7 @@
     }
     // M683a: Avoid overlapping #eventBanner, #bossBarWrap, and expanded .hud-right second row
     ['eventBanner', 'bossBarWrap'].forEach(function (oid) {
-      const oel = document.getElementById(oid);
+      const oel = _goGetEl(oid);
       if (oel && getComputedStyle(oel).display !== 'none' && getComputedStyle(oel).visibility !== 'hidden') {
         const or = oel.getBoundingClientRect();
         if (or.width > 8 && or.height > 4 && or.bottom > 0 && or.top < window.innerHeight * 0.45) {
@@ -308,33 +310,43 @@
     if (st.settings && st.settings.autoMove) return false;
     return true;
   }
+  function _syncPlayerStats(p) {
+    try {
+      if (typeof window.__svRecalcStats === 'function') {
+        window.__svRecalcStats();
+        return;
+      }
+      if (typeof window.recalcPlayerStats === 'function') {
+        window.recalcPlayerStats();
+      }
+    } catch (_) {}
+  }
   function applyOverdriveBonus(p, st) {
-    if (!p || savedPickupBonus > 0) return;
-    if (typeof p.pickupRange === 'number') {
-      p.pickupRange += PICKUP_BONUS;
-      savedPickupBonus = PICKUP_BONUS;
-    }
-    // M723: Manual-play high-skill Graze Overdrive burst (+35% dmgMult & +15% crit, cleanly restored on exit)
+    if (!p || savedPickupBonus > 0 || savedDmgBonus > 0 || savedCritBonus > 0) return;
+    p._grazeOdPickupAdd = PICKUP_BONUS;
+    savedPickupBonus = PICKUP_BONUS;
+    if (typeof p._pickupRange === 'number') p._pickupRange += PICKUP_BONUS;
+    // M723 + R374 P0-3: Manual-play Graze Overdrive burst (+35% dmgMult & +15 critRate on real p.stats, immune to recalcPlayerStats)
     if (_isManualPlay(st || getGameState())) {
-      if (typeof p.dmgMult === 'number') { p.dmgMult += 0.35; savedDmgBonus = 0.35; }
-      if (typeof p.crit === 'number') { p.crit += 0.15; savedCritBonus = 0.15; }
+      p._grazeOdDmgAdd = 0.35;
+      p._grazeOdCritAdd = 15;
+      p._grazeOdLootBonus = 0.15;
+      savedDmgBonus = 0.35;
+      savedCritBonus = 15;
     }
+    _syncPlayerStats(p);
   }
 
   function clearOverdriveBonus(p) {
     if (!p || (savedPickupBonus <= 0 && savedDmgBonus <= 0 && savedCritBonus <= 0)) return;
-    if (savedPickupBonus > 0 && typeof p.pickupRange === 'number') {
-      p.pickupRange = Math.max(40, p.pickupRange - savedPickupBonus);
-    }
-    if (savedDmgBonus > 0 && typeof p.dmgMult === 'number') {
-      p.dmgMult = Math.max(0.1, p.dmgMult - savedDmgBonus);
-    }
-    if (savedCritBonus > 0 && typeof p.crit === 'number') {
-      p.crit = Math.max(0, p.crit - savedCritBonus);
-    }
+    p._grazeOdPickupAdd = 0;
+    p._grazeOdDmgAdd = 0;
+    p._grazeOdCritAdd = 0;
+    p._grazeOdLootBonus = 0;
     savedPickupBonus = 0;
     savedDmgBonus = 0;
     savedCritBonus = 0;
+    _syncPlayerStats(p);
   }
 
   function tick(now) {
@@ -345,10 +357,11 @@
       const st = getGameState();
       const playing = Boolean(st && st.mode === 'play' && !st.paused && st.player);
       if (!playing) {
-        if (st && st.player && savedPickupBonus > 0) clearOverdriveBonus(st.player);
+        if (st && st.player && (savedPickupBonus > 0 || savedDmgBonus > 0 || savedCritBonus > 0)) clearOverdriveBonus(st.player);
         if (st && st.mode !== 'play') {
           charge = 0;
           overdriveLeft = 0;
+          if (st) st._grazeOdPrevGold = null;
         }
         updateHud(false);
         requestAnimationFrame(tick);
@@ -360,6 +373,7 @@
       if (lastGrazeHp > 0 && curHp < lastGrazeHp - 0.5) grazeChainCount = 0;
       lastGrazeHp = curHp;
       if (overdriveLeft > 0) {
+        if (_isManualPlay(st) && st.player && Number(st.player._grazeOdLootBonus || 0) > 0) { const _curG = Number(st.gold || 0); if (typeof st._grazeOdPrevGold === 'number' && _curG > st._grazeOdPrevGold) { const _bg = Math.max(1, Math.round((_curG - st._grazeOdPrevGold) * 0.15)); st.gold = _curG + _bg; st._grazeOdBonusGold = Number(st._grazeOdBonusGold || 0) + _bg; st._grazeOdPrevGold = st.gold; } else { st._grazeOdPrevGold = _curG; } }
         overdriveLeft = Math.max(0, overdriveLeft - dt);
         applyOverdriveBonus(p);
         const wList = Array.isArray(p.weapons) ? p.weapons : (p.weapons && typeof p.weapons === 'object' ? Object.values(p.weapons) : []);
@@ -443,7 +457,7 @@
 
       if (pulseFx > 0) {
         pulseFx = Math.max(0, pulseFx - dt * 1.65);
-        const canvas = _goGetEl('gameCanvas') || document.querySelector('canvas');
+        const canvas = _goGetCanvas();
         const hasFlip = Boolean(pulseFlipImg.complete && pulseFlipImg.naturalWidth > 0);
         const hasStatic = Boolean(pulseImg.complete && pulseImg.naturalWidth > 0);
         if (canvas && (hasFlip || hasStatic)) {
@@ -497,7 +511,7 @@
       if (afterimageRingStart > 0 && !st.ecoMode) {
         const ringElapsed = performance.now() - afterimageRingStart;
         if (ringElapsed >= 0 && ringElapsed <= 300) {
-          const canvas2 = _goGetEl('gameCanvas') || document.querySelector('canvas');
+          const canvas2 = _goGetCanvas();
           const ctx2 = canvas2 ? canvas2.getContext('2d') : null;
           if (ctx2) {
             const t = ringElapsed / 300;
@@ -532,7 +546,7 @@
       if (grazeSidePulseStart > 0 && !st.ecoMode) {
         const spElapsed = performance.now() - grazeSidePulseStart;
         if (spElapsed >= 0 && spElapsed <= 250) {
-          const c3 = _goGetEl('gameCanvas') || document.querySelector('canvas');
+          const c3 = _goGetCanvas();
           const x3 = c3 ? c3.getContext('2d') : null;
           if (x3) {
             const dpr3 = window.devicePixelRatio || 1;
@@ -569,6 +583,8 @@
   requestAnimationFrame(tick);
 
   window.__svGraze = {
+    applyOverdriveBonus,
+    clearOverdriveBonus,
     overdriveEndingPulseReady: true,
     grazeNearOverdrivePulseReady: true,
     grazeActivateBurstReady: true,
@@ -609,7 +625,7 @@
       try {
         if (window.__svFirstGrazeOdTipShown) return false;
         window.__svFirstGrazeOdTipShown = true;
-        var tip = document.getElementById('svFirstGrazeOdTip');
+        var tip = _goGetEl('svFirstGrazeOdTip');
         if (!tip) {
           tip = document.createElement('div');
           tip.id = 'svFirstGrazeOdTip';
@@ -618,7 +634,23 @@
         }
         var safeTop = 132;
         try {
-          var blockers = ['#svTutBox, #svTutCard, #svTutorialCard, #tutorialCard, .sv-tut-card, .tutorial-card', '#bossBarWrap', '#svBossSkillDrawer, .boss-skill-drawer'];
+          // R379 ADV-R377-P1-01: Yield cleanly when onboarding #tutCard is visible (0px overlap across PC/360x800/844x390)
+          var tutCardEl = document.querySelector('#tutCard, #svTutCard, #svTutorialCard, #tutorialCard');
+          if (tutCardEl) {
+            var tcs = getComputedStyle(tutCardEl);
+            var tr = tutCardEl.getBoundingClientRect();
+            if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && tr.height > 0 && tr.width > 0) {
+              tip.style.opacity = '0';
+              tip.style.display = 'none';
+              var pillEl = _goGetEl('svGrazePill');
+              if (pillEl) {
+                pillEl.style.boxShadow = '0 0 18px rgba(56,189,248,0.92)';
+                setTimeout(function () { try { if (pillEl) pillEl.style.boxShadow = ''; } catch (_) {} }, 900);
+              }
+              return true;
+            }
+          }
+          var blockers = ['#tutCard, #svTutBox, #svTutCard, #svTutorialCard, #tutorialCard, .sv-tut-card, .tutorial-card', '#bossBarWrap', '#svBossSkillDrawer, .boss-skill-drawer'];
           var bossActive = false;
           for (var bi = 0; bi < blockers.length; bi++) {
             var blk = document.querySelector(blockers[bi]);
@@ -647,7 +679,8 @@
           tip.style.setProperty('bottom', 'auto', 'important');
           tip.style.setProperty('top', safeTop + 'px', 'important');
         }
-        tip.textContent = '⚡ 擦弹超载激活 · 火力与移速飙升！';
+        var _isEnGraze = !!(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
+        tip.textContent = _isEnGraze ? '⚡ Graze Overdrive · DMG +35% & Loot +15%!' : '⚡ 擦弹超载激活 · 伤害+35% · 收益+15%！';
         tip.style.display = 'block';
         tip.style.opacity = '1';
         clearTimeout(window.__svFirstGrazeOdTipTimer);
@@ -657,13 +690,42 @@
         return true;
       } catch (_) { return false; }
     },
+    // R391 [蓝队·增值] BP-R390-1: Manual-play Graze Overdrive +15% real loot/gold risk-reward yield
+    recordManualOverdriveYield(baseGold) {
+      try {
+        const st = getGameState();
+        const p = st && st.player;
+        const amt = Math.max(0, Number(baseGold || 0));
+        if (!st || !p || amt <= 0) return { awarded: 0, active: false };
+        const active = Boolean(Number(p._grazeOdLootBonus || 0) > 0 && _isManualPlay(st));
+        if (!active) return { awarded: 0, active: false };
+        const bonus = Math.max(1, Math.round(amt * Number(p._grazeOdLootBonus || 0.15)));
+        st.gold = Number(st.gold || 0) + bonus;
+        st._grazeOdBonusGold = Number(st._grazeOdBonusGold || 0) + bonus;
+        return { awarded: bonus, active: true, totalBonusGold: st._grazeOdBonusGold };
+      } catch (_) { return { awarded: 0, active: false }; }
+    },
+    getLootRiskRewardStats() {
+      try {
+        const st = getGameState();
+        const p = st && st.player;
+        const active = Boolean(st && p && Number(p._grazeOdLootBonus || 0) > 0 && _isManualPlay(st));
+        return {
+          active,
+          lootBonusPct: active ? Math.round(Number(p._grazeOdLootBonus || 0.15) * 100) : 0,
+          bonusGold: Number((st && st._grazeOdBonusGold) || 0),
+        };
+      } catch (_) { return { active: false, lootBonusPct: 0, bonusGold: 0 }; }
+    },
     getStats() {
+      const st = getGameState();
       return {
         charge: Math.round(charge),
         overdriveLeft: Number(overdriveLeft.toFixed(2)),
         totalGrazes,
         totalActivations,
         bestGrazeChain,
+        bonusGold: Number((st && st._grazeOdBonusGold) || 0),
       };
     },
   };

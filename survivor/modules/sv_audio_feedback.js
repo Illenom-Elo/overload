@@ -40,6 +40,13 @@
   }
 
   // M355-C1: Layered WebAudio concurrency-capped bus (max 6 global / max 3 per category, +-8% organic pitch jitter)
+  // R374 BP-R374-2 [红队·减法]: Pre-allocated WebAudio option objects & cached modal refs (zero per-hit GC)
+  const _OPT_DEFAULT = Object.freeze({});
+  const _OPT_XP = Object.freeze({ category: 'xp', wave: 'sine', noJitter: true });
+  const _OPT_FANFARE_TRI = Object.freeze({ category: 'fanfare', wave: 'triangle', noJitter: true });
+  const _OPT_FANFARE_SINE = Object.freeze({ category: 'fanfare', wave: 'sine', noJitter: true });
+  const _OPT_ALERT_SAW = Object.freeze({ category: 'alert', wave: 'sawtooth', noJitter: true });
+  let _afPauseOv = null, _afLevelOv = null, _afOverOv = null;
   const MAX_GLOBAL_VOICES = 6;
   const MAX_CAT_VOICES = 3;
   const activeVoiceMap = { global: 0, xp: 0, combat: 0, fanfare: 0 };
@@ -53,7 +60,7 @@
   function playTone(freqStart, freqEnd, durSec, gainPeak, opts) {
     const ac = ensureAudioCtx();
     if (!ac || ac.state === 'suspended') return;
-    const o = opts || {};
+    const o = opts || _OPT_DEFAULT;
     const cat = o.category || 'combat';
     if (activeVoiceMap.global >= MAX_GLOBAL_VOICES || (activeVoiceMap[cat] || 0) >= MAX_CAT_VOICES) {
       voiceDroppedCount++;
@@ -127,7 +134,7 @@
         !st ||
         st.paused ||
         st.mode !== 'play' ||
-        document.querySelector('#pauseOverlay.show, #levelOverlay.show, #overOverlay.show')
+        (((_afPauseOv && _afPauseOv.isConnected) ? _afPauseOv : (_afPauseOv = document.getElementById('pauseOverlay')))?.classList.contains('show') || ((_afLevelOv && _afLevelOv.isConnected) ? _afLevelOv : (_afLevelOv = document.getElementById('levelOverlay')))?.classList.contains('show') || ((_afOverOv && _afOverOv.isConnected) ? _afOverOv : (_afOverOv = document.getElementById('overOverlay')))?.classList.contains('show'))
       );
 
       if (ctx) {
@@ -150,13 +157,13 @@
           else xpStreakStep = Math.min(PENTATONIC_XP.length - 1, xpStreakStep + 1);
           lastXpChimeTs = xpNowMs;
           const baseF = PENTATONIC_XP[xpStreakStep];
-          playTone(baseF, baseF * 1.06, 0.065, 0.028, { category: 'xp', wave: 'sine', noJitter: true });
+          playTone(baseF, baseF * 1.06, 0.065, 0.028, _OPT_XP);
         }
       }
       lastTrackedXp = curXp;
       if (lastTrackedKills >= 0 && Math.floor(curKills / 100) > Math.floor(lastTrackedKills / 100) && curKills >= 100) {
-        playTone(440, 659.25, 0.11, 0.048, { category: 'fanfare', wave: 'triangle', noJitter: true });
-        setTimeout(function () { playTone(659.25, 880, 0.14, 0.052, { category: 'fanfare', wave: 'sine', noJitter: true }); }, 60);
+        playTone(440, 659.25, 0.11, 0.048, _OPT_FANFARE_TRI);
+        setTimeout(function () { playTone(659.25, 880, 0.14, 0.052, _OPT_FANFARE_SINE); }, 60);
       }
       // M373-C2: 50/150/300/500 Kill-Streak 3-Note Synth Arpeggio + Elite Kill Armor-Shatter Chime
       const kTiers = [50, 150, 300, 500];
@@ -164,17 +171,17 @@
         const kt = kTiers[ti];
         if (lastTrackedKills >= 0 && lastTrackedKills < kt && curKills >= kt) {
           const root = [440, 523.25, 659.25, 783.99][ti];
-          playTone(root, root * 1.02, 0.08, 0.042, { category: 'fanfare', wave: 'triangle', noJitter: true });
-          setTimeout(function () { playTone(root * 1.25, root * 1.28, 0.09, 0.045, { category: 'fanfare', wave: 'sine', noJitter: true }); }, 55);
-          setTimeout(function () { playTone(root * 1.5, root * 1.54, 0.13, 0.05, { category: 'fanfare', wave: 'sine', noJitter: true }); }, 110);
+          playTone(root, root * 1.02, 0.08, 0.042, _OPT_FANFARE_TRI);
+          setTimeout(function () { playTone(root * 1.25, root * 1.28, 0.09, 0.045, _OPT_FANFARE_SINE); }, 55);
+          setTimeout(function () { playTone(root * 1.5, root * 1.54, 0.13, 0.05, _OPT_FANFARE_SINE); }, 110);
           break;
         }
       }
       const curEk = Number(st.eliteKills) || 0;
       if (typeof window.__svLastEliteKillsAudio !== 'number') window.__svLastEliteKillsAudio = curEk;
       if (curEk > window.__svLastEliteKillsAudio) {
-        playTone(740, 370, 0.075, 0.046, { category: 'alert', wave: 'sawtooth', noJitter: true });
-        setTimeout(function () { playTone(988, 1318, 0.1, 0.042, { category: 'fanfare', wave: 'triangle', noJitter: true }); }, 45);
+        playTone(740, 370, 0.075, 0.046, _OPT_ALERT_SAW);
+        setTimeout(function () { playTone(988, 1318, 0.1, 0.042, _OPT_FANFARE_TRI); }, 45);
       }
       window.__svLastEliteKillsAudio = curEk;
       lastTrackedKills = curKills;
@@ -655,9 +662,9 @@
     playBossHalfHpChord: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
-      playTone(220, 329.63, 0.16, 0.036, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      playTone(220, 329.63, 0.16, 0.036, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(329.63, 440, 0.18, 0.030, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(329.63, 440, 0.18, 0.030, _OPT_FANFARE_SINE); } catch (_) {}
       }, 65);
       return true;
     },
@@ -679,10 +686,10 @@
     playFusionClimaxChord: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
-      playTone(130.81, 130.81, 0.24, 0.038, { category: 'fanfare', wave: 'sine', noJitter: true });
-      playTone(523.25, 659.25, 0.16, 0.030, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      playTone(130.81, 130.81, 0.24, 0.038, _OPT_FANFARE_SINE);
+      playTone(523.25, 659.25, 0.16, 0.030, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(783.99, 1046.5, 0.20, 0.032, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(783.99, 1046.5, 0.20, 0.032, _OPT_FANFARE_SINE); } catch (_) {}
       }, 70);
       return true;
     },
@@ -716,9 +723,9 @@
     playKillMilestoneChord: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
-      playTone(587.33, 880, 0.12, 0.028, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      playTone(587.33, 880, 0.12, 0.028, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(880, 1174.66, 0.14, 0.024, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(880, 1174.66, 0.14, 0.024, _OPT_FANFARE_SINE); } catch (_) {}
       }, 55);
       return true;
     },
@@ -727,12 +734,12 @@
     playKill1000Chord: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
-      playTone(523.25, 783.99, 0.13, 0.030, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      playTone(523.25, 783.99, 0.13, 0.030, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(783.99, 1046.5, 0.14, 0.028, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(783.99, 1046.5, 0.14, 0.028, _OPT_FANFARE_SINE); } catch (_) {}
       }, 55);
       setTimeout(function () {
-        try { playTone(1046.5, 1567.98, 0.16, 0.026, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(1046.5, 1567.98, 0.16, 0.026, _OPT_FANFARE_SINE); } catch (_) {}
       }, 110);
       return true;
     },
@@ -741,9 +748,9 @@
     playMythicLootChime: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
-      playTone(987.77, 1318.51, 0.10, 0.026, { category: 'fanfare', wave: 'sine', noJitter: true });
+      playTone(987.77, 1318.51, 0.10, 0.026, _OPT_FANFARE_SINE);
       setTimeout(function () {
-        try { playTone(1318.51, 1975.53, 0.13, 0.022, { category: 'fanfare', wave: 'triangle', noJitter: true }); } catch (_) {}
+        try { playTone(1318.51, 1975.53, 0.13, 0.022, _OPT_FANFARE_TRI); } catch (_) {}
       }, 50);
       return true;
     },
@@ -752,12 +759,12 @@
     playKill2000Chord: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
-      playTone(587.33, 880, 0.13, 0.030, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      playTone(587.33, 880, 0.13, 0.030, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(880, 1174.66, 0.14, 0.028, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(880, 1174.66, 0.14, 0.028, _OPT_FANFARE_SINE); } catch (_) {}
       }, 50);
       setTimeout(function () {
-        try { playTone(1174.66, 1760, 0.17, 0.026, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(1174.66, 1760, 0.17, 0.026, _OPT_FANFARE_SINE); } catch (_) {}
       }, 105);
       return true;
     },
@@ -766,12 +773,12 @@
     playKill3000Chord: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
-      playTone(659.25, 987.77, 0.13, 0.030, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      playTone(659.25, 987.77, 0.13, 0.030, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(987.77, 1318.51, 0.14, 0.028, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(987.77, 1318.51, 0.14, 0.028, _OPT_FANFARE_SINE); } catch (_) {}
       }, 48);
       setTimeout(function () {
-        try { playTone(1318.51, 1975.53, 0.18, 0.026, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(1318.51, 1975.53, 0.18, 0.026, _OPT_FANFARE_SINE); } catch (_) {}
       }, 100);
       return true;
     },
@@ -780,9 +787,9 @@
     playReviveSaveChord: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
-      playTone(523.25, 783.99, 0.12, 0.028, { category: 'fanfare', wave: 'sine', noJitter: true });
+      playTone(523.25, 783.99, 0.12, 0.028, _OPT_FANFARE_SINE);
       setTimeout(function () {
-        try { playTone(783.99, 1046.5, 0.16, 0.026, { category: 'fanfare', wave: 'triangle', noJitter: true }); } catch (_) {}
+        try { playTone(783.99, 1046.5, 0.16, 0.026, _OPT_FANFARE_TRI); } catch (_) {}
       }, 55);
       return true;
     },
@@ -791,12 +798,12 @@
     playKill5000Chord: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
-      playTone(783.99, 1174.66, 0.13, 0.030, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      playTone(783.99, 1174.66, 0.13, 0.030, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(1174.66, 1567.98, 0.14, 0.028, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(1174.66, 1567.98, 0.14, 0.028, _OPT_FANFARE_SINE); } catch (_) {}
       }, 45);
       setTimeout(function () {
-        try { playTone(1567.98, 2349.32, 0.18, 0.025, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(1567.98, 2349.32, 0.18, 0.025, _OPT_FANFARE_SINE); } catch (_) {}
       }, 95);
       return true;
     },
@@ -840,7 +847,7 @@
         try {
           const sNow = getState();
           if (!sNow || sNow.paused || (sNow.settings && sNow.settings.sfxOn === false) || sNow.ecoMode) return;
-          playTone(783.99, 1318.5, 0.14, 0.044, { category: 'fanfare', wave: 'triangle', noJitter: true });
+          playTone(783.99, 1318.5, 0.14, 0.044, _OPT_FANFARE_TRI);
         } catch (_) {}
       }, 65);
       return true;
@@ -870,7 +877,7 @@
           try {
             const sNow = getState();
             if (!sNow || sNow.paused || (sNow.settings && sNow.settings.sfxOn === false) || sNow.ecoMode) return;
-            playTone(base * mul, base * mul * 1.04, 0.11, 0.045, { category: 'fanfare', wave: 'triangle', noJitter: true });
+            playTone(base * mul, base * mul * 1.04, 0.11, 0.045, _OPT_FANFARE_TRI);
           } catch (_) {}
         }, idx * 65);
       });
@@ -893,13 +900,13 @@
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       const isEvo = kind === 'evo';
-      playTone(isEvo ? 110 : 130, 55, 0.16, 0.065, { category: 'fanfare', wave: 'triangle', noJitter: true });
-      playTone(isEvo ? 523.25 : 440, isEvo ? 783.99 : 659.25, 0.18, 0.055, { category: 'fanfare', wave: 'sine', noJitter: true });
+      playTone(isEvo ? 110 : 130, 55, 0.16, 0.065, _OPT_FANFARE_TRI);
+      playTone(isEvo ? 523.25 : 440, isEvo ? 783.99 : 659.25, 0.18, 0.055, _OPT_FANFARE_SINE);
       setTimeout(function () {
         try {
           const st2 = getState();
           if (!st2 || st2.paused || (st2.settings && st2.settings.sfxOn === false) || st2.ecoMode) return;
-          playTone(isEvo ? 1046.5 : 880, isEvo ? 1318.5 : 1046.5, 0.15, 0.048, { category: 'fanfare', wave: 'sine', noJitter: true });
+          playTone(isEvo ? 1046.5 : 880, isEvo ? 1318.5 : 1046.5, 0.15, 0.048, _OPT_FANFARE_SINE);
         } catch (_) {}
       }, 75);
       return true;
@@ -907,18 +914,18 @@
     playPickConfirm: function () {
       const st = getState();
       if (!st || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return;
-      playTone(659.25, 987.77, 0.09, 0.05, { category: 'fanfare', wave: 'sine', noJitter: true });
+      playTone(659.25, 987.77, 0.09, 0.05, _OPT_FANFARE_SINE);
     },
     // M403-C1: Super-weapon 200-kill milestone deep bass hit + neon echo (auto-attenuated in ecoMode/mute)
     playSuperKillBassEcho: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
-      playTone(110, 48, 0.22, 0.072, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      playTone(110, 48, 0.22, 0.072, _OPT_FANFARE_TRI);
       setTimeout(function () {
         try {
           const s2 = getState();
           if (!s2 || s2.paused || (s2.settings && s2.settings.sfxOn === false) || s2.ecoMode) return;
-          playTone(659.25, 987.77, 0.14, 0.044, { category: 'fanfare', wave: 'sine', noJitter: true });
+          playTone(659.25, 987.77, 0.14, 0.044, _OPT_FANFARE_SINE);
         } catch (_) {}
       }, 85);
       return true;
@@ -928,12 +935,12 @@
     playGrazeElectricArcBurst: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
-      playTone(1174.66, 1760.0, 0.09, 0.042, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      playTone(1174.66, 1760.0, 0.09, 0.042, _OPT_FANFARE_TRI);
       setTimeout(function () {
         try {
           const s2 = getState();
           if (!s2 || s2.paused || (s2.settings && s2.settings.sfxOn === false) || s2.ecoMode) return;
-          playTone(1567.98, 2349.32, 0.11, 0.036, { category: 'fanfare', wave: 'sine', noJitter: true });
+          playTone(1567.98, 2349.32, 0.11, 0.036, _OPT_FANFARE_SINE);
         } catch (_) {}
       }, 55);
       return true;
@@ -943,8 +950,8 @@
     playDashWindWhoosh: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
-      playTone(780, 310, 0.12, 0.044, { category: 'fanfare', wave: 'triangle', noJitter: true });
-      playTone(1320, 880, 0.09, 0.028, { category: 'fanfare', wave: 'sine', noJitter: true });
+      playTone(780, 310, 0.12, 0.044, _OPT_FANFARE_TRI);
+      playTone(1320, 880, 0.09, 0.028, _OPT_FANFARE_SINE);
       return true;
     },
     dashWindWhooshReady: true,
@@ -952,12 +959,12 @@
     playKill1000TriumphChord: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
-      playTone(130.8, 130.8, 0.34, 0.055, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      playTone(130.8, 130.8, 0.34, 0.055, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(196.0, 196.0, 0.28, 0.045, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(196.0, 196.0, 0.28, 0.045, _OPT_FANFARE_SINE); } catch (_) {}
       }, 70);
       setTimeout(function () {
-        try { playTone(261.6, 261.6, 0.32, 0.042, { category: 'fanfare', wave: 'triangle', noJitter: true }); } catch (_) {}
+        try { playTone(261.6, 261.6, 0.32, 0.042, _OPT_FANFARE_TRI); } catch (_) {}
       }, 140);
       return true;
     },
@@ -966,12 +973,12 @@
     playBossKillVictoryTail: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
-      playTone(261.6, 261.6, 0.28, 0.05, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      playTone(261.6, 261.6, 0.28, 0.05, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(329.6, 329.6, 0.28, 0.046, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(329.6, 329.6, 0.28, 0.046, _OPT_FANFARE_SINE); } catch (_) {}
       }, 65);
       setTimeout(function () {
-        try { playTone(523.3, 523.3, 0.36, 0.044, { category: 'fanfare', wave: 'triangle', noJitter: true }); } catch (_) {}
+        try { playTone(523.3, 523.3, 0.36, 0.044, _OPT_FANFARE_TRI); } catch (_) {}
       }, 135);
       return true;
     },
@@ -980,9 +987,9 @@
     playBoss10Heartbeat: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
-      playTone(92, 62, 0.11, 0.055, { category: 'fanfare', wave: 'sine', noJitter: true });
+      playTone(92, 62, 0.11, 0.055, _OPT_FANFARE_SINE);
       setTimeout(function () {
-        try { playTone(110, 70, 0.10, 0.048, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(110, 70, 0.10, 0.048, _OPT_FANFARE_SINE); } catch (_) {}
       }, 130);
       return true;
     },
@@ -995,9 +1002,9 @@
     playKill1500BellChord: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
-      playTone(587.3, 587.3, 0.16, 0.045, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      playTone(587.3, 587.3, 0.16, 0.045, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(880.0, 880.0, 0.24, 0.042, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(880.0, 880.0, 0.24, 0.042, _OPT_FANFARE_SINE); } catch (_) {}
       }, 65);
       return true;
     },
@@ -1007,9 +1014,9 @@
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       const base = milestone >= 500 ? 293.66 : (milestone >= 300 ? 246.94 : 220.0);
-      playTone(base, base * 1.5, 0.14, 0.048, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      playTone(base, base * 1.5, 0.14, 0.048, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(base * 2.0, base * 2.0, 0.18, 0.036, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(base * 2.0, base * 2.0, 0.18, 0.036, _OPT_FANFARE_SINE); } catch (_) {}
       }, 55);
       return true;
     },
@@ -1018,9 +1025,9 @@
     playGrazeChain10Spark: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
-      playTone(1046.5, 1568.0, 0.09, 0.038, { category: 'fanfare', wave: 'sine', noJitter: true });
+      playTone(1046.5, 1568.0, 0.09, 0.038, _OPT_FANFARE_SINE);
       setTimeout(function () {
-        try { playTone(1318.5, 1760.0, 0.08, 0.030, { category: 'fanfare', wave: 'triangle', noJitter: true }); } catch (_) {}
+        try { playTone(1318.5, 1760.0, 0.08, 0.030, _OPT_FANFARE_TRI); } catch (_) {}
       }, 45);
       return true;
     },
@@ -1029,12 +1036,12 @@
     playFusionTriadChime: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
-      playTone(523.25, 523.25, 0.14, 0.044, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      playTone(523.25, 523.25, 0.14, 0.044, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(659.25, 659.25, 0.15, 0.040, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(659.25, 659.25, 0.15, 0.040, _OPT_FANFARE_SINE); } catch (_) {}
       }, 60);
       setTimeout(function () {
-        try { playTone(783.99, 1046.5, 0.22, 0.042, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(783.99, 1046.5, 0.22, 0.042, _OPT_FANFARE_SINE); } catch (_) {}
       }, 125);
       return true;
     },
@@ -1054,9 +1061,9 @@
     playMagnetPullSweep: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
-      playTone(330.0, 987.77, 0.24, 0.036, { category: 'fanfare', wave: 'sine', noJitter: true });
+      playTone(330.0, 987.77, 0.24, 0.036, _OPT_FANFARE_SINE);
       setTimeout(function () {
-        try { playTone(659.25, 1318.5, 0.16, 0.028, { category: 'fanfare', wave: 'triangle', noJitter: true }); } catch (_) {}
+        try { playTone(659.25, 1318.5, 0.16, 0.028, _OPT_FANFARE_TRI); } catch (_) {}
       }, 90);
       return true;
     },
@@ -1065,12 +1072,12 @@
     playRevivePurifyChord: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
-      playTone(587.33, 587.33, 0.14, 0.042, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      playTone(587.33, 587.33, 0.14, 0.042, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(739.99, 880.0, 0.16, 0.038, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(739.99, 880.0, 0.16, 0.038, _OPT_FANFARE_SINE); } catch (_) {}
       }, 55);
       setTimeout(function () {
-        try { playTone(1174.66, 1174.66, 0.24, 0.036, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(1174.66, 1174.66, 0.24, 0.036, _OPT_FANFARE_SINE); } catch (_) {}
       }, 120);
       return true;
     },
@@ -1116,9 +1123,9 @@
     playDashWindChime: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
-      playTone(520.0, 1040.0, 0.12, 0.032, { category: 'fanfare', wave: 'sine', noJitter: true });
+      playTone(520.0, 1040.0, 0.12, 0.032, _OPT_FANFARE_SINE);
       setTimeout(function () {
-        try { playTone(1318.5, 1568.0, 0.08, 0.022, { category: 'fanfare', wave: 'triangle', noJitter: true }); } catch (_) {}
+        try { playTone(1318.5, 1568.0, 0.08, 0.022, _OPT_FANFARE_TRI); } catch (_) {}
       }, 40);
       return true;
     },
@@ -1128,9 +1135,9 @@
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       const hi = Number(tier) >= 150;
-      playTone(hi ? 987.77 : 783.99, hi ? 1479.98 : 1174.66, 0.12, 0.036, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      playTone(hi ? 987.77 : 783.99, hi ? 1479.98 : 1174.66, 0.12, 0.036, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(hi ? 1567.98 : 1318.51, hi ? 1975.53 : 1567.98, 0.14, 0.028, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(hi ? 1567.98 : 1318.51, hi ? 1975.53 : 1567.98, 0.14, 0.028, _OPT_FANFARE_SINE); } catch (_) {}
       }, 48);
       return true;
     },
@@ -1140,9 +1147,9 @@
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       const hi = Number(lv) >= 20;
-      playTone(hi ? 659.25 : 523.25, hi ? 987.77 : 783.99, 0.16, 0.040, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      playTone(hi ? 659.25 : 523.25, hi ? 987.77 : 783.99, 0.16, 0.040, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(hi ? 1318.51 : 1046.5, hi ? 1567.98 : 1318.51, 0.20, 0.032, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(hi ? 1318.51 : 1046.5, hi ? 1567.98 : 1318.51, 0.20, 0.032, _OPT_FANFARE_SINE); } catch (_) {}
       }, 65);
       return true;
     },
@@ -1174,9 +1181,9 @@
     playRelicAcquireChime: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
-      playTone(587.33, 880.0, 0.15, 0.038, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      playTone(587.33, 880.0, 0.15, 0.038, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(880.0, 1174.66, 0.18, 0.030, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(880.0, 1174.66, 0.18, 0.030, _OPT_FANFARE_SINE); } catch (_) {}
       }, 60);
       return true;
     },
@@ -1186,9 +1193,9 @@
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       const shift = Math.min(4, Math.max(0, Number(stageNum || 2) - 2)) * 28;
-      playTone(440 + shift, 659.25 + shift, 0.14, 0.036, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      playTone(440 + shift, 659.25 + shift, 0.14, 0.036, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(659.25 + shift, 987.77 + shift, 0.18, 0.030, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(659.25 + shift, 987.77 + shift, 0.18, 0.030, _OPT_FANFARE_SINE); } catch (_) {}
       }, 65);
       return true;
     },
@@ -1630,7 +1637,7 @@
         setTimeout(function () {
           try {
             if (isEnrage) {
-              playTone(622.25, 440, 0.16, hiVol, { category: 'alert', wave: 'sawtooth', noJitter: true });
+              playTone(622.25, 440, 0.16, hiVol, _OPT_ALERT_SAW);
               setTimeout(function () { try { playTone(880, 587.33, 0.12, hiVol * 0.85, { category: 'alert', wave: 'triangle', noJitter: true }); } catch (_) {} }, 55);
             } else {
               playTone(isBreak ? 523.25 : 440, isBreak ? 783.99 : 659.25, 0.14, hiVol, { category: 'fanfare', wave: 'sawtooth', noJitter: true });
@@ -1658,7 +1665,7 @@
           : (arch === 'zone' ? { f1: 293.66, f2: 440.0, wave: 'triangle' } : { f1: 440.0, f2: 659.25, wave: 'triangle' });
         playTone(cfg.f1, cfg.f1 * 1.03, 0.09, vol, { category: 'fanfare', wave: cfg.wave, noJitter: true });
         setTimeout(function () {
-          try { playTone(cfg.f2, cfg.f2 * 1.04, 0.11, vol * 0.9, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+          try { playTone(cfg.f2, cfg.f2 * 1.04, 0.11, vol * 0.9, _OPT_FANFARE_SINE); } catch (_) {}
         }, 36);
         return { played: true, arch: arch || 'summon', muted: false, zeroDom: true };
       } catch (_) { return { played: false, zeroDom: true }; }
@@ -1674,14 +1681,43 @@
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
         if (st && st.settings && st.settings.sfxOn === false) return { played: true, muted: true, zeroDom: true };
         const vol = (st && st.settings && st.settings.powerSave) ? 0.009 : 0.022;
-        playTone(880.0, 932.3, 0.065, vol, { category: 'fanfare', wave: 'sine', noJitter: true });
+        playTone(880.0, 932.3, 0.065, vol, _OPT_FANFARE_SINE);
         setTimeout(function () {
-          try { playTone(1108.73, 1174.66, 0.075, vol * 0.9, { category: 'fanfare', wave: 'triangle', noJitter: true }); } catch (_) {}
+          try { playTone(1108.73, 1174.66, 0.075, vol * 0.9, _OPT_FANFARE_TRI); } catch (_) {}
         }, 32);
         setTimeout(function () {
-          try { playTone(1318.51, 1396.91, 0.095, vol * 0.85, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+          try { playTone(1318.51, 1396.91, 0.095, vol * 0.85, _OPT_FANFARE_SINE); } catch (_) {}
         }, 68);
         return { played: true, muted: false, zeroDom: true };
+      } catch (_) { return { played: false, zeroDom: true }; }
+    };
+    let lastClimaxChordAt = 0;
+    apiX.climaxRitualAudioReady = true;
+    apiX.playClimaxRitualChord = function (kind, forceBypass) {
+      try {
+        const now = Date.now();
+        if (!forceBypass && (now - lastClimaxChordAt) < 750) return { played: false, throttled: true, zeroDom: true };
+        lastClimaxChordAt = now;
+        const st = getState();
+        if (st && st.ecoMode && !forceBypass) return { played: false, ecoGated: true, zeroDom: true };
+        if (st && st.settings && st.settings.sfxOn === false) return { played: true, muted: true, zeroDom: true };
+        const isBoss = kind === 'boss_kill';
+        const isBreak = kind === 'boss_break';
+        const vol = (st && st.settings && st.settings.powerSave) ? 0.045 : 0.075;
+        // Sub-bass anchor drop for Hades/VS weight
+        playTone(isBoss ? 110 : 130.81, isBoss ? 48 : 65.41, isBoss ? 0.28 : 0.18, vol * 1.05, { category: 'fanfare', wave: 'triangle', noJitter: true });
+        // Ascending heroic 4-note arpeggio (D major for boss kill, C major for fusion)
+        const notes = isBoss ? [587.33, 739.99, 880.0, 1174.66] : (isBreak ? [440.0, 554.37, 659.25] : [523.25, 659.25, 783.99, 1046.5]);
+        for (let i = 0; i < notes.length; i++) {
+          const hz = notes[i];
+          const delay = 45 + i * 75;
+          setTimeout(function () {
+            try {
+              playTone(hz, hz * 1.015, i === notes.length - 1 ? 0.24 : 0.11, vol * (i === notes.length - 1 ? 1.0 : 0.85), i % 2 === 0 ? _OPT_FANFARE_SINE : _OPT_FANFARE_TRI);
+            } catch (_) {}
+          }, delay);
+        }
+        return { played: true, kind: kind || 'fusion', notes: notes.length, muted: false, zeroDom: true };
       } catch (_) { return { played: false, zeroDom: true }; }
     };
     window.__svAudioFeedback = apiX;

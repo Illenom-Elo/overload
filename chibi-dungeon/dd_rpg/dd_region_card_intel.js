@@ -88,7 +88,7 @@
 
   function computeRegionIntel(region, ctx) {
     ctx = ctx || {};
-    var lang = ctx.lang === 'en' ? 'en' : 'zh';
+    var lang = (ctx.lang === 'en' || (ctx.state && ctx.state.lang === 'en')) ? 'en' : 'zh';
     var recTier = (region && region.recommendedTier) || 'apprentice';
     var selDiff = ctx.selectedDiffId || 'apprentice';
     var recOrd = TIER_ORDER[recTier] != null ? TIER_ORDER[recTier] : 0;
@@ -100,10 +100,20 @@
     var torchDrainPct = Math.round((torchMod - 1) * 100);
 
     var bosses = Array.isArray(region && region.bosses) ? region.bosses : [];
+    var mById = (ctx.monsterById && typeof ctx.monsterById === 'object') ? ctx.monsterById : ((root && root.DD_MONSTER_BY_ID) || null);
+    if (!mById && root && Array.isArray(root.DD_MONSTERS)) {
+      mById = {};
+      for (var mi = 0; mi < root.DD_MONSTERS.length; mi++) {
+        var mm = root.DD_MONSTERS[mi];
+        if (mm && mm.id) mById[mm.id] = mm;
+      }
+    }
     var bossNames = [];
     for (var i = 0; i < Math.min(3, bosses.length); i++) {
       var b = bosses[i];
-      var bn = lang === 'en' ? (b.en_name || b.zh_name || b.id) : (b.zh_name || b.en_name || b.id);
+      var mRef = (mById && b && b.id && Object.prototype.hasOwnProperty.call(mById, b.id)) ? mById[b.id] : null;
+      var enBoss = (b && b.en_name) || (mRef && mRef.en_name) || '';
+      var bn = lang === 'en' ? (enBoss || b.zh_name || b.id) : (b.zh_name || enBoss || b.id);
       if (bn) bossNames.push(bn);
     }
 
@@ -115,10 +125,13 @@
       regionSets.push({
         id: st.id,
         zh: st.zh || st.en || st.id,
+        en: st.en || st.nameEn || st.zh || st.id,
         elem: st.elem || '',
         elemIcon: ELEM_ICONS[st.elem] || '✨',
         desc: st.desc || '',
+        descEn: st.descEn || '',
         setProcZh: (st.setProc && st.setProc.zh) ? st.setProc.zh : '',
+        setProcEn: (st.setProc && st.setProc.en) ? st.setProc.en : '',
       });
     }
 
@@ -175,9 +188,10 @@
     var setsLine = '';
     if (intel.regionSets.length > 0) {
       var pills = intel.regionSets.map(function (st) {
-        var tip = st.desc || st.setProcZh || st.zh;
+        var label = en ? (st.en || st.zh) : st.zh;
+        var tip = en ? (st.descEn || st.setProcEn || label) : (st.desc || st.setProcZh || st.zh);
         return '<span class="dd-ri-set-pill" title="' + escHtml(tip) + '">' +
-          st.elemIcon + ' ' + escHtml(st.zh) +
+          st.elemIcon + ' ' + escHtml(label) +
         '</span>';
       }).join('');
       setsLine =
@@ -236,7 +250,7 @@
     var equipById = opts.equipById || (typeof root.DD_EQUIP_BY_ID !== 'undefined' ? root.DD_EQUIP_BY_ID : null);
     var diffSel = document.getElementById('mapDiffSelect');
     var selectedDiffId = (diffSel && diffSel.value) || 'apprentice';
-    var lang = (state && state.lang === 'en') ? 'en' : 'zh';
+    var lang = ((state && state.lang === 'en') || (root && root.__DD_LANG__ === 'en') || (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || ''))) ? 'en' : 'zh';
 
     var regById = {};
     for (var i = 0; i < regions.length; i++) {

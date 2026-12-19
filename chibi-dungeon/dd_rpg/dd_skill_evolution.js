@@ -247,7 +247,7 @@
           "chance": 110
         }
       },
-      "desc": "【结构突变】裂地冲锋撞从空中俯冲砸地切换「接地形态」，改写为前排双格重砸眩晕但自身解除近战免疫。",
+      "desc": "【结构突变】破阵龙冲从空中俯冲砸地切换「接地形态」，改写为前排双格重砸眩晕但自身解除近战免疫。",
       "addEff": {
         "type": "struct_dragon_s1_meteor_dive",
         "structKind": "stance_shift",
@@ -255,7 +255,7 @@
       },
       "passive": {
         "zh": "俯冲砸地态·构型",
-        "desc": "【结构突变】裂地冲锋撞从空中俯冲砸地切换「接地形态」，改写为前排双格重砸眩晕但自身解除近战免疫。",
+        "desc": "【结构突变】破阵龙冲从空中俯冲砸地切换「接地形态」，改写为前排双格重砸眩晕但自身解除近战免疫。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "burn"
@@ -314,7 +314,7 @@
           "chance": 115
         }
       },
-      "desc": "【结构突变】巨龙震地吼强制打乱敌方全体1–4号站位顺序，并打断所有后排蓄力预警。",
+      "desc": "【结构突变】震狱龙啸强制打乱敌方全体1–4号站位顺序，并打断所有后排蓄力预警。",
       "addEff": {
         "type": "struct_dragon_s1_roar_scatter",
         "structKind": "rank_disrupt",
@@ -322,7 +322,7 @@
       },
       "passive": {
         "zh": "龙威碎阵吼·构型",
-        "desc": "【结构突变】巨龙震地吼强制打乱敌方全体1–4号站位顺序，并打断所有后排蓄力预警。",
+        "desc": "【结构突变】震狱龙啸强制打乱敌方全体1–4号站位顺序，并打断所有后排蓄力预警。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "burn"
@@ -2275,7 +2275,7 @@
       "☄️ 俯冲接地 双砸",
       "💫 前排眩晕破阵"
     ],
-    "loopShort": "【陨星俯冲】裂地冲锋撞自高空砸地切换接地态，前排双格重砸眩晕并引爆脚下熔岩格",
+    "loopShort": "【陨星俯冲】破阵龙冲自高空砸地切换接地态，前排双格重砸眩晕并引爆脚下熔岩格",
     "tradeoffShort": "代价：俯冲砸地震裂鳞甲，护甲-5",
     "tradeoffMods": {
       "prot": -5
@@ -2302,7 +2302,7 @@
       "🐉 全排洗牌 1-4位",
       "🛑 打断后排蓄力"
     ],
-    "loopShort": "【龙威震阵】巨龙震地吼强制打乱敌方1-4号全体站位顺序，并当场打断后排蓄力预警",
+    "loopShort": "【龙威震阵】震狱龙啸强制打乱敌方1-4号全体站位顺序，并当场打断后排蓄力预警",
     "tradeoffShort": "代价：龙威咆哮碎阵回气，速度-2",
     "tradeoffMods": {
       "spd": -2
@@ -3160,17 +3160,17 @@
     const aw = (Array.isArray(heroS2List) && heroS2List[bIdx]) ? heroS2List[bIdx] : null;
     if (aw) {
       const en = _isEvoS2En();
-      const title = en ? _s2TitleEn(aw.id) : aw.zh;
+      const title = en ? (aw.en || aw.nameEn || _s2TitleEn(aw.id)) : aw.zh;
       const primKey = aw.primitive || 'structural_mutation';
-      const desc = en ? (_S2_PRIM_EN[primKey] || _S2_PRIM_EN.structural_mutation) : aw.desc;
-      const syn = en ? ('Synergy: ' + title + ' chains with Stage-1 mutation.') : (aw.synergyHook || '');
+      const desc = en ? (aw.descEn || _S2_PRIM_EN[primKey] || _S2_PRIM_EN.structural_mutation) : aw.desc;
+      const syn = en ? (aw.synergyHookEn || ('Synergy: ' + title + ' chains with Stage-1 mutation.')) : (aw.synergyHook || '');
       return {
         idx: bIdx,
         key: aw.id,
         evoBranch: base.evoBranch,
         suffix: en ? (' · ' + title) : ('·' + aw.zh),
         tag: title,
-        icon: aw.icon || '✦',
+        icon: aw.icon || '★',
         kitTag: desc,
         synergyHook: syn,
         primitive: primKey,
@@ -3182,13 +3182,16 @@
     const mat = (global && global.DDHeroEvoMatrix && global.DDHeroEvoMatrix.HERO_EVO_MATRIX) || null;
     const hEntry = (mat && heroId && Object.prototype.hasOwnProperty.call(mat, heroId)) ? mat[heroId] : null;
     const br = hEntry ? hEntry[base.evoBranch] : null;
+    const enFb = _isEvoS2En();
+    const brName = br ? (enFb ? (br.nameEn || br.name) : br.name) : '';
+    const brDesc = br ? (enFb ? (br.descEn || br.desc) : br.desc) : '';
     return {
       idx: bIdx,
       key: br && br.id ? (br.id + '_' + bIdx) : (String(heroId || 'hero') + '_' + base.key),
       evoBranch: base.evoBranch,
-      suffix: br && br.name ? ('·' + br.name) : base.suffix,
-      tag: br && br.name ? br.name : base.tag,
-      kitTag: br && br.desc ? br.desc : base.kitTag,
+      suffix: brName ? (enFb ? (' · ' + brName) : ('·' + brName)) : base.suffix,
+      tag: brName || base.tag,
+      kitTag: brDesc || base.kitTag,
       synergyHook: '',
       primitive: 'structural_mutation',
       rule: {},
@@ -3251,6 +3254,60 @@
     block: '格挡盾(-45%伤)',
   };
 
+  const SCOPE_EN = {
+    single: 'Single',
+    front2: 'Enemy Front (1-2)',
+    back2: 'Enemy Back (3-4)',
+    front_and_back: 'Front & Back',
+    pierce_1_2: 'Pierce (1-2)',
+    pierce_1_3: 'Pierce (1-3)',
+    pierce_2_4: 'Pierce (2-4)',
+    all: 'All Enemies',
+    all_enemies: 'All Enemies',
+    all_allies: 'All Allies',
+    ally: 'Single Ally',
+    self: 'Self',
+    random: 'Random Target',
+  };
+
+  const EFF_EN = {
+    armorPierce: 'Armor Pierce',
+    sunder: 'Sunder',
+    mark: 'Mark',
+    deStealth: 'De-Stealth',
+    purgeBuffs: 'Purge Buffs',
+    detonateDot: 'Detonate DoT',
+    spreadElements: 'Spread Elements',
+    riposte: 'Riposte',
+    guard: 'Guard Ally',
+    stealth: 'Stealth',
+    cloneEcho: 'Clone Echo',
+    cureDots: 'Cure DoTs',
+    stressHeal: 'Stress Relief',
+    lifesteal: 'Lifesteal',
+    bonusVsMarked: 'Bonus vs Marked',
+    bonusVsBoss: 'Bonus vs Boss',
+    burn: 'Burn',
+    blight: 'Blight',
+    bleed: 'Bleed',
+    freeze: 'Freeze',
+    shock: 'Shock',
+    curse: 'Curse',
+    void: 'Void',
+    pull: 'Pull',
+    push: 'Push',
+    shuffle: 'Shuffle',
+    buff: 'Stat Buff',
+    heal: 'Heal',
+    vulnerable: 'Vulnerable (+25% DMG)',
+    thorns: 'Thorns',
+    blind: 'Blind (-25 ACC)',
+    grievous: 'Grievous (-45% Heal)',
+    haste: 'Haste (+4 SPD)',
+    slow: 'Slow (-3 SPD)',
+    block: 'Block (-45% DMG)',
+  };
+
   function ensureEvolutionFields(hero) {
     if (!hero) return hero;
     if (!hero.skillUseCounts || typeof hero.skillUseCounts !== 'object') hero.skillUseCounts = {};
@@ -3294,7 +3351,7 @@
       tradeoffShort: effMech.tradeoffZh,
       tradeoffMods: Object.assign({}, activeTradeoffMods),
       s2Synergy: (s2Obj && s2Obj.synergyHook)
-        ? `【${s2Obj.zh || '二阶'}联动】${s2Obj.synergyHook}`
+        ? (_isEvoS2En() ? `[${s2Obj.tag || 'Stage 2'} Synergy] ${s2Obj.synergyHook}` : `【${s2Obj.zh || '二阶'}联动】${s2Obj.synergyHook}`)
         : ((kIdx != null && STAGE2_SYNERGY_BY_KEYSTONE[kIdx]) ? STAGE2_SYNERGY_BY_KEYSTONE[kIdx](effBadge) : ''),
     });
     const n2 = (s2Idx === null || s2Idx === undefined || s2Idx === '') ? NaN : Number(s2Idx);
@@ -3347,7 +3404,7 @@
       structKind: s1.structKind,
       targetSkillIdx: s1.targetSkillIdx,
       mutation: s1.mutation,
-      desc: s2.synergyHook ? `【二阶觉醒】${s2.kitTag}` : `${s1.desc} ｜ ${s2.kitTag}`,
+      desc: s2.synergyHook ? (_isEvoS2En() ? `[Stage 2] ${s2.kitTag}` : `【二阶觉醒】${s2.kitTag}`) : `${s1.desc} ｜ ${s2.kitTag}`,
       stage2Id: s2.branchId,
       stage2Rule: s2.rule || {},
       evoBranch: s2.evoBranch || 'branchA',
@@ -3379,7 +3436,7 @@
     const exists = effList.find(e => e && e.type === eff.type && (!eff.stat || e.stat === eff.stat));
     if (exists) return false;
     effList.push(Object.assign({}, eff));
-    if (addedLabels) addedLabels.push(EFF_ZH[eff.type] || (eff.type === 'evo_qualitative_branch' ? '二阶质变分支' : eff.type));
+    if (addedLabels) addedLabels.push(_isEvoS2En() ? (EFF_EN[eff.type] || (eff.type === 'evo_qualitative_branch' ? 'Stage-2 Mutation' : eff.type)) : (EFF_ZH[eff.type] || (eff.type === 'evo_qualitative_branch' ? '二阶质变分支' : eff.type)));
     return true;
   }
 
@@ -3762,27 +3819,29 @@
       }
 
       // Compute concise structural diff tags for this skill
+      const _enCh = _isEvoS2En();
       const evoChanges = [];
       const newScope = cloned.targetScope || 'single';
       if (newScope !== origScope) {
-        evoChanges.push(`目标:${SCOPE_ZH[origScope] || origScope}→${SCOPE_ZH[newScope] || newScope}`);
+        evoChanges.push(_enCh ? `Target:${SCOPE_EN[origScope] || origScope}→${SCOPE_EN[newScope] || newScope}` : `目标:${SCOPE_ZH[origScope] || origScope}→${SCOPE_ZH[newScope] || newScope}`);
       }
       if (!_sameRanks(cloned.fromRanks, origFrom)) {
-        evoChanges.push(cloned.fromRanks.length === 4 ? '站位:全1-4位可放' : `站位:位${cloned.fromRanks.join('')}`);
+        evoChanges.push(_enCh ? (cloned.fromRanks.length === 4 ? 'Pos:Any R1-4' : `Pos:R${cloned.fromRanks.join('')}`) : (cloned.fromRanks.length === 4 ? '站位:全1-4位可放' : `站位:位${cloned.fromRanks.join('')}`));
       }
       if (newScope === origScope && !_sameRanks(cloned.targetRanks, origTargets)) {
-        evoChanges.push(cloned.targetRanks.length === 4 ? '射程:全1-4位' : `射程:位${cloned.targetRanks.join('')}`);
+        evoChanges.push(_enCh ? (cloned.targetRanks.length === 4 ? 'Range:Any R1-4' : `Range:R${cloned.targetRanks.join('')}`) : (cloned.targetRanks.length === 4 ? '射程:全1-4位' : `射程:位${cloned.targetRanks.join('')}`));
       }
       if ((cloned.cooldown || 0) !== origCd) {
-        evoChanges.push(`冷却:${origCd}→${cloned.cooldown || 0}`);
+        evoChanges.push(_enCh ? `CD:${origCd}→${cloned.cooldown || 0}` : `冷却:${origCd}→${cloned.cooldown || 0}`);
       }
       if (cloned.element && cloned.element !== origElem) {
         const _ELEM_ZH = { burn: '灼烧', fire: '灼烧', sunder: '破甲', curse: '诅咒', bleed: '流血', void: '虚空', blight: '剧毒', poison: '剧毒', shock: '感电', thunder: '感电', freeze: '冰冻', ice: '冰冻' };
-        evoChanges.push(`元素:${_ELEM_ZH[cloned.element] || cloned.element}`);
+        const _ELEM_EN = { burn: 'Burn', fire: 'Burn', sunder: 'Sunder', curse: 'Curse', bleed: 'Bleed', void: 'Void', blight: 'Blight', poison: 'Blight', shock: 'Shock', thunder: 'Shock', freeze: 'Freeze', ice: 'Freeze' };
+        evoChanges.push(_enCh ? `Elem:${_ELEM_EN[cloned.element] || cloned.element}` : `元素:${_ELEM_ZH[cloned.element] || cloned.element}`);
       }
       if (addedEffLabels.length) {
-        const uniq = Array.from(new Set(addedEffLabels.map(l => (/^struct_/i.test(String(l || '')) || String(l || '').startsWith('【结构突变】')) ? `专属突变(${(spec.branchHook && spec.branchHook.roleTag) || spec.zh || '原语'})` : l))).slice(0, 3);
-        evoChanges.push(`新增:${uniq.join('·')}`);
+        const uniq = Array.from(new Set(addedEffLabels.map(l => (/^struct_/i.test(String(l || '')) || String(l || '').startsWith('【结构突变】')) ? (_enCh ? 'Signature Mutation' : `专属突变(${(spec.branchHook && spec.branchHook.roleTag) || spec.zh || '原语'})`) : l))).slice(0, 3);
+        evoChanges.push(_enCh ? `Added:${uniq.join(' · ')}` : `新增:${uniq.join('·')}`);
       }
 
       cloned.evoChanges = evoChanges;

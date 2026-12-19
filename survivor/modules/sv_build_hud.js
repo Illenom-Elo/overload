@@ -113,7 +113,7 @@
       transition: width 220ms ease;
     }
     @media (max-width: 900px), (pointer: coarse) {
-      #svBuildHudBtn { min-height: 40px; padding: 6px 12px; }
+      #svBuildHudBtn { min-width: 44px; min-height: 44px; padding: 6px 12px; }
     }
     @media (max-height: 460px) {
       #svBuildHudPanel { max-height: calc(100vh - 156px); overflow-y: auto; pointer-events: auto; }
@@ -613,7 +613,7 @@
     window.__svBuildHud.renderOneAwayTag = function (ownedIds) {
       const panel = _bhGetEl('svBuildHudPanel');
       if (!panel) return false;
-      let tag = document.getElementById('svBuildOneAwayTag');
+      let tag = _bhGetEl('svBuildOneAwayTag');
       const hint = window.__svBuildHud.getOneAwayFusionHint(ownedIds);
       if (!hint) {
         if (tag) tag.style.display = 'none';
@@ -635,7 +635,7 @@
         const panel = _bhGetEl('svBuildHudPanel');
         if (!panel) return { rendered: false, count: 0 };
         const list = (Array.isArray(entries) ? entries : []).filter((e) => e && e.name);
-        let box = document.getElementById('svBuildDpsShareList');
+        let box = _bhGetEl('svBuildDpsShareList');
         if (!list.length) {
           if (box) box.style.display = 'none';
           return { rendered: false, count: 0 };
@@ -679,17 +679,17 @@
     window.__svBuildHud.pauseFusionRoadmapCardReady = true;
     window.__svBuildHud.renderPauseFusionRoadmapCard = function (weapons) {
       try {
-        const panel = document.querySelector('#pauseOverlay .panel') || _bhGetEl('pauseOverlay');
+        const _po = _bhGetEl('pauseOverlay'); const panel = (_po && _po.querySelector('.panel')) || _po;
         if (!panel) return { rendered: false, readOnly: true, count: 0 };
-        let card = document.getElementById('svPauseFusionRoadmap');
+        let card = _bhGetEl('svPauseFusionRoadmap');
         if (!card) {
           card = document.createElement('div');
           card.id = 'svPauseFusionRoadmap';
           card.setAttribute('data-readonly', 'true');
           card.style.cssText = 'margin:6px 0 4px;padding:7px 9px;border-radius:10px;background:rgba(15,23,42,0.72);border:1px solid rgba(110,243,197,0.32);text-align:left;max-width:100%;box-sizing:border-box;';
         }
-        const moreHost = document.getElementById('svPauseMoreStats');
-        const buildBox = document.getElementById('pauseBuildPanel');
+        const moreHost = _bhGetEl('svPauseMoreStats');
+        const buildBox = _bhGetEl('pauseBuildPanel');
         if (moreHost) {
           if (card.parentNode !== moreHost) moreHost.appendChild(card);
         } else if (buildBox && buildBox.parentNode === panel) {
@@ -819,7 +819,7 @@
         });
         nearList.sort(function (a, b) { return a.gap - b.gap; });
         // R350 [红队·减法]: Remove redundant #svM617PauseEvoGapStrip above pause title (covered by #svPauseFusionRoadmap)
-        const oldStrip = document.getElementById('svM617PauseEvoGapStrip');
+        const oldStrip = _bhGetEl('svM617PauseEvoGapStrip');
         if (oldStrip) oldStrip.remove();
         const summaryTxt = nearList.length === 0
           ? '🔥 进化规划：当前武器均在成长中，优先堆高核心主武冲刺满级融合'
@@ -860,7 +860,7 @@
         });
         const activeSets = Object.keys(setCounts).filter(function (id) { return setCounts[id] >= 2; }).length;
         const totalSetPieces = Object.keys(setCounts).reduce(function (acc, id) { return acc + setCounts[id]; }, 0);
-        let box = document.getElementById('svBuildCompactStatusStrip');
+        let box = _bhGetEl('svBuildCompactStatusStrip');
         if (!box) {
           box = document.createElement('div');
           box.id = 'svBuildCompactStatusStrip';

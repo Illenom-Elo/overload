@@ -2,7 +2,7 @@
 (function (global) {
   'use strict';
 
-  const CURRENT_VERSION = 'v5.43';
+  const CURRENT_VERSION = 'v6.0';
   const LS_SEEN_VER = 'dd_last_seen_ver_v1';
   const LS_FUNNEL = 'dd_local_funnel_v1';
   const SESSION_BOOT_TS = Date.now();
@@ -19,9 +19,28 @@
 
   const CHANGELOG_ENTRIES = [
     {
-      version: 'v5.43',
+      version: 'v6.0',
       tag: '最新',
       tagEn: 'Latest',
+      titleZh: '暗黑地牢哥特重绘、60 技能重命名与战斗定格/音效升级',
+      titleEn: 'Darkest Dungeon Gothic Icons, 60 Skills, Freeze-Frame & SFX Remaster',
+      itemsZh: [
+        '全面去 Emoji 化：为 12 英雄 × 60 技能、姿态胶囊与 4 项基础行动钮重绘统一暗黑地牢暗金手绘风 SVG 图标。',
+        '重构全部 60 个技能的中英文暗黑战斗命名，并支持老存档自动热同步。',
+        '升级英雄与怪物平等的暗黑地牢战斗定格与姿态切换，并重制暴击重低音、闪避破风与格挡金属交锋音效。',
+        '完成 1,440 周长线数值与营地正现金流平衡修复，以及深渊熔炉、图鉴、战利品与日常面板全量英文同步。'
+      ],
+      itemsEn: [
+        'Zero-Emoji Gothic Icons: unified dark-gold hand-drawn SVG icons for all 12 heroes x 60 skills, stance pills, and 4 base action buttons.',
+        'Renamed all 60 combat skills with crisp Darkest Dungeon ZH/EN titles and automatic legacy save hot-sync.',
+        'Upgraded Hero & Monster freeze-frame clash choreography with remastered CRIT bass drop, dodge air-whoosh, and metallic shield-block SFX.',
+        'Completed 1,440-week balance & positive cashflow overhaul plus full EN parity across Abyss Forge, Codex, Loot Summary, and Daily Hub.'
+      ]
+    },
+    {
+      version: 'v5.43',
+      tag: '历史',
+      tagEn: 'Archive',
       titleZh: '版本更新日志 & 本地匿名漏斗统计 + 三端视觉复检',
       titleEn: 'Changelog Modal, Local Anonymous Funnel & 3-Viewport QA',
       itemsZh: [

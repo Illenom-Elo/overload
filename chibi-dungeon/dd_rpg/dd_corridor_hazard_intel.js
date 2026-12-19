@@ -97,6 +97,7 @@
     let totalHpLoss = 0;
     let maxHeroLoss = 0;
     const atRiskHeroes = [];
+    const atRiskHeroesEn = [];
 
     for (let i = 0; i < party.length; i++) {
       const h = party[i];
@@ -110,6 +111,7 @@
       if (loss > maxHeroLoss) maxHeroLoss = loss;
       if (afterPct < 35 || afterStress >= 80) {
         atRiskHeroes.push(h.zh_name || h.en_name || 'Hero');
+        atRiskHeroesEn.push(h.en_name || h.name || h.zh_name || 'Hero');
       }
     }
 
@@ -119,7 +121,8 @@
       totalHpLoss,
       maxHeroLoss,
       stressGain: 10,
-      atRiskHeroes
+      atRiskHeroes,
+      atRiskHeroesEn
     };
   }
 
@@ -209,7 +212,8 @@
     }
     chips.push('<span class="dd-hazard-chip is-warn">🖐️ ' + (isEn ? ('Hand Dig: -12% HP (~' + info.totalHpLoss + ') & +10 Stress') : ('徒手代价：全队 -12% 生命（共约-' + info.totalHpLoss + ') · 压力 +10')) + '</span>');
     if (info.atRiskHeroes.length > 0) {
-      chips.push('<span class="dd-hazard-chip is-danger">⚠️ ' + (isEn ? ('At Risk: ' + esc(info.atRiskHeroes.join(', '))) : ('高危预警：' + esc(info.atRiskHeroes.join('、')))) + '</span>');
+      const riskEn = (Array.isArray(info.atRiskHeroesEn) && info.atRiskHeroesEn.length) ? info.atRiskHeroesEn : info.atRiskHeroes;
+      chips.push('<span class="dd-hazard-chip is-danger">⚠️ ' + (isEn ? ('At Risk: ' + esc(riskEn.join(', '))) : ('高危预警：' + esc(info.atRiskHeroes.join('、')))) + '</span>');
     }
     strip.innerHTML = chips.join('');
 

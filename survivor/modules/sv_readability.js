@@ -4,10 +4,20 @@
  * - Renders high-contrast white-core + neon-crimson warning halo over enemyBullets when clarity mode is active
  */
 (function () {
+  // R392 [红队·减法] BP-R391-2: Connected-node DOM cache eliminating 27 raw getElementById lookups
+  const _rdElCache = Object.create(null);
+  function _rdGetEl(id) {
+    const c = _rdElCache[id];
+    if (c && c.isConnected) return c;
+    const el = document.getElementById(id);
+    if (el && el.isConnected) _rdElCache[id] = el;
+    return el;
+  }
+  function _getClarityBtn() { return _rdGetEl('svClarityBtn'); }
   // M719 [红队·减法]: Fold module dynamic <style> into shared #svSharedModuleCss
   function _svCss(css) {
     if (typeof window.__svInjectCss === 'function') { window.__svInjectCss(css); return; }
-    let s = document.getElementById('svSharedModuleCss');
+    let s = _rdGetEl('svSharedModuleCss');
     if (!s) { s = document.createElement('style'); s.id = 'svSharedModuleCss'; (document.head || document.documentElement).appendChild(s); }
     s.textContent += '\n' + css;
   }
@@ -35,7 +45,7 @@
     if (_readCssInjected) return;
     _readCssInjected = true;
     _svCss(
-      '#svClarityBtn{position:fixed;left:12px;top:84px;z-index:8790;min-width:44px;min-height:40px;max-width:calc(100vw - 24px);padding:0 11px;border-radius:999px;border:1px solid rgba(110,243,197,0.45);background:rgba(12,14,34,0.85);color:#cbd5e1;font:600 11.5px/1 system-ui,sans-serif;cursor:pointer;display:none;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 12px rgba(0,0,0,0.4);backdrop-filter:blur(6px);}' + '@media(max-width:480px){#svClarityBtn{max-width:calc(100vw - 120px);}}' +
+      '#svClarityBtn{position:fixed;left:12px;top:84px;z-index:8790;min-width:44px;min-height:44px;max-width:calc(100vw - 24px);padding:0 11px;border-radius:999px;border:1px solid rgba(110,243,197,0.45);background:rgba(12,14,34,0.85);color:#cbd5e1;font:600 11.5px/1 system-ui,sans-serif;cursor:pointer;display:none;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 12px rgba(0,0,0,0.4);backdrop-filter:blur(6px);}' + '@media(max-width:480px){#svClarityBtn{max-width:calc(100vw - 120px);}}' +
       '#svClarityBtn.in-combat{display:flex;}' +
       '@keyframes svClarityGlow{0%,100%{box-shadow:0 4px 12px rgba(0,0,0,0.4),0 0 0 0 rgba(110,243,197,0.35);}50%{box-shadow:0 4px 12px rgba(0,0,0,0.4),0 0 10px 2px rgba(110,243,197,0.45);}}' +
       '#svClarityBtn.active{border-color:#6ef3c5;background:rgba(16,52,64,0.92);color:#ecfeff;animation:svClarityGlow 2.4s ease-in-out infinite;}' +
@@ -56,21 +66,21 @@
       + '#svFeedbackBtn:hover{opacity:1!important;}'
       + '}'
       + '@media (max-width:560px) and (min-height:500px){'
-      + '#svGrazePill{left:8px!important;top:auto!important;bottom:max(216px,calc(env(safe-area-inset-bottom,0px) + 212px))!important;transform:none!important;font-size:9.5px!important;padding:2px 7px!important;}'
+      + '#svGrazePill{left:8px!important;top:auto!important;bottom:max(326px,calc(env(safe-area-inset-bottom,0px) + 322px))!important;transform:none!important;font-size:9.5px!important;padding:2px 7px!important;}#hud #btnSpeed,#hud #btnEco,#btnSpeed,#btnEco{min-width:44px!important;min-height:44px!important;width:auto!important;max-width:none!important;flex-shrink:0!important;box-sizing:border-box!important;}'
       + '#hud .mobile-actions{margin-bottom:38px!important;}'
       + '#hudFps{display:none!important;}#svFeedbackBtn{right:6px!important;bottom:6px!important;min-width:36px!important;min-height:36px!important;padding:0 8px!important;font-size:10.5px!important;opacity:0.56;}'
       + '#toastBox{left:84px!important;right:108px!important;bottom:max(118px,calc(env(safe-area-inset-bottom,0px) + 114px))!important;max-width:calc(100vw - 192px)!important;}'
       + '}'
       + '@media (max-height:460px){'
       + '#svGrazePill{left:10px!important;top:64px!important;transform:none!important;font-size:9.5px!important;padding:2px 7px!important;}'
-      + '#svClarityBtn{top:auto!important;bottom:58px!important;left:108px!important;min-height:34px!important;padding:0 9px!important;font-size:10.5px!important;}'
-      + '#svBuildHudBtn{top:auto!important;bottom:58px!important;left:228px!important;min-height:34px!important;padding:0 9px!important;font-size:10.5px!important;}'
-      + '#svBuildHudPanel{top:auto!important;bottom:96px!important;left:108px!important;}'
+      + '#svClarityBtn{top:auto!important;bottom:58px!important;left:108px!important;min-width:44px!important;min-height:44px!important;padding:0 9px!important;font-size:10.5px!important;}'
+      + '#svBuildHudBtn{top:auto!important;bottom:58px!important;left:228px!important;min-width:44px!important;min-height:44px!important;padding:0 9px!important;font-size:10.5px!important;}'
+      + '#svBuildHudPanel{top:auto!important;bottom:106px!important;left:108px!important;}#hud #btnSpeed,#hud #btnEco,#btnSpeed,#btnEco{min-width:44px!important;min-height:44px!important;width:auto!important;max-width:none!important;flex-shrink:0!important;box-sizing:border-box!important;}'
       + '}');
   }
 
   function injectToggle() {
-    if (document.getElementById('svClarityBtn')) return;
+    if (_getClarityBtn()) return;
     const btn = document.createElement('button');
     btn.id = 'svClarityBtn';
     btn.type = 'button';
@@ -135,13 +145,13 @@
           btn.style.top = '';
         } else if (window.innerWidth <= 640) {
           let safeBottom = 76;
-          const bwR = document.getElementById('bossBarWrap');
+          const bwR = _rdGetEl('bossBarWrap');
           if (bwR && getComputedStyle(bwR).display !== 'none') {
             const bwr = bwR.getBoundingClientRect();
             if (bwr.height > 0) safeBottom = Math.max(safeBottom, bwr.bottom);
           }
-          const tutRoot = document.getElementById('tutRoot');
-          const tutCard = document.getElementById('tutCard');
+          const tutRoot = _rdGetEl('tutRoot');
+          const tutCard = _rdGetEl('tutCard');
           if (tutRoot && tutRoot.classList.contains('show') && tutCard) {
             const tr = tutCard.getBoundingClientRect();
             if (tr.height > 0) safeBottom = Math.max(safeBottom, tr.bottom);
@@ -151,7 +161,7 @@
             const hrr = hr.getBoundingClientRect();
             if (hrr.height > 0) safeBottom = Math.max(safeBottom, hrr.bottom);
           }
-          const em = document.getElementById('enemyModPill');
+          const em = _rdGetEl('enemyModPill');
           if (em && getComputedStyle(em).display !== 'none') {
             const emr = em.getBoundingClientRect();
             if (emr.height > 0) safeBottom = Math.max(safeBottom, emr.bottom);
@@ -160,8 +170,8 @@
         } else {
           btn.style.top = '84px';
           if (window.innerHeight > 460) {
-            const tutRootD = document.getElementById('tutRoot');
-            const tutCardD = document.getElementById('tutCard');
+            const tutRootD = _rdGetEl('tutRoot');
+            const tutCardD = _rdGetEl('tutCard');
             const hcD = document.querySelector('.hud-center');
             if (tutRootD && tutRootD.classList.contains('show') && tutCardD && hcD) {
               const hcr = hcD.getBoundingClientRect();
@@ -171,7 +181,7 @@
             }
           }
         }
-        const bBtnSync = document.getElementById('svBuildHudBtn');
+        const bBtnSync = _rdGetEl('svBuildHudBtn');
         if (bBtnSync && bBtnSync.classList.contains('in-combat')) {
           if (portraitBossDocked) {
             bBtnSync.style.top = '';
@@ -184,12 +194,12 @@
       }
     }
 
-    const hudMoreBtn = document.getElementById('btnHudMore');
+    const hudMoreBtn = _rdGetEl('btnHudMore');
     if (hudMoreBtn && !hudMoreBtn.dataset.svClarityBound) {
       hudMoreBtn.dataset.svClarityBound = '1';
       function syncClarityAndBuild() {
         syncBtn();
-        const bBtn = document.getElementById('svBuildHudBtn');
+        const bBtn = _rdGetEl('svBuildHudBtn');
         if (bBtn) {
           if (window.innerWidth <= 560 && window.innerHeight > 460) {
             bBtn.style.top = '';
@@ -216,7 +226,7 @@
         try { saveSettings(state.settings); } catch (_) {}
       }
       try {
-        let tip = document.getElementById('svClarityTip');
+        let tip = _rdGetEl('svClarityTip');
         if (!tip) {
           tip = document.createElement('span');
           tip.id = 'svClarityTip';
@@ -811,7 +821,7 @@
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
       const st = (typeof state !== 'undefined' && state) ? state : window.state;
       if (!st || st.mode !== 'play' || document.querySelector('.overlay.show')) return;
-      const btn = document.getElementById('svClarityBtn');
+      const btn = _getClarityBtn();
       if (btn) {
         btn.click();
         e.preventDefault();
@@ -839,7 +849,7 @@
         st.settings.allyVfxOpacity = allyVfxOpacity;
       }
       document.documentElement.style.setProperty('--sv-ally-vfx-opacity', String(allyVfxOpacity));
-      const btn = document.getElementById('svClarityBtn');
+      const btn = _getClarityBtn();
       if (btn) btn.setAttribute('data-ally-opacity', String(Math.round(allyVfxOpacity * 100)));
     } catch (_) {}
     return allyVfxOpacity;
@@ -860,11 +870,11 @@
   // RT185-C1: Inject mobile-tappable Ally VFX Opacity pill inside #pauseOverlay next to .ps-tac
   function syncPauseOpacityBtn() {
     try {
-      const pov = document.getElementById('pauseOverlay');
+      const pov = _rdGetEl('pauseOverlay');
       if (!pov || !pov.classList.contains('show')) return;
       const tacBtn = pov.querySelector('.ps-tac');
       if (!tacBtn || !tacBtn.parentElement) return;
-      let opBtn = document.getElementById('svPauseAllyOpacityBtn');
+      let opBtn = _rdGetEl('svPauseAllyOpacityBtn');
       if (!opBtn) {
         opBtn = document.createElement('button');
         opBtn.type = 'button';
@@ -886,17 +896,17 @@
   // RT310-S3 (M660) [红队·减法]: Consolidated 2 pause MutationObservers into 1 guarded observer on #pauseOverlay
   function bindPauseOpacityObserver() {
     // M702 [红队·减法]: Route #pauseOverlay watch through shared window.__svObserveDom (-1 MO)
-    const pov = document.getElementById('pauseOverlay');
+    const pov = _rdGetEl('pauseOverlay');
     if (pov && typeof window.__svObserveDom === 'function') {
       window.__svObserveDom(pov, { attributes: true, attributeFilter: ['class'] }, function () {
         if (_syncingPauseOp || !pov.classList.contains('show')) return;
-        if (document.getElementById('svPauseAllyOpacityBtn')) return;
+        if (_rdGetEl('svPauseAllyOpacityBtn')) return;
         _syncingPauseOp = true;
         try { syncPauseOpacityBtn(); } finally { _syncingPauseOp = false; }
       });
     }
     // RT186-C1: Long-press (420ms) on #svClarityBtn cycles Ally VFX Opacity in combat on mobile without extra HUD clutter
-    const cbtn = document.getElementById('svClarityBtn');
+    const cbtn = _getClarityBtn();
     if (cbtn && !cbtn._svLongPressBound) {
       cbtn._svLongPressBound = true;
       let lpTimer = null;
@@ -1006,7 +1016,7 @@
         const clarityOn = Boolean(o.clarityOn);
         const bullets = Math.max(0, Number(o.bulletCount || 0));
         const active = clarityOn || bullets >= 40 || Boolean(o.forcePreview);
-        let core = document.getElementById('svPlayerHitboxCoreGlow');
+        let core = _rdGetEl('svPlayerHitboxCoreGlow');
         if (!core) {
           core = document.createElement('div');
           core.id = 'svPlayerHitboxCoreGlow';
@@ -1021,7 +1031,7 @@
     }, pickupContrastBeaconReady: true, syncPickupBeaconHighlight: function (active, clarityOn) {
       try {
         const boost = Boolean(clarityOn || document.body.classList.contains('clarity-on'));
-        let el = document.getElementById('svPickupContrastBeacon');
+        let el = _rdGetEl('svPickupContrastBeacon');
         if (!active) {
           if (el) el.style.opacity = '0';
           return { active: false, clarityBoost: boost, pointerEvents: 'none' };
@@ -1044,7 +1054,7 @@
       try {
         const edge = (side === 'left' || side === 'right' || side === 'bottom') ? side : 'top';
         const boost = Boolean(clarityOn || document.body.classList.contains('clarity-on'));
-        let el = document.getElementById('svBossLaserEdgeWarn');
+        let el = _rdGetEl('svBossLaserEdgeWarn');
         if (!el) {
           el = document.createElement('div');
           el.id = 'svBossLaserEdgeWarn';
@@ -1074,7 +1084,7 @@
     }, sniperLaserAimAxisReady: true, triggerSniperAimAxis: function (angleDeg) {
     try {
       const deg = Number.isFinite(Number(angleDeg)) ? Number(angleDeg) : 0;
-      let axis = document.getElementById('svSniperAimAxis');
+      let axis = _rdGetEl('svSniperAimAxis');
       if (!axis) {
         axis = document.createElement('div');
         axis.id = 'svSniperAimAxis';
@@ -1097,7 +1107,7 @@
     let m600ShownRunId = -1;
     let m600HideTimer = null;
     function isTutOrOverlayVisibleM600() {
-      const tut = document.getElementById('tutCard');
+      const tut = _rdGetEl('tutCard');
       if (tut && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden') return true;
       return !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
     }
@@ -1108,14 +1118,14 @@
         const isForce = typeof forceCount === 'number';
         if (!isForce && m600ShownRunId === runId) return { shown: false, reason: 'already_shown' };
         if (isTutOrOverlayVisibleM600()) return { shown: false, suppressed: true, reason: 'tut_or_overlay' };
-        const clarityBtn = document.getElementById('svClarityBtn');
+        const clarityBtn = _getClarityBtn();
         const clarityOn = (clarityBtn && (clarityBtn.getAttribute('aria-pressed') === 'true' || (clarityBtn.textContent || '').includes(':开')));
         if (!isForce && clarityOn) return { shown: false, reason: 'already_on' };
         const bullets = st.eBullets || st.enemyBullets || [];
         const cnt = isForce ? forceCount : (Array.isArray(bullets) ? bullets.length : 0);
         if (cnt <= 220) return { shown: false, reason: 'below_threshold', count: cnt };
         m600ShownRunId = runId;
-        let pill = document.getElementById('svM600ClarityDensePill');
+        let pill = _rdGetEl('svM600ClarityDensePill');
         if (!pill) {
           pill = document.createElement('div');
           pill.id = 'svM600ClarityDensePill';
@@ -1148,9 +1158,9 @@
     function triggerBossEscapeSafeArc(angleDeg) {
       try {
         const deg = Number.isFinite(Number(angleDeg)) ? Math.round(Number(angleDeg)) : 90;
-        const clarityBtn = document.getElementById('svClarityBtn');
+        const clarityBtn = _getClarityBtn();
         const clarityOn = Boolean(clarityBtn && (clarityBtn.getAttribute('aria-pressed') === 'true' || (clarityBtn.textContent || '').includes(':开')));
-        let arc = document.getElementById('svM609BossSafeArc');
+        let arc = _rdGetEl('svM609BossSafeArc');
         if (!arc) {
           arc = document.createElement('div');
           arc.id = 'svM609BossSafeArc';
@@ -1186,16 +1196,16 @@
         const ratio = Number.isFinite(Number(hpRatioOverride))
           ? Number(hpRatioOverride)
           : (p && p.maxHp > 0 ? (Number(p.hp) / Number(p.maxHp)) : 1);
-        const tut = document.getElementById('tutCard');
+        const tut = _rdGetEl('tutCard');
         const tutVis = tut && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
         const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
         const active = ratio > 0 && ratio < 0.30 && !tutVis && !hasOv;
-        let vig = document.getElementById('svRT296CLowHpAmber');
+        let vig = _rdGetEl('svRT296CLowHpAmber');
         if (!active) {
           if (vig) vig.style.opacity = '0';
           return { active: false, ratio: Number(ratio.toFixed(3)), suppressed: Boolean(tutVis || hasOv) };
         }
-        const clarityBtn = document.getElementById('svClarityBtn');
+        const clarityBtn = _getClarityBtn();
         const clarityOn = Boolean(clarityBtn && (clarityBtn.getAttribute('aria-pressed') === 'true' || (clarityBtn.textContent || '').includes(':开')));
         if (!vig) {
           vig = document.createElement('div');
@@ -1235,7 +1245,7 @@
             lowHpVigEl.classList.toggle('eco', Boolean((testOn || isLowV) && !ovOp && st && st.ecoMode));
           }
           if (!st || st.mode !== 'play' || st.paused) {
-            const vig = document.getElementById('svRT296CLowHpAmber');
+            const vig = _rdGetEl('svRT296CLowHpAmber');
             if (vig) vig.style.opacity = '0';
             return;
           }
@@ -1254,15 +1264,15 @@
     let m631HideTimer = null;
     function triggerClarityTogglePill(enabledOverride) {
       try {
-        const tut = document.getElementById('tutCard');
+        const tut = _rdGetEl('tutCard');
         const tutVis = tut && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
         const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
         if (tutVis || hasOv) return { shown: false, suppressed: true };
-        const btn = document.getElementById('svClarityBtn');
+        const btn = _getClarityBtn();
         const isOn = typeof enabledOverride === 'boolean'
           ? enabledOverride
           : Boolean(btn && (btn.getAttribute('aria-pressed') === 'true' || (btn.textContent || '').includes(':开')));
-        let pill = document.getElementById('svM631ClarityTogglePill');
+        let pill = _rdGetEl('svM631ClarityTogglePill');
         if (!pill) {
           pill = document.createElement('div');
           pill.id = 'svM631ClarityTogglePill';
@@ -1304,7 +1314,7 @@
   try {
     function getBossDangerRingStyle(clarityOverride) {
       try {
-        const btn = document.getElementById('svClarityBtn');
+        const btn = _getClarityBtn();
         const clarityOn = typeof clarityOverride === 'boolean'
           ? clarityOverride
           : Boolean(btn && (btn.getAttribute('aria-pressed') === 'true' || (btn.textContent || '').includes(':开')));
@@ -1331,7 +1341,7 @@
   // M658 [蓝队·加法]: Zero-DOM Clarity Mode high-contrast enemy-bullet separation profile (zero horde reduction)
   try {
     function getBulletClarityProfile(clarityOverride) {
-      const btn = document.getElementById('svClarityBtn');
+      const btn = _getClarityBtn();
       const clarityOn = typeof clarityOverride === 'boolean'
         ? clarityOverride
         : Boolean(btn && (btn.getAttribute('aria-pressed') === 'true' || (btn.textContent || '').includes(':开')));

@@ -155,6 +155,8 @@
       hook: 'on_attack_pre',
       name: '芬里尔噬链狂袭',
       descZh: '血量 ≤60% 触发增伤 +28% 与穿甲 +30%，自身 +5 压力',
+      nameEn: "Fenrir Chain-Frenzy",
+      descEn: "At <=60% HP: +28% DMG & +30% Armor Pen; self +5 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -171,6 +173,8 @@
       hook: 'on_hit',
       name: '耶梦加得环世毒',
       descZh: '剧毒蔓延至相邻敌人，自身1回合速度 -2',
+      nameEn: "Jormungandr World-Venom",
+      descEn: "Spreads Blight to adjacent enemies; self -2 SPD (1 turn)",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -188,6 +192,8 @@
       hook: 'on_kill',
       name: '海拉冥霜收魂',
       descZh: '击杀令存活敌全员陷入冻结（2回合），火把 -8',
+      nameEn: "Hela's Frost Reaping",
+      descEn: "On kill: Freeze all surviving foes (2 turns); Torch -8",
       run(state, ctx) {
         const { unit } = ctx;
         (state.enemies || []).forEach((e) => {
@@ -207,6 +213,8 @@
       hook: 'on_hurt',
       name: '苏尔特尔烬甲爆',
       descZh: '受击反烧攻击者（每回合5点·2回合）并回火把 +6，自灼 3 生命',
+      nameEn: "Surtur Cinder-Mail Burst",
+      descEn: "When hit: Burn attacker (5/turn, 2 turns) & +6 Torch; self -3 HP",
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -223,6 +231,8 @@
       hook: 'on_reaction',
       name: '尼德霍格噬根腐',
       descZh: '反应啃蚀目标护甲 -18% 并追加 9 真伤，自身 +5 压力',
+      nameEn: "Nidhogg Root-Rot",
+      descEn: "On Reaction: strip target PROT -18% & deal 9 true DMG; self +5 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -239,6 +249,8 @@
       hook: 'on_turn_start',
       name: '尤弥尔寒冰巨步',
       descZh: '1 号位起手获 +12 护盾与抗移位 +50%，代价闪避 -10',
+      nameEn: "Ymir Glacial Stride",
+      descEn: "Turn start in Rank 1: +12 Shield & +50% Move Res; self -10 DODGE",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) !== 1) return null;
@@ -255,6 +267,8 @@
       hook: 'on_attack_pre',
       name: '奥丁独眼洞悉',
       descZh: '攻击标记目标增伤 +24% 且暴击 +18%，自身 +4 压力',
+      nameEn: "Odin's One-Eye Insight",
+      descEn: "Attacking Marked foes: +24% DMG & +18% CRIT; self +4 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse || !target.marked) return null;
@@ -270,6 +284,8 @@
       hook: 'on_hit',
       name: '堕落雷神链锤',
       descZh: '暴击感电并击退目标 1 格，自身1回合闪避 -8',
+      nameEn: "Fallen Thor Chain-Hammer",
+      descEn: "Crits inflict Shock & knockback 1 rank; self -8 DODGE (1 turn)",
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
@@ -287,6 +303,8 @@
       hook: 'on_turn_start',
       name: '洛基诡计换影',
       descZh: '偶数回合起手换位并潜行 1回合，自身 +4 压力',
+      nameEn: "Loki's Trickster Shift",
+      descEn: "Even rounds: swap rank & gain Stealth (1 turn); self +4 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.round || 1) % 2 !== 0) return null;
@@ -303,6 +321,8 @@
       hook: 'on_kill',
       name: '法夫纳贪金龙息',
       descZh: '击杀掠金 +80G 且增伤 +15%（2回合），承压 +6',
+      nameEn: "Fafnir's Greed Breath",
+      descEn: "On kill: loot +80G & +15% DMG (2 turns); self +6 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         state.bonusGold = (state.bonusGold || 0) + 80;
@@ -319,6 +339,8 @@
       hook: 'on_hurt',
       name: '芭芭雅嘎铁臼碾',
       descZh: '受击震退攻击者 1 格并减速 -3，自身命中 -5',
+      nameEn: "Baba Yaga's Iron Mortar",
+      descEn: "When hit: knock attacker back 1 rank & -3 SPD; self -5 ACC",
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -335,6 +357,8 @@
       hook: 'on_turn_start',
       name: '黑神暗球吸光',
       descZh: '吞光 -10 换取1回合暴击 +12%',
+      nameEn: "Chernobog Light-Eater Orb",
+      descEn: "Turn start: drain -10 Torch for +12% CRIT (1 turn)",
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) < 40) return null;
@@ -350,6 +374,8 @@
       hook: 'on_attack_pre',
       name: '莫拉娜冬镰收割',
       descZh: '对冻结目标增伤 +22%，自身1回合护甲 -6%',
+      nameEn: "Morana's Winter Scythe",
+      descEn: "+22% DMG vs Frozen targets; self -6% PROT (1 turn)",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -365,6 +391,8 @@
       hook: 'on_reaction',
       name: '佩伦雷斧劈雷',
       descZh: '反应追加 7 点雷电真伤，自身1回合速度 -2',
+      nameEn: "Perun's Thunder Cleave",
+      descEn: "On Reaction: deal +7 bonus Lightning true DMG; self -2 SPD (1 turn)",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -380,6 +408,8 @@
       hook: 'on_turn_start',
       name: '斯瓦罗格锻炉护',
       descZh: '前 2 回合淬甲 +12% 且火把 +5，代价闪避 -5',
+      nameEn: "Svarog's Forge Guard",
+      descEn: "First 2 rounds: +12% PROT & +5 Torch; self -5 DODGE",
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.round || 1) > 2) return null;
@@ -396,6 +426,8 @@
       hook: 'on_hit',
       name: '冰霜渡鸦啄目',
       descZh: '命中后排降命 -12（2回合），火把 -3',
+      nameEn: "Frost Raven Eye-Peck",
+      descEn: "Hitting backline inflicts -12 ACC (2 turns); Torch -3",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse || (target.rank || 1) < 3) return null;
@@ -411,6 +443,8 @@
       hook: 'on_hurt',
       name: '极北狼皮御寒',
       descZh: '受击抖落 1 层持续伤并回血 +5，代价速度 -2',
+      nameEn: "Arctic Wolfpelt Coat",
+      descEn: "When hit: shed 1 DoT stack & heal +5 HP; self -2 SPD",
       run(state, ctx) {
         const { unit } = ctx;
         if (!Array.isArray(unit.dots) || unit.dots.length === 0) return null;
@@ -427,6 +461,8 @@
       hook: 'on_turn_start',
       name: '琥珀暖心护符',
       descZh: '压力 ≥30 抚慰减压 6，消耗火把 -3',
+      nameEn: "Amber Hearth Talisman",
+      descEn: "At >=30 Stress: relieve 6 Stress at turn start; Torch -3",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.stress || 0) < 30) return null;
@@ -442,6 +478,8 @@
       hook: 'on_kill',
       name: '冻土骨哨集结',
       descZh: '击杀吹哨令全队速 +2（1回合），自身 +3 压力',
+      nameEn: "Tundra Bone-Whistle Rally",
+      descEn: "On kill: grant party +2 SPD (1 turn); self +3 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         (state.heroes || []).forEach((h) => {
@@ -458,6 +496,8 @@
       hook: 'on_turn_start',
       name: '永冬提灯破霜',
       descZh: '低光 ≤50 回火把 +10 且命中 +8，自身 +3 压力',
+      nameEn: "Permafrost Lantern",
+      descEn: "At Torch <=50: restore +10 Torch & +8 ACC; self +3 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) > 50) return null;

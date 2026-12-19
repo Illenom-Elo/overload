@@ -134,7 +134,7 @@
     const sKey = side === 'hero' ? 'hero' : 'enemy';
     const r = Math.max(1, Math.min(4, Number(rank) || 1));
     const kind = (spec && spec.kind) || 'iron_bear_trap';
-    const _rawTz = TILE_ZONE_CATALOG[kind] || { label: kind, icon: '✦', color: '#38bdf8', desc: _isBpEn() ? 'Tile Effect' : '格位效果' };
+    const _rawTz = TILE_ZONE_CATALOG[kind] || { label: kind, icon: '★', color: '#38bdf8', desc: _isBpEn() ? 'Tile Effect' : '格位效果' };
     const _enTz = _isBpEn() ? TILE_ZONE_EN[kind] : null;
     const meta = _enTz ? Object.assign({}, _rawTz, _enTz) : _rawTz;
     const zone = {
@@ -253,7 +253,7 @@
       if (!Object.prototype.hasOwnProperty.call(STANCE_CATALOG, customId)) {
         STANCE_CATALOG[customId] = {
           label: stanceKey.label || customId,
-          icon: stanceKey.icon || '✦',
+          icon: stanceKey.icon || '★',
           color: stanceKey.color || '#38bdf8',
           meleeImmune: !!stanceKey.meleeImmune,
           skillPrefix: '【' + (stanceKey.label || customId) + '】',
@@ -315,7 +315,7 @@
     }
     return (
       '<span class="dd-stance-badge" data-unit-stance="' + escHtml(unit.stance) + '" style="background:' + escHtml(meta.color) + '2e;border-color:' + escHtml(meta.color) + ';color:#fff7ed;" title="' + escHtml(labelTxt) + '">' +
-        '<span class="dd-pb-ico">' + escHtml(meta.icon) + '</span><span class="dd-pb-lbl"> ' + escHtml(labelTxt) + '</span>' +
+        '<span class="dd-pb-ico">' + ((typeof global !== 'undefined' && global.DDSkillIcons && typeof global.DDSkillIcons.renderStanceIcon === 'function') ? global.DDSkillIcons.renderStanceIcon(unit.stance, 15) : escHtml(meta.icon)) + '</span><span class="dd-pb-lbl"> ' + escHtml(labelTxt) + '</span>' +
       '</span>'
     );
   }

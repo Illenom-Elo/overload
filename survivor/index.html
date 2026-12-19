@@ -38,44 +38,22 @@ html, body {
 }
 #gameCanvas { display: block; width: 100%; height: 100%; }
 /* HUD */
-#hud {
-  position: fixed; inset: 0; pointer-events: none; z-index: 10;
-  display: flex; flex-direction: column; justify-content: space-between;
-  padding: 8px 10px;
-}
-.hud-top {
-  display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
-}
-.hud-left {
-  display: flex; flex-direction: column; gap: 5px; min-width: 170px; max-width: 265px;
-  pointer-events: auto;
-}
-.bar-wrap {
-  position: relative; height: 14px; background: rgba(6,10,20,0.82);
-  border: 1px solid rgba(255,255,255,0.16); border-radius: 3px; overflow: hidden;
-}
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: flex; flex-direction: column; justify-content: space-between; padding: 8px 10px; }
+.hud-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.hud-left { display: flex; flex-direction: column; gap: 5px; min-width: 170px; max-width: 265px; pointer-events: auto; }
+.bar-wrap { position: relative; height: 14px; background: rgba(6,10,20,0.82); border: 1px solid rgba(255,255,255,0.16); border-radius: 3px; overflow: hidden; }
 .bar-fill { height: 100%; transition: width 0.12s linear; }
 .bar-hp { background: linear-gradient(90deg, var(--red), #ff5e8a); }
 .bar-sh { position: absolute; top: 0; left: 0; height: 100%; background: rgba(var(--cyan-rgb), 0.55); border-right: 1px solid #fff; }
 .bar-xp { height: 7px; }
 .bar-xp .bar-fill { background: linear-gradient(90deg, var(--cyan), var(--green)); }
-.bar-txt {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between;
-  padding: 0 5px; font-size: 10px; font-weight: 700; text-shadow: 0 1px 2px #000;
-}
-.mini-stats {
-  display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; font-weight: 600;
-  background: rgba(6,10,20,0.72); border: 1px solid rgba(var(--cyan-rgb),0.2);
-  padding: 3px 7px; border-radius: 4px;
-}
+.bar-txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 5px; font-size: 10px; font-weight: 700; text-shadow: 0 1px 2px #000; }
+.mini-stats { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; font-weight: 600; background: rgba(6,10,20,0.72); border: 1px solid rgba(var(--cyan-rgb),0.2); padding: 3px 7px; border-radius: 4px; }
 .st-fp { color: #ff6b6b; }
 .st-ag { color: var(--green); }
 .st-en { color: #c77dff; }
 .st-gold { color: var(--amber); }
-.hud-center {
-  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
-  max-width: 440px;
-}
+.hud-center { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 440px; }
 .stage-pill {
   background: rgba(6,10,20,0.82); border: 1px solid var(--border);
   padding: 3px 12px; border-radius: 99px; font-size: 12px; font-weight: 700;
@@ -87,17 +65,9 @@ html, body {
   letter-spacing: 0.2px; line-height: 1.25; cursor: default;
   border: 1px solid rgba(110,243,197,0.35); background: rgba(18,56,44,0.82); color: #6ef3c5;
 }
-.hud-fps.warn {
-  border-color: rgba(255,213,107,0.48); background: rgba(61,47,18,0.88); color: #ffd56b;
-}
-.hud-fps.bad {
-  border-color: rgba(255,107,152,0.58); background: rgba(66,23,37,0.92); color: #ff8fa8;
-}
-.boss-bar-wrap {
-  width: 100%; display: none; flex-direction: column; gap: 2px;
-  background: rgba(15, 5, 12, 0.88); border: 1px solid var(--red);
-  padding: 4px 8px; border-radius: 4px;
-}
+.hud-fps.warn { border-color: rgba(255,213,107,0.48); background: rgba(61,47,18,0.88); color: #ffd56b; }
+.hud-fps.bad { border-color: rgba(255,107,152,0.58); background: rgba(66,23,37,0.92); color: #ff8fa8; }
+.boss-bar-wrap { width: 100%; display: none; flex-direction: column; gap: 2px; background: rgba(15, 5, 12, 0.88); border: 1px solid var(--red); padding: 4px 8px; border-radius: 4px; }
 .boss-bar-wrap.active { display: flex; }
 .boss-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 700; color: #ff6b81; min-width: 0; }
 #bossName { white-space: nowrap; flex: 0 0 auto; }
@@ -121,9 +91,7 @@ html, body {
   padding: 4px 12px; border-radius: 99px; font-size: 11.5px; font-weight: 800; color: #e6b8ff;
 }
 #challengeBanner.active { display: flex; }
-.hud-right {
-  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; pointer-events: auto;
-}
+.hud-right { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; pointer-events: auto; }
 .hud-btn {
   background: rgba(8,14,28,0.86); color: var(--text);
   border: 1px solid rgba(var(--cyan-rgb),0.35); border-radius: 5px;
@@ -136,12 +104,8 @@ html, body {
 .hud-btn.highlight { border-color: var(--amber); color: var(--amber); animation: pulseBorder 1.2s infinite; }
 .hud-btn.purple { border-color: var(--purple); color: #deb0ff; }
 @keyframes pulseBorder { 0%,100% { box-shadow: 0 0 0 rgba(var(--amber-rgb),0); } 50% { box-shadow: 0 0 10px rgba(var(--amber-rgb),0.65); } }
-.hud-bottom {
-  display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;
-}
-.weapon-bar {
-  display: flex; gap: 5px; flex-wrap: wrap; pointer-events: auto;
-}
+.hud-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.weapon-bar { display: flex; gap: 5px; flex-wrap: wrap; pointer-events: auto; }
 .w-slot {
   width: 44px; height: 44px; background: rgba(7,12,24,0.82);
   border: 1px solid rgba(255,255,255,0.18); border-radius: 6px;
@@ -153,9 +117,7 @@ html, body {
 .w-slot .w-ic { font-size: 14px; font-weight: 900; line-height: 1; }
 .w-slot .w-lv { font-size: 9px; color: var(--cyan); font-weight: 700; margin-top: 2px; }
 .w-slot .w-dot { position: absolute; top: 2px; right: 2px; width: 5px; height: 5px; border-radius: 50%; background: var(--amber); }
-.mobile-actions {
-  display: flex; gap: 10px; align-items: flex-end; pointer-events: auto;
-}
+.mobile-actions { display: flex; gap: 10px; align-items: flex-end; pointer-events: auto; }
 .dash-btn {
   width: 64px; height: 64px; border-radius: 50%;
   background: rgba(var(--cyan-rgb), 0.14); border: 2px solid var(--cyan);
@@ -165,16 +127,9 @@ html, body {
 }
 .dash-btn.cd { border-color: #3d5170; color: #7c93b8; background: rgba(10,16,30,0.75); }
 .dash-btn:active { transform: scale(0.92); }
-.dash-cd-fill {
-  position: absolute; bottom: 0; left: 0; right: 0; background: rgba(var(--cyan-rgb),0.22);
-  pointer-events: none;
-}
+.dash-cd-fill { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(var(--cyan-rgb),0.22); pointer-events: none; }
 /* Overlays */
-#lootModal, .overlay {
-  position: fixed; inset: 0; z-index: 30;
-  background: rgba(3, 6, 14, 0.78); backdrop-filter: blur(4px);
-  display: none; align-items: center; justify-content: center; padding: 12px;
-}
+#lootModal, .overlay { position: fixed; inset: 0; z-index: 30; background: rgba(3, 6, 14, 0.78); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 12px; }
 .overlay.show, #lootModal.show { display: flex; }
 #cloudSaveOverlay { z-index: 36; }
 ::-webkit-scrollbar { width: 7px; height: 7px; }
@@ -191,10 +146,7 @@ html, body {
 }
 .panel-sm { max-width: min(760px, 96vw); }
 .panel-lg { max-width: min(1160px, 96vw); }
-.panel-head {
-  display: flex; justify-content: space-between; align-items: center;
-  border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; margin-bottom: 12px; gap: 8px; flex-wrap: wrap;
-}
+.panel-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
 .panel-title { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; color: var(--cyan); }
 .panel-sub { font-size: 12px; color: var(--muted); }
 /* Buttons */
@@ -213,10 +165,7 @@ html, body {
 .btn-danger:hover:not(:disabled) { background: rgba(var(--red-rgb),0.28); }
 .btn-purple { border-color: var(--purple); background: rgba(var(--purple-rgb),0.14); color: #deb0ff; }
 .btn-sm { padding: 4px 9px; font-size: 11px; }
-.pill-opt {
-  padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer;
-  border: 1px solid rgba(255,255,255,0.2); background: rgba(8,14,26,0.85); color: var(--muted);
-}
+.pill-opt { padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer; border: 1px solid rgba(255,255,255,0.2); background: rgba(8,14,26,0.85); color: var(--muted); }
 .pill-opt.active { border-color: var(--cyan); color: var(--cyan); background: rgba(var(--cyan-rgb),0.16); }
 /* Grid & Cards */
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -241,10 +190,7 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   .panel { max-height: 92dvh; }
   .affix-lock-btn { min-width: 28px; min-height: 28px; padding: 2px 6px; font-size: 12px; }
   .pill-opt { min-height: 30px; padding: 4px 9px; }
-  #toastBox .toast {
-    font-size: 11px; padding: 4px 10px; max-width: 88vw;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.92;
-  }
+  #toastBox .toast { font-size: 11px; padding: 4px 10px; max-width: 88vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.92; }
 }
 @media (max-aspect-ratio: 4/5), (max-width: 560px) {
   #hud { padding: calc(5px + env(safe-area-inset-top, 0px)) 6px calc(5px + env(safe-area-inset-bottom, 0px)); }
@@ -270,10 +216,7 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   .stage-pill #diffBadge { font-size: 9.5px !important; }
   .stage-pill .hud-fps { font-size: 9px !important; padding: 0px 5px !important; }
   .hud-right { order: 3; width: 100%; justify-content: flex-start; gap: 4px; margin-top: 2px; position: relative; z-index: 16; }
-  .hud-btn {
-    min-height: 26px !important; padding: 2px 8px !important; font-size: 10.5px !important;
-    border-radius: 7px !important; background: rgba(8, 15, 32, 0.84) !important;
-  }
+  .hud-btn { min-height: 26px !important; padding: 2px 8px !important; font-size: 10.5px !important; border-radius: 7px !important; background: rgba(8, 15, 32, 0.84) !important; }
   #btnComboDrawer { min-height: 24px !important; padding: 2px 7px !important; font-size: 10px !important; }
   .desk-only-hint { display: none !important; }
   .lv-op-btn { min-height: 32px; padding: 4px 8px; }
@@ -284,19 +227,14 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   #hud:not(.mob-hud-expanded) #enemyModPill,
   #hud:not(.mob-hud-expanded) #curseActiveBar,
   #hud:not(.mob-hud-expanded) #comboHudBar { display: none !important; }
-  #enemyModPill, #comboHudBar, #curseActiveBar, #challengeBanner, #eventBanner, #bossWarnBanner, #stageClearBanner, #bossBarWrap {
-    order: 4; width: 100%; max-width: 100%;
-  }
+  #enemyModPill, #comboHudBar, #curseActiveBar, #challengeBanner, #eventBanner, #bossWarnBanner, #stageClearBanner, #bossBarWrap { order: 4; width: 100%; max-width: 100%; }
   #enemyModPill { font-size: 9.5px !important; padding: 1px 7px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(24,8,18,0.78) !important; }
   .curse-active-bar { gap: 3px !important; margin-top: 1px !important; justify-content: flex-start !important; }
   .curse-active-bar .tag { font-size: 9px !important; padding: 1px 5px !important; }
   /* 移动端紧急横幅（Boss血条、试炼、随机事件、通关提示）轻量半透明且紧凑 */
   #challengeBanner, #eventBanner { font-size: 9.5px !important; padding: 2px 7px !important; opacity: 0.92; justify-content: center; }
   #bossBarWrap { padding: 3px 7px !important; background: rgba(16, 6, 18, 0.78) !important; border-radius: 9px !important; margin-top: 2px !important; max-width: min(100%, calc(100vw - 12px)) !important; overflow: hidden; }
-  #bossBarWrap .boss-title {
-    font-size: 10px !important; gap: 4px !important;
-    align-items: center !important; flex-wrap: nowrap !important; min-width: 0;
-  }
+  #bossBarWrap .boss-title { font-size: 10px !important; gap: 4px !important; align-items: center !important; flex-wrap: nowrap !important; min-width: 0; }
   #bossBarWrap #bossName { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #bossBarWrap #bossTimer { flex: 0 0 auto; white-space: nowrap; align-self: center; line-height: 1.25; padding: 1px 6px; font-size: 9.5px; }
   #bossBarWrap #bossPhase { flex: 0 1 auto; max-width: 38%; font-size: 9px; color: #ffd1dc; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -304,11 +242,7 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   #bossBarWrap .boss-skill-toggle { font-size: 9.5px !important; padding: 2px 7px !important; }
   #bossBarWrap .boss-skill-drawer { width: 100% !important; max-width: 100% !important; max-height: 28vh; overflow-y: auto; }
   .hud-bottom { gap: 6px; position: relative; z-index: 25; }
-  #weaponBar {
-    flex: 1 1 auto; min-width: 0;
-    flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch;
-    scrollbar-width: none; max-width: calc(100vw - 84px); padding-bottom: 1px; gap: 3px;
-  }
+  #weaponBar { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; max-width: calc(100vw - 84px); padding-bottom: 1px; gap: 3px; }
   #weaponBar::-webkit-scrollbar { display: none; }
   .w-slot { width: 30px; height: 30px; flex: 0 0 auto; border-radius: 7px; background: rgba(8, 15, 32, 0.74); }
   .w-slot .w-ic { font-size: 11px; }
@@ -715,11 +649,11 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
 }
 .start-hero-banner.has-ext-art {
   background-image:
-    linear-gradient(90deg, rgba(5, 10, 24, 0.92) 0%, rgba(7, 13, 30, 0.72) 48%, rgba(10, 12, 30, 0.42) 100%),
-    linear-gradient(180deg, rgba(5, 9, 20, 0.25) 0%, rgba(5, 9, 20, 0.84) 100%),
+    linear-gradient(90deg, rgba(5, 10, 24, 0.92) 0%, rgba(7, 13, 30, 0.68) 46%, rgba(10, 12, 30, 0.14) 100%),
+    linear-gradient(180deg, rgba(5, 9, 20, 0.16) 0%, rgba(5, 9, 20, 0.62) 100%),
     url('../assets/ui/title_hero.webp');
   background-size: cover;
-  background-position: right 26%;
+  background-position: right 24%;
 }
 .start-hero-banner::after {
   content: "";
@@ -767,22 +701,6 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   font-size: 12px;
   color: #cfe3ff;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
-}
-.art-status-badge {
-  position: relative;
-  z-index: 2;
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 99px;
-  border: 1px solid rgba(var(--green-rgb), 0.4);
-  background: rgba(4, 16, 24, 0.78);
-  color: #72ffca;
-  cursor: pointer;
-}
-.art-status-badge.fallback {
-  border-color: rgba(var(--amber-rgb), 0.48);
-  color: #ffd166;
 }
 /* Tactile Cards & Buttons */
 .card {
@@ -1524,8 +1442,7 @@ body.ui-compact .combo-prev-full{display:none !important;}
 .bar-xp-txt{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:9px;font-weight:900;letter-spacing:1px;color:#081220;text-shadow:0 0 4px rgba(255,255,255,0.6);pointer-events:none;}
 .bar-xp.maxed{height:12px !important;border-color:rgba(255,213,107,0.75);}
 .bar-xp.maxed .bar-fill{background:linear-gradient(90deg,#ffd56b,#6ef3c5);}
-.bar-xp.maxed .bar-xp-txt{display:flex;}
-</style>
+.bar-xp.maxed .bar-xp-txt{display:flex;}</style>
 </head>
 <body>
 <canvas id="gameCanvas"></canvas>
@@ -1643,34 +1560,27 @@ body.ui-compact .combo-prev-full{display:none !important;}
   <div class="panel panel-lg">
     <div id="startHeroBanner" class="start-hero-banner">
       <div class="start-hero-top">
-        <div>
-          <div class="start-hero-title">Overload <span class="start-hero-ver">V1.06 · AI Girl Edition</span></div>
-          <div class="start-hero-sub" style="margin-top:4px;">肉鸽动作割草 · 24武器 · 48融合神器 · 16套装</div>
-          <div class="ui-compact-only" style="font-size:11.5px;color:#9cc2e8;margin-top:3px;">肉鸽动作割草 · 24武器 · 48融合神器 · 16套装</div>
-        </div>
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
-          <div class="tag-row start-hero-tags">
-            <span class="tag">16大套装 · 64暗金</span>
-            <span class="tag tag-purple">轻度挂机 · 自动化托管</span>
-            <span class="tag tag-amber">进度自动缓存续关</span>
-          </div>
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
-            <button type="button" class="ui-detail-toggle" title="切换简略/详细数值显示（快捷键 Alt）">简略模式 ⇄ 详数</button>
-            <button id="btnStartReplayTut" type="button" class="pill-opt" style="font-size:11px;border-color:rgba(110,243,197,0.55);color:#6ef3c5;">🎓 新手教程</button>
-            <button id="btnArtModeBadge" type="button" class="art-status-badge" title="点击在外置高清美术与内置几何兜底模式间切换">🎨 美术资源: 加载中...</button>
+        <div style="max-width:68%;display:flex;flex-direction:column;gap:5px;">
+          <div class="start-hero-title">Overload <span class="start-hero-ver">AI Girl Edition</span></div>
+          <div class="start-hero-sub">肉鸽动作割草 · 24武器 · 48融合神器 · 16套装</div>
+          <div class="ui-compact-only" style="font-size:11.5px;color:#9cc2e8;">肉鸽动作割草 · 24武器 · 48融合神器 · 16套装</div>
+          <div class="tag-row start-hero-tags" style="margin-top:2px;">
+            <span class="tag" data-hero-tag="sets">16大套装 · 64暗金</span>
+            <span class="tag tag-purple" data-hero-tag="idle">轻度挂机 · 自动化托管</span>
+            <span class="tag tag-amber" data-hero-tag="save">进度自动缓存续关</span>
           </div>
         </div>
       </div>
     </div>
-    <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;color:#b8d4ff;">1. 选择难度系数（影响怪物倍率与掉宝/暗金收益）：</div>
+    <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;color:#b8d4ff;">1. 选择难度：</div>
     <div id="startDiffGrid" class="grid-3" style="margin-bottom:12px;"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;"><span style="font-size:12.5px;font-weight:700;color:#b8d4ff;">2. 选择初始核心武器（每次随机抽取 4 把，局内最多搭载 6 把）：</span><button id="btnRerollStartW" class="btn btn-sm btn-amber">换一批武器</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;"><span style="font-size:12.5px;font-weight:700;color:#b8d4ff;">2. 选择初始武器（4 选 1）：</span><button id="btnRerollStartW" class="btn btn-sm btn-amber">换一批武器</button></div>
     <div id="startWeaponGrid" class="grid-4"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap;gap:10px;">
       <div class="start-tristat-bar" style="font-size:11.5px;color:var(--muted);">
-        三围联动：<b class="st-fp">火力</b>(伤害/暴伤/破甲) · <b class="st-ag">迅捷</b>(攻速/暴击/移速/闪避) · <b class="st-en">异能</b>(范围/冷却/异常/召唤上限)
+        三围：<b class="st-fp">火力</b>(伤/破甲) · <b class="st-ag">迅捷</b>(速/暴击) · <b class="st-en">异能</b>(范围/冷却)
       </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%;justify-content:flex-end;"><button id="btnOpenMeta" class="btn btn-purple">基因库 (<span id="startShards">0</span>)</button><button id="btnOpenArchive" class="btn btn-amber">⚔ 武器库 (<span id="startArchiveCnt">0</span>/24)</button><details class="start-save-fold"><summary class="btn btn-sm" style="border-color:rgba(125,211,252,0.5);color:#7dd3fc;">☁ 存档/换机 ▾</summary><div class="start-save-fold-body"><button id="btnCloudSaveOpen" class="btn btn-sm" style="border-color:rgba(125,211,252,0.55);color:#7dd3fc;">☁ 云存档</button><button id="btnExportSave" class="btn btn-sm">导出码</button><button id="btnExportSaveFile" class="btn btn-sm">下载文件</button><button id="btnImportSave" class="btn btn-sm">导入码</button><button id="btnImportSaveFile" class="btn btn-sm">导入文件</button></div></details><input id="inpImportSaveFile" type="file" accept=".json,.txt,application/json,text/plain" style="display:none"><button id="btnResumeRun" class="btn btn-amber" style="display:none;padding:10px 18px;font-size:14px;">▶ 继续上次进度</button><button id="btnStartGame" class="btn btn-primary" style="padding:10px 26px;font-size:15px;">启动超载协议</button></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%;justify-content:flex-end;"><button id="btnStartReplayTut" type="button" class="btn btn-sm" style="border-color:rgba(110,243,197,0.55);color:#6ef3c5;white-space:nowrap;">🎓 新手教程</button><button id="btnOpenMeta" class="btn btn-purple">基因库 (<span id="startShards">0</span>)</button><button id="btnOpenArchive" class="btn btn-amber">⚔ 武器库 (<span id="startArchiveCnt">0</span>/24)</button><details class="start-save-fold"><summary class="btn btn-sm" style="border-color:rgba(125,211,252,0.5);color:#7dd3fc;">☁ 存档/换机 ▾</summary><div class="start-save-fold-body"><button id="btnCloudSaveOpen" class="btn btn-sm" style="border-color:rgba(125,211,252,0.55);color:#7dd3fc;">☁ 云存档</button><button id="btnExportSave" class="btn btn-sm">导出码</button><button id="btnExportSaveFile" class="btn btn-sm">下载文件</button><button id="btnImportSave" class="btn btn-sm">导入码</button><button id="btnImportSaveFile" class="btn btn-sm">导入文件</button></div></details><input id="inpImportSaveFile" type="file" accept=".json,.txt,application/json,text/plain" style="display:none"><button id="btnResumeRun" class="btn btn-amber" style="display:none;padding:10px 18px;font-size:14px;">▶ 继续上次进度</button><button id="btnStartGame" class="btn btn-primary" style="padding:10px 26px;font-size:15px;">启动超载协议</button></div>
     </div>
   </div>
 </div>
@@ -2327,7 +2237,7 @@ const GAME_DATA = {
       id: 'void_hole', name: '坍缩黑洞', icon: '◉', color: '#c495ff',
       tags: ['范围'],
       desc: '在敌群中展开引力奇点，强力聚怪并附加[虚空]先手催化反应。',
-      baseDmg: 68, cd: 2.1, radius: 130, range: 430, duration: 3.5, pull: 245,
+      baseDmg: 68, cd: 1.95, radius: 130, range: 430, duration: 3.5, pull: 245,
       lv3: [
         { id: 'execute_pull', name: '聚怪斩杀流', desc: '引力+60%，对血量<25%普通怪/<5%无盾Boss直接斩杀并回复3生命', addTags: [] },
         { id: 'frost_domain', name: '冰冻领域流', desc: '黑洞化为极寒领域，高频叠加冻结并在结束时引爆全范围碎冰', addTags: [] },
@@ -2369,7 +2279,7 @@ const GAME_DATA = {
       id: 'blood_reaver', name: '献祭血刃', icon: '⚔', color: '#ff6b98',
       tags: ['范围', '环绕'],
       desc: '消耗当前3%生命挥出巨幅猩红血斩，换取高爆发、破甲与3%专属吸血。',
-      baseDmg: 148, cd: 0.94, radius: 180, range: 340, hpCostPct: 0.03, leechPct: 0.03,
+      baseDmg: 148, cd: 0.76, radius: 195, range: 340, hpCostPct: 0.03, leechPct: 0.03,
       lv3: [
         { id: 'crimson_pact', name: '猩红死契流', desc: '生命献祭提升至7%，血斩伤害+70%且必定暴击，击杀回复5%最大生命', addTags: [] },
         { id: 'blood_wave', name: '血浪狂潮流', desc: '挥斩同时向前方迸发3道穿透猩红血波并叠加灼烧，获得[弹道]标签', addTags: ['弹道'] },
@@ -2390,7 +2300,7 @@ const GAME_DATA = {
       id: 'prism_laser', name: '棱镜折射激光', icon: '◈', color: '#7bf2e3',
       tags: ['射线', '连锁'],
       desc: '射出高能聚焦主光束，命中敌人后在怪群中高速折射4次并附加破甲。',
-      baseDmg: 94, cd: 0.56, bounces: 4, range: 480,
+      baseDmg: 94, cd: 0.50, bounces: 4, range: 480,
       lv3: [
         { id: 'chromatic_split', name: '光谱三棱分束', desc: '每次折射50%概率分裂出次级棱镜光束，随机叠加灼烧/感电/冻结异常', addTags: [] },
         { id: 'focus_burn', name: '聚光熔毁流', desc: '折射次数减半，但每次折射伤害递增+38%且必定暴击并附加2层破甲', addTags: [] },
@@ -2432,7 +2342,7 @@ const GAME_DATA = {
       id: 'venom_spitter', name: '腐蚀毒炮', icon: '☣', color: '#8be87a',
       tags: ['弹道', '范围'],
       desc: '发射高能剧毒酸液弹，命中后留下腐蚀毒潭削减治疗并持续熔毁敌群。',
-      baseDmg: 102, cd: 0.38, speed: 760, pierce: 2, count: 1, range: 520,
+      baseDmg: 102, cd: 0.33, speed: 760, pierce: 3, count: 1, radius: 72, range: 520,
       lv3: [
         { id: 'acid_pool', name: '强酸腐蚀池', desc: '命中必定生成持续3秒的友善腐蚀毒潭叠加剧毒与破甲', addTags: [] },
         { id: 'venom_fan', name: '三联毒液弹', desc: '单轮弹道+2形成扇形齐射，叠加剧毒与流血', addTags: [] },
@@ -2591,7 +2501,7 @@ const GAME_DATA = {
     },
     cryo_beam: {
       id: 'cryo_beam', name: '极寒冻光束', icon: '❄', color: '#7ce8ff',
-      tags: ['射线', '范围'], cd: 0.56, baseDmg: 76, range: 920,
+      tags: ['射线', '范围'], cd: 0.42, baseDmg: 82, range: 920,
       desc: '高频穿透极寒冷冻光束，极速叠满冻结引爆高频碎冰伤害',
       lv3: [
         { id: 'twin_cryo',        name: '双束冻光', desc: '额外发射1道极寒光束锁定次近目标', addTags: [] },
@@ -2693,7 +2603,7 @@ const GAME_DATA = {
 ,
     aegis_hammer: {
       id: 'aegis_hammer', name: '圣盾脉冲锤', icon: '🛡', color: '#6ef3c5',
-      tags: ['近战', '范围'], cd: 0.95, baseDmg: 112, radius: 205, range: 340,
+      tags: ['近战', '范围'], cd: 0.72, baseDmg: 132, radius: 220, range: 340,
       desc: '近身砸出脉冲反震波叠[破甲]+[感电]并回6%护盾；受击自动免费反击(0.9s冷却)',
       lv3: [
         { id: 'ah_thorns',     name: '荆棘反震波', desc: '反击伤害+65%并附加2层流血', addTags: [] },
@@ -2713,7 +2623,7 @@ const GAME_DATA = {
     },
     singularity_cannon: {
       id: 'singularity_cannon', name: '奇点裂解炮', icon: '❂', color: '#c495ff',
-      tags: ['射线', '范围'], cd: 1.55, baseDmg: 125, radius: 145, range: 1150,
+      tags: ['射线', '范围'], cd: 1.32, baseDmg: 135, radius: 155, range: 1150,
       desc: '发射贯通虚空裂解光束，在目标点留下微型引力奇点聚怪并叠[虚空]+[破甲]',
       lv3: [
         { id: 'sc_curse_core', name: '衰变裂核',   desc: '奇点持续附加衰变与虚空', addTags: [] },
@@ -6051,6 +5961,7 @@ function recalcStageMods() {
     return Number((base + softMax * (d / (d + half))).toFixed(3));
   };
   m.goldMult = Number(Math.min((state.stage >= 15 && (df.id === 'n5' || df.id === 'n6')) ? (df.id === 'n6' ? 2.85 : 2.45) : 99, dimYieldOverBase(m.goldMult, df.gold, 2.2 + capTier * 0.35, 2.4) + allPickOver * 0.5).toFixed(3));
+  if (state.marketContractEliteBonus > 0) m.eliteMult = Number((m.eliteMult + state.marketContractEliteBonus).toFixed(3));
   const _riftActive = (state.activeChallenges || []).some(c => c && c.id === 'ch_overdrive_rift');
   m.xpMult = Math.min((state.stage >= 15 && (df.id === 'n5' || df.id === 'n6')) ? (df.id === 'n6' ? 2.45 : 2.15) : 99, dimYieldOverBase(m.xpMult, df.xp, 2.0 + capTier * 0.30, 2.2)) * (_riftActive ? 2 : 1);
   m.lootRate = Number(((dimYieldOverBase(m.lootRate, df.loot, 2.4 + capTier * 0.35, 2.5) + allPickOver * 0.5) * (_riftActive ? 2 : 1) * (state.player?.relics?.gamblerDie ? 1.35 : 1)).toFixed(3));
@@ -7817,6 +7728,9 @@ function recalcPlayerStats() {
     s.damageReduction = Math.min(Math.max(0.88, drCap, s.damageReduction || 0), (s.damageReduction || 0) + ((p._fwDomeT || 0) > 0 ? 0.10 : 0.05));
   }
 
+  if ((p._grazeOdDmgAdd || 0) > 0) s.dmgMult *= (1 + p._grazeOdDmgAdd);
+  if ((p._grazeOdCritAdd || 0) > 0) s.critRate = (s.critRate || 0) + p._grazeOdCritAdd;
+  if (!window.__svRecalcStats) window.__svRecalcStats = recalcPlayerStats;
   // 全属性防 NaN / Infinity 溢出守卫
   for (const k of ['fp', 'ag', 'en', 'maxHp', 'dmgMult', 'atkSpeed', 'moveSpeed', 'dodge', 'critRate', 'critMult', 'cdr', 'aoeMult', 'statusMult', 'damageReduction', 'maxShield', 'dashCd']) {
     if (!Number.isFinite(s[k])) s[k] = k === 'maxHp' ? 100 : (k === 'dmgMult' || k === 'atkSpeed' || k === 'critMult' || k === 'aoeMult' || k === 'statusMult' ? 1 : 0);
@@ -10569,7 +10483,7 @@ function updateWeapons(dt) {
       for (const e of state.enemies) {
         if (e.dead || e.isNeutral || dist(p.x, p.y, e.x, e.y) > rad + e.r) continue;
         const prevDead = e.dead;
-        dealDamage(e, dmg, cfg.name, { color: cfg.color, ignoreFront: true, forceCrit: hasWBr(w, 'evo3', 'crimson_pact'), weaponLeech: cfg.leechPct });
+        dealDamage(e, (e.isBoss || e.isElite || e.isNeutralZoneBoss) ? dmg * 1.28 : dmg, cfg.name, { color: cfg.color, ignoreFront: true, forceCrit: hasWBr(w, 'evo3', 'crimson_pact'), weaponLeech: cfg.leechPct });
         applyStatus(e, 'sunder', 1);
         if (hasWBr(w, 'evo6', 'sanguine_aegis')) applyStatus(e, 'shock', 2);
         if (hasWBr(w, 'evo6', 'crimson_nova') && (e.status.burn || e.status.shock)) dealDamage(e, ((e.status.burn || 0) * 18 + (e.status.shock || 0) * 22) * s.statusMult, cfg.name, { color: '#ff9666', ignoreFront: true, isStatus: true });
@@ -14979,7 +14893,7 @@ function updateZonesAndPickups(dt) {
     if (_mXp > 0) gainXp(_mXp);
     if (_mGold > 0) { state.gold += _mGold; if (p.relics.greedPact || p.passives.goldPower) markStatsDirty(); }
   }
-  const pullR = 215 * p.stats.aoeMult * (p.stats.uniques.has('u_xp_missile') ? 1.8 : 1);
+  const pullR = 215 * p.stats.aoeMult * (p.stats.uniques.has('u_xp_missile') ? 1.8 : 1) + (p._grazeOdPickupAdd || 0);
   p._pickupRange = pullR;
   if ((p._pickupFlash || 0) > 0) p._pickupFlash = Math.max(0, p._pickupFlash - dt * 4.2);
   for (let i = state.pickups.length - 1; i >= 0; i--) {
@@ -14995,16 +14909,7 @@ function updateZonesAndPickups(dt) {
       pk.x += Math.cos(a) * sp * dt; pk.y += Math.sin(a) * sp * dt;
     }
     if (d < p.r + 18) {
-      if (pk.magnetized && _magTrDrawn < 48 && (pk.kind === 'xp' || pk.kind === 'gold' || pk.kind === 'essence')) {
-      const _mdx = pk.x - p.x, _mdy = pk.y - p.y, _md2 = _mdx * _mdx + _mdy * _mdy;
-      if (_md2 > 784 && _md2 < 176400) {
-        const _inv = 1 / Math.sqrt(_md2), _tl = Math.min(20, 7 + Math.sqrt(_md2) * 0.05);
-        ctx.strokeStyle = pk.kind === 'gold' ? 'rgba(255,213,107,0.48)' : (pk.kind === 'essence' ? 'rgba(224,170,255,0.52)' : 'rgba(110,243,197,0.44)');
-        ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(pk.x, pk.y); ctx.lineTo(pk.x + _mdx * _inv * _tl, pk.y + _mdy * _inv * _tl); ctx.stroke();
-        _magTrDrawn++;
-      }
-    }
-    if (pk.kind === 'xp') {
+      if (pk.kind === 'xp') {
         if (p.stats.uniques.has('u_xp_missile') && state.enemies.length > 0) {
           for (let m = 0; m < 2; m++) spawnSeekerMissile(p.x, p.y, 22 * p.stats.dmgMult, '暗金·晶体飞弹');
         }
@@ -15452,32 +15357,45 @@ const ART_ENGINE = (() => {
   }
   function buildHitCanvas(img) { return buildTintCanvas(img, '#fff3f7'); }
 
+  const MAX_ART_CONCURRENCY = 10;
+  const MAX_ART_RETRIES = 2;
   function updateBadgeUI() {
     const hero = document.getElementById('startHeroBanner');
-    const badge = document.getElementById('btnArtModeBadge');
     const heroReady = !forceFallback && status.ui_title_hero === 'ok';
-    if (hero) hero.classList.toggle('has-ext-art', heroReady);
-    if (badge) {
-      if (forceFallback) {
-        badge.textContent = '🎨 美术: 内置兜底模式 (点击切外置)';
-        badge.classList.add('fallback');
-      } else if (loadedCount === 0 && failedCount >= totalCount) {
-        badge.textContent = '🎨 美术: 外置失效 → 已自动兜底';
-        badge.classList.add('fallback');
-      } else if (loadedCount > 0) {
-        badge.textContent = `🎀 Q版动漫美术 (${loadedCount}/${totalCount})`;
-        badge.classList.remove('fallback');
-      } else {
-        badge.textContent = '🎨 美术资源: 加载中...';
-      }
+    if (hero) {
+      hero.classList.toggle('has-ext-art', heroReady);
+      hero.setAttribute('data-art-loaded', String(loadedCount));
+      hero.setAttribute('data-art-total', String(totalCount));
+    }
+    if (window.__svArtLoaderMeta) {
+      window.__svArtLoaderMeta.loaded = loadedCount;
+      window.__svArtLoaderMeta.failed = failedCount;
+      window.__svArtLoaderMeta.total = totalCount;
     }
   }
+  window.__svUpdateArtBadge = updateBadgeUI;
 
   function loadAll() {
-    for (const [key, src] of Object.entries(ASSET_PATHS)) {
+    const prioRank = (k) => (k === 'ui_title_hero' ? 0 : (k.startsWith('player') || k === 'tex_arena_floor' ? 1 : 2));
+    const queue = Object.entries(ASSET_PATHS).sort((a, b) => prioRank(a[0]) - prioRank(b[0]));
+    window.__svArtLoaderMeta = { maxConcurrency: MAX_ART_CONCURRENCY, maxRetries: MAX_ART_RETRIES, total: queue.length, retriesUsed: 0 };
+    let qIdx = 0, active = 0;
+    const loadOne = (key, src, attempt) => {
       status[key] = 'loading';
       const img = new Image();
       img.decoding = 'async';
+      const onFail = () => {
+        if (attempt < MAX_ART_RETRIES) {
+          window.__svArtLoaderMeta.retriesUsed++;
+          setTimeout(() => loadOne(key, src, attempt + 1), 350 * (attempt + 1));
+          return;
+        }
+        status[key] = 'error';
+        failedCount++;
+        active--;
+        updateBadgeUI();
+        pump();
+      };
       img.onload = () => {
         if (img.naturalWidth > 0) {
           let stored = img;
@@ -15502,25 +15420,24 @@ const ART_ENGINE = (() => {
             hitCanvases[key] = buildHitCanvas(mobCanvases[key] || stored);
             if (mobCanvasesFlip[key]) hitCanvasesFlip[key] = buildHitCanvas(mobCanvasesFlip[key]);
           }
+          active--;
+          updateBadgeUI();
+          pump();
         } else {
-          status[key] = 'error';
-          failedCount++;
+          onFail();
         }
-        updateBadgeUI();
       };
-      img.onerror = () => {
-        status[key] = 'error';
-        failedCount++;
-        updateBadgeUI();
-      };
-      img.src = src;
-    }
-    const badge = document.getElementById('btnArtModeBadge');
-    if (badge) {
-      badge.addEventListener('click', () => {
-        setFallbackOnly(!forceFallback);
-      });
-    }
+      img.onerror = onFail;
+      img.src = (attempt > 0 && !src.startsWith('data:')) ? (src + (src.includes('?') ? '&' : '?') + '_r=' + attempt + '_' + Date.now()) : src;
+    };
+    const pump = () => {
+      while (active < MAX_ART_CONCURRENCY && qIdx < queue.length) {
+        const [k, s] = queue[qIdx++];
+        active++;
+        loadOne(k, s, 0);
+      }
+    };
+    pump();
     updateBadgeUI();
   }
 
@@ -18338,77 +18255,50 @@ function render() {
   // 11.5 敌方顶层高危预警（全量 Boss/精英预警 + 锁敌死光瞄准线，永不被玩家弹幕/激光淹没）+ 高对比敌方弹幕
   ctx.save();
   const _bossOnField = !!(state.activeBoss && !state.activeBoss.dead);
+  const _isMobTg = (typeof window !== 'undefined' && window.innerWidth <= 900);
+  let _nonBossTgDrawn = 0; window.__svLastFrameNonBossTelegraphs = 0;
   for (let ei = 0, en = state.enemies.length; ei < en; ei++) {
     const e = state.enemies[ei];
     if (e.dead) continue;
     if (!e.isBoss && !e.isNeutralZoneBoss && (Math.abs(e.x - state.cam.x) > cullW + 220 || Math.abs(e.y - state.cam.y) > cullH + 220)) continue;
     if (e.telegraph && isTelegraphThreatening(e, (e.dmg || 0) * (_TELEGRAPH_DMG_MULT[e.telegraph.kind] || 1.0))) {
+      if (!e.isBoss && !e.isNeutralZoneBoss) {
+        if (_isMobTg && _nonBossTgDrawn >= 3) continue;
+        window.__svLastFrameNonBossTelegraphs = ++_nonBossTgDrawn;
+      }
       const tg = e.telegraph, prog = clamp(1 - tg.t / tg.maxT, 0, 1);
-      const tPulse = 0.72 + 0.28 * Math.sin(state.time * 22);
       const critFlash = prog > 0.78 && Math.floor(state.time * 28) % 2 === 0;
       ctx.save();
-      if (!e.isBoss && !e.isNeutralZoneBoss) ctx.globalAlpha *= e.isElite ? (_bossOnField ? 0.58 : 0.88) : (_bossOnField ? 0.26 : 0.50);
+      if (!e.isBoss && !e.isNeutralZoneBoss) ctx.globalAlpha *= e.isElite ? (_bossOnField ? 0.50 : 0.72) : (_bossOnField ? 0.24 : 0.44);
       if (tg.kind === 'explode') {
-        // 精英/自爆华丽灼热法阵：径向渐变 + 旋转刻弧 + 内接四角星 + 扩张金环
         ctx.save(); ctx.translate(e.x, e.y); ctx.scale(tg.r, tg.r);
-        ctx.globalAlpha *= (0.72 + prog * 0.28);
-        ctx.fillStyle = _getTgRadGrad('tg_explode', 0.08, [[0,'rgba(255,224,120,0.52)'],[0.55,'rgba(255,42,92,0.36)'],[1,'rgba(180,12,54,0.06)']]);
+        ctx.globalAlpha *= (0.45 + prog * 0.25);
+        ctx.fillStyle = _getTgRadGrad('tg_explode', 0.08, [[0,'rgba(255,224,120,0.34)'],[0.55,'rgba(255,42,92,0.24)'],[1,'rgba(180,12,54,0.04)']]);
         ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
         ctx.beginPath(); ctx.arc(e.x, e.y, tg.r, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(18, 4, 14, 0.80)'; ctx.lineWidth = 5.6; ctx.stroke();
-        ctx.strokeStyle = critFlash ? '#fff2b2' : '#ff4d7d'; ctx.lineWidth = 2.8; ctx.stroke();
-        ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(state.time * 2.4);
-        ctx.strokeStyle = 'rgba(255, 213, 107, 0.75)'; ctx.lineWidth = 1.6; ctx.setLineDash(_dashArr(14, 10));
-        ctx.beginPath(); ctx.arc(0, 0, tg.r * 0.86, 0, Math.PI * 2); ctx.stroke();
-        ctx.setLineDash(_DASH_EMPTY);
-        ctx.strokeStyle = `rgba(255, 190, 110, ${(0.35 + prog * 0.45).toFixed(2)})`; ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        for (let si = 0; si < 8; si++) {
-          const sa = (Math.PI * si) / 4, sr = (si % 2 === 0) ? tg.r * 0.78 : tg.r * 0.30;
-          si === 0 ? ctx.moveTo(Math.cos(sa) * sr, Math.sin(sa) * sr) : ctx.lineTo(Math.cos(sa) * sr, Math.sin(sa) * sr);
-        }
-        ctx.closePath(); ctx.stroke();
-        ctx.restore();
-        ctx.strokeStyle = '#ffe58f'; ctx.lineWidth = 2.6;
+        ctx.strokeStyle = critFlash ? '#fff2b2' : '#ff4d7d'; ctx.lineWidth = _isMobTg ? 1.5 : 1.8; ctx.stroke();
+        ctx.strokeStyle = '#ffe58f'; ctx.lineWidth = 1.4;
         ctx.beginPath(); ctx.arc(e.x, e.y, Math.max(4, tg.r * prog), 0, Math.PI * 2); ctx.stroke();
       } else if (tg.kind === 'snipe') {
-        // 精英高能狙击锁轨：暗衬光带 + 高速流光节点 + 枪口十字星芒
         const sx2 = e.x + Math.cos(tg.ang) * tg.len, sy2 = e.y + Math.sin(tg.ang) * tg.len;
-        ctx.strokeStyle = 'rgba(20, 4, 16, 0.65)'; ctx.lineWidth = 9.5;
+        ctx.strokeStyle = `rgba(255, 62, 132, ${(0.28 + prog * 0.42).toFixed(2)})`; ctx.lineWidth = _isMobTg ? 1.5 : 1.8;
         ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(sx2, sy2); ctx.stroke();
-        ctx.strokeStyle = `rgba(255, 62, 132, ${(0.32 + prog * 0.48).toFixed(2)})`; ctx.lineWidth = Math.max(2.4, (1 - prog * 0.5) * 7.5);
-        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(sx2, sy2); ctx.stroke();
-        ctx.strokeStyle = critFlash ? '#ffffff' : '#ffd6ea'; ctx.lineWidth = 1.8; ctx.setLineDash(_dashArr(14, 10)); ctx.lineDashOffset = -state.time * 220;
+        ctx.strokeStyle = critFlash ? '#ffffff' : '#ffd6ea'; ctx.lineWidth = 1.2; ctx.setLineDash(_dashArr(10, 8)); ctx.lineDashOffset = -state.time * 200;
         ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(sx2, sy2); ctx.stroke();
         ctx.setLineDash(_DASH_EMPTY);
-        const starR = 12 + prog * 10;
-        ctx.strokeStyle = '#fff0f6'; ctx.lineWidth = 2.0;
-        ctx.beginPath();
-        ctx.moveTo(e.x - starR, e.y); ctx.lineTo(e.x + starR, e.y);
-        ctx.moveTo(e.x, e.y - starR); ctx.lineTo(e.x, e.y + starR);
-        ctx.stroke();
       } else if (tg.kind === 'dash') {
-        // Boss/精英冲锋高危通道：双轨能量道 + 高速推进 >>> 箭头 + 终点落点圈
         const da = Math.atan2(tg.ty - e.y, tg.tx - e.x), dLen = Math.hypot(tg.tx - e.x, tg.ty - e.y);
         const halfW = e.r;
         ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(da);
         ctx.save(); ctx.scale(Math.max(1, dLen), 1);
-        ctx.globalAlpha *= (0.76 + prog * 0.24);
-        ctx.fillStyle = _getTgLinGrad('tg_dash', [[0,'rgba(255,48,108,0.16)'],[0.75,'rgba(255,62,128,0.40)'],[1,'rgba(255,213,107,0.42)']]);
+        ctx.globalAlpha *= (0.48 + prog * 0.22);
+        ctx.fillStyle = _getTgLinGrad('tg_dash', [[0,'rgba(255,48,108,0.10)'],[0.75,'rgba(255,62,128,0.24)'],[1,'rgba(255,213,107,0.26)']]);
         ctx.fillRect(0, -halfW, 1, halfW * 2);
         ctx.restore();
-        ctx.strokeStyle = 'rgba(18, 4, 14, 0.78)'; ctx.lineWidth = 4.6;
+        ctx.strokeStyle = critFlash ? '#fff2b2' : '#ff5277'; ctx.lineWidth = _isMobTg ? 1.5 : 1.8;
         ctx.beginPath(); ctx.moveTo(0, -halfW); ctx.lineTo(dLen, -halfW); ctx.moveTo(0, halfW); ctx.lineTo(dLen, halfW); ctx.stroke();
-        ctx.strokeStyle = critFlash ? '#fff2b2' : '#ff5277'; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.moveTo(0, -halfW); ctx.lineTo(dLen, -halfW); ctx.moveTo(0, halfW); ctx.lineTo(dLen, halfW); ctx.stroke();
-        // 流动推进箭头 >>>
-        const step = 46, shift = (state.time * 240) % step;
-        ctx.strokeStyle = `rgba(255, 232, 150, ${(0.55 + prog * 0.40).toFixed(2)})`; ctx.lineWidth = 2.4;
-        for (let cx = shift; cx < dLen - 14; cx += step) {
-          ctx.beginPath(); ctx.moveTo(cx - 10, -halfW * 0.56); ctx.lineTo(cx + 6, 0); ctx.lineTo(cx - 10, halfW * 0.56); ctx.stroke();
-        }
-        ctx.strokeStyle = '#ffd56b'; ctx.lineWidth = 2.2;
+        ctx.strokeStyle = '#ffd56b'; ctx.lineWidth = 1.4;
         ctx.beginPath(); ctx.arc(dLen, 0, halfW * (0.65 + 0.35 * prog), 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
       } else if ((tg.kind === 'boss_fan' || tg.kind === 'boss_summon' || tg.kind === 'boss_swarm_burst') && tg.centerOnPlayer && tg.tx != null) {
@@ -20125,6 +20015,8 @@ function gameLoop(ts) {
       }
     }
   } catch (err) {
+    window.__svLoopErrors = (window.__svLoopErrors || 0) + 1;
+    window.__svLastLoopError = String((err && (err.stack || err.message)) || err);
     state._dmgDepth = 0; state._reactDepth = 0; state._statusDepth = 0;
     try {
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -21946,6 +21838,8 @@ function handleLootAction(equipIt, targetSlotOverride = null) {
 function prepareNextStageMarketHooks() {
   const nextSt = state.stage + 1;
   state.nextWaveTrait = (nextSt >= 3 && nextSt % 2 === 1) ? pick(GAME_DATA.WAVE_TRAITS) : null;
+  state.marketContractEliteBonus = 0;
+  if (state.market) state.market.contractSigned = false;
   if (state.player && state.player.stats && state.player.stats.uniques.has('u_alch_chip')) {
     const st = pick(['fp', 'ag', 'en']);
     state.player.bonusStats[st] += 3;
@@ -22448,7 +22342,7 @@ function getMarketRefreshCost(countOverride = null) {
   if (state.market) state.market.refreshCost = baseCost;
   return Math.min(1e15, Math.round(baseCost * Math.pow(1.45, Math.min(60, cnt)) * disc));
 }
-function refreshMarketItems(free = false, skipRender = false) {
+function refreshMarketItems(free = false, skipRender = false, targetedFusion = false) {
   const cost = getMarketRefreshCost();
   if (!free) {
     if (state.gold < cost) { toast('金币不足！', '#ff6b98'); return; }
@@ -22491,6 +22385,29 @@ function refreshMarketItems(free = false, skipRender = false) {
   const mkPool = _mkSafe.length ? _mkSafe : pool;
   const picks = [];
   const pickedNewW = new Set();
+  if (targetedFusion && mkPool.length) {
+    const _en = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en');
+    const _ownedW = Object.keys(p.weapons || {}).filter(id => p.weapons[id] && !p.weapons[id].mergedInto);
+    const _partnerIds = new Set();
+    for (const cs of (GAME_DATA.COMBO_SKILLS || [])) {
+      const rq = cs.req || [];
+      if (rq.length === 2) {
+        if (_ownedW.includes(rq[0]) && !_ownedW.includes(rq[1])) _partnerIds.add(rq[1]);
+        else if (_ownedW.includes(rq[1]) && !_ownedW.includes(rq[0])) _partnerIds.add(rq[0]);
+        else if (_ownedW.includes(rq[0]) && _ownedW.includes(rq[1])) { _partnerIds.add(rq[0]); _partnerIds.add(rq[1]); }
+      }
+    }
+    let ti = mkPool.findIndex(it => it.kind === 'new_w' && _partnerIds.has(it.id));
+    if (ti < 0) ti = mkPool.findIndex(it => it.kind === 'up_w' && _partnerIds.has(it.id));
+    if (ti < 0) ti = mkPool.findIndex(it => it.kind === 'new_w' || it.kind === 'up_w');
+    if (ti >= 0) {
+      const tc = mkPool.splice(ti, 1)[0];
+      tc._overclockTargeted = true;
+      tc.tag = _en ? 'Overclock · Fusion' : '超载定向·准融合';
+      if (tc.kind === 'new_w') pickedNewW.add(tc.id);
+      picks.push(tc);
+    }
+  }
   while (picks.length < 3 && mkPool.length) {
     const cand = mkPool.splice(randInt(0, mkPool.length - 1), 1)[0];
     if (cand.kind === 'new_w' && getExcludedWeaponIds(cand.id).some(ex => pickedNewW.has(ex))) continue;
@@ -22528,6 +22445,7 @@ function renderMarket() {
         <button id="mkBuyBook5" class="btn btn-amber btn-sm">一键连买(最多x10)</button>
         <button id="mkOverloadCore" class="btn btn-sm" style="border-color:var(--purple);color:#e0aaff;" title="高收益终局突破：递减曲线永久独立终伤 · 暴伤+16 · 异常+12% · 全三围+18；每购3次免费全身装备+1并赠重随+1（当前已购 ${ovBuys} 次，独立终伤 x${getOverloadMult(ovBuys).toFixed(2)}）">◈ 奇点突破矩阵(${ovBuys}) · ¥${fmtNum(ovCost)}</button>
         <button id="mkRefresh" class="btn btn-sm">刷新技能商店 · ¥${fmtNum(rCost)}</button>
+        <button id="mkOverclockContract" class="btn btn-sm" style="min-height:44px;min-width:44px;border-color:#fb7185;color:#fecdd3;" ${state.market.contractSigned ? 'disabled' : ''}>${(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en') ? (state.market.contractSigned ? '✓ Contract Signed (+15% Elites)' : '⚡ Overclock Contract (+15% Elites · Fusion)') : (state.market.contractSigned ? '✓ 已签超载契约 (下关精英+15%)' : '⚡ 超载定向契约 (下关精英+15% · 必出准融合)')}</button>
         <button id="mkAutoPrep" class="btn btn-primary btn-sm" title="按下方勾选范围一键采购（跳过黑市亦生效）">⚡ 一键采购</button>
       </div>
       <details class="mk-prep-details" ${window.innerWidth > 780 ? 'open' : ''} style="margin-bottom:8px;background:rgba(10,16,32,0.55);border:1px solid rgba(125, 211, 252,0.18);border-radius:8px;padding:6px 8px;">
@@ -22629,6 +22547,20 @@ function renderMarket() {
       renderMarket();
     };
     document.getElementById('mkRefresh').onclick = () => refreshMarketItems(false);
+    const _signContract = () => {
+      if (state.market.contractSigned) return { ok: false, reason: 'already_signed' };
+      const _en = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en');
+      state.market.contractSigned = true;
+      state.marketContractEliteBonus = 0.15;
+      recalcStageMods();
+      refreshMarketItems(true, false, true);
+      if (typeof playSfx === 'function') playSfx('buy');
+      toast(_en ? '⚡ Overclock Contract signed: +15% next-stage elites, fusion piece surfaced!' : '⚡ 已签超载定向契约：下关精英密度 +15%，首栏已定向刷出准融合拼图！', '#fb7185');
+      return { ok: true, eliteMult: state.stageMods.eliteMult, firstItem: state.market.skills && state.market.skills[0] ? state.market.skills[0].id : null };
+    };
+    window.__svSignOverclockContract = _signContract;
+    const _ocBtn = document.getElementById('mkOverclockContract');
+    if (_ocBtn) _ocBtn.onclick = _signContract;
     document.getElementById('mkAutoPrep').onclick = () => { runMarketAutoPrep(false); renderMarket(); };
     const _ensureAutoPrepOpts = () => {
       state.settings.autoPrepOpts = Object.assign({
@@ -27090,27 +27022,27 @@ document.getElementById('btnOpenArchive')?.addEventListener('click', openArchive
 document.getElementById('btnPauseArchive')?.addEventListener('click', openArchiveModal);
 document.getElementById('btnCloseArchive')?.addEventListener('click', () => { document.getElementById('archiveOverlay').classList.remove('show'); });
 </script>
-<script src="./modules/sv_feedback.js?v=r373"></script>
-<script src="./modules/sv_qa_hook.js?v=r373"></script>
-<script src="./modules/sv_onboarding.js?v=r373"></script>
-<script src="./modules/sv_copy_guard.js?v=r373"></script>
-<script src="./modules/sv_readability.js?v=r373"></script>
-<script src="./modules/sv_gear_ux.js?v=r373"></script>
-<script src="./modules/sv_spatial_hash.js?v=r373"></script>
-<script src="./modules/sv_autoidle_pro.js?v=r373"></script>
-  <script src="./modules/sv_graze_overdrive.js?v=r373"></script>
-  <script src="./modules/sv_funnel_telemetry.js?v=r373"></script>
-  <script src="./modules/sv_synergy_hint.js?v=r373"></script>
-  <script src="./modules/sv_combat_vfx.js?v=r373"></script>
-  <script src="./modules/sv_build_hud.js?v=r373"></script>
-  <script src="./modules/sv_postrun_recap.js?v=r373"></script>
-  <script src="./modules/sv_audio_feedback.js?v=r373"></script>
-  <script src="./modules/sv_combat_feel.js?v=r373"></script>
-  <script src="./modules/sv_boss_xp_opt.js?v=r373"></script>
-  <script src="./modules/sv_starter_builds.js?v=r373"></script>
-  <script src="./modules/sv_damage_text_opt.js?v=r373"></script>
-  <script src="./modules/sv_levelup_keys.js?v=r373"></script>
-  <script src="./modules/sv_boss_pacing.js?v=r373"></script>
-  <script src="./modules/sv_i18n.js?v=r373"></script>
+<script src="./modules/sv_feedback.js?v=r397"></script>
+<script src="./modules/sv_qa_hook.js?v=r397"></script>
+<script src="./modules/sv_onboarding.js?v=r397"></script>
+<script src="./modules/sv_copy_guard.js?v=r397"></script>
+<script src="./modules/sv_readability.js?v=r397"></script>
+<script src="./modules/sv_gear_ux.js?v=r397"></script>
+<script src="./modules/sv_spatial_hash.js?v=r397"></script>
+<script src="./modules/sv_autoidle_pro.js?v=r397"></script>
+  <script src="./modules/sv_graze_overdrive.js?v=r397"></script>
+  <script src="./modules/sv_funnel_telemetry.js?v=r397"></script>
+  <script src="./modules/sv_synergy_hint.js?v=r397"></script>
+  <script src="./modules/sv_combat_vfx.js?v=r397"></script>
+  <script src="./modules/sv_build_hud.js?v=r397"></script>
+  <script src="./modules/sv_postrun_recap.js?v=r397"></script>
+  <script src="./modules/sv_audio_feedback.js?v=r397"></script>
+  <script src="./modules/sv_combat_feel.js?v=r397"></script>
+  <script src="./modules/sv_boss_xp_opt.js?v=r397"></script>
+  <script src="./modules/sv_starter_builds.js?v=r397"></script>
+  <script src="./modules/sv_damage_text_opt.js?v=r397"></script>
+  <script src="./modules/sv_levelup_keys.js?v=r397"></script>
+  <script src="./modules/sv_boss_pacing.js?v=r397"></script>
+  <script src="./modules/sv_i18n.js?v=r397"></script>
 </body>
 </html>

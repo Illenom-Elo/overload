@@ -7,6 +7,22 @@
  */
 (function () {
   'use strict';
+  const _bpDomCache = Object.create(null);
+  function _bpGetEl(id) {
+    let el = _bpDomCache[id];
+    if (el && el.isConnected) return el;
+    el = document.getElementById(id);
+    if (el) _bpDomCache[id] = el;
+    return el;
+  }
+  let _bpHudBtnsCache = null;
+  function _bpGetHudBtns() { if (!_bpHudBtnsCache || !_bpHudBtnsCache.length || !_bpHudBtnsCache[0].isConnected) _bpHudBtnsCache = Array.from(document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild')); return _bpHudBtnsCache; }
+  let _bpHudAuxCache = null;
+  function _bpGetHudAuxEls() { if (!_bpHudAuxCache || !_bpHudAuxCache.length || !_bpHudAuxCache[0].isConnected) _bpHudAuxCache = Array.from(_bpGetHudAuxEls()); return _bpHudAuxCache; }
+  const _BP_OV_SEL = '.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show';
+  function _bpHasOverlay() { return Boolean(document.querySelector(_BP_OV_SEL)); }
+
+  const _isEn = () => Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
   if (typeof window === 'undefined' || window.__SV_BOSS_PACING_INIT__) return;
   window.__SV_BOSS_PACING_INIT__ = true;
   // M708 [红队·减法]: Fold module dynamic <style> tags into shared window.__svInjectCss
@@ -170,7 +186,7 @@
   function triggerBoss10FinalPulse() {
     const st = getState();
     if (!st || st.mode !== 'play' || st.paused || st.ecoMode) return false;
-    let el = document.getElementById('svBoss10ExecPulse');
+    let el = _bpGetEl('svBoss10ExecPulse');
     if (!el) {
       el = document.createElement('div');
       el.id = 'svBoss10ExecPulse';
@@ -201,7 +217,7 @@
 
   function positionBelowTutorial() {
     syncTutToastGuard();
-    const tut = document.getElementById('tutCard');
+    const tut = _bpGetEl('tutCard');
     if (tut && tut.offsetWidth > 0 && window.innerWidth > 640 && window.innerHeight > 460) {
       const hc = document.querySelector('.hud-center');
       if (hc) {
@@ -238,7 +254,7 @@
   let _bpTutEl = null;
   function _bpGetTutCard() {
     if (_bpTutEl && _bpTutEl.isConnected) return _bpTutEl;
-    _bpTutEl = document.getElementById('tutCard');
+    _bpTutEl = _bpGetEl('tutCard');
     return _bpTutEl;
   }
   function _bpIsTutVis() {
@@ -252,10 +268,10 @@
     try {
       syncTutToastGuard();
       const st = getState();
-      const anyModal = document.querySelector('.overlay.show');
+      const anyModal = _bpHasOverlay();
       const _bossActiveM520 = Boolean(st && st.mode === 'play' && st.bossSpawned && !st.bossDefeated && st.activeBoss && !st.activeBoss.dead);
-      if (document.body) { const _bwEl = document.getElementById('bossBarWrap'); const _bwVis = Boolean(_bwEl && (_bwEl.classList.contains('show') || (getComputedStyle(_bwEl).display !== 'none' && _bwEl.offsetHeight > 0))); document.body.classList.toggle('sv-boss-active', Boolean(_bossActiveM520 || _bwVis));
-        const _modalOpen = ['levelOverlay','relicOverlay','curseOverlay','marketOverlay'].some(function(mid){ const el = document.getElementById(mid); return Boolean(el && el.classList.contains('show')); });
+      if (document.body) { const _bwEl = _bpGetEl('bossBarWrap'); const _bwVis = Boolean(_bwEl && (_bwEl.classList.contains('show') || (getComputedStyle(_bwEl).display !== 'none' && _bwEl.offsetHeight > 0))); document.body.classList.toggle('sv-boss-active', Boolean(_bossActiveM520 || _bwVis));
+        const _modalOpen = ['levelOverlay','relicOverlay','curseOverlay','marketOverlay'].some(function(mid){ const el = _bpGetEl(mid); return Boolean(el && el.classList.contains('show')); });
         document.body.classList.toggle('sv-modal-open', _modalOpen);
       }
       // M530/M531: Track Boss start/defeat TTK samples and fire loot beam on kill
@@ -268,14 +284,14 @@
             window.__svActiveBossStartT = Number(st.elapsed || st.time || 0) || (Date.now() / 1000);
             window.__svBossExecFiredKey = null;
           }
-          const _bwExec = document.getElementById('bossBarWrap');
+          const _bwExec = _bpGetEl('bossBarWrap');
           const _inExec = Boolean(boss.maxHp > 0 && (boss.hp / boss.maxHp) <= 0.15);
           if (_bwExec) _bwExec.classList.toggle('sv-boss-exec-pulse', _inExec);
           if (_inExec && window.__svBossExecFiredKey !== _bk) {
             window.__svBossExecFiredKey = _bk;
-            let _tgE = document.getElementById('svBossPhaseTelegraph');
+            let _tgE = _bpGetEl('svBossPhaseTelegraph');
             if (!_tgE) { _tgE = document.createElement('div'); _tgE.id = 'svBossPhaseTelegraph'; document.body.appendChild(_tgE); }
-            _tgE.textContent = '⚡ 斩杀窗口 · 全力收割！';
+            _tgE.textContent = _isEn() ? '⚡ Execute Window · Full Burst!' : '⚡ 斩杀窗口 · 全力收割！';
             _tgE.style.display = 'block'; _tgE.style.opacity = '1';
             if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playBossExecuteCue === 'function') window.__svAudioFeedback.playBossExecuteCue();
             clearTimeout(window.__svBossPhaseTgTimer);
@@ -302,10 +318,10 @@
             window.__svLastBossPhaseNum = _curPh;
           } else if (_curPh > (window.__svLastBossPhaseNum || 1)) {
             window.__svLastBossPhaseNum = _curPh;
-            let _tg = document.getElementById('svBossPhaseTelegraph');
+            let _tg = _bpGetEl('svBossPhaseTelegraph');
             if (!_tg) { _tg = document.createElement('div'); _tg.id = 'svBossPhaseTelegraph'; document.body.appendChild(_tg); }
             const _phRoman = _curPh >= 3 ? 'III' : 'II';
-            _tg.textContent = '⚠ BOSS 阶段 ' + _phRoman + ' · 弹幕加速';
+            _tg.textContent = _isEn() ? ('⚠ BOSS Phase ' + _phRoman + ' · Bullets Faster') : ('⚠ BOSS 阶段 ' + _phRoman + ' · 弹幕加速');
             _tg.style.display = 'block'; _tg.style.opacity = '1';
             // M675 [蓝队·加法]: Boss phase-shift Canvas radial shockwave (warm-gold P2 / crimson P3, ecoMode auto-converged, 0 DOM)
             if (window.__svCombatFeel && typeof window.__svCombatFeel.triggerShockwave === 'function') {
@@ -596,7 +612,7 @@
       const st = getState();
       const el = ensureMidrunPill();
       const tutVisMr = Boolean(window.innerHeight <= 460 && _bpGetTutCard() && _bpGetTutCard().offsetWidth > 0);
-      if (!st || st.mode !== 'play' || st.paused || st.ecoMode || tutVisMr || document.querySelector('.overlay.show')) {
+      if (!st || st.mode !== 'play' || st.paused || st.ecoMode || tutVisMr || _bpHasOverlay()) {
         if (st && (st.mode === 'start' || st.mode === 'menu')) {
           midrunState.active = null;
           midrunState.triggeredNodes = {};
@@ -609,6 +625,9 @@
       const sec = Number(st.time) || 0;
       const isTurbo = Boolean(st.settings && st.settings.turbo10m);
       const nodes = isTurbo ? [120, 240, 360, 480] : [240, 480, 720, 960];
+      if (window.__svOverclockBounty && typeof window.__svOverclockBounty.autoTick === 'function') {
+        try { window.__svOverclockBounty.autoTick(0.25); } catch (_) {}
+      }
       if (!midrunState.active && !st.bossSpawned) {
         for (let i = 0; i < nodes.length; i++) {
           const tNode = nodes[i];
@@ -1290,7 +1309,7 @@
       const st = getState();
       const tutVis = _bpIsTutVis();
       const sweepActive = typeof bossLootSweep !== 'undefined' && bossLootSweep.until > Date.now();
-      if (!st || st.mode !== 'play' || document.querySelector('.overlay.show') || tutVis || sweepActive) {
+      if (!st || st.mode !== 'play' || _bpHasOverlay() || tutVis || sweepActive) {
         tideBar.style.display = 'none';
         return;
       }
@@ -1308,7 +1327,7 @@
       if (remSec > 0) {
         const pct = Math.max(4, Math.min(100, Math.round((remSec / 15) * 100)));
         let safeTop = 58;
-        const refBtn = document.getElementById('btnPause') || document.getElementById('btnSpeed');
+        const refBtn = _bpGetEl('btnPause') || _bpGetEl('btnSpeed');
         if (refBtn && refBtn.offsetWidth > 0) {
           const rb = refBtn.getBoundingClientRect();
           if (rb.bottom > 20 && rb.bottom < 160) safeTop = Math.max(safeTop, Math.ceil(rb.bottom) + 6);
@@ -1331,7 +1350,7 @@
     try {
       const st = getState();
       const tutVis = _bpIsTutVis();
-      if (!st || st.mode !== 'play' || document.querySelector('.overlay.show') || tutVis) {
+      if (!st || st.mode !== 'play' || _bpHasOverlay() || tutVis) {
         sweepBar.style.display = 'none';
         return;
       }
@@ -1345,13 +1364,13 @@
         const remSec = Math.max(1, Math.ceil((bossLootSweep.until - now) / 1000));
         const pct = Math.max(5, Math.min(100, Math.round(((bossLootSweep.until - now) / 5000) * 100)));
         let safeTop = 58;
-        const refBtn = document.getElementById('btnPause') || document.getElementById('btnSpeed');
+        const refBtn = _bpGetEl('btnPause') || _bpGetEl('btnSpeed');
         if (refBtn && refBtn.offsetWidth > 0) {
           const rb = refBtn.getBoundingClientRect();
           if (rb.bottom > 20 && rb.bottom < 160) safeTop = Math.max(safeTop, Math.ceil(rb.bottom) + 6);
         }
         sweepBar.style.top = safeTop + 'px';
-        sweepBar.innerHTML = '<span>🏆 Boss 击破！全图经验与暗金清场拾取 · <b style="color:#fde047;">' + remSec + 's</b></span><div style="margin-top:2px;height:3px;border-radius:99px;background:rgba(255,255,255,0.14);overflow:hidden;"><div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#facc15,#38bdf8);"></div></div>';
+        sweepBar.innerHTML = (_isEn() ? '<span>🏆 Boss Down! Full-Map Loot Sweep · <b style="color:#fde047;">' : '<span>🏆 Boss 击破！全图经验与暗金清场拾取 · <b style="color:#fde047;">') + remSec + 's</b></span><div style="margin-top:2px;height:3px;border-radius:99px;background:rgba(255,255,255,0.14);overflow:hidden;"><div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#facc15,#38bdf8);"></div></div>';
         if (typeof tideBar !== 'undefined' && tideBar) tideBar.style.display = 'none';
         sweepBar.style.display = 'block';
       } else {
@@ -1424,7 +1443,7 @@
     try {
       const st = getState();
       if (pill && (!st || st.mode === 'play')) {
-        pill.textContent = '⚡ 首领二阶段狂暴 · 注意弹幕变阵！';
+        pill.textContent = _isEn() ? '⚡ Boss Phase 2 Rage · Pattern Shift!' : '⚡ 首领二阶段狂暴 · 注意弹幕变阵！';
         pill.classList.add('show');
       }
       if (!st || !st.ecoMode) {
@@ -1491,7 +1510,7 @@
     try {
       const st = getState();
       if (pill && (!st || st.mode === 'play')) {
-        pill.textContent = '🔥 首领斩杀区 (<25%) · 火力全开强攻！';
+        pill.textContent = _isEn() ? '🔥 Boss Execute (<25%) · All-Out Burst!' : '🔥 首领斩杀区 (<25%) · 火力全开强攻！';
         pill.classList.add('show', 'execute');
       }
       if (st && st.ecoMode) return true;
@@ -1542,9 +1561,9 @@
       + '#svAutoIdlePill{max-width:calc(100vw - 178px)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;padding:4px 9px!important;font-size:11px!important;}'
       + '#svGrazePill{max-width:min(210px,54vw)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}'
       + 'body.sv-boss-active #hudMoreMenu{display:none!important;}'
-      + '#svClarityBtn,#svBuildHudBtn{top:auto!important;left:8px!important;max-width:min(176px,calc(100vw - 136px))!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}'
-      + '#svClarityBtn{bottom:max(130px,calc(env(safe-area-inset-bottom,0px) + 124px))!important;}'
-      + '#svBuildHudBtn{bottom:max(176px,calc(env(safe-area-inset-bottom,0px) + 170px))!important;}'
+      + '#svClarityBtn,#svBuildHudBtn{top:auto!important;left:8px!important;min-width:44px!important;min-height:44px!important;max-width:min(176px,calc(100vw - 136px))!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}'
+      + '#svClarityBtn{bottom:max(224px,calc(env(safe-area-inset-bottom,0px) + 220px))!important;}'
+      + '#svBuildHudBtn{bottom:max(274px,calc(env(safe-area-inset-bottom,0px) + 270px))!important;}'
       + 'body.sv-boss-active #svClarityBtn,body.sv-boss-active #svBuildHudBtn{opacity:0.86!important;}'
       + 'body.sv-boss-active #bossBarWrap{z-index:32!important;}'
       + 'body.sv-boss-active #curseActiveBar{max-height:28px!important;overflow-x:auto!important;overflow-y:hidden!important;flex-wrap:nowrap!important;white-space:nowrap!important;padding:2px 6px!important;gap:4px!important;font-size:10.5px!important;align-items:center!important;}'
@@ -1595,22 +1614,13 @@
     bossShieldBreakFeedbackReady: true,
     triggerBossShieldBreakFeedback: function () {
       try {
-        let fl = document.getElementById('svBossShieldBreakFlash');
-        if (!fl) {
-          fl = document.createElement('div');
-          fl.id = 'svBossShieldBreakFlash';
-          fl.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:25;background:radial-gradient(circle at 50% 45%,rgba(125,211,252,0.13),rgba(56,189,248,0.03) 55%,transparent 80%);opacity:0;transition:opacity 0.14s ease-out;';
-          document.body.appendChild(fl);
-        }
-        fl.style.opacity = '1';
-        clearTimeout(window.__svBossShieldFlashTimer);
-        window.__svBossShieldFlashTimer = setTimeout(function () { try { if (fl) fl.style.opacity = '0'; } catch (_) {} }, 160);
-        // M686 [蓝队·加法]: Activate 2.4s Boss Stagger + 1.35x vulnerability window on shield break
+        // R389 [红队·减法 + 蓝队·增值]: Replaced legacy full-screen DOM overlay (#svBossShieldBreakFlash) with zero-DOM Canvas 3.0s Boss Exposed/Stagger window (+35% real dmg, -40% speed)
         const stSb = getState();
         const bSb = stSb && stSb.activeBoss && !stSb.activeBoss.dead ? stSb.activeBoss : (stSb && stSb.boss && stSb.boss.hp > 0 ? stSb.boss : null);
         if (bSb && stSb) {
-          bSb._svStaggerUntil = Number(stSb.time || 0) + 2.4;
-          bSb._svStaggerMax = 2.4;
+          if (typeof triggerBossExposeWindow === 'function') triggerBossExposeWindow(bSb, 'shield_break');
+          bSb._svStaggerUntil = Number(stSb.time || 0) + 3.0;
+          bSb._svStaggerMax = 3.0;
           bSb._svStaggerPrevHp = Number(bSb.hp || 0);
           stSb.shake = Math.max(Number(stSb.shake || 0), 8);
           // M696 + M716 [蓝队·加法]: Clear enemy bullets within 220px + shatter burst + dash/graze counterplay refund
@@ -1716,7 +1726,7 @@
       rageUntil = Date.now() + 2200;
       updatePill();
       try {
-        let ep = document.getElementById('svBossRageEdgePulse');
+        let ep = _bpGetEl('svBossRageEdgePulse');
         if (!ep) {
           ep = document.createElement('div');
           ep.id = 'svBossRageEdgePulse';
@@ -1739,7 +1749,7 @@
     triggerEliteSurgeClusterArrows(directions) {
       try {
         const dirs = (Array.isArray(directions) && directions.length ? directions : ['E', 'W']).slice(0, 2);
-        let layer = document.getElementById('svEliteSurgeClusterLayer');
+        let layer = _bpGetEl('svEliteSurgeClusterLayer');
         if (!layer) {
           layer = document.createElement('div');
           layer.id = 'svEliteSurgeClusterLayer';
@@ -1751,13 +1761,13 @@
         let safeLeftW = 14;
         try {
           if (window.innerWidth <= 520) {
-            document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild').forEach(function (b) {
+            _bpGetHudBtns().forEach(function (b) {
               const r = b.getBoundingClientRect();
               if (r.width > 0 && r.height > 0 && r.bottom > safeTopN && r.bottom < 160) safeTopN = Math.ceil(r.bottom + 8);
             });
           }
           const midY = Math.round(window.innerHeight * 0.5);
-          document.querySelectorAll('#btnClarity, #btnBuildHud, #minimap, canvas#minimap').forEach(function (b) {
+          _bpGetHudAuxEls().forEach(function (b) {
             const r = b.getBoundingClientRect();
             if (r.width > 0 && r.height > 0 && r.top <= midY + 26 && r.bottom >= midY - 26 && r.left < 180) {
               safeLeftW = Math.max(safeLeftW, Math.ceil(r.right + 8));
@@ -1796,7 +1806,7 @@
         }
         window.__svBossPhaseTelegraphLastKey = pct;
         window.__svBossPhaseTelegraphLastTs = now;
-        let ring = document.getElementById('svBossPhaseTelegraphRing');
+        let ring = _bpGetEl('svBossPhaseTelegraphRing');
         if (!ring) {
           ring = document.createElement('div');
           ring.id = 'svBossPhaseTelegraphRing';
@@ -1812,7 +1822,7 @@
           document.body.appendChild(ring);
         }
         const safeTag = ring.querySelector('.sv-boss-telegraph-safe');
-        if (safeTag) safeTag.textContent = pct <= 25 ? '⚠ Boss 狂暴转阶段 · 外圈安全区' : '⚠ Boss 半血转阶段 · 走位避让';
+        if (safeTag) safeTag.textContent = _isEn() ? (pct <= 25 ? '⚠ Boss Enrage Shift · Outer Safe Zone' : '⚠ Boss 50% Phase Shift · Dodge') : (pct <= 25 ? '⚠ Boss 狂暴转阶段 · 外圈安全区' : '⚠ Boss 半血转阶段 · 走位避让');
         ring.dataset.phasePct = String(pct);
         ring.style.opacity = '1';
         clearTimeout(window.__svBossPhaseTelegraphTimer);
@@ -1833,7 +1843,7 @@
             return { shown: false, reason: 'tutorial_active', mutuallyExclusiveWithTutorial: true };
         }
         window.__svWaveMarkFired[m] = true;
-        let el = document.getElementById('svWaveMilestoneBanner');
+        let el = _bpGetEl('svWaveMilestoneBanner');
         if (!el) {
           el = document.createElement('div');
           el.id = 'svWaveMilestoneBanner';
@@ -1844,7 +1854,7 @@
         let safeTop = window.innerHeight < 480 ? 52 : 58;
         try {
           if (window.innerWidth <= 520) {
-            document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild').forEach(function (b) {
+            _bpGetHudBtns().forEach(function (b) {
               const r = b.getBoundingClientRect();
               if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
             });
@@ -1873,7 +1883,7 @@
             return { shown: false, reason: 'tutorial_active', mutuallyExclusiveWithTutorial: true };
         }
         window.__svBossShieldRegenWarnLastTs = now;
-        let el = document.getElementById('svBossShieldRegenWarn');
+        let el = _bpGetEl('svBossShieldRegenWarn');
         if (!el) {
           el = document.createElement('div');
           el.id = 'svBossShieldRegenWarn';
@@ -1884,14 +1894,14 @@
         let safeTop = window.innerHeight < 480 ? 52 : 58;
         try {
           if (window.innerWidth <= 520) {
-            document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild').forEach(function (b) {
+            _bpGetHudBtns().forEach(function (b) {
               const r = b.getBoundingClientRect();
               if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
             });
           }
         } catch (_) {}
         el.style.top = safeTop + 'px';
-        el.textContent = '🛡 ' + String(bossName || 'Boss') + ' 护盾 3 秒后再生 · 留好爆发破盾';
+        el.textContent = _isEn() ? ('🛡 ' + String(bossName || 'Boss') + ' Shield Regens in 3s · Save Burst') : ('🛡 ' + String(bossName || 'Boss') + ' 护盾 3 秒后再生 · 留好爆发破盾');
         el.style.opacity = '1';
         clearTimeout(window.__svBossShieldRegenWarnTimer);
         window.__svBossShieldRegenWarnTimer = setTimeout(function () {
@@ -1903,7 +1913,7 @@
     bossExecute20BadgeReady: true,
     syncBossExecute20Badge(boss) {
       try {
-        let el = document.getElementById('svBossExecute20Badge');
+        let el = _bpGetEl('svBossExecute20Badge');
         const hp = boss ? Number(boss.hp || 0) : 0;
         const maxHp = boss ? Number(boss.maxHp || boss.mhp || 0) : 0;
         const active = Boolean(boss && hp > 0 && maxHp > 0 && (hp / maxHp) <= 0.20);
@@ -1925,7 +1935,7 @@
         let safeTop = window.innerHeight < 480 ? 52 : 58;
         try {
           if (window.innerWidth <= 520) {
-            document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild').forEach(function (b) {
+            _bpGetHudBtns().forEach(function (b) {
               const r = b.getBoundingClientRect();
               if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
             });
@@ -1933,7 +1943,7 @@
         } catch (_) {}
         el.style.top = safeTop + 'px';
         const pct = Math.max(1, Math.round((hp / maxHp) * 100));
-        el.textContent = '⚔ Boss 斩杀线 ' + pct + '% · 火力全开收割！';
+        el.textContent = _isEn() ? ('⚔ Boss Execute ' + pct + '% · Finish It!') : ('⚔ Boss 斩杀线 ' + pct + '% · 火力全开收割！');
         el.style.opacity = '1';
         return { active: true, pct: pct, heightPx: Math.round(el.getBoundingClientRect().height || 28), mutuallyExclusiveWithTutorial: true };
       } catch (_) { return { active: false, heightPx: 0 }; }
@@ -1948,7 +1958,7 @@
             return { shown: false, reason: 'tutorial_active', mutuallyExclusiveWithTutorial: true };
         }
         window.__svEndgame15MinShown = true;
-        let el = document.getElementById('svEndgameSprintPill');
+        let el = _bpGetEl('svEndgameSprintPill');
         if (!el) {
           el = document.createElement('div');
           el.id = 'svEndgameSprintPill';
@@ -1959,14 +1969,14 @@
         let safeTop = window.innerHeight < 480 ? 52 : 58;
         try {
           if (window.innerWidth <= 520) {
-            document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild').forEach(function (b) {
+            _bpGetHudBtns().forEach(function (b) {
               const r = b.getBoundingClientRect();
               if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
             });
           }
         } catch (_) {}
         el.style.top = safeTop + 'px';
-        el.textContent = '🚨 15分钟终局冲刺 · Boss 连战预警，留好无敌与冲刺';
+        el.textContent = _isEn() ? '🚨 15m Endgame Sprint · Boss Gauntlet Ahead' : '🚨 15分钟终局冲刺 · Boss 连战预警，留好无敌与冲刺';
         el.style.opacity = '1';
         const hPx = Math.round(el.getBoundingClientRect().height || 30);
         clearTimeout(window.__svEndgameSprintTimer);
@@ -1980,7 +1990,7 @@
     triggerBossPreEntryWarmup(bossName, durationMs) {
       try {
         const dur = Math.max(800, Math.min(5000, Number(durationMs || 5000)));
-        let ring = document.getElementById('svBossPreEntryCircle');
+        let ring = _bpGetEl('svBossPreEntryCircle');
         if (!ring) {
           ring = document.createElement('div');
           ring.id = 'svBossPreEntryCircle';
@@ -1998,7 +2008,7 @@
         let pillShown = false;
         let safeTop = window.innerHeight < 480 ? 52 : 58;
         if (!tutVisible) {
-          let pillEl = document.getElementById('svBossPreEntryPill');
+          let pillEl = _bpGetEl('svBossPreEntryPill');
           if (!pillEl) {
             pillEl = document.createElement('div');
             pillEl.id = 'svBossPreEntryPill';
@@ -2008,14 +2018,14 @@
           }
           try {
             if (window.innerWidth <= 520) {
-              document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild').forEach(function (b) {
+              _bpGetHudBtns().forEach(function (b) {
                 const r = b.getBoundingClientRect();
                 if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
               });
             }
           } catch (_) {}
           pillEl.style.top = safeTop + 'px';
-          pillEl.textContent = '⚠ 5秒后 ' + String(bossName || '强敌 Boss') + ' 降临 · 保持外圈安全走位';
+          pillEl.textContent = _isEn() ? ('⚠ ' + String(bossName || 'Boss') + ' Arrives in 5s · Keep Outer Space') : ('⚠ 5秒后 ' + String(bossName || '强敌 Boss') + ' 降临 · 保持外圈安全走位');
           pillEl.style.opacity = '1';
           pillShown = true;
           clearTimeout(window.__svBossPreEntryPillTimer);
@@ -2032,13 +2042,13 @@
       let topInsetPx = 54;
       try {
         if (window.innerWidth <= 520) {
-          document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild').forEach(function (b) {
+          _bpGetHudBtns().forEach(function (b) {
             const r = b.getBoundingClientRect();
             if (r.width > 0 && r.height > 0 && r.bottom > topInsetPx && r.bottom < 160) topInsetPx = Math.ceil(r.bottom + 8);
           });
         }
         const midY = Math.round(window.innerHeight * 0.5);
-        document.querySelectorAll('#btnClarity, #btnBuildHud, #minimap, canvas#minimap').forEach(function (b) {
+        _bpGetHudAuxEls().forEach(function (b) {
           const r = b.getBoundingClientRect();
           if (r.width > 0 && r.height > 0 && r.top <= midY + 26 && r.bottom >= midY - 26 && r.left < 180) {
             leftInsetPx = Math.max(leftInsetPx, Math.ceil(r.right + 8));
@@ -2068,7 +2078,7 @@
             }
           });
         }
-        let pillEl = document.getElementById('svFirstEliteKillPill');
+        let pillEl = _bpGetEl('svFirstEliteKillPill');
         if (!pillEl) {
           pillEl = document.createElement('div');
           pillEl.id = 'svFirstEliteKillPill';
@@ -2079,7 +2089,7 @@
         let safeTop = window.innerHeight < 480 ? 52 : 60;
         try {
           if (window.innerWidth <= 520) {
-            document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild').forEach(function (b) {
+            _bpGetHudBtns().forEach(function (b) {
               const r = b.getBoundingClientRect();
               if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
             });
@@ -2115,7 +2125,7 @@
             }
           });
         }
-        let banner = document.getElementById('svBossLootAfterglow');
+        let banner = _bpGetEl('svBossLootAfterglow');
         if (!banner) {
           banner = document.createElement('div');
           banner.id = 'svBossLootAfterglow';
@@ -2126,7 +2136,7 @@
         let safeTop = window.innerHeight < 480 ? 52 : 62;
         try {
           if (window.innerWidth <= 520) {
-            const hudBtns = document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild');
+            const hudBtns = _bpGetHudBtns();
             hudBtns.forEach(function (b) {
               const r = b.getBoundingClientRect();
               if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) {
@@ -2136,7 +2146,7 @@
           }
         } catch (_) {}
         banner.style.top = safeTop + 'px';
-        banner.textContent = '✨ ' + (bossName ? String(bossName) + ' 击破' : 'Boss 击破') + ' · 3秒全图战利品磁吸清场';
+        banner.textContent = _isEn() ? ('✨ ' + (bossName ? String(bossName) + ' Defeated' : 'Boss Defeated') + ' · 3s Full-Map Loot Magnet') : ('✨ ' + (bossName ? String(bossName) + ' 击破' : 'Boss 击破') + ' · 3秒全图战利品磁吸清场');
         banner.style.opacity = '1';
         clearTimeout(window.__svBossLootAfterglowTimer);
         window.__svBossLootAfterglowTimer = setTimeout(function () {
@@ -2270,179 +2280,92 @@
     };
   }
 
-  // M604: Boss 5s pre-arrival top tactical countdown pill (strictly mutex with #tutCard & overlays)
+  // r396 [红队·减法]: Unified top-pill renderer for M604/M612/M616/M623/M633 (mutex with #tutCard & overlays)
+  const _bpTopPillTimers = Object.create(null);
+  function _bpShowTopPill(id, css, text, durationMs) {
+    let pill = _bpGetEl(id);
+    if (!pill) {
+      pill = document.createElement('div');
+      pill.id = id;
+      pill.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);border-radius:999px;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;transition:opacity 0.2s ease;' + css;
+      document.body.appendChild(pill);
+    }
+    pill.textContent = text;
+    pill.style.display = 'block';
+    pill.style.opacity = '1';
+    clearTimeout(_bpTopPillTimers[id]);
+    _bpTopPillTimers[id] = setTimeout(function () {
+      try { if (pill) { pill.style.opacity = '0'; setTimeout(function () { if (pill) pill.style.display = 'none'; }, 200); } } catch (_) {}
+    }, durationMs);
+  }
   try {
-    let m604HideTimer = null;
-    window.__svBossPacing = window.__svBossPacing || {};
-    window.__svBossPacing.bossPreArrivalCountdownReady = true;
-    window.__svBossPacing.triggerBossPreArrivalCountdown = function (sec) {
+    const bp = (window.__svBossPacing = window.__svBossPacing || {});
+    bp.bossPreArrivalCountdownReady = true;
+    bp.triggerBossPreArrivalCountdown = function (sec) {
       try {
-        const tutVis = _bpIsTutVis();
-        const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
-        if (tutVis || hasOv) return { shown: false, suppressed: true };
+        if (_bpIsTutVis() || _bpHasOverlay()) return { shown: false, suppressed: true };
         const n = Math.max(1, Math.min(5, Math.ceil(Number(sec || 5))));
-        let pill = document.getElementById('svM604BossEtaPill');
-        if (!pill) {
-          pill = document.createElement('div');
-          pill.id = 'svM604BossEtaPill';
-          pill.style.cssText = 'position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:8460;padding:4px 12px;border-radius:999px;background:rgba(127,29,29,0.92);border:1px solid rgba(251,113,133,0.78);color:#ffe4e6;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(127,29,29,0.45);transition:opacity 0.18s ease;';
-          document.body.appendChild(pill);
-        }
-        pill.textContent = '⚠ 高危首领即将入场 · ' + n + 's 准备走位';
-        pill.style.display = 'block';
-        pill.style.opacity = '1';
-        clearTimeout(m604HideTimer);
-        m604HideTimer = setTimeout(function () {
-          try { if (pill) { pill.style.opacity = '0'; setTimeout(function () { if (pill) pill.style.display = 'none'; }, 200); } } catch (_) {}
-        }, 1200);
+        _bpShowTopPill('svM604BossEtaPill', 'top:62px;z-index:8460;padding:4px 12px;background:rgba(127,29,29,0.92);border:1px solid rgba(251,113,133,0.78);color:#ffe4e6;box-shadow:0 4px 14px rgba(127,29,29,0.45);', '⚠ 高危首领即将入场 · ' + n + 's 准备走位', 1200);
         return { shown: true, sec: n };
       } catch (_) { return { shown: false }; }
     };
-  } catch (_) {}
-
-  // M612: Boss defeated 1.4s top golden victory pill (mutex with #tutCard & overlays)
-  try {
-    let m612HideTimer = null;
-    window.__svBossPacing = window.__svBossPacing || {};
-    window.__svBossPacing.bossDefeatedBannerReady = true;
-    window.__svBossPacing.triggerBossDefeatedBanner = function (bossName) {
+    bp.bossDefeatedBannerReady = true;
+    bp.triggerBossDefeatedBanner = function (bossName) {
       try {
-        const tutVis = _bpIsTutVis();
-        const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
-        if (tutVis || hasOv) return { shown: false, suppressed: true };
+        if (_bpIsTutVis() || _bpHasOverlay()) return { shown: false, suppressed: true };
         const name = String(bossName || '关卡首领');
-        let pill = document.getElementById('svM612BossVictoryPill');
-        if (!pill) {
-          pill = document.createElement('div');
-          pill.id = 'svM612BossVictoryPill';
-          pill.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8465;padding:5px 14px;border-radius:999px;background:linear-gradient(90deg,rgba(120,53,15,0.94),rgba(180,83,9,0.94));border:1px solid rgba(253,224,71,0.85);color:#fef9c3;font:700 12.5px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;box-shadow:0 4px 16px rgba(250,204,21,0.35);transition:opacity 0.2s ease;';
-          document.body.appendChild(pill);
-        }
-        pill.textContent = '🏆 击破首领 · ' + name + '！速拾掉落战利品';
-        pill.style.display = 'block';
-        pill.style.opacity = '1';
-        clearTimeout(m612HideTimer);
-        m612HideTimer = setTimeout(function () {
-          try { if (pill) { pill.style.opacity = '0'; setTimeout(function () { if (pill) pill.style.display = 'none'; }, 220); } } catch (_) {}
-        }, 1400);
-        return { shown: true, durationMs: 1400, bossName: name };
+        _bpShowTopPill('svM612BossVictoryPill', 'top:64px;z-index:8465;padding:5px 14px;background:linear-gradient(90deg,rgba(120,53,15,0.94),rgba(180,83,9,0.94));border:1px solid rgba(253,224,71,0.85);color:#fef9c3;font-size:12.5px;box-shadow:0 4px 16px rgba(250,204,21,0.35);', '🏆 击破首领 · ' + name + '！速拾掉落战利品', 1400);
+        return { shown: true, bossName: name };
       } catch (_) { return { shown: false }; }
     };
-  } catch (_) {}
-
-  // M616: Elite-wave / frenzy-wave 3s pre-arrival lightweight top pill (mutex with #tutCard & overlays, zero new timers)
-  try {
-    let m616HideTimer = null;
-    window.__svBossPacing = window.__svBossPacing || {};
-    window.__svBossPacing.eliteWaveCountdownReady = true;
-    window.__svBossPacing.triggerEliteWaveCountdownPill = function (secLeft, waveLabel) {
+    bp.eliteWaveCountdownReady = true;
+    bp.triggerEliteWaveCountdownPill = function (secLeft, waveLabel) {
       try {
-        const tutVis = _bpIsTutVis();
-        const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
-        if (tutVis || hasOv) return { shown: false, suppressed: true };
+        if (_bpIsTutVis() || _bpHasOverlay()) return { shown: false, suppressed: true };
         const n = Math.max(1, Math.min(5, Math.round(Number(secLeft) || 3)));
         const label = String(waveLabel || '高危精英潮');
-        let pill = document.getElementById('svM616EliteCountdownPill');
-        if (!pill) {
-          pill = document.createElement('div');
-          pill.id = 'svM616EliteCountdownPill';
-          pill.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8462;padding:5px 13px;border-radius:999px;background:rgba(88,28,135,0.92);border:1px solid rgba(216,180,254,0.8);color:#f3e8ff;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(147,51,234,0.32);transition:opacity 0.2s ease;';
-          document.body.appendChild(pill);
-        }
-        pill.textContent = '⚡ ' + label + ' · ' + n + 's 后袭来';
-        pill.style.display = 'block';
-        pill.style.opacity = '1';
-        clearTimeout(m616HideTimer);
-        m616HideTimer = setTimeout(function () {
-          try { if (pill) { pill.style.opacity = '0'; setTimeout(function () { if (pill) pill.style.display = 'none'; }, 200); } } catch (_) {}
-        }, 1200);
+        _bpShowTopPill('svM616EliteCountdownPill', 'top:64px;z-index:8462;padding:5px 13px;background:rgba(88,28,135,0.92);border:1px solid rgba(216,180,254,0.8);color:#f3e8ff;box-shadow:0 4px 14px rgba(147,51,234,0.32);', '⚡ ' + label + ' · ' + n + 's 后袭来', 1200);
         return { shown: true, sec: n, label: label };
       } catch (_) { return { shown: false }; }
     };
-  } catch (_) {}
-
-
-  // M623: 5-min / 10-min survival milestone 1.4s top pill (mutex with #tutCard & overlays, zero new timers)
-  try {
-    let m623HideTimer = null;
-    window.__svBossPacing = window.__svBossPacing || {};
-    window.__svBossPacing.survivalMilestonePillReady = true;
-    window.__svBossPacing.triggerSurvivalMilestonePill = function (minuteMark) {
+    bp.survivalMilestonePillReady = true;
+    bp.triggerSurvivalMilestonePill = function (minuteMark) {
       try {
         const m = Number(minuteMark) >= 10 ? 10 : 5;
         window.__svSurvMilestoneFired = window.__svSurvMilestoneFired || {};
         if (window.__svSurvMilestoneFired[m]) return { shown: false, reason: 'already_shown', minute: m };
-        const tutVis = _bpIsTutVis();
-        const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
-        if (tutVis || hasOv) return { shown: false, suppressed: true, minute: m };
+        if (_bpIsTutVis() || _bpHasOverlay()) return { shown: false, suppressed: true, minute: m };
         window.__svSurvMilestoneFired[m] = true;
-        let pill = document.getElementById('svM623SurvMilestonePill');
-        if (!pill) {
-          pill = document.createElement('div');
-          pill.id = 'svM623SurvMilestonePill';
-          pill.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8461;padding:5px 13px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.8);color:#e0f2fe;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(14,165,233,0.28);transition:opacity 0.2s ease;';
-          document.body.appendChild(pill);
-        }
-        pill.textContent = m >= 10
-          ? '🔥 已坚守 10 分钟 · 全力冲刺终极超武与高阶首领！'
-          : '⏱ 已坚守 5 分钟 · 节奏渐入佳境，优先推进主武融合！';
-        pill.style.display = 'block';
-        pill.style.opacity = '1';
-        clearTimeout(m623HideTimer);
-        m623HideTimer = setTimeout(function () {
-          try { if (pill) { pill.style.opacity = '0'; setTimeout(function () { if (pill) pill.style.display = 'none'; }, 200); } } catch (_) {}
-        }, 1400);
+        const msg = m >= 10 ? '🔥 已坚守 10 分钟 · 全力冲刺终极超武与高阶首领！' : '⏱ 已坚守 5 分钟 · 节奏渐入佳境，优先推进主武融合！';
+        _bpShowTopPill('svM623SurvMilestonePill', 'top:64px;z-index:8461;padding:5px 13px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.8);color:#e0f2fe;box-shadow:0 4px 14px rgba(14,165,233,0.28);', msg, 1400);
         return { shown: true, minute: m, durationMs: 1400 };
       } catch (_) { return { shown: false }; }
     };
-  } catch (_) {}
-
-
-
-  // M633: Boss <50% HP rage phase 1.3s top warning pill (mutex with #tutCard & overlays, zero permanent timers)
-  try {
-    let m633HideTimer = null;
-    window.__svBossPacing = window.__svBossPacing || {};
-    window.__svBossPacing.bossRagePillReady = true;
-    window.__svBossPacing.triggerBossRagePill = function (bossName) {
+    bp.bossRagePillReady = true;
+    bp.triggerBossRagePill = function (bossName) {
       try {
         const nm = String(bossName || '首领').slice(0, 16);
         window.__svBossRageFired = window.__svBossRageFired || {};
         if (window.__svBossRageFired[nm]) return { shown: false, reason: 'already_shown', boss: nm };
-        const tutVis = _bpIsTutVis();
-        const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
-        if (tutVis || hasOv) return { shown: false, suppressed: true, boss: nm };
+        if (_bpIsTutVis() || _bpHasOverlay()) return { shown: false, suppressed: true, boss: nm };
         window.__svBossRageFired[nm] = true;
-        let pill = document.getElementById('svM633BossRagePill');
-        if (!pill) {
-          pill = document.createElement('div');
-          pill.id = 'svM633BossRagePill';
-          pill.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8462;padding:5px 13px;border-radius:999px;background:rgba(45,10,20,0.93);border:1px solid rgba(251,113,133,0.85);color:#ffe4e6;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 16px rgba(244,63,94,0.32);transition:opacity 0.2s ease;';
-          document.body.appendChild(pill);
-        }
-        pill.textContent = '⚠ 首领狂暴：' + nm + ' 血量低于 50%，注意弹幕提速！';
-        pill.style.display = 'block';
-        pill.style.opacity = '1';
-        clearTimeout(m633HideTimer);
-        m633HideTimer = setTimeout(function () {
-          try { if (pill) { pill.style.opacity = '0'; setTimeout(function () { if (pill) pill.style.display = 'none'; }, 200); } } catch (_) {}
-        }, 1300);
+        const msg = _isEn() ? ('⚠ Boss Enraged: ' + nm + ' < 50% HP · Faster Bullets!') : ('⚠ 首领狂暴：' + nm + ' 血量低于 50%，注意弹幕提速！');
+        _bpShowTopPill('svM633BossRagePill', 'top:64px;z-index:8462;padding:5px 13px;background:rgba(45,10,20,0.93);border:1px solid rgba(251,113,133,0.85);color:#ffe4e6;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 16px rgba(244,63,94,0.32);', msg, 1300);
         return { shown: true, boss: nm, durationMs: 1300 };
       } catch (_) { return { shown: false }; }
     };
   } catch (_) {}
 
-
   // M653 [蓝队·加法]: Zero-DOM Boss critical-HP (<35%) pulse class on existing #bossBar (zero extra strips)
   try {
-    if (!document.getElementById('svM653BossCritCss')) {
+    if (!_bpGetEl('svM653BossCritCss')) {
       _svCss('@keyframes svBossCritBarPulse{0%,100%{box-shadow:0 0 0 1px rgba(244,63,94,0.55),0 0 10px rgba(244,63,94,0.28);}50%{box-shadow:0 0 0 2px rgba(251,191,36,0.9),0 0 18px rgba(244,63,94,0.55);}}#bossBar.sv-boss-critical-pulse{animation:svBossCritBarPulse 0.9s ease-in-out infinite;}');
     }
     window.__svBossPacing = window.__svBossPacing || {};
     window.__svBossPacing.bossCriticalBarPulseReady = true;
     window.__svBossPacing.syncBossCriticalBarPulse = function (hpRatio) {
       try {
-        const bar = document.getElementById('bossBar');
+        const bar = _bpGetEl('bossBar');
         if (!bar) return { active: false, zeroDom: true };
         const crit = typeof hpRatio === 'number' && hpRatio > 0 && hpRatio < 0.35;
         bar.classList.toggle('sv-boss-critical-pulse', crit);
@@ -2450,4 +2373,263 @@
       } catch (_) { return { active: false, zeroDom: true }; }
     };
   } catch (_) {}
+
+  // R389 [蓝队·增值] BP-R388-2: 3.0s Boss Exposed/Stagger Counter-Attack Window (+35% real damage via dealDamage wrap, -40% Boss speed, auto-restore, 0 persistent DOM)
+  let _bossExposeDmgWrapped = false;
+  function _ensureBossExposeDmgWrap() {
+    if (_bossExposeDmgWrapped || typeof window.dealDamage !== 'function') return;
+    const origDeal = window.dealDamage;
+    if (origDeal.__svBossExposeWrapped) { _bossExposeDmgWrapped = true; return; }
+    window.dealDamage = function (enemy, baseDmg, sourceName, opts) {
+      let effDmg = baseDmg;
+      try {
+        const st = getState();
+        const nowT = Number((st && st.time) || 0);
+        if (enemy && (enemy.isBoss || enemy.isNeutralZoneBoss) && Number(enemy._svExposedUntil || 0) > nowT) {
+          effDmg = Number(baseDmg || 0) * 1.35;
+        } else if (enemy && enemy._svExposeOrigSpd != null && Number(enemy._svExposedUntil || 0) <= nowT) {
+          enemy.spd = enemy._svExposeOrigSpd;
+          delete enemy._svExposeOrigSpd;
+          enemy._svExposedUntil = 0;
+        }
+      } catch (_) {}
+      return origDeal.call(this, enemy, effDmg, sourceName, opts);
+    };
+    window.dealDamage.__svBossExposeWrapped = true;
+    _bossExposeDmgWrapped = true;
+  }
+
+  function triggerBossExposeWindow(boss, reason) {
+    try {
+      const st = getState();
+      const b = boss || (st && st.activeBoss && !st.activeBoss.dead ? st.activeBoss : (st && st.boss && st.boss.hp > 0 ? st.boss : null));
+      if (!b || !st) return { triggered: false, reason: 'no_boss' };
+      _ensureBossExposeDmgWrap();
+      const nowT = Number(st.time || 0);
+      b._svExposedUntil = nowT + 3.0;
+      b._svStaggerUntil = Math.max(Number(b._svStaggerUntil || 0), nowT + 3.0);
+      b._svStaggerMax = 3.0;
+      if (typeof b.spd === 'number' && b._svExposeOrigSpd == null) {
+        b._svExposeOrigSpd = b.spd;
+        b.spd = b.spd * 0.6;
+      }
+      if (!st.ecoMode && window.__svCombatFeel && typeof window.__svCombatFeel.triggerClimaxRitual === 'function') {
+        try { window.__svCombatFeel.triggerClimaxRitual('shield_break'); } catch (_) {}
+      }
+      return { triggered: true, reason: reason || 'dodge_or_break', durationSec: 3.0, dmgMult: 1.35, spdMult: 0.6, zeroDom: true };
+    } catch (e) {
+      return { triggered: false, err: String(e) };
+    }
+  }
+
+  window.__svBossExpose = {
+    ready: true,
+    trigger: triggerBossExposeWindow,
+    isExposed: function (boss) {
+      try {
+        const st = getState();
+        const b = boss || (st && st.activeBoss) || (st && st.boss);
+        return Boolean(b && Number(b._svExposedUntil || 0) > Number((st && st.time) || 0));
+      } catch (_) { return false; }
+    }
+  };
+  _ensureBossExposeDmgWrap();
+
+  // R395 [蓝队·增值] BP-R395-1: Mid-run (3-10 min) Optional Overclock Bounty Beacon (0 persistent DOM, pure Canvas)
+  const _bounty = {
+    active: false, x: 0, y: 0, radius: 86, ttl: 0, maxTtl: 15.0,
+    charge: 0, chargeGoal: 3.5, lastSpawnTime: -999,
+    bannerText: '', bannerUntil: 0, rafId: 0
+  };
+  let _bountyCanvas = null;
+  function _getBountyCanvas() {
+    if (_bountyCanvas && _bountyCanvas.isConnected) return _bountyCanvas;
+    _bountyCanvas = _bpGetEl('gameCanvas') || _bpGetEl('game') || document.querySelector('canvas');
+    return _bountyCanvas;
+  }
+  function _upgradeCoreWeapon(p) {
+    if (!p || !p.weapons) return { upgraded: false, weaponId: null };
+    let list = [];
+    if (Array.isArray(p.weapons)) list = p.weapons;
+    else if (p.weapons instanceof Map) list = Array.from(p.weapons.values());
+    else if (typeof p.weapons === 'object') list = Object.values(p.weapons);
+    for (let i = 0; i < list.length; i++) {
+      const w = list[i];
+      if (w && typeof w.lv === 'number' && w.lv < 10) {
+        w.lv += 1;
+        if (typeof window.__svRecalcStats === 'function') { try { window.__svRecalcStats(); } catch (_) {} }
+        return { upgraded: true, weaponId: w.id || w.name || ('w' + i), newLv: w.lv };
+      }
+    }
+    return { upgraded: false, weaponId: null };
+  }
+  function _renderBountyFrame() {
+    _bounty.rafId = 0;
+    try {
+      const now = performance.now();
+      const st = getState();
+      if ((!_bounty.active && now >= _bounty.bannerUntil) || !st || st.mode !== 'play') return;
+      const cv = _getBountyCanvas();
+      const ctx = cv && cv.getContext && cv.getContext('2d');
+      if (ctx && cv.width > 0 && cv.height > 0) {
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        const vw = cv.width / dpr, vh = cv.height / dpr;
+        const zoom = Number(st.camZoom || st.activeZoom || 1) || 1;
+        const camX = Number(st.camX != null ? st.camX : (st.player ? st.player.x : 0));
+        const camY = Number(st.camY != null ? st.camY : (st.player ? st.player.y : 0));
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (_bounty.active) {
+          const sx = (_bounty.x - camX) * zoom + vw * 0.5;
+          const sy = (_bounty.y - camY) * zoom + vh * 0.5;
+          const sr = Math.max(24, _bounty.radius * zoom);
+          const pct = Math.max(0, Math.min(1, _bounty.charge / Math.max(0.1, _bounty.chargeGoal)));
+          const onScreen = sx > -sr && sx < vw + sr && sy > -sr && sy < vh + sr;
+          if (st.ecoMode) {
+            if (onScreen) {
+              ctx.strokeStyle = 'rgba(250, 204, 21, 0.42)';
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          } else if (onScreen) {
+            const pulse = 1 + 0.05 * Math.sin(now * 0.008);
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.06)';
+            ctx.beginPath();
+            ctx.arc(sx, sy, sr * pulse, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.arc(sx, sy, sr * pulse, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            if (pct > 0) {
+              ctx.strokeStyle = 'rgba(250, 204, 21, 0.88)';
+              ctx.lineWidth = 3.5;
+              ctx.beginPath();
+              ctx.arc(sx, sy, sr + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
+              ctx.stroke();
+            }
+          } else {
+            const ang = Math.atan2(sy - vh * 0.5, sx - vw * 0.5);
+            const pad = 28;
+            const ax = Math.max(pad, Math.min(vw - pad, vw * 0.5 + Math.cos(ang) * (vw * 0.42)));
+            const ay = Math.max(pad + 44, Math.min(vh - pad - 44, vh * 0.5 + Math.sin(ang) * (vh * 0.42)));
+            ctx.translate(ax, ay);
+            ctx.rotate(ang);
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.78)';
+            ctx.beginPath();
+            ctx.moveTo(10, 0); ctx.lineTo(-6, -6); ctx.lineTo(-6, 6); ctx.closePath();
+            ctx.fill();
+          }
+        }
+        if (now < _bounty.bannerUntil && _bounty.bannerText) {
+          ctx.font = '700 13px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.92)';
+          ctx.fillText(_bounty.bannerText, vw * 0.5, Math.min(vh * 0.28, 165));
+        }
+        ctx.restore();
+      }
+      if (_bounty.active || now < _bounty.bannerUntil) {
+        _bounty.rafId = requestAnimationFrame(_renderBountyFrame);
+      }
+    } catch (_) {}
+  }
+  function _ensureBountyRaf() {
+    if (!_bounty.rafId && typeof requestAnimationFrame === 'function') {
+      _bounty.rafId = requestAnimationFrame(_renderBountyFrame);
+    }
+  }
+  function spawnOverclockBounty(opts) {
+    try {
+      const st = getState();
+      const p = st && st.player;
+      if (!st || !p) return { spawned: false, reason: 'no_state' };
+      const dist = (opts && Number(opts.dist)) || (260 + Math.random() * 120);
+      const ang = (opts && opts.angle != null) ? Number(opts.angle) : (Math.random() * Math.PI * 2);
+      _bounty.x = (opts && opts.x != null) ? Number(opts.x) : (Number(p.x || 0) + Math.cos(ang) * dist);
+      _bounty.y = (opts && opts.y != null) ? Number(opts.y) : (Number(p.y || 0) + Math.sin(ang) * dist);
+      _bounty.radius = (opts && Number(opts.radius)) || 86;
+      _bounty.maxTtl = (opts && Number(opts.ttl)) || 15.0;
+      _bounty.ttl = _bounty.maxTtl;
+      _bounty.charge = 0;
+      _bounty.chargeGoal = (opts && Number(opts.chargeGoal)) || 3.5;
+      _bounty.active = true;
+      _bounty.lastSpawnTime = Number(st.time || 0);
+      _ensureBountyRaf();
+      return { spawned: true, x: Math.round(_bounty.x), y: Math.round(_bounty.y), radius: _bounty.radius, ttl: _bounty.ttl, zeroDom: true };
+    } catch (e) { return { spawned: false, err: String(e) }; }
+  }
+  function tickOverclockBounty(dt) {
+    try {
+      const st = getState();
+      const p = st && st.player;
+      if (!st || !p || !_bounty.active) return { active: false };
+      const step = Math.max(0, Number(dt || 0));
+      _bounty.ttl -= step;
+      const dx = Number(p.x || 0) - _bounty.x;
+      const dy = Number(p.y || 0) - _bounty.y;
+      const inside = (dx * dx + dy * dy) <= (_bounty.radius * _bounty.radius);
+      if (inside) _bounty.charge += step;
+      if (_bounty.charge >= _bounty.chargeGoal) {
+        const goldBonus = 120;
+        st.gold = Number(st.gold || 0) + goldBonus;
+        st._bountyGoldEarned = Number(st._bountyGoldEarned || 0) + goldBonus;
+        st._bountyCompletedCount = Number(st._bountyCompletedCount || 0) + 1;
+        const up = _upgradeCoreWeapon(p);
+        _bounty.active = false;
+        const isEn = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en');
+        _bounty.bannerText = isEn
+          ? (up.upgraded ? '⚡ Bounty Claimed · Weapon +1 & +120G' : '⚡ Bounty Claimed · +120G')
+          : (up.upgraded ? '⚡ 悬赏兑现 · 武器+1 & +120G' : '⚡ 悬赏兑现 · +120G');
+        _bounty.bannerUntil = performance.now() + 1800;
+        if (!st.ecoMode && window.__svCombatFeel && typeof window.__svCombatFeel.triggerClimaxRitual === 'function') {
+          try { window.__svCombatFeel.triggerClimaxRitual('relic_drop'); } catch (_) {}
+        }
+        _ensureBountyRaf();
+        return { active: false, completed: true, goldAwarded: goldBonus, weaponUpgraded: up.upgraded, weaponId: up.weaponId, newLv: up.newLv, zeroDom: true };
+      }
+      if (_bounty.ttl <= 0) {
+        _bounty.active = false;
+        st._bountyExpiredCount = Number(st._bountyExpiredCount || 0) + 1;
+        return { active: false, expired: true, penalty: 0, zeroDom: true };
+      }
+      return { active: true, inside, charge: Number(_bounty.charge.toFixed(2)), ttl: Number(_bounty.ttl.toFixed(2)) };
+    } catch (e) { return { active: false, err: String(e) }; }
+  }
+  function autoTickOverclockBounty(dt) {
+    const st = getState();
+    if (!st || st.mode !== 'play' || st.paused) return;
+    const sec = Number(st.time || 0);
+    if (_bounty.active) {
+      tickOverclockBounty(dt);
+    } else if (sec >= 180 && sec <= 600 && !st.bossSpawned && (sec - _bounty.lastSpawnTime) >= 55) {
+      spawnOverclockBounty();
+    }
+  }
+  window.__svOverclockBounty = {
+    ready: true,
+    spawn: spawnOverclockBounty,
+    tick: tickOverclockBounty,
+    autoTick: autoTickOverclockBounty,
+    renderOnce: _renderBountyFrame,
+    clear: function () { _bounty.active = false; _bounty.bannerUntil = 0; },
+    getState: function () {
+      const st = getState();
+      return {
+        active: _bounty.active,
+        charge: Number(_bounty.charge.toFixed(2)),
+        ttl: Number(_bounty.ttl.toFixed(2)),
+        completedCount: Number((st && st._bountyCompletedCount) || 0),
+        expiredCount: Number((st && st._bountyExpiredCount) || 0),
+        goldEarned: Number((st && st._bountyGoldEarned) || 0),
+        zeroDom: true
+      };
+    }
+  };
+
 })();

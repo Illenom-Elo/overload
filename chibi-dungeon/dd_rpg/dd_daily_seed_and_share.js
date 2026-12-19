@@ -25,13 +25,13 @@
   ];
 
   var DEFAULT_REGIONS = [
-    { id: 'ruins', zh_name: '极北霜林 · 黑森冰原', en_name: 'Northern Frost · Blackwood Wastes' },
-    { id: 'weald', zh_name: '暗影密林 · 腐化荆棘', en_name: 'Celtic Mists · Blighted Thorns' },
-    { id: 'warrens', zh_name: '赤炎火山 · 熔核坑道', en_name: 'Hades Caldera · Molten Tunnels' },
-    { id: 'cove', zh_name: '幽冥海渊 · 沉船回廊', en_name: 'Ancient Cradle · Sunken Halls' },
-    { id: 'courtyard', zh_name: '猩红庭院 · 永夜回廊', en_name: 'Yomi Hyakki · Crimson Courtyard' },
-    { id: 'farmstead', zh_name: '星界裂隙 · 碎星残垣', en_name: 'Mesoamerica Eclipse · Astral Rift' },
-    { id: 'darkest', zh_name: '终末神殿 · 虚空王座', en_name: "R'lyeh Abyss · Void Throne" }
+    { id: 'northern_frost', zh_name: '极北霜林·黑森冰原', en_name: 'Northern Frost · Blackwood Wastes' },
+    { id: 'celtic_mists', zh_name: '迷雾荒原·翡翠异界', en_name: 'Celtic Mists · Emerald Otherworld' },
+    { id: 'mediterranean_hades', zh_name: '冥河神殿·地中海废土', en_name: 'Styx Sanctum · Mediterranean Ruins' },
+    { id: 'ancient_cradle', zh_name: '两河圣域·须弥魔狱', en_name: 'Ancient Cradle · Sumerian Abyss' },
+    { id: 'yomi_hyakki', zh_name: '逢魔东瀛·黄泉百鬼', en_name: 'Yomi Hyakki · Twilight Isles' },
+    { id: 'mesoamerica_eclipse', zh_name: '日蚀神庙·米克特兰死界', en_name: 'Eclipse Temple · Mictlan Underworld' },
+    { id: 'rlyeh_abyss', zh_name: '拉莱耶深渊·极暗禁区', en_name: "R'lyeh Abyss · Darkest Rift" }
   ];
 
   var DEFAULT_HEROES = [
@@ -464,7 +464,7 @@
       modal.style.cssText = 'position:fixed;inset:0;z-index:10950;background:rgba(6,4,14,0.82);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;';
       document.body.appendChild(modal);
     }
-    var _en = (global.G && global.G.lang === 'en') || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en');
+    var _en = isDailyEn();
     modal.style.display = 'flex';
     modal.innerHTML =
       '<div style="max-width:400px;width:100%;max-height:92dvh;overflow-y:auto;background:#16102b;border:1.5px solid rgba(251,191,36,0.65);border-radius:16px;padding:14px;color:#f8f5ff;box-sizing:border-box;">' +
@@ -487,9 +487,7 @@
     if (btnCopy) {
       btnCopy.onclick = function () {
         var enc = encodeBuildShareCode();
-        if (enc.ok && navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(enc.code).catch(function () {});
-        }
+        if (enc.ok) copyTextSafe(enc.code);
         btnCopy.textContent = enc.ok ? (_en ? '✅ Copied OCD1' : '✅ 已复制 OCD1') : (_en ? '❌ Export Failed' : '❌ 生成失败');
       };
     }
@@ -583,12 +581,36 @@
     return { ok: false, spec: spec };
   }
 
+  function copyTextSafe(text) {
+    var fallback = function () {
+      try {
+        if (typeof document === 'undefined') return;
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (_) {}
+    };
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).catch(fallback);
+      } else {
+        fallback();
+      }
+    } catch (_) { fallback(); }
+  }
+
   function isDailyEn() {
     try {
-      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') return true;
+      if (root && typeof root.__DD_LANG__ === 'string' && root.__DD_LANG__) return /^en/i.test(root.__DD_LANG__);
+      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
       var st = getLiveGameState();
-      if (st && st.lang === 'en') return true;
-      if (root.G && root.G.lang === 'en') return true;
+      if (st && /^en/i.test(st.lang || '')) return true;
+      if (root.G && /^en/i.test(root.G.lang || '')) return true;
     } catch (_) {}
     return false;
   }
@@ -636,9 +658,12 @@
         box.innerHTML = '<span style="color:#fca5a5;">❌ ' + escHtml(enc.error) + '</span>';
         return;
       }
-      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(enc.code).catch(function () {}); } catch (_) {}
+      copyTextSafe(enc.code);
+      var encSummary = isDailyEn()
+        ? (enc.summaryEn || ('Build code exported (' + ((enc.payload && enc.payload.party && enc.payload.party.length) || 4) + ' heroes)'))
+        : enc.summaryZh;
       box.innerHTML =
-        '<div style="color:#fde68a;font-weight:800;margin-bottom:4px;">✅ ' + escHtml(enc.summaryZh) + '</div>' +
+        '<div style="color:#fde68a;font-weight:800;margin-bottom:4px;">✅ ' + escHtml(encSummary) + '</div>' +
         '<input id="ddBuildCodeOut" type="text" readonly style="width:100%;box-sizing:border-box;background:#0a0714;color:#e9d5ff;border:1px solid rgba(167,139,250,0.4);border-radius:6px;padding:6px;font-family:monospace;font-size:11px;user-select:text;-webkit-user-select:text;">';
       var out = document.getElementById('ddBuildCodeOut');
       if (out) { out.value = enc.code; out.select(); }
@@ -661,7 +686,10 @@
           var res = applyBuildShareCode(inp ? inp.value : '');
           if (st) {
             st.style.color = res.ok ? '#86efac' : '#fca5a5';
-            st.textContent = res.ok ? res.summaryZh : ('❌ ' + res.error);
+            var resMsg = isDailyEn()
+              ? (res.summaryEn || ('Applied build (' + (res.matchedCount || 0) + ' heroes matched)'))
+              : res.summaryZh;
+            st.textContent = res.ok ? ('✅ ' + resMsg) : ('❌ ' + res.error);
           }
         };
       }
@@ -688,7 +716,21 @@
   };
 
   if (typeof document !== 'undefined') {
-    var boot = function () { mountExpeditionDailyHub(); };
+    var boot = function () {
+      mountExpeditionDailyHub();
+      ['btnLangHamlet', 'btnLangStage', 'tabExpedition'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('click', function () {
+            if (typeof setTimeout === 'function') setTimeout(mountExpeditionDailyHub, 50);
+            else mountExpeditionDailyHub();
+          });
+        }
+      });
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('dd:lang-changed', function () { mountExpeditionDailyHub(); });
+      }
+    };
     if (document.readyState === 'loading' && typeof document.addEventListener === 'function') {
       document.addEventListener('DOMContentLoaded', function () {
         if (typeof setTimeout === 'function') setTimeout(boot, 100); else boot();

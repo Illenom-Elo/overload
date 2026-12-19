@@ -144,6 +144,9 @@
 
   // Pre-allocated zero-GC ring buffer pool
   const pool = new Array(POOL_CAP);
+  // R378 BP-R378-3 [红队·减法]: Cached canvas & .overlay list to eliminate 120 DOM queries/sec inside 60fps stepAndRenderVfx
+  let _vfxCanvasEl = null;
+  let _vfxOverlays = null;
   for (let i = 0; i < POOL_CAP; i++) {
     pool[i] = {
       active: false,
@@ -484,7 +487,7 @@
         lastReviveSlots = curRevSlots;
 
         // M467-C2: Boss shield break 0.35s world-space shatter ring + low-freq thump
-        const actBoss = st.activeBoss || (Array.isArray(st.enemies) ? st.enemies.find((e) => e && e.isBoss && !e.dead && e.hp > 0) : null);
+        const actBoss = st.activeBoss || activeBossObj || null;
         if (actBoss) {
           const curBShd = Number(actBoss.shield || 0);
           if (lastBossShieldRef === actBoss && lastBossShieldVal > 0 && curBShd <= 0 && !st.ecoMode) {
@@ -546,7 +549,7 @@
         }
 
         // M476-C2: Boss HP < 75% first phase break 0.30s armor-shatter shock ring at Boss world coords
-        const b75 = st.activeBoss || (Array.isArray(st.enemies) ? st.enemies.find((e) => e && e.isBoss && !e.dead && e.hp > 0) : null);
+        const b75 = st.activeBoss || activeBossObj || null;
         if (b75) {
           if (b75 !== lastBoss75Ref) {
             lastBoss75Ref = b75;
@@ -913,7 +916,8 @@
         } catch (_) {}
       }
 
-      const canvas = document.getElementById('gameCanvas') || document.querySelector('canvas');
+      if (!_vfxCanvasEl || !_vfxCanvasEl.isConnected) _vfxCanvasEl = document.getElementById('gameCanvas') || document.querySelector('canvas');
+      const canvas = _vfxCanvasEl;
       const ctx = canvas ? canvas.getContext('2d') : null;
       const dpr = window.devicePixelRatio || 1;
       const vw = canvas ? (canvas.width / dpr) : 0;
@@ -978,7 +982,8 @@
 
       // M452-C2: Boss <= 25% HP execute threshold pulsing perimeter ring (ecoMode disabled, clarity-safe)
       if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.bossSpawned && Array.isArray(st.enemies)) {
-        const execBoss = st.enemies.find((e) => e && e.isBoss && !e.dead && e.hp > 0 && e.maxHp > 0 && (e.hp / e.maxHp) <= 0.25);
+        const _liveB = (st.activeBoss && !st.activeBoss.dead && st.activeBoss.hp > 0) ? st.activeBoss : activeBossObj;
+        const execBoss = (_liveB && _liveB.maxHp > 0 && (_liveB.hp / _liveB.maxHp) <= 0.25) ? _liveB : null;
         if (execBoss) {
           const zoom = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
           const bx = vw * 0.5 + (execBoss.x - st.cam.x) * zoom;
@@ -999,7 +1004,7 @@
           ctx.restore();
         }
         // M455-C2: Boss charge/beam telegraph <= 0.8s perpendicular safe-flank escape chevron near player
-        const chargeBoss = st.enemies.find((e) => e && e.isBoss && !e.dead && e.hp > 0 && (e.charging || e.beamCharging || (typeof e.telegraphTimer === 'number' && e.telegraphTimer > 0 && e.telegraphTimer <= 0.8) || (typeof e.chargeT === 'number' && e.chargeT > 0 && e.chargeT <= 0.8)));
+        const chargeBoss = (_liveB && (_liveB.charging || _liveB.beamCharging || (typeof _liveB.telegraphTimer === 'number' && _liveB.telegraphTimer > 0 && _liveB.telegraphTimer <= 0.8) || (typeof _liveB.chargeT === 'number' && _liveB.chargeT > 0 && _liveB.chargeT <= 0.8))) ? _liveB : null;
         if (chargeBoss && st.player) {
           const zoom2 = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
           const px = vw * 0.5 + (st.player.x - st.cam.x) * zoom2;
@@ -1035,7 +1040,9 @@
         }
       }
 
-      const modalOpen = Boolean(document.querySelector('.overlay.show'));
+      if (!_vfxOverlays) _vfxOverlays = Array.from(document.querySelectorAll('.overlay'));
+      let modalOpen = false;
+      for (let _oi = 0; _oi < _vfxOverlays.length; _oi++) { if (_vfxOverlays[_oi].classList.contains('show')) { modalOpen = true; break; } }
       if (modalOpen) return;
 
       // M458-C1: 0.35s golden edge flash on super-weapon fusion (tacticalClarity softened, ecoMode skipped)
@@ -1163,71 +1170,9 @@
         ctx.restore();
       }
 
-      // M482-C2: Snipe telegraph (kind==='snipe', t<=0.75s) projected lock-on micro crosshair (cap 4/frame)
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && Array.isArray(st.enemies)) {
-        const zoomSn = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-        let snDrawn = 0;
-        for (let si = 0; si < st.enemies.length && snDrawn < 4; si++) {
-          const se = st.enemies[si];
-          const tg = se && !se.dead && se.telegraph;
-          if (!tg || tg.kind !== 'snipe' || !(tg.t > 0 && tg.t <= 0.75)) continue;
-          const ang = Number(tg.ang || 0);
-          const dxP = (st.player.x - se.x);
-          const dyP = (st.player.y - se.y);
-          const proj = Math.max(40, Math.min(Number(tg.len || 760), dxP * Math.cos(ang) + dyP * Math.sin(ang)));
-          const tx = se.x + Math.cos(ang) * proj;
-          const ty = se.y + Math.sin(ang) * proj;
-          const sx = vw * 0.5 + (tx - st.cam.x) * zoomSn;
-          const sy = vh * 0.5 + (ty - st.cam.y) * zoomSn;
-          if (sx < -40 || sx > vw + 40 || sy < -40 || sy > vh + 40) continue;
-          const frac = Math.max(0.15, Math.min(1, tg.t / (tg.maxT || 0.75)));
-          const cRad = (10 + frac * 18) * zoomSn;
-          ctx.save();
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.globalAlpha = clarityOn ? 0.55 : 0.82;
-          ctx.strokeStyle = frac < 0.35 ? '#fb7185' : '#facc15';
-          ctx.lineWidth = 1.8;
-          ctx.beginPath();
-          ctx.arc(sx, sy, cRad, 0, Math.PI * 2);
-          ctx.moveTo(sx - cRad - 4, sy); ctx.lineTo(sx - cRad + 4, sy);
-          ctx.moveTo(sx + cRad - 4, sy); ctx.lineTo(sx + cRad + 4, sy);
-          ctx.moveTo(sx, sy - cRad - 4); ctx.lineTo(sx, sy - cRad + 4);
-          ctx.moveTo(sx, sy + cRad - 4); ctx.lineTo(sx, sy + cRad + 4);
-          ctx.stroke();
-          ctx.restore();
-          snDrawn++;
-        }
-      }
+      // R382 [红队·减法]: Removed double-drawn telegraph overlay (rendered cleanly once in main canvas)
 
-      // M484-C1: Elite/Boss dash telegraph (kind==='dash', t<=0.65s) landing zone ring (cap 4/frame)
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && Array.isArray(st.enemies)) {
-        const zoomD = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-        let dDrawn = 0;
-        for (let di = 0; di < st.enemies.length && dDrawn < 4; di++) {
-          const de = st.enemies[di];
-          const dtg = de && !de.dead && de.telegraph;
-          if (!dtg || dtg.kind !== 'dash' || !(dtg.t > 0 && dtg.t <= 0.65)) continue;
-          const lx = Number(dtg.tx);
-          const ly = Number(dtg.ty);
-          if (!Number.isFinite(lx) || !Number.isFinite(ly)) continue;
-          const sx = vw * 0.5 + (lx - st.cam.x) * zoomD;
-          const sy = vh * 0.5 + (ly - st.cam.y) * zoomD;
-          if (sx < -60 || sx > vw + 60 || sy < -60 || sy > vh + 60) continue;
-          const fracD = Math.max(0.15, Math.min(1, dtg.t / (dtg.maxT || 0.65)));
-          const radD = (18 + fracD * 28) * zoomD;
-          ctx.save();
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.globalAlpha = clarityOn ? 0.45 : 0.72;
-          ctx.strokeStyle = fracD < 0.35 ? '#fb7185' : '#fb923c';
-          ctx.lineWidth = 2.0;
-          ctx.setLineDash([5, 4]);
-          ctx.beginPath();
-          ctx.arc(sx, sy, radD, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-          dDrawn++;
-        }
-      }
+      // R382 [红队·减法]: Removed double-drawn telegraph overlay (rendered cleanly once in main canvas)
 
       // M484-C2: 0.40s subtle top/bottom neon shimmer bar on stage advance (>=2)
       if (!st.ecoMode && ctx && vw > 0 && vh > 0 && now < stageAdvanceUntil) {
@@ -1260,31 +1205,7 @@
         ctx.restore();
       }
 
-      // M487-C2: Imminent explode telegraph (kind==='explode', t<=0.25s) center red cross flash (cap 4/frame)
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && Array.isArray(st.enemies)) {
-        const zoomEx = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-        let exDrawn = 0;
-        for (let ei = 0; ei < st.enemies.length && exDrawn < 4; ei++) {
-          const ee = st.enemies[ei];
-          const etg = ee && !ee.dead && ee.telegraph;
-          if (!etg || etg.kind !== 'explode' || !(etg.t > 0 && etg.t <= 0.25)) continue;
-          const sx = vw * 0.5 + (ee.x - st.cam.x) * zoomEx;
-          const sy = vh * 0.5 + (ee.y - st.cam.y) * zoomEx;
-          if (sx < -40 || sx > vw + 40 || sy < -40 || sy > vh + 40) continue;
-          const arm = (10 + (1 - etg.t / 0.25) * 8) * zoomEx;
-          ctx.save();
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.globalAlpha = clarityOn ? 0.65 : 0.90;
-          ctx.strokeStyle = '#fb7185';
-          ctx.lineWidth = 2.2;
-          ctx.beginPath();
-          ctx.moveTo(sx - arm, sy); ctx.lineTo(sx + arm, sy);
-          ctx.moveTo(sx, sy - arm); ctx.lineTo(sx, sy + arm);
-          ctx.stroke();
-          ctx.restore();
-          exDrawn++;
-        }
-      }
+      // R382 [红队·减法]: Removed double-drawn telegraph overlay (rendered cleanly once in main canvas)
 
       // M490-C1: 0.34s emerald recovery ripple when player escapes critical HP (<=30% -> >=55%)
       if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < hpRecoveryUntil490) {
@@ -2777,7 +2698,7 @@
     essencePickupPulseRingReady: true,
     bossEnrageEdgePulseReady: true,
     relicAcquireStarRingReady: true,
-    snipeLockCrosshairReady: true,
+    snipeLockCrosshairReady: true, doubleTelegraphRemoved: true,
     dashLandingRingReady: true,
     stageAdvanceSweepReady: true,
     shieldFullPulseRingReady: true,

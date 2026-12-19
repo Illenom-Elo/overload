@@ -3,6 +3,9 @@
  * - Converts OnboardingGuide into a compact, non-blocking HUD pill with fast auto-advance (never blocks auto-idle)
  */
 (function () {
+  let _onbHudBtnsCache = null;
+  function _onbGetHudBtns() { if (!_onbHudBtnsCache || !_onbHudBtnsCache.length || !_onbHudBtnsCache[0].isConnected) _onbHudBtnsCache = Array.from(document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild')); return _onbHudBtnsCache; }
+
   if (typeof window === 'undefined' || window.__SV_ONBOARDING_INIT__) return;
   window.__SV_ONBOARDING_INIT__ = true;
 
@@ -78,7 +81,7 @@
   window.__svInjectCss = function (cssText) {
     if (!cssText || typeof document === 'undefined') return;
     if (!_svSharedCssEl) {
-      _svSharedCssEl = document.getElementById('svSharedModuleCss');
+      _svSharedCssEl = _obGetEl('svSharedModuleCss');
       if (!_svSharedCssEl) {
         _svSharedCssEl = document.createElement('style');
         _svSharedCssEl.id = 'svSharedModuleCss';
@@ -106,7 +109,7 @@
       '#tutCard{pointer-events:auto;max-width:min(360px,calc(100vw - 24px))!important;padding:10px 12px!important;border-radius:12px!important;backdrop-filter:blur(8px);opacity:0.94;}' +
       '#tutCard .tut-body{font-size:12px!important;line-height:1.45!important;}' +
       '#svDiffCollapseBtn{margin-left:8px;padding:3px 10px;border-radius:999px;border:1px solid rgba(125,211,252,0.4);background:#172042;color:#bae6fd;font:600 11px/1.3 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;}@media (pointer:coarse),(max-width:900px){#svDiffCollapseBtn{min-height:36px;padding:6px 12px;font-size:12px;}}' +
-      '@media (max-width:480px){html body #startOverlay #svDiffCollapseBtn{display:none!important;}#startOverlay .panel{padding:10px 10px 78px!important;gap:4px!important;}#startHeroBanner{padding:8px 10px!important;margin-bottom:4px!important;gap:6px!important;}#startHeroBanner .start-hero-sub{font-size:11px!important;}html body #startOverlay #btnArtModeBadge,html body #startOverlay.show #btnArtModeBadge{display:none!important;}#startDiffGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;margin:2px 0!important;}#startDiffGrid .card,#startDiffGrid .diff-card{padding:5px 6px!important;min-height:0!important;}#startDiffGrid .card>div:first-child,#startDiffGrid .diff-card>div:first-child{flex-direction:column!important;align-items:flex-start!important;gap:2px!important;}#startDiffGrid .card b,#startDiffGrid .card strong,#startDiffGrid .diff-card b{white-space:nowrap!important;font-size:12px!important;}#startDiffGrid .card .tag,#startDiffGrid .diff-card .tag,#startDiffGrid .badge{font-size:9.5px!important;padding:1px 4px!important;}#startDiffGrid #btnShowMoreDiffs{grid-column:1/-1!important;margin:2px 0 0!important;}.sv-starter-wrap{gap:4px!important;margin:2px 0 4px!important;}.sv-starter-wrap .sv-starter-pill{padding:4px 7px!important;font-size:10.5px!important;}#svCareerProgressPill,#svModeStrip,.sv-starter-wrap [id*="Career"],.sv-starter-wrap [class*="career"]{max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:10px!important;}}' +
+      '@media (max-width:480px){html body #startOverlay #svDiffCollapseBtn{display:none!important;}#startOverlay .panel{padding:10px 10px 78px!important;gap:4px!important;}#startHeroBanner{padding:8px 10px!important;margin-bottom:4px!important;gap:6px!important;}#startHeroBanner .start-hero-sub{font-size:11px!important;}#startDiffGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;margin:2px 0!important;}#startDiffGrid .card,#startDiffGrid .diff-card{padding:5px 6px!important;min-height:0!important;}#startDiffGrid .card>div:first-child,#startDiffGrid .diff-card>div:first-child{flex-direction:column!important;align-items:flex-start!important;gap:2px!important;}#startDiffGrid .card b,#startDiffGrid .card strong,#startDiffGrid .diff-card b{white-space:nowrap!important;font-size:12px!important;}#startDiffGrid .card .tag,#startDiffGrid .diff-card .tag,#startDiffGrid .badge{font-size:9.5px!important;padding:1px 4px!important;}#startDiffGrid #btnShowMoreDiffs{grid-column:1/-1!important;margin:2px 0 0!important;}.sv-starter-wrap{gap:4px!important;margin:2px 0 4px!important;}.sv-starter-wrap .sv-starter-pill{padding:4px 7px!important;font-size:10.5px!important;}#svCareerProgressPill,#svModeStrip,.sv-starter-wrap [id*="Career"],.sv-starter-wrap [class*="career"]{max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:10px!important;}}' +
       '#startDiffGrid.sv-diff-compact .diff-desc-txt,#startDiffGrid.sv-diff-compact .diff-desc,#startDiffGrid.sv-diff-compact p,#startDiffGrid.sv-diff-compact small{display:none!important;}' +
       '#startDiffGrid.sv-diff-compact .card,#startDiffGrid.sv-diff-compact .diff-card{padding-top:6px!important;padding-bottom:6px!important;}' + '@keyframes svRerollCuePulse{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,0.1);}50%{box-shadow:0 0 0 3px rgba(250,204,21,0.75),0 0 14px rgba(250,204,21,0.5);}}' + '.sv-reroll-cue{animation:svRerollCuePulse 0.85s ease-in-out 1;}' + '.sv-starter-match{position:relative;}' + '@keyframes svDiffActiveGlow{0%,100%{box-shadow:0 0 0 1px rgba(110,243,197,0.45),0 0 10px rgba(110,243,197,0.2);}50%{box-shadow:0 0 0 1.5px rgba(110,243,197,0.85),0 0 16px rgba(110,243,197,0.42);}}' + '#startDiffGrid .diff-card.active,#startDiffGrid .card.active{animation:svDiffActiveGlow 2.4s ease-in-out infinite;}' + '.sv-preset-corner-tag{position:absolute;top:4px;right:6px;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.65);color:#6ee7b7;font-size:10px;line-height:1.2;pointer-events:none;z-index:2;}.sv-preset-full-crown{display:inline-flex;align-items:center;margin-left:4px;padding:0 5px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.72);color:#fef08a;font-size:9.5px;font-weight:800;line-height:1.3;white-space:nowrap;}.sv-reroll-hit-chip{display:inline-flex;align-items:center;margin-left:6px;padding:2px 7px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.7);color:#6ee7b7;font:700 10.5px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none;}.sv-preset-applied-toast{display:inline-flex;align-items:center;margin-left:6px;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.72);color:#6ee7b7;font:700 10.5px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none;}@keyframes svStartReadyPulse{0%,100%{box-shadow:0 4px 14px rgba(56,189,248,0.38);}50%{box-shadow:0 0 0 3px rgba(110,243,197,0.45),0 0 20px rgba(56,189,248,0.65);}}.sv-start-ready-pulse{animation:svStartReadyPulse 2s ease-in-out infinite;}' +
       '@media (max-width: 540px){[id^="svFirst"],#svOnbUnifiedToast{top:max(114px,calc(env(safe-area-inset-top,0px) + 110px))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:calc(100vw - 24px)!important;width:max-content!important;white-space:normal!important;text-align:center!important;height:auto!important;max-height:48px!important;line-height:1.3!important;padding:5px 12px!important;font-size:11px!important;box-sizing:border-box!important;}}' +
@@ -114,7 +117,7 @@
   }
 
   function injectQuickStartBar() {
-    if (document.getElementById('svQuickStartBar')) return;
+    if (_obGetEl('svQuickStartBar')) return;
     const bar = document.createElement('div');
     bar.id = 'svQuickStartBar';
     bar.innerHTML =
@@ -126,7 +129,7 @@
     const scrollBtn = bar.querySelector('#svQuickScrollBtn');
 
     startBtn.addEventListener('click', function () {
-      const nativeBtn = document.getElementById('btnStartGame');
+      const nativeBtn = _obGetEl('btnStartGame');
       if (nativeBtn) {
         nativeBtn.click();
       } else if (typeof startGame === 'function') {
@@ -136,7 +139,7 @@
     });
 
     scrollBtn.addEventListener('click', function () {
-      const target = document.getElementById('svStarterStrip') || document.getElementById('startWeaponGrid');
+      const target = _obGetEl('svStarterStrip') || _obGetEl('startWeaponGrid');
       if (target && target.scrollIntoView) {
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
@@ -144,13 +147,13 @@
 
     let nativeBtnInView = false;
     function syncBarVisibility() {
-      const overlay = document.getElementById('startOverlay');
+      const overlay = _obGetEl('startOverlay');
       const isStartVisible = Boolean(overlay && overlay.classList.contains('show'));
       if (isStartVisible) {
-        const nativeBtn = document.getElementById('btnStartGame');
+        const nativeBtn = _obGetEl('btnStartGame');
         if (nativeBtn) {
           const r = nativeBtn.getBoundingClientRect();
-          nativeBtnInView = r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight + 4;
+          nativeBtnInView = r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight - 2;
         }
       } else {
         nativeBtnInView = false;
@@ -158,17 +161,17 @@
       bar.classList.toggle('visible', isStartVisible && !nativeBtnInView);
     }
 
-    const overlay = document.getElementById('startOverlay');
+    const overlay = _obGetEl('startOverlay');
     if (overlay) {
       _obObserve(overlay, { attributes: true, attributeFilter: ['class'] }, syncBarVisibility);
     }
-    const nativeBtn = document.getElementById('btnStartGame');
+    const nativeBtn = _obGetEl('btnStartGame');
     if (nativeBtn && typeof IntersectionObserver !== 'undefined') {
       new IntersectionObserver(function (entries) {
         for (let i = 0; i < entries.length; i++) {
-          nativeBtnInView = entries[i].isIntersecting && entries[i].intersectionRatio >= 0.85;
+          nativeBtnInView = entries[i].isIntersecting && entries[i].intersectionRatio >= 0.99 && entries[i].boundingClientRect.bottom <= window.innerHeight - 2;
         }
-        const ov = document.getElementById('startOverlay');
+        const ov = _obGetEl('startOverlay');
         const vis = Boolean(ov && ov.classList.contains('show'));
         bar.classList.toggle('visible', vis && !nativeBtnInView);
       }, { threshold: [0, 0.85, 1] }).observe(nativeBtn);
@@ -176,8 +179,13 @@
     window.addEventListener('resize', syncBarVisibility);
     window.addEventListener('scroll', syncBarVisibility, { passive: true });
     if (overlay) overlay.addEventListener('scroll', syncBarVisibility, { passive: true });
+    const panelEl = overlay ? overlay.querySelector('.panel') : null;
+    if (panelEl && typeof ResizeObserver !== 'undefined') {
+      try { new ResizeObserver(syncBarVisibility).observe(panelEl); } catch (_) {}
+    }
     setTimeout(syncBarVisibility, 120);
     setTimeout(syncBarVisibility, 450);
+    setTimeout(syncBarVisibility, 1100);
     syncBarVisibility();
   }
 
@@ -218,7 +226,7 @@
             } catch (_) {}
           };
           window.addEventListener('keydown', onFirstMove, { passive: true });
-          const joy = document.getElementById('gameCanvas');
+          const joy = _obGetEl('gameCanvas');
           if (joy) joy.addEventListener('pointerdown', onFirstMove, { passive: true });
         }
         OnboardingGuide.tick = function () {
@@ -268,8 +276,8 @@
 
   function injectDiffCollapse() {
     try {
-      const grid = document.getElementById('startDiffGrid');
-      if (!grid || document.getElementById('svDiffCollapseBtn')) return;
+      const grid = _obGetEl('startDiffGrid');
+      if (!grid || _obGetEl('svDiffCollapseBtn')) return;
       const header = grid.previousElementSibling;
       if (!header) return;
       if (window.innerWidth <= 480) {
@@ -323,7 +331,7 @@
         } else if (hdTip) {
           hdTip.style.display = isHighDiff ? 'inline-block' : 'none';
         }
-        const qsBtn = document.getElementById('svQuickStartBtn');
+        const qsBtn = _obGetEl('svQuickStartBtn');
         if (qsBtn) {
           const hasStartWeapon = Boolean(document.querySelector('#startWeaponGrid .selected, #startWeaponGrid .active'));
           const hasRecMatch = Boolean(document.querySelector('#startWeaponGrid .sv-starter-match.selected, #startWeaponGrid .sv-starter-match.active, #svStarterStrip .sv-starter-pill.matched'));
@@ -362,7 +370,7 @@
       grid.addEventListener('click', function () {
         setTimeout(applyState, 20);
         ['btnStartGame', 'svQuickStartBtn'].forEach(function (id) {
-          const b = document.getElementById(id);
+          const b = _obGetEl(id);
           if (b) b.classList.add('sv-start-ready-pulse');
         });
       });
@@ -380,7 +388,7 @@
 
   function injectN1Badge() {
     try {
-      const grid = document.getElementById('startDiffGrid');
+      const grid = _obGetEl('startDiffGrid');
       if (!grid) return;
       function apply() {
         const firstCard = grid.firstElementChild;
@@ -407,7 +415,7 @@
       try {
         const pill = e.target && e.target.closest ? e.target.closest('#svStarterStrip button') : null;
         if (!pill) return;
-        const stripEl = document.getElementById('svStarterStrip');
+        const stripEl = _obGetEl('svStarterStrip');
         if (stripEl) {
           const oldToast = stripEl.querySelector('.sv-preset-applied-toast');
           if (oldToast) oldToast.remove();
@@ -422,11 +430,11 @@
           setTimeout(function () { try { pToast.remove(); } catch (_) {} }, 2000);
         }
         ['btnStartGame', 'svQuickStartBtn'].forEach(function (id) {
-          const b = document.getElementById(id);
+          const b = _obGetEl(id);
           if (b) b.classList.add('sv-start-ready-pulse');
         });
         setTimeout(function () {
-          const grid = document.getElementById('startWeaponGrid');
+          const grid = _obGetEl('startWeaponGrid');
           if (!grid) return;
           grid.querySelectorAll('.sv-starter-match').forEach(function (card) {
             if (!card.querySelector('.sv-preset-corner-tag')) {
@@ -447,7 +455,7 @@
           }
           const hits = grid.querySelectorAll('.sv-starter-match, .sv-starter-pick').length;
           if (hits > 0) {
-            const qsb = document.getElementById('svQuickStartBtn');
+            const qsb = _obGetEl('svQuickStartBtn');
             if (qsb && !qsb.textContent.includes('✓流派就绪')) {
               const prevTxt = qsb.textContent;
               qsb.textContent = '⚡ ✓流派就绪 · 启动超载';
@@ -471,7 +479,7 @@
         const btn = e.target && e.target.closest ? e.target.closest('#btnRerollStart, #btnRefreshStartWeapons, #startOverlay button') : null;
         if (!btn || !((btn.id === 'btnRerollStart' || btn.id === 'btnRefreshStartWeapons') || (btn.textContent || '').includes('换一批武器'))) return;
         setTimeout(function () {
-          const grid = document.getElementById('startWeaponGrid');
+          const grid = _obGetEl('startWeaponGrid');
           if (!grid) return;
           const hits = grid.querySelectorAll('.sv-starter-match, .sv-starter-pick').length;
           if (hits > 0 && btn.parentNode) {
@@ -505,7 +513,7 @@
         }, 650);
       }
       ['svFirstChestEvoTip', 'svFirstGrazeTip', 'svFirstEvoRouteTip'].forEach(function (id) {
-        const el = document.getElementById(id);
+        const el = _obGetEl(id);
         if (el) el.style.display = 'none';
       });
       let tip = _obGetEl('svOnbUnifiedToast');
@@ -522,12 +530,12 @@
     } catch (_) { return false; }
   }
   function startMicroGoalTracker() {
-    if (document.getElementById('svMicroGoalBar')) return;
+    if (_obGetEl('svMicroGoalBar')) return;
     const bar = document.createElement('div');
     bar.id = 'svMicroGoalBar';
     bar.style.cssText = 'position:fixed;bottom:max(62px,calc(env(safe-area-inset-bottom,0px) + 58px));left:50%;transform:translateX(-50%);z-index:41;padding:4px 12px;border-radius:999px;background:rgba(12,18,40,0.88);border:1px solid rgba(110,243,197,0.55);color:#a7f3d0;font:700 11px/1.25 system-ui,-apple-system,sans-serif;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 28px);overflow:hidden;text-overflow:ellipsis;display:none;transition:opacity 0.25s ease;';
     document.body.appendChild(bar);
-    window.__svInjectCss('body:has(.overlay.show) #svMicroGoalBar{display:none!important;}@media(max-width:560px){#svMicroGoalBar{bottom:max(114px,calc(env(safe-area-inset-bottom,0px) + 110px))!important;max-width:calc(100vw - 24px)!important;}}');
+    window.__svInjectCss('body:has(.overlay.show) #svMicroGoalBar,body:has(#tutCard.show) #svMicroGoalBar,body.sv-boss-active #svMicroGoalBar{display:none!important;}@media(max-width:560px){#svMicroGoalBar{top:max(108px,calc(env(safe-area-inset-top,0px) + 104px))!important;bottom:auto!important;}}');
 
     // M691 [红队·减法]: Folded microGoalBar 350ms poller into unified onboarding loop (-1 setInterval)
     window.__svMicroGoalTick = function () {
@@ -570,7 +578,7 @@
           if (window.innerWidth <= 560) {
             var minBot = 114;
             ['svClarityBtn', 'svBuildHudBtn'].forEach(function (cid) {
-              var ce = document.getElementById(cid);
+              var ce = _obGetEl(cid);
               if (!ce) return;
               var cr = ce.getBoundingClientRect();
               if (cr.height > 0 && cr.width > 0) {
@@ -586,14 +594,14 @@
           return;
           }
         }
-        const mrPill = document.getElementById('svMidrunEventPill');
+        const mrPill = _obGetEl('svMidrunEventPill');
         if (mrPill && getComputedStyle(mrPill).display !== 'none') {
           bar.style.display = 'none';
           return;
         }
         let nextBottomPx = window.innerWidth <= 560 ? 114 : 62;
         let toastCleared = '0';
-        const tb = document.getElementById('toastBox');
+        const tb = _obGetEl('toastBox');
         if (tb && getComputedStyle(tb).display !== 'none') {
           const tr = tb.getBoundingClientRect();
           if (tr.width > 0 && tr.height > 6 && tr.top > window.innerHeight * 0.55) {
@@ -606,7 +614,7 @@
         }
         if (window.innerWidth <= 560) {
           ['svClarityBtn', 'svBuildHudBtn'].forEach(function (cid) {
-            const ce = document.getElementById(cid);
+            const ce = _obGetEl(cid);
             if (!ce || getComputedStyle(ce).display === 'none') return;
             const cr = ce.getBoundingClientRect();
             if (cr.height > 0 && cr.width > 0) {
@@ -644,10 +652,10 @@
 
   function clearMutexBottomTips() {
     try {
-      const b = document.getElementById('svBottomOnbToast');
+      const b = _obGetEl('svBottomOnbToast');
       if (b) b.style.display = 'none';
       if (grazeOdTip) grazeOdTip.style.display = 'none';
-      const mk = document.getElementById('svFirstMarketTip');
+      const mk = _obGetEl('svFirstMarketTip');
       if (mk) mk.style.display = 'none';
     } catch (_) {}
     return true;
@@ -659,7 +667,7 @@
     if (document.querySelector('.overlay.show')) return false;
     _bottomShown[key] = true;
     clearMutexBottomTips();
-    let el = useGrazeSlot ? grazeOdTip : document.getElementById('svBottomOnbToast');
+    let el = useGrazeSlot ? grazeOdTip : _obGetEl('svBottomOnbToast');
     if (!el) {
       el = document.createElement('div');
       el.id = 'svBottomOnbToast';
@@ -669,7 +677,7 @@
     }
     let safeBot = 98;
     ['svMicroGoalBar', 'svAutoIdlePill'].forEach(function (bid) {
-      const elB = document.getElementById(bid);
+      const elB = _obGetEl(bid);
       if (elB && getComputedStyle(elB).display !== 'none') {
         const r = elB.getBoundingClientRect();
         if (r.height > 4 && r.top > window.innerHeight * 0.45) safeBot = Math.max(safeBot, Math.ceil(window.innerHeight - r.top) + 10);
@@ -678,7 +686,7 @@
     el.style.bottom = safeBot + 'px';
     if (window.innerWidth <= 640) {
       let leftSafe = 144;
-      const clBtn = document.getElementById('svClarityBtn');
+      const clBtn = _obGetEl('svClarityBtn');
       if (clBtn && getComputedStyle(clBtn).display !== 'none') {
         const cr = clBtn.getBoundingClientRect();
         if (cr.width > 0) leftSafe = Math.max(leftSafe, Math.ceil(cr.right) + 8);
@@ -734,7 +742,7 @@
     if (firstMarketTipShown) return false;
     firstMarketTipShown = true;
     clearMutexBottomTips();
-    let mkTip = document.getElementById('svFirstMarketTip');
+    let mkTip = _obGetEl('svFirstMarketTip');
     if (!mkTip) {
       mkTip = document.createElement('div');
       mkTip.id = 'svFirstMarketTip';
@@ -748,7 +756,7 @@
     return true;
   }
   try {
-    const _mkOv = document.getElementById('marketOverlay');
+    const _mkOv = _obGetEl('marketOverlay');
     if (_mkOv) {
       _obObserve(_mkOv, { attributes: true, attributeFilter: ['class'] }, function () {
         if (_mkOv.classList.contains('show') && !firstMarketTipShown) showFirstMarketTip();
@@ -885,13 +893,13 @@
   // M689 [红队·减法]: Removed duplicate 44px touchSt stylesheet (already enforced by sv_gear_ux.js st44)
 
   window.SurvivorModules = window.SurvivorModules || {};
-  window.SurvivorModules.onboarding = { ready: true, diffCollapseReady: true, diffCollapseTouchReady: true, n1BadgeReady: true, diffCollapseActiveLabelReady: true, quickStartDiffLabelReady: true, diffTierOverviewReady: true, starterZeroHitRerollCueReady: true, moveHintFadeReady: true, diffCompactSummaryReady: true, quickStartSingleLineGuardReady: true, diffHighRiskBadgeReady: true, presetStarterCornerTagReady: true, diffActiveGlowReady: true, quickStartHighDiffCueReady: true, starterFullMatchCrownReady: true, rerollHitPresetToastReady: true, starterPresetAppliedToastReady: true, starterHighDiffRewardTipReady: true, starterReadyPulseReady: true, quickStartPresetReadyCueReady: true, starterDiffSyncPillReady: true, starterN1SafeCueReady: true, rerollDoubleHitTagReady: true, portraitQuickStartClearanceReady: true, quickStartHighDiffRewardTagReady: true, quickStartRecommendedMatchReady: true, diffDescTwoLineUnclampReady: true, landscapeDiffFullReadReady: true, starterN1SteadyPushTipReady: true, landscapeTutWeaponBarClearReady: true, starterHighDiffCoreTagReady: true, veteranMidDiffStartCueReady: true, starterN1GoldenStartCueReady: true, veteranHighDiffPresetStartCueReady: true, starterMidDiffPresetStartCueReady: true, quickStartBtnOverflowGuardReady: true, veteranVaultReadyStartCueReady: true, onboardingSynergyLaunchTagReady: true, onboardingEarlyMomentumReady: true, earlyMicroGoalBarReady: true, firstEvoRouteTipReady: true, firstGrazeTipReady: true, bottomTipMutexClearReady: true, startMobileTouchTargetReady: true, firstChestEvoTipReady: true, microGoalLv2GoldFlashReady: true, firstMagnetHookTipReady: true, firstEliteKillHookTipReady: true, firstFusionCelebrateTipReady: true, firstLv5GuideTipReady: true, firstGearDropTipReady: true, firstFusionPairTipReady: true, firstEliteEncounterTipReady: true, firstAutoIdleTipReady: true, firstAutoIdleLiveFlagBoundReady: true, firstFullHpPickupTipReady: true, firstGrazeOdTipReady: true, firstFullSlotTipReady: true, triggerTestFullSlotTip: showFirstFullSlotTip, firstEssenceTipReady: true, triggerTestEssenceTip: showFirstEssenceTip, firstSetBonusTipReady: true, triggerTestSetBonusTip: showFirstSetBonusTip, firstRelicTipReady: true, triggerTestRelicTip: showFirstRelicTip, mutexBottomTipsDefinedReady: true, clearMutexBottomTips: clearMutexBottomTips, firstAutoIdle50KillTipReady: true, triggerTestAutoIdle50KillTip: showFirstAutoIdle50KillTip, firstStage2TipReady: true, triggerTestStage2Tip: showFirstStage2Tip, firstBossEncounterTipReady: true, triggerTestBossEncounterTip: showFirstBossEncounterTip, firstBossDefeatedTipReady: true, triggerTestBossDefeatedTip: showFirstBossDefeatedTip, firstMarketTipReady: true, triggerTestMarketTip: showFirstMarketTip, firstSurvive3mTipReady: true, triggerTestSurvive3mTip: showFirstSurvive3mTip, firstSurvive5mTipReady: true, triggerTestSurvive5mTip: showFirstSurvive5mTip, firstStage3TipReady: true, triggerTestStage3Tip: showFirstStage3Tip, firstSurvive10mTipReady: true, triggerTestSurvive10mTip: showFirstSurvive10mTip, firstStage4TipReady: true, triggerTestStage4Tip: showFirstStage4Tip, firstSurvive15mTipReady: true, triggerTestSurvive15mTip: showFirstSurvive15mTip, tutTitleSingleLineReady: true, triggerTestGrazeOdTip: showFirstGrazeOdTip, triggerTestFullHpPickupTip: showFirstFullHpPickupTip, triggerTestAutoIdleTip: showFirstAutoIdleTip, triggerTestEliteEncounterTip: showFirstEliteEncounterTip, triggerTestFusionPairTip: showFirstFusionPairTip, triggerTestGearDropTip: showFirstGearDropTip, triggerTestLv5GuideTip: showFirstLv5GuideTip, triggerTestFusionCelebrateTip: showFirstFusionCelebrateTip, triggerTestEliteKillHookTip: showFirstEliteKillHookTip, triggerTestMagnetHookTip: showFirstMagnetHookTip, triggerTestLv2GoalFlash: function () { return triggerMicroGoalLv2Flash(document.getElementById('svMicroGoalBar')); }, triggerTestChestEvoTip: showFirstChestEvoTip, triggerTestGrazeTip: showFirstGrazeTip, triggerTestEvoRouteTip: function () { return showFirstEvoRouteTip('特斯拉雷塔'); }, firstGearPickupEquipHookReady: true, firstGearTipTutAvoidReady: true,
+  window.SurvivorModules.onboarding = { ready: true, diffCollapseReady: true, diffCollapseTouchReady: true, n1BadgeReady: true, diffCollapseActiveLabelReady: true, quickStartDiffLabelReady: true, diffTierOverviewReady: true, starterZeroHitRerollCueReady: true, moveHintFadeReady: true, diffCompactSummaryReady: true, quickStartSingleLineGuardReady: true, diffHighRiskBadgeReady: true, presetStarterCornerTagReady: true, diffActiveGlowReady: true, quickStartHighDiffCueReady: true, starterFullMatchCrownReady: true, rerollHitPresetToastReady: true, starterPresetAppliedToastReady: true, starterHighDiffRewardTipReady: true, starterReadyPulseReady: true, quickStartPresetReadyCueReady: true, starterDiffSyncPillReady: true, starterN1SafeCueReady: true, rerollDoubleHitTagReady: true, portraitQuickStartClearanceReady: true, quickStartHighDiffRewardTagReady: true, quickStartRecommendedMatchReady: true, diffDescTwoLineUnclampReady: true, landscapeDiffFullReadReady: true, starterN1SteadyPushTipReady: true, landscapeTutWeaponBarClearReady: true, starterHighDiffCoreTagReady: true, veteranMidDiffStartCueReady: true, starterN1GoldenStartCueReady: true, veteranHighDiffPresetStartCueReady: true, starterMidDiffPresetStartCueReady: true, quickStartBtnOverflowGuardReady: true, veteranVaultReadyStartCueReady: true, onboardingSynergyLaunchTagReady: true, onboardingEarlyMomentumReady: true, earlyMicroGoalBarReady: true, firstEvoRouteTipReady: true, firstGrazeTipReady: true, bottomTipMutexClearReady: true, startMobileTouchTargetReady: true, firstChestEvoTipReady: true, microGoalLv2GoldFlashReady: true, firstMagnetHookTipReady: true, firstEliteKillHookTipReady: true, firstFusionCelebrateTipReady: true, firstLv5GuideTipReady: true, firstGearDropTipReady: true, firstFusionPairTipReady: true, firstEliteEncounterTipReady: true, firstAutoIdleTipReady: true, firstAutoIdleLiveFlagBoundReady: true, firstFullHpPickupTipReady: true, firstGrazeOdTipReady: true, firstFullSlotTipReady: true, triggerTestFullSlotTip: showFirstFullSlotTip, firstEssenceTipReady: true, triggerTestEssenceTip: showFirstEssenceTip, firstSetBonusTipReady: true, triggerTestSetBonusTip: showFirstSetBonusTip, firstRelicTipReady: true, triggerTestRelicTip: showFirstRelicTip, mutexBottomTipsDefinedReady: true, clearMutexBottomTips: clearMutexBottomTips, firstAutoIdle50KillTipReady: true, triggerTestAutoIdle50KillTip: showFirstAutoIdle50KillTip, firstStage2TipReady: true, triggerTestStage2Tip: showFirstStage2Tip, firstBossEncounterTipReady: true, triggerTestBossEncounterTip: showFirstBossEncounterTip, firstBossDefeatedTipReady: true, triggerTestBossDefeatedTip: showFirstBossDefeatedTip, firstMarketTipReady: true, triggerTestMarketTip: showFirstMarketTip, firstSurvive3mTipReady: true, triggerTestSurvive3mTip: showFirstSurvive3mTip, firstSurvive5mTipReady: true, triggerTestSurvive5mTip: showFirstSurvive5mTip, firstStage3TipReady: true, triggerTestStage3Tip: showFirstStage3Tip, firstSurvive10mTipReady: true, triggerTestSurvive10mTip: showFirstSurvive10mTip, firstStage4TipReady: true, triggerTestStage4Tip: showFirstStage4Tip, firstSurvive15mTipReady: true, triggerTestSurvive15mTip: showFirstSurvive15mTip, tutTitleSingleLineReady: true, triggerTestGrazeOdTip: showFirstGrazeOdTip, triggerTestFullHpPickupTip: showFirstFullHpPickupTip, triggerTestAutoIdleTip: showFirstAutoIdleTip, triggerTestEliteEncounterTip: showFirstEliteEncounterTip, triggerTestFusionPairTip: showFirstFusionPairTip, triggerTestGearDropTip: showFirstGearDropTip, triggerTestLv5GuideTip: showFirstLv5GuideTip, triggerTestFusionCelebrateTip: showFirstFusionCelebrateTip, triggerTestEliteKillHookTip: showFirstEliteKillHookTip, triggerTestMagnetHookTip: showFirstMagnetHookTip, triggerTestLv2GoalFlash: function () { return triggerMicroGoalLv2Flash(_obGetEl('svMicroGoalBar')); }, triggerTestChestEvoTip: showFirstChestEvoTip, triggerTestGrazeTip: showFirstGrazeTip, triggerTestEvoRouteTip: function () { return showFirstEvoRouteTip('特斯拉雷塔'); }, firstGearPickupEquipHookReady: true, firstGearTipTutAvoidReady: true,
     firstFusionBadgeReady: true,
     triggerFirstFusionBadge: function (fusionName) {
       try {
         if (window.__svFirstFusionBadgeShown) return false;
         window.__svFirstFusionBadgeShown = true;
-        var el = document.getElementById('svFirstFusionBadge');
+        var el = _obGetEl('svFirstFusionBadge');
         if (!el) {
           el = document.createElement('div');
           el.id = 'svFirstFusionBadge';
@@ -929,7 +937,7 @@
       try {
         if (window.__svFirstGearHookFired) return false;
         window.__svFirstGearHookFired = true;
-        let tip = document.getElementById('svFirstGearEquipTip');
+        let tip = _obGetEl('svFirstGearEquipTip');
         if (!tip) {
           tip = document.createElement('div');
           tip.id = 'svFirstGearEquipTip';
@@ -1024,7 +1032,7 @@
         let safeTop = 56;
         try {
           if (window.innerWidth <= 520) {
-            const hudBtns = document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild');
+            const hudBtns = _onbGetHudBtns();
             hudBtns.forEach(function (b) {
               const r = b.getBoundingClientRect();
               if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) {
@@ -1058,7 +1066,7 @@
           }
         }
         window.__svFirstEliteGearTipShown = true;
-        let el = document.getElementById('svFirstEliteGearTip');
+        let el = _obGetEl('svFirstEliteGearTip');
         if (!el) {
           el = document.createElement('div');
           el.id = 'svFirstEliteGearTip';
@@ -1069,7 +1077,7 @@
         let safeTop = window.innerHeight < 480 ? 52 : 58;
         try {
           if (window.innerWidth <= 520) {
-            document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild').forEach(function (b) {
+            _onbGetHudBtns().forEach(function (b) {
               const r = b.getBoundingClientRect();
               if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
             });
@@ -1100,7 +1108,7 @@
           }
         }
         window.__svFirstDashDodgeShown = true;
-        let el = document.getElementById('svFirstDashDodgePill');
+        let el = _obGetEl('svFirstDashDodgePill');
         if (!el) {
           el = document.createElement('div');
           el.id = 'svFirstDashDodgePill';
@@ -1111,7 +1119,7 @@
         let safeTop = window.innerHeight < 480 ? 52 : 58;
         try {
           if (window.innerWidth <= 520) {
-            document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild').forEach(function (b) {
+            _onbGetHudBtns().forEach(function (b) {
               const r = b.getBoundingClientRect();
               if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
             });
@@ -1147,7 +1155,7 @@
           } catch (_) {}
         }, 45);
       };
-      const dashBtn = document.getElementById('btnDash');
+      const dashBtn = _obGetEl('btnDash');
       if (dashBtn) dashBtn.addEventListener('click', checkFirstDashDodge);
       window.addEventListener('keydown', function (ev) {
         if (ev && (ev.code === 'Space' || ev.key === ' ')) checkFirstDashDodge();

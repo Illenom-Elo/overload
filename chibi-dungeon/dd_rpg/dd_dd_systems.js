@@ -289,7 +289,7 @@
       maxLv: 5,
       descByLv: (lv) => `强化上限 +${Math.min(5, lv)} · 镇锻Q版装备属性 +${(lv - 1) * 7}%`,
       descByLvEn: (lv) => `Enhance Cap +${Math.min(5, lv)} · Town-Crafted Gear Stats +${(lv - 1) * 7}%`,
-      cost: (lv) => ({ gold: [0, 650, 1600, 3400, 6200][lv] || 6200, heirlooms: [0, 12, 28, 52, 85][lv] || 85 }),
+      cost: (lv) => ({ gold: [0, 420, 1040, 2200, 4000][lv] || 4000, heirlooms: [0, 12, 28, 52, 85][lv] || 85 }),
     },
     {
       id: 'guild',
@@ -299,7 +299,7 @@
       maxLv: 5,
       descByLv: (lv) => `技能最高可升 Lv.${lv} · 升级费用 -${(lv - 1) * 10}%`,
       descByLvEn: (lv) => `Max Skill Tier Lv.${lv} · Upgrade Cost -${(lv - 1) * 10}%`,
-      cost: (lv) => ({ gold: [0, 600, 1450, 3100, 5600][lv] || 5600, heirlooms: [0, 12, 26, 48, 80][lv] || 80 }),
+      cost: (lv) => ({ gold: [0, 390, 940, 2000, 3640][lv] || 3640, heirlooms: [0, 12, 26, 48, 80][lv] || 80 }),
     },
     {
       id: 'sanitarium',
@@ -309,7 +309,7 @@
       maxLv: 5,
       descByLv: (lv) => `周目休养槽位 ${lv + 1} 个 · 怪癖/疾病/减压费用 -${(lv - 1) * 12}%`,
       descByLvEn: (lv) => `Rest Slots: ${lv + 1} · Quirk / Disease / Stress Relief Cost -${(lv - 1) * 12}%`,
-      cost: (lv) => ({ gold: [0, 420, 1300, 2700, 4900][lv] || 4900, heirlooms: [0, 8, 22, 42, 70][lv] || 70 }),
+      cost: (lv) => ({ gold: [0, 280, 840, 1750, 3180][lv] || 3180, heirlooms: [0, 8, 22, 42, 70][lv] || 70 }),
     },
     {
       id: 'stagecoach',
@@ -319,7 +319,7 @@
       maxLv: 5,
       descByLv: (lv) => `招募英雄自带决心 Lv.${lv} · 初始正面怪癖 ${Math.min(3, 1 + Math.floor(lv / 2))} 条`,
       descByLvEn: (lv) => `Recruits Start at Resolve Lv.${lv} · ${Math.min(3, 1 + Math.floor(lv / 2))} Starting Positive Quirk(s)`,
-      cost: (lv) => ({ gold: [0, 360, 1200, 2500, 4500][lv] || 4500, heirlooms: [0, 6, 20, 38, 64][lv] || 64 }),
+      cost: (lv) => ({ gold: [0, 240, 780, 1620, 2920][lv] || 2920, heirlooms: [0, 6, 20, 38, 64][lv] || 64 }),
     },
   ];
 
@@ -422,35 +422,35 @@
       en: '💧 Purify (Holy Water)',
       effectDesc: '净化奇物邪气：全队减压 16，并有 65% 概率赋予 1 条正面怪癖 + 传家宝×2 + 金币 45',
       effectDescEn: 'Purify taint: Party -16 Stress, 65% chance for +1 Positive Quirk, +2 Heirlooms & 45G',
-      apply: (ctx) => ({ stressDelta: -16, grantPosQuirk: 0.65, heirlooms: 2, gold: 45, msg: '💧 圣水净化了奇物！全队减压 16，获得传家宝×2、金币 45。' }),
+      apply: (ctx) => ({ stressDelta: -16, grantPosQuirk: 0.65, heirlooms: 2, gold: 45, msg: '💧 圣水净化了奇物！全队减压 16，获得传家宝×2、金币 45。', msgEn: '💧 Holy Water purified the curio! Party -16 Stress, +2 Heirlooms & 45G.' }),
     },
     skeleton_key: {
       zh: '🔑 钥匙启封',
       en: '🔑 Unlock (Skeleton Key)',
       effectDesc: '安全开启秘锁：必得高阶装备×1 + 金币 95 + 传家宝×2，零陷阱风险',
       effectDescEn: 'Unlock safely: Guaranteed Elite Gear ×1, 95G & +2 Heirlooms with zero trap risk',
-      apply: (ctx) => ({ guaranteedLoot: true, gold: 95, heirlooms: 2, msg: '🔑 万能钥匙无损开启暗格！获得高阶装备与 95 金币、传家宝×2。' }),
+      apply: (ctx) => ({ guaranteedLoot: true, gold: 95, heirlooms: 2, msg: '🔑 万能钥匙无损开启暗格！获得高阶装备与 95 金币、传家宝×2。', msgEn: '🔑 Skeleton Key cleanly unlocked the cache! Elite Gear, 95G & +2 Heirlooms.' }),
     },
     herb: {
       zh: '🌿 草药驱腐',
       en: '🌿 Cleanse (Herbs)',
       effectDesc: '中和奇物毒素：全队回复 24% 生命并治愈疾病，获金币 40',
       effectDescEn: 'Neutralize rot: Party restores 24% Max HP, cures Diseases & gains 40G',
-      apply: (ctx) => ({ healPct: 0.24, cureDisease: true, gold: 40, msg: '🌿 草药中和了腐败气息！全队回血 24% 并驱散疾病。' }),
+      apply: (ctx) => ({ healPct: 0.24, cureDisease: true, gold: 40, msg: '🌿 草药中和了腐败气息！全队回血 24% 并驱散疾病。', msgEn: '🌿 Herbs neutralized the rot! Party restored 24% HP and cured Diseases.' }),
     },
     torch: {
       zh: '🔥 火把焚净',
       en: '🔥 Burn Clean (Torch)',
       effectDesc: '焚烧污秽残骸：火把+15、全队减压 14，清除随机 1 条负面怪癖（50%）+ 金币 35',
       effectDescEn: 'Incinerate filth: Torch +15, Party -14 Stress, 50% remove 1 Negative Quirk & 35G',
-      apply: (ctx) => ({ torchDelta: 15, stressDelta: -14, removeNegQuirk: 0.5, gold: 35, msg: '🔥 烈焰焚尽污秽！火把+15、全队减压 14，获得金币 35。' }),
+      apply: (ctx) => ({ torchDelta: 15, stressDelta: -14, removeNegQuirk: 0.5, gold: 35, msg: '🔥 烈焰焚尽污秽！火把+15、全队减压 14，获得金币 35。', msgEn: '🔥 Flame burned away the filth! Torch +15, Party -14 Stress & 35G.' }),
     },
     bandage: {
       zh: '🩹 绷带防护',
       en: '🩹 Wrap Hands (Bandage)',
       effectDesc: '安全搜刮带刺遗骸：无流血伤害，获得金币 75 + 矿石×2 + 传家宝×1',
       effectDescEn: 'Loot barbed remains safely: Zero Bleed, +75G, +2 Ore & +1 Heirloom',
-      apply: (ctx) => ({ gold: 75, ore: 2, heirlooms: 1, msg: '🩹 绷带隔绝了利刺！安全搜刮 75 金币、矿石×2、传家宝×1。' }),
+      apply: (ctx) => ({ gold: 75, ore: 2, heirlooms: 1, msg: '🩹 绷带隔绝了利刺！安全搜刮 75 金币、矿石×2、传家宝×1。', msgEn: '🩹 Bandage shielded your hands! Safely looted 75G, +2 Ore & +1 Heirloom.' }),
     },
   };
 
@@ -553,10 +553,10 @@
     const name = String((curioObj && (curioObj.zh_name || curioObj.name || '')) || '');
     const desc = String((curioObj && curioObj.desc) || '');
     const text = name + ' ' + desc;
-    if (/祭坛|神像|石碑|圣坛|神龛|圣泉|圣杯|雕像|法阵|方尖碑|碑/.test(text)) return ['holy_water', 'torch'];
-    if (/宝箱|箱|棺|匣|宝库|遗物|锁|罐|骨灰|瓮|盒/.test(text)) return ['skeleton_key', 'bandage'];
-    if (/釜|锅|尸|腐|毒|网|菇|血|肉|巢|藤|沼|骸/.test(text)) return ['herb', 'bandage'];
-    if (/书|卷|典|籍|架|烛|灯|火|炉|炭|壁画/.test(text)) return ['torch', 'holy_water'];
+    if (/祭坛|神像|石碑|圣坛|神龛|圣泉|圣杯|雕像|法阵|方尖碑|碑|altar|shrine|statue|idol|obelisk|basin|stones|cairn/i.test(text)) return ['holy_water', 'torch'];
+    if (/宝箱|箱|棺|匣|宝库|遗物|锁|罐|骨灰|瓮|盒|chest|coffin|vault|treasury|urn|canopic|longship|prism/i.test(text)) return ['skeleton_key', 'bandage'];
+    if (/釜|锅|尸|腐|毒|网|菇|血|肉|巢|藤|沼|骸|cauldron|corpse|rot|blight|mushroom|fairy|cenote|nest/i.test(text)) return ['herb', 'bandage'];
+    if (/书|卷|典|籍|架|烛|灯|火|炉|炭|壁画|book|scroll|tome|lectern|lantern|brazier|tablet|oracle/i.test(text)) return ['torch', 'holy_water'];
     return ['holy_water', 'skeleton_key'];
   }
 
@@ -568,7 +568,22 @@
     torch:        { zh: '火把',     en: 'Torch' },
   };
 
-  function resolveCurioSupplyOutcome(curioObj, supplyKey, curioMemory) {
+  function _isCurioEn(forceEn) {
+    if (typeof forceEn === 'boolean') return forceEn;
+    try {
+      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
+      if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
+      if (typeof localStorage !== 'undefined') {
+        const st = localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('dd_lang');
+        if (st) return /^en/i.test(st);
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function resolveCurioSupplyOutcome(curioObj, supplyKey, curioMemory, forceEn) {
+    const _en = _isCurioEn(forceEn);
     const cid = (curioObj && curioObj.id) ? String(curioObj.id) : '';
     const sk = String(supplyKey || '');
     const prefs = getCurioPreferredSupplies(curioObj);
@@ -608,12 +623,14 @@
         guaranteedLoot: Boolean(base.guaranteedLoot || opt.guaranteedLoot),
         grantPosQuirk: Number(base.grantPosQuirk) || 0,
         removeNegQuirk: Number(base.removeNegQuirk) || 0,
-        msg: opt.msgZh || base.msg || '✨ 对口补给触发奇物高额回报！',
+        msgZh: opt.msgZh || base.msg || '✨ 对口补给触发奇物高额回报！',
+        msgEn: opt.msgEn || base.msgEn || '✨ Optimal supply yielded high curio rewards!',
+        msg: _en ? (opt.msgEn || base.msgEn || '✨ Optimal supply yielded high curio rewards!') : (opt.msgZh || base.msg || '✨ 对口补给触发奇物高额回报！'),
       };
     }
     const wrong = (entry && entry.wrongSupplyEffects)
       ? entry.wrongSupplyEffects
-      : { stressDelta: 14, hpPct: -0.08, torchDelta: -10, msgZh: '⚠️ 错配补给触发奇物反噬！全队受惊失血！' };
+      : { stressDelta: 14, hpPct: -0.08, torchDelta: -10, msgZh: '⚠️ 错配补给触发奇物反噬！全队受惊失血！', msgEn: 'Wrong supply triggered a curio backlash! Party wounded and shaken!' };
     return {
       matched: false,
       backlash: true,
@@ -628,7 +645,9 @@
       guaranteedLoot: false,
       grantPosQuirk: 0,
       removeNegQuirk: 0,
-      msg: '⚠️ [错配反噬] ' + (wrong.msgZh || '补给错配触发奇物反噬！'),
+      msgZh: '⚠️ [错配反噬] ' + (wrong.msgZh || '补给错配触发奇物反噬！'),
+      msgEn: '⚠️ [Backlash] ' + (wrong.msgEn || 'Wrong supply triggered a curio backlash!'),
+      msg: _en ? ('⚠️ [Backlash] ' + (wrong.msgEn || 'Wrong supply triggered a curio backlash!')) : ('⚠️ [错配反噬] ' + (wrong.msgZh || '补给错配触发奇物反噬！')),
     };
   }
 
@@ -699,6 +718,52 @@
     isValidHeroPath,
     resolveHeroPath,
     DD_FACILITIES,
+    computeMaterialGoldOffset: function computeMaterialGoldOffset(goldCost, reqHeirlooms, reqOre, state) {
+      const gCost = Math.max(0, Math.round(Number(goldCost) || 0));
+      const hReq = Math.max(0, Math.round(Number(reqHeirlooms) || 0));
+      const oReq = Math.max(0, Math.round(Number(reqOre) || 0));
+      const curGold = Math.max(0, Math.floor(Number(state && state.gold) || 0));
+      const curHl = Math.max(0, Math.floor(Number(state && state.heirlooms) || 0));
+      const curOre = Math.max(0, Math.floor(Number(state && state.forgeOre) || 0));
+      const hasBaseMats = curHl >= hReq && curOre >= oReq;
+      if (curGold >= gCost) {
+        return { affordable: hasBaseMats, goldPay: gCost, extraHeirlooms: 0, extraOre: 0, offsetGold: 0, shortfallGold: 0, totalHeirlooms: hReq, totalOre: oReq };
+      }
+      const shortfall = gCost - curGold;
+      const maxOffset = Math.floor(gCost * 0.50);
+      const targetOffset = Math.min(shortfall, maxOffset);
+      let hlUsed = 0, oreUsed = 0, covered = 0;
+      if (hasBaseMats && targetOffset > 0) {
+        const surplusHl = Math.max(0, curHl - hReq);
+        const surplusOre = Math.max(0, curOre - oReq);
+        const needHlFloor = Math.min(surplusHl, Math.floor(targetOffset / 70));
+        hlUsed = needHlFloor;
+        covered = hlUsed * 70;
+        let rem = Math.max(0, targetOffset - covered);
+        if (rem > 0 && surplusOre > 0) {
+          oreUsed = Math.min(surplusOre, Math.ceil(rem / 20));
+          covered += oreUsed * 20;
+          rem = Math.max(0, targetOffset - covered);
+        }
+        if (rem > 0 && hlUsed < surplusHl) {
+          hlUsed += 1;
+          covered += 70;
+        }
+      }
+      const offsetGold = Math.min(targetOffset, covered);
+      const goldPay = Math.max(0, gCost - offsetGold);
+      const affordable = hasBaseMats && curGold >= goldPay && curHl >= (hReq + hlUsed) && curOre >= (oReq + oreUsed);
+      return {
+        affordable,
+        goldPay,
+        extraHeirlooms: hlUsed,
+        extraOre: oreUsed,
+        offsetGold,
+        shortfallGold: Math.max(0, goldPay - curGold),
+        totalHeirlooms: hReq + hlUsed,
+        totalOre: oReq + oreUsed,
+      };
+    },
     DD_MEMORIES,
     DD_MEMORY_BY_ID,
     DD_AFFILIATIONS,

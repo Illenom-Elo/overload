@@ -140,11 +140,11 @@
     ds_4:  { motion: 'heal',    vfx: 'vfx_heal',                  elem: 'heal',   labelZh: '🍵 海盐安神茶' },
     ds_5:  { motion: 'rush',    vfx: 'vfx_ice',                   elem: 'freeze', labelZh: '❄️ 深海寒流扫' },
     // 2. GPT 龙娘 (gpt_dragon)
-    gpt_1: { motion: 'cast',    vfx: 'vfx_hero_dragon_breath',    elem: 'burn',   labelZh: '🔥 喷火龙息扫' },
-    gpt_2: { motion: 'guard',   vfx: 'vfx_guard',                 elem: 'buff',   labelZh: '🪽 展翼硬鳞甲' },
-    gpt_3: { motion: 'rush',    vfx: 'vfx_shield_bash',           elem: 'sunder', labelZh: '☄️ 俯冲砸地爆' },
-    gpt_4: { motion: 'heal',    vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '📢 巨龙震地吼' },
-    gpt_5: { motion: 'rush',    vfx: 'vfx_shield_bash',           elem: 'sunder', labelZh: '💥 裂地冲锋撞' },
+    gpt_1: { motion: 'cast',    vfx: 'vfx_hero_dragon_breath',    elem: 'burn',   labelZh: '炽焰龙息' },
+    gpt_2: { motion: 'guard',   vfx: 'vfx_guard',                 elem: 'buff',   labelZh: '龙鳞壁垒' },
+    gpt_3: { motion: 'rush',    vfx: 'vfx_shield_bash',           elem: 'sunder', labelZh: '陨翼坠击' },
+    gpt_4: { motion: 'heal',    vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '震狱龙啸' },
+    gpt_5: { motion: 'rush',    vfx: 'vfx_shield_bash',           elem: 'sunder', labelZh: '破阵龙冲' },
     // 3. Claude 克劳德 (claude_flame)
     cla_1: { motion: 'cast',    vfx: 'vfx_hero_sunflower_flare',  elem: 'burn',   labelZh: '☀️ 烧炬日冕罚' },
     cla_2: { motion: 'cast',    vfx: 'vfx_fire',                  elem: 'burn',   labelZh: '🌻 向阳花瓣火' },
@@ -190,7 +190,7 @@
     // 12. Mistral 法棍猫猫 (mistral_baguette)
     mis_1: { motion: 'rush',    vfx: 'vfx_hero_baguette_fencing', elem: 'bleed',  labelZh: '🥖 法棍架势刺' },
     mis_2: { motion: 'flurry',  vfx: 'vfx_bleed_slash',           elem: 'bleed',  labelZh: '🤺 西洋剑连刺' },
-    mis_3: { motion: 'execute', vfx: 'vfx_execute',               elem: 'sunder', labelZh: '🪓 高空斩首劈' },
+    mis_3: { motion: 'execute', vfx: 'vfx_execute',               elem: 'sunder', labelZh: '凌空断首' },
     mis_4: { motion: 'retreat', vfx: 'vfx_slash',                 elem: 'sunder', labelZh: '💃 优雅后撤步' },
     mis_5: { motion: 'guard',   vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '🧘 调息换步式' },
     // 13. Muse 羊驼娘 (llama_alpaca)
@@ -702,9 +702,9 @@
     const _lMsg = (l) => (typeof l === 'string' ? l : (l && l.msg) || '');
     const isCrit = newLogs.some(l => _lMsg(l).includes('暴击') || _lMsg(l).includes('CRIT'));
     const isDodge = newLogs.some(l => _lMsg(l).includes('闪避') || _lMsg(l).includes('未命中') || _lMsg(l).includes('MISS'));
-    const isBondAssist = newLogs.some(l => _lMsg(l).includes('羁绊协战'));
-    const isRiposteHit = newLogs.some(l => _lMsg(l).includes('反击'));
-    const isHeartAttack = newLogs.some(l => _lMsg(l).includes('心脏骤停'));
+    const isBondAssist = newLogs.some(l => _lMsg(l).includes('羁绊协战') || /Bond Assist/i.test(_lMsg(l)));
+    const isRiposteHit = newLogs.some(l => _lMsg(l).includes('反击') || /Riposte/i.test(_lMsg(l)));
+    const isHeartAttack = newLogs.some(l => _lMsg(l).includes('心脏骤停') || /Heart Attack/i.test(_lMsg(l)));
     const triggeredRx = combat.stats.reactionsTriggered > prevRx;
     const cam = document.getElementById('stageCamera');
     const spot = document.getElementById('actionSpotlight');
@@ -853,7 +853,7 @@
         if (el && !u.dead && !u.isCorpse) {
           el.classList.remove('hit-recoil', 'hit-recoil-crit', 'act-hurt-hero');
           void el.offsetWidth;
-          el.classList.add(recCls); if (window.DDEvents) DDEvents.emit('combat:hit', { el, isCrit, isHeavy: !!(vfxSpec.motion === 'slam' || vfxSpec.isBossVfx), u });
+          el.classList.add(recCls); if (window.DDEvents) { const _blk = Boolean((u.shield && u.shield > 0) || u.guardBy || u.guardedBy || (u.buffs && u.buffs.some(b => b && (b.type === 'prot' || b.type === 'guard' || b.type === 'shield')))); DDEvents.emit('combat:hit', { el, isCrit, isHeavy: !!(vfxSpec.motion === 'slam' || vfxSpec.isBossVfx), u, unit: u, blocked: _blk }); if (_blk && !isCrit) DDEvents.emit('combat:block', { el, u, unit: u }); }
           if (u.side === 'hero') {
             el.classList.add('act-hurt-hero');
             scheduleSafe(() => el.classList.remove('act-hurt-hero'), Math.round(500 / speedMult));
@@ -1165,7 +1165,8 @@
     if (!G.exp || G.exp._settled) return;
     G.exp._settled = true; if (ratio >= 1 && typeof playTaskCompleteSfx === 'function') playTaskCompleteSfx(getModSettings().sfxMuted); if (window.DDChangelogFunnel && typeof window.DDChangelogFunnel.recordEvent === 'function') window.DDChangelogFunnel.recordEvent('expedition_settled');
     const _abyssLootMul = (window.DDAbyssPrestige && typeof window.DDAbyssPrestige.computeCombatBonuses === 'function') ? window.DDAbyssPrestige.computeCombatBonuses(G).lootMul : 1.0; const _rfMul = ((G.exp.dailySeed && G.exp.dailySeed.mutator && G.exp.dailySeed.mutator.id === 'relic_feast') ? 1.45 : 1.0) * _abyssLootMul;
-    const _bb = (ratio >= 1 && G.activeBountyId && window.DDRetention) ? window.DDRetention.computeBountyRewardBonus(G.activeBountyId, G.exp.pendingGold || 0, G.exp.pendingOre || 0, G.exp.pendingHeirlooms || 0) : { goldAdd: 0, oreAdd: 0, hlAdd: 0 }; const g = Math.round((G.exp.pendingGold || 0) * ratio * _rfMul) + _bb.goldAdd;
+    const _bb = (ratio >= 1 && G.activeBountyId && window.DDRetention) ? window.DDRetention.computeBountyRewardBonus(G.activeBountyId, G.exp.pendingGold || 0, G.exp.pendingOre || 0, G.exp.pendingHeirlooms || 0) : { goldAdd: 0, oreAdd: 0, hlAdd: 0 }; const _clearStipend = (ratio >= 1 && (G.exp.battlesWon || 0) >= 1) ? (G.exp.diffId === 'darkest' ? 450 : (G.exp.diffId === 'champion' ? 320 : (G.exp.diffId === 'veteran' ? 200 : 120))) : 0;
+    const g = Math.round((G.exp.pendingGold || 0) * ratio * _rfMul) + _bb.goldAdd + _clearStipend;
     const o = ratio >= 1 ? ((G.exp.pendingOre || 0) + _bb.oreAdd) : 0;
     const hl = ratio >= 1 ? (Math.round((G.exp.pendingHeirlooms || 0) * _rfMul) + _bb.hlAdd) : Math.floor((G.exp.pendingHeirlooms || 0) * 0.3); if (ratio >= 1 && G.activeBountyId) G.activeBountyId = null;
     const br = ratio >= 1 ? (G.exp.pendingBossRelics || 0) : 0;
@@ -1230,10 +1231,13 @@
           if (!Array.isArray(G.graveyard)) G.graveyard = [];
           const snap = JSON.parse(JSON.stringify(rHero));
           snap.memories = [];
-          if (combat.status === 'victory' && rHero.equipment) {
+          if ((combat.status === 'victory' || (G.exp && G.exp.diffId === 'apprentice')) && rHero.equipment) {
             Object.keys(rHero.equipment).forEach(sid => {
               if (rHero.equipment[sid]) G.vault.push(rHero.equipment[sid]);
             });
+            if (combat.status !== 'victory') {
+              addExpLog(isEn() ? `🎒 [Apprentice Recovery] ${rHero.en_name || rHero.zh_name}'s equipped gear was recovered to the Hamlet Vault.` : `🎒 【学徒回收】${rHero.zh_name} 穿戴的装备已自动回收至营地仓库！`);
+            }
           }
           snap.equipment = {};
           if (G.graveyard.length >= 30) G.graveyard.length = 29; G.graveyard.unshift({
@@ -1279,7 +1283,8 @@
       const matDiffMult = 1 + (diffMult - 1) * 0.9;
       const isCorridorNormal = Boolean(G.exp && G.exp.map && !G.exp.map.inRoom && combat._encType === 'normal');
       const corrMult = isCorridorNormal ? 0.45 : 1.0;
-      const goldGain = Math.max(isCorridorNormal ? 12 : 20, Math.round((combat.stats.goldEarned || 90) * 0.34 * floorRewardMult * corrMult));
+      const goldDiffAdj = G.exp.diffId === 'apprentice' ? 1.91 : (G.exp.diffId === 'veteran' ? 1.71 : 1.53);
+      const goldGain = Math.max(isCorridorNormal ? 18 : 30, Math.round((combat.stats.goldEarned || 90) * 0.34 * floorRewardMult * corrMult * goldDiffAdj));
       const baseExp = combat._encType === 'boss' ? 135 : (combat._encType === 'elite' ? 56 : 24);
       const expGain = Math.round(baseExp * diffMult * floorRewardMult);
       const baseOre = combat._encType === 'boss' ? 5 : (combat._encType === 'elite' ? 2 : (Math.random() < (isCorridorNormal ? 0.18 : 0.36) ? 1 : 0));
@@ -1330,13 +1335,13 @@
               if (pq) {
                 if (rh.posQuirks.length < 5) {
                   rh.posQuirks.push({ id: pq.id, locked: false });
-                  addExpLog(isEn() ? `✦ ${rh.en_name || rh.zh_name} gained positive quirk [${pq.en || pq.zh}]!` : `✦ ${rh.zh_name} 领悟正面怪癖【${pq.zh}】！`);
+                  addExpLog(isEn() ? `★ ${rh.en_name || rh.zh_name} gained positive quirk [${pq.en || pq.zh}]!` : `★ ${rh.zh_name} 领悟正面怪癖【${pq.zh}】！`);
                 } else {
                   const unlockedIdxs = rh.posQuirks.map((q, i) => (q && !q.locked) ? i : -1).filter(i => i >= 0);
                   if (unlockedIdxs.length) {
                     const repIdx = unlockedIdxs[Math.floor(Math.random() * unlockedIdxs.length)];
                     rh.posQuirks[repIdx] = { id: pq.id, locked: false };
-                    addExpLog(isEn() ? `✦ ${rh.en_name || rh.zh_name} gained positive quirk [${pq.en || pq.zh}] (replaced an unlocked quirk)!` : `✦ ${rh.zh_name} 领悟正面怪癖【${pq.zh}】（替换了未锁定怪癖）！`);
+                    addExpLog(isEn() ? `★ ${rh.en_name || rh.zh_name} gained positive quirk [${pq.en || pq.zh}] (replaced an unlocked quirk)!` : `★ ${rh.zh_name} 领悟正面怪癖【${pq.zh}】（替换了未锁定怪癖）！`);
                   }
                 }
               }
@@ -1365,13 +1370,13 @@
       } else {
         for (let d = 0; d < dropRolls; d++) {
           const drop = rollLootDrop(G.exp.regionId, encType, bossUnit ? bossUnit.id : null);
-          if (drop) { addPendingLoot(0, 0, drop.id); addExpLog(`🎁 [入袋] ${drop.name}`); }
+          if (drop) { addPendingLoot(0, 0, drop.id); addExpLog(isEn() ? `🎁 [Loot] ${drop.en_name || drop.name}` : `🎁 [入袋] ${drop.name}`); }
         }
       }
       const _battleGoldAdded = Math.max(0, (G.exp.pendingGold || 0) - _pendingGoldBefore);
       if (combat._encType === 'boss' && fl >= (G.exp.totalFloors || 3)) {
         const _settledGold = G.exp.pendingGold || 0;
-        settleExpeditionLoot(1.0, '远征凯旋');
+        settleExpeditionLoot(1.0, isEn() ? 'Expedition Triumph' : '远征凯旋');
         combat._goldSummary = { delta: _settledGold, loot: _settledGold, loss: 0, reasonZh: '战利品全额结算', reasonEn: 'Expedition Loot' };
       } else {
         combat._goldSummary = { delta: _battleGoldAdded, loot: _battleGoldAdded, loss: 0, reasonZh: '战利品入袋', reasonEn: 'Battle Loot' };
@@ -1407,7 +1412,7 @@
       const _pendingBeforeDefeat = G.exp ? (G.exp.pendingGold || 0) : 0;
       const _salvagedGold = Math.round(_pendingBeforeDefeat * 0.55);
       const _lostGold = Math.max(0, _pendingBeforeDefeat - _salvagedGold);
-      settleExpeditionLoot(0.55, '小队团灭溃逃');
+      settleExpeditionLoot(0.55, isEn() ? 'Party Defeated & Routed' : '小队团灭溃逃');
       let _reliefBonus = 0;
       if ((G.gold || 0) < 360) { _reliefBonus = Math.min(220, 360 - (G.gold || 0)); G.gold = (G.gold || 0) + _reliefBonus; }
       const _totalSalv = _salvagedGold + _reliefBonus;
@@ -1504,10 +1509,10 @@
       if ((exp.supplies.food || 0) >= 4) {
         exp.supplies.food -= 4;
         G.partyUids.forEach(uid => { const h = G.roster.find(x => x.uid === uid); if (h) h.hp = Math.min(getHeroMaxHp(h), h.hp + Math.max(3, Math.round(getHeroMaxHp(h) * 0.06))); });
-        addExpLog('🍖 [饥饿检定] 小队消耗 4 份干粮补充体力，全员恢复少量生命。');
+        addExpLog(isEn() ? '🍖 [Hunger Check] Party consumed 4 Food to restore stamina and recover minor HP.' : '🍖 [饥饿检定] 小队消耗 4 份干粮补充体力，全员恢复少量生命。');
       } else {
         G.partyUids.forEach(uid => { const h = G.roster.find(x => x.uid === uid); if (h) { h.hp = Math.max(1, h.hp - Math.round(getHeroMaxHp(h) * 0.12)); applyExploreStress(h, 12); } });
-        addExpLog('🍽️ [饥饿折磨] 干粮不足（需 4 份），全队损失 12% 生命且压力上升！');
+        addExpLog(isEn() ? '🍽️ [Starving] Not enough Food (need 4)! Party loses 12% HP and gains Stress!' : '🍽️ [饥饿折磨] 干粮不足（需 4 份），全队损失 12% 生命且压力上升！');
         showBanner(isEn() ? '🍽️ Starving! -12% HP & +Stress!' : '🍽️ 干粮耗尽遭遇饥饿！全队生命 -12% 且压力上升！', true);
       }
     }
@@ -1545,8 +1550,12 @@
       : (G.roster.find(h => h.uid === pickUid) || G.roster.find(h => h.uid === G.partyUids[0]));
     if (supId === 'torch') {
       exp.supplies.torch--;
-      if (combat) combat.torch = Math.min(100, (Number(combat.torch) || 0) + 25);
-      else exp.torch = Math.min(100, (Number(exp.torch) || 0) + 25);
+      if (combat) {
+        combat.torch = Math.min(100, (Number(combat.torch) || 0) + 25);
+        exp.torch = combat.torch;
+      } else {
+        exp.torch = Math.min(100, (Number(exp.torch) || 0) + 25);
+      }
       showBanner(isEn() ? '🔥 +25 Torchlight!' : '🔥 点燃火把！光照 +25');
     } else if (supId === 'food' && hero) {
       exp.supplies.food--;
@@ -1633,6 +1642,7 @@
     document.getElementById('stageCamera').classList.toggle('combat-zoom', Boolean(combat && combat.status === 'ongoing'));
     try { window.__DD_LIVE_COMBAT__ = combat; window.__DD_RENDER_STAGE_ONLY__ = renderStageUnitsOnly; } catch (_) {}
 
+    if (combat && typeof combat.torch === 'number') exp.torch = combat.torch;
     const torch = combat ? combat.torch : exp.torch;
     const tb = DDCombat.getTorchBracket(torch, DD_TORCH_BRACKETS);
     document.getElementById('stageTorchVal').textContent = torch;
@@ -1646,7 +1656,7 @@
     const rName = isEn() ? (reg.en_name || reg.zh_name) : reg.zh_name;
     const locTxt = combat ? `R${combat.round}` : (exp.map.inRoom ? roomLabel(exp.map.rooms[exp.map.roomId]) : `${exp.map.tileIdx + 1}/4`);
     document.getElementById('stageRegionName').textContent = `${rName} · ${locTxt}`;
-    document.getElementById('stageRegionMech').textContent = `⚡ ${reg.mechanic.zh_name}`;
+    document.getElementById('stageRegionMech').textContent = `⚡ ${isEn() ? (reg.mechanic.en_name || reg.mechanic.zh_name) : reg.mechanic.zh_name}`;
 
     renderStageUnitsOnly();
     renderCorridorTrackBar();
@@ -1683,7 +1693,7 @@
         else cls += ' enemy-arch-prowl';
       }
       if (u.isCorpse) cls += ' corpse';
-      if (u.deathsDoor && !u.dead) cls += ' ddoor-tremble';
+      const _ddoorWrapCls = (u.deathsDoor && !u.dead) ? ' ddoor-tremble' : '';
       if (u.resolveState && u.resolveState.type === 'virtue') cls += ' dd-virtue-aura';
       if (u.resolveState && u.resolveState.type === 'affliction') cls += ' dd-afflict-aura';
       if (activeActor && activeActor.uid === u.uid) cls += ' active-turn';
@@ -1744,10 +1754,10 @@
       const statusBadgesHtml = visibleStatuses.map(s => {
         const lbl = isEn() ? s.en : s.zh;
         const cntTag = s.cnt > 0 ? `<span class="st-cnt">${s.cnt}</span>` : '';
-        const ic = s.icon ? `<span class="st-emoji-ic">${s.icon}</span>` : (s.vfx ? `<img src="${resolveVfxPath(s.vfx)}" alt="${lbl}" onerror="this.outerHTML='<span class=st-emoji-ic>✦</span>'">` : '<span class="st-emoji-ic">✦</span>'); const ds = isEn() ? (s.descEn || '') : (s.descZh || ''); return `<span class="st-vfx-badge st-${s.tone}" data-st-label="${lbl}${s.cnt > 0 ? ' (' + s.cnt + ')' : ''}" data-st-desc="${ds}" title="${lbl}${ds ? '：' + ds : ''}">${ic}${cntTag}</span>`;
+        const ic = s.icon ? `<span class="st-emoji-ic">${s.icon}</span>` : (s.vfx ? `<img src="${resolveVfxPath(s.vfx)}" alt="${lbl}" onerror="this.outerHTML='<span class=st-emoji-ic>★</span>'">` : '<span class="st-emoji-ic">★</span>'); const ds = isEn() ? (s.descEn || '') : (s.descZh || ''); return `<span class="st-vfx-badge st-${s.tone}" data-st-label="${lbl}${s.cnt > 0 ? ' (' + s.cnt + ')' : ''}" data-st-desc="${ds}" title="${lbl}${ds ? '：' + ds : ''}">${ic}${cntTag}</span>`;
       }).join('') + (overflowCount > 0 ? `<span class="st-vfx-more" title="${activeStatuses.slice(4).map(s => isEn() ? s.en : s.zh).join(' / ')}">+${overflowCount}</span>` : '');
 
-      return `<div class="${cls}" data-unit-uid="${u.uid}">${arrow}<div class="unit-sprite-wrap"><div class="unit-statuses">${statusBadgesHtml}</div>${auraHtml}${(isHero && !u.isCorpse && window.DDChibiSvg) ? window.DDChibiSvg.renderHeroSvg(u) : `<img src="${u.isCorpse ? resolvePropPath('prop_corpse') : escapeHtml(u.sprite)}" class="unit-sprite" alt="${escapeHtml(u.zh_name)}">`}</div><div class="unit-pedestal"></div>${(() => { const _pv = buildHpPreviewParts(u, cls.includes('targetable') && !isHero); return `<div class="unit-bars">${_pv.tagHtml}<div class="u-name-tag">${escapeHtml(isEn() ? (u.en_name || u.zh_name) : u.zh_name)}</div><div class="dd-hp-bar"><div class="dd-hp-trail" style="width:${hpPct}%"></div><div class="dd-hp-fill" style="width:${hpPct}%"></div>${_pv.barHtml}</div>${stressHtml}</div>`; })()}<div class="unit-footer-badges">${(!isHero && Array.isArray(u.affixes) && u.affixes.length && window.DDCombat && DDCombat.DD_ENEMY_AFFIXES) ? `<div class="enemy-affix-row">${u.affixes.map(aid => { const af = DDCombat.DD_ENEMY_AFFIXES[aid]; return af ? `<span class="enemy-affix-badge" title="${escapeHtml(af.desc)}">${af.icon}${escapeHtml(isEn() ? af.en : af.zh)}</span>` : ''; }).join('')}</div>` : ''}${isHero && window.DDCombatTooltip && window.DDCombatTooltip.renderHeroSignatureBadgeHtml ? `<div class="u-sig-mech-row">${window.DDCombatTooltip.renderHeroSignatureBadgeHtml(u, combat, isEn())}</div>` : ''}${(window.DDBattlefieldPrimitives && combat) ? `<div class="u-bf-prim-row">` + (window.DDBattlefieldPrimitives.renderTileZoneBadgeHtml(combat, isHero ? 'hero' : 'enemy', u.rank) || '') + (window.DDBattlefieldPrimitives.renderUnitStanceBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderDelayedBombsBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderUnitLinksBadgeHtml(combat, u) || '') + `</div>` : ''}</div></div>`;
+      return `<div class="${cls}" data-unit-uid="${u.uid}">${arrow}<div class="unit-sprite-wrap${_ddoorWrapCls}"><div class="unit-statuses">${statusBadgesHtml}</div>${auraHtml}${(isHero && !u.isCorpse && window.DDChibiSvg) ? window.DDChibiSvg.renderHeroSvg(u) : `<img src="${u.isCorpse ? resolvePropPath('prop_corpse') : escapeHtml(u.sprite)}" class="unit-sprite" alt="${escapeHtml(u.zh_name)}">`}</div><div class="unit-pedestal"></div>${(() => { const _pv = buildHpPreviewParts(u, cls.includes('targetable') && !isHero); return `<div class="unit-bars">${_pv.tagHtml}<div class="u-name-tag">${escapeHtml(isEn() ? (u.en_name || u.zh_name) : u.zh_name)}</div><div class="dd-hp-bar"><div class="dd-hp-trail" style="width:${hpPct}%"></div><div class="dd-hp-fill" style="width:${hpPct}%"></div>${_pv.barHtml}</div>${stressHtml}</div>`; })()}<div class="unit-footer-badges">${(!isHero && Array.isArray(u.affixes) && u.affixes.length && window.DDCombat && DDCombat.DD_ENEMY_AFFIXES) ? `<div class="enemy-affix-row">${u.affixes.map(aid => { const af = DDCombat.DD_ENEMY_AFFIXES[aid]; return af ? `<span class="enemy-affix-badge" title="${escapeHtml(af.desc)}">${af.icon}${escapeHtml(isEn() ? af.en : af.zh)}</span>` : ''; }).join('')}</div>` : ''}${isHero && window.DDCombatTooltip && window.DDCombatTooltip.renderHeroSignatureBadgeHtml ? `<div class="u-sig-mech-row">${window.DDCombatTooltip.renderHeroSignatureBadgeHtml(u, combat, isEn())}</div>` : ''}${(window.DDBattlefieldPrimitives && combat) ? `<div class="u-bf-prim-row">` + (window.DDBattlefieldPrimitives.renderTileZoneBadgeHtml(combat, isHero ? 'hero' : 'enemy', u.rank) || '') + (window.DDBattlefieldPrimitives.renderUnitStanceBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderDelayedBombsBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderUnitLinksBadgeHtml(combat, u) || '') + `</div>` : ''}</div></div>`;
     }
 
     const heroes = combat
@@ -1755,11 +1765,13 @@
       : G.partyUids.map((uid, idx) => { const h = G.roster.find(x => x.uid === uid); return h ? Object.assign({ rank: idx + 1, maxHp: getHeroMaxHp(h) }, h) : null; }).filter(Boolean).sort((a, b) => b.rank - a.rank);
     const patchFormationInPlace = (container, units, isHeroSide) => {
       const existing = Array.from(container.children);
-      const sameOrder = existing.length === units.length && existing.every((el, idx) =>
+      const _curLang = G.lang || 'zh';
+      const sameOrder = container.dataset.lang === _curLang && existing.length === units.length && existing.every((el, idx) =>
         el.dataset && el.dataset.unitUid === units[idx].uid &&
         el.classList.contains('corpse') === Boolean(units[idx].isCorpse)
       );
       if (!sameOrder) {
+        container.dataset.lang = _curLang;
         container.innerHTML = units.map(u => unitHtml(u, isHeroSide)).join('');
         return;
       }
@@ -1773,7 +1785,9 @@
         if (trail) trail.style.width = `${hpPct}%`;
         const isActive = Boolean(combat && combat.status === 'ongoing' && activeActor && activeActor.uid === u.uid);
         el.classList.toggle('active-turn', isActive);
-        el.classList.toggle('ddoor-tremble', Boolean(u.deathsDoor && !u.dead));
+        el.classList.remove('ddoor-tremble');
+        const _ddSw = el.querySelector('.unit-sprite-wrap');
+        if (_ddSw) _ddSw.classList.toggle('ddoor-tremble', Boolean(u.deathsDoor && !u.dead));
         el.classList.toggle('has-stealth', Boolean(u.stealth > 0));
         el.classList.toggle('dd-virtue-aura', Boolean(u.resolveState && u.resolveState.type === 'virtue'));
         el.classList.toggle('dd-afflict-aura', Boolean(u.resolveState && u.resolveState.type === 'affliction'));
@@ -2242,7 +2256,7 @@
         };
         document.getElementById('btnSafeExtract').onclick = () => {
           resetDungeonRuntimeTimers();
-          settleExpeditionLoot(1.0, '安全撤离');
+          settleExpeditionLoot(1.0, isEn() ? 'Safe Retreat' : '安全撤离');
           G.exp = null; combat = null;
           persist(); showHamlet('secStagecoach');
         };
@@ -2630,7 +2644,7 @@
       if (window.DDSystems) {
         (h.posQuirks || []).forEach(q => {
           const def = DDSystems.DD_QUIRK_BY_ID[q.id];
-          if (def) chips.push(`<span class="hud-trait-chip is-pos">✦${escapeHtml(isEn() ? (def.en || def.zh) : def.zh)}(${escapeHtml(isEn() ? (def.descEn || def.desc) : def.desc)})</span>`);
+          if (def) chips.push(`<span class="hud-trait-chip is-pos">★${escapeHtml(isEn() ? (def.en || def.zh) : def.zh)}(${escapeHtml(isEn() ? (def.descEn || def.desc) : def.desc)})</span>`);
         });
         (h.negQuirks || []).forEach(q => {
           const def = DDSystems.DD_QUIRK_BY_ID[typeof q === 'string' ? q : q.id];
@@ -2673,21 +2687,22 @@
       const tplHero = DD_HERO_BY_ID[h.id];
       const tplSk = tplHero && Array.isArray(tplHero.skills) ? tplHero.skills.find(x => x && x.id === sk.id) : null;
       const ico = sk.icon || (tplSk && tplSk.icon) || (sk.element && SKILL_ELEMENT_ICON[sk.element]) || (isSup ? '🛡️' : '⚔️');
+      const icoHtml = (window.DDSkillIcons && typeof window.DDSkillIcons.renderSkillIcon === 'function') ? window.DDSkillIcons.renderSkillIcon(sk, h, ico, 30) : ico;
       const dmgStr = (sk.dmgMax > 0) ? `${sk.dmgMin}-${sk.dmgMax}` : (isSup ? (isEn() ? 'Support' : '辅助') : (isEn() ? 'Control' : '控制'));
       const cdBadge = cd > 0
         ? `<span class="sk-cd-badge" data-cd="${cd}" title="${isEn() ? `Cooldown: ${cd}T left` : `冷却中：剩余 ${cd} 回合`}">${isEn() ? `${cd}t` : `${cd}回`}</span>`
         : ((canAct && !inRank) ? `<span class="sk-cd-badge is-rank">${isEn() ? 'Rank' : '站位'}</span>` : (sk.cooldown ? `<span class="sk-cd-meta" title="${isEn() ? `Cooldown: ${sk.cooldown}T` : `冷却：${sk.cooldown} 回合`}">${isEn() ? `${sk.cooldown}t` : `${sk.cooldown}回`}</span>` : ''));
       const isSel = cd <= 0 && (selectedSkillId === sk.id || armedAoeSkillId === sk.id);
       return `<button class="dd-skill-btn ${isSel ? 'selected' : ''} ${usable ? '' : 'is-unusable'} ${cd > 0 ? 'on-cd' : ''}" style="position:relative" data-sk="${sk.id}" data-usable="${usable ? '1' : '0'}" data-cd="${cd}">
-        <div class="sk-top-row"><div class="sk-ico">${ico}</div>${cdBadge}</div>
+        <div class="sk-top-row"><div class="sk-ico">${icoHtml}</div>${cdBadge}</div>
         <div class="sk-nm">${isEn() ? escapeHtml(sk.en_name || (tplSk && tplSk.en_name) || sk.name) : (window.DDBattlefieldPrimitives && typeof window.DDBattlefieldPrimitives.transformSkillForStance === 'function' ? (window.DDBattlefieldPrimitives.transformSkillForStance(h, sk).displayName || sk.name) : sk.name)}</div>
         <div class="sk-dmg">${dmgStr}</div>
         <div class="sk-pips-row">${renderPips(sk.fromRanks, 'f', true)}→${renderPips(sk.targetRanks, isSup ? 'a' : 't')}</div>
       </button>`;
     }).join('') + `
-      <button class="dd-util-btn" id="btnHudMoveFwd" ${(canAct && (!combat || h.rank > 1)) ? '' : 'disabled'}><span>➡</span><span>${t.moveFwd}</span></button>
-      <button class="dd-util-btn" id="btnHudMoveBack" ${(canAct && (!combat || h.rank < combat.heroes.filter(x => !x.dead).length)) ? '' : 'disabled'}><span>⬅</span><span>${t.moveBack}</span></button>
-      <button class="dd-util-btn" id="btnHudPass" ${canAct ? '' : 'disabled'}><span>⏸</span><span>${isEn() ? 'Pass' : '跳过'}</span></button><button class="dd-util-btn dd-util-flee" id="btnHudFlee" style="margin-left:8px;border-color:rgba(244,63,94,0.55);" ${canAct ? '' : 'disabled'}><span>🏃</span><span>${isEn() ? 'Flee' : '逃跑'}</span></button>`;
+      <button class="dd-util-btn" id="btnHudMoveFwd" ${(canAct && (!combat || h.rank > 1)) ? '' : 'disabled'}><span>${(window.DDSkillIcons && window.DDSkillIcons.renderActionIcon) ? window.DDSkillIcons.renderActionIcon('move_fwd', 18) : '➡'}</span><span>${t.moveFwd}</span></button>
+      <button class="dd-util-btn" id="btnHudMoveBack" ${(canAct && (!combat || h.rank < combat.heroes.filter(x => !x.dead).length)) ? '' : 'disabled'}><span>${(window.DDSkillIcons && window.DDSkillIcons.renderActionIcon) ? window.DDSkillIcons.renderActionIcon('move_back', 18) : '⬅'}</span><span>${t.moveBack}</span></button>
+      <button class="dd-util-btn" id="btnHudPass" ${canAct ? '' : 'disabled'}><span>${(window.DDSkillIcons && window.DDSkillIcons.renderActionIcon) ? window.DDSkillIcons.renderActionIcon('pass', 18) : '⏸'}</span><span>${isEn() ? 'Pass' : '跳过'}</span></button><button class="dd-util-btn dd-util-flee" id="btnHudFlee" style="margin-left:8px;border-color:rgba(244,63,94,0.55);" ${canAct ? '' : 'disabled'}><span>${(window.DDSkillIcons && window.DDSkillIcons.renderActionIcon) ? window.DDSkillIcons.renderActionIcon('flee', 18) : '🏃'}</span><span>${isEn() ? 'Flee' : '逃跑'}</span></button>`;
 
     const descEl = document.getElementById('hudSkillDesc');
     const _skShortHud = (s) => {
@@ -2804,7 +2819,7 @@
       }
     }
     const logEl = document.getElementById('cPaneLog');
-    const logSig = exp.log.length + ':' + (exp.log[exp.log.length - 1] || '');
+    const logSig = (G.lang || 'zh') + ':' + exp.log.length + ':' + (exp.log[exp.log.length - 1] || '');
     if (logEl.dataset.logSig === logSig) return;
     logEl.dataset.logSig = logSig;
     logEl.innerHTML = exp.log.slice(-40).map(l => {
@@ -2869,7 +2884,7 @@
     document.getElementById('mapLocationLabel').textContent = inBossFight
       ? (isEn() ? `F${fl}/${tot} · 👑 Boss Fight` : `F${fl}/${tot} · 👑 首领决战`)
       : (map.inRoom ? `F${fl}/${tot} · ${roomLabel(map.rooms[map.roomId])}` : (isEn() ? `F${fl}/${tot} · Corridor ${map.tileIdx + 1}/4` : `F${fl}/${tot} · 走廊 ${map.tileIdx + 1}/4`));
-    updateTorchVignette(exp.torch);
+    updateTorchVignette(combat ? combat.torch : exp.torch);
     document.getElementById('mapProgressLabel').textContent = `${map.rooms.filter(r => r.visited).length}/${map.rooms.length}`;
     svg.setAttribute('viewBox', '0 0 360 150'); svg.dataset.mapKey = `${exp.regionId || ''}:${fl}:${map.inRoom ? 'r' + map.roomId : 'c' + map.corridorId + ':' + map.tileIdx}`;
     svg.innerHTML = buildDungeonSvgMarkup(map, 360, 150, false);
@@ -3335,7 +3350,7 @@
     ['cTabSupplies', 'cTabLoot', 'cTabLog'].forEach(id => document.getElementById(id).classList.remove('active'));
     if (tab === 'supplies') { document.getElementById('cPaneSupplies').classList.remove('hidden'); document.getElementById('cTabSupplies').classList.add('active'); }
     if (tab === 'loot') { document.getElementById('cPaneLoot').classList.remove('hidden'); document.getElementById('cTabLoot').classList.add('active'); }
-    if (tab === 'log') { const lg = document.getElementById('cPaneLog'); lg.classList.remove('hidden'); document.getElementById('cTabLog').classList.add('active'); lg.scrollTop = lg.scrollHeight; }
+    if (tab === 'log') { const lg = document.getElementById('cPaneLog'); lg.classList.remove('hidden'); document.getElementById('cTabLog').classList.add('active'); if (window.DDCombatUxSpeedLog && typeof window.DDCombatUxSpeedLog.enhanceLogPane === 'function') window.DDCombatUxSpeedLog.enhanceLogPane(lg); lg.scrollTop = lg.scrollHeight; }
   }
   document.getElementById('cTabSupplies').onclick = () => setCenterTab('supplies');
   document.getElementById('cTabLoot').onclick = () => setCenterTab('loot');

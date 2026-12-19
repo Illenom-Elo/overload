@@ -256,6 +256,49 @@
     return LEGACY_TALENTS.find(function (t) { return t.id === talentId; }) || null;
   }
 
+  function computeSinkNextDelta(spec, lv) {
+    if (!spec || typeof spec.bonus !== 'function') {
+      return { cur: {}, next: {}, deltas: {}, atCap: false };
+    }
+    const curLv = Math.max(0, Math.floor(Number(lv) || 0));
+    const cur = spec.bonus(curLv) || {};
+    const next = spec.bonus(curLv + 1) || {};
+    const deltas = {};
+    let hasGain = false;
+    Object.keys(next).forEach(function (k) {
+      const d = (Number(next[k]) || 0) - (Number(cur[k]) || 0);
+      deltas[k] = d;
+      if (d > 0) hasGain = true;
+    });
+    return { cur: cur, next: next, deltas: deltas, atCap: !hasGain };
+  }
+
+  function formatSinkDeltaLabel(spec, lv, en) {
+    const info = computeSinkNextDelta(spec, lv);
+    const labelMap = en
+      ? { dmgPct: 'DMG', armorPenAdd: 'Pen', maxHpPct: 'HP', stressResAdd: 'StressRes', critAdd: 'CRIT', reactDmgPct: 'React', lootPct: 'Loot' }
+      : { dmgPct: '伤害', armorPenAdd: '破甲', maxHpPct: '生命', stressResAdd: '抗压', critAdd: '暴击', reactDmgPct: '反应伤', lootPct: '收益' };
+    const curParts = [];
+    const deltaParts = [];
+    Object.keys(info.next).forEach(function (k) {
+      const lbl = labelMap[k] || k;
+      const curVal = Number(info.cur[k]) || 0;
+      const dVal = Number(info.deltas[k]) || 0;
+      curParts.push(lbl + '+' + curVal + '%');
+      if (dVal > 0) deltaParts.push(lbl + '+' + dVal + '%');
+    });
+    if (info.atCap) {
+      return en
+        ? ('Now: ' + curParts.join(' · ') + ' · Soft Cap MAX')
+        : ('当前：' + curParts.join(' · ') + ' · 已达软上限');
+    }
+    return en
+      ? ('Now: ' + curParts.join(' · ') + ' → Next: ' + deltaParts.join(' · '))
+      : ('当前：' + curParts.join(' · ') + ' → 下级：' + deltaParts.join(' · '));
+  }
+
+  let _lastActionFeedback = '';
+
   function getTotalAbyssLevels(G) {
     if (!G || !G.abyssForge) return 0;
     return ABYSS_SINKS.reduce(function (acc, s) { return acc + (Number(G.abyssForge[s.id]) || 0); }, 0);
@@ -452,8 +495,10 @@
     const sinksHtml = ABYSS_SINKS.map(function (s) {
       const lv = G.abyssForge[s.id] || 0;
       const plan = computeAbyssUpgradePlan(G, s.id);
+      const deltaInfo = computeSinkNextDelta(s, lv);
+      const deltaLabel = formatSinkDeltaLabel(s, lv, en);
       const c = plan.baseCost || s.cost(lv);
-      const afford = !!plan.ok;
+      const afford = !!plan.ok && !deltaInfo.atCap;
       const isOffset = afford && (!!plan.usedOffset || plan.offsetGold > 0);
       const costParts = [];
       if (isOffset) {
@@ -465,14 +510,17 @@
         if (c.forgeOre > 0) costParts.push(c.forgeOre + '⚒️');
         if (c.heirlooms > 0) costParts.push(c.heirlooms + '🏺');
       }
-      const btnText = (en ? (isOffset ? 'Offset (' : 'Upgrade (') : (isOffset ? '直抵强化 (' : '强化 (')) + costParts.join('+') + ')';
+      const btnText = deltaInfo.atCap
+        ? (en ? 'Soft Cap MAX' : '已达软上限')
+        : ((en ? (isOffset ? 'Offset (' : 'Upgrade (') : (isOffset ? '直抵强化 (' : '强化 (')) + costParts.join('+') + ')');
       return (
         '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.10);">' +
           '<div style="min-width:170px;flex:1;">' +
             '<div style="font-weight:800;font-size:13px;color:#fde68a;">' + s.icon + ' ' + (en ? (s.nameEn || s.nameZh) : s.nameZh) + ' <span style="color:#c4b5fd;">Lv.' + lv + '</span></div>' +
             '<div style="font-size:11.5px;color:#cbd5e1;margin-top:2px;">' + (en ? (s.descEn || s.descZh) : s.descZh) + '</div>' +
+            '<div style="font-size:11px;color:' + (deltaInfo.atCap ? '#86efac' : '#a5f3fc') + ';margin-top:3px;font-weight:700;">' + deltaLabel + '</div>' +
           '</div>' +
-          '<button type="button" class="q-btn ' + (afford ? 'q-btn-gold' : '') + '" data-abyss-up="' + s.id + '" style="min-height:44px;min-width:118px;font-size:12px;">' + btnText + '</button>' +
+          '<button type="button" class="q-btn ' + (afford ? 'q-btn-gold' : '') + '" data-abyss-up="' + s.id + '" style="min-height:44px;min-width:118px;font-size:12px;"' + (deltaInfo.atCap ? ' disabled' : '') + '>' + btnText + '</button>' +
         '</div>'
       );
     }).join('');
@@ -494,17 +542,30 @@
       );
     }).join('');
 
+    const curGold = Math.max(0, Math.floor(Number(G.gold) || 0));
+    const curOre = Math.max(0, Math.floor(Number(G.forgeOre) || 0));
+    const curHeirlooms = Math.max(0, Math.floor(Number(G.heirlooms) || 0));
+    const canH5 = curHeirlooms >= 25;
+    const canO5 = curOre >= 75;
+    const feedbackHtml = _lastActionFeedback
+      ? '<div id="ddAbyssActionFeedback" style="margin-bottom:8px;padding:6px 10px;border-radius:8px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.42);font-size:12px;color:#d1fae5;font-weight:700;">' + _lastActionFeedback + '</div>'
+      : '';
+
     card.innerHTML =
       '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">' +
         '<div>' +
           '<div style="font-size:15px;font-weight:900;color:#e9d5ff;">' + (en ? '🔥 Abyssal Forge & 👑 Prestige (Surplus Heirlooms/Ore Offset Gold)' : '🔥 深渊无尽熔炉 & 👑 荣耀传承（支持溢出传家宝/精铁直抵金币）') + '</div>' +
           '<div style="font-size:12px;color:#cbd5e1;margin-top:2px;">' + (en ? ('Total Bonus: DMG+' + b.dmgPct + '% · HP+' + b.maxHpPct + '% · CRIT+' + b.critAdd + '% · SPD+' + b.spdAdd + ' · Loot×' + b.lootMul) : ('当前总加成：伤害+' + b.dmgPct + '% · 生命+' + b.maxHpPct + '% · 暴击+' + b.critAdd + '% · 速度+' + b.spdAdd + ' · 收益×' + b.lootMul)) + '</div>' +
+          '<div id="ddAbyssStockBar" style="font-size:11.5px;color:#fde68a;margin-top:3px;font-weight:700;">' + (en ? ('Vault Stock: ' + curGold + '🪙 · ' + curOre + '⚒️ · ' + curHeirlooms + '🏺') : ('当前库存：' + curGold + '🪙 · ' + curOre + '⚒️ · ' + curHeirlooms + '🏺')) + '</div>' +
         '</div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-          '<button type="button" class="q-btn ' + ((G.heirlooms || 0) >= 5 ? 'q-btn-mint' : '') + '" data-abyss-ex="heirlooms" style="min-height:44px;font-size:12px;padding:6px 12px;"' + ((G.heirlooms || 0) >= 5 ? '' : ' disabled') + '>' + (en ? '🏺 5 Heirlooms→350🪙' : '🏺 5传家宝→350🪙') + '</button>' +
-          '<button type="button" class="q-btn ' + ((G.forgeOre || 0) >= 15 ? 'q-btn-mint' : '') + '" data-abyss-ex="forgeOre" style="min-height:44px;font-size:12px;padding:6px 12px;"' + ((G.forgeOre || 0) >= 15 ? '' : ' disabled') + '>' + (en ? '⚒️ 15 Ore→300🪙' : '⚒️ 15精铁→300🪙') + '</button>' +
+          '<button type="button" class="q-btn ' + (curHeirlooms >= 5 ? 'q-btn-mint' : '') + '" data-abyss-ex="heirlooms" data-abyss-batches="1" style="min-height:44px;font-size:12px;padding:6px 12px;"' + (curHeirlooms >= 5 ? '' : ' disabled') + '>' + (en ? '🏺 5→350🪙' : '🏺 5传家宝→350🪙') + '</button>' +
+          '<button type="button" class="q-btn ' + (canH5 ? 'q-btn-mint' : '') + '" data-abyss-ex="heirlooms" data-abyss-batches="5" style="min-height:44px;font-size:12px;padding:6px 12px;"' + (canH5 ? '' : ' disabled') + '>' + (en ? '🏺 ×5 (25→1750🪙)' : '🏺 ×5 (25→1750🪙)') + '</button>' +
+          '<button type="button" class="q-btn ' + (curOre >= 15 ? 'q-btn-mint' : '') + '" data-abyss-ex="forgeOre" data-abyss-batches="1" style="min-height:44px;font-size:12px;padding:6px 12px;"' + (curOre >= 15 ? '' : ' disabled') + '>' + (en ? '⚒️ 15→300🪙' : '⚒️ 15精铁→300🪙') + '</button>' +
+          '<button type="button" class="q-btn ' + (canO5 ? 'q-btn-mint' : '') + '" data-abyss-ex="forgeOre" data-abyss-batches="5" style="min-height:44px;font-size:12px;padding:6px 12px;"' + (canO5 ? '' : ' disabled') + '>' + (en ? '⚒️ ×5 (75→1500🪙)' : '⚒️ ×5 (75→1500🪙)') + '</button>' +
         '</div>' +
       '</div>' +
+      feedbackHtml +
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-bottom:12px;">' + sinksHtml + '</div>' +
       '<div style="padding:10px 12px;border-radius:12px;background:rgba(88,28,135,0.26);border:1px solid rgba(250,204,21,0.38);">' +
         '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
@@ -519,22 +580,46 @@
 
     card.querySelectorAll('[data-abyss-ex]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        const res = exchangeSurplusToGold(G, btn.getAttribute('data-abyss-ex'), 1);
-        if (res.ok) persistLive();
+        const rType = btn.getAttribute('data-abyss-ex');
+        const batches = Math.max(1, parseInt(btn.getAttribute('data-abyss-batches') || '1', 10) || 1);
+        const res = exchangeSurplusToGold(G, rType, batches);
+        if (res.ok) {
+          const spec = SURPLUS_EXCHANGE_RATES[rType];
+          _lastActionFeedback = isEnLang()
+            ? ('Converted ' + res.spent + (spec ? spec.icon : '') + ' → +' + res.goldGained + '🪙')
+            : ('已兑换 ' + res.spent + (spec ? spec.icon : '') + ' → +' + res.goldGained + '🪙');
+          persistLive();
+        }
         renderAbyssPrestigePanel();
       });
     });
     card.querySelectorAll('[data-abyss-up]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        const res = upgradeAbyssSink(G, btn.getAttribute('data-abyss-up'));
-        if (res.ok) persistLive();
+        const sinkId = btn.getAttribute('data-abyss-up');
+        const res = upgradeAbyssSink(G, sinkId);
+        if (res.ok) {
+          const spec = getSinkSpec(sinkId);
+          const sName = spec ? (isEnLang() ? (spec.nameEn || spec.nameZh) : spec.nameZh) : sinkId;
+          _lastActionFeedback = isEnLang()
+            ? ('Upgraded ' + sName + ' to Lv.' + res.level + (res.usedOffset ? ' (Surplus Offset)' : ''))
+            : ('已强化 ' + sName + ' 至 Lv.' + res.level + (res.usedOffset ? '（溢出材料直抵）' : ''));
+          persistLive();
+        }
         renderAbyssPrestigePanel();
       });
     });
     card.querySelectorAll('[data-legacy-up]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        const res = upgradeLegacyTalent(G, btn.getAttribute('data-legacy-up'));
-        if (res.ok) persistLive();
+        const tid = btn.getAttribute('data-legacy-up');
+        const res = upgradeLegacyTalent(G, tid);
+        if (res.ok) {
+          const spec = getTalentSpec(tid);
+          const tName = spec ? (isEnLang() ? (spec.nameEn || spec.nameZh) : spec.nameZh) : tid;
+          _lastActionFeedback = isEnLang()
+            ? ('Unlocked ' + tName + ' Lv.' + res.level)
+            : ('已升级传承天赋 ' + tName + ' Lv.' + res.level);
+          persistLive();
+        }
         renderAbyssPrestigePanel();
       });
     });
@@ -568,10 +653,19 @@
         if (typeof setTimeout === 'function') setTimeout(renderAbyssPrestigePanel, 40);
       });
     }
-    const langBtn = document.getElementById('btnLangHamlet');
-    if (langBtn) {
-      langBtn.addEventListener('click', function () {
-        if (typeof setTimeout === 'function') setTimeout(renderAbyssPrestigePanel, 60);
+    ['btnLangHamlet', 'btnLangStage'].forEach(function (id) {
+      const langBtn = document.getElementById(id);
+      if (langBtn) {
+        langBtn.addEventListener('click', function () {
+          _lastActionFeedback = '';
+          if (typeof setTimeout === 'function') setTimeout(renderAbyssPrestigePanel, 60);
+        });
+      }
+    });
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('dd:lang-changed', function () {
+        _lastActionFeedback = '';
+        renderAbyssPrestigePanel();
       });
     }
 
@@ -595,6 +689,8 @@
     VETERAN_RECRUIT_TIERS: VETERAN_RECRUIT_TIERS,
     exchangeSurplusToGold: exchangeSurplusToGold,
     computeAbyssUpgradePlan: computeAbyssUpgradePlan,
+    computeSinkNextDelta: computeSinkNextDelta,
+    formatSinkDeltaLabel: formatSinkDeltaLabel,
     getVeteranRecruitSpec: getVeteranRecruitSpec,
     recruitVeteranHero: recruitVeteranHero,
     upgradeAbyssSink: upgradeAbyssSink,

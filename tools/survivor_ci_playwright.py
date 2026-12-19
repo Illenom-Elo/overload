@@ -223,7 +223,7 @@ def run_case(browser, url, profile_name, vp_name, vp_size, is_mobile, run_l3=Fal
 
     if profile_name == "new_player" and run_l3:
         try:
-            start_sel = "#svQuickStartBtn" if is_mobile else "#btnStartGame"
+            start_sel = "#svQuickStartBtn" if (is_mobile and page.locator("#svQuickStartBtn").is_visible()) else "#btnStartGame"
             page.click(start_sel, timeout=4000)
             page.wait_for_timeout(1200)
             page.evaluate(
@@ -1365,6 +1365,7 @@ def run_l3_plus_audit(browser, url: str) -> dict:
       if (so) so.classList.add('show');
       const btn = document.getElementById('svLangToggleStart');
       if (!btn) return { present: false };
+      if (typeof btn.scrollIntoView === 'function') btn.scrollIntoView({ block: 'center', inline: 'center' });
       const r = btn.getBoundingClientRect();
       const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
       const hitOk = Boolean(hit && (hit === btn || btn.contains(hit)));
@@ -1610,6 +1611,1171 @@ def run_l3_plus_audit(browser, url: str) -> dict:
         mres["closedAfterEsc"] = bool(page_mob.evaluate(f"() => !document.getElementById('{ov_id}')?.classList.contains('show')"))
         modal_suite_360[ov_id] = mres
     mob_res["modalSuite360Audit"] = modal_suite_360
+    # R374 P0 Permanent Gates (P0-1 Magnet/Boss Clear + Zero Silent Loop Error, P0-2 Eco->AutoRules Z-Index/HitTest/ESC, P0-3 Graze Overdrive Real Stat Effect)
+    p0_page = ctx_mob.new_page()
+    p0_errors = []
+    p0_page.on("pageerror", lambda err: p0_errors.append(str(err)))
+    p0_page.goto(f"{url}?qa=1", wait_until="domcontentloaded", timeout=30000)
+    p0_page.wait_for_selector("#btnStartGame", timeout=15000)
+    p0_page.click("#btnStartGame")
+    p0_page.wait_for_timeout(450)
+
+    # P0-3: Graze Overdrive Real Stat Effect (dmgMult +35%, critRate +15, pullR +180, recalc-safe, clean restore)
+    p0_graze = p0_page.evaluate("""() => {
+      const st = (typeof state !== 'undefined' ? state : window.state);
+      const p = st && st.player;
+      if (!st || !p || !p.stats || !window.__svGraze || typeof window.__svGraze.applyOverdriveBonus !== 'function') {
+        return { ok: false, reason: 'missing_runtime' };
+      }
+      st.ecoMode = false;
+      if (st.settings) st.settings.autoMove = false;
+      if (typeof window.__svRecalcStats === 'function') window.__svRecalcStats();
+      const baseDmg = p.stats.dmgMult;
+      const baseCrit = p.stats.critRate;
+      const basePull = p._pickupRange || (215 * (p.stats.aoeMult || 1));
+      window.__svGraze.applyOverdriveBonus(p, st);
+      const afterDmg = p.stats.dmgMult;
+      const afterCrit = p.stats.critRate;
+      const afterPull = p._pickupRange || 0;
+      if (typeof window.__svRecalcStats === 'function') window.__svRecalcStats();
+      const afterRecalcDmg = p.stats.dmgMult;
+      const afterRecalcCrit = p.stats.critRate;
+      window.__svGraze.clearOverdriveBonus(p);
+      const restoredDmg = p.stats.dmgMult;
+      const restoredCrit = p.stats.critRate;
+      return {
+        ok: (afterDmg >= baseDmg * 1.30) && (afterCrit >= baseCrit + 14.5) && (afterPull >= basePull + 130)
+          && (afterRecalcDmg >= baseDmg * 1.30) && (afterRecalcCrit >= baseCrit + 14.5)
+          && (Math.abs(restoredDmg - baseDmg) < 0.02) && (Math.abs(restoredCrit - baseCrit) < 0.02),
+        baseDmg: Number(baseDmg.toFixed(3)),
+        afterDmg: Number(afterDmg.toFixed(3)),
+        afterRecalcDmg: Number(afterRecalcDmg.toFixed(3)),
+        restoredDmg: Number(restoredDmg.toFixed(3)),
+        baseCrit: Number(baseCrit.toFixed(2)),
+        afterCrit: Number(afterCrit.toFixed(2)),
+        restoredCrit: Number(restoredCrit.toFixed(2)),
+        basePull: Math.round(basePull),
+        afterPull: Math.round(afterPull),
+      };
+    }""")
+
+    # P0-2: #ecoOverlay -> click #btnEcoRules -> #autoRulesOverlay body-mounted, higher z-index, elementFromPoint hit, ESC closes top layer only
+    p0_eco_rules_open = p0_page.evaluate("""() => {
+      const eco = document.getElementById('ecoOverlay');
+      const btn = document.getElementById('btnEcoRules');
+      if (!eco || !btn) return { ok: false, reason: 'missing_eco_or_btn' };
+      eco.classList.add('show');
+      btn.click();
+      const ar = document.getElementById('autoRulesOverlay');
+      const closeBtn = document.getElementById('btnCloseAutoRules');
+      if (!ar || !closeBtn) return { ok: false, reason: 'missing_autorules' };
+      const zEco = parseInt(getComputedStyle(eco).zIndex, 10) || 0;
+      const zAr = parseInt(getComputedStyle(ar).zIndex, 10) || 0;
+      const r = closeBtn.getBoundingClientRect();
+      const hit = (r.width > 0 && r.height > 0) ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null;
+      return {
+        opened: ar.classList.contains('show'),
+        bodyMounted: ar.parentElement === document.body,
+        zEco,
+        zAr,
+        zOk: zAr > zEco,
+        hitOk: Boolean(hit && (hit === closeBtn || closeBtn.contains(hit) || ar.contains(hit))),
+      };
+    }""")
+    p0_page.keyboard.press("Escape")
+    p0_page.wait_for_timeout(120)
+    p0_eco_rules_esc = p0_page.evaluate("""() => {
+      const eco = document.getElementById('ecoOverlay');
+      const ar = document.getElementById('autoRulesOverlay');
+      const arClosed = !ar?.classList.contains('show');
+      const ecoStillOpen = Boolean(eco?.classList.contains('show'));
+      if (eco) eco.classList.remove('show');
+      return { arClosed, ecoStillOpen };
+    }""")
+    p0_eco_rules = {**p0_eco_rules_open, **p0_eco_rules_esc}
+    p0_eco_rules["ok"] = bool(p0_eco_rules.get("opened") and p0_eco_rules.get("bodyMounted") and p0_eco_rules.get("zOk") and p0_eco_rules.get("hitOk") and p0_eco_rules.get("arClosed") and p0_eco_rules.get("ecoStillOpen"))
+
+    # P0-1: Magnetized pickups + Boss clear -> zero __svLoopErrors, pickups collected, xp/gold gained, marketAutoTimer opens #marketOverlay
+    p0_page.evaluate("""() => {
+      const st = (typeof state !== 'undefined' ? state : window.state);
+      const p = st && st.player;
+      window.__svLoopErrors = 0;
+      window.__svLastLoopError = '';
+      if (!st || !p) return;
+      st.mode = 'play';
+      st.paused = false;
+      st.ecoMode = false;
+      st.enemies = [];
+      st.pickups = [
+        { kind: 'xp', x: p.x + 12, y: p.y + 8, val: 25, magnetized: true },
+        { kind: 'gold', x: p.x - 10, y: p.y + 6, val: 40, magnetized: true },
+        { kind: 'xp', x: p.x + 28, y: p.y - 12, val: 15, magnetized: true },
+      ];
+      window.__svP0InitXp = (p.xp || 0) + (p.lv || 1) * 1000;
+      window.__svP0InitGold = st.gold || 0;
+      st.bossDefeated = true;
+      if (st.settings) {
+        st.settings.skipMarket = false;
+        st.settings.marketDelay = 0.25;
+      }
+      st.marketAutoTimer = 0.25;
+    }""")
+    p0_page.wait_for_timeout(750)
+    p0_magnet_boss = p0_page.evaluate("""() => {
+      const st = (typeof state !== 'undefined' ? state : window.state);
+      const p = st && st.player;
+      const loopErrors = window.__svLoopErrors || 0;
+      const lastErr = window.__svLastLoopError || '';
+      const remPickups = (st && st.pickups) ? st.pickups.length : -1;
+      const curXp = p ? ((p.xp || 0) + (p.lv || 1) * 1000) : 0;
+      const curGold = st ? (st.gold || 0) : 0;
+      const marketShown = Boolean(document.getElementById('marketOverlay')?.classList.contains('show'));
+      return {
+        ok: loopErrors === 0 && remPickups === 0 && curXp > (window.__svP0InitXp || 0) && curGold > (window.__svP0InitGold || 0) && marketShown,
+        loopErrors,
+        lastErr,
+        remPickups,
+        xpGain: curXp - (window.__svP0InitXp || 0),
+        goldGain: curGold - (window.__svP0InitGold || 0),
+        marketShown,
+      };
+    }""")
+    mob_res["p0MagnetBossGate"] = p0_magnet_boss
+    mob_res["p0EcoAutoRulesGate"] = p0_eco_rules
+    mob_res["p0GrazeOverdriveGate"] = p0_graze
+    # R375 P1-3 & P1-4 Permanent Gates: Settlement Weapon Share Consistency + Graze Dedupe + 360x800 LevelUp Viewport Fit
+    p1_recap_lv = p0_page.evaluate("""() => {
+      const st = (typeof state !== 'undefined' ? state : window.state);
+      const p = st && st.player;
+      if (!st || !p) return { ok: false, reason: 'no_state' };
+      // P1-4: Open #levelOverlay on 360x800 and verify .panel height <= viewport height (800px) & 0px horizontal overflow
+      const lvOv = document.getElementById('levelOverlay');
+      if (lvOv) lvOv.classList.add('show');
+      const lvPanel = lvOv ? (lvOv.querySelector('.panel') || lvOv) : null;
+      const lvRect = lvPanel ? lvPanel.getBoundingClientRect() : null;
+      const lvFitOk = Boolean(lvRect && lvRect.height <= window.innerHeight && Math.max(0, Math.round(lvPanel.scrollWidth - lvPanel.clientWidth)) <= 1);
+      if (lvOv) lvOv.classList.remove('show');
+      // P1-3: Seed 2 weapons where only weapon A dealt 100% damage + graze count > 0, render recap and verify no dual-100% & graze deduped
+      st.dmgBreakdown = { pulse: 1000 };
+      st.kills = 12;
+      st.time = 6;
+      if (typeof endGame === 'function') {
+        try { endGame(false); } catch (_) {}
+      }
+      const box = document.getElementById('svPostRunRecap');
+      const boxTxt = box ? (box.innerText || '') : '';
+      const pct100Matches = (boxTxt.match(/100%/g) || []).length;
+      const grazeMentions = (boxTxt.match(/擦弹|Graze/gi) || []).length;
+      const noDupGrazeChip = !document.getElementById('svRecapGrazePeak');
+      return {
+        ok: lvFitOk && noDupGrazeChip && grazeMentions <= 2 && pct100Matches <= 2,
+        lvFitOk,
+        lvPanelH: lvRect ? Math.round(lvRect.height) : 0,
+        noDupGrazeChip,
+        grazeMentions,
+        pct100Matches,
+      };
+    }""")
+    p0_page.close()
+    mob_res["p1RecapAndLevelFitGate"] = p1_recap_lv
+    # R376+R383 Permanent Gate: Clean Unobstructed #startHeroBanner (Zero Buttons Inside), Controlled Silent Art Concurrency (<=12 + retry, 185/185), No V1.06 Hardcoded Version, Full EN Hero Banner
+    ctx_hero = browser.new_context(viewport={"width": 1280, "height": 800})
+    p_hero = ctx_hero.new_page()
+    p_hero.goto(f"{url}?qa=1", wait_until="domcontentloaded", timeout=30000)
+    p_hero.wait_for_selector("#startHeroBanner", timeout=15000)
+    p_hero.wait_for_timeout(900)
+    r376_hero_res = p_hero.evaluate("""() => {
+      const hero = document.getElementById('startHeroBanner');
+      const ver = hero ? hero.querySelector('.start-hero-ver') : null;
+      const badgeGone = !document.getElementById('btnArtModeBadge');
+      const heroButtonsCount = hero ? hero.querySelectorAll('button').length : -1;
+      const heroDetailGone = hero ? !hero.querySelector('.ui-detail-toggle') : false;
+      const tutBtnOutside = Boolean(document.getElementById('btnStartReplayTut') && hero && !hero.contains(document.getElementById('btnStartReplayTut')));
+      const langBtnOutside = Boolean(document.getElementById('svLangToggleStart') && hero && !hero.contains(document.getElementById('svLangToggleStart')));
+      const meta = window.__svArtLoaderMeta || {};
+      const noV106 = Boolean(ver && !/V1\.06/i.test(ver.textContent || ''));
+      const concurrencyOk = Number(meta.maxConcurrency || 0) >= 6 && Number(meta.maxConcurrency || 0) <= 12 && Number(meta.maxRetries || 0) >= 2;
+      const loadedAll = Number(hero?.getAttribute('data-art-loaded') || meta.loaded || 0);
+      const totalAll = Number(hero?.getAttribute('data-art-total') || meta.total || 0);
+      if (window.__svI18n && typeof window.__svI18n.setLang === 'function') window.__svI18n.setLang('en');
+      const heroEnTxt = hero ? (hero.textContent || '') : '';
+      const enZeroCjk = !/[\u4e00-\u9fff]/.test(heroEnTxt);
+      if (window.__svI18n && typeof window.__svI18n.setLang === 'function') window.__svI18n.setLang('zh');
+      return {
+        ok: noV106 && badgeGone && heroButtonsCount === 0 && heroDetailGone && tutBtnOutside && langBtnOutside && concurrencyOk && loadedAll > 0 && loadedAll === totalAll && enZeroCjk,
+        noV106,
+        badgeGone,
+        heroButtonsCount,
+        heroDetailGone,
+        tutBtnOutside,
+        langBtnOutside,
+        concurrencyOk,
+        loadedAll,
+        totalAll,
+        enZeroCjk,
+      };
+    }""")
+    ctx_hero.close()
+    mob_res["r376StartHeroAndArtLoaderGate"] = r376_hero_res
+    if not r376_hero_res.get("ok"):
+        failures.append(f"l3_plus_r376_start_hero_or_art_loader_fail: {r376_hero_res}")
+    # R377 Permanent Gate: Zero-DOM Cone Impact Sparks + EN Bilingual Synergy/Pause/Curse Badges
+    r377_res = page_mob.evaluate("""() => {
+      const cf = window.__svCombatFeel || {};
+      const domBefore = document.body.children.length;
+      const st = (typeof state !== 'undefined' && state) || window.state;
+      const prevMode = st ? st.mode : '';
+      const prevEco = Boolean(st && st.ecoMode);
+      if (st) { st.mode = 'play'; st.ecoMode = false; }
+      const ciRes = typeof cf.triggerConeImpact === 'function' ? cf.triggerConeImpact(180, 320, 0.5, true) : { triggered: false };
+      const domAfter = document.body.children.length;
+      if (st) st.ecoMode = true;
+      const ecoSkip = typeof cf.triggerConeImpact === 'function' ? cf.triggerConeImpact(180, 320, 0.5, true) : { triggered: true };
+      if (st) { st.ecoMode = prevEco; st.mode = prevMode; }
+      let pauseTipEnOk = false;
+      if (window.__svI18n && window.__svSynergyHint && typeof window.__svSynergyHint.renderPauseBuildDiagnostic === 'function') {
+        window.__svI18n.setLang('en');
+        window.__svSynergyHint.renderPauseBuildDiagnostic();
+        const strip = document.getElementById('svPauseBuildDiagStrip');
+        const txt = strip ? (strip.textContent || '') : '';
+        pauseTipEnOk = txt.includes('Build Tip') && !/[\u4e00-\u9fff]/.test(txt);
+        window.__svI18n.setLang('zh');
+        window.__svSynergyHint.renderPauseBuildDiagnostic();
+      }
+      return {
+        ok: Boolean(cf.coneImpactReady && ciRes.triggered && ciRes.zeroDom && domBefore === domAfter && !ecoSkip.triggered && pauseTipEnOk),
+        coneReady: Boolean(cf.coneImpactReady),
+        triggered: Boolean(ciRes.triggered),
+        zeroDom: domBefore === domAfter,
+        ecoGated: !ecoSkip.triggered,
+        pauseTipEnOk,
+      };
+    }""")
+    mob_res["r377ConeImpactAndSynergyI18nGate"] = r377_res
+    if not r377_res.get("ok"):
+        failures.append(f"l3_plus_r377_cone_or_synergy_i18n_fail: {r377_res}")
+    # R378 Permanent Gate: Narrow-Screen Zero-Alloc Damage Text Compaction + Boss Telegraph EN Bilingual
+    r378_res = page_mob.evaluate("""() => {
+      const dto = window.__svDamageTextOpt || {};
+      const mockTexts = [];
+      for (let i = 0; i < 36; i++) mockTexts.push({ x: 100 + (i % 4) * 8, y: 100 + (i % 3) * 8, txt: '100', life: 0.5, size: 12 });
+      const cRes = typeof dto.compactDamageTexts === 'function' ? dto.compactDamageTexts(mockTexts) : { merged: 0, after: 36 };
+      const narrowCompactOk = Boolean(dto.zeroAllocReady && dto.narrowCapReady && cRes.merged > 0 && cRes.after < 36);
+      let bossEnOk = false;
+      if (window.__svI18n && window.__svBossPacing && typeof window.__svBossPacing.triggerBossKillLootAfterglow === 'function') {
+        window.__svI18n.setLang('en');
+        window.__svBossPacing.triggerBossKillLootAfterglow('TestBoss');
+        const bEl = document.getElementById('svBossLootAfterglow');
+        const bTxt = bEl ? (bEl.textContent || '') : '';
+        bossEnOk = bTxt.includes('Defeated') && !/[\u4e00-\u9fff]/.test(bTxt);
+        window.__svI18n.setLang('zh');
+      }
+      return {
+        ok: narrowCompactOk && bossEnOk,
+        narrowCompactOk,
+        merged: cRes.merged,
+        after: cRes.after,
+        bossEnOk,
+      };
+    }""")
+    mob_res["r378BossI18nAndDamageOptGate"] = r378_res
+    if not r378_res.get("ok"):
+        failures.append(f"l3_plus_r378_boss_i18n_or_dmg_opt_fail: {r378_res}")
+    r379_res = page_mob.evaluate("""() => {
+      // Restore clean in-combat state after prior modal tests
+      document.querySelectorAll('.overlay.show').forEach(o => o.classList.remove('show'));
+      document.body.classList.remove('sv-modal-open');
+      if (typeof state !== 'undefined' && state) state.mode = 'play';
+      const clEl = document.getElementById('svClarityBtn');
+      const bhEl = document.getElementById('svBuildHudBtn');
+      if (clEl) clEl.classList.add('in-combat');
+      if (bhEl) bhEl.classList.add('in-combat');
+
+      // 1) ADV-R377-P1-01: #svFirstGrazeOdTip yields to visible #tutCard (0px overlap) & EN i18n
+      let grazeYieldOk = false, grazeEnOk = false;
+      const tutCard = document.getElementById('tutCard') || document.getElementById('svTutCard');
+      if (window.__svGraze && typeof window.__svGraze.triggerFirstGrazeOdTip === 'function') {
+        if (tutCard) {
+          const tutRoot = document.getElementById('tutRoot');
+          const prevRootShow = tutRoot ? tutRoot.classList.contains('show') : false;
+          const prevDisp = tutCard.style.display;
+          const prevVis = tutCard.style.visibility;
+          if (tutRoot) tutRoot.classList.add('show');
+          tutCard.style.display = 'block';
+          tutCard.style.visibility = 'visible';
+          const tcH = tutCard.getBoundingClientRect().height;
+          window.__svFirstGrazeOdTipShown = false;
+          window.__svGraze.triggerFirstGrazeOdTip();
+          const tip = document.getElementById('svFirstGrazeOdTip');
+          const tipShown = tip && getComputedStyle(tip).display !== 'none' && tip.getBoundingClientRect().height > 0;
+          grazeYieldOk = tcH > 0 && !tipShown;
+          tutCard.style.display = prevDisp;
+          tutCard.style.visibility = prevVis;
+          if (tutRoot && !prevRootShow) tutRoot.classList.remove('show');
+        } else {
+          grazeYieldOk = true;
+        }
+        if (window.__svI18n) {
+          window.__svI18n.setLang('en');
+          const tc = document.getElementById('tutCard');
+          const pd = tc ? tc.style.display : '';
+          if (tc) tc.style.display = 'none';
+          window.__svFirstGrazeOdTipShown = false;
+          window.__svGraze.triggerFirstGrazeOdTip();
+          const tip = document.getElementById('svFirstGrazeOdTip');
+          const tt = tip ? (tip.textContent || '') : '';
+          grazeEnOk = tt.includes('Graze Overdrive') && !/[\u4e00-\u9fff]/.test(tt);
+          if (tip) tip.style.display = 'none';
+          if (tc) tc.style.display = pd;
+          window.__svI18n.setLang('zh');
+        }
+      }
+      // 2) ADV-R377-P1-03: 360x800 joystick clearance (bottom<=630) & 44px touch targets
+      const spEl = document.getElementById('btnSpeed');
+      const ecEl = document.getElementById('btnEco');
+      const clR = clEl ? clEl.getBoundingClientRect() : null;
+      const bhR = bhEl ? bhEl.getBoundingClientRect() : null;
+      const spR = spEl ? spEl.getBoundingClientRect() : null;
+      const ecR = ecEl ? ecEl.getBoundingClientRect() : null;
+      const touchOk = Boolean(
+        clR && clR.height >= 43.5 && clR.width >= 43.5 && clR.bottom <= 630 && clR.top >= 500 &&
+        bhR && bhR.height >= 43.5 && bhR.top >= 460 && bhR.bottom <= clR.top + 1 &&
+        spR && spR.width >= 43.5 && spR.height >= 43.5 &&
+        ecR && ecR.width >= 43.5 && ecR.height >= 43.5
+      );
+      // 3) ADV-R377-P1-02: EN #ecoOverlay & #overOverlay recap strips 0 CJK
+      let ecoEnOk = false, recapEnOk = false;
+      if (window.__svI18n) {
+        window.__svI18n.setLang('en');
+        const ecoOv = document.getElementById('ecoOverlay');
+        if (ecoOv) {
+          const prevShow = ecoOv.classList.contains('show');
+          ecoOv.classList.add('show');
+          window.__svI18n.applyLang('en');
+          const ecoIds = ['btnEcoExit', 'ecoSub', 'btnEcoBuild', 'btnEcoRules', 'btnEcoSave', 'btnEcoSaveFile'];
+          const ecoTitleTxt = (ecoOv.querySelector('.panel-title')?.textContent || '');
+          const ecoTexts = [ecoTitleTxt].concat(ecoIds.map(id => document.getElementById(id)?.textContent || ''));
+          ecoEnOk = ecoTexts.every(t => t.trim().length > 0 && !/[\u4e00-\u9fff]/.test(t));
+          if (!prevShow) ecoOv.classList.remove('show');
+        }
+        if (window.__svPostRunRecap) {
+          if (typeof window.__svPostRunRecap.render === 'function') window.__svPostRunRecap.render();
+          const rcTxt = document.getElementById('svPostRunRecap')?.textContent || '';
+          recapEnOk = rcTxt.includes('Vault') && rcTxt.includes('MVP Weapon') && !/[\u4e00-\u9fff]/.test(rcTxt);
+        }
+        window.__svI18n.setLang('zh');
+      }
+      return {
+        ok: grazeYieldOk && grazeEnOk && touchOk && ecoEnOk && recapEnOk,
+        grazeYieldOk, grazeEnOk, touchOk, ecoEnOk, recapEnOk,
+        clRect: clR ? { t: Math.round(clR.top), b: Math.round(clR.bottom), w: Math.round(clR.width), h: Math.round(clR.height) } : null,
+        bhRect: bhR ? { t: Math.round(bhR.top), b: Math.round(bhR.bottom), w: Math.round(bhR.width), h: Math.round(bhR.height) } : null,
+        spRect: spR ? { w: Math.round(spR.width), h: Math.round(spR.height) } : null,
+        ecRect: ecR ? { w: Math.round(ecR.width), h: Math.round(ecR.height) } : null,
+      };
+    }""")
+    mob_res["r379RedTeamP1Gate"] = r379_res
+    if not r379_res.get("ok"):
+        failures.append(f"l3_plus_r379_red_team_p1_fail: {r379_res}")
+    r380_res = page_mob.evaluate("""() => {
+      let ecoControlsEnOk = false, ecoSubEnOk = false, autoRulesEnOk = false, autoRulesClose44Ok = false;
+      if (window.__svI18n) {
+        if (typeof renderEcoControls === 'function') renderEcoControls();
+        if (typeof renderEcoDashboard === 'function') renderEcoDashboard();
+        window.__svI18n.setLang('en');
+        const ecoOv = document.getElementById('ecoOverlay');
+        if (ecoOv) {
+          const prevEco = ecoOv.classList.contains('show');
+          ecoOv.classList.add('show');
+          window.__svI18n.applyLang('en');
+          const ctlTxt = document.getElementById('ecoControls')?.textContent || '';
+          const subTxt = document.getElementById('ecoSub')?.textContent || '';
+          ecoControlsEnOk = ctlTxt.includes('Move:') && !/[\u4e00-\u9fff]/.test(ctlTxt);
+          ecoSubEnOk = subTxt.trim().length > 0 && !/[\u4e00-\u9fff]/.test(subTxt);
+          if (!prevEco) ecoOv.classList.remove('show');
+        }
+        const arOv = document.getElementById('autoRulesOverlay');
+        if (arOv) {
+          const prevAr = arOv.classList.contains('show');
+          arOv.classList.add('show');
+          window.__svI18n.applyLang('en');
+          const tTxt = arOv.querySelector('.panel-title')?.textContent || '';
+          const sTxt = arOv.querySelector('.panel-sub')?.textContent || '';
+          const cBtn = document.getElementById('btnCloseAutoRules');
+          const cTxt = cBtn?.textContent || '';
+          const cR = cBtn ? cBtn.getBoundingClientRect() : null;
+          autoRulesEnOk = !/[\u4e00-\u9fff]/.test(tTxt + sTxt + cTxt) && cTxt.trim().length > 0;
+          autoRulesClose44Ok = Boolean(cR && cR.width >= 43.5 && cR.height >= 43.5);
+          if (!prevAr) arOv.classList.remove('show');
+        }
+        window.__svI18n.setLang('zh');
+      }
+      return {
+        ok: ecoControlsEnOk && ecoSubEnOk && autoRulesEnOk && autoRulesClose44Ok,
+        ecoControlsEnOk, ecoSubEnOk, autoRulesEnOk, autoRulesClose44Ok,
+      };
+    }""")
+    mob_res["r380RedTeamSubtractionAndEcoI18nGate"] = r380_res
+    if not r380_res.get("ok"):
+        failures.append(f"l3_plus_r380_eco_autorules_i18n_fail: {r380_res}")
+    r381_res = page_mob.evaluate("""() => {
+        const res = { ok: false };
+        try {
+            const cjk = /[\u4e00-\u9fff]/;
+            if (typeof toggleEcoMode === 'function') toggleEcoMode(true);
+            if (window.__svI18n && typeof window.__svI18n.setLang === 'function') window.__svI18n.setLang('en');
+            if (typeof renderEcoDashboard === 'function') renderEcoDashboard();
+            if (window.__svI18n && typeof window.__svI18n.applyLang === 'function') window.__svI18n.applyLang('en');
+            const body = document.getElementById('ecoBody');
+            const kpiLbls = body ? Array.from(body.querySelectorAll('.eco-kpi-lbl')).map(e => (e.textContent || '').trim()) : [];
+            const cardTitles = body ? Array.from(body.querySelectorAll('.card b')).map(e => (e.textContent || '').trim()) : [];
+            const barTops = body ? Array.from(body.querySelectorAll('.eco-bar-top')).map(e => (e.textContent || '').trim()) : [];
+            const enKpiLeaks = kpiLbls.filter(t => cjk.test(t));
+            const enTitleLeaks = cardTitles.filter(t => cjk.test(t));
+            const enBarLeaks = barTops.filter(t => cjk.test(t));
+            if (window.__svI18n && typeof window.__svI18n.setLang === 'function') window.__svI18n.setLang('zh');
+            const zhTitles = body ? Array.from(body.querySelectorAll('.card b')).map(e => (e.textContent || '').trim()) : [];
+            const zhRestored = zhTitles.some(t => t.includes('Boss 击杀耗时趋势') || t.includes('自动化托管日志'));
+            if (typeof toggleEcoMode === 'function') toggleEcoMode(false);
+            const clarityBtn = document.getElementById('svClarityBtn');
+            const clarityOk = !!clarityBtn && clarityBtn.isConnected;
+            res.enKpiCount = kpiLbls.length;
+            res.enKpiLeaks = enKpiLeaks;
+            res.enTitleLeaks = enTitleLeaks;
+            res.enBarLeaks = enBarLeaks;
+            res.zhRestored = zhRestored;
+            res.clarityOk = clarityOk;
+            res.ok = kpiLbls.length >= 4 && enKpiLeaks.length === 0 && enTitleLeaks.length === 0 && enBarLeaks.length === 0 && zhRestored && clarityOk;
+        } catch (e) {
+            res.error = String(e);
+        }
+        return res;
+    }""")
+    mob_res["r381BlueTeamAndEcoBodyGate"] = r381_res
+    if not r381_res.get("ok"):
+        failures.append(f"l3_plus_r381_ecobody_i18n_fail: {r381_res}")
+    r382_res = page_mob.evaluate("""() => {
+        const res = { ok: false };
+        try {
+            const doubleRemoved = Boolean(window.__svCombatVfx && window.__svCombatVfx.doubleTelegraphRemoved);
+            const st = window.__SV_STATE__ || window.state;
+            const prevLen = (st && Array.isArray(st.enemies)) ? st.enemies.length : 0;
+            const added = [];
+            if (st && st.player && Array.isArray(st.enemies)) {
+                const kinds = ['snipe', 'dash', 'explode', 'snipe', 'explode'];
+                for (let i = 0; i < kinds.length; i++) {
+                    const k = kinds[i];
+                    const en = {
+                        id: 'r382_tg_' + i, x: st.player.x + 80 + i * 25, y: st.player.y + 40,
+                        r: 18, hp: 500, maxHp: 500, dmg: 999, dead: false, isElite: true,
+                        telegraph: k === 'snipe'
+                            ? { kind: 'snipe', t: 0.4, maxT: 0.8, ang: Math.PI, len: 420 }
+                            : (k === 'dash'
+                                ? { kind: 'dash', t: 0.4, maxT: 0.8, tx: st.player.x, ty: st.player.y }
+                                : { kind: 'explode', t: 0.2, maxT: 0.8, r: 90 })
+                    };
+                    st.enemies.push(en);
+                    added.push(en);
+                }
+                if (typeof render === 'function') render();
+                st.enemies.splice(prevLen, added.length);
+            }
+            const drawnCount = Number(window.__svLastFrameNonBossTelegraphs ?? -1);
+            const capOk = drawnCount >= 0 && drawnCount <= 3;
+
+            const mg = document.getElementById('svMicroGoalBar');
+            const gp = document.getElementById('svGrazePill');
+            let mgOverlap = 0;
+            if (mg && gp) {
+                const r1 = mg.getBoundingClientRect();
+                const r2 = gp.getBoundingClientRect();
+                if (r1.width > 0 && r1.height > 0 && r2.width > 0 && r2.height > 0) {
+                    const ox = Math.max(0, Math.min(r1.right, r2.right) - Math.max(r1.left, r2.left));
+                    const oy = Math.max(0, Math.min(r1.bottom, r2.bottom) - Math.max(r1.top, r2.top));
+                    mgOverlap = Math.round(ox * oy);
+                }
+            }
+
+            if (window.__svGearUx && window.__svGearUx.renderMarketVaultSafeTag) window.__svGearUx.renderMarketVaultSafeTag();
+            const tag = document.getElementById('svM642MarketVaultSafeTag');
+            const zhTagOk = !tag || (tag.textContent || '').startsWith('🔒 神装保护');
+            if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang('en');
+            const enTagOk = !tag || (tag.textContent || '').startsWith('🔒 Vault');
+            if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang('zh');
+
+            const bb = document.getElementById('btnBuild');
+            const cs = bb ? getComputedStyle(bb) : null;
+            const buildMinOk = !!cs && parseFloat(cs.minWidth) >= 44 && parseFloat(cs.minHeight) >= 44;
+
+            res.doubleRemoved = doubleRemoved;
+            res.drawnCount = drawnCount;
+            res.capOk = capOk;
+            res.mgOverlap = mgOverlap;
+            res.zhTagOk = zhTagOk;
+            res.enTagOk = enTagOk;
+            res.buildMinOk = buildMinOk; res.buildMinW = cs ? cs.minWidth : 'null'; res.buildMinH = cs ? cs.minHeight : 'null';
+            res.ok = doubleRemoved && capOk && mgOverlap === 0 && zhTagOk && enTagOk && buildMinOk;
+        } catch (e) {
+            res.error = String(e);
+        }
+        return res;
+    }""")
+    mob_res["r382RedTeamTelegraphAndTouchGate"] = r382_res
+    if not r382_res.get("ok"):
+        failures.append(f"l3_plus_r382_telegraph_touch_fail: {r382_res}")
+    # R384 Permanent Gate: 11-Overlay EN Zero CJK Leaks + 360x800 #overOverlay 4-KPI & Above-Fold #btnRestartOver + Zero Loop Errors
+    r384_res = page_mob.evaluate("""() => {
+      const prevLang = (window.__svI18n && window.__svI18n.getLang) ? window.__svI18n.getLang() : 'zh';
+      if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang('en');
+      const overlays = ['startOverlay','pauseOverlay','overOverlay','metaOverlay','buildOverlay','marketOverlay','cloudSaveOverlay','levelOverlay','archiveOverlay','ecoOverlay','autoRulesOverlay'];
+      const leakMap = {};
+      let totalLeaks = 0;
+      for (const id of overlays) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const wasShow = el.classList.contains('show');
+        el.classList.add('show');
+        if (id === 'overOverlay' && window.__svPostRunRecap && window.__svPostRunRecap.render) {
+          try { window.__svPostRunRecap.render(); } catch (_) {}
+        }
+        if (window.__svI18n && window.__svI18n.applyLang) window.__svI18n.applyLang('en');
+        let cjk = 0;
+        const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let n;
+        while ((n = w.nextNode())) {
+          const par = n.parentElement;
+          if (!par) continue;
+          if (par.closest('#svLangToggleStart, #svLangTogglePause')) continue;
+          const cs = getComputedStyle(par);
+          if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+          const t = (n.nodeValue || '').trim();
+          if (t && /[\u4e00-\u9fff]/.test(t)) cjk++;
+        }
+        if (cjk > 0) { leakMap[id] = cjk; totalLeaks += cjk; }
+        if (!wasShow) el.classList.remove('show');
+      }
+      const ov = document.getElementById('overOverlay');
+      const wasOv = ov ? ov.classList.contains('show') : false;
+      if (ov) ov.classList.add('show');
+      if (window.__svPostRunRecap && window.__svPostRunRecap.render) {
+        try { window.__svPostRunRecap.render(); } catch (_) {}
+      }
+      const kpi4 = document.getElementById('svRecapKpi4');
+      const kpiCount = kpi4 ? kpi4.children.length : 0;
+      const foldExists = Boolean(document.getElementById('svRecapDetailsFold'));
+      const btnR = document.getElementById('btnRestartOver');
+      const rRect = btnR ? btnR.getBoundingClientRect() : null;
+      const restartAboveFold = Boolean(rRect && rRect.height >= 44 && rRect.bottom <= 800);
+      const ovTxt = ov ? (ov.innerText || '') : '';
+      const shareMentions = (ovTxt.match(/\d+%\s*share|占比\s*\d+%/g) || []).length;
+      const dupShareZero = shareMentions <= 1;
+      if (ov && !wasOv) ov.classList.remove('show');
+      if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang(prevLang || 'zh');
+      const loopErrors = Number(window.__svLoopErrors || 0);
+      return {
+        ok: totalLeaks === 0 && kpiCount === 4 && foldExists && restartAboveFold && dupShareZero && loopErrors === 0,
+        totalLeaks,
+        leakMap,
+        kpiCount,
+        foldExists,
+        restartAboveFold,
+        restartBottom: rRect ? Math.round(rRect.bottom) : -1,
+        shareMentions,
+        loopErrors,
+      };
+    }""")
+    mob_res["r384RedTeamI18nAndOverFitGate"] = r384_res
+    if not r384_res.get("ok"):
+        failures.append(f"l3_plus_r384_i18n_and_over_fit_fail: {r384_res}")
+    # R385 Permanent Gate: Hades/VS 1.2s Zero-DOM Climax Ritual (Canvas Beams + Hitstop + WebAudio Chord + Eco Gate + Legacy DOM Removed)
+    r385_res = page_mob.evaluate("""() => {
+      const cf = window.__svCombatFeel || {};
+      const af = window.__svAudioFeedback || {};
+      const st = (typeof state !== 'undefined' && state) || window.state;
+      const prevMode = st ? st.mode : '';
+      const prevEco = Boolean(st && st.ecoMode);
+      const prevAuto = Boolean(st && st.settings && st.settings.lightAutoMove);
+      if (st) { st.mode = 'play'; st.ecoMode = false; if (st.settings) st.settings.lightAutoMove = false; st.hitstop = 0; }
+      const domBefore = document.body.children.length;
+      const fusRes = typeof cf.triggerClimaxRitual === 'function' ? cf.triggerClimaxRitual('fusion', 180, 320) : { triggered: false };
+      const bossRes = typeof cf.triggerClimaxRitual === 'function' ? cf.triggerClimaxRitual('boss_kill', 180, 320) : { triggered: false };
+      const domAfter = document.body.children.length;
+      const legacyDomGone = !document.getElementById('svBossKillGoldBlueWave') && !document.getElementById('svEvoSynthCornerPulse');
+      const audioRes = typeof af.playClimaxRitualChord === 'function' ? af.playClimaxRitualChord('boss_kill', true) : { played: false };
+      if (st) st.ecoMode = true;
+      const ecoSkip = typeof cf.triggerClimaxRitual === 'function' ? cf.triggerClimaxRitual('fusion', 180, 320) : { triggered: true };
+      if (st) { st.ecoMode = prevEco; st.mode = prevMode; if (st.settings) st.settings.lightAutoMove = prevAuto; }
+      const loopErrors = Number(window.__svLoopErrors || 0);
+      return {
+        ok: Boolean(cf.climaxRitualReady && af.climaxRitualAudioReady && fusRes.triggered && bossRes.triggered && bossRes.hitstop >= 0.05 && domAfter === domBefore && legacyDomGone && audioRes.played && audioRes.zeroDom && !ecoSkip.triggered && loopErrors === 0),
+        climaxReady: Boolean(cf.climaxRitualReady),
+        audioReady: Boolean(af.climaxRitualAudioReady),
+        fusTriggered: Boolean(fusRes.triggered),
+        bossTriggered: Boolean(bossRes.triggered),
+        bossHitstop: Number(bossRes.hitstop || 0),
+        zeroDom: domAfter === domBefore && legacyDomGone,
+        ecoGated: !ecoSkip.triggered,
+        loopErrors,
+      };
+    }""")
+    mob_res["r385BlueTeamClimaxRitualGate"] = r385_res
+    if not r385_res.get("ok"):
+        failures.append(f"l3_plus_r385_climax_ritual_fail: {r385_res}")
+
+    # R386 Red Team Gate: Real level-up #levelOverlay EN 0-CJK + zero double-triangle in #overOverlay <summary>
+    page_mob.evaluate("""() => {
+      try {
+        if (window.__svI18n && typeof window.__svI18n.setLang === 'function') window.__svI18n.setLang('en');
+        if (typeof state !== 'undefined' && state && state.settings) {
+          state.settings.autoPickSkill = false;
+          state.ecoMode = false;
+        }
+        if (typeof openLevelUpModal === 'function') openLevelUpModal();
+      } catch (_) {}
+    }""")
+    page_mob.wait_for_timeout(140)
+    r386_res = page_mob.evaluate("""() => {
+      try {
+        const lvOv = document.getElementById('levelOverlay');
+        const lvShown = Boolean(lvOv && lvOv.classList.contains('show'));
+        const cards = lvOv ? lvOv.querySelectorAll('#lvChoices .card').length : 0;
+        const lvTxt = lvOv ? (lvOv.innerText || '') : '';
+        const lvCjkMatches = lvTxt.match(/[\u4e00-\u9fff]+/g) || [];
+        const th = document.getElementById('svLvTouchHint');
+        const thTxt = th ? (th.textContent || '') : '';
+        const thOk = thTxt.includes('Tap card to pick') && !/[\u4e00-\u9fff]/.test(thTxt);
+        const ft = document.getElementById('svLvKeyFooter');
+        const ftTxt = ft ? (ft.textContent || '') : '';
+        const ftOk = !/[\u4e00-\u9fff]/.test(ftTxt);
+        if (lvOv) lvOv.classList.remove('show');
+        const moreSum = document.querySelector('#svRecapMoreDetails > summary');
+        const sumTxt = moreSum ? (moreSum.textContent || '').trim() : '';
+        const noDoubleTri = !/^[▸▶►]/.test(sumTxt);
+        const loopErrs = Number(window.__svLoopErrors || 0);
+        if (window.__svI18n && typeof window.__svI18n.setLang === 'function') window.__svI18n.setLang('zh');
+        return {
+          ok: Boolean(lvShown && cards >= 1 && lvCjkMatches.length === 0 && thOk && ftOk && noDoubleTri && loopErrs === 0),
+          lvShown,
+          cards,
+          lvCjkCount: lvCjkMatches.length,
+          lvCjkSample: lvCjkMatches.slice(0, 8),
+          thTxt,
+          thOk,
+          ftOk,
+          sumTxt,
+          noDoubleTri,
+          loopErrors: loopErrs,
+        };
+      } catch (e) {
+        return { ok: false, err: String(e) };
+      }
+    }""")
+    mob_res["r386RedTeamRealLevelUpEnAndRecapGate"] = r386_res
+    if not r386_res.get("ok"):
+        failures.append(f"l3_plus_r386_real_levelup_en_and_recap_fail: {r386_res}")
+
+    # R387 Blue Team Gate: Brotato early 3-min build differentiation & first powerspike (real stat delta + EN 0-CJK + zero loop errors)
+    r387_res = page_mob.evaluate("""() => {
+      try {
+        const ep = window.__svEarlyPowerspike;
+        if (!ep || typeof ep.checkAndTrigger !== 'function') return { ok: false, err: 'missing_early_powerspike' };
+        const st = (typeof state !== 'undefined' ? state : window.state);
+        if (!st || !st.player || !st.player.weapons) return { ok: false, err: 'missing_state' };
+        const p = st.player;
+        delete p._earlySpikeKey;
+        st.time = 2;
+        ep.checkAndTrigger(false);
+        st.time = 65;
+        if (typeof window.recalcPlayerStats === 'function') window.recalcPlayerStats();
+        const beforeDmg = Number(p.stats && p.stats.dmgMult || 0);
+        const beforeSpd = Number(p.stats && p.stats.atkSpeed || 0);
+        const wKeys = Object.keys(p.weapons);
+        if (wKeys.length > 0) p.weapons[wKeys[0]].lv = Math.max(3, Number(p.weapons[wKeys[0]].lv || 1));
+        if (window.__svI18n && typeof window.__svI18n.setLang === 'function') window.__svI18n.setLang('en');
+        const res = ep.checkAndTrigger(true);
+        if (typeof window.recalcPlayerStats === 'function') window.recalcPlayerStats();
+        const afterDmg = Number(p.stats && p.stats.dmgMult || 0);
+        const afterSpd = Number(p.stats && p.stats.atkSpeed || 0);
+        const bannerEl = document.getElementById('svEarlyPowerspikeBanner');
+        const bannerTxt = bannerEl ? (bannerEl.textContent || '') : (res.bannerTxt || '');
+        const enZeroCjk = Boolean(bannerTxt.includes('Build Spike') && !/[\u4e00-\u9fff]/.test(bannerTxt));
+        const statBoosted = (afterDmg > beforeDmg + 0.001) || (afterSpd > beforeSpd + 0.001);
+        const loopErrs = Number(window.__svLoopErrors || 0);
+        if (window.__svI18n && typeof window.__svI18n.setLang === 'function') window.__svI18n.setLang('zh');
+        return {
+          ok: Boolean(res && res.triggered && statBoosted && enZeroCjk && loopErrs === 0),
+          archetype: res && res.archetype,
+          beforeDmg: Number(beforeDmg.toFixed(4)),
+          afterDmg: Number(afterDmg.toFixed(4)),
+          beforeSpd: Number(beforeSpd.toFixed(4)),
+          afterSpd: Number(afterSpd.toFixed(4)),
+          statBoosted,
+          bannerTxt,
+          enZeroCjk,
+          loopErrors: loopErrs,
+        };
+      } catch (e) {
+        return { ok: false, err: String(e) };
+      }
+    }""")
+    mob_res["r387BlueTeamEarlyPowerspikeGate"] = r387_res
+    if not r387_res.get("ok"):
+        failures.append(f"l3_plus_r387_early_powerspike_fail: {r387_res}")
+
+    # R388 Red Team Gate: Zero-DOM Boss rage pulse (no #svM638BossRagePulse residual) + loopErrors === 0
+    r388_res = page_mob.evaluate("""() => {
+      try {
+        const cf = window.__svCombatFeel;
+        if (!cf || typeof cf.triggerBossRageEdgePulse !== 'function') return { ok: false, err: 'missing_rage_pulse' };
+        const res = cf.triggerBossRageEdgePulse(true);
+        const domResidual = Boolean(document.getElementById('svM638BossRagePulse'));
+        const loopErrs = Number(window.__svLoopErrors || 0);
+        return {
+          ok: Boolean(res && res.triggered && res.zeroDom && !domResidual && loopErrs === 0),
+          zeroDom: Boolean(res && res.zeroDom),
+          domResidual,
+          loopErrors: loopErrs,
+        };
+      } catch (e) {
+        return { ok: false, err: String(e) };
+      }
+    }""")
+    mob_res["r388RedTeamZeroDomRagePulseGate"] = r388_res
+    if not r388_res.get("ok"):
+        failures.append(f"l3_plus_r388_zero_dom_rage_pulse_fail: {r388_res}")
+
+    # R389 Gate: Anti-fragment EN #levelOverlay (0 CJK + 0 stripped shards) + 3.0s Boss Exposed/Stagger (+35% real dealDamage + clean restore + 0 DOM)
+    page_mob.evaluate("""() => {
+      try {
+        if (window.__svI18n && typeof window.__svI18n.setLang === 'function') window.__svI18n.setLang('en');
+        if (typeof state !== 'undefined' && state && state.settings) {
+          state.settings.autoPickSkill = false;
+          state.ecoMode = false;
+        }
+        if (typeof openLevelUpModal === 'function') openLevelUpModal();
+      } catch (_) {}
+    }""")
+    page_mob.wait_for_timeout(140)
+    r389_res = page_mob.evaluate("""() => {
+      try {
+        const lvOv = document.getElementById('levelOverlay');
+        const cards = lvOv ? Array.from(lvOv.querySelectorAll('#lvChoices .card')) : [];
+        const brokenCards = [];
+        for (const c of cards) {
+          const title = (c.querySelector('.lv-card-title')?.textContent || '').trim();
+          const desc = (c.querySelector('.card-desc-clamp')?.textContent || '').trim();
+          const badTitle = !title || /[\u4e00-\u9fff]/.test(title) || /^[:;,/]/.test(title) || /Weapon:\s*[^A-Za-z]*$/.test(title) || !/[A-Za-z]{2,}/.test(title);
+          const badDesc = !desc || /[\u4e00-\u9fff]/.test(desc) || /^[:;,/]/.test(desc) || /DMG\/$/.test(desc) || !/[A-Za-z]{2,}/.test(desc);
+          if (badTitle || badDesc) brokenCards.push({ title, desc, badTitle, badDesc });
+        }
+        if (lvOv) lvOv.classList.remove('show');
+        if (window.__svI18n && typeof window.__svI18n.setLang === 'function') window.__svI18n.setLang('zh');
+
+        // Verify Boss 3.0s Exposed/Stagger real +35% damage & clean restore + 0 DOM #svBossShieldBreakFlash
+        const st = (typeof state !== 'undefined' ? state : window.state);
+        const be = window.__svBossExpose;
+        let exposeOk = false, dmgBase = 0, dmgExp = 0, dmgAfter = 0, ratioExp = 0, restoredOk = false, flashDomResidual = false;
+        if (st && be && typeof be.trigger === 'function' && typeof window.dealDamage === 'function') {
+          const dummyBoss = { isBoss: true, dead: false, hp: 100000, maxHp: 100000, x: 0, y: 0, r: 30, spd: 100, status: {}, _svExposedUntil: 0 };
+          st.time = 120;
+          const prevMode = st.mode;
+          st.mode = 'play';
+          const hp0 = dummyBoss.hp;
+          window.dealDamage(dummyBoss, 1000, 'pulse_cannon', { rawFinalDmg: true, noCrit: true });
+          dmgBase = hp0 - dummyBoss.hp;
+          const trig = be.trigger(dummyBoss, 'shield_break');
+          const hp1 = dummyBoss.hp;
+          window.dealDamage(dummyBoss, 1000, 'pulse_cannon', { rawFinalDmg: true, noCrit: true });
+          dmgExp = hp1 - dummyBoss.hp;
+          st.time = 124; // after 3.0s window expires
+          const hp2 = dummyBoss.hp;
+          window.dealDamage(dummyBoss, 1000, 'pulse_cannon', { rawFinalDmg: true, noCrit: true });
+          dmgAfter = hp2 - dummyBoss.hp;
+          st.mode = prevMode;
+          ratioExp = dmgBase > 0 ? Number((dmgExp / dmgBase).toFixed(3)) : 0;
+          restoredOk = dmgBase > 0 && Math.abs(dmgAfter - dmgBase) < 1 && Math.abs(dummyBoss.spd - 100) < 0.1;
+          flashDomResidual = Boolean(document.getElementById('svBossShieldBreakFlash'));
+          exposeOk = Boolean(trig && trig.triggered && trig.zeroDom && ratioExp >= 1.33 && ratioExp <= 1.37 && restoredOk && !flashDomResidual);
+        }
+        const loopErrs = Number(window.__svLoopErrors || 0);
+        return {
+          ok: Boolean(cards.length >= 1 && brokenCards.length === 0 && exposeOk && loopErrs === 0),
+          cardsCount: cards.length,
+          brokenCards,
+          exposeOk,
+          dmgBase: Math.round(dmgBase),
+          dmgExp: Math.round(dmgExp),
+          dmgAfter: Math.round(dmgAfter),
+          ratioExp,
+          restoredOk,
+          flashDomResidual,
+          loopErrors: loopErrs,
+        };
+      } catch (e) {
+        return { ok: false, err: String(e) };
+      }
+    }""")
+    mob_res["r389BlueTeamEnQualityAndBossExposeGate"] = r389_res
+    if not r389_res.get("ok"):
+        failures.append(f"l3_plus_r389_en_quality_and_boss_expose_fail: {r389_res}")
+
+    # R390 Red Team Gate: Bilingual & stance-differentiated auto-idle card scoring (looter vs turret vs kite + EN Banned penalty) + loopErrors === 0
+    r390_res = page_mob.evaluate("""() => {
+      try {
+        const ai = window.SurvivorModules.autoIdlePro;
+        if (!ai || typeof ai.scoreLevelCard !== 'function') return { ok: false, err: 'missing_autoidle_score' };
+        const mk = (txt) => ({ textContent: txt, classList: { contains: () => false }, querySelector: () => null });
+        const cLoot = mk('Nova Ring · AoE Gold Magnet');
+        const cBoss = mk('Rail Sniper · Boss Sunder Pierce Crit');
+        const cSafe = mk('Aegis Plate · Shield Armor Regen');
+        const cBan  = mk('Curse Blade · Banned');
+        const pick = (stance) => {
+          const arr = [
+            { k: 'loot', s: ai.scoreLevelCard(cLoot, stance) },
+            { k: 'boss', s: ai.scoreLevelCard(cBoss, stance) },
+            { k: 'safe', s: ai.scoreLevelCard(cSafe, stance) },
+          ];
+          arr.sort((a, b) => b.s - a.s);
+          return arr[0].k;
+        };
+        const pLooter = pick('looter');
+        const pTurret = pick('turret');
+        const pKite = pick('kite');
+        const banScore = ai.scoreLevelCard(cBan, 'kite');
+        const loopErrs = Number(window.__svLoopErrors || 0);
+        return {
+          ok: Boolean(pLooter === 'loot' && pTurret === 'boss' && pKite === 'safe' && banScore < 0 && loopErrs === 0),
+          pLooter,
+          pTurret,
+          pKite,
+          banScore,
+          loopErrors: loopErrs,
+        };
+      } catch (e) {
+        return { ok: false, err: String(e) };
+      }
+    }""")
+    mob_res["r390RedTeamStanceScoringGate"] = r390_res
+    if not r390_res.get("ok"):
+        failures.append(f"l3_plus_r390_stance_scoring_fail: {r390_res}")
+
+    # R391 Blue Team Gate: Manual-play Graze Overdrive +15% real loot/gold risk-reward yield (0 bonus in auto-idle) + loopErrors === 0
+    r391_res = page_mob.evaluate("""() => {
+      try {
+        const gz = window.__svGraze;
+        const st = (typeof state !== 'undefined' ? state : window.state);
+        if (!gz || typeof gz.recordManualOverdriveYield !== 'function' || !st || !st.player) return { ok: false, err: 'missing_graze_yield' };
+        const prevAuto = Boolean(st.settings && st.settings.autoMove);
+        const prevEco = Boolean(st.ecoMode);
+        if (st.settings) st.settings.autoMove = false;
+        st.ecoMode = false;
+        st._grazeOdBonusGold = 0;
+        const g0 = Number(st.gold || 0);
+        gz.clearOverdriveBonus(st.player); gz.applyOverdriveBonus(st.player, st);
+        const rr = gz.getLootRiskRewardStats();
+        const yManual = gz.recordManualOverdriveYield(100);
+        const g1 = Number(st.gold || 0);
+        // Verify auto-idle gets 0 manual bonus
+        if (st.settings) st.settings.autoMove = true;
+        const yAuto = gz.recordManualOverdriveYield(100);
+        gz.clearOverdriveBonus(st.player);
+        if (st.settings) st.settings.autoMove = prevAuto;
+        st.ecoMode = prevEco;
+        const loopErrs = Number(window.__svLoopErrors || 0);
+        return {
+          ok: Boolean(rr && rr.active && rr.lootBonusPct === 15 && yManual.awarded === 15 && (g1 - g0) === 15 && yAuto.awarded === 0 && loopErrs === 0),
+          lootBonusPct: rr && rr.lootBonusPct,
+          manualAwarded: yManual.awarded,
+          goldDelta: g1 - g0,
+          autoAwarded: yAuto.awarded,
+          loopErrors: loopErrs,
+        };
+      } catch (e) {
+        return { ok: false, err: String(e) };
+      }
+    }""")
+    mob_res["r391BlueTeamManualLootRiskRewardGate"] = r391_res
+    if not r391_res.get("ok"):
+        failures.append(f"l3_plus_r391_manual_loot_risk_reward_fail: {r391_res}")
+
+    # R392 Red Team Gate (ISS-R390-2 + BP-R391-2): EN zero empty brackets '[]', zero glued unit-word tokens, clean #svSlotSummaryPill fit + loopErrors === 0
+    r392_res = page_mob.evaluate("""() => {
+      try {
+        const i18n = window.__svI18n;
+        if (!i18n || typeof i18n.translateText !== 'function') return { ok: false, err: 'missing_i18n_translateText' };
+        const s1 = i18n.translateText('45% [剧毒] 20% [灼烧]');
+        const s2 = i18n.translateText('240px感电+破甲高压');
+        const noEmptyBracket = !/\[\s*\]/.test(s1) && /Poison/.test(s1) && /Burn/.test(s1);
+        const noGluedUnit = !/\d+px[A-Z]/.test(s2) && !/SunderHigh/.test(s2) && /240px\s+Shock/.test(s2) && /Sunder\s+High-Risk/.test(s2);
+        // Also verify real #levelOverlay EN cards have 0 empty brackets & #svSlotSummaryPill fits without right overflow
+        const prevLang = i18n.getLang ? i18n.getLang() : 'zh';
+        if (i18n.setLang) i18n.setLang('en');
+        const ov = document.getElementById('levelOverlay');
+        let realCardsOk = true, pillFitOk = true;
+        if (ov) {
+          ov.classList.add('show');
+          if (typeof renderLevelUp === 'function') { try { renderLevelUp(); } catch (_) {} }
+          if (window.SurvivorModules && window.SurvivorModules.synergyHint && typeof window.SurvivorModules.synergyHint.enhance === 'function') {
+            try { window.SurvivorModules.synergyHint.enhance(); } catch (_) {}
+          }
+          if (i18n.setLang) i18n.setLang('en');
+          const cards = Array.from(ov.querySelectorAll('.lv-card, .card'));
+          for (const c of cards) {
+            const t = (c.innerText || '').trim();
+            if (/\[\s*\]/.test(t) || /[\u4e00-\u9fff]/.test(t) || /\d+px[A-Z]/.test(t)) realCardsOk = false;
+          }
+          const pill = document.getElementById('svSlotSummaryPill');
+          if (pill) {
+            const pr = pill.getBoundingClientRect();
+            const or = ov.getBoundingClientRect();
+            if (pr.width > 0 && or.width > 0 && pr.right > or.right + 2) pillFitOk = false;
+          }
+          ov.classList.remove('show');
+        }
+        if (i18n.setLang) i18n.setLang(prevLang);
+        const loopErrs = Number(window.__svLoopErrors || 0);
+        return {
+          ok: Boolean(noEmptyBracket && noGluedUnit && realCardsOk && pillFitOk && loopErrs === 0),
+          s1,
+          s2,
+          noEmptyBracket,
+          noGluedUnit,
+          realCardsOk,
+          pillFitOk,
+          loopErrors: loopErrs,
+        };
+      } catch (e) {
+        return { ok: false, err: String(e) };
+      }
+    }""")
+    mob_res["r392RedTeamEnBracketAndDomCacheGate"] = r392_res
+    if not r392_res.get("ok"):
+        failures.append(f"l3_plus_r392_en_bracket_and_dom_cache_fail: {r392_res}")
+
+    # R393 Red Team Gate (BP-R394-1): EN upgrade blurb zero single-word 'DMG' truncation + #svSlotSummaryPill paddingRight >= 12px + loopErrors === 0
+    r393_res = page_mob.evaluate("""() => {
+      try {
+        const i18n = window.__svI18n;
+        if (!i18n || typeof i18n.translateText !== 'function') return { ok: false, err: 'missing_i18n' };
+        const upEn = i18n.translateText('伤害与弹幕/频率全面强化');
+        const evoEn = i18n.translateText('【下级触发三选一质变！】');
+        const upOk = upEn === 'DMG, Barrage & Fire Rate Upgraded' && !/^\s*DMG\s*$/i.test(upEn);
+        const evoOk = /Evolution Choice/i.test(evoEn);
+        const prevLang = i18n.getLang ? i18n.getLang() : 'zh';
+        if (i18n.setLang) i18n.setLang('en');
+        const ov = document.getElementById('levelOverlay');
+        let noSingleWordDesc = true, pillPadOk = true;
+        if (ov) {
+          ov.classList.add('show');
+          if (typeof renderLevelUp === 'function') { try { renderLevelUp(); } catch (_) {} }
+          if (window.SurvivorModules && window.SurvivorModules.synergyHint && typeof window.SurvivorModules.synergyHint.enhance === 'function') {
+            try { window.SurvivorModules.synergyHint.enhance(); } catch (_) {}
+          }
+          if (i18n.setLang) i18n.setLang('en');
+          const descs = Array.from(ov.querySelectorAll('.lv-card .desc, .lv-card p, .card .desc'));
+          for (const d of descs) {
+            const t = (d.innerText || '').trim();
+            if (/^\s*(?:DMG|HP|SPD|Crit)\s*$/i.test(t)) noSingleWordDesc = false;
+          }
+          const pill = document.getElementById('svSlotSummaryPill');
+          if (pill) {
+            const pr = parseFloat(getComputedStyle(pill).paddingRight || '0');
+            if (pr < 12) pillPadOk = false;
+          }
+          ov.classList.remove('show');
+        }
+        if (i18n.setLang) i18n.setLang(prevLang);
+        const loopErrs = Number(window.__svLoopErrors || 0);
+        return {
+          ok: Boolean(upOk && evoOk && noSingleWordDesc && pillPadOk && loopErrs === 0),
+          upEn,
+          evoEn,
+          noSingleWordDesc,
+          pillPadOk,
+          loopErrors: loopErrs,
+        };
+      } catch (e) {
+        return { ok: false, err: String(e) };
+      }
+    }""")
+    mob_res["r393RedTeamEnSingleWordAndDomCacheGate"] = r393_res
+    if not r393_res.get("ok"):
+        failures.append(f"l3_plus_r393_en_single_word_and_dom_cache_fail: {r393_res}")
+
+    # R394 Blue Team Gate (BP-R393-1): Verify 24 weapons horde DPS max/min ratio <= 4.0 without nerfing top weapons + loopErrors === 0
+    r394_res = page_mob.evaluate("""() => {
+      try {
+        const ws = (typeof GAME_DATA !== 'undefined' && GAME_DATA.WEAPONS) ? (Array.isArray(GAME_DATA.WEAPONS) ? GAME_DATA.WEAPONS : Object.values(GAME_DATA.WEAPONS)) : [];
+        if (ws.length < 24) return { ok: false, err: 'weapons_missing', count: ws.length };
+        const dps = ws.map(w => {
+          const dmg = Number(w.baseDmg), cd = Number(w.cd), cnt = Math.max(1, Number(w.count || 1));
+          const prc = Math.max(1, Number(w.pierce || 1)), bnc = Math.max(0, Number(w.bounces || w.chains || 0));
+          const rad = Number(w.radius || 0), dur = Number(w.duration || 0), tags = Array.isArray(w.tags) ? w.tags : [];
+          const isZ = dur > 0 || w.id === 'nanite_cloud' || tags.includes('召唤');
+          const isB = tags.includes('射线'), isO = tags.includes('环绕') && !tags.includes('范围'), isC = bnc > 0 || tags.includes('连锁');
+          let s = (dmg * cnt) / cd, m = Math.min(4.2, 1 + (prc - 1) * 0.45);
+          if (isZ) { s = (dmg * cnt * Math.max(2.2, (dur > 0 ? dur : 2.5) / 0.55)) / cd; m = Math.min(4.2, 1.5 + rad / 70); }
+          else if (isB) { s = (dmg * cnt * 1.8) / cd; m = Math.min(4.2, 2.2 + rad / 85); }
+          else if (isO) { s = ((dmg * cnt) / cd) * 0.35; m = 2.2; }
+          else if (isC) { m = Math.min(4.8, 1 + Math.max(3, bnc) * 0.85); }
+          else if (tags.includes('范围') || rad >= 60) { m = Math.max(m, Math.min(4.0, 1.8 + rad / 95)); }
+          return s * m;
+        });
+        const maxDps = Math.max(...dps), minDps = Math.min(...dps);
+        const ratio = Number((maxDps / Math.max(1, minDps)).toFixed(2));
+        const loopErrs = Number(window.__svLoopErrors || 0);
+        return {
+          ok: Boolean(ws.length >= 24 && ratio <= 4.0 && maxDps >= 2700 && loopErrs === 0),
+          weapons: ws.length,
+          maxDps: Math.round(maxDps),
+          minDps: Math.round(minDps),
+          ratio,
+          loopErrors: loopErrs,
+        };
+      } catch (e) {
+        return { ok: false, err: String(e) };
+      }
+    }""")
+    mob_res["r394BlueTeamWeaponBalanceRatioGate"] = r394_res
+    if not r394_res.get("ok"):
+        failures.append(f"l3_plus_r394_weapon_balance_ratio_fail: {r394_res}")
+
+    # R395 Blue Team Gate (BP-R395-1): Mid-run Overclock Bounty Beacon grants real gold + weapon level on completion, expires cleanly with 0 penalty, 0 new DOM, loopErrors === 0
+    r395_res = page_mob.evaluate("""() => {
+      try {
+        const ob = window.__svOverclockBounty;
+        const st = (typeof state !== 'undefined' ? state : window.state);
+        if (!ob || !ob.ready || !st || !st.player) return { ok: false, err: 'missing_overclock_bounty' };
+        const p = st.player;
+        const domBefore = document.querySelectorAll('*').length;
+        const g0 = Number(st.gold || 0);
+        let wList = Array.isArray(p.weapons) ? p.weapons : (p.weapons instanceof Map ? Array.from(p.weapons.values()) : Object.values(p.weapons || {}));
+        const lv0 = wList.length && typeof wList[0].lv === 'number' ? wList[0].lv : 0;
+        const sp1 = ob.spawn({ x: p.x, y: p.y, radius: 86, ttl: 15.0, chargeGoal: 3.5 });
+        ob.renderOnce();
+        const res1 = ob.tick(3.6);
+        const g1 = Number(st.gold || 0);
+        const lv1 = wList.length && typeof wList[0].lv === 'number' ? wList[0].lv : 0;
+        const prevEco = Boolean(st.ecoMode);
+        st.ecoMode = true;
+        ob.spawn({ x: p.x + 500, y: p.y + 500, radius: 86, ttl: 15.0, chargeGoal: 3.5 });
+        ob.renderOnce();
+        const res2 = ob.tick(15.5);
+        st.ecoMode = prevEco;
+        const g2 = Number(st.gold || 0);
+        const domAfter = document.querySelectorAll('*').length;
+        st.gold = g0;
+        if (wList.length && typeof wList[0].lv === 'number') wList[0].lv = lv0;
+        ob.clear();
+        const loopErrs = Number(window.__svLoopErrors || 0);
+        return {
+          ok: Boolean(sp1 && sp1.spawned && res1 && res1.completed && (g1 - g0) === 120 && (lv1 - lv0) >= 1 && res2 && res2.expired && g2 === g1 && domAfter === domBefore && loopErrs === 0),
+          goldDelta: g1 - g0,
+          lvDelta: lv1 - lv0,
+          expired: Boolean(res2 && res2.expired),
+          domDelta: domAfter - domBefore,
+          loopErrors: loopErrs,
+        };
+      } catch (e) {
+        return { ok: false, err: String(e) };
+      }
+    }""")
+    mob_res["r395BlueTeamOverclockBountyGate"] = r395_res
+    if not r395_res.get("ok"):
+        failures.append(f"l3_plus_r395_overclock_bounty_fail: {r395_res}")
+    r396_res = page_mob.evaluate("""() => {
+      try {
+        const bp = window.__svBossPacing || {};
+        const hooksOk = Boolean(
+          bp.bossPreArrivalCountdownReady && typeof bp.triggerBossPreArrivalCountdown === 'function' &&
+          bp.bossDefeatedBannerReady && typeof bp.triggerBossDefeatedBanner === 'function' &&
+          bp.eliteWaveCountdownReady && typeof bp.triggerEliteWaveCountdownPill === 'function' &&
+          bp.survivalMilestonePillReady && typeof bp.triggerSurvivalMilestonePill === 'function' &&
+          bp.bossRagePillReady && typeof bp.triggerBossRagePill === 'function'
+        );
+        const loopErr = Number(window.__svLoopErrors || 0);
+        return { ok: hooksOk && loopErr === 0, hooksOk, loopErr };
+      } catch (e) {
+        return { ok: false, err: String(e) };
+      }
+    }""")
+    bp_src = (REPO_ROOT / "survivor" / "modules" / "sv_boss_pacing.js").read_text(encoding="utf-8")
+    import re as _r396_re, subprocess as _r396_sp
+    bp_qsel_cnt = len(_r396_re.findall(r"document\.querySelector\b", bp_src))
+    sim30_path = REPO_ROOT / "tools" / "survivor_headless_30run_sim.py"
+    sim30_proc = _r396_sp.run([sys.executable, str(sim30_path)], capture_output=True, text=True, timeout=30) if sim30_path.exists() else None
+    sim30_ok = bool(sim30_proc and sim30_proc.returncode == 0)
+    r396_res["bpRawQuerySelectorCount"] = bp_qsel_cnt
+    r396_res["sim30Ok"] = sim30_ok
+    r396_res["ok"] = bool(r396_res.get("ok") and bp_qsel_cnt <= 6 and sim30_ok)
+    mob_res["r396RedTeamBossPacingTrimAnd30RunSimGate"] = r396_res
+    if not r396_res.get("ok"):
+        failures.append(f"l3_plus_r396_boss_trim_and_30run_sim_fail: {r396_res}")
+    r397_res = page_mob.evaluate("""() => {
+      try {
+        const st = (typeof state !== 'undefined' && state) ? state : (window.__SV_QA && window.__SV_QA.getState ? window.__SV_QA.getState() : null);
+        if (!st || !st.player || typeof openMarket !== 'function') return { ok: false, reason: 'no_state_or_openMarket' };
+        openMarket();
+        const btn = document.getElementById('mkOverclockContract');
+        if (!btn) return { ok: false, reason: 'missing_btn' };
+        const rect = btn.getBoundingClientRect();
+        const touch44Ok = rect.width >= 44 && rect.height >= 44;
+        const eliteBefore = Number(st.stageMods && st.stageMods.eliteMult || 1);
+        btn.click();
+        const eliteAfter = Number(st.stageMods && st.stageMods.eliteMult || 1);
+        const eliteDelta = Number((eliteAfter - eliteBefore).toFixed(3));
+        const firstSkill = st.market && st.market.skills && st.market.skills[0];
+        const targetedOk = Boolean(firstSkill && firstSkill._overclockTargeted);
+        const signedOk = Boolean(st.market && st.market.contractSigned);
+        const btnAfter = document.getElementById('mkOverclockContract');
+        const disabledAfter = Boolean(btnAfter && btnAfter.disabled);
+        const overflowZh = Math.max(0, Math.round(document.documentElement.scrollWidth - window.innerWidth));
+        // Switch to EN and verify 0 CJK in contract button & 0 overflow
+        let enNoCjk = true, overflowEn = 0, enBtnTxt = '';
+        if (window.__svI18n && typeof window.__svI18n.setLang === 'function') {
+          window.__svI18n.setLang('en');
+          if (typeof renderMarket === 'function') renderMarket();
+          const bEn = document.getElementById('mkOverclockContract');
+          enBtnTxt = bEn ? String(bEn.textContent || '') : '';
+          enNoCjk = !(/[\u4e00-\u9fff]/.test(enBtnTxt)) && enBtnTxt.includes('Contract');
+          overflowEn = Math.max(0, Math.round(document.documentElement.scrollWidth - window.innerWidth));
+          window.__svI18n.setLang('zh');
+        }
+        // Close market & reset risk cleanly
+        const ov = document.getElementById('marketOverlay');
+        if (ov) ov.classList.remove('show');
+        st.marketContractEliteBonus = 0;
+        if (typeof recalcStageMods === 'function') recalcStageMods();
+        st.mode = 'play';
+        const loopErr = Number(window.__svLoopErrors || 0);
+        return {
+          ok: touch44Ok && signedOk && disabledAfter && targetedOk && eliteDelta >= 0.149 && enNoCjk && overflowZh === 0 && overflowEn === 0 && loopErr === 0,
+          touch44Ok, w: Math.round(rect.width), h: Math.round(rect.height),
+          eliteBefore, eliteAfter, eliteDelta,
+          targetedOk, firstSkillId: firstSkill ? firstSkill.id : null,
+          signedOk, disabledAfter, enNoCjk, enBtnTxt, overflowZh, overflowEn, loopErr
+        };
+      } catch (e) {
+        return { ok: false, err: String(e) };
+      }
+    }""")
+    cf_src = (REPO_ROOT / "survivor" / "modules" / "sv_combat_feel.js").read_text(encoding="utf-8")
+    cf_qsel_cnt = len(_r396_re.findall(r"document\.querySelector", cf_src))
+    r397_res["cfRawQuerySelectorCount"] = cf_qsel_cnt
+    r397_res["ok"] = bool(r397_res.get("ok") and cf_qsel_cnt == 0)
+    mob_res["r397BlueTeamMarketOverclockContractGate"] = r397_res
+    if not r397_res.get("ok"):
+        failures.append(f"l3_plus_r397_market_contract_fail: {r397_res}")
+    if not p1_recap_lv.get("ok"):
+        failures.append(f"l3_plus_p1_recap_or_level_fit_fail: {p1_recap_lv}")
+    if p0_errors:
+        failures.append(f"l3_plus_p0_page_errors: {p0_errors[:3]}")
+    if not p0_magnet_boss.get("ok"):
+        failures.append(f"l3_plus_p0_magnet_boss_fail: {p0_magnet_boss}")
+    if not p0_eco_rules.get("ok"):
+        failures.append(f"l3_plus_p0_eco_autorules_fail: {p0_eco_rules}")
+    if not p0_graze.get("ok"):
+        failures.append(f"l3_plus_p0_graze_overdrive_fail: {p0_graze}")
     ctx_mob.close()
     if mob_errors:
         failures.append(f"l3_plus_mob_errors: {mob_errors[:3]}")

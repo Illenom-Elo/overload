@@ -195,21 +195,21 @@
     hit:             function () { tone(190, 72, 0.11, 'sawtooth', 0.18, 0); tone(110, 52, 0.09, 'triangle', 0.16, 0.01); playImpactNoiseSynth(1.0); },
     crit:            function () { tone(520, 140, 0.18, 'sawtooth', 0.22, 0); tone(880, 440, 0.14, 'square', 0.14, 0.02); tone(95, 42, 0.22, 'triangle', 0.24, 0.03); playImpactNoiseSynth(1.4); },
     hit_heavy:       function () { tone(140, 48, 0.18, 'triangle', 0.24, 0); tone(240, 88, 0.13, 'sawtooth', 0.18, 0.01); playImpactNoiseSynth(1.25); },
-    crit_spotlight:  function () { tone(110, 42, 0.32, 'triangle', 0.28, 0); tone(660, 440, 0.26, 'sine', 0.19, 0.02); playImpactNoiseSynth(1.45); },
+    crit_spotlight:  function () { tone(88, 34, 0.36, 'triangle', 0.30, 0); tone(165, 62, 0.24, 'sawtooth', 0.18, 0.01); tone(740, 466, 0.28, 'sine', 0.17, 0.02); playImpactNoiseSynth(1.55); },
     kill_execute:    function () { tone(92, 40, 0.42, 'triangle', 0.28, 0); tone(784, 1174.66, 0.28, 'sine', 0.15, 0.18); playImpactNoiseSynth(1.5); },
     heal:            function () { tone(523.25, 659.25, 0.16, 'sine', 0.14, 0); tone(659.25, 783.99, 0.20, 'sine', 0.14, 0.07); },
     stress:          function () { tone(233.08, 220.0, 0.24, 'sawtooth', 0.13, 0); tone(246.94, 210.0, 0.26, 'triangle', 0.12, 0.02); },
     deaths_door:     function () { tone(78, 52, 0.28, 'sine', 0.26, 0); tone(74, 48, 0.30, 'sine', 0.22, 0.22); },
     boss_phase2:     function () { tone(110, 55, 0.34, 'sawtooth', 0.18, 0); tone(82.41, 41.2, 0.38, 'triangle', 0.20, 0.12); },
     reaction:        function () { tone(392, 784, 0.16, 'triangle', 0.18, 0); tone(587.33, 1174.66, 0.18, 'sine', 0.16, 0.05); },
-    dodge:           function () { tone(420, 760, 0.09, 'sine', 0.10, 0); },
+    dodge:           function () { tone(560, 220, 0.11, 'triangle', 0.13, 0); tone(320, 740, 0.10, 'sine', 0.11, 0.02); playImpactNoiseSynth(0.45); },
     forge:           function () { tone(980, 720, 0.18, 'triangle', 0.18, 0); tone(1480, 1120, 0.14, 'sine', 0.12, 0.03); },
     equip:           function () { tone(340, 480, 0.07, 'triangle', 0.11, 0); },
     ui_click:        function () { tone(620, 480, 0.045, 'sine', 0.07, 0); },
     victory:         function () { tone(523.25, 523.25, 0.14, 'triangle', 0.15, 0); tone(659.25, 659.25, 0.14, 'triangle', 0.15, 0.09); tone(783.99, 1046.5, 0.24, 'triangle', 0.17, 0.18); },
     resonance_burst: function () { tone(440, 880, 0.16, 'triangle', 0.18, 0); tone(659.25, 1318.5, 0.18, 'sine', 0.16, 0.04); tone(880, 1760, 0.20, 'sine', 0.14, 0.09); },
     bounty_complete: function () { tone(587.33, 587.33, 0.13, 'triangle', 0.15, 0); tone(783.99, 783.99, 0.14, 'triangle', 0.16, 0.08); tone(1174.66, 1567.98, 0.26, 'sine', 0.17, 0.16); },
-    shield_block:    function () { tone(640, 960, 0.10, 'triangle', 0.15, 0); tone(320, 240, 0.12, 'sine', 0.14, 0.02); },
+    shield_block:    function () { tone(1180, 840, 0.14, 'triangle', 0.17, 0); tone(185, 92, 0.13, 'sawtooth', 0.16, 0.01); tone(1560, 1240, 0.11, 'sine', 0.10, 0.02); playImpactNoiseSynth(0.75); },
     armor_break:     function () { tone(1280, 260, 0.16, 'sawtooth', 0.20, 0); tone(420, 110, 0.18, 'square', 0.14, 0.03); },
     bleed:           function () { tone(260, 130, 0.14, 'sawtooth', 0.13, 0); },
     blight:          function () { tone(340, 560, 0.10, 'triangle', 0.12, 0); tone(520, 210, 0.14, 'sine', 0.12, 0.06); },
@@ -567,6 +567,19 @@
         if (!ev || !ev.heroId) return;
         var cue = selectHeroSignatureAudioCue(ev.heroId, ev.kind);
         if (cue && cue.ok) playSfx(cue.cueKey, { gainScale: (ev.kind && Object.prototype.hasOwnProperty.call(SIG_BURST_KINDS, ev.kind)) ? 0.92 : 0.72, pitchMul: cue.pitchMul });
+      } catch (_e) {}
+    });
+    global.DDEvents.on('combat:dodge', function () {
+      try { playSfx('dodge', { gainScale: 0.88 }); } catch (_e) {}
+    });
+    global.DDEvents.on('combat:kill', function () {
+      try { playSfx('kill_execute', { gainScale: 0.92 }); } catch (_e) {}
+    });
+    global.DDEvents.on('combat:hit', function (ev) {
+      try {
+        if (!ev) return;
+        if (ev.isCrit) playSfx('crit_spotlight', { gainScale: 0.96 });
+        else if (ev.blocked) playSfx('shield_block', { gainScale: 0.90 });
       } catch (_e) {}
     });
     global.DDEvents.on('audio:status', function (ev) {

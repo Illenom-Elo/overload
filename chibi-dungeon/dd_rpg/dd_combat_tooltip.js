@@ -282,11 +282,12 @@
     return {
       id: best.id,
       name: best.name,
+      nameEn: best.en || best.nameEn || best.name,
       tier: isTriple ? 'triple' : 'dual',
       mult: best.mult,
       req: best.req.slice(),
       text: en
-        ? ('⚗️ [' + (isTriple ? 'TRIPLE RX' : 'RX READY') + '] ' + best.name + ' (' + multTxt + ')')
+        ? ('⚗️ [' + (isTriple ? 'TRIPLE RX' : 'RX READY') + '] ' + (best.en || best.nameEn || best.name) + ' (' + multTxt + ')')
         : ('⚗️ [' + (isTriple ? '三元素终极预告' : '可引爆反应') + '] ' + best.name + '（' + multTxt + '）')
     };
   }
@@ -858,6 +859,28 @@
     var left = Math.max(8, Math.min(vw - popW - 8, rect.left + rect.width / 2 - popW / 2));
     var top = rect.top - popH - 8;
     if (top < 8) top = rect.bottom + 8;
+    // Anti-overlap guard against active combat skill banners (#ddStoryboardBanner, #narrationBanner.show, .dd-ambush-banner)
+    try {
+      var _bNodes = document.querySelectorAll('#ddStoryboardBanner, #narrationBanner.show, .dd-ambush-banner, #stageBanner.show, #combatBanner.show');
+      var _intersects = function (l1, t1, w1, h1, r2) {
+        return !(l1 + w1 <= r2.left - 4 || l1 >= r2.right + 4 || t1 + h1 <= r2.top - 4 || t1 >= r2.bottom + 4);
+      };
+      for (var _bi = 0; _bi < _bNodes.length; _bi++) {
+        var _bn = _bNodes[_bi];
+        if (!_bn || !_bn.getBoundingClientRect) continue;
+        var _cs = window.getComputedStyle ? window.getComputedStyle(_bn) : null;
+        if (_cs && (_cs.display === 'none' || _cs.visibility === 'hidden' || parseFloat(_cs.opacity || '1') < 0.08)) continue;
+        var _br = _bn.getBoundingClientRect();
+        if (_br.width < 12 || _br.height < 8) continue;
+        if (_intersects(left, top, popW, popH, _br)) {
+          var _aboveTop = _br.top - popH - 8;
+          var _belowTop = _br.bottom + 8;
+          if (_aboveTop >= 8) top = _aboveTop;
+          else if (_belowTop + popH <= vh - 8) top = _belowTop;
+          else top = Math.max(8, Math.min(vh - popH - 8, _belowTop));
+        }
+      }
+    } catch (_ovErr) {}
     if (top + popH > vh - 8) top = Math.max(8, vh - popH - 8);
     pop.style.left = Math.round(left) + 'px';
     pop.style.top = Math.round(Math.max(8, top)) + 'px';
@@ -1134,10 +1157,12 @@
       if (global.DDEvents && typeof global.DDEvents.on === 'function') {
         global.DDEvents.on('stage:rendered', function () { syncTelegraphCounterStrip(); });
         global.DDEvents.on('combat:boss_phase2', function () { syncTelegraphCounterStrip(); });
+        var _turnStripCtx = null;
         global.DDEvents.on('combat:turn_start', function (ev) {
           if (!ev || !ev.actor) return;
           try {
             var _turnEn = (typeof ev.forceEn === 'boolean') ? ev.forceEn : isEnglish();
+            _turnStripCtx = { actor: ev.actor, allies: ev.allies || [], enemies: ev.enemies || [] };
             syncTurnTacticalStrip(ev.actor, ev.allies || [], ev.enemies || [], { forceEn: _turnEn });
             var _sk0 = ev.skill || (ev.actor.skills && ev.actor.skills[0]);
             if (_sk0 && ev.enemies && ev.enemies.length) {
@@ -1149,6 +1174,15 @@
                 if (_ek) formatAnchorNextTriggerHint(_ek, _turnEn);
               }
             }
+          } catch (_e) {}
+        });
+        global.DDEvents.on('sanctuary:lang_change', function () {
+          try {
+            syncTelegraphCounterStrip();
+            if (_turnStripCtx) {
+              syncTurnTacticalStrip(_turnStripCtx.actor, _turnStripCtx.allies, _turnStripCtx.enemies, { forceEn: isEnglish() });
+            }
+            if (_lastSkillId) renderForSkill(_lastSkillId);
           } catch (_e) {}
         });
       }
@@ -1553,6 +1587,7 @@
     if (bestRx) {
       var rsn = isEn ? (bestRx.skill.en || bestRx.skill.name || bestRx.skill.id) : (bestRx.skill.zh || bestRx.skill.name || bestRx.skill.id);
       var rxName = bestRx.rx.name || bestRx.rx.id || 'Reaction';
+      var rxNameEn = bestRx.rx.nameEn || bestRx.rx.en || rxName;
       var tierTagZh = bestRx.rx.tier === 'triple' ? '三元素终极' : '双元素';
       var tierTagEn = bestRx.rx.tier === 'triple' ? 'Triple' : 'Dual';
       var tgtFoe = aliveFoes[0] || null;
@@ -1561,12 +1596,12 @@
         skillId: bestRx.skill.id,
         skillName: rsn,
         reactionId: bestRx.rx.id || null,
-        reactionName: rxName,
+        reactionName: isEn ? rxNameEn : rxName,
         targetUid: tgtFoe ? (tgtFoe.uid || tgtFoe.id || null) : null,
         targetName: tgtFoe ? _unitName(tgtFoe, '') : '',
         reasonZh: '⚡ 施放「' + rsn + '」引爆' + tierTagZh + '【' + rxName + '】',
-        reasonEn: '⚡ Cast ' + rsn + ' to trigger ' + tierTagEn + ' [' + rxName + ']',
-        text: isEn ? ('⚡ Cast ' + rsn + ' to trigger ' + tierTagEn + ' [' + rxName + ']') : ('⚡ 施放「' + rsn + '」引爆' + tierTagZh + '【' + rxName + '】')
+        reasonEn: '⚡ Cast ' + rsn + ' to trigger ' + tierTagEn + ' [' + rxNameEn + ']',
+        text: isEn ? ('⚡ Cast ' + rsn + ' to trigger ' + tierTagEn + ' [' + rxNameEn + ']') : ('⚡ 施放「' + rsn + '」引爆' + tierTagZh + '【' + rxName + '】')
       };
     }
 
@@ -2133,7 +2168,7 @@
     var primeHint = isEn
       ? ('Primes [' + incomingElem + '] aura for next-turn reaction')
       : ('挂上【' + incZh + '】元素印记，下回合可衔接元素反应');
-    return { willTrigger: false, tier: 'prime', reaction: null, incomingElem: incomingElem, activeElems: activeElems, badgeText: '✦ ' + (isEn ? incomingElem : incZh), hintText: primeHint };
+    return { willTrigger: false, tier: 'prime', reaction: null, incomingElem: incomingElem, activeElems: activeElems, badgeText: '★ ' + (isEn ? incomingElem : incZh), hintText: primeHint };
   }
 
 
@@ -2280,11 +2315,15 @@
     if (!u || !_ce || typeof _ce.getHeroSignatureBadge !== 'function') return '';
     var b = _ce.getHeroSignatureBadge(u, combat, Boolean(isEn));
     if (!b) return '';
-    var safeLbl = String(b.label || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    var rawLbl = String(b.label || '').replace(/^[\u2600-\u27BF\uD83C-\uDBFF\uDC00-\uDFFF\uFE0F\s]+/, '').trim() || String(b.label || '');
+    var safeLbl = rawLbl.replace(/</g, '&lt;').replace(/>/g, '&gt;');
     var safeDesc = String(b.desc || '').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-    var _numM = String(b.label || '').match(/\d+(?:\/\d+)?/);
+    var _numM = rawLbl.match(/\d+(?:\/\d+)?/);
     var _shortNum = _numM ? _numM[0].split('/')[0] : '';
-    return '<span class="u-sig-badge sig-' + b.tone + '" data-st-label="' + safeLbl + '" data-st-desc="' + safeDesc + '" title="' + safeDesc + '">' + b.icon + '<span class="u-sig-txt"> ' + safeLbl + '</span>' + (_shortNum ? '<span class="u-sig-num">' + _shortNum + '</span>' : '') + '</span>';
+    var _icoHtml = (global.DDSkillIcons && typeof global.DDSkillIcons.renderStanceIcon === 'function')
+      ? global.DDSkillIcons.renderStanceIcon(b.stanceKey || b.key || (u && u.stance) || (u && u.id) || 'grounded', 15)
+      : b.icon;
+    return '<span class="u-sig-badge sig-' + b.tone + '" data-st-label="' + safeLbl + '" data-st-desc="' + safeDesc + '" title="' + safeDesc + '">' + _icoHtml + '<span class="u-sig-txt">' + safeLbl + '</span>' + (_shortNum ? '<span class="u-sig-num">' + _shortNum + '</span>' : '') + '</span>';
   }
 
   global.DDCombatTooltip = {

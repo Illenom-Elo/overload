@@ -155,6 +155,8 @@
       hook: 'on_attack_pre',
       name: '巴罗尔魔眼焚视',
       descZh: '后排凝视增伤 +26% 并灼烧目标，自身 +5 压力',
+      nameEn: "Balor's Searing Gaze",
+      descEn: "From backline: +26% DMG & Burn target; self +5 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -171,6 +173,8 @@
       hook: 'on_kill',
       name: '莫瑞甘鸦群盛宴',
       descZh: '击杀暴击 +16% / 速 +3 且敌全体闪避 -10，自身 +4 压力',
+      nameEn: "Morrigan's Raven Feast",
+      descEn: "On kill: +16% CRIT, +3 SPD, all foes -10 DODGE; self +4 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         pushMod(unit, 'crit', 16, 2, '战鸦狂鸣', 'cm_m02:crit');
@@ -189,6 +193,8 @@
       hook: 'on_turn_start',
       name: '科尔努诺斯森佑',
       descZh: '起手为受伤队友各回 +4 生命，自身1回合攻击 -12%',
+      nameEn: "Cernunnos' Grove Blessing",
+      descEn: "Turn start: heal each injured ally +4 HP; self -12% DMG (1 turn)",
       run(state, ctx) {
         const { unit } = ctx;
         const hurtAllies = (state.heroes || []).filter((h) => !h.dead && (h.hp || 0) < (h.maxHp || 50));
@@ -205,6 +211,8 @@
       hook: 'on_hurt',
       name: '克罗姆金蛇血契',
       descZh: '受击反挂流血并自身下击增伤 +18%，火把 -6',
+      nameEn: "Crom Blood-Serpent Pact",
+      descEn: "When hit: inflict Bleed & +18% next-hit DMG; Torch -6",
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -221,6 +229,8 @@
       hook: 'on_hit',
       name: '安温猎王追猎',
       descZh: '标记目标或对已标记目标追加 8 真伤，自身护甲 -8%',
+      nameEn: "Arawn's Wild Hunt",
+      descEn: "Mark target or deal +8 true DMG vs Marked; self -8% PROT",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -241,6 +251,8 @@
       hook: 'on_attack_pre',
       name: '狂化魔枪棘刺突',
       descZh: '前排自损 4 生命 换取增伤 +28% 与穿甲 +25%',
+      nameEn: "Gae Bulg Thorn Thrust",
+      descEn: "From frontline: sacrifice 4 HP for +28% DMG & +25% Armor Pen",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -257,6 +269,8 @@
       hook: 'on_reaction',
       name: '死王暴君威压',
       descZh: '反应削弱目标攻击 -22%（2回合）并追加 9 真伤，自身 +5 压力',
+      nameEn: "Bres' Tyrant Dread",
+      descEn: "On Reaction: -22% target DMG (2 turns) & 9 true DMG; self +5 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -273,6 +287,8 @@
       hook: 'on_hit',
       name: '凯西噬盾魔爪',
       descZh: '窃取目标至多12点护盾归己所有，自身+3压力',
+      nameEn: "Cath Palug Shield-Eater",
+      descEn: "Steal up to 12 Shield from target; self +3 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse || !(target.shield > 0)) return null;
@@ -290,6 +306,8 @@
       hook: 'on_turn_start',
       name: '斯卡哈影枪教导',
       descZh: '指导前排队友暴击 +12% / 命中 +8，自身1回合闪避 -8',
+      nameEn: "Scathach's Shadow Tutelage",
+      descEn: "Turn start: frontline allies +12% CRIT & +8 ACC; self -8 DODGE (1 turn)",
       run(state, ctx) {
         const { unit } = ctx;
         const front = (state.heroes || []).find((h) => !h.dead && h !== unit && (h.rank || 1) <= 2);
@@ -307,6 +325,8 @@
       hook: 'on_hit',
       name: '沼泽海龙酸雾吞',
       descZh: '暴击喷吐剧毒（每回合5点·3回合）并蚀甲 -14%，火把 -5',
+      nameEn: "Oilliphéist Acid-Mist Maw",
+      descEn: "Crits inflict Blight (5/turn, 3 turns) & -14% PROT; Torch -5",
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
@@ -324,6 +344,8 @@
       hook: 'on_hurt',
       name: '班西银梳哀嚎',
       descZh: '受击发出哀嚎令攻击者减速 -4（2回合），自身 +4 压力',
+      nameEn: "Banshee Silver-Comb Wail",
+      descEn: "When hit: wail slows attacker by -4 SPD (2 turns); self +4 Stress",
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -339,6 +361,8 @@
       hook: 'on_turn_start',
       name: '迷雾圣杯甘露',
       descZh: '血量 <70% 自饮甘露回血 +7，代价1回合速度 -2',
+      nameEn: "Mist Chalice Nectar",
+      descEn: "At <70% HP: turn start heal +7 HP; self -2 SPD (1 turn)",
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.hp || 0) >= (unit.maxHp || 50) * 0.7) return null;
@@ -354,6 +378,8 @@
       hook: 'on_hurt',
       name: '翡翠荆棘反刺',
       descZh: '受击反刺攻击者 6 真伤并挂流血，自身闪避 -5',
+      nameEn: "Emerald Briar Counter",
+      descEn: "When hit: deal 6 true DMG & Bleed attacker; self -5 DODGE",
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -370,6 +396,8 @@
       hook: 'on_turn_start',
       name: '巨石阵古铭稳阵',
       descZh: '奇数回合抗移位 +60% / 护甲 +10%，代价速度 -2',
+      nameEn: "Stonehenge Rune Anchor",
+      descEn: "Odd rounds: +60% Move Res & +10% PROT; self -2 SPD",
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.round || 1) % 2 !== 1) return null;
@@ -386,6 +414,8 @@
       hook: 'on_kill',
       name: '妖精竖琴慰藉',
       descZh: '击杀奏响竖琴令全队减压 5，火把 -4',
+      nameEn: "Fae Harp Solace",
+      descEn: "On kill: relieve 5 Stress party-wide; Torch -4",
       run(state, ctx) {
         const { unit } = ctx;
         (state.heroes || []).forEach((h) => {
@@ -402,6 +432,8 @@
       hook: 'on_reaction',
       name: '凯尔特结戒回响',
       descZh: '反应编织结戒获 +9 护盾，自身1回合命中 -5',
+      nameEn: "Celtic Knot Ward",
+      descEn: "On Reaction: gain +9 Shield; self -5 ACC (1 turn)",
       run(state, ctx) {
         const { unit } = ctx;
         unit.shield = Math.min(Math.round((unit.maxHp || 50) * 0.6), (unit.shield || 0) + 9);
@@ -416,6 +448,8 @@
       hook: 'on_turn_start',
       name: '泥炭护符吸毒',
       descZh: '净除自身全部剧毒并闪避 +12，自身 +3 压力',
+      nameEn: "Peat Bog Antidote Charm",
+      descEn: "Turn start: cleanse all self Blight & +12 DODGE; self +3 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         if (!Array.isArray(unit.dots) || !unit.dots.some((d) => d.type === 'blight')) return null;
@@ -432,6 +466,8 @@
       hook: 'on_hit',
       name: '幽灵火瓶鬼火引',
       descZh: '低光命中挂灼烧元素并回火把 +5，自身 +3 压力',
+      nameEn: "Will-o-Wisp Bottle",
+      descEn: "Low-Torch hits apply Burn & restore +5 Torch; self +3 Stress",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -450,6 +486,8 @@
       hook: 'on_attack_pre',
       name: '荆棘长弓穿林箭',
       descZh: '狙击后排（3–4 号位）增伤 +21%，自身1回合闪避 -6',
+      nameEn: "Briar Longbow Piercer",
+      descEn: "Sniping backline (Rank 3-4): +21% DMG; self -6 DODGE (1 turn)",
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -465,6 +503,8 @@
       hook: 'on_kill',
       name: '德鲁伊鹿颅献祭',
       descZh: '击杀全技能冷却 -1 并回血 +6，自身 +5 压力',
+      nameEn: "Druid Stag-Skull Offering",
+      descEn: "On kill: -1 all skill cooldowns & heal +6 HP; self +5 Stress",
       run(state, ctx) {
         const { unit } = ctx;
         if (unit.cooldowns && typeof unit.cooldowns === 'object') {

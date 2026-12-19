@@ -1,11 +1,8 @@
-/* Overload Survivor Module: Lightweight Runtime CN<->EN Bilingual Switcher (BP-R355-1 / Gate #4)
- * - Defaults to 'zh' (zero impact on default Chinese UI or L1_copy_audit)
- * - Persists user preference in localStorage['sv_lang_v1']
- * - Injects stationary >=44x44px "中/EN" toggles in #startHeroBanner & #pauseOverlay
- * - Zero new MutationObservers (routes overlay sync through shared window.__svObserveDom)
- */
+/* Overload Survivor — Lightweight CN<->EN Bilingual Switcher (single shared observer) */
 (function () {
   if (window.__svI18n && window.__svI18n.ready) return;
+  const _i18nElC = Object.create(null);
+  function _i18nGetEl(id) { const c = _i18nElC[id]; if (c && c.isConnected) return c; const e = document.getElementById(id); return (e && e.isConnected) ? (_i18nElC[id] = e) : e; }
 
   const STORAGE_KEY = 'sv_lang_v1';
   let currentLang = 'zh';
@@ -83,6 +80,10 @@
   const SEL_TEXT_EN = [
     ['#startOverlay .start-hero-sub', 'Roguelite Bullet Heaven · 24 Weapons · 48 Fusions · 16 Sets'],
     ['#startOverlay .ui-compact-only', 'Roguelite Bullet Heaven · 24 Weapons · 48 Fusions · 16 Sets'],
+    ['#startHeroBanner [data-hero-tag="sets"]', '16 Sets · 64 Uniques'],
+    ['#startHeroBanner [data-hero-tag="idle"]', 'Light Idle · Auto-Pilot'],
+    ['#startHeroBanner [data-hero-tag="save"]', 'Auto-Save Resume'],
+    ['#startOverlay .ui-compact-only', 'Roguelite Bullet Heaven · 24 Weapons · 48 Fusions · 16 Sets'],
     ['#pauseOverlay .panel-title', 'Paused · Build & Settings'],
     ['#buildOverlay .panel-title', 'Active Build & Equipment'],
     ['#autoRulesOverlay .panel-title', '⚙ Smart Gear Filter & Auto Relics'],
@@ -122,7 +123,7 @@
     const label = currentLang === 'en' ? '🌐 中文' : '🌐 EN';
     const title = currentLang === 'en' ? 'Switch to Chinese (中文)' : 'Switch to English';
     ['svLangToggleStart', 'svLangTogglePause'].forEach(function (id) {
-      const btn = document.getElementById(id);
+      const btn = _i18nGetEl(id);
       if (!btn) return;
       if (btn.textContent !== label) btn.textContent = label;
       btn.title = title;
@@ -139,11 +140,11 @@
     try { document.documentElement.dataset.svLang = target; } catch (_) {}
 
     Object.keys(ID_TEXT_EN).forEach(function (id) {
-      swapTextNode(document.getElementById(id), ID_TEXT_EN[id], toEn);
+      swapTextNode(_i18nGetEl(id), ID_TEXT_EN[id], toEn);
     });
 
     Object.keys(PREFIX_EN).forEach(function (id) {
-      swapPrefixBeforeSpan(document.getElementById(id), PREFIX_EN[id], toEn);
+      swapPrefixBeforeSpan(_i18nGetEl(id), PREFIX_EN[id], toEn);
     });
 
     SEL_TEXT_EN.forEach(function (pair) {
@@ -156,7 +157,7 @@
     });
 
     // Dynamic quick-start & feedback buttons
-    const qs = document.getElementById('svQuickStartBtn');
+    const qs = _i18nGetEl('svQuickStartBtn');
     if (qs) {
       if (toEn) {
         if (qs.dataset.svI18nZh == null) qs.dataset.svI18nZh = qs.textContent || '';
@@ -167,14 +168,14 @@
       }
     }
 
-    const fb = document.getElementById('svFeedbackBtn');
+    const fb = _i18nGetEl('svFeedbackBtn');
     if (fb) {
       const sp = fb.querySelector('span:last-child') || fb;
       swapTextNode(sp, 'Feedback', toEn);
     }
 
     // Dynamic HUD toggle buttons (View / Aim / Auto-Pause)
-    const hudView = document.getElementById('btnView');
+    const hudView = _i18nGetEl('btnView');
     if (hudView) {
       if (toEn) {
         if (hudView.dataset.svI18nZh == null) hudView.dataset.svI18nZh = hudView.textContent || '';
@@ -182,14 +183,14 @@
         hudView.textContent = src.indexOf('上帝') >= 0 ? 'View:God' : (src.indexOf('标准') >= 0 ? 'View:Std' : 'View:Wide');
       } else if (hudView.dataset.svI18nZh != null) { hudView.textContent = hudView.dataset.svI18nZh; }
     }
-    const hudAim = document.getElementById('btnAim');
+    const hudAim = _i18nGetEl('btnAim');
     if (hudAim) {
       if (toEn) {
         if (hudAim.dataset.svI18nZh == null) hudAim.dataset.svI18nZh = hudAim.textContent || '';
         hudAim.textContent = (hudAim.dataset.svI18nZh || '').indexOf('关') >= 0 ? 'Aim:OFF' : 'Aim:ON';
       } else if (hudAim.dataset.svI18nZh != null) { hudAim.textContent = hudAim.dataset.svI18nZh; }
     }
-    const hudAp = document.getElementById('btnAutoPause');
+    const hudAp = _i18nGetEl('btnAutoPause');
     if (hudAp) {
       if (toEn) {
         if (hudAp.dataset.svI18nZh == null) hudAp.dataset.svI18nZh = hudAp.textContent || '';
@@ -197,7 +198,7 @@
       } else if (hudAp.dataset.svI18nZh != null) { hudAp.textContent = hudAp.dataset.svI18nZh; }
     }
 
-    const apBtn = document.getElementById('svPauseAutoPauseBtn');
+    const apBtn = _i18nGetEl('svPauseAutoPauseBtn');
     if (apBtn) {
       if (toEn) {
         if (apBtn.dataset.svI18nZh == null) apBtn.dataset.svI18nZh = apBtn.textContent || '';
@@ -209,7 +210,7 @@
     }
 
     // R358 BP-R358-1: Close remaining 12 EN buttons on #startOverlay & #pauseOverlay (0 CJK leaks on 360x800)
-    const autoCurses = document.getElementById('btnAutoAllCurses');
+    const autoCurses = _i18nGetEl('btnAutoAllCurses');
     if (autoCurses) {
       if (toEn) {
         if (autoCurses.dataset.svI18nZh == null) autoCurses.dataset.svI18nZh = autoCurses.textContent || '';
@@ -219,7 +220,7 @@
         autoCurses.textContent = autoCurses.dataset.svI18nZh;
       }
     }
-    const moreDiffs = document.getElementById('btnShowMoreDiffs');
+    const moreDiffs = _i18nGetEl('btnShowMoreDiffs');
     if (moreDiffs) {
       if (toEn) {
         if (moreDiffs.dataset.svI18nZh == null) moreDiffs.dataset.svI18nZh = moreDiffs.textContent || '';
@@ -229,7 +230,7 @@
         moreDiffs.textContent = moreDiffs.dataset.svI18nZh;
       }
     }
-    const turboBtn = document.getElementById('svTurboModeBtn');
+    const turboBtn = _i18nGetEl('svTurboModeBtn');
     if (turboBtn) {
       if (toEn) {
         if (turboBtn.dataset.svI18nZh == null) turboBtn.dataset.svI18nZh = turboBtn.textContent || '';
@@ -239,7 +240,7 @@
         turboBtn.textContent = turboBtn.dataset.svI18nZh;
       }
     }
-    const bgmBtn = document.getElementById('svPauseBgmToggleBtn');
+    const bgmBtn = _i18nGetEl('svPauseBgmToggleBtn');
     if (bgmBtn) {
       if (toEn) {
         if (bgmBtn.dataset.svI18nZh == null) bgmBtn.dataset.svI18nZh = bgmBtn.textContent || '';
@@ -264,7 +265,7 @@
       }
     });
     // R360 BP-R360-1+: Translate remaining 4 combat HUD buttons (btnDash, svBuildHudBtn, svClarityBtn, btnBossSkillDrawer)
-    const dashBtn = document.getElementById('btnDash');
+    const dashBtn = _i18nGetEl('btnDash');
     if (dashBtn) {
       if (toEn) {
         if (dashBtn.dataset.svI18nZh == null) dashBtn.dataset.svI18nZh = dashBtn.innerHTML || '';
@@ -273,7 +274,7 @@
         dashBtn.innerHTML = dashBtn.dataset.svI18nZh;
       }
     }
-    const buildHudBtn = document.getElementById('svBuildHudBtn');
+    const buildHudBtn = _i18nGetEl('svBuildHudBtn');
     if (buildHudBtn) {
       if (toEn) {
         if (buildHudBtn.dataset.svI18nZh == null) buildHudBtn.dataset.svI18nZh = buildHudBtn.textContent || '';
@@ -282,7 +283,7 @@
         buildHudBtn.textContent = buildHudBtn.dataset.svI18nZh;
       }
     }
-    const clarityBtn = document.getElementById('svClarityBtn');
+    const clarityBtn = _i18nGetEl('svClarityBtn');
     if (clarityBtn) {
       if (toEn) {
         if (clarityBtn.dataset.svI18nZh == null) clarityBtn.dataset.svI18nZh = clarityBtn.textContent || '';
@@ -292,7 +293,7 @@
         clarityBtn.textContent = clarityBtn.dataset.svI18nZh;
       }
     }
-    const bossSkillBtn = document.getElementById('btnBossSkillDrawer');
+    const bossSkillBtn = _i18nGetEl('btnBossSkillDrawer');
     if (bossSkillBtn) {
       if (toEn) {
         if (bossSkillBtn.dataset.svI18nZh == null) bossSkillBtn.dataset.svI18nZh = bossSkillBtn.textContent || '';
@@ -302,7 +303,7 @@
         bossSkillBtn.textContent = bossSkillBtn.dataset.svI18nZh;
       }
     }
-    const fbBtn = document.getElementById('svFeedbackBtn');
+    const fbBtn = _i18nGetEl('svFeedbackBtn');
     if (fbBtn) {
       if (toEn) {
         if (fbBtn.dataset.svI18nZh == null) fbBtn.dataset.svI18nZh = fbBtn.textContent || '';
@@ -311,7 +312,7 @@
         fbBtn.textContent = fbBtn.dataset.svI18nZh;
       }
     }
-    const quickScroll = document.getElementById('svQuickScrollBtn');
+    const quickScroll = _i18nGetEl('svQuickScrollBtn');
     if (quickScroll) {
       if (toEn) {
         if (quickScroll.dataset.svI18nZh == null) quickScroll.dataset.svI18nZh = quickScroll.textContent || '';
@@ -320,7 +321,7 @@
         quickScroll.textContent = quickScroll.dataset.svI18nZh;
       }
     }
-    const quickStart = document.getElementById('svQuickStartBtn');
+    const quickStart = _i18nGetEl('svQuickStartBtn');
     if (quickStart) {
       if (toEn) {
         if (quickStart.dataset.svI18nZh == null) quickStart.dataset.svI18nZh = quickStart.textContent || '';
@@ -413,7 +414,7 @@
     });
 
     // R362 BP-R362-1 (ADV-R361-P1-01): Translate #btnTutSkip, #btnTutNext, #buildOverlay filter pills, and #pauseOverlay <summary> headers
-    const tutSkip = document.getElementById('btnTutSkip');
+    const tutSkip = _i18nGetEl('btnTutSkip');
     if (tutSkip) {
       if (toEn) {
         if (tutSkip.dataset.svI18nZh == null) tutSkip.dataset.svI18nZh = tutSkip.textContent || '跳过教程';
@@ -422,7 +423,7 @@
         tutSkip.textContent = tutSkip.dataset.svI18nZh;
       }
     }
-    const tutNext = document.getElementById('btnTutNext');
+    const tutNext = _i18nGetEl('btnTutNext');
     if (tutNext) {
       if (toEn) {
         if (tutNext.dataset.svI18nZh == null) tutNext.dataset.svI18nZh = tutNext.textContent || '下一步';
@@ -471,7 +472,7 @@
     });
 
     // R363 Red Team Gate 1+4: Translate #levelOverlay controls & 4 secondary modal titles (#levelOverlay, #curseOverlay, #relicOverlay, #challengeOverlay)
-    const lvAuto = document.getElementById('btnLvAutoPick');
+    const lvAuto = _i18nGetEl('btnLvAutoPick');
     if (lvAuto) {
       if (toEn) {
         const curA = (lvAuto.textContent || '').trim();
@@ -482,7 +483,7 @@
         lvAuto.textContent = lvAuto.dataset.svI18nZh;
       }
     }
-    const lvReroll = document.getElementById('btnLvReroll');
+    const lvReroll = _i18nGetEl('btnLvReroll');
     if (lvReroll) {
       if (toEn) {
         const curR = (lvReroll.textContent || '').trim();
@@ -493,7 +494,7 @@
         lvReroll.textContent = lvReroll.dataset.svI18nZh;
       }
     }
-    const lvClose = document.getElementById('btnLvQuickClose');
+    const lvClose = _i18nGetEl('btnLvQuickClose');
     if (lvClose) {
       if (toEn) {
         if (lvClose.dataset.svI18nZh == null) lvClose.dataset.svI18nZh = lvClose.textContent || '关闭返回';
@@ -502,7 +503,7 @@
         lvClose.textContent = lvClose.dataset.svI18nZh;
       }
     }
-    const lvBadge = document.getElementById('lvModalBadge');
+    const lvBadge = _i18nGetEl('lvModalBadge');
     if (lvBadge) {
       if (toEn) {
         if (lvBadge.dataset.svI18nZh == null) lvBadge.dataset.svI18nZh = lvBadge.textContent || '3选1';
@@ -529,7 +530,7 @@
     }
 
     // R364 BP-R364-1 (ADV-R363-P1-01): Close final 7 EN button leaks in #metaOverlay (2) & #archiveOverlay (5)
-    const metaMax = document.getElementById('btnMetaMaxAll');
+    const metaMax = _i18nGetEl('btnMetaMaxAll');
     if (metaMax) {
       if (toEn) {
         if (metaMax.dataset.svI18nZh == null && /[\u4e00-\u9fff]/.test(metaMax.textContent || '')) metaMax.dataset.svI18nZh = metaMax.textContent || '';
@@ -539,7 +540,7 @@
       }
     }
     ['svMetaOneHandBackBtn', 'svArchiveOneHandBackBtn'].forEach(function (bid) {
-      const b = document.getElementById(bid);
+      const b = _i18nGetEl(bid);
       if (!b) return;
       if (toEn) {
         if (b.dataset.svI18nZh == null && /[\u4e00-\u9fff]/.test(b.textContent || '')) b.dataset.svI18nZh = b.textContent || '';
@@ -566,7 +567,7 @@
     });
 
     // R365 BP-R365-1 (ADV-R364-P2-01): Translate non-button status badges in #metaOverlay & #archiveOverlay (zero new DOM)
-    const metaShard = document.getElementById('metaShardTxt');
+    const metaShard = _i18nGetEl('metaShardTxt');
     if (metaShard) {
       if (toEn) {
         const curM = (metaShard.textContent || '').trim();
@@ -576,7 +577,7 @@
         metaShard.textContent = metaShard.dataset.svI18nZh;
       }
     }
-    const archShard = document.getElementById('archiveShardPill');
+    const archShard = _i18nGetEl('archiveShardPill');
     if (archShard) {
       if (toEn) {
         const curA = (archShard.textContent || '').trim();
@@ -641,13 +642,13 @@
     // R373 [红队·门禁4]: Dynamic #overOverlay recap buttons & #svFeedbackModal bilingual sync
     try {
       const _syncPair = function (id, enTxt, zhTxt) {
-        const el = document.getElementById(id);
+        const el = _i18nGetEl(id);
         if (el) el.textContent = toEn ? enTxt : zhTxt;
       };
       _syncPair('svCopyRecapBtn', '📋 Copy Summary', '📋 复制战报摘要');
       _syncPair('svRecapMetaBtn', '🧬 Gene Lab', '🧬 强化基因');
       _syncPair('svRecapReplayBtn', '⚡ Replay Same Build', '⚡ 一键再来同流派');
-      const nxBtn = document.getElementById('svRecapNextArchetypeBtn');
+      const nxBtn = _i18nGetEl('svRecapNextArchetypeBtn');
       if (nxBtn) {
         if (toEn) {
           nxBtn.textContent = nxBtn.dataset.labelEn || (nxBtn.textContent || '')
@@ -664,7 +665,7 @@
       _syncPair('svFeedbackSend', 'Submit', '提交反馈');
       const fbCardH3 = document.querySelector('#svFeedbackCard h3');
       if (fbCardH3) fbCardH3.textContent = toEn ? 'Feedback & Suggestions (Survivor)' : '反馈与建议（弹幕生存）';
-      const fbTxt = document.getElementById('svFeedbackText');
+      const fbTxt = _i18nGetEl('svFeedbackText');
       if (fbTxt) fbTxt.placeholder = toEn ? 'Share bugs, lag scenes, or weapon ideas (auto-attaches viewport & run context).' : '说说你遇到的问题、卡顿场景或想要的武器/改动（无需登录，自动附带当前视口与局内环境）';
       const fbCatMap = {
         '手感与爽感': ['Combat Feel', '手感与爽感'],
@@ -676,15 +677,379 @@
         const k = c.getAttribute('data-cat') || '';
         if (fbCatMap[k]) c.textContent = toEn ? fbCatMap[k][0] : fbCatMap[k][1];
       });
+      // R379 ADV-R377-P1-02: #ecoOverlay & #overOverlay recap strips bilingual sync
+      const ecoTitle = document.querySelector('#ecoOverlay .panel-title');
+      if (ecoTitle) {
+        const dot = ecoTitle.querySelector('.eco-live-dot');
+        ecoTitle.textContent = '';
+        if (dot) ecoTitle.appendChild(dot);
+        ecoTitle.appendChild(document.createTextNode(toEn ? 'Power-Saver Idle Console' : '省电挂机中控台'));
+      }
+      _syncPair('btnEcoExit', 'Exit Eco', '退出省电');
+      _syncPair('ecoSub', 'Canvas paused to save power & heat · Core combat & auto-idle running at full speed', '已暂停全屏画布渲染以降耗降热 · 核心战斗与自动化托管全速运行');
+      _syncPair('btnEcoBuild', 'Build / Codex', '配装/图鉴');
+      _syncPair('btnEcoRules', 'Auto Rules', '自动规则');
+      _syncPair('btnEcoSave', 'Export Code', '导出码');
+      _syncPair('btnEcoSaveFile', 'Download Save', '下载存档');
+      // R380 BP-R380-3: Dynamic #ecoControls buttons, #ecoSub runtime status & #autoRulesOverlay bilingual sync
+      const ecoLbl = document.querySelector('#ecoControls .eco-quick-lbl');
+      if (ecoLbl) ecoLbl.textContent = toEn ? 'Auto Quick Controls:' : '挂机快捷控制:';
+      const ecoBtnMap = [
+        ['走位:', 'Move:'], ['姿态:', 'Stance:'], ['冲刺:', 'Dash:'], ['选技:', 'Skill:'],
+        ['秘宝:', 'Relic:'], ['诅咒:', 'Curse:'], ['融合:', 'Fuse:'], ['采购:', 'Buy:'],
+        ['盲盒:', 'Box:'], ['跳黑市:', 'SkipMkt:'], ['突破:', 'Break:'], ['渡劫:', 'Ascend:'],
+        ['强化:', 'Enh:'], ['换装:', 'Equip:'], ['跳关:', 'Warp:'],
+        ['风筝', 'Kite'], ['站桩', 'Turret'], ['拾取', 'Loot'],
+        ['自适应', 'Auto'], ['全选', 'All'], ['仅预设', 'Preset'], ['全自动', 'Full'],
+        ['开', 'ON'], ['关', 'OFF']
+      ];
+      document.querySelectorAll('#ecoControls .eco-q-btn').forEach(function (b) {
+        if (toEn) {
+          if (b.dataset.svI18nZh == null) b.dataset.svI18nZh = b.textContent || '';
+          let s = b.dataset.svI18nZh;
+          for (let i = 0; i < ecoBtnMap.length; i++) s = s.replace(ecoBtnMap[i][0], ecoBtnMap[i][1]);
+          b.textContent = s;
+        } else if (b.dataset.svI18nZh != null) {
+          b.textContent = b.dataset.svI18nZh;
+        }
+      });
+      const ecoSubEl = _i18nGetEl('ecoSub');
+      if (ecoSubEl && toEn && /[\u4e00-\u9fff]/.test(ecoSubEl.textContent || '')) {
+        ecoSubEl.textContent = (ecoSubEl.textContent || '')
+          .replace('低功耗挂机中', 'Low-Power Idle')
+          .replace('已运行', 'Uptime')
+          .replace('敌群', 'Enemies')
+          .replace('弹幕', 'Bullets')
+          .replace('逻辑全速模拟', 'Full-Speed Sim');
+      }
+      const arSub = document.querySelector('#autoRulesOverlay .panel-sub');
+      if (arSub) {
+        if (arSub.dataset.svI18nZh == null) arSub.dataset.svI18nZh = arSub.textContent || '';
+        arSub.textContent = toEn ? 'Kept items are never salvaged; unkept Legendaries auto-salvage to codex/shards; Relics auto-pick only on whitelist match.' : arSub.dataset.svI18nZh;
+      }
+      _syncPair('btnCloseAutoRules', 'Close', '关闭返回');
+      // R381 BP-R381-2: Dynamic #ecoBody KPI, Boss TTK, 4-category breakdown, alerts & auto log EN sync
+      _syncEcoBodyLang(toEn);
+      try {
+        const _gx = window.SurvivorModules && window.SurvivorModules.gearUx;
+        if (_gx) {
+          if (_i18nGetEl('svAutoRulesMobileHeader') && _gx.renderAutoRulesMobileSummaryHeader) _gx.renderAutoRulesMobileSummaryHeader();
+          if (_i18nGetEl('svChallengeMobileHeader') && _gx.renderChallengeMobileSummaryHeader) _gx.renderChallengeMobileSummaryHeader();
+          if (_i18nGetEl('svMetaMobileHeader') && _gx.renderMetaMobileSummaryHeader) _gx.renderMetaMobileSummaryHeader();
+          if (_i18nGetEl('svArchiveMobileHeader') && _gx.renderArchiveMobileSummaryHeader) _gx.renderArchiveMobileSummaryHeader();
+          if (_i18nGetEl('svMarketMobileSummaryBar') && _gx.renderMarketMobileSummaryHeader) _gx.renderMarketMobileSummaryHeader();
+          if (_i18nGetEl('svEcoMobileSummaryBar') && _gx.renderEcoMobileSummaryHeader) _gx.renderEcoMobileSummaryHeader();
+          if (_i18nGetEl('svCloudSaveMobileHeader') && _gx.renderCloudSaveMobileHeader) _gx.renderCloudSaveMobileHeader();
+        }
+        if (_i18nGetEl('svM642MarketVaultSafeTag') && window.__svGearUx && window.__svGearUx.renderMarketVaultSafeTag) {
+          window.__svGearUx.renderMarketVaultSafeTag();
+        }
+      } catch (_) {}
+
+      const _overOv = _i18nGetEl('overOverlay');
+      if (_overOv && _overOv.classList.contains('show') && window.__svPostRunRecap) {
+        try {
+          if (typeof window.__svPostRunRecap.render === 'function') window.__svPostRunRecap.render();
+          const _stR = window.__SV_STATE__ || window.state;
+          if (typeof window.__svPostRunRecap.renderRecapNewVaultGearBadge === 'function') {
+            window.__svPostRunRecap.renderRecapNewVaultGearBadge((_stR && Array.isArray(_stR.runVaultGearsAdded)) ? _stR.runVaultGearsAdded : []);
+          }
+          if (typeof window.__svPostRunRecap.renderOverDpsChampionStrip === 'function') {
+            window.__svPostRunRecap.renderOverDpsChampionStrip();
+          }
+        } catch (_) {}
+      }
+      _syncAllOverlaysEn(toEn);
     } catch (_) {}
     updateToggleButtons();
     return currentLang;
   }
 
+
+  let _ecoBodySyncing = false;
+  function _translateEcoText(s) {
+    if (!s || !/[\u4e00-\u9fff]/.test(s)) return s;
+    return s
+      .replace(/★\s*可合成融合神器\s*\(/g, '★ Craftable Fusion (')
+      .replace(/🛒\s*本关已通关\s*·\s*进入黑市/g, '🛒 Stage Cleared · Black Market')
+      .replace(/📦\s*保险箱有\s*(\d+)\s*件高阶可换装/g, '📦 Vault: $1 Higher-Tier Gear')
+      .replace(/Boss\s*击杀耗时趋势（近\s*(\d+)\s*关\s*·\s*均\s*([^）]+)）/g, 'Boss TTK Trend (Last $1 · Avg $2)')
+      .replace(/等待本局首关\s*Boss\s*击杀数据\.\.\./g, 'Waiting for first Boss kill data...')
+      .replace(/⚠\s*撞墙预警：Boss 超 90s，建议切「稳健诅咒」或买奇点矩阵/g, '⚠ Wall Alert: Boss >90s — try Safe Curse or Singularity')
+      .replace(/⚡\s*节奏提示：Boss 耗时上升，留意穿甲与融合突破/g, '⚡ Pace Tip: Boss TTK rising — boost Sunder & Fusion')
+      .replace(/✓\s*推关健康：火力充裕/g, '✓ Healthy Pace: Strong DPS')
+      .replace(/4\s*大类伤害构成\s*&\s*Top3\s*主力/g, '4-Category Damage & Top 3')
+      .replace(/★\s*融合神器与武器组合/g, '★ Fusion Artifacts & Combos')
+      .replace(/☣\s*元素异常与反应/g, '☣ Elemental Status & Reactions')
+      .replace(/✦\s*秘宝·被动·暗金触发/g, '✦ Relics, Passives & Uniques')
+      .replace(/⚔\s*基础主动武器与事件/g, '⚔ Base Weapons & Events')
+      .replace(/主力\s*Top3：/g, 'Top 3: ')
+      .replace(/自动化托管日志\s*\(/g, 'Auto-Idle Log (')
+      .replace(/构筑\s*(\d+)神器\s*\/\s*(\d+)武器/g, 'Build $1 Art / $2 Wpn')
+      .replace(/暂无自动操作记录/g, 'No auto-idle actions yet')
+      .replace(/🌊\s*第\s*(\d+)\s*关波次进度/g, '🌊 Stage $1 Wave')
+      .replace(/👹\s*BOSS\s*首领/g, '👹 BOSS')
+      .replace(/（阶段\s*(\d+)）/g, ' (Phase $1)')
+      .replace(/⏱\s*剩余\s*/g, '⏱ Left ')
+      .replace(/境(\d+)/g, 'Realm $1')
+      .replace(/当前进度/g, 'Progress')
+      .replace(/第\s*(\d+)\s*关/g, 'Stage $1')
+      .replace(/击杀\s*/g, 'Kills ')
+      .replace(/诅咒\s*(\d+)层/g, 'Curse $1x')
+      .replace(/金币与保险箱/g, 'Gold & Vault')
+      .replace(/暗金献祭\s*/g, 'Uniques ')
+      .replace(/保险箱\s*(\d+\/\d+)\s*件/g, 'Vault $1')
+      .replace(/实时火力/g, 'Live DPS')
+      .replace(/均耗\s*/g, 'Avg ')
+      .replace(/总伤害\s*/g, 'Total DMG ')
+      .replace(/核心三围/g, 'Core Stats')
+      .replace(/暴击\s*/g, 'Crit ')
+      .replace(/火([0-9.,kKmMbB]+)\s*·\s*迅([0-9.,kKmMbB]+)\s*·\s*异([0-9.,kKmMbB]+)/g, 'FP $1 · AG $2 · EN $3')
+      .replace(/全伤\s*/g, 'DMG ')
+      .replace(/组合\s*/g, 'Combos ')
+      .replace(/减伤(\d+%)/g, 'DR $1')
+      .replace(/无敌(\d+)/g, 'Inv $1')
+      .replace(/复(\d+)/g, 'Rev $1')
+      .replace(/^血$/g, 'HP')
+      .replace(/^盾$/g, 'SHD')
+      .replace(/新兵/g, 'Recruit')
+      .replace(/普通/g, 'Normal')
+      .replace(/困难/g, 'Hard')
+      .replace(/噩梦/g, 'Nightmare')
+      .replace(/炼狱/g, 'Inferno')
+      .replace(/无尽/g, 'Endless')
+      .replace(/常规/g, 'Normal')
+      .replace(/精英/g, 'Elite')
+      .replace(/高压/g, 'High-Risk')
+      .replace(/深渊/g, 'Abyss')
+      .replace(/神话/g, 'Mythic')
+      .replace(/超载/g, 'Overload')
+      .replace(/终末/g, 'Apocalypse')
+      .replace(/白龙娘/g, 'White Dragon')
+      .replace(/绯红女皇/g, 'Crimson Queen')
+      .replace(/虚空主宰/g, 'Void Overlord')
+      .replace(/星穹女武神/g, 'Astral Valkyrie')
+      .replace(/暗影织者/g, 'Shadow Weaver')
+      .replace(/雷霆暴君/g, 'Thunder Tyrant')
+      .replace(/首领/g, 'Boss');
+  }
+  function _syncEcoBodyLang(toEn) {
+    const body = _i18nGetEl('ecoBody');
+    if (!body || _ecoBodySyncing) return;
+    _ecoBodySyncing = true;
+    try {
+      const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, null);
+      let node;
+      if (!toEn) {
+        while ((node = walker.nextNode())) {
+          if (node.__svOrigZh != null) {
+            node.nodeValue = node.__svOrigZh;
+            delete node.__svOrigZh;
+          }
+        }
+        return;
+      }
+      while ((node = walker.nextNode())) {
+        const parent = node.parentElement;
+        if (parent && parent.closest && parent.closest('.tag-row')) continue;
+        const orig = node.nodeValue;
+        if (!orig || !/[\u4e00-\u9fff]/.test(orig)) continue;
+        const next = _translateEcoText(orig);
+        if (next !== orig) {
+          if (node.__svOrigZh == null) node.__svOrigZh = orig;
+          node.nodeValue = next;
+        }
+      }
+    } finally {
+      _ecoBodySyncing = false;
+    }
+  }
+
+  const _ALL_OVERLAY_IDS = [
+    'startOverlay', 'pauseOverlay', 'overOverlay', 'metaOverlay', 'buildOverlay',
+    'marketOverlay', 'cloudSaveOverlay', 'levelOverlay', 'archiveOverlay', 'ecoOverlay', 'autoRulesOverlay'
+  ];
+  const _EN_DICT_PAIRS = [
+    // Card Prefixes & Upgrade Banners (must match before generic nouns)
+    ['被动组合超频：', 'Passive Combo+: '], ['组合技超频：', 'Fusion+: '],
+    ['新武器：', 'New Weapon: '], ['升级：', 'Upgrade: '], ['被动：', 'Passive: '],
+    ['【下级触发三选一形态质变】', '[Next Lv: Choose 1 of 3 Morphs] '],
+    ['可叠·递减', 'Stackable'], ['满级被动组合升级', 'Max Passive Combo+'], ['组合超频·递减', 'Fusion+'],
+    ['被动槽 ', 'Passive Slot '], ['锁定下级', 'Lock Next'], ['★已锁定', '★ Locked'],
+    // All 24 Weapons (exact GAME_DATA.WEAPONS names)
+    ['脉冲主炮', 'Pulse Cannon'], ['连锁电弧', 'Chain Arc'], ['环绕光刃', 'Orbit Blades'],
+    ['追踪蜂群', 'Homing Swarm'], ['坍缩黑洞', 'Collapse Blackhole'], ['浮游炮台', 'Float Turret'],
+    ['献祭血刃', 'Blood Reaver'], ['棱镜折射激光', 'Prism Laser'], ['极寒冰核', 'Cryo Core'],
+    ['腐蚀毒炮', 'Venom Spitter'], ['量子光矛', 'Chrono Lance'], ['轨道重炮', 'Gravity Mortar'],
+    ['相位星轮', 'Phase Chakram'], ['聚变霰弹炮', 'Nova Shotgun'], ['电磁狙击枪', 'Rail Sniper'],
+    ['炼狱喷火器', 'Inferno Flamer'], ['特斯拉雷塔', 'Tesla Turret'], ['极寒冻光束', 'Cryo Beam'],
+    ['虚空死神镰', 'Void Scythe'], ['纳米蚀云器', 'Nanite Cloud'], ['离子轨道炮', 'Ion Cannon'],
+    ['等离子星环炮', 'Plasma Nova'], ['圣盾脉冲锤', 'Aegis Hammer'], ['奇点裂解炮', 'Singularity Cannon'],
+    // 48 Passive Upgrades
+    ['超频火力核心', 'Overclock Firepower Core'], ['神经反射加速', 'Neural Reflex Boost'],
+    ['异能共振矩阵', 'Arcane Resonance Matrix'], ['幻影超暴引擎', 'Phantom Crit Engine'],
+    ['超导雷电核心', 'Superconduct Bolt Core'], ['极寒碎冰超载', 'Cryo Shatter Overdrive'],
+    ['量子崩甲协议', 'Quantum Sunder Protocol'], ['纳米修复装甲', 'Nano Repair Armor'],
+    ['多元素共振', 'Multi-Element Resonance'], ['炼狱燃爆核心', 'Inferno Detonate Core'],
+    ['终焉处决协议', 'Final Execute Protocol'], ['力场超频矩阵', 'Field Overclock Matrix'],
+    ['超维贯通核心', 'Hyper-Pierce Core'], ['弑神猎手核心', 'Godslayer Hunter Core'],
+    ['三维超导映射', 'Tri-Stat Mapping'], ['火力护盾熔炉', 'Firepower Shield Forge'],
+    ['剧毒灾厄涂层', 'Venom Plague Coating'], ['猩红撕裂刃口', 'Crimson Rend Edge'],
+    ['超维羁绊核芯', 'Hyper-Bond Core'], ['暗金共鸣核心', 'Unique Resonance Core'],
+    ['相变减伤装甲', 'Phase DR Armor'], ['纳米再生矩阵', 'Nano Regen Matrix'],
+    ['不朽绝境壁垒', 'Immortal Bulwark'], ['相变反震护板', 'Phase Thorns Plate'],
+    ['相位冲刺矩阵', 'Phase Dash Matrix'], ['深渊血盾虹吸', 'Abyssal Blood Siphon'],
+    ['熵减抗性矩阵', 'Entropy Resist Matrix'], ['相变巨盾核心', 'Phase Greatshield Core'],
+    ['力场聚能炮', 'Field Focus Cannon'], ['等离子脉冲盾阵', 'Plasma Pulse Aegis'],
+    ['护盾虹吸矩阵', 'Shield Siphon Matrix'], ['异常过载容器', 'Status Overdrive Vessel'],
+    ['潮油催化矩阵', 'Oil Catalyst Matrix'], ['量子绝对屏障', 'Quantum Absolute Barrier'],
+    ['超载应急协议', 'Overload Failsafe'], ['超频致命棱镜', 'Overclock Lethal Prism'],
+    ['量子护盾再生', 'Quantum Shield Regen'], ['绝对穿甲弹芯', 'Absolute AP Core'],
+    ['元素反伤力场', 'Elemental Thorns Field'], ['元素亲和矩阵', 'Elemental Affinity Matrix'],
+    ['超载狂战脉动', 'Berserk Overload Pulse'], ['弱点析构矩阵', 'Weakpoint Analysis Matrix'],
+    ['超频暴击回响', 'Overclock Crit Echo'], ['召唤同频芯片', 'Summon Sync Chip'],
+    ['量子冷却加速', 'Quantum CDR Boost'], ['黄金超载财阀', 'Golden Overload Tycoon'],
+    ['绝对零度力场', 'Absolute Zero Field'], ['超导反应奇点', 'Superconduct Singularity'],
+    ['伤害与弹幕/频率全面强化', 'DMG, Barrage & Fire Rate Upgraded'], ['【下级触发三选一质变！】', '[Next Lv: 1-of-3 Evolution Choice!]'], ['可叠·递减', 'Stackable · Diminishing'], ['被动槽 ', 'Passive Slots '],
+    // Common Combat & Card Tag Terms
+    ['穿透', 'Pierce'], ['高频', 'Rapid'], ['爆发', 'Burst'], ['单体', 'Single'],
+    ['群攻', 'AoE'], ['持续', 'DoT'], ['减速', 'Slow'], ['控制', 'CC'],
+    ['吸血', 'Leech'], ['反伤', 'Thorns'], ['精英', 'Elite'], ['首领', 'Boss'],
+    ['护甲', 'Armor'], ['生命', 'HP'], ['回复', 'Regen'], ['感电', 'Shock'],
+    ['灼烧', 'Burn'], ['剧毒', 'Poison'], ['中毒', 'Poison'], ['流血', 'Bleed'], ['易伤', 'Vuln'],
+    ['冻结', 'Freeze'], ['虚空', 'Void'], ['衰变', 'Decay'], ['环绕', 'Orbit'], ['反制', 'Counter'],
+    ['中立', 'Neutral'], ['敌对', 'Hostile'], ['攻击时', 'On Hit'], ['击杀时', 'On Kill'], ['暴击时', 'On Crit'],
+    ['冲刺时', 'On Dash'], ['受击时', 'On Hit Taken'], ['元素反应时', 'On Reaction'], ['多重暴击时', 'On Multi-Crit'],
+    ['玻璃大炮', 'Glass Cannon'], ['碎冰爆裂', 'Shatter Burst'], ['攻击', 'Attack'],
+    ['进化', 'Evolve'], ['核心', 'Core'], ['叠加', 'Stack'], ['触发', 'Triggers'],
+    ['造成', 'Deals '], ['提升', 'Boosts '], ['降低', 'Reduces '], ['额外', 'Bonus '],
+    ['敌人', 'Enemies'], ['自动', 'Auto '], ['追踪', 'Homing'], ['分裂', 'Split'],
+    ['爆炸', 'Blast'], ['弹射', 'Bounce'], ['击退', 'Knockback'], ['全屏', 'Screen-wide'],
+    ['无视', 'Ignores '], ['防御', 'DEF'], ['伤害', 'DMG'],
+    // Start & Difficulty & Career
+    ['1. 选择难度：', '1. Difficulty:'], ['2. 选择初始武器（4 选 1）：', '2. Starter Weapon (Pick 1 of 4):'],
+    ['热门融合流派：', 'Featured Fusions:'], ['热门融合流派', 'Featured Fusions'],
+    ['新手直抄', 'Starter Pick'], ['新手首选', 'Starter Pick'], ['3s 预览', '3s Preview'], ['3秒预览', '3s Preview'],
+    ['生涯进度', 'Career Progress'], ['再战', 'Play'], ['局解锁新里程碑', 'more runs for milestone'],
+    ['基准', 'Base '], ['梯度', 'Tier '], ['标准基准曲线', 'Standard Curve'],
+    ['N1 常规', 'N1 Normal'], ['N2 噩梦', 'N2 Nightmare'], ['N3 地狱', 'N3 Hell'],
+    ['N4 深渊', 'N4 Abyss'], ['N5 炼狱', 'N5 Inferno'], ['N6 终末', 'N6 Apocalypse'],
+    ['三围：', 'Stats: '], ['(伤/破甲)', '(DMG/Armor)'], ['(速/暴击)', '(SPD/Crit)'], ['(范围/冷却)', '(AoE/CDR)'],
+    // Cloud Save & Meta & Over
+    ['游客 ID：', 'Guest ID: '], ['· 云版本：', '· Cloud Ver: '], ['本地进度：', 'Local Save: '],
+    ['上次同步：', 'Last Sync: '], ['尚未同步', 'Not synced'],
+    ['检测到多端版本冲突（请选择保留哪一份）', 'Multi-device conflict detected (choose which to keep)'],
+    ['保留本地并覆盖云端', 'Keep Local & Overwrite Cloud'], ['拉取云端覆盖本地', 'Pull Cloud & Overwrite Local'],
+    ['6 位跨设备配对码（免注册 · 10 分钟内一次性有效）', '6-Digit Cross-Device Pairing Code (No signup · 10m one-time)'],
+    ['评分 ', 'Score '], ['（', ' ('], ['）', ')'], ['，', ', '], ['：', ': '], ['。', '. '],
+    ['基因碎片', 'Gene Shards'], ['碎片', 'Shards'],
+    // Build & Pause & AutoRules & Eco
+    ['三围与派生战斗面板', 'Core Stats & Combat Modifiers'], ['总三围与核心派生', 'Core Stats & Modifiers'],
+    ['三维共鸣', 'Tri-Stat Resonance'], ['上限阶位', 'Cap Tier'],
+    ['套装共鸣', 'Set Resonance'], ['暂未激活套装共鸣', 'No Active Set Resonance'], ['暂无激活套装', 'No Active Sets'],
+    ['秘宝与累计加成', 'Relics & Total Bonuses'], ['累计怪物总加成', 'Total Enemy Scaling'],
+    ['累计诅咒', 'Total Curses'], ['试炼印记', 'Trial Marks'],
+    ['当前武器与神器', 'Active Weapons & Artifacts'], ['点击芯片播放', 'Tap chip to play'],
+    ['自动分解设置', 'Auto-Salvage Rules'], ['暗金自动保护', 'Uniques Auto-Protected'],
+    ['击杀后自动进入黑市等待时间', 'Auto-Market Delay After Boss'], ['预选组合目标', 'Target Fusion'],
+    ['智能保留过滤', 'Smart Keep Filter'], ['自动秘宝配置', 'Auto-Relic Rules'],
+    ['绝不分解', 'Never Salvage'], ['自动献祭', 'Auto-Sacrifice'], ['自动选择', 'Auto-Pick'],
+    ['已叠', 'Stacks '], ['层', 'x'], ['件', ' pcs'], ['套', ' set'], ['局', ' runs'], ['秒', 's'], ['分', 'm'],
+    // Core Stats & Tags
+    ['火力', 'FP'], ['迅捷', 'AG'], ['异能', 'EN'], ['联动', 'Synergy'],
+    ['伤害', 'DMG'], ['暴伤', 'CDMG'], ['破甲', 'Sunder'], ['叠火', 'Burn'],
+    ['攻速', 'ASPD'], ['闪避', 'Dodge'], ['暴击', 'Crit'], ['范围', 'AoE'],
+    ['冷却', 'CDR'], ['异常', 'Status'], ['反应', 'React'], ['目标', 'Target'],
+    ['减伤', 'DR'], ['护盾', 'Shield'], ['掉宝', 'Loot'], ['金币', 'Gold'],
+    ['弹道', 'Proj'], ['射线', 'Beam'], ['近战', 'Melee'], ['召唤', 'Summon'],
+    ['连锁', 'Chain'], ['冰冻', 'Frost'], ['火焰', 'Fire'], ['雷电', 'Bolt'],
+    ['暗金', 'Uniques'], ['武器', 'Weapon'], ['被动', 'Passive'], ['秘宝', 'Relic'],
+    ['成就总览', 'Achievements'], ['首战待破', 'First Record Open'], ['诊断', 'Tip'],
+    ['下局冲刺', 'Next Goal'], ['初露锋芒', 'Rising Star'], ['单局击杀', 'Run Kills'],
+    ['开局期', 'Early'], ['中期', 'Mid'], ['后期', 'Late'], ['终局', 'Endgame'],
+    ['武库', 'Armory'], ['连斩峰值', 'Peak Streak'], ['暗金守护', 'Vault'], ['破纪录', 'Record'],
+    ['级构筑', '-Tier'], ['最长', 'Best'], ['返回', 'Back'], ['常规', 'Normal'], ['噩梦', 'Nightmare'], ['地狱', 'Hell'],
+    ['轻点卡片即选', 'Tap card to pick'], ['移速', 'SPD'], ['高风险秘宝', 'High-Risk Relic'],
+    ['锁定下级', 'Lock Next'], ['已锁定', 'Locked'], ['黑名单', 'Banned'], ['封印', 'Banish'],
+    ['优先', 'Priority'], ['代价', 'Cost'], ['回报', 'Reward'], ['神器 3s', 'Artifact 3s'],
+    ['毒', 'Poison'], ['冻', 'Frost'], ['燃', 'Burn'], ['灼', 'Burn'], ['电', 'Shock'], ['减', 'DR'], ['闪', 'Dodge']
+  ];
+  let _allOvSyncing = false;
+  function _translateOverlayText(s) {
+    if (!s || !/[\u4e00-\u9fff]/.test(s)) return s;
+    let out = _translateEcoText(s);
+    if (!/[\u4e00-\u9fff]/.test(out)) return out;
+    for (let i = 0; i < _EN_DICT_PAIRS.length; i++) {
+      const pair = _EN_DICT_PAIRS[i];
+      if (out.indexOf(pair[0]) !== -1) out = out.split(pair[0]).join(pair[1]);
+    }
+    if (/[\u4e00-\u9fff]/.test(out)) {
+      // Anti-fragment fallback: clean remaining untagged CJK without leaving broken punctuation shards
+      out = out
+        .replace(/[\u4e00-\u9fff、，。；：！？【】《》「」]+/g, ' ')
+        .replace(/\s{2,}/g, ' ')
+        .replace(/^[\s:;,/·•\-]+/, '')
+        .replace(/[\s:;,/·•\-]+$/, '')
+        .replace(/\s*([,.:;)\]])/g, '$1')
+        .replace(/[,;]\s*[,;]+/g, ', ')
+        .trim();
+      const asciiWords = (out.match(/[A-Za-z]{2,}/g) || []).length;
+      if (!out || asciiWords === 0 || /^[:;,/]/.test(out) || /DMG\/$/.test(out) || /^Weapon:\s*[^A-Za-z]*$/.test(out) || /^\s*(?:DMG|HP|SPD|Crit)\s*$/i.test(out)) {
+        out = 'Combat Upgrade · Enhances weapon power & synergy';
+      }
+    }
+    // R392 [红队·减法] ISS-R390-2: strip empty brackets and restore space between units/terms
+    out = out
+      .replace(/\[\s*\]/g, '')
+      .replace(/(\d+(?:px|%|s|m))([A-Z])/g, '$1 $2')
+      .replace(/([a-z]{2,})([A-Z][a-z])/g, '$1 $2')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    return out;
+  }
+  function _syncAllOverlaysEn(toEn) {
+    if (_allOvSyncing) return;
+    _allOvSyncing = true;
+    try {
+      for (let i = 0; i < _ALL_OVERLAY_IDS.length; i++) {
+        const root = _i18nGetEl(_ALL_OVERLAY_IDS[i]);
+        if (!root) continue;
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        let node;
+        if (!toEn) {
+          while ((node = walker.nextNode())) {
+            if (node.__svOvOrigZh != null) {
+              node.nodeValue = node.__svOvOrigZh;
+              delete node.__svOvOrigZh;
+            }
+          }
+          continue;
+        }
+        while ((node = walker.nextNode())) {
+          const par = node.parentElement;
+          if (!par) continue;
+          if (par.closest && par.closest('#svLangToggleStart, #svLangTogglePause')) continue;
+          const orig = node.nodeValue;
+          if (!orig || !/[\u4e00-\u9fff]/.test(orig)) continue;
+          const next = _translateOverlayText(orig);
+          if (next !== orig) {
+            if (node.__svOvOrigZh == null) node.__svOvOrigZh = orig;
+            node.nodeValue = next;
+          }
+        }
+      }
+    } finally {
+      _allOvSyncing = false;
+    }
+  }
+
+  function _syncArtBadgeLang() {
+    try { if (typeof window.__svUpdateArtBadge === 'function') window.__svUpdateArtBadge(); } catch (_) {}
+  }
   function setLang(lang) {
     const next = lang === 'en' ? 'en' : 'zh';
     try { localStorage.setItem(STORAGE_KEY, next); } catch (_) {}
-    return applyLang(next);
+    const r = applyLang(next); _syncArtBadgeLang(); return r;
   }
 
   function toggleLang() {
@@ -706,7 +1071,7 @@
   }
 
   function ensureStyleAndButtons() {
-    if (!document.getElementById('svI18nCss')) {
+    if (!_i18nGetEl('svI18nCss')) {
       const st = document.createElement('style');
       st.id = 'svI18nCss';
       st.textContent = [
@@ -715,20 +1080,21 @@
         '#pauseOverlay .panel-sm > div:first-child > div:last-child { flex-wrap: wrap !important; justify-content: flex-end !important; max-width: 100% !important; }',
         '#pauseOverlay .panel, #pauseOverlay .panel-sm { overflow-x: clip !important; width: min(520px, calc(100vw - 20px)) !important; max-width: calc(100vw - 20px) !important; box-sizing: border-box !important; } #pauseOverlay .panel > *, #pauseOverlay .panel-sm > * { min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important; }',
         '#pauseOverlay #pauseBuildPanel { max-width: 100% !important; overflow-x: hidden !important; box-sizing: border-box !important; }',
-        '#levelOverlay #btnLvAutoPick, #levelOverlay #btnLvReroll, #levelOverlay .ui-detail-toggle, #levelOverlay #btnLvQuickClose { min-height: 44px !important; min-width: 44px !important; padding: 6px 11px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; box-sizing: border-box !important; }'
+        'html body #hud #btnBuild, html body #btnBuild { min-width: 44px !important; min-height: 44px !important; box-sizing: border-box !important; }',
+        '#autoRulesOverlay #btnCloseAutoRules, #levelOverlay #btnLvAutoPick, #levelOverlay #btnLvReroll, #levelOverlay .ui-detail-toggle, #levelOverlay #btnLvQuickClose { min-height: 44px !important; min-width: 44px !important; padding: 6px 11px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; box-sizing: border-box !important; }'
       ].join('\n');
       (document.head || document.documentElement).appendChild(st);
     }
 
-    if (!document.getElementById('svLangToggleStart')) {
-      const tutBtn = document.getElementById('btnStartReplayTut');
+    if (!_i18nGetEl('svLangToggleStart')) {
+      const tutBtn = _i18nGetEl('btnStartReplayTut');
       if (tutBtn && tutBtn.parentElement) {
         tutBtn.parentElement.insertBefore(makeToggleBtn('svLangToggleStart'), tutBtn.nextSibling);
       }
     }
 
-    if (!document.getElementById('svLangTogglePause')) {
-      const pauseTut = document.getElementById('btnPauseReplayTut');
+    if (!_i18nGetEl('svLangTogglePause')) {
+      const pauseTut = _i18nGetEl('btnPauseReplayTut');
       if (pauseTut && pauseTut.parentElement) {
         pauseTut.parentElement.insertBefore(makeToggleBtn('svLangTogglePause'), pauseTut.nextSibling);
       }
@@ -740,12 +1106,31 @@
 
   function bindOverlaySync() {
     if (typeof window.__svObserveDom !== 'function') return;
-    ['pauseOverlay', 'overOverlay', 'metaOverlay', 'buildOverlay', 'marketOverlay', 'cloudSaveOverlay', 'tutRoot', 'levelOverlay', 'curseOverlay', 'relicOverlay', 'challengeOverlay', 'archiveOverlay'].forEach(function (oid) {
-      const el = document.getElementById(oid);
+    ['ecoBody', 'autoRulesBody', 'buildBody', 'pauseBuildPanel', 'cloudSaveStatusBox', 'overStats', 'lvChoices', 'lvPlanBox'].forEach(function (bid) {
+      const bEl = _i18nGetEl(bid);
+      if (!bEl) return;
+      window.__svObserveDom(bEl, { childList: true, subtree: bid === 'lvChoices' || bid === 'lvPlanBox' }, function () {
+        if (currentLang === 'en') {
+          if (bid === 'ecoBody') _syncEcoBodyLang(true);
+          _syncAllOverlaysEn(true);
+        }
+      });
+    });
+    const lvPanel = document.querySelector('#levelOverlay .panel');
+    if (lvPanel) {
+      window.__svObserveDom(lvPanel, { childList: true }, function () {
+        if (currentLang === 'en') _syncAllOverlaysEn(true);
+      });
+    }
+    ['pauseOverlay', 'overOverlay', 'metaOverlay', 'buildOverlay', 'marketOverlay', 'cloudSaveOverlay', 'tutRoot', 'levelOverlay', 'curseOverlay', 'relicOverlay', 'challengeOverlay', 'archiveOverlay', 'ecoOverlay', 'autoRulesOverlay'].forEach(function (oid) {
+      const el = _i18nGetEl(oid);
       if (!el) return;
       window.__svObserveDom(el, { attributes: true, attributeFilter: ['class'] }, function () {
         if (currentLang === 'en' && el.classList.contains('show')) {
           applyLang('en');
+          if (oid === 'levelOverlay') {
+            setTimeout(function () { if (currentLang === 'en' && el.classList.contains('show')) _syncAllOverlaysEn(true); }, 60);
+          }
         }
       });
     });
@@ -763,6 +1148,7 @@
   }
 
   window.__svI18n = {
+    translateText: _translateOverlayText,
     ready: true,
     getLang: function () { return currentLang; },
     setLang: setLang,
