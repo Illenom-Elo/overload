@@ -471,8 +471,221 @@ const gate7Pass = (
   maxUgPrimCluster < 5
 );
 
+// --- Gate 8 (Regional Set Overhaul): 100% Boss Regional Set Drop + 2/4/6 Thresholds + Unified UI ---
+const allRegions7 = [
+  'northern_frost', 'celtic_mists', 'mediterranean_hades',
+  'ancient_cradle', 'yomi_hyakki', 'mesoamerica_eclipse', 'rlyeh_abyss'
+];
+const regionSetsMap = eqCtx.DD_SET_BY_ID || eqCtx.DD_REGION_SETS || {};
+const regionSetIdsByRegion = {};
+for (const [sid, sdef] of Object.entries(regionSetsMap)) {
+  if (!sdef || !sdef.region) continue;
+  if (!regionSetIdsByRegion[sdef.region]) regionSetIdsByRegion[sdef.region] = new Set();
+  regionSetIdsByRegion[sdef.region].add(sid);
+}
+let bossRollTotal = 0;
+let bossRollValidRegionSet = 0;
+let bossRollCrossRegion = 0;
+let bossRollNullSet = 0;
+if (typeof eqCtx.rollLootDrop === 'function') {
+  let seed = 1337;
+  const detRng = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (const reg of allRegions7) {
+    const allowed = regionSetIdsByRegion[reg] || new Set();
+    for (let k = 0; k < 10; k++) {
+      bossRollTotal++;
+      const rolled = eqCtx.rollLootDrop(reg, 'boss', null, detRng);
+      const itemObj = (rolled && typeof rolled === 'object') ? rolled : (eqCtx.DD_EQUIP_BY_ID && eqCtx.DD_EQUIP_BY_ID[rolled]);
+      const sid = itemObj && (itemObj.setId || itemObj.infusedSetId);
+      if (!sid) bossRollNullSet++;
+      else if (allowed.has(sid)) bossRollValidRegionSet++;
+      else bossRollCrossRegion++;
+    }
+  }
+}
+
+let tier4ActivatesSetProc = false;
+let tier6ActivatesUltimate = false;
+let testedSetId = '';
+if (typeof eqCtx.computeEquipmentBonuses === 'function') {
+  const nfSets = Array.from(regionSetIdsByRegion.northern_frost || []);
+  testedSetId = nfSets[0] || Object.keys(regionSetsMap)[0] || '';
+  if (testedSetId) {
+    const slots6 = ['weapon_l', 'weapon_r', 'hat', 'clothes', 'pants', 'shoes'];
+    const baseEq = (eqCtx.DD_EQUIPMENT || []).find(e => e && e.id) || { id: 'northern_frost_eq_01', stats: { dmg: 5 } };
+    const mkMap = (n) => {
+      const m = {};
+      for (let i = 0; i < n; i++) {
+        m[slots6[i]] = Object.assign({}, baseEq, { id: baseEq.id + '_g8_' + i, slot: slots6[i], setId: testedSetId });
+      }
+      return m;
+    };
+    const b4 = eqCtx.computeEquipmentBonuses(mkMap(4));
+    const b6 = eqCtx.computeEquipmentBonuses(mkMap(6));
+    tier4ActivatesSetProc = Boolean(b4 && Array.isArray(b4.setProcs) && b4.setProcs.length >= 1);
+    tier6ActivatesUltimate = Boolean(b6 && Array.isArray(b6.set8Effects) && b6.set8Effects.length >= 1);
+  }
+}
+
+const stale8pcUiHits = [];
+const stale8pcRe = /(?:8\s*件套|8\s*件终极|2\s*\/\s*4\s*\/\s*6\s*\/\s*8|8-?pc\s*(?:ultimate|set|bonus))/gi;
+for (const f of ddJsFiles) {
+  if (f.endsWith('.bundle.js')) continue;
+  const txt = fs.readFileSync(path.join(DD, f), 'utf8');
+  const m = txt.match(stale8pcRe);
+  if (m) stale8pcUiHits.push({ file: path.basename(f), sample: m.slice(0, 3) });
+}
+const gate8Pass = (
+  bossRollTotal === 70 &&
+  bossRollValidRegionSet === 70 &&
+  bossRollCrossRegion === 0 &&
+  bossRollNullSet === 0 &&
+  tier4ActivatesSetProc &&
+  tier6ActivatesUltimate &&
+  stale8pcUiHits.length === 0
+);
+
+// --- Gate 9 (Minimalist Depth): Enemy Intent + Elite/Boss Break Shield (Normal=0, Elite=2, Boss=3) ---
+let g9NormalShield = -1;
+let g9EliteShield = -1;
+let g9BossShield = -1;
+let g9HasIntent = false;
+let g9BreakStunAndVulnOk = false;
+let g9BreakRecoveryOk = false;
+let g9Err = '';
+try {
+  const cCtx = {
+    window: {},
+    console: { log() {}, warn() {}, error() {} },
+    Math,
+    Date,
+    setTimeout,
+    clearTimeout,
+  };
+  cCtx.globalThis = cCtx;
+  cCtx.window = cCtx;
+  const loadIn = (rel) => {
+    const fp = path.join(DD, rel);
+    if (fs.existsSync(fp)) vm.runInNewContext(fs.readFileSync(fp, 'utf8'), cCtx);
+  };
+  loadIn('dd_regions.js');
+  loadIn('dd_reactions.js');
+  loadIn('dd_heroes_db.js');
+  loadIn('dd_equipment_db.js');
+  loadIn('dd_monsters_db.js');
+  loadIn('dd_combat_engine.js');
+  const DDC = cCtx.DDCombat;
+  const heroes4 = (cCtx.DD_HEROES || []).slice(0, 4);
+  const mons = cCtx.DD_MONSTERS || [];
+  const normM = mons.find(m => m && m.tier === 'normal');
+  const eliteM = mons.find(m => m && m.tier === 'elite');
+  const bossM = mons.find(m => m && m.tier === 'boss');
+  if (DDC && typeof DDC.createCombatState === 'function' && heroes4.length === 4 && normM && eliteM && bossM) {
+    const st = DDC.createCombatState({ heroesCfg: heroes4, enemyTemplates: [normM, eliteM], seed: 2026 });
+    const stBoss = DDC.createCombatState({ heroesCfg: heroes4, enemyTemplates: [bossM], seed: 2027 });
+    const eNorm = st.enemies.find(e => e && e.tier === 'normal');
+    const eElite = st.enemies.find(e => e && e.tier === 'elite');
+    const eBoss = stBoss.enemies.find(e => e && e.tier === 'boss');
+    g9NormalShield = Number(eNorm && eNorm.breakShieldMax);
+    g9EliteShield = Number(eElite && eElite.breakShieldMax);
+    g9BossShield = Number(eBoss && eBoss.breakShieldMax);
+    g9HasIntent = st.enemies.every(e => e && !e.dead && e.nextIntent && typeof e.nextIntent === 'object');
+    // Test shaving Elite breakShield to 0 -> triggers stun + +25% vuln, and recovers
+    if (eElite && g9EliteShield === 2) {
+      const actor = st.heroes[0];
+      const _resEntries = Object.entries(eElite.res || {}).filter(([, v]) => typeof v === 'number').sort((a, b) => a[1] - b[1]);
+      const weakElem = (_resEntries.length && _resEntries[0][1] <= 25) ? _resEntries[0][0] : 'burn';
+      if (eElite.res && (typeof eElite.res[weakElem] !== 'number' || eElite.res[weakElem] > 25)) eElite.res[weakElem] = 20;
+      const probeSk = {
+        id: 'g9_break_probe',
+        name: '破防探针',
+        type: 'attack',
+        dmgMul: 0.35,
+        acc: 200,
+        elem: weakElem,
+        fromRanks: [1, 2, 3, 4],
+        targetRanks: [1, 2, 3, 4],
+        effects: []
+      };
+      DDC.executeSkill(st, actor, probeSk, eElite.uid);
+      DDC.executeSkill(st, actor, probeSk, eElite.uid);
+      const isBroken = Boolean(eElite.isBroken || eElite.broken || (eElite.breakShield === 0 && (eElite.stunned || eElite.breakStunned || (Array.isArray(eElite.statuses) && eElite.statuses.some(s => /stun|break|vuln/i.test(String(s && (s.type || s.id || ''))))))));
+      const hasVuln = Boolean(eElite.isBroken || 
+        Number(eElite.breakVulnPct || eElite.vulnPct || 0) >= 25 ||
+        (Array.isArray(eElite.mods) && eElite.mods.some(m => m && /vuln|break|dmgTaken/i.test(String(m.stat || m.tag || m.id || '')) && Number(m.val || 0) >= 25)) ||
+        (Array.isArray(eElite.statuses) && eElite.statuses.some(s => s && /break|vuln/i.test(String(s.type || s.id || ''))))
+      );
+      g9BreakStunAndVulnOk = isBroken && hasVuln;
+      // Tick broken enemy's turn to verify Break stun skip + shield recovery
+      if (typeof DDC.processTurnStart === 'function') {
+        DDC.processTurnStart(st, eElite);
+      } else if (typeof DDC.startTurn === 'function') {
+        DDC.startTurn(st, eElite);
+      }
+      g9BreakRecoveryOk = Number(eElite.breakShield) === g9EliteShield && !eElite.isBroken;
+    }
+  }
+} catch (err) {
+  g9Err = String(err && err.message || err);
+}
+const gate9Pass = (
+  g9NormalShield === 0 &&
+  g9EliteShield === 2 &&
+  g9BossShield === 3 &&
+  g9HasIntent &&
+  g9BreakStunAndVulnOk &&
+  g9BreakRecoveryOk
+);
+
+// --- Gate 10 (Regional Set 2pc Soul Mechs & combat:set_proc Bidirectional Wiring) ---
+const regSetsList = Array.isArray(eqCtx.DD_SETS) ? eqCtx.DD_SETS : Object.values(eqCtx.DD_SET_BY_ID || {});
+let set2pcTotal = regSetsList.length;
+let set2pcWithMech = 0;
+let set2pcMissingEn = 0;
+const set2pcSigs = new Set();
+const setMechsPath = path.join(DD, 'dd_set_mechs.js');
+const setMechsSrc = fs.existsSync(setMechsPath) ? fs.readFileSync(setMechsPath, 'utf8') : '';
+const combatEngSrc = fs.readFileSync(path.join(DD, 'dd_combat_engine.js'), 'utf8');
+const combatHudSrc = fs.readFileSync(path.join(DD, 'dd_app_combat_hud.js'), 'utf8');
+const set2pcMap = eqCtx.DD_REGIONAL_SET_2P_PROCS || eqCtx.DD_SET_2PC_MECHS || (eqCtx.DDSetMechs && eqCtx.DDSetMechs.SET_2PC_MECHS) || {};
+
+for (const s of regSetsList) {
+  if (!s || !s.id) continue;
+  const m2 = s.setProc2 || s.b2Mech || s.soul2pc || s.mech2pc || set2pcMap[s.id];
+  const hasDescZh = Boolean((m2 && (m2.descZh || m2.zh || m2.desc)) || (s.b2 && (s.b2.mechZh || s.b2.descZh)));
+  const hasDescEn = Boolean((m2 && (m2.descEn || m2.en || m2.en_desc)) || (s.b2 && (s.b2.mechEn || s.b2.descEn)));
+  const idOrCode = String((m2 && (m2.id || m2.type || m2.descZh || m2.zh)) || (s.b2 && (s.b2.mechId || s.b2.mechZh)) || '').trim();
+  const wiredInEngine = setMechsSrc.includes(s.id) || combatEngSrc.includes(s.id);
+  if (idOrCode && hasDescZh && wiredInEngine) {
+    set2pcWithMech++;
+    set2pcSigs.add(idOrCode);
+  }
+  if (!hasDescEn) set2pcMissingEn++;
+}
+
+const setProcEmitted = /emit\s*\(\s*['"]combat:set_proc['"]/.test(combatEngSrc) || /emit\s*\(\s*['"]combat:set_proc['"]/.test(setMechsSrc);
+let setProcListened = /on\s*\(\s*['"]combat:set_proc['"]/.test(combatHudSrc);
+if (!setProcListened) {
+  for (const f of ddJsFiles) {
+    if (f.endsWith('.bundle.js')) continue;
+    const t = fs.readFileSync(path.join(DD, f), 'utf8');
+    if (/on\s*\(\s*['"]combat:set_proc['"]/.test(t)) { setProcListened = true; break; }
+  }
+}
+const setProcNoFalseCritVignette = !/combat:set_proc[\s\S]{0,400}crit-vignette/.test(combatHudSrc);
+
+const gate10Pass = (
+  set2pcTotal === 21 &&
+  set2pcWithMech === 21 &&
+  set2pcSigs.size >= 18 &&
+  set2pcMissingEn === 0 &&
+  setProcEmitted &&
+  setProcListened &&
+  setProcNoFalseCritVignette
+);
+
 const report = {
-  passed: gate1Pass && gate2Pass && gate3Pass && gate4Pass && gate5Pass && gate6Pass && gate7Pass,
+  passed: gate1Pass && gate2Pass && gate3Pass && gate4Pass && gate5Pass && gate6Pass && gate7Pass && gate8Pass && gate9Pass && gate10Pass,
   strict: process.argv.includes('--strict'),
   gate1_icon_zero_emoji: {
     pass: gate1Pass,
@@ -520,6 +733,37 @@ const report = {
     hasCritHealWiring,
     hasShieldVfxWiring,
     hasHotTickWiring,
+  },
+  gate10_21sets_2pc_soul_mechs_and_set_proc_event: {
+    pass: gate10Pass,
+    set2pcTotal,
+    set2pcWithMech,
+    unique2pcSigs: set2pcSigs.size,
+    set2pcMissingEn,
+    setProcEmitted,
+    setProcListened,
+    setProcNoFalseCritVignette,
+  },
+  gate9_enemy_intent_and_break_mechanics: {
+    pass: gate9Pass,
+    normalShieldMax: g9NormalShield,
+    eliteShieldMax: g9EliteShield,
+    bossShieldMax: g9BossShield,
+    hasNextIntent: g9HasIntent,
+    breakStunAndVulnOk: g9BreakStunAndVulnOk,
+    breakRecoveryOk: g9BreakRecoveryOk,
+    error: g9Err,
+  },
+  gate8_regional_set_246_drop_and_threshold: {
+    pass: gate8Pass,
+    bossRollTotal,
+    bossRollValidRegionSet,
+    bossRollCrossRegion,
+    bossRollNullSet,
+    testedSetId,
+    tier4ActivatesSetProc,
+    tier6ActivatesUltimate,
+    stale8pcUiHits,
   },
   gate7_boss_equipment_anti_homogenization: {
     pass: gate7Pass,

@@ -395,6 +395,7 @@
       window.addEventListener('pagehide', _cleanupCoach);
 
       render();
+    if ((window.DDEvents || window.DDEventBus) && typeof (window.DDEvents || window.DDEventBus).on === 'function') { (window.DDEvents || window.DDEventBus).on('sanctuary:lang_change', function () { try { render(); } catch (_) {} }); }
     } catch (_) {}
   }
 

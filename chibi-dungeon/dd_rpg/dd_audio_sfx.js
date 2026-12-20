@@ -211,6 +211,7 @@
     bounty_complete: function () { tone(587.33, 587.33, 0.13, 'triangle', 0.15, 0); tone(783.99, 783.99, 0.14, 'triangle', 0.16, 0.08); tone(1174.66, 1567.98, 0.26, 'sine', 0.17, 0.16); },
     shield_block:    function () { tone(1180, 840, 0.14, 'triangle', 0.17, 0); tone(185, 92, 0.13, 'sawtooth', 0.16, 0.01); tone(1560, 1240, 0.11, 'sine', 0.10, 0.02); playImpactNoiseSynth(0.75); },
     armor_break:     function () { tone(1280, 260, 0.16, 'sawtooth', 0.20, 0); tone(420, 110, 0.18, 'square', 0.14, 0.03); },
+    break_shatter:   function () { tone(1560, 420, 0.15, 'triangle', 0.22, 0); tone(2093, 880, 0.12, 'sine', 0.16, 0.02); tone(160, 52, 0.24, 'sawtooth', 0.24, 0.01); playImpactNoiseSynth(1.25); },
     bleed:           function () { tone(260, 130, 0.14, 'sawtooth', 0.13, 0); },
     blight:          function () { tone(340, 560, 0.10, 'triangle', 0.12, 0); tone(520, 210, 0.14, 'sine', 0.12, 0.06); },
     stun:            function () { tone(920, 660, 0.14, 'sine', 0.14, 0); tone(660, 520, 0.12, 'triangle', 0.11, 0.06); },
@@ -233,7 +234,11 @@
     reaction_thermal:  function () { tone(330, 880, 0.16, 'sawtooth', 0.17, 0); tone(659.25, 1318.5, 0.18, 'triangle', 0.16, 0.04); tone(140, 62, 0.20, 'triangle', 0.18, 0.02); playImpactNoiseSynth(1.15); },
     reaction_arcane:   function () { tone(293.66, 587.33, 0.18, 'sine', 0.16, 0); tone(440.0, 880.0, 0.20, 'triangle', 0.15, 0.05); tone(110.0, 73.42, 0.24, 'sine', 0.18, 0.02); },
     boss_charge_warn:  function () { tone(146.83, 293.66, 0.26, 'sawtooth', 0.20, 0); tone(155.56, 311.13, 0.26, 'square', 0.13, 0.05); tone(73.42, 55.0, 0.32, 'triangle', 0.22, 0.10); },
-    lethal_execute:    function () { tone(784.0, 220.0, 0.18, 'sawtooth', 0.22, 0); tone(1046.5, 1567.98, 0.22, 'triangle', 0.16, 0.05); tone(82.41, 41.2, 0.28, 'triangle', 0.24, 0.02); playImpactNoiseSynth(1.5); }
+    lethal_execute:    function () { tone(784.0, 220.0, 0.18, 'sawtooth', 0.22, 0); tone(1046.5, 1567.98, 0.22, 'triangle', 0.16, 0.05); tone(82.41, 41.2, 0.28, 'triangle', 0.24, 0.02); playImpactNoiseSynth(1.5); },
+    break_chip:        function () { tone(1280.0, 740.0, 0.08, 'triangle', 0.16, 0); tone(1920.0, 1480.0, 0.06, 'sine', 0.10, 0.02); playImpactNoiseSynth(0.8); },
+    set_proc_2:        function () { tone(523.25, 523.25, 0.11, 'triangle', 0.13, 0); tone(783.99, 783.99, 0.16, 'sine', 0.14, 0.05); },
+    set_proc_4:        function () { tone(587.33, 587.33, 0.10, 'triangle', 0.13, 0); tone(880.0, 880.0, 0.12, 'sine', 0.14, 0.045); tone(1174.66, 1174.66, 0.18, 'sine', 0.15, 0.09); },
+    set_proc_6:        function () { tone(659.25, 659.25, 0.10, 'triangle', 0.14, 0); tone(987.77, 987.77, 0.11, 'sine', 0.14, 0.04); tone(1318.51, 1318.51, 0.14, 'sine', 0.15, 0.08); tone(1975.53, 1975.53, 0.22, 'sine', 0.16, 0.12); }
   };
 
   function resolveAudioCueForLog(msg) {
@@ -242,6 +247,7 @@
     if (/蓄力|预告|Telegraph|意图/i.test(m)) return 'telegraph_warn';
     if (/共鸣爆发|元素反应|Resonance|Reaction/i.test(m)) return 'resonance_burst';
     if (/悬赏完成|Bounty Complete/i.test(m)) return 'bounty_complete';
+    if (/破防|BREAK!/i.test(m)) return 'break_shatter';
     if (/破甲|易伤|护盾破碎|Armor Break|Vuln/i.test(m)) return 'armor_break';
     if (/流血|Bleed/i.test(m)) return 'bleed';
     if (/瘟疫|中毒|腐蚀|Blight/i.test(m)) return 'blight';
@@ -426,6 +432,16 @@
           }
         });
         global.DDEvents.on('combat:boss_charge_warn', function () { playSfx('boss_charge_warn'); });
+        global.DDEvents.on('combat:break_chip', function (ev) {
+          if (ev && ev.broken) playSfx('break_shatter', { gainScale: 1.05 });
+          else playSfx('break_chip', { gainScale: 0.90 });
+        });
+        global.DDEvents.on('combat:set_proc', function (ev) {
+          var tier = Number((ev && (ev.tier || ev.pieceCount || ev.pieces)) || 2);
+          if (tier >= 6) playSfx('set_proc_6', { gainScale: 0.92 });
+          else if (tier >= 4) playSfx('set_proc_4', { gainScale: 0.85 });
+          else playSfx('set_proc_2', { gainScale: 0.78 });
+        });
         global.DDEvents.on('combat:lethal_kill', function () { playSfx('lethal_execute'); });
         global.DDEvents.on('combat:reaction:triple', function (ev) {
           var _sel = selectCombatAudioCue('reaction_triple', ev);
@@ -449,6 +465,11 @@
         global.DDEvents.on('combat:virtue_rally', function () { playSfx('virtue_chime'); });
         global.DDEvents.on('combat:encounter_surprise', function (ev) { playSfx(ev && ev.ambushed ? 'affliction_toll' : 'virtue_chime'); });
         global.DDEvents.on('combat:trinket_proc', function () { playSfx('virtue_chime', { gainScale: 0.72 }); });
+    global.DDEvents.on('combat:bomb_detonated', function () { playSfx('bomb_detonate'); });
+    global.DDEvents.on('combat:boss_unique_mech', function () { playSfx('boss_unique_mech'); });
+    global.DDEvents.on('combat:stage2_awaken', function () { playSfx('stage2_awaken'); });
+    global.DDEvents.on('combat:tile_zone_triggered', function () { playSfx('tile_zone_trigger'); });
+    global.DDEvents.on('combat:stance_changed', function () { playSfx('unit_link_bind', { gainScale: 0.88 }); });
         global.DDEvents.on('log:add', function (ev) {
           var cue = resolveAudioCueForLog(ev && ev.msg);
           if (cue) playSfx(cue);

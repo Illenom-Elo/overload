@@ -152,27 +152,27 @@
   }
   // M1-Card2: 21 Regional Set Procs (activated at 6-piece, strictly isolated from B1 hero resources)
   const DD_REGIONAL_SET_PROCS = {
-    set_nf_ragnarok:  { id: 'proc_nf_ragnarok',  hook: 'on_hit',        tier: 6, zh: '命中冻结目标获+3护盾(每回合1次)', en: "Hitting a Frozen target grants +3 Shield (1/turn)" },
-    set_nf_blackwood: { id: 'proc_nf_blackwood', hook: 'on_kill',       tier: 6, zh: '击杀回4生命并减压2(每回合1次)', en: "On kill: heal 4 HP and relieve 2 Stress (1/turn)" },
-    set_nf_rune:      { id: 'proc_nf_rune',      hook: 'on_reaction',   tier: 6, zh: '触发反应获速度+1(2回合)', en: "Triggering a Reaction grants +1 SPD (2 turns)" },
-    set_cm_balor:     { id: 'proc_cm_balor',     hook: 'on_attack_pre', tier: 6, zh: '对衰变/标记目标增伤+8%', en: "+8% DMG vs Cursed or Marked targets" },
-    set_cm_druid:     { id: 'proc_cm_druid',     hook: 'on_turn_start', tier: 6, zh: '回合初若受伤自动回2生命', en: "At turn start, if injured, auto-heal 2 HP" },
-    set_cm_unseelie:  { id: 'proc_cm_unseelie',  hook: 'on_hit',        tier: 6, zh: '暴击或命中流血目标闪避+5(1回合)', en: "Crit or hitting a Bleeding target grants +5 DODGE (1 turn)" },
-    set_mh_olympus:   { id: 'proc_mh_olympus',   hook: 'on_hurt',       tier: 6, zh: '受击护甲+4%，生命≤60%时架起1回合反击(2回合冷却)', en: "When hit: +4% PROT; at <=60% HP gain 1-turn Riposte (2-turn CD)" },
-    set_mh_duat:      { id: 'proc_mh_duat',      hook: 'on_turn_start', tier: 6, zh: '回合初获+3圣盾', en: "At turn start, gain +3 Aegis Shield" },
-    set_mh_styx:      { id: 'proc_mh_styx',      hook: 'on_attack_pre', tier: 6, zh: '对标记目标额外增伤+10%', en: "+10% bonus DMG vs Marked targets" },
-    set_ac_babylon:   { id: 'proc_ac_babylon',   hook: 'on_reaction',   tier: 6, zh: '触发反应全队每员减压3点', en: "Triggering a Reaction relieves 3 Stress for all allies" },
-    set_ac_asura:     { id: 'proc_ac_asura',     hook: 'on_hit',        tier: 6, zh: '命中灼烧目标附加3点穿甲业火', en: "Hitting a Burning target deals +3 armor-piercing Karmic Fire DMG" },
-    set_ac_naga:      { id: 'proc_ac_naga',      hook: 'on_hit',        tier: 6, zh: '命中中毒目标降敌命中-5(1回合)', en: "Hitting a Poisoned target inflicts -5 ACC (1 turn)" },
-    set_yh_orochi:    { id: 'proc_yh_orochi',    hook: 'on_kill',       tier: 6, zh: '击杀获暴击+6%(2回合)', en: "On kill: gain +6% CRIT (2 turns)" },
-    set_yh_kitsune:   { id: 'proc_yh_kitsune',   hook: 'on_hurt',       tier: 6, zh: '受击降攻击者命中-5(1回合)', en: "When hit: inflict -5 ACC on attacker (1 turn)" },
-    set_yh_raijin:    { id: 'proc_yh_raijin',    hook: 'on_reaction',   tier: 6, zh: '触发反应获伤害+6%(2回合)', en: "Triggering a Reaction grants +6% DMG (2 turns)" },
-    set_me_bloodsun:  { id: 'proc_me_bloodsun',  hook: 'on_hit',        tier: 6, zh: '命中流血目标回复3生命', en: "Hitting a Bleeding target restores 3 HP" },
-    set_me_mirror:    { id: 'proc_me_mirror',    hook: 'on_attack_pre', tier: 6, zh: '低光照(<=50)额外增伤+10%', en: "+10% bonus DMG at Low Torch (<=50)" },
-    set_me_jade:      { id: 'proc_me_jade',      hook: 'on_turn_start', tier: 6, zh: '回合初若有压力自动减压2', en: "At turn start, if Stressed, auto-relieve 2 Stress" },
-    set_ra_cthulhu:   { id: 'proc_ra_cthulhu',   hook: 'on_reaction',   tier: 6, zh: '触发反应附加目标1回合易伤', en: "Triggering a Reaction inflicts Vulnerable (1 turn)" },
-    set_ra_hastur:    { id: 'proc_ra_hastur',    hook: 'on_attack_pre', tier: 6, zh: '对减益/衰变目标额外增伤+8%', en: "+8% bonus DMG vs Debuffed or Cursed targets" },
-    set_ra_yog:       { id: 'proc_ra_yog',       hook: 'on_hurt',       tier: 6, zh: '受击减压3并获+2时空护盾', en: "When hit: relieve 3 Stress and gain +2 Spacetime Shield" },
+    set_nf_ragnarok:  { id: 'proc_nf_ragnarok',  hook: 'on_hit',        tier: 4, zh: '命中冻结目标获+3护盾(每回合1次)', en: "Hitting a Frozen target grants +3 Shield (1/turn)" },
+    set_nf_blackwood: { id: 'proc_nf_blackwood', hook: 'on_kill',       tier: 4, zh: '击杀回4生命并减压2(每回合1次)', en: "On kill: heal 4 HP and relieve 2 Stress (1/turn)" },
+    set_nf_rune:      { id: 'proc_nf_rune',      hook: 'on_reaction',   tier: 4, zh: '触发反应获速度+1(2回合)', en: "Triggering a Reaction grants +1 SPD (2 turns)" },
+    set_cm_balor:     { id: 'proc_cm_balor',     hook: 'on_attack_pre', tier: 4, zh: '对衰变/标记目标增伤+8%', en: "+8% DMG vs Cursed or Marked targets" },
+    set_cm_druid:     { id: 'proc_cm_druid',     hook: 'on_turn_start', tier: 4, zh: '回合初若受伤自动回2生命', en: "At turn start, if injured, auto-heal 2 HP" },
+    set_cm_unseelie:  { id: 'proc_cm_unseelie',  hook: 'on_hit',        tier: 4, zh: '暴击或命中流血目标闪避+5(1回合)', en: "Crit or hitting a Bleeding target grants +5 DODGE (1 turn)" },
+    set_mh_olympus:   { id: 'proc_mh_olympus',   hook: 'on_hurt',       tier: 4, zh: '受击护甲+4%，生命≤60%时架起1回合反击(2回合冷却)', en: "When hit: +4% PROT; at <=60% HP gain 1-turn Riposte (2-turn CD)" },
+    set_mh_duat:      { id: 'proc_mh_duat',      hook: 'on_turn_start', tier: 4, zh: '回合初获+3圣盾', en: "At turn start, gain +3 Aegis Shield" },
+    set_mh_styx:      { id: 'proc_mh_styx',      hook: 'on_attack_pre', tier: 4, zh: '对标记目标额外增伤+10%', en: "+10% bonus DMG vs Marked targets" },
+    set_ac_babylon:   { id: 'proc_ac_babylon',   hook: 'on_reaction',   tier: 4, zh: '触发反应全队每员减压3点', en: "Triggering a Reaction relieves 3 Stress for all allies" },
+    set_ac_asura:     { id: 'proc_ac_asura',     hook: 'on_hit',        tier: 4, zh: '命中灼烧目标附加3点穿甲业火', en: "Hitting a Burning target deals +3 armor-piercing Karmic Fire DMG" },
+    set_ac_naga:      { id: 'proc_ac_naga',      hook: 'on_hit',        tier: 4, zh: '命中中毒目标降敌命中-5(1回合)', en: "Hitting a Poisoned target inflicts -5 ACC (1 turn)" },
+    set_yh_orochi:    { id: 'proc_yh_orochi',    hook: 'on_kill',       tier: 4, zh: '击杀获暴击+6%(2回合)', en: "On kill: gain +6% CRIT (2 turns)" },
+    set_yh_kitsune:   { id: 'proc_yh_kitsune',   hook: 'on_hurt',       tier: 4, zh: '受击降攻击者命中-5(1回合)', en: "When hit: inflict -5 ACC on attacker (1 turn)" },
+    set_yh_raijin:    { id: 'proc_yh_raijin',    hook: 'on_reaction',   tier: 4, zh: '触发反应获伤害+6%(2回合)', en: "Triggering a Reaction grants +6% DMG (2 turns)" },
+    set_me_bloodsun:  { id: 'proc_me_bloodsun',  hook: 'on_hit',        tier: 4, zh: '命中流血目标回复3生命', en: "Hitting a Bleeding target restores 3 HP" },
+    set_me_mirror:    { id: 'proc_me_mirror',    hook: 'on_attack_pre', tier: 4, zh: '低光照(<=50)额外增伤+10%', en: "+10% bonus DMG at Low Torch (<=50)" },
+    set_me_jade:      { id: 'proc_me_jade',      hook: 'on_turn_start', tier: 4, zh: '回合初若有压力自动减压2', en: "At turn start, if Stressed, auto-relieve 2 Stress" },
+    set_ra_cthulhu:   { id: 'proc_ra_cthulhu',   hook: 'on_reaction',   tier: 4, zh: '触发反应附加目标1回合易伤', en: "Triggering a Reaction inflicts Vulnerable (1 turn)" },
+    set_ra_hastur:    { id: 'proc_ra_hastur',    hook: 'on_attack_pre', tier: 4, zh: '对减益/衰变目标额外增伤+8%', en: "+8% bonus DMG vs Debuffed or Cursed targets" },
+    set_ra_yog:       { id: 'proc_ra_yog',       hook: 'on_hurt',       tier: 4, zh: '受击减压3并获+2时空护盾', en: "When hit: relieve 3 Stress and gain +2 Spacetime Shield" },
   };
   const _SET_ELEM_ZH = { freeze: '冻结', bleed: '流血', sunder: '破甲', curse: '衰变', poison: '剧毒', shock: '感电', burn: '灼烧', void: '虚空' };
   const _SET_STAT_FMT = {
@@ -209,13 +209,50 @@
     return Object.entries(obj).map(([k, v]) => _SET_STAT_FMT_EN[k] ? _SET_STAT_FMT_EN[k](v) : `${k}+${v}`).join('/');
   }
 
-  // C9-EQ + M1-Card2: Compress 21 regional sets into 128-152 budget band, attach setProc, and auto-generate exact s.desc
+  // M6_B122_R285: 21 Regional Sets 2pc Soul Micro-Mechanics (1 concise regional identity sentence each, zero duplicates)
+  const DD_REGIONAL_SET_2P_PROCS = {
+    set_nf_ragnarok:  { id: 'p2_nf_ragnarok',  icon: '❄️', zh: '首回合获得+10%最大生命护盾', en: 'Round 1: gain +10% Max HP Shield' },
+    set_nf_blackwood: { id: 'p2_nf_blackwood', icon: '🧊', zh: '受击时寒霜反震攻击者(速度-2,1回)', en: 'On hit: chill attacker (-2 SPD, 1t)' },
+    set_nf_rune:      { id: 'p2_nf_rune',      icon: '💠', zh: '攻击冻结/减速目标伤害+10%', en: '+10% DMG vs Frozen/Slowed foes' },
+    set_cm_balor:     { id: 'p2_cm_balor',     icon: '☠️', zh: '命中剧毒目标时向相邻敌扩散剧毒', en: 'Hitting Blighted foe spreads Blight to adjacent' },
+    set_cm_druid:     { id: 'p2_cm_druid',     icon: '🌿', zh: '治疗同时赋予目标+5点护盾', en: 'Healing also grants target +5 Shield' },
+    set_cm_unseelie:  { id: 'p2_cm_unseelie',  icon: '🌙', zh: '高闪避态回合初回复4%生命并减压3', en: 'High DODGE (≥20): heal 4% HP & -3 Stress' },
+    set_mh_olympus:   { id: 'p2_mh_olympus',   icon: '⚡', zh: '命中感电目标链式弹射4点真伤', en: 'Hitting Shocked foe chains 4 True DMG' },
+    set_mh_duat:      { id: 'p2_mh_duat',      icon: '☀️', zh: '护盾承伤时暴击+8%(2回)', en: 'Shield absorbing a hit grants +8% CRIT (2t)' },
+    set_mh_styx:      { id: 'p2_mh_styx',      icon: '⚖️', zh: '首次濒危(≤25%血)稳血+8%并获反击', en: 'First time ≤25% HP: heal 8% & gain Riposte' },
+    set_ac_babylon:   { id: 'p2_ac_babylon',   icon: '🏛️', zh: '首回合先手速度+4且首击伤害+10%', en: 'Round 1: +4 SPD & +10% first-hit DMG' },
+    set_ac_asura:     { id: 'p2_ac_asura',     icon: '🔥', zh: '攻击高护甲(≥15%)目标穿甲增伤+12%', en: '+12% DMG vs Armored foes (PROT ≥15%)' },
+    set_ac_naga:      { id: 'p2_ac_naga',      icon: '🐍', zh: '中后排(2-4位)出手后闪避+8(1回)', en: 'Acting from Ranks 2–4 grants +8 DODGE (1t)' },
+    set_yh_orochi:    { id: 'p2_yh_orochi',    icon: '🩸', zh: '攻击流血目标暴击+10%且伤害+8%', en: '+10% CRIT & +8% DMG vs Bleeding foes' },
+    set_yh_kitsune:   { id: 'p2_yh_kitsune',   icon: '🦊', zh: '攻击残血(≤35%)目标斩杀增伤+14%', en: '+14% Execute DMG vs foes ≤35% HP' },
+    set_yh_raijin:    { id: 'p2_yh_raijin',    icon: '🥁', zh: '击杀回复6%生命并提速+3(2回)', en: 'On Kill: heal 6% HP & +3 SPD (2t)' },
+    set_me_bloodsun:  { id: 'p2_me_bloodsun',  icon: '🩸', zh: '半血以上烧3%血换+12%爆发伤害', en: 'Above 50% HP: spend 3% HP for +12% DMG' },
+    set_me_mirror:    { id: 'p2_me_mirror',    icon: '🪞', zh: '命中灼烧目标提速+2(2回)', en: 'Hitting a Burning foe grants +2 SPD (2t)' },
+    set_me_jade:      { id: 'p2_me_jade',      icon: '🔆', zh: '高亮火把(≥70)全伤害+10%', en: 'At Torch ≥70: deal +10% DMG' },
+    set_ra_cthulhu:   { id: 'p2_ra_cthulhu',   icon: '👁️', zh: '低火把(≤40)暴击+10%且伤害+8%', en: 'At Torch ≤40: +10% CRIT & +8% DMG' },
+    set_ra_hastur:    { id: 'p2_ra_hastur',    icon: '👑', zh: '命中异常目标传染相邻敌闪避-10(2回)', en: 'Spreads -10 DODGE (2t) to adjacent foe' },
+    set_ra_yog:       { id: 'p2_ra_yog',       icon: '🌀', zh: '高压(≥40)攻击附加4点深渊真伤', en: 'At Stress ≥40: attacks add +4 True DMG' }
+  };
+
+  // M6_R284: 6-Piece Ultimate Capstone Map (moved down from 8-piece for attainable 2/4/6 mix-and-match)
+  const DD_SET6_CAPSTONE_BY_ELEM = {
+    freeze: { fx: 'rxStressHeal', zh: '每次触发元素反应全队减压4点，反应伤+22%', en: 'Elemental Reactions relieve 4 Stress party-wide, Reaction DMG +22%', bonus: { reactDmgPct: 22, stressResist: 12 } },
+    bleed:  { fx: 'killExtraAct', zh: '暴击或击杀回复12%生命并速度+3，伤害+15%', en: 'Crit or Kill heals 12% HP & +3 SPD, DMG +15%', bonus: { dmgPct: 15, spd: 3 } },
+    sunder: { fx: 'critCdReset',  zh: '暴击缩减1项技能冷却1回合，暴击+9%', en: 'Crits reduce a skill CD by 1 turn, CRIT +9%', bonus: { crit: 9, dmgPct: 12 } },
+    curse:  { fx: 'dotAmplify',   zh: '所有流血/剧毒/灼烧持续伤害+30%，抗压+14%', en: 'All Bleed/Blight/Burn DoTs +30%, Stress Res +14%', bonus: { reactDmgPct: 18, stressResist: 14 } },
+    poison: { fx: 'dotAmplify',   zh: '剧毒与反应伤害+30%，治疗效果+16%', en: 'Blight & Reaction DMG +30%, Healing +16%', bonus: { reactDmgPct: 26, healPct: 16 } },
+    shock:  { fx: 'critCdReset',  zh: '暴击刷新冷却1回合，反击伤害+24%', en: 'Crits reduce CD by 1 turn, Riposte DMG +24%', bonus: { riposteBonus: 24, crit: 8 } },
+    burn:   { fx: 'killExtraAct', zh: '击杀回复12%生命并爆发增伤+16%', en: 'On Kill: heal 12% HP & +16% DMG', bonus: { dmgPct: 16, crit: 8 } },
+    void:   { fx: 'lowLightCrit', zh: '低光照暴击+18%且元素反应全队减压4点', en: 'Low Torch CRIT +18% & Reactions relieve 4 Stress party-wide', bonus: { lowLightDmg: 20, reactDmgPct: 22 } }
+  };
+
+  // C9-EQ + M6_R284: Calibrate 21 regional sets into 2/4(Core Proc)/6(Ultimate Capstone) tiers
   DD_SETS.forEach(s => {
     if (!s || s.isClassSet) return;
     const totalSc = scoreEquipStats(s.b2) + scoreEquipStats(s.b4) + scoreEquipStats(s.b6);
     if (totalSc > 0) {
-      const target = Math.max(128, Math.min(152, totalSc));
-      if (totalSc < 126 || totalSc > 154) {
+      const target = Math.max(120, Math.min(142, totalSc));
+      if (totalSc < 118 || totalSc > 144) {
         const f = target / totalSc;
         _scalePositiveStats(s.b2, f);
         _scalePositiveStats(s.b4, f);
@@ -224,8 +261,12 @@
     }
     const sp = DD_REGIONAL_SET_PROCS[s.id];
     if (sp) s.setProc = sp;
-    s.desc = `2件:${_formatSetTier(s.b2)} · 4件:${_formatSetTier(s.b4)} · 6件:${_formatSetTier(s.b6)}${sp ? ' · 特效:' + sp.zh : ''}`;
-    s.descEn = `2pc:${_formatSetTierEn(s.b2)} · 4pc:${_formatSetTierEn(s.b4)} · 6pc:${_formatSetTierEn(s.b6)}${sp && sp.en ? ' · Proc:' + sp.en : ''}`;
+    const p2 = DD_REGIONAL_SET_2P_PROCS[s.id];
+    if (p2) s.set2Proc = p2;
+    const m6 = DD_SET6_CAPSTONE_BY_ELEM[s.elem] || DD_SET6_CAPSTONE_BY_ELEM.freeze;
+    s.set6Capstone = m6;
+    s.desc = `2件(区域魂):${_formatSetTier(s.b2)}${p2 ? ' + ' + p2.zh : ''} · 4件(核心机制):${_formatSetTier(s.b4)}${sp ? ' + ' + sp.zh : ''} · 6件(终极质变):${_formatSetTier(s.b6)} + ${m6.zh}`;
+    s.descEn = `2pc (Soul):${_formatSetTierEn(s.b2)}${p2 ? ' + ' + p2.en : ''} · 4pc (Core Proc):${_formatSetTierEn(s.b4)}${sp && sp.en ? ' + ' + sp.en : ''} · 6pc (Ultimate):${_formatSetTierEn(s.b6)} + ${m6.en}`;
   });
 
   function getEquipRollBounds(rarity) {
@@ -302,7 +343,7 @@
   function renderEquipRollBadgeHtml(it) {
     const q = computeEquipRollQuality(it);
     const color = q.tier === 'gold' ? '#f5c542' : (q.tier === 'purple' ? '#c084fc' : '#94a3b8');
-    return `<span class="eq-roll-badge eq-roll-${q.tier}" data-roll-pct="${q.overallPct}" style="font-size:10px;font-weight:700;padding:1px 5px;border-radius:6px;border:1px solid ${color};color:${color};white-space:nowrap;">品质 ${q.overallPct}%</span>`;
+    const _rEn = (typeof window !== 'undefined' && ((window.G && window.G.lang === 'en') || window.__DD_LANG__ === 'en')) || (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')); return `<span class="eq-roll-badge eq-roll-${q.tier}" data-roll-pct="${q.overallPct}" style="font-size:10px;font-weight:700;padding:1px 5px;border-radius:6px;border:1px solid ${color};color:${color};white-space:nowrap;">${_rEn ? 'Roll' : '品质'} ${q.overallPct}%</span>`;
   }
 
   DD_EQUIPMENT.forEach(it => {
@@ -496,14 +537,10 @@
       if (slotKey === 'acc_l')   { total.virtueBonus += 4 + lv; }
       if (slotKey === 'acc_r')   { total.res_blight += 6 + lv; total.res_debuff += 6 + lv; }
       if (slotKey === 'acc_c')   { total.deathblowResist += 4 + lv; total.virtueBonus += 3 + lv; }
-      const _effSetId = (it.isCrafted || it.isClassRelic) ? it.setId : (it.infusedSetId || null);
+      const _effSetId = it.infusedSetId || it.setId || null;
       if (_effSetId) {
-        if (!it.isCrafted && !it.isClassRelic) {
-          total._infusedCount = (total._infusedCount || 0) + 1;
-          if (total._infusedCount <= 2) setCounts[_effSetId] = (setCounts[_effSetId] || 0) + 1;
-        } else {
-          setCounts[_effSetId] = (setCounts[_effSetId] || 0) + 1;
-        }
+        if (it.infusedSetId) total._infusedCount = (total._infusedCount || 0) + 1;
+        setCounts[_effSetId] = (setCounts[_effSetId] || 0) + 1;
       }
     }
     for (const sid in setCounts) {
@@ -512,40 +549,59 @@
       if (!s) continue;
       const tiers = [];
       if (cnt >= 2 && s.b2) { addStats(s.b2); tiers.push(2); }
-      if (cnt >= 4 && s.b4) { addStats(s.b4); tiers.push(4); }
-      if (cnt >= 6 && s.b6) { addStats(s.b6); tiers.push(6); if (s.setProc && s.setProc.id && total.setProcs.indexOf(s.setProc.id) === -1) total.setProcs.push(s.setProc.id); }
-      if (cnt >= 8 && !s.isClassSet) {
-        const m8Map = {
-          freeze: { fx: 'rxStressHeal',  zh: '8件质变:每次触发元素反应全队减压4点，反应伤+30%', bonus: { reactDmgPct: 30, stressResist: 15 } },
-          bleed:  { fx: 'killExtraAct',  zh: '8件质变:暴击或击杀回复12%生命并速度+4，伤害+20%', bonus: { dmgPct: 20, spd: 4 } },
-          sunder: { fx: 'critCdReset',   zh: '8件质变:暴击时随机缩减1项技能冷却1回合，暴击+12%', bonus: { crit: 12, dmgPct: 15 } },
-          curse:  { fx: 'dotAmplify',    zh: '8件质变:所有持续流血/剧毒/灼烧伤害+35%，抗压+18%', bonus: { reactDmgPct: 25, stressResist: 18 } },
-          poison: { fx: 'dotAmplify',    zh: '8件质变:剧毒与反应伤害+35%，治疗效果+20%', bonus: { reactDmgPct: 35, healPct: 20 } },
-          shock:  { fx: 'critCdReset',   zh: '8件质变:暴击刷新冷却1回合，反击伤害+30%', bonus: { riposteBonus: 30, crit: 10 } },
-          burn:   { fx: 'killExtraAct',  zh: '8件质变:击杀回复12%生命并爆发增伤+22%', bonus: { dmgPct: 22, crit: 10 } },
-          void:   { fx: 'lowLightCrit',  zh: '8件质变:低光照下暴击+22%且反应全队减压4点', bonus: { lowLightDmg: 25, reactDmgPct: 30 } }
-        };
-        const m8 = m8Map[s.elem] || m8Map.freeze;
-        addStats(m8.bonus);
-        if (total.set8Effects.indexOf(m8.fx) === -1) total.set8Effects.push(m8.fx);
-        tiers.push(8);
-        var _m8Desc = m8.zh;
-      } else {
-        var _m8Desc = '';
+      if (cnt >= 4 && s.b4) {
+        addStats(s.b4);
+        tiers.push(4);
+        if (s.setProc && s.setProc.id && total.setProcs.indexOf(s.setProc.id) === -1) total.setProcs.push(s.setProc.id);
+      }
+      if (cnt >= 6 && s.b6) {
+        addStats(s.b6);
+        tiers.push(6);
+        if (!s.isClassSet) {
+          const m6 = s.set6Capstone || DD_SET6_CAPSTONE_BY_ELEM[s.elem] || DD_SET6_CAPSTONE_BY_ELEM.freeze;
+          addStats(m6.bonus);
+          if (total.set8Effects.indexOf(m6.fx) === -1) total.set8Effects.push(m6.fx);
+        }
       }
       if (s.classFx && cnt >= 2 && total.classSetEffects.indexOf(s.classFx) === -1) total.classSetEffects.push(s.classFx);
-      if (tiers.length) total.activeSets.push({ id: s.id, zh: s.zh, count: cnt, tiers, isClassSet: !!s.isClassSet, desc: s.desc + (tiers.includes(8) && _m8Desc ? ' · ' + _m8Desc : '') });
+      if (tiers.length) total.activeSets.push({ id: s.id, zh: s.zh, en: s.en || s.nameEn || s.zh, count: cnt, tiers, isClassSet: !!s.isClassSet, desc: s.desc, descEn: s.descEn || s.desc });
     }
     if (total._impRR) delete total._impRR;
     return total;
   }
 
+  function attachRegionalSetToDrop(item, regionId, enemyTier, r) {
+    if (!item || typeof item !== 'object') return item;
+    if (item.setId) return item;
+    const regKey = regionId || item.region || '';
+    const regSets = DD_SETS.filter(s => s && !s.isClassSet && s.region === regKey);
+    if (!regSets.length) return item;
+    const chance = enemyTier === 'boss' ? 1.0 : ((enemyTier === 'elite' || enemyTier === 'chest' || enemyTier === 'curio') ? 0.80 : 0.45);
+    if (chance < 1.0 && r() >= chance) return item;
+    const elemMatches = item.elem ? regSets.filter(s => s.elem === item.elem) : [];
+    const chosenPool = (elemMatches.length && r() < 0.55) ? elemMatches : regSets;
+    const pickedSet = chosenPool[Math.floor(r() * chosenPool.length)] || regSets[0];
+    let inst = item;
+    if (!item.isInstance) {
+      try { inst = JSON.parse(JSON.stringify(item)); } catch (_) { inst = Object.assign({}, item); }
+      inst.baseId = item.baseId || item.id;
+      inst.isInstance = true;
+      inst.id = 'drop_' + inst.baseId + '_' + Date.now().toString(36) + '_' + Math.floor(r() * 99999).toString(36);
+    }
+    inst.setId = pickedSet.id;
+    inst.setZh = pickedSet.zh;
+    inst.setEn = pickedSet.en || pickedSet.nameEn || pickedSet.zh;
+    DD_EQUIP_BY_ID[inst.id] = inst;
+    return inst;
+  }
+
   function rollLootDrop(regionId, enemyTier, bossId, rng) {
     const r = rng || Math.random;
     const regList = _eqOwn(DD_EQUIP_BY_REGION, regionId);
-    const pool = (Array.isArray(regList) ? regList : []).filter(it => it.dropSource === enemyTier);
+    const srcTier = (enemyTier === 'chest' || enemyTier === 'curio') ? 'elite' : enemyTier;
+    const pool = (Array.isArray(regList) ? regList : []).filter(it => it.dropSource === srcTier);
     let picked = null;
-    if (enemyTier === 'boss' && bossId) {
+    if (srcTier === 'boss' && bossId) {
       const exact = pool.filter(it => it.bossId === bossId);
       if (exact.length) {
         const hasExactMythic = exact.some(it => it.rarity === 'mythic');
@@ -558,11 +614,20 @@
       }
     }
     if (!picked) picked = pool.length ? pool[Math.floor(r() * pool.length)] : null;
-    if (picked && (picked.rarity === 'legendary' || picked.rarity === 'mythic')) {
+    if (!picked) return null;
+    if (picked.rarity === 'legendary' || picked.rarity === 'mythic') {
       if (picked.rarity === 'mythic' && typeof window !== 'undefined' && window.DDEvents && typeof window.DDEvents.emit === 'function') window.DDEvents.emit('combat:mythic_drop', { item: picked, region: regionId });
-      const _rv = r(); return rollDynamicEquipInstance(picked, () => _rv);
+      const _rv = r();
+      const dyn = rollDynamicEquipInstance(picked, () => _rv);
+      let _sr = Math.floor(_rv * 4294967296) >>> 0;
+      const _setRng = () => { _sr = (_sr * 1664525 + 1013904223) >>> 0; return _sr / 4294967296; };
+      return attachRegionalSetToDrop(dyn, regionId, enemyTier, _setRng);
     }
-    return picked;
+    let _sr2 = 2166136261;
+    const _key = String(picked.id || '') + '|' + String(regionId || '') + '|' + String(enemyTier || '');
+    for (let _i = 0; _i < _key.length; _i++) { _sr2 ^= _key.charCodeAt(_i); _sr2 = Math.imul(_sr2, 16777619) >>> 0; }
+    const _setRng2 = () => { _sr2 = (_sr2 * 1664525 + 1013904223) >>> 0; return _sr2 / 4294967296; };
+    return attachRegionalSetToDrop(picked, regionId, enemyTier, _setRng2);
   }
 
 
@@ -1718,12 +1783,119 @@
     };
   }
 
+
+  function reforgeHighTierSubAffix(item, opts) {
+    if (!item || typeof item !== 'object') return { error: '无效装备 / Invalid item' };
+    const allowedRarities = { rare: 1, epic: 1, legendary: 1, mythic: 1 };
+    if (!allowedRarities[item.rarity]) return { error: '仅限精良及以上品质装备 / Rare+ gear only' };
+    const r = (opts && typeof opts.rng === 'function') ? opts.rng : Math.random;
+    let inst = item;
+    if (!item.isInstance) {
+      try { inst = JSON.parse(JSON.stringify(item)); } catch (_) { inst = Object.assign({}, item); }
+      inst.baseId = item.baseId || item.id;
+      inst.isInstance = true;
+      inst.id = 'rf_' + inst.baseId + '_' + Date.now().toString(36) + '_' + Math.floor(r() * 99999).toString(36);
+      DD_EQUIP_BY_ID[inst.id] = inst;
+    }
+    if (!inst.stats || typeof inst.stats !== 'object') inst.stats = {};
+    const stats = inst.stats;
+    // Priority 1: Mitigate an overly harsh negative drawback stat (<= -3)
+    const negKeys = Object.keys(stats).filter(k => typeof stats[k] === 'number' && stats[k] <= -3 && k !== 'stressTakenPct');
+    if (negKeys.length) {
+      negKeys.sort((a, b) => stats[a] - stats[b]); // most negative first
+      const nk = negKeys[0];
+      const beforeVal = stats[nk];
+      const afterVal = Math.min(-1, Math.round(beforeVal * 0.55));
+      stats[nk] = afterVal;
+      inst.reforgeCount = (inst.reforgeCount || 0) + 1;
+      inst.lastReforgeNote = { kind: 'mitigate_neg', statKey: nk, beforeVal, afterVal };
+      DD_EQUIP_BY_ID[inst.id] = inst;
+      return { ok: true, item: inst, kind: 'mitigate_neg', statKey: nk, beforeVal, afterVal };
+    }
+    // Priority 2: Reroll / upgrade a secondary positive stat or add a fresh sub-affix
+    const subPool = [
+      { key: 'crit', min: 3, max: 7 },
+      { key: 'spd', min: 1, max: 3 },
+      { key: 'acc', min: 4, max: 9 },
+      { key: 'dodge', min: 4, max: 9 },
+      { key: 'prot', min: 3, max: 7 },
+      { key: 'reactDmgPct', min: 8, max: 16 },
+      { key: 'stressResist', min: 6, max: 14 },
+      { key: 'maxHp', min: 6, max: 14 },
+      { key: 'dmgPct', min: 5, max: 11 }
+    ];
+    const posKeys = Object.keys(stats).filter(k => typeof stats[k] === 'number' && stats[k] > 0 && k !== 'stressTakenPct');
+    const lockKey = opts && opts.lockStatKey ? opts.lockStatKey : null;
+    const candKeys = posKeys.filter(k => k !== lockKey);
+    if (candKeys.length >= 2 && r() < 0.65) {
+      // Reroll one secondary stat into a fresh rolled sub-affix
+      const oldKey = candKeys[Math.floor(r() * candKeys.length)];
+      const oldVal = stats[oldKey];
+      const pick = subPool[Math.floor(r() * subPool.length)];
+      const rolled = pick.min + Math.floor(r() * (pick.max - pick.min + 1));
+      if (pick.key === oldKey) {
+        stats[oldKey] = Math.max(oldVal + 1, Math.round(oldVal * 1.18));
+      } else {
+        delete stats[oldKey];
+        stats[pick.key] = (typeof stats[pick.key] === 'number' ? stats[pick.key] : 0) + rolled;
+      }
+      inst.reforgeCount = (inst.reforgeCount || 0) + 1;
+      inst.lastReforgeNote = { kind: 'reroll_sub', oldKey, oldVal, statKey: pick.key, afterVal: stats[pick.key] };
+      DD_EQUIP_BY_ID[inst.id] = inst;
+      return { ok: true, item: inst, kind: 'reroll_sub', oldKey, oldVal, statKey: pick.key, afterVal: stats[pick.key] };
+    }
+    const pick = subPool[Math.floor(r() * subPool.length)];
+    const beforeVal = typeof stats[pick.key] === 'number' ? stats[pick.key] : 0;
+    const rolled = pick.min + Math.floor(r() * (pick.max - pick.min + 1));
+    stats[pick.key] = Math.max(beforeVal + 1, Math.min(beforeVal + rolled, pick.max * 2));
+    inst.reforgeCount = (inst.reforgeCount || 0) + 1;
+    inst.lastReforgeNote = { kind: 'reroll_sub', statKey: pick.key, beforeVal, afterVal: stats[pick.key] };
+    DD_EQUIP_BY_ID[inst.id] = inst;
+    return { ok: true, item: inst, kind: 'reroll_sub', statKey: pick.key, beforeVal, afterVal: stats[pick.key] };
+  }
+
+  function transferBossAspect(donorItem, targetItem) {
+    if (!donorItem || typeof donorItem !== 'object') return { error: '请选择含独特机制的源装备 / Select a source item with a Boss Aspect' };
+    if (!targetItem || typeof targetItem !== 'object') return { error: '请选择目标装备 / Select a target item' };
+    if (!donorItem.implicitId) return { error: '源装备不含首领独特机制 / Source item has no Boss Aspect' };
+    if (donorItem.id === targetItem.id) return { error: '源装备与目标装备不能相同 / Source and target must differ' };
+    if (targetItem.rarity !== 'legendary' && targetItem.rarity !== 'mythic') {
+      return { error: '仅可转移至传说或神话品质装备 / Target must be Legendary or Mythic' };
+    }
+    const sameSlot = (donorItem.slot && targetItem.slot && donorItem.slot === targetItem.slot);
+    if (!sameSlot) return { error: '仅支持同槽位装备转移独特机制 / Must be the same equipment slot' };
+    let inst = targetItem;
+    if (!targetItem.isInstance) {
+      try { inst = JSON.parse(JSON.stringify(targetItem)); } catch (_) { inst = Object.assign({}, targetItem); }
+      inst.baseId = targetItem.baseId || targetItem.id;
+      inst.isInstance = true;
+      inst.id = 'asp_' + inst.baseId + '_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 99999).toString(36);
+      DD_EQUIP_BY_ID[inst.id] = inst;
+    }
+    inst.implicitId = donorItem.implicitId;
+    if (donorItem.implicitZh) inst.implicitZh = donorItem.implicitZh;
+    if (donorItem.implicitEn) inst.implicitEn = donorItem.implicitEn;
+    if (donorItem.implicitDesc) inst.implicitDesc = donorItem.implicitDesc;
+    if (donorItem.implicitDescEn) inst.implicitDescEn = donorItem.implicitDescEn;
+    if (donorItem.implicitIcon) inst.implicitIcon = donorItem.implicitIcon;
+    if (donorItem.bossId) inst.bossId = donorItem.bossId;
+    inst.aspectTransferredFrom = donorItem.name || donorItem.id;
+    DD_EQUIP_BY_ID[inst.id] = inst;
+    return {
+      ok: true,
+      item: inst,
+      implicitId: inst.implicitId,
+      aspectZh: inst.implicitZh || inst.implicitId,
+      aspectEn: inst.implicitEn || inst.implicitZh || inst.implicitId
+    };
+  }
+
   const api = {
     DD_EQUIP_SLOTS, DD_EQUIP_CATEGORIES, DD_SLOT_BY_ID,
-    DD_SETS, DD_SET_BY_ID, DD_EQUIPMENT, DD_EQUIP_BY_ID, DD_EQUIP_BY_REGION,
+    DD_SETS, DD_SET_BY_ID, DD_REGIONAL_SET_2P_PROCS, DD_EQUIPMENT, DD_EQUIP_BY_ID, DD_EQUIP_BY_REGION,
     DD_CLASS_RELIC_SETS, DD_CLASS_RELIC_BY_HERO, craftClassRelicEquipment,
     canEquipInSlot, getCompatibleSlots, migrateHeroEquipment,
-    computeEquipmentBonuses, rollLootDrop, craftTownEquipment, registerCraftedItems,
+    computeEquipmentBonuses, rollLootDrop, reforgeHighTierSubAffix, transferBossAspect, craftTownEquipment, registerCraftedItems,
     DD_BOSS_IMPLICITS, DD_MYTHIC_IMPLICITS, DD_IMPLICIT_BY_ID, DD_MYTHIC_IMPLICIT_BY_ID, lookupImplicitDef, resolveBossImplicit, DD_ABYSSAL_CORRUPTIONS, DD_CORRUPTION_BY_ID,
     cloneEquipInstance, infuseSetOnDrop, corruptEquipment,
     DD_HERO_SLOT_THEMES, getHeroSlotPlaceholder,

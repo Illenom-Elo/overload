@@ -5,14 +5,20 @@
   global.__DD_GEAR_COMPARE_DELTA_V1__ = true;
 
   var STAT_META = [
+    { key: 'maxHp', zh: '生命', en: 'HP' },
+    { key: 'dmgPct', zh: '伤害%', en: 'DMG%' },
+    { key: 'crit', zh: '暴击', en: 'CRIT' },
+    { key: 'acc', zh: '命中', en: 'ACC' },
+    { key: 'dodge', zh: '闪避', en: 'DODGE' },
+    { key: 'prot', zh: '护甲', en: 'PROT' },
+    { key: 'spd', zh: '速度', en: 'SPD' },
+    { key: 'reactDmgPct', zh: '反应%', en: 'React%' },
+    { key: 'healPct', zh: '治疗%', en: 'Heal%' },
+    { key: 'stressResist', zh: '抗压', en: 'StrRes' },
+    { key: 'lifesteal', zh: '吸血', en: 'Leech' },
     { key: 'atk', zh: '攻', en: 'ATK' },
     { key: 'hp', zh: '血', en: 'HP' },
-    { key: 'def', zh: '防', en: 'DEF' },
-    { key: 'prot', zh: '护', en: 'PROT' },
-    { key: 'spd', zh: '速', en: 'SPD' },
-    { key: 'crit', zh: '暴', en: 'CRIT' },
-    { key: 'acc', zh: '准', en: 'ACC' },
-    { key: 'dodge', zh: '闪', en: 'DODGE' }
+    { key: 'def', zh: '防', en: 'DEF' }
   ];
 
   var SLOT_ZH = {
@@ -30,6 +36,7 @@
 
   function isEn() {
     try {
+      if (global.DDI18n && typeof global.DDI18n.getLang === 'function') return /^en/i.test(String(global.DDI18n.getLang() || ''));
       if (global.G && global.G.lang) return String(global.G.lang).toLowerCase().indexOf('en') === 0;
       if (typeof global.DD_LANG === 'string') return /^en/i.test(global.DD_LANG);
       if (typeof global.__DD_LANG === 'string') return /^en/i.test(global.__DD_LANG);
@@ -86,12 +93,86 @@
         });
       }
     }
-    return { isUpgrade: score > 0, emptySlot: false, deltas: deltas.slice(0, 3) };
+    return { isUpgrade: score > 0, emptySlot: false, deltas: deltas.slice(0, 4) };
   }
+
+  function computeSetProgressDelta(candidate, hero, cmpSlot, eqById, setsById, en) {
+    if (!candidate || !hero || !hero.equipment) return { html: '', text: '', activatesTier: 0 };
+    var eqMap = hero.equipment;
+    var resolveItem = function (eid) {
+      if (!eid) return null;
+      if (typeof eid === 'object') return eid;
+      return (eqById && eqById[eid]) || (global.DD_EQUIP_BY_ID && global.DD_EQUIP_BY_ID[eid]) || null;
+    };
+    var resolveSetName = function (sid, fallbackIt) {
+      var sObj = (setsById && setsById[sid]) || (global.DD_SET_BY_ID && global.DD_SET_BY_ID[sid]) || null;
+      if (sObj) return en ? (sObj.en || sObj.nameEn || sObj.zh || sid) : (sObj.zh || sObj.name || sid);
+      if (fallbackIt) return en ? (fallbackIt.infusedSetEn || fallbackIt.setEn || fallbackIt.setZh || sid) : (fallbackIt.infusedSetZh || fallbackIt.setZh || sid);
+      return sid;
+    };
+    var candSetId = candidate.infusedSetId || candidate.setId || null;
+    var curIt = cmpSlot ? resolveItem(eqMap[cmpSlot]) : null;
+    var curSetId = curIt ? (curIt.infusedSetId || curIt.setId || null) : null;
+    var parts = [];
+    var activatesTier = 0;
+    if (candSetId && candSetId !== curSetId) {
+      var beforeCnt = 0;
+      Object.keys(eqMap).forEach(function (sl) {
+        if (sl === cmpSlot) return;
+        var it = resolveItem(eqMap[sl]);
+        if (it && (it.infusedSetId || it.setId) === candSetId) beforeCnt++;
+      });
+      var afterCnt = beforeCnt + 1;
+      var sName = resolveSetName(candSetId, candidate);
+      var targetTier = afterCnt <= 2 ? 2 : (afterCnt <= 4 ? 4 : 6);
+      if (afterCnt === 2 || afterCnt === 4 || afterCnt === 6) {
+        activatesTier = afterCnt;
+        var tierTag = afterCnt === 6 ? (en ? 'ULTIMATE ACTIVE!' : '终极质变激活！') : (afterCnt === 4 ? (en ? 'CORE PROC ACTIVE!' : '核心机制激活！') : (en ? 'ACTIVE!' : '激活！'));
+        parts.push({ cls: 'is-up', txt: '★ ' + sName + ' ' + beforeCnt + '/' + targetTier + ' → ' + afterCnt + '/' + targetTier + ' ' + tierTag });
+      } else if (afterCnt < 6) {
+        parts.push({ cls: 'is-mid', txt: '🎁 ' + sName + ' ' + beforeCnt + '/' + targetTier + ' → ' + afterCnt + '/' + targetTier });
+      }
+    }
+    if (curSetId && curSetId !== candSetId) {
+      var cBefore = 0;
+      Object.keys(eqMap).forEach(function (sl) {
+        var it = resolveItem(eqMap[sl]);
+        if (it && (it.infusedSetId || it.setId) === curSetId) cBefore++;
+      });
+      var cAfter = Math.max(0, cBefore - 1);
+      if (cBefore === 2 || cBefore === 4 || cBefore === 6) {
+        var lostName = resolveSetName(curSetId, curIt);
+        parts.push({ cls: 'is-down', txt: '▼ ' + lostName + ' ' + cBefore + '/' + cBefore + ' → ' + cAfter + '/' + cBefore });
+      }
+    }
+    var html = parts.map(function (p) {
+      var col = p.cls === 'is-up' ? '#fde047' : (p.cls === 'is-down' ? '#fda4af' : '#a5f3fc');
+      return '<span style="color:' + col + ';font-weight:800;">' + p.txt + '</span>';
+    }).join(' · ');
+    return { html: html, text: parts.map(function (p) { return p.txt; }).join(' · '), activatesTier: activatesTier };
+  }
+
+  function compareItemsWithSet(candidate, hero, cmpSlot, eqById, setsById, forceEn) {
+    var en = typeof forceEn === 'boolean' ? forceEn : isEn();
+    var eqMap = (hero && hero.equipment) ? hero.equipment : {};
+    var curRaw = cmpSlot ? eqMap[cmpSlot] : null;
+    var curIt = (curRaw && typeof curRaw === 'object') ? curRaw : ((curRaw && eqById && eqById[curRaw]) || (curRaw && global.DD_EQUIP_BY_ID && global.DD_EQUIP_BY_ID[curRaw]) || null);
+    var statRes = compareItems(candidate, curIt, en);
+    var setRes = computeSetProgressDelta(candidate, hero, cmpSlot, eqById, setsById, en);
+    return {
+      isUpgrade: statRes.isUpgrade || setRes.activatesTier > 0,
+      emptySlot: statRes.emptySlot,
+      deltas: statRes.deltas,
+      setDeltaHtml: setRes.html,
+      setDeltaText: setRes.text,
+      activatesTier: setRes.activatesTier
+    };
+  }
+
 
   function analyzeHeroGear(heroObj, en) {
     if (!heroObj || typeof heroObj !== 'object') {
-      return { filled: 0, totalSlots: 10, lowestEnhanceSlot: null, emptySlots: [] };
+      return { heroName: en ? 'Party Hero' : '出征英雄', filled: 0, totalSlots: 10, lowestEnhanceSlot: null, emptySlots: [] };
     }
     var eq = heroObj.equipment && typeof heroObj.equipment === 'object' ? heroObj.equipment : {};
     var keys = Object.keys(eq);
@@ -172,11 +253,12 @@
       anchor.parentNode.insertBefore(bar, anchor.nextSibling);
     }
     var pills = [];
+    var safeHeroName = info.heroName || (en ? 'Party Hero' : '出征英雄');
     pills.push({
       cls: info.filled >= 6 ? 'is-up' : 'is-info',
       txt: en
-        ? ('🛡️ ' + info.heroName + ': ' + info.filled + '/' + info.totalSlots + ' Slots')
-        : ('🛡️ ' + info.heroName + ' · 已穿 ' + info.filled + '/' + info.totalSlots + ' 槽')
+        ? ('🛡️ ' + safeHeroName + ' · Equipped ' + info.filled + '/' + info.totalSlots + ' Slots')
+        : ('🛡️ ' + safeHeroName + ' · 已穿 ' + info.filled + '/' + info.totalSlots + ' 槽')
     });
     if (info.emptySlots.length > 0) {
       pills.push({
@@ -230,6 +312,8 @@
   var api = {
     version: 'm5_r81_v1',
     compareItems: compareItems,
+    computeSetProgressDelta: computeSetProgressDelta,
+    compareItemsWithSet: compareItemsWithSet,
     analyzeHeroGear: analyzeHeroGear,
     renderBlacksmithDeltaBar: renderBlacksmithDeltaBar
   };

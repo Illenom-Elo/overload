@@ -66,7 +66,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带触须持续伤害。"
+        "desc": "前排高伤重劈并附带触须持续伤害。",
+        "en_name": "Deep Abyssal Strike",
+        "nameEn": "Deep Abyssal Strike",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "cth_01_s2",
@@ -97,7 +100,10 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Deep Eldritch Slash",
+        "nameEn": "Deep Eldritch Slash",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cth_01_s3",
@@ -126,7 +132,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Deep Tidal Feint",
+        "nameEn": "Deep Tidal Feint",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -197,7 +206,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Star Eldritch Hex",
+        "nameEn": "Star Eldritch Hex",
+        "descEn": "Targets all ranks: 2-4 DMG, +20 Stress, ACC -8."
       },
       {
         "id": "cth_02_s2",
@@ -228,7 +240,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Star Tidal Howl",
+        "nameEn": "Star Tidal Howl",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +12 Stress, Torch -8."
       },
       {
         "id": "cth_02_s3",
@@ -256,7 +271,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Star Sunken Sweep",
+        "nameEn": "Star Sunken Sweep",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +11 Stress, Retreat."
       }
     ]
   },
@@ -328,7 +346,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Shoggoth Tidal Dart",
+        "nameEn": "Shoggoth Tidal Dart",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "cth_03_s2",
@@ -367,7 +388,10 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Shoggoth Sunken Corrupt",
+        "nameEn": "Shoggoth Sunken Corrupt",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +8 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "cth_03_s3",
@@ -401,7 +425,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Shoggoth Void Charge",
+        "nameEn": "Shoggoth Void Charge",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -472,7 +499,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Yellow Sunken Whisper",
+        "nameEn": "Yellow Sunken Whisper",
+        "descEn": "Targets all ranks: 2-4 DMG, +20 Stress, ACC -8."
       },
       {
         "id": "cth_04_s2",
@@ -503,11 +533,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Yellow Void Curse",
+        "nameEn": "Yellow Void Curse",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +12 Stress, Torch -8."
       },
       {
         "id": "cth_04_s3",
-        "name": "惶恐退避",
+        "name": "盐蚀黄衣·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -531,7 +564,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Yellow Brine Retreat",
+        "nameEn": "Yellow Brine Retreat",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +11 Stress, Retreat."
       }
     ]
   },
@@ -604,7 +640,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Mi-Go Void Shot",
+        "nameEn": "Mi-Go Void Shot",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "cth_05_s2",
@@ -643,11 +682,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Mi-Go Brine Miasma",
+        "nameEn": "Mi-Go Brine Miasma",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +8 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "cth_05_s3",
-        "name": "毒牙退咬",
+        "name": "米·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -677,7 +719,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Mi-Go Cyclopean Tackle",
+        "nameEn": "Mi-Go Cyclopean Tackle",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -746,7 +791,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带非欧持续伤害。"
+        "desc": "前排高伤重劈并附带非欧持续伤害。",
+        "en_name": "Byakhee Brine Lunge",
+        "nameEn": "Byakhee Brine Lunge",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "cth_06_s2",
@@ -777,11 +825,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Byakhee Cyclopean Strike",
+        "nameEn": "Byakhee Cyclopean Strike",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cth_06_s3",
-        "name": "狂怒突刺",
+        "name": "幽暗拜亚·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -806,7 +857,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Byakhee Deep Ambush",
+        "nameEn": "Byakhee Deep Ambush",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -873,7 +927,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Nightgaunt Cyclopean Bolt",
+        "nameEn": "Nightgaunt Cyclopean Bolt",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "cth_07_s2",
@@ -904,7 +961,10 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Nightgaunt Deep Lance",
+        "nameEn": "Nightgaunt Deep Lance",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +7 Stress, Mark."
       },
       {
         "id": "cth_07_s3",
@@ -933,7 +993,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Nightgaunt Abyssal Pounce",
+        "nameEn": "Nightgaunt Abyssal Pounce",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -1002,7 +1065,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Ghoul Deep Spear",
+        "nameEn": "Ghoul Deep Spear",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "cth_08_s2",
@@ -1033,11 +1099,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Ghoul Abyssal Dart",
+        "nameEn": "Ghoul Abyssal Dart",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +7 Stress, Mark."
       },
       {
         "id": "cth_08_s3",
-        "name": "疾退射击",
+        "name": "深海隧道·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -1062,7 +1131,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Ghoul Eldritch Shift",
+        "nameEn": "Ghoul Eldritch Shift",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -1104,7 +1176,7 @@
     "skills": [
       {
         "id": "cth_09_s1",
-        "name": "星穹蚀心低语",
+        "name": "深渊潮汐·星穹蚀心低语",
         "type": "stress",
         "fromRanks": [
           3,
@@ -1133,11 +1205,14 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Abyssal Abyssal Wail",
+        "nameEn": "Abyssal Abyssal Wail",
+        "descEn": "Targets all ranks: 2-4 DMG, +20 Stress, ACC -8."
       },
       {
         "id": "cth_09_s2",
-        "name": "疯狂绝望挽歌",
+        "name": "深海深渊·疯狂绝望挽歌",
         "type": "stress",
         "fromRanks": [
           2,
@@ -1164,11 +1239,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Abyssal Eldritch Whisper",
+        "nameEn": "Abyssal Eldritch Whisper",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +12 Stress, Torch -8."
       },
       {
         "id": "cth_09_s3",
-        "name": "惶恐退避",
+        "name": "深渊潮汐·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -1192,7 +1270,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Abyssal Tidal Feint",
+        "nameEn": "Abyssal Tidal Feint",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +11 Stress, Retreat."
       }
     ]
   },
@@ -1260,7 +1341,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带深渊持续伤害。"
+        "desc": "前排高伤重劈并附带深渊持续伤害。",
+        "en_name": "Dimensional Eldritch Rend",
+        "nameEn": "Dimensional Eldritch Rend",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "cth_10_s2",
@@ -1291,11 +1375,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Dimensional Tidal Maul",
+        "nameEn": "Dimensional Tidal Maul",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cth_10_s3",
-        "name": "狂怒突刺",
+        "name": "触须次元·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -1320,7 +1407,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Dimensional Sunken Sweep",
+        "nameEn": "Dimensional Sunken Sweep",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -1392,7 +1482,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Hound Tidal Bash",
+        "nameEn": "Hound Tidal Bash",
+        "descEn": "Targets Rank 1/2/3: 6-7 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "cth_11_s2",
@@ -1427,7 +1520,10 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Hound Sunken Shift",
+        "nameEn": "Hound Sunken Shift",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +5 Stress, Advance."
       },
       {
         "id": "cth_11_s3",
@@ -1461,7 +1557,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Hound Void Charge",
+        "nameEn": "Hound Void Charge",
+        "descEn": "Targets Rank 1/2: 4-5 DMG, Retreat, DODGE +12."
       }
     ]
   },
@@ -1503,7 +1602,7 @@
     "skills": [
       {
         "id": "cth_12_s1",
-        "name": "触须裂颅猛劈",
+        "name": "触须黑山·触须裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -1529,11 +1628,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带触须持续伤害。"
+        "desc": "前排高伤重劈并附带触须持续伤害。",
+        "en_name": "Dark Sunken Slash",
+        "nameEn": "Dark Sunken Slash",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "cth_12_s2",
-        "name": "虚空顺势横斩",
+        "name": "黑山羊幼·虚空顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -1560,11 +1662,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Dark Void Cleave",
+        "nameEn": "Dark Void Cleave",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cth_12_s3",
-        "name": "狂怒突刺",
+        "name": "盐蚀黑山·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -1589,7 +1694,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Dark Brine Retreat",
+        "nameEn": "Dark Brine Retreat",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -1657,7 +1765,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带虚空持续伤害。"
+        "desc": "前排高伤重劈并附带虚空持续伤害。",
+        "en_name": "Elder Void Maul",
+        "nameEn": "Elder Void Maul",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "cth_13_s2",
@@ -1688,11 +1799,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Elder Brine Thrust",
+        "nameEn": "Elder Brine Thrust",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cth_13_s3",
-        "name": "狂怒突刺",
+        "name": "古老者海·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -1717,7 +1831,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Elder Cyclopean Tackle",
+        "nameEn": "Elder Cyclopean Tackle",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -1759,7 +1876,7 @@
     "skills": [
       {
         "id": "cth_14_s1",
-        "name": "触须裂颅猛劈",
+        "name": "盐蚀伊斯·触须裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -1785,11 +1902,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带触须持续伤害。"
+        "desc": "前排高伤重劈并附带触须持续伤害。",
+        "en_name": "Yithian Brine Lunge",
+        "nameEn": "Yithian Brine Lunge",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "cth_14_s2",
-        "name": "虚空顺势横斩",
+        "name": "伊斯伟大·虚空顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -1816,11 +1936,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Yithian Cyclopean Strike",
+        "nameEn": "Yithian Cyclopean Strike",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cth_14_s3",
-        "name": "狂怒突刺",
+        "name": "幽暗伊斯·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -1845,7 +1968,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Yithian Deep Ambush",
+        "nameEn": "Yithian Deep Ambush",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -1913,7 +2039,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带疯狂持续伤害。"
+        "desc": "前排高伤重劈并附带疯狂持续伤害。",
+        "en_name": "Flying Cyclopean Cleave",
+        "nameEn": "Flying Cyclopean Cleave",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "cth_15_s2",
@@ -1944,11 +2073,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Flying Deep Rend",
+        "nameEn": "Flying Deep Rend",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cth_15_s3",
-        "name": "狂怒突刺",
+        "name": "飞天水螅·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -1973,7 +2105,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Flying Abyssal Pounce",
+        "nameEn": "Flying Abyssal Pounce",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -2043,7 +2178,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带不可名状持续伤害。"
+        "desc": "前排高伤重劈并附带不可名状持续伤害。",
+        "en_name": "Moon-Beast Deep Thrust",
+        "nameEn": "Moon-Beast Deep Thrust",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "cth_16_s2",
@@ -2074,11 +2212,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Moon-Beast Abyssal Bash",
+        "nameEn": "Moon-Beast Abyssal Bash",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cth_16_s3",
-        "name": "狂怒突刺",
+        "name": "深海月兽·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -2103,7 +2244,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Moon-Beast Eldritch Shift",
+        "nameEn": "Moon-Beast Eldritch Shift",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -2175,7 +2319,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Serpent Abyssal Wail",
+        "nameEn": "Serpent Abyssal Wail",
+        "descEn": "Targets all ranks: 2-4 DMG, +20 Stress, ACC -8."
       },
       {
         "id": "cth_17_s2",
@@ -2206,11 +2353,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Serpent Eldritch Whisper",
+        "nameEn": "Serpent Eldritch Whisper",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +12 Stress, Torch -8."
       },
       {
         "id": "cth_17_s3",
-        "name": "惶恐退避",
+        "name": "蛇人巫师·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -2234,7 +2384,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Serpent Tidal Feint",
+        "nameEn": "Serpent Tidal Feint",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +11 Stress, Retreat."
       }
     ]
   },
@@ -2307,7 +2460,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Gug Eldritch Rend",
+        "nameEn": "Gug Eldritch Rend",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +8 Stress, Stun."
       },
       {
         "id": "cth_18_s2",
@@ -2340,7 +2496,10 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Gug Tidal Maul",
+        "nameEn": "Gug Tidal Maul",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +11 Stress, PROT% -15."
       },
       {
         "id": "cth_18_s3",
@@ -2373,7 +2532,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Gug Sunken Sweep",
+        "nameEn": "Gug Sunken Sweep",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +7 Stress, Advance."
       }
     ]
   },
@@ -2416,7 +2578,7 @@
     "skills": [
       {
         "id": "cth_19_s1",
-        "name": "不可名状裂颅猛劈",
+        "name": "钻地魔虫·不可名状裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -2442,11 +2604,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带不可名状持续伤害。"
+        "desc": "前排高伤重劈并附带不可名状持续伤害。",
+        "en_name": "Chthonian Tidal Bash",
+        "nameEn": "Chthonian Tidal Bash",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "cth_19_s2",
-        "name": "非欧顺势横斩",
+        "name": "触须钻地·非欧顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -2473,11 +2638,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Chthonian Sunken Lunge",
+        "nameEn": "Chthonian Sunken Lunge",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cth_19_s3",
-        "name": "狂怒突刺",
+        "name": "钻地魔虫·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -2502,7 +2670,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Chthonian Void Charge",
+        "nameEn": "Chthonian Void Charge",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -2546,7 +2717,7 @@
     "skills": [
       {
         "id": "cth_20_s1",
-        "name": "触须蚀心低语",
+        "name": "触须星之·触须蚀心低语",
         "type": "stress",
         "fromRanks": [
           3,
@@ -2575,11 +2746,14 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Colour Sunken Whisper",
+        "nameEn": "Colour Sunken Whisper",
+        "descEn": "Targets all ranks: 2-4 DMG, +20 Stress, ACC -8."
       },
       {
         "id": "cth_20_s2",
-        "name": "虚空绝望挽歌",
+        "name": "星之彩怨·虚空绝望挽歌",
         "type": "stress",
         "fromRanks": [
           2,
@@ -2606,11 +2780,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Colour Void Curse",
+        "nameEn": "Colour Void Curse",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +12 Stress, Torch -8."
       },
       {
         "id": "cth_20_s3",
-        "name": "惶恐退避",
+        "name": "盐蚀星之·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -2634,7 +2811,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Colour Brine Retreat",
+        "nameEn": "Colour Brine Retreat",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +11 Stress, Retreat."
       }
     ]
   },
@@ -2676,7 +2856,7 @@
     "skills": [
       {
         "id": "cth_21_s1",
-        "name": "深渊裂颅猛劈",
+        "name": "无形之子·深渊裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -2702,11 +2882,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带深渊持续伤害。"
+        "desc": "前排高伤重劈并附带深渊持续伤害。",
+        "en_name": "Formless Void Maul",
+        "nameEn": "Formless Void Maul",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "cth_21_s2",
-        "name": "触须顺势横斩",
+        "name": "盐蚀无形·触须顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -2733,11 +2916,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Formless Brine Thrust",
+        "nameEn": "Formless Brine Thrust",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cth_21_s3",
-        "name": "狂怒突刺",
+        "name": "无形之子·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -2762,7 +2948,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Formless Cyclopean Tackle",
+        "nameEn": "Formless Cyclopean Tackle",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -2838,7 +3027,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "撕咬目标吸取 55% 生命并造成流血。"
+        "desc": "撕咬目标吸取 55% 生命并造成流血。",
+        "en_name": "Star Brine Lunge",
+        "nameEn": "Star Brine Lunge",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +7 Stress, Bleed 2/T (3T)."
       },
       {
         "id": "cth_22_s2",
@@ -2873,7 +3065,10 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "猎杀中后排目标并施加血腥标记。"
+        "desc": "猎杀中后排目标并施加血腥标记。",
+        "en_name": "Star Cyclopean Volley",
+        "nameEn": "Star Cyclopean Volley",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +8 Stress, Mark."
       },
       {
         "id": "cth_22_s3",
@@ -2907,7 +3102,10 @@
         ],
         "cooldown": 0,
         "weight": 25,
-        "desc": "在暗影中调整站位并吞噬微弱火光。"
+        "desc": "在暗影中调整站位并吞噬微弱火光。",
+        "en_name": "Star Deep Ambush",
+        "nameEn": "Star Deep Ambush",
+        "descEn": "Targets all ranks: 3-5 DMG, +8 Stress, Advance, Torch -6."
       }
     ]
   },
@@ -2980,7 +3178,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Leng Cyclopean Bolt",
+        "nameEn": "Leng Cyclopean Bolt",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "cth_23_s2",
@@ -3019,11 +3220,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Leng Deep Wither",
+        "nameEn": "Leng Deep Wither",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +8 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "cth_23_s3",
-        "name": "毒牙退咬",
+        "name": "冷原毒蛛·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -3053,7 +3257,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Leng Abyssal Pounce",
+        "nameEn": "Leng Abyssal Pounce",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -3095,7 +3302,7 @@
     "skills": [
       {
         "id": "cth_24_s1",
-        "name": "不可名状裂颅猛劈",
+        "name": "幽暗印斯·不可名状裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -3121,11 +3328,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带不可名状持续伤害。"
+        "desc": "前排高伤重劈并附带不可名状持续伤害。",
+        "en_name": "Innsmouth Deep Thrust",
+        "nameEn": "Innsmouth Deep Thrust",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "cth_24_s2",
-        "name": "非欧顺势横斩",
+        "name": "印斯茅斯·非欧顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -3152,11 +3362,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Innsmouth Abyssal Bash",
+        "nameEn": "Innsmouth Abyssal Bash",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cth_24_s3",
-        "name": "狂怒突刺",
+        "name": "深海印斯·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -3181,7 +3394,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Innsmouth Eldritch Shift",
+        "nameEn": "Innsmouth Eldritch Shift",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -3253,7 +3469,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Dhole Abyssal Strike",
+        "nameEn": "Dhole Abyssal Strike",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +8 Stress, Stun."
       },
       {
         "id": "cth_25_s2",
@@ -3286,11 +3505,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Dhole Eldritch Slash",
+        "nameEn": "Dhole Eldritch Slash",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +11 Stress, PROT% -15."
       },
       {
         "id": "cth_25_s3",
-        "name": "巨躯冲锋",
+        "name": "地穴蠕虫·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -3319,7 +3541,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Dhole Tidal Feint",
+        "nameEn": "Dhole Tidal Feint",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +7 Stress, Advance."
       }
     ]
   },
@@ -3387,7 +3612,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带非欧持续伤害。"
+        "desc": "前排高伤重劈并附带非欧持续伤害。",
+        "en_name": "Deep Eldritch Rend",
+        "nameEn": "Deep Eldritch Rend",
+        "descEn": "Targets Rank 1/2: 10-14 DMG, Blight 3/T (3T)."
       },
       {
         "id": "cth_e01_s2",
@@ -3418,11 +3646,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Deep Tidal Maul",
+        "nameEn": "Deep Tidal Maul",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cth_e01_s3",
-        "name": "狂怒突刺",
+        "name": "触须深潜·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -3447,7 +3678,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Deep Sunken Sweep",
+        "nameEn": "Deep Sunken Sweep",
+        "descEn": "Targets Rank 1/2/3: 7-10 DMG, Advance."
       },
       {
         "id": "cth_e01_s4",
@@ -3481,7 +3715,10 @@
         ],
         "cooldown": 2,
         "weight": 32,
-        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。"
+        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。",
+        "en_name": "Deep Void Bash",
+        "nameEn": "Deep Void Bash",
+        "descEn": "Targets Rank 1/2/3: 11-16 DMG, +11 Stress."
       }
     ]
   },
@@ -3552,7 +3789,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Star-Spawn Tidal Weaken",
+        "nameEn": "Star-Spawn Tidal Weaken",
+        "descEn": "Targets all ranks: 3-5 DMG, +27 Stress, ACC -8."
       },
       {
         "id": "cth_e02_s2",
@@ -3583,11 +3823,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Star-Spawn Sunken Omen",
+        "nameEn": "Star-Spawn Sunken Omen",
+        "descEn": "Sweeps all ranks: 3-4 DMG, +18 Stress, Torch -8."
       },
       {
         "id": "cth_e02_s3",
-        "name": "惶恐退避",
+        "name": "星眷高阶·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -3611,7 +3854,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Star-Spawn Void Charge",
+        "nameEn": "Star-Spawn Void Charge",
+        "descEn": "Targets Rank 1/2: 3-5 DMG, +11 Stress, Retreat."
       },
       {
         "id": "cth_e02_s4",
@@ -3647,7 +3893,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "令目标陷入疯狂并强制打乱站位。"
+        "desc": "令目标陷入疯狂并强制打乱站位。",
+        "en_name": "Star-Spawn Brine Sunder",
+        "nameEn": "Star-Spawn Brine Sunder",
+        "descEn": "Targets all ranks: 3-5 DMG, +24 Stress, Mark."
       }
     ]
   },
@@ -3720,7 +3969,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Shoggoth Sunken Slash",
+        "nameEn": "Shoggoth Sunken Slash",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +8 Stress, Stun."
       },
       {
         "id": "cth_e03_s2",
@@ -3753,11 +4005,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Shoggoth Void Cleave",
+        "nameEn": "Shoggoth Void Cleave",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +11 Stress, PROT% -15."
       },
       {
         "id": "cth_e03_s3",
-        "name": "巨躯冲锋",
+        "name": "盐蚀修格·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -3786,7 +4041,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Shoggoth Brine Retreat",
+        "nameEn": "Shoggoth Brine Retreat",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +7 Stress, Advance."
       },
       {
         "id": "cth_e03_s4",
@@ -3827,7 +4085,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Shoggoth Cyclopean Shot",
+        "nameEn": "Shoggoth Cyclopean Shot",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +16 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -3898,7 +4159,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Carcosa Void Maul",
+        "nameEn": "Carcosa Void Maul",
+        "descEn": "Targets Rank 1/2/3: 8-11 DMG, Bleed 3/T (3T)."
       },
       {
         "id": "cth_e04_s2",
@@ -3933,11 +4197,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Carcosa Brine Sweep",
+        "nameEn": "Carcosa Brine Sweep",
+        "descEn": "Targets Rank 2/3/4: 7-9 DMG, +5 Stress, Advance."
       },
       {
         "id": "cth_e04_s3",
-        "name": "影步后撤",
+        "name": "卡尔克萨·影步后撤",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -3967,7 +4234,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Carcosa Cyclopean Tackle",
+        "nameEn": "Carcosa Cyclopean Tackle",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, Retreat, DODGE +12."
       },
       {
         "id": "cth_e04_s4",
@@ -4005,7 +4275,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "进入潜行状态并大幅提升下次攻击暴击率。"
+        "desc": "进入潜行状态并大幅提升下次攻击暴击率。",
+        "en_name": "Carcosa Deep Roar",
+        "nameEn": "Carcosa Deep Roar",
+        "descEn": "Self-buffs: CRIT% +12."
       }
     ]
   },
@@ -4048,7 +4321,7 @@
     "skills": [
       {
         "id": "cth_e05_s1",
-        "name": "深渊裂颅猛劈",
+        "name": "盐蚀米·深渊裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -4074,11 +4347,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带深渊持续伤害。"
+        "desc": "前排高伤重劈并附带深渊持续伤害。",
+        "en_name": "Mi-Go Brine Lunge",
+        "nameEn": "Mi-Go Brine Lunge",
+        "descEn": "Targets Rank 1/2: 10-14 DMG, Blight 3/T (3T)."
       },
       {
         "id": "cth_e05_s2",
-        "name": "触须顺势横斩",
+        "name": "米·触须顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -4105,11 +4381,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Mi-Go Cyclopean Strike",
+        "nameEn": "Mi-Go Cyclopean Strike",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cth_e05_s3",
-        "name": "狂怒突刺",
+        "name": "幽暗米·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -4134,7 +4413,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Mi-Go Deep Ambush",
+        "nameEn": "Mi-Go Deep Ambush",
+        "descEn": "Targets Rank 1/2/3: 7-10 DMG, Advance."
       },
       {
         "id": "cth_e05_s4",
@@ -4168,7 +4450,10 @@
         ],
         "cooldown": 2,
         "weight": 32,
-        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。"
+        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。",
+        "en_name": "Mi-Go Abyssal Cleave",
+        "nameEn": "Mi-Go Abyssal Cleave",
+        "descEn": "Targets Rank 1/2/3: 11-16 DMG, +11 Stress."
       }
     ]
   },
@@ -4239,7 +4524,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Byakhee Cyclopean Shackle",
+        "nameEn": "Byakhee Cyclopean Shackle",
+        "descEn": "Targets all ranks: 3-5 DMG, +27 Stress, ACC -8."
       },
       {
         "id": "cth_e06_s2",
@@ -4270,11 +4558,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Byakhee Deep Hex",
+        "nameEn": "Byakhee Deep Hex",
+        "descEn": "Sweeps all ranks: 3-4 DMG, +18 Stress, Torch -8."
       },
       {
         "id": "cth_e06_s3",
-        "name": "惶恐退避",
+        "name": "拜亚基虚·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -4298,7 +4589,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Byakhee Abyssal Pounce",
+        "nameEn": "Byakhee Abyssal Pounce",
+        "descEn": "Targets Rank 1/2: 3-5 DMG, +11 Stress, Retreat."
       },
       {
         "id": "cth_e06_s4",
@@ -4334,7 +4628,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "令目标陷入疯狂并强制打乱站位。"
+        "desc": "令目标陷入疯狂并强制打乱站位。",
+        "en_name": "Byakhee Eldritch Miasma",
+        "nameEn": "Byakhee Eldritch Miasma",
+        "descEn": "Targets all ranks: 3-5 DMG, +24 Stress, Mark."
       }
     ]
   },
@@ -4401,7 +4698,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Tindalos Deep Spear",
+        "nameEn": "Tindalos Deep Spear",
+        "descEn": "Targets Rank 2/3/4: 8-11 DMG."
       },
       {
         "id": "cth_e07_s2",
@@ -4432,11 +4732,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Tindalos Abyssal Dart",
+        "nameEn": "Tindalos Abyssal Dart",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG, +7 Stress, Mark."
       },
       {
         "id": "cth_e07_s3",
-        "name": "疾退射击",
+        "name": "深海廷达·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -4461,7 +4764,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Tindalos Eldritch Shift",
+        "nameEn": "Tindalos Eldritch Shift",
+        "descEn": "Targets Rank 1/2/3: 4-6 DMG, Retreat."
       },
       {
         "id": "cth_e07_s4",
@@ -4498,7 +4804,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "贯穿任意站位的破甲狙击，附带重度流血。"
+        "desc": "贯穿任意站位的破甲狙击，附带重度流血。",
+        "en_name": "Tindalos Tidal Volley",
+        "nameEn": "Tindalos Tidal Volley",
+        "descEn": "Targets all ranks: 9-13 DMG, +11 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -4541,7 +4850,7 @@
     "skills": [
       {
         "id": "cth_e08_s1",
-        "name": "触须蚀心低语",
+        "name": "蛇王大祭·触须蚀心低语",
         "type": "stress",
         "fromRanks": [
           3,
@@ -4570,11 +4879,14 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Serpent-King Abyssal Blight",
+        "nameEn": "Serpent-King Abyssal Blight",
+        "descEn": "Targets all ranks: 3-5 DMG, +27 Stress, ACC -8."
       },
       {
         "id": "cth_e08_s2",
-        "name": "虚空绝望挽歌",
+        "name": "深海蛇王·虚空绝望挽歌",
         "type": "stress",
         "fromRanks": [
           2,
@@ -4601,11 +4913,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Serpent-King Eldritch Whisper",
+        "nameEn": "Serpent-King Eldritch Whisper",
+        "descEn": "Sweeps all ranks: 3-4 DMG, +18 Stress, Torch -8."
       },
       {
         "id": "cth_e08_s3",
-        "name": "惶恐退避",
+        "name": "蛇王大祭·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -4629,7 +4944,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Serpent-King Tidal Feint",
+        "nameEn": "Serpent-King Tidal Feint",
+        "descEn": "Targets Rank 1/2: 3-5 DMG, +11 Stress, Retreat."
       },
       {
         "id": "cth_e08_s4",
@@ -4665,7 +4983,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "令目标陷入疯狂并强制打乱站位。"
+        "desc": "令目标陷入疯狂并强制打乱站位。",
+        "en_name": "Serpent-King Sunken Wither",
+        "nameEn": "Serpent-King Sunken Wither",
+        "descEn": "Targets all ranks: 3-5 DMG, +24 Stress, Mark."
       }
     ]
   },
@@ -4738,7 +5059,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Gug Eldritch Rend",
+        "nameEn": "Gug Eldritch Rend",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +8 Stress, Stun."
       },
       {
         "id": "cth_e09_s2",
@@ -4771,11 +5095,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Gug Tidal Maul",
+        "nameEn": "Gug Tidal Maul",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +11 Stress, PROT% -15."
       },
       {
         "id": "cth_e09_s3",
-        "name": "巨躯冲锋",
+        "name": "触须古革·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -4804,7 +5131,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Gug Sunken Sweep",
+        "nameEn": "Gug Sunken Sweep",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +7 Stress, Advance."
       },
       {
         "id": "cth_e09_s4",
@@ -4845,7 +5175,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Gug Void Dart",
+        "nameEn": "Gug Void Dart",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +16 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -4887,7 +5220,7 @@
     "skills": [
       {
         "id": "cth_e10_s1",
-        "name": "不可名状裂颅猛劈",
+        "name": "古老者棱·不可名状裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -4913,11 +5246,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带不可名状持续伤害。"
+        "desc": "前排高伤重劈并附带不可名状持续伤害。",
+        "en_name": "Elder Tidal Bash",
+        "nameEn": "Elder Tidal Bash",
+        "descEn": "Targets Rank 1/2: 10-14 DMG, Blight 3/T (3T)."
       },
       {
         "id": "cth_e10_s2",
-        "name": "非欧顺势横斩",
+        "name": "触须古老·非欧顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -4944,11 +5280,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Elder Sunken Lunge",
+        "nameEn": "Elder Sunken Lunge",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cth_e10_s3",
-        "name": "狂怒突刺",
+        "name": "古老者棱·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -4973,7 +5312,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Elder Void Charge",
+        "nameEn": "Elder Void Charge",
+        "descEn": "Targets Rank 1/2/3: 7-10 DMG, Advance."
       },
       {
         "id": "cth_e10_s4",
@@ -5007,7 +5349,10 @@
         ],
         "cooldown": 2,
         "weight": 32,
-        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。"
+        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。",
+        "en_name": "Elder Brine Slash",
+        "nameEn": "Elder Brine Slash",
+        "descEn": "Targets Rank 1/2/3: 11-16 DMG, +11 Stress."
       }
     ]
   },
@@ -5049,7 +5394,7 @@
     "skills": [
       {
         "id": "cth_e11_s1",
-        "name": "星穹蚀心低语",
+        "name": "触须伊斯·星穹蚀心低语",
         "type": "stress",
         "fromRanks": [
           3,
@@ -5078,11 +5423,14 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Yithian Sunken Sunder",
+        "nameEn": "Yithian Sunken Sunder",
+        "descEn": "Targets all ranks: 3-5 DMG, +27 Stress, ACC -8."
       },
       {
         "id": "cth_e11_s2",
-        "name": "疯狂绝望挽歌",
+        "name": "伊斯时空·疯狂绝望挽歌",
         "type": "stress",
         "fromRanks": [
           2,
@@ -5109,11 +5457,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Yithian Void Curse",
+        "nameEn": "Yithian Void Curse",
+        "descEn": "Sweeps all ranks: 3-4 DMG, +18 Stress, Torch -8."
       },
       {
         "id": "cth_e11_s3",
-        "name": "惶恐退避",
+        "name": "盐蚀伊斯·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -5137,7 +5488,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Yithian Brine Retreat",
+        "nameEn": "Yithian Brine Retreat",
+        "descEn": "Targets Rank 1/2: 3-5 DMG, +11 Stress, Retreat."
       },
       {
         "id": "cth_e11_s4",
@@ -5173,7 +5527,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "令目标陷入疯狂并强制打乱站位。"
+        "desc": "令目标陷入疯狂并强制打乱站位。",
+        "en_name": "Yithian Cyclopean Snare",
+        "nameEn": "Yithian Cyclopean Snare",
+        "descEn": "Targets all ranks: 3-5 DMG, +24 Stress, Mark."
       }
     ]
   },
@@ -5244,7 +5601,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Flying Void Shot",
+        "nameEn": "Flying Void Shot",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +5 Stress, Burn 3/T (3T)."
       },
       {
         "id": "cth_e12_s2",
@@ -5283,7 +5643,10 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Flying Brine Spear",
+        "nameEn": "Flying Brine Spear",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +8 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "cth_e12_s3",
@@ -5319,7 +5682,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Flying Cyclopean Tackle",
+        "nameEn": "Flying Cyclopean Tackle",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "cth_e12_s4",
@@ -5357,7 +5723,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Flying Deep Gaze",
+        "nameEn": "Flying Deep Gaze",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +14 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -5429,7 +5798,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Dark Brine Lunge",
+        "nameEn": "Dark Brine Lunge",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +8 Stress, Stun."
       },
       {
         "id": "cth_e13_s2",
@@ -5462,11 +5834,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Dark Cyclopean Strike",
+        "nameEn": "Dark Cyclopean Strike",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +11 Stress, PROT% -15."
       },
       {
         "id": "cth_e13_s3",
-        "name": "巨躯冲锋",
+        "name": "幽暗黑山·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -5495,7 +5870,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Dark Deep Ambush",
+        "nameEn": "Dark Deep Ambush",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +7 Stress, Advance."
       },
       {
         "id": "cth_e13_s4",
@@ -5536,7 +5914,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Dark Abyssal Bolt",
+        "nameEn": "Dark Abyssal Bolt",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +16 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -5610,7 +5991,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Leng Cyclopean Bolt",
+        "nameEn": "Leng Cyclopean Bolt",
+        "descEn": "Targets all ranks: 6-9 DMG, Blight 3/T (3T)."
       },
       {
         "id": "cth_e14_s2",
@@ -5649,11 +6033,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Leng Deep Lance",
+        "nameEn": "Leng Deep Lance",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +8 Stress, Blight 3/T (3T), DODGE -8."
       },
       {
         "id": "cth_e14_s3",
-        "name": "毒牙退咬",
+        "name": "冷原骷髅·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -5683,7 +6070,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Leng Abyssal Pounce",
+        "nameEn": "Leng Abyssal Pounce",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Retreat, Blight 3/T (3T)."
       },
       {
         "id": "cth_e14_s4",
@@ -5724,7 +6114,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "腐蚀全体英雄护甲并施加剧烈枯萎。"
+        "desc": "腐蚀全体英雄护甲并施加剧烈枯萎。",
+        "en_name": "Leng Eldritch Spear",
+        "nameEn": "Leng Eldritch Spear",
+        "descEn": "Sweeps all ranks: 5-6 DMG, +11 Stress, Blight 3/T (3T), PROT% -12."
       }
     ]
   },
@@ -5792,7 +6185,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带拉莱耶持续伤害。"
+        "desc": "前排高伤重劈并附带拉莱耶持续伤害。",
+        "en_name": "Innsmouth Deep Thrust",
+        "nameEn": "Innsmouth Deep Thrust",
+        "descEn": "Targets Rank 1/2: 10-14 DMG, Blight 3/T (3T)."
       },
       {
         "id": "cth_e15_s2",
@@ -5823,11 +6219,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Innsmouth Abyssal Bash",
+        "nameEn": "Innsmouth Abyssal Bash",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cth_e15_s3",
-        "name": "狂怒突刺",
+        "name": "深海达贡·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -5852,7 +6251,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Innsmouth Eldritch Shift",
+        "nameEn": "Innsmouth Eldritch Shift",
+        "descEn": "Targets Rank 1/2/3: 7-10 DMG, Advance."
       },
       {
         "id": "cth_e15_s4",
@@ -5886,7 +6288,10 @@
         ],
         "cooldown": 2,
         "weight": 32,
-        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。"
+        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。",
+        "en_name": "Innsmouth Tidal Strike",
+        "nameEn": "Innsmouth Tidal Strike",
+        "descEn": "Targets Rank 1/2/3: 11-16 DMG, +11 Stress."
       }
     ]
   },
@@ -5965,7 +6370,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以非欧神威重创前排英雄并附加持续异常。"
+        "desc": "以非欧神威重创前排英雄并附加持续异常。",
+        "en_name": "Father Abyssal Strike",
+        "nameEn": "Father Abyssal Strike",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +8 Stress, Blight 4/T (3T), Mark."
       },
       {
         "id": "cth_b01_s2",
@@ -6004,7 +6412,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的拉莱耶范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的拉莱耶范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Father Eldritch Barrage",
+        "nameEn": "Father Eldritch Barrage",
+        "descEn": "Targets all ranks: 6-8 DMG, +14 Stress, ACC -10."
       },
       {
         "id": "cth_b01_s3",
@@ -6040,7 +6451,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的不可名状凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的不可名状凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Father Tidal Cleave",
+        "nameEn": "Father Tidal Cleave",
+        "descEn": "Targets all ranks: 4-6 DMG, +24 Stress, Stun, Torch -12."
       },
       {
         "id": "cth_b01_s4",
@@ -6085,11 +6499,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Father Sunken Aegis",
+        "nameEn": "Father Sunken Aegis",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "cth_b01_s5",
-        "name": "【二阶段】非欧灭世降临",
+        "name": "父神达贡·星渊裂界",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -6099,39 +6516,35 @@
         ],
         "targetRanks": [
           1,
-          2,
-          3,
-          4
+          2
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 8,
+        "dmgMax": 12,
         "crit": 17,
-        "stress": 22,
+        "stress": 16,
         "effects": [
           {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "stat": "prot",
+            "val": -10,
+            "dur": 2,
+            "chance": 110
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "move",
+            "delta": 1,
+            "chance": 95
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "en_name": "Father Dagon's Abyssal Rift",
+        "nameEn": "Father Dagon's Abyssal Rift",
+        "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
       }
     ],
     "passive": {
@@ -6217,7 +6630,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以触须神威重创前排英雄并附加持续异常。"
+        "desc": "以触须神威重创前排英雄并附加持续异常。",
+        "en_name": "Mother Eldritch Rend",
+        "nameEn": "Mother Eldritch Rend",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +8 Stress, Blight 4/T (3T), Mark."
       },
       {
         "id": "cth_b02_s2",
@@ -6256,7 +6672,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的虚空范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的虚空范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Mother Tidal Shot",
+        "nameEn": "Mother Tidal Shot",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +14 Stress, ACC -10."
       },
       {
         "id": "cth_b02_s3",
@@ -6293,7 +6712,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的深渊凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的深渊凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Mother Sunken Thrust",
+        "nameEn": "Mother Sunken Thrust",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +24 Stress, Mark, Torch -12."
       },
       {
         "id": "cth_b02_s4",
@@ -6329,11 +6751,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。"
+        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。",
+        "en_name": "Mother Void Bash",
+        "nameEn": "Mother Void Bash",
+        "descEn": "Targets all ranks: 11-15 DMG, +14 Stress."
       },
       {
         "id": "cth_b02_s5",
-        "name": "【二阶段】触须灭世降临",
+        "name": "母神海德拉·旧日低语",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -6342,8 +6767,6 @@
           4
         ],
         "targetRanks": [
-          1,
-          2,
           3,
           4
         ],
@@ -6352,30 +6775,28 @@
         "dmgMin": 7,
         "dmgMax": 11,
         "crit": 17,
-        "stress": 22,
+        "stress": 23,
         "effects": [
           {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "mark",
+            "dur": 2,
+            "chance": 115
           },
           {
             "type": "debuff",
             "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "val": -10,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "en_name": "Mother Hydra's Eldritch Whisper",
+        "nameEn": "Mother Hydra's Eldritch Whisper",
+        "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
       }
     ],
     "passive": {
@@ -6458,7 +6879,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以星穹神威重创前排英雄并附加持续异常。"
+        "desc": "以星穹神威重创前排英雄并附加持续异常。",
+        "en_name": "King Tidal Bash",
+        "nameEn": "King Tidal Bash",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +8 Stress, Blight 4/T (3T), PROT% -15."
       },
       {
         "id": "cth_b03_s2",
@@ -6497,7 +6921,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的疯狂范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的疯狂范围打击，扰乱阵型并施加压迫。",
+        "en_name": "King Sunken Gaze",
+        "nameEn": "King Sunken Gaze",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +14 Stress, ACC -10."
       },
       {
         "id": "cth_b03_s3",
@@ -6534,7 +6961,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的虚空凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的虚空凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "King Void Strike",
+        "nameEn": "King Void Strike",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +24 Stress, Mark, Torch -12."
       },
       {
         "id": "cth_b03_s4",
@@ -6570,11 +7000,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "King Brine Slash",
+        "nameEn": "King Brine Slash",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +11 Stress."
       },
       {
         "id": "cth_b03_s5",
-        "name": "【二阶段】星穹灭世降临",
+        "name": "黄衣之王哈斯塔·非欧坍缩",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -6588,35 +7021,34 @@
           3,
           4
         ],
-        "targetScope": "all",
+        "targetScope": "single",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
-        "crit": 17,
-        "stress": 22,
+        "dmgMin": 9,
+        "dmgMax": 14,
+        "crit": 23,
+        "stress": 19,
         "effects": [
           {
-            "type": "blight",
+            "type": "bleed",
             "dmg": 4,
             "dur": 3,
-            "chance": 125
+            "chance": 120
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "prot",
+            "val": -8,
+            "dur": 2,
+            "chance": 100
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "en_name": "King in Yellow Hastur's Non-Euclidean Collapse",
+        "nameEn": "King in Yellow Hastur's Non-Euclidean Collapse",
+        "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
       }
     ],
     "passive": {
@@ -6700,7 +7132,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以深渊神威重创前排英雄并附加持续异常。"
+        "desc": "以深渊神威重创前排英雄并附加持续异常。",
+        "en_name": "Cthulhu Sunken Slash",
+        "nameEn": "Cthulhu Sunken Slash",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +8 Stress, Blight 4/T (3T)."
       },
       {
         "id": "cth_b04_s2",
@@ -6739,7 +7174,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的触须范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的触须范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Cthulhu Void Bolt",
+        "nameEn": "Cthulhu Void Bolt",
+        "descEn": "Targets all ranks: 6-8 DMG, +14 Stress, ACC -10."
       },
       {
         "id": "cth_b04_s3",
@@ -6775,7 +7213,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的拉莱耶凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的拉莱耶凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Cthulhu Brine Rend",
+        "nameEn": "Cthulhu Brine Rend",
+        "descEn": "Targets all ranks: 4-6 DMG, +24 Stress, Stun, Torch -12."
       },
       {
         "id": "cth_b04_s4",
@@ -6814,11 +7255,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Cthulhu Cyclopean Rite",
+        "nameEn": "Cthulhu Cyclopean Rite",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "cth_b04_s5",
-        "name": "【二阶段】深渊灭世降临",
+        "name": "伟大沉睡者克苏鲁·深海狂潮",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -6835,32 +7279,29 @@
         "targetScope": "all",
         "acc": 96,
         "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 22,
+        "stress": 21,
         "effects": [
           {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "torchDelta",
+            "val": -12
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "acc",
+            "val": -8,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "en_name": "Cthulhu Great Dreamer's Abyssal Maelstrom",
+        "nameEn": "Cthulhu Great Dreamer's Abyssal Maelstrom",
+        "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
       }
     ],
     "passive": {
@@ -6944,7 +7385,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以虚空神威重创前排英雄并附加持续异常。"
+        "desc": "以虚空神威重创前排英雄并附加持续异常。",
+        "en_name": "Nyarlathotep Void Maul",
+        "nameEn": "Nyarlathotep Void Maul",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +8 Stress, Blight 4/T (3T), PROT% -15."
       },
       {
         "id": "cth_b05_s2",
@@ -6983,7 +7427,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的星穹范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的星穹范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Nyarlathotep Brine Spear",
+        "nameEn": "Nyarlathotep Brine Spear",
+        "descEn": "Targets all ranks: 6-8 DMG, +14 Stress, ACC -10."
       },
       {
         "id": "cth_b05_s3",
@@ -7019,7 +7466,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的触须凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的触须凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Nyarlathotep Cyclopean Bash",
+        "nameEn": "Nyarlathotep Cyclopean Bash",
+        "descEn": "Targets all ranks: 4-6 DMG, +24 Stress, Stun, Torch -12."
       },
       {
         "id": "cth_b05_s4",
@@ -7064,11 +7514,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Nyarlathotep Deep Roar",
+        "nameEn": "Nyarlathotep Deep Roar",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "cth_b05_s5",
-        "name": "【二阶段】虚空灭世降临",
+        "name": "伏行之混沌奈亚拉托提普·触须绞杀",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -7084,33 +7537,32 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 9,
         "crit": 17,
-        "stress": 22,
+        "stress": 18,
         "effects": [
           {
             "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
+            "dmg": 3,
             "dur": 3,
             "chance": 115
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "debuff",
+            "stat": "dodge",
+            "val": -9,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "en_name": "Nyarlathotep Crawling Chaos's Tentacle Strangle",
+        "nameEn": "Nyarlathotep Crawling Chaos's Tentacle Strangle",
+        "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
       }
     ],
     "passive": {
@@ -7195,7 +7647,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以虚空神威重创前排英雄并附加持续异常。"
+        "desc": "以虚空神威重创前排英雄并附加持续异常。",
+        "en_name": "Shub-Niggurath Brine Lunge",
+        "nameEn": "Shub-Niggurath Brine Lunge",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +8 Stress, Blight 4/T (3T), Mark."
       },
       {
         "id": "cth_b06_s2",
@@ -7234,7 +7689,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的星穹范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的星穹范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Shub-Niggurath Cyclopean Volley",
+        "nameEn": "Shub-Niggurath Cyclopean Volley",
+        "descEn": "Targets all ranks: 6-8 DMG, +14 Stress, ACC -10."
       },
       {
         "id": "cth_b06_s3",
@@ -7270,7 +7728,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的触须凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的触须凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Shub-Niggurath Deep Slash",
+        "nameEn": "Shub-Niggurath Deep Slash",
+        "descEn": "Targets all ranks: 4-6 DMG, +24 Stress, Stun, Torch -12."
       },
       {
         "id": "cth_b06_s4",
@@ -7315,11 +7776,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Shub-Niggurath Abyssal Blessing",
+        "nameEn": "Shub-Niggurath Abyssal Blessing",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "cth_b06_s5",
-        "name": "【二阶段】虚空灭世降临",
+        "name": "黑山羊莎布·虚空凝视",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -7335,33 +7799,28 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 22,
+        "stress": 20,
         "effects": [
           {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "type": "move",
+            "delta": -1,
+            "chance": 100
           },
           {
             "type": "torchDelta",
-            "val": -15
+            "val": -8
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "en_name": "Shub-Niggurath Black Goat's Void Gaze",
+        "nameEn": "Shub-Niggurath Black Goat's Void Gaze",
+        "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
       }
     ],
     "passive": {
@@ -7411,7 +7870,7 @@
     "skills": [
       {
         "id": "cth_b07_s1",
-        "name": "触须重击",
+        "name": "万物归一·触须重击",
         "type": "melee",
         "fromRanks": [
           1,
@@ -7445,11 +7904,14 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以触须神威重创前排英雄并附加持续异常。"
+        "desc": "以触须神威重创前排英雄并附加持续异常。",
+        "en_name": "Yog-Sothoth Cyclopean Cleave",
+        "nameEn": "Yog-Sothoth Cyclopean Cleave",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +8 Stress, Blight 4/T (3T), Mark."
       },
       {
         "id": "cth_b07_s2",
-        "name": "虚空横扫",
+        "name": "幽暗万物·虚空横扫",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -7484,11 +7946,14 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的虚空范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的虚空范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Yog-Sothoth Deep Lance",
+        "nameEn": "Yog-Sothoth Deep Lance",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +14 Stress, ACC -10."
       },
       {
         "id": "cth_b07_s3",
-        "name": "深渊威压",
+        "name": "万物归一·深渊威压",
         "type": "stress",
         "fromRanks": [
           1,
@@ -7521,11 +7986,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的深渊凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的深渊凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Yog-Sothoth Abyssal Maul",
+        "nameEn": "Yog-Sothoth Abyssal Maul",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +24 Stress, Mark, Torch -12."
       },
       {
         "id": "cth_b07_s4",
-        "name": "深渊破甲绝斩",
+        "name": "深海万物·深渊破甲绝斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -7557,11 +8025,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。"
+        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。",
+        "en_name": "Yog-Sothoth Eldritch Thrust",
+        "nameEn": "Yog-Sothoth Eldritch Thrust",
+        "descEn": "Targets all ranks: 11-15 DMG, +14 Stress."
       },
       {
         "id": "cth_b07_s5",
-        "name": "【二阶段】触须灭世降临",
+        "name": "万物归一者犹格·星渊裂界",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -7571,39 +8042,35 @@
         ],
         "targetRanks": [
           1,
-          2,
-          3,
-          4
+          2
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 8,
+        "dmgMax": 12,
         "crit": 17,
-        "stress": 22,
+        "stress": 16,
         "effects": [
           {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "stat": "prot",
+            "val": -10,
+            "dur": 2,
+            "chance": 110
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "move",
+            "delta": 1,
+            "chance": 95
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "en_name": "Yog-Sothoth Gate-Keeper's Abyssal Rift",
+        "nameEn": "Yog-Sothoth Gate-Keeper's Abyssal Rift",
+        "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
       }
     ],
     "passive": {
@@ -7688,7 +8155,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以不可名状神威重创前排英雄并附加持续异常。"
+        "desc": "以不可名状神威重创前排英雄并附加持续异常。",
+        "en_name": "Azathoth Deep Thrust",
+        "nameEn": "Azathoth Deep Thrust",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +8 Stress, Blight 4/T (3T)."
       },
       {
         "id": "cth_b08_s2",
@@ -7727,7 +8197,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的非欧范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的非欧范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Azathoth Abyssal Dart",
+        "nameEn": "Azathoth Abyssal Dart",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +14 Stress, ACC -10."
       },
       {
         "id": "cth_b08_s3",
@@ -7764,7 +8237,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的疯狂凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的疯狂凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Azathoth Eldritch Lunge",
+        "nameEn": "Azathoth Eldritch Lunge",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +24 Stress, Mark, Torch -12."
       },
       {
         "id": "cth_b08_s4",
@@ -7800,11 +8276,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。"
+        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。",
+        "en_name": "Azathoth Tidal Strike",
+        "nameEn": "Azathoth Tidal Strike",
+        "descEn": "Targets all ranks: 11-15 DMG, +14 Stress."
       },
       {
         "id": "cth_b08_s5",
-        "name": "【二阶段】不可名状灭世降临",
+        "name": "盲目痴愚之神阿撒托斯·旧日低语",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -7813,8 +8292,6 @@
           4
         ],
         "targetRanks": [
-          1,
-          2,
           3,
           4
         ],
@@ -7823,30 +8300,28 @@
         "dmgMin": 7,
         "dmgMax": 11,
         "crit": 17,
-        "stress": 22,
+        "stress": 23,
         "effects": [
           {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "mark",
+            "dur": 2,
+            "chance": 115
           },
           {
             "type": "debuff",
             "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "val": -10,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "en_name": "Azathoth Nuclear Chaos's Eldritch Whisper",
+        "nameEn": "Azathoth Nuclear Chaos's Eldritch Whisper",
+        "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
       }
     ],
     "passive": {
@@ -7896,7 +8371,7 @@
     "skills": [
       {
         "id": "cth_b09_s1",
-        "name": "触须重击",
+        "name": "恩凯沉睡·触须重击",
         "type": "melee",
         "fromRanks": [
           1,
@@ -7930,11 +8405,14 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以触须神威重创前排英雄并附加持续异常。"
+        "desc": "以触须神威重创前排英雄并附加持续异常。",
+        "en_name": "Tsathoggua Abyssal Strike",
+        "nameEn": "Tsathoggua Abyssal Strike",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +8 Stress, Blight 4/T (3T)."
       },
       {
         "id": "cth_b09_s2",
-        "name": "虚空横扫",
+        "name": "深海恩凯·虚空横扫",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -7969,11 +8447,14 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的虚空范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的虚空范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Tsathoggua Eldritch Barrage",
+        "nameEn": "Tsathoggua Eldritch Barrage",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +14 Stress, ACC -10."
       },
       {
         "id": "cth_b09_s3",
-        "name": "深渊威压",
+        "name": "恩凯沉睡·深渊威压",
         "type": "stress",
         "fromRanks": [
           1,
@@ -8006,11 +8487,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的深渊凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的深渊凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Tsathoggua Tidal Cleave",
+        "nameEn": "Tsathoggua Tidal Cleave",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +24 Stress, Mark, Torch -12."
       },
       {
         "id": "cth_b09_s4",
-        "name": "深渊破甲绝斩",
+        "name": "触须恩凯·深渊破甲绝斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -8042,11 +8526,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。"
+        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。",
+        "en_name": "Tsathoggua Sunken Rend",
+        "nameEn": "Tsathoggua Sunken Rend",
+        "descEn": "Targets all ranks: 11-15 DMG, +14 Stress."
       },
       {
         "id": "cth_b09_s5",
-        "name": "【二阶段】触须灭世降临",
+        "name": "恩凯沉睡者撒托古亚·非欧坍缩",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -8060,35 +8547,34 @@
           3,
           4
         ],
-        "targetScope": "all",
+        "targetScope": "single",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
-        "crit": 17,
-        "stress": 22,
+        "dmgMin": 9,
+        "dmgMax": 14,
+        "crit": 23,
+        "stress": 19,
         "effects": [
           {
-            "type": "blight",
+            "type": "bleed",
             "dmg": 4,
             "dur": 3,
-            "chance": 125
+            "chance": 120
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "prot",
+            "val": -8,
+            "dur": 2,
+            "chance": 100
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "en_name": "Tsathoggua Sleeper of Nkai's Non-Euclidean Collapse",
+        "nameEn": "Tsathoggua Sleeper of Nkai's Non-Euclidean Collapse",
+        "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
       }
     ],
     "passive": {
@@ -8136,7 +8622,7 @@
     "skills": [
       {
         "id": "cth_b10_s1",
-        "name": "触须重击",
+        "name": "深海风行·触须重击",
         "type": "melee",
         "fromRanks": [
           1,
@@ -8169,11 +8655,14 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以触须神威重创前排英雄并附加持续异常。"
+        "desc": "以触须神威重创前排英雄并附加持续异常。",
+        "en_name": "Ithaqua Eldritch Rend",
+        "nameEn": "Ithaqua Eldritch Rend",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +8 Stress, Blight 4/T (3T), Mark."
       },
       {
         "id": "cth_b10_s2",
-        "name": "虚空横扫",
+        "name": "风行者伊·虚空横扫",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -8208,11 +8697,14 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的虚空范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的虚空范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Ithaqua Tidal Shot",
+        "nameEn": "Ithaqua Tidal Shot",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +14 Stress, ACC -10."
       },
       {
         "id": "cth_b10_s3",
-        "name": "深渊威压",
+        "name": "触须风行·深渊威压",
         "type": "stress",
         "fromRanks": [
           1,
@@ -8245,11 +8737,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的深渊凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的深渊凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Ithaqua Sunken Thrust",
+        "nameEn": "Ithaqua Sunken Thrust",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +24 Stress, Mark, Torch -12."
       },
       {
         "id": "cth_b10_s4",
-        "name": "深渊破甲绝斩",
+        "name": "风行者伊·深渊破甲绝斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -8281,11 +8776,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。"
+        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。",
+        "en_name": "Ithaqua Void Bash",
+        "nameEn": "Ithaqua Void Bash",
+        "descEn": "Targets all ranks: 11-15 DMG, +14 Stress."
       },
       {
         "id": "cth_b10_s5",
-        "name": "【二阶段】触须灭世降临",
+        "name": "风行者伊塔库亚·深海狂潮",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -8302,32 +8800,29 @@
         "targetScope": "all",
         "acc": 96,
         "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 22,
+        "stress": 21,
         "effects": [
           {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "torchDelta",
+            "val": -12
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "acc",
+            "val": -8,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "en_name": "Ithaqua Wind-Walker's Abyssal Maelstrom",
+        "nameEn": "Ithaqua Wind-Walker's Abyssal Maelstrom",
+        "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
       }
     ],
     "passive": {
@@ -8403,7 +8898,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带英灵持续伤害。"
+        "desc": "前排高伤重劈并附带英灵持续伤害。",
+        "en_name": "Draugr Boreal Bash",
+        "nameEn": "Draugr Boreal Bash",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "nor_01_s2",
@@ -8434,11 +8932,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Draugr Rime Lunge",
+        "nameEn": "Draugr Rime Lunge",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "nor_01_s3",
-        "name": "狂怒突刺",
+        "name": "尸鬼战斧·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -8463,7 +8964,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Draugr Frostbite Charge",
+        "nameEn": "Draugr Frostbite Charge",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -8530,7 +9034,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Jotunn Rime Barrage",
+        "nameEn": "Jotunn Rime Barrage",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "nor_02_s2",
@@ -8561,11 +9068,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Jotunn Frostbite Bolt",
+        "nameEn": "Jotunn Frostbite Bolt",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +5 Stress, Mark."
       },
       {
         "id": "nor_02_s3",
-        "name": "疾退射击",
+        "name": "黑森霜巨·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -8590,7 +9100,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Jotunn Blizzard Retreat",
+        "nameEn": "Jotunn Blizzard Retreat",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -8662,7 +9175,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Svartalfar Frostbite Maul",
+        "nameEn": "Svartalfar Frostbite Maul",
+        "descEn": "Targets Rank 1/2/3: 6-7 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "nor_03_s2",
@@ -8697,11 +9213,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Svartalfar Blizzard Sweep",
+        "nameEn": "Svartalfar Blizzard Sweep",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +4 Stress, Advance."
       },
       {
         "id": "nor_03_s3",
-        "name": "影步后撤",
+        "name": "暗精灵影·影步后撤",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -8731,7 +9250,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Svartalfar Tundra Tackle",
+        "nameEn": "Svartalfar Tundra Tackle",
+        "descEn": "Targets Rank 1/2: 4-5 DMG, Retreat, DODGE +12."
       }
     ]
   },
@@ -8804,7 +9326,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Nidhogg Blizzard Gaze",
+        "nameEn": "Nidhogg Blizzard Gaze",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "nor_04_s2",
@@ -8843,11 +9368,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Nidhogg Tundra Blight",
+        "nameEn": "Nidhogg Tundra Blight",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +6 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "nor_04_s3",
-        "name": "毒牙退咬",
+        "name": "霜狼尼德·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -8877,7 +9405,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Nidhogg Wintry Ambush",
+        "nameEn": "Nidhogg Wintry Ambush",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -8949,7 +9480,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Helheim Tundra Cleave",
+        "nameEn": "Helheim Tundra Cleave",
+        "descEn": "Targets Rank 1/2: 6-7 DMG, Stun."
       },
       {
         "id": "nor_05_s2",
@@ -8986,7 +9520,10 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Helheim Wintry Aegis",
+        "nameEn": "Helheim Wintry Aegis",
+        "descEn": "Supports an ally: PROT% +12."
       },
       {
         "id": "nor_05_s3",
@@ -9020,7 +9557,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Helheim Glacial Pounce",
+        "nameEn": "Helheim Glacial Pounce",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Advance, PROT% +10."
       }
     ]
   },
@@ -9092,7 +9632,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Berserkr Wintry Thrust",
+        "nameEn": "Berserkr Wintry Thrust",
+        "descEn": "Targets Rank 1/2/3: 6-7 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "nor_06_s2",
@@ -9127,11 +9670,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Berserkr Glacial Tackle",
+        "nameEn": "Berserkr Glacial Tackle",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +4 Stress, Advance."
       },
       {
         "id": "nor_06_s3",
-        "name": "影步后撤",
+        "name": "极寒狼皮·影步后撤",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -9161,7 +9707,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Berserkr Permafrost Shift",
+        "nameEn": "Berserkr Permafrost Shift",
+        "descEn": "Targets Rank 1/2: 4-5 DMG, Retreat, DODGE +12."
       }
     ]
   },
@@ -9231,7 +9780,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Muspelheim Glacial Volley",
+        "nameEn": "Muspelheim Glacial Volley",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +4 Stress, Burn 2/T (3T)."
       },
       {
         "id": "nor_07_s2",
@@ -9270,11 +9822,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Muspelheim Permafrost Sunder",
+        "nameEn": "Muspelheim Permafrost Sunder",
+        "descEn": "Targets Rank 1/2/3: 4-5 DMG, +6 Stress, Burn 2/T (3T), ACC -8."
       },
       {
         "id": "nor_07_s3",
-        "name": "余烬跃迁",
+        "name": "穆斯贝尔·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -9306,7 +9861,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Muspelheim Boreal Feint",
+        "nameEn": "Muspelheim Boreal Feint",
+        "descEn": "Targets all ranks: 4-5 DMG, Advance, Burn 2/T (3T)."
       }
     ]
   },
@@ -9375,7 +9933,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带极北持续伤害。"
+        "desc": "前排高伤重劈并附带极北持续伤害。",
+        "en_name": "Valkyrie Permafrost Rend",
+        "nameEn": "Valkyrie Permafrost Rend",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "nor_08_s2",
@@ -9406,11 +9967,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Valkyrie Boreal Maul",
+        "nameEn": "Valkyrie Boreal Maul",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "nor_08_s3",
-        "name": "狂怒突刺",
+        "name": "冻土堕落·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -9435,7 +9999,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Valkyrie Rime Sweep",
+        "nameEn": "Valkyrie Rime Sweep",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -9503,7 +10070,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Huginn Boreal Dart",
+        "nameEn": "Huginn Boreal Dart",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "nor_09_s2",
@@ -9534,11 +10104,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Huginn Rime Gaze",
+        "nameEn": "Huginn Rime Gaze",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +5 Stress, Mark."
       },
       {
         "id": "nor_09_s3",
-        "name": "疾退射击",
+        "name": "三眼瘟疫·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -9563,7 +10136,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Huginn Frostbite Charge",
+        "nameEn": "Huginn Frostbite Charge",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -9638,7 +10214,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "撕咬目标吸取 55% 生命并造成流血。"
+        "desc": "撕咬目标吸取 55% 生命并造成流血。",
+        "en_name": "Fenrir Rime Slash",
+        "nameEn": "Fenrir Rime Slash",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +5 Stress, Bleed 2/T (3T)."
       },
       {
         "id": "nor_10_s2",
@@ -9673,11 +10252,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "猎杀中后排目标并施加血腥标记。"
+        "desc": "猎杀中后排目标并施加血腥标记。",
+        "en_name": "Fenrir Frostbite Bolt",
+        "nameEn": "Fenrir Frostbite Bolt",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +6 Stress, Mark."
       },
       {
         "id": "nor_10_s3",
-        "name": "血雾潜袭",
+        "name": "黑森芬里·血雾潜袭",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -9707,7 +10289,10 @@
         ],
         "cooldown": 0,
         "weight": 25,
-        "desc": "在暗影中调整站位并吞噬微弱火光。"
+        "desc": "在暗影中调整站位并吞噬微弱火光。",
+        "en_name": "Fenrir Blizzard Retreat",
+        "nameEn": "Fenrir Blizzard Retreat",
+        "descEn": "Targets all ranks: 3-5 DMG, +6 Stress, Advance, Torch -6."
       }
     ]
   },
@@ -9780,7 +10365,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Troll Frostbite Maul",
+        "nameEn": "Troll Frostbite Maul",
+        "descEn": "Targets Rank 1/2: 6-7 DMG, Stun."
       },
       {
         "id": "nor_11_s2",
@@ -9817,11 +10405,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Troll Blizzard Pact",
+        "nameEn": "Troll Blizzard Pact",
+        "descEn": "Supports an ally: PROT% +12."
       },
       {
         "id": "nor_11_s3",
-        "name": "盾阵前压",
+        "name": "符石巨魔·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -9851,7 +10442,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Troll Tundra Tackle",
+        "nameEn": "Troll Tundra Tackle",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Advance, PROT% +10."
       }
     ]
   },
@@ -9923,7 +10517,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Seidr Blizzard Omen",
+        "nameEn": "Seidr Blizzard Omen",
+        "descEn": "Targets all ranks: 2-4 DMG, +14 Stress, ACC -8."
       },
       {
         "id": "nor_12_s2",
@@ -9954,11 +10551,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Seidr Tundra Strike",
+        "nameEn": "Seidr Tundra Strike",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +9 Stress, Torch -8."
       },
       {
         "id": "nor_12_s3",
-        "name": "惶恐退避",
+        "name": "霜狼塞德·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -9982,7 +10582,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Seidr Wintry Ambush",
+        "nameEn": "Seidr Wintry Ambush",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +8 Stress, Retreat."
       }
     ]
   },
@@ -10053,7 +10656,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Lindworm Tundra Bolt",
+        "nameEn": "Lindworm Tundra Bolt",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +4 Stress, Burn 2/T (3T)."
       },
       {
         "id": "nor_13_s2",
@@ -10092,11 +10698,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Lindworm Wintry Wither",
+        "nameEn": "Lindworm Wintry Wither",
+        "descEn": "Targets Rank 1/2/3: 4-5 DMG, +6 Stress, Burn 2/T (3T), ACC -8."
       },
       {
         "id": "nor_13_s3",
-        "name": "余烬跃迁",
+        "name": "灰烬林德·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -10128,7 +10737,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Lindworm Glacial Pounce",
+        "nameEn": "Lindworm Glacial Pounce",
+        "descEn": "Targets all ranks: 4-5 DMG, Advance, Burn 2/T (3T)."
       }
     ]
   },
@@ -10200,7 +10812,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Mare Wintry Dread",
+        "nameEn": "Mare Wintry Dread",
+        "descEn": "Targets all ranks: 2-4 DMG, +14 Stress, ACC -8."
       },
       {
         "id": "nor_14_s2",
@@ -10231,11 +10846,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Mare Glacial Bash",
+        "nameEn": "Mare Glacial Bash",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +9 Stress, Torch -8."
       },
       {
         "id": "nor_14_s3",
-        "name": "惶恐退避",
+        "name": "极寒梦魇·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -10259,7 +10877,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Mare Permafrost Shift",
+        "nameEn": "Mare Permafrost Shift",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +8 Stress, Retreat."
       }
     ]
   },
@@ -10289,8 +10910,9 @@
     "stats": {
       "hp": 20,
       "dodge": 15,
-      "prot": 8,
-      "spd": 6
+      "prot": 9,
+      "spd": 6,
+      "maxHp": 20
     },
     "res": {
       "stun": 37,
@@ -10336,7 +10958,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "将后排英雄强行拉至前排并施加标记。"
+        "desc": "将后排英雄强行拉至前排并施加标记。",
+        "en_name": "Einherjar Glacial Volley",
+        "nameEn": "Einherjar Glacial Volley",
+        "descEn": "Targets all ranks: 4-6 DMG, +8 Stress, Mark."
       },
       {
         "id": "nor_15_s2",
@@ -10374,7 +10999,10 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。"
+        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "en_name": "Einherjar Permafrost Sunder",
+        "nameEn": "Einherjar Permafrost Sunder",
+        "descEn": "Targets all ranks: 3-4 DMG, +10 Stress, Stun, SPD -4."
       },
       {
         "id": "nor_15_s3",
@@ -10406,7 +11034,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "推开前排并退回中后排。"
+        "desc": "推开前排并退回中后排。",
+        "en_name": "Einherjar Boreal Feint",
+        "nameEn": "Einherjar Boreal Feint",
+        "descEn": "Targets Rank 1/2: 3-4 DMG, +6 Stress, Retreat."
       }
     ]
   },
@@ -10475,7 +11106,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带冥冰持续伤害。"
+        "desc": "前排高伤重劈并附带冥冰持续伤害。",
+        "en_name": "Kraken Permafrost Rend",
+        "nameEn": "Kraken Permafrost Rend",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "nor_16_s2",
@@ -10506,11 +11140,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Kraken Boreal Maul",
+        "nameEn": "Kraken Boreal Maul",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "nor_16_s3",
-        "name": "狂怒突刺",
+        "name": "冻土克拉·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -10535,7 +11172,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Kraken Rime Sweep",
+        "nameEn": "Kraken Rime Sweep",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -10603,7 +11243,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Huldra Boreal Dart",
+        "nameEn": "Huldra Boreal Dart",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "nor_17_s2",
@@ -10634,11 +11277,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Huldra Rime Gaze",
+        "nameEn": "Huldra Rime Gaze",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +5 Stress, Mark."
       },
       {
         "id": "nor_17_s3",
-        "name": "疾退射击",
+        "name": "空背林妖·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -10663,7 +11309,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Huldra Frostbite Charge",
+        "nameEn": "Huldra Frostbite Charge",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -10692,9 +11341,10 @@
     "sprite": "../assets/dd_monsters/norse/nor_18.webp",
     "stats": {
       "hp": 28,
-      "dodge": 5,
+      "dodge": 4,
       "prot": 25,
-      "spd": 2
+      "spd": 2,
+      "maxHp": 19
     },
     "res": {
       "stun": 58,
@@ -10736,7 +11386,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Dvergr Rime Slash",
+        "nameEn": "Dvergr Rime Slash",
+        "descEn": "Targets Rank 1/2: 6-7 DMG, Stun."
       },
       {
         "id": "nor_18_s2",
@@ -10773,11 +11426,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Dvergr Frostbite Blessing",
+        "nameEn": "Dvergr Frostbite Blessing",
+        "descEn": "Supports an ally: PROT% +12."
       },
       {
         "id": "nor_18_s3",
-        "name": "盾阵前压",
+        "name": "黑森侏儒·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -10807,7 +11463,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Dvergr Blizzard Retreat",
+        "nameEn": "Dvergr Blizzard Retreat",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Advance, PROT% +10."
       }
     ]
   },
@@ -10877,7 +11536,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带霜寒持续伤害。"
+        "desc": "前排高伤重劈并附带霜寒持续伤害。",
+        "en_name": "Sleipnir Frostbite Maul",
+        "nameEn": "Sleipnir Frostbite Maul",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "nor_19_s2",
@@ -10908,11 +11570,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Sleipnir Blizzard Thrust",
+        "nameEn": "Sleipnir Blizzard Thrust",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "nor_19_s3",
-        "name": "狂怒突刺",
+        "name": "八足骨马·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -10937,7 +11602,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Sleipnir Tundra Tackle",
+        "nameEn": "Sleipnir Tundra Tackle",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -11014,7 +11682,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "将后排英雄强行拉至前排并施加标记。"
+        "desc": "将后排英雄强行拉至前排并施加标记。",
+        "en_name": "Ice-Wight Blizzard Gaze",
+        "nameEn": "Ice-Wight Blizzard Gaze",
+        "descEn": "Targets all ranks: 4-6 DMG, +8 Stress, Mark."
       },
       {
         "id": "nor_20_s2",
@@ -11052,11 +11723,14 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。"
+        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "en_name": "Ice-Wight Tundra Blight",
+        "nameEn": "Ice-Wight Tundra Blight",
+        "descEn": "Targets all ranks: 3-4 DMG, +10 Stress, Stun, SPD -4."
       },
       {
         "id": "nor_20_s3",
-        "name": "咒缚退步",
+        "name": "霜狼冰霜·咒缚退步",
         "type": "reposition",
         "fromRanks": [
           1
@@ -11084,7 +11758,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "推开前排并退回中后排。"
+        "desc": "推开前排并退回中后排。",
+        "en_name": "Ice-Wight Wintry Ambush",
+        "nameEn": "Ice-Wight Wintry Ambush",
+        "descEn": "Targets Rank 1/2: 3-4 DMG, +6 Stress, Retreat."
       }
     ]
   },
@@ -11157,7 +11834,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Ratatoskr Tundra Bolt",
+        "nameEn": "Ratatoskr Tundra Bolt",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "nor_21_s2",
@@ -11196,11 +11876,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Ratatoskr Wintry Wither",
+        "nameEn": "Ratatoskr Wintry Wither",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +6 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "nor_21_s3",
-        "name": "毒牙退咬",
+        "name": "世界树疫·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -11230,7 +11913,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Ratatoskr Glacial Pounce",
+        "nameEn": "Ratatoskr Glacial Pounce",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -11301,7 +11987,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Surtr Wintry Spear",
+        "nameEn": "Surtr Wintry Spear",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +4 Stress, Burn 2/T (3T)."
       },
       {
         "id": "nor_22_s2",
@@ -11340,11 +12029,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Surtr Glacial Weaken",
+        "nameEn": "Surtr Glacial Weaken",
+        "descEn": "Targets Rank 1/2/3: 4-5 DMG, +6 Stress, Burn 2/T (3T), ACC -8."
       },
       {
         "id": "nor_22_s3",
-        "name": "余烬跃迁",
+        "name": "极寒苏尔·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -11376,7 +12068,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Surtr Permafrost Shift",
+        "nameEn": "Surtr Permafrost Shift",
+        "descEn": "Targets all ranks: 4-5 DMG, Advance, Burn 2/T (3T)."
       }
     ]
   },
@@ -11448,7 +12143,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Fossegrim Glacial Wail",
+        "nameEn": "Fossegrim Glacial Wail",
+        "descEn": "Targets all ranks: 2-4 DMG, +14 Stress, ACC -8."
       },
       {
         "id": "nor_23_s2",
@@ -11479,11 +12177,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Fossegrim Permafrost Slash",
+        "nameEn": "Fossegrim Permafrost Slash",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +9 Stress, Torch -8."
       },
       {
         "id": "nor_23_s3",
-        "name": "惶恐退避",
+        "name": "溺河琴妖·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -11507,7 +12208,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Fossegrim Boreal Feint",
+        "nameEn": "Fossegrim Boreal Feint",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +8 Stress, Retreat."
       }
     ]
   },
@@ -11576,7 +12280,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带符文持续伤害。"
+        "desc": "前排高伤重劈并附带符文持续伤害。",
+        "en_name": "Jormungandr Permafrost Rend",
+        "nameEn": "Jormungandr Permafrost Rend",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "nor_24_s2",
@@ -11607,11 +12314,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Jormungandr Boreal Maul",
+        "nameEn": "Jormungandr Boreal Maul",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "nor_24_s3",
-        "name": "狂怒突刺",
+        "name": "冻土尘世·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -11636,7 +12346,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Jormungandr Rime Sweep",
+        "nameEn": "Jormungandr Rime Sweep",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -11712,7 +12425,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "将后排英雄强行拉至前排并施加标记。"
+        "desc": "将后排英雄强行拉至前排并施加标记。",
+        "en_name": "Norns Boreal Dart",
+        "nameEn": "Norns Boreal Dart",
+        "descEn": "Targets all ranks: 4-6 DMG, +8 Stress, Mark."
       },
       {
         "id": "nor_25_s2",
@@ -11750,11 +12466,14 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。"
+        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "en_name": "Norns Rime Corrupt",
+        "nameEn": "Norns Rime Corrupt",
+        "descEn": "Targets all ranks: 3-4 DMG, +10 Stress, Stun, SPD -4."
       },
       {
         "id": "nor_25_s3",
-        "name": "咒缚退步",
+        "name": "命运剪线·咒缚退步",
         "type": "reposition",
         "fromRanks": [
           1
@@ -11782,7 +12501,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "推开前排并退回中后排。"
+        "desc": "推开前排并退回中后排。",
+        "en_name": "Norns Frostbite Charge",
+        "nameEn": "Norns Frostbite Charge",
+        "descEn": "Targets Rank 1/2: 3-4 DMG, +6 Stress, Retreat."
       }
     ]
   },
@@ -11826,7 +12548,7 @@
     "skills": [
       {
         "id": "nor_e01_s1",
-        "name": "冥冰裂颅猛劈",
+        "name": "冻土尸鬼·冥冰裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -11852,11 +12574,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带冥冰持续伤害。"
+        "desc": "前排高伤重劈并附带冥冰持续伤害。",
+        "en_name": "Draugr Rime Slash",
+        "nameEn": "Draugr Rime Slash",
+        "descEn": "Targets Rank 1/2: 10-14 DMG, Bleed 3/T (3T)."
       },
       {
         "id": "nor_e01_s2",
-        "name": "极北顺势横斩",
+        "name": "尸鬼霜斧·极北顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -11883,11 +12608,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Draugr Frostbite Cleave",
+        "nameEn": "Draugr Frostbite Cleave",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "nor_e01_s3",
-        "name": "狂怒突刺",
+        "name": "黑森尸鬼·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -11912,7 +12640,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Draugr Blizzard Retreat",
+        "nameEn": "Draugr Blizzard Retreat",
+        "descEn": "Targets Rank 1/2/3: 7-10 DMG, Advance."
       },
       {
         "id": "nor_e01_s4",
@@ -11946,7 +12677,10 @@
         ],
         "cooldown": 2,
         "weight": 32,
-        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。"
+        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。",
+        "en_name": "Draugr Tundra Maul",
+        "nameEn": "Draugr Tundra Maul",
+        "descEn": "Targets Rank 1/2/3: 11-16 DMG, +8 Stress."
       }
     ]
   },
@@ -12018,7 +12752,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Jotunn Frostbite Maul",
+        "nameEn": "Jotunn Frostbite Maul",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Stun."
       },
       {
         "id": "nor_e02_s2",
@@ -12051,11 +12788,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Jotunn Blizzard Thrust",
+        "nameEn": "Jotunn Blizzard Thrust",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +8 Stress, PROT% -15."
       },
       {
         "id": "nor_e02_s3",
-        "name": "巨躯冲锋",
+        "name": "霜巨人冰·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -12084,7 +12824,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Jotunn Tundra Tackle",
+        "nameEn": "Jotunn Tundra Tackle",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, Advance."
       },
       {
         "id": "nor_e02_s4",
@@ -12125,7 +12868,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Jotunn Wintry Gaze",
+        "nameEn": "Jotunn Wintry Gaze",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +11 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -12197,7 +12943,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Svartalfar Blizzard Gaze",
+        "nameEn": "Svartalfar Blizzard Gaze",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +4 Stress, Burn 3/T (3T)."
       },
       {
         "id": "nor_e03_s2",
@@ -12236,11 +12985,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Svartalfar Tundra Volley",
+        "nameEn": "Svartalfar Tundra Volley",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +6 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "nor_e03_s3",
-        "name": "余烬跃迁",
+        "name": "霜狼暗精·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -12272,7 +13024,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Svartalfar Wintry Ambush",
+        "nameEn": "Svartalfar Wintry Ambush",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "nor_e03_s4",
@@ -12310,7 +13065,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Svartalfar Glacial Bolt",
+        "nameEn": "Svartalfar Glacial Bolt",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +10 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -12385,7 +13143,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "撕咬目标吸取 55% 生命并造成流血。"
+        "desc": "撕咬目标吸取 55% 生命并造成流血。",
+        "en_name": "Valkyrie Tundra Cleave",
+        "nameEn": "Valkyrie Tundra Cleave",
+        "descEn": "Targets Rank 1/2/3: 8-11 DMG, +5 Stress, Bleed 3/T (3T)."
       },
       {
         "id": "nor_e04_s2",
@@ -12420,11 +13181,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "猎杀中后排目标并施加血腥标记。"
+        "desc": "猎杀中后排目标并施加血腥标记。",
+        "en_name": "Valkyrie Wintry Lance",
+        "nameEn": "Valkyrie Wintry Lance",
+        "descEn": "Targets Rank 2/3/4: 6-9 DMG, +6 Stress, Mark."
       },
       {
         "id": "nor_e04_s3",
-        "name": "血雾潜袭",
+        "name": "血翼女武·血雾潜袭",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -12454,7 +13218,10 @@
         ],
         "cooldown": 0,
         "weight": 25,
-        "desc": "在暗影中调整站位并吞噬微弱火光。"
+        "desc": "在暗影中调整站位并吞噬微弱火光。",
+        "en_name": "Valkyrie Glacial Pounce",
+        "nameEn": "Valkyrie Glacial Pounce",
+        "descEn": "Targets all ranks: 4-7 DMG, +6 Stress, Advance, Torch -6."
       },
       {
         "id": "nor_e04_s4",
@@ -12492,7 +13259,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "对全体英雄释放血雾吸取生命并附加流血。"
+        "desc": "对全体英雄释放血雾吸取生命并附加流血。",
+        "en_name": "Valkyrie Permafrost Spear",
+        "nameEn": "Valkyrie Permafrost Spear",
+        "descEn": "Sweeps all ranks: 3-6 DMG, +10 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -12562,7 +13332,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带霜寒持续伤害。"
+        "desc": "前排高伤重劈并附带霜寒持续伤害。",
+        "en_name": "Berserkr Wintry Thrust",
+        "nameEn": "Berserkr Wintry Thrust",
+        "descEn": "Targets Rank 1/2: 10-14 DMG, Bleed 3/T (3T)."
       },
       {
         "id": "nor_e05_s2",
@@ -12593,11 +13366,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Berserkr Glacial Bash",
+        "nameEn": "Berserkr Glacial Bash",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "nor_e05_s3",
-        "name": "狂怒突刺",
+        "name": "极寒巨熊·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -12622,7 +13398,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Berserkr Permafrost Shift",
+        "nameEn": "Berserkr Permafrost Shift",
+        "descEn": "Targets Rank 1/2/3: 7-10 DMG, Advance."
       },
       {
         "id": "nor_e05_s4",
@@ -12656,7 +13435,10 @@
         ],
         "cooldown": 2,
         "weight": 32,
-        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。"
+        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。",
+        "en_name": "Berserkr Boreal Strike",
+        "nameEn": "Berserkr Boreal Strike",
+        "descEn": "Targets Rank 1/2/3: 11-16 DMG, +8 Stress."
       }
     ]
   },
@@ -12726,7 +13508,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Muspelheim Glacial Volley",
+        "nameEn": "Muspelheim Glacial Volley",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +4 Stress, Burn 3/T (3T)."
       },
       {
         "id": "nor_e06_s2",
@@ -12765,11 +13550,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Muspelheim Permafrost Barrage",
+        "nameEn": "Muspelheim Permafrost Barrage",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +6 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "nor_e06_s3",
-        "name": "余烬跃迁",
+        "name": "穆斯贝尔·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -12801,7 +13589,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Muspelheim Boreal Feint",
+        "nameEn": "Muspelheim Boreal Feint",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "nor_e06_s4",
@@ -12839,7 +13630,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Muspelheim Rime Lance",
+        "nameEn": "Muspelheim Rime Lance",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +10 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -12915,7 +13709,10 @@
         ],
         "cooldown": 1,
         "weight": 40,
-        "desc": "治疗一名受伤友军并提升其攻击力。"
+        "desc": "治疗一名受伤友军并提升其攻击力。",
+        "en_name": "Seidr Permafrost Aegis",
+        "nameEn": "Seidr Permafrost Aegis",
+        "descEn": "Supports an ally: Heal 4 HP, DMG% +18."
       },
       {
         "id": "nor_e07_s2",
@@ -12955,7 +13752,10 @@
         ],
         "cooldown": 0,
         "weight": 36,
-        "desc": "诅咒一名英雄，附加持续伤害、压力与破甲。"
+        "desc": "诅咒一名英雄，附加持续伤害、压力与破甲。",
+        "en_name": "Seidr Boreal Maul",
+        "nameEn": "Seidr Boreal Maul",
+        "descEn": "Targets all ranks: 5-8 DMG, +11 Stress, Bleed 3/T (3T), PROT% -10."
       },
       {
         "id": "nor_e07_s3",
@@ -12982,7 +13782,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "挥击前排后退回后排支援位。"
+        "desc": "挥击前排后退回后排支援位。",
+        "en_name": "Seidr Rime Sweep",
+        "nameEn": "Seidr Rime Sweep",
+        "descEn": "Targets Rank 1/2: 5-8 DMG, +5 Stress, Retreat."
       },
       {
         "id": "nor_e07_s4",
@@ -13026,7 +13829,10 @@
         ],
         "cooldown": 3,
         "weight": 30,
-        "desc": "为全体友军回复生命并大幅强化速度与暴击。"
+        "desc": "为全体友军回复生命并大幅强化速度与暴击。",
+        "en_name": "Seidr Frostbite Surge",
+        "nameEn": "Seidr Frostbite Surge",
+        "descEn": "Targets all ranks: SPD +3, CRIT% +8, Heal 4 HP."
       }
     ]
   },
@@ -13069,7 +13875,7 @@
     "skills": [
       {
         "id": "nor_e08_s1",
-        "name": "冥冰裂颅猛劈",
+        "name": "堕落英灵·冥冰裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -13095,11 +13901,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带冥冰持续伤害。"
+        "desc": "前排高伤重劈并附带冥冰持续伤害。",
+        "en_name": "Einherjar Boreal Bash",
+        "nameEn": "Einherjar Boreal Bash",
+        "descEn": "Targets Rank 1/2: 10-14 DMG, Bleed 3/T (3T)."
       },
       {
         "id": "nor_e08_s2",
-        "name": "极北顺势横斩",
+        "name": "冻土堕落·极北顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -13126,11 +13935,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Einherjar Rime Lunge",
+        "nameEn": "Einherjar Rime Lunge",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "nor_e08_s3",
-        "name": "狂怒突刺",
+        "name": "堕落英灵·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -13155,7 +13967,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Einherjar Frostbite Charge",
+        "nameEn": "Einherjar Frostbite Charge",
+        "descEn": "Targets Rank 1/2/3: 7-10 DMG, Advance."
       },
       {
         "id": "nor_e08_s4",
@@ -13189,7 +14004,10 @@
         ],
         "cooldown": 2,
         "weight": 32,
-        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。"
+        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。",
+        "en_name": "Einherjar Blizzard Slash",
+        "nameEn": "Einherjar Blizzard Slash",
+        "descEn": "Targets Rank 1/2/3: 11-16 DMG, +8 Stress."
       }
     ]
   },
@@ -13261,7 +14079,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Dvergr Rime Slash",
+        "nameEn": "Dvergr Rime Slash",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Stun."
       },
       {
         "id": "nor_e09_s2",
@@ -13294,11 +14115,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Dvergr Frostbite Cleave",
+        "nameEn": "Dvergr Frostbite Cleave",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +8 Stress, PROT% -15."
       },
       {
         "id": "nor_e09_s3",
-        "name": "巨躯冲锋",
+        "name": "黑森侏儒·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -13327,7 +14151,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Dvergr Blizzard Retreat",
+        "nameEn": "Dvergr Blizzard Retreat",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, Advance."
       },
       {
         "id": "nor_e09_s4",
@@ -13368,7 +14195,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Dvergr Tundra Shot",
+        "nameEn": "Dvergr Tundra Shot",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +11 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -13439,7 +14269,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Lindworm Frostbite Shot",
+        "nameEn": "Lindworm Frostbite Shot",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +4 Stress, Burn 3/T (3T)."
       },
       {
         "id": "nor_e10_s2",
@@ -13478,11 +14311,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Lindworm Blizzard Spear",
+        "nameEn": "Lindworm Blizzard Spear",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +6 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "nor_e10_s3",
-        "name": "余烬跃迁",
+        "name": "灰烬林德·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -13514,7 +14350,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Lindworm Tundra Tackle",
+        "nameEn": "Lindworm Tundra Tackle",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "nor_e10_s4",
@@ -13552,7 +14391,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Lindworm Wintry Gaze",
+        "nameEn": "Lindworm Wintry Gaze",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +10 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -13594,7 +14436,7 @@
     "skills": [
       {
         "id": "nor_e11_s1",
-        "name": "英灵裂颅猛劈",
+        "name": "黑森冥界·英灵裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -13620,11 +14462,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带英灵持续伤害。"
+        "desc": "前排高伤重劈并附带英灵持续伤害。",
+        "en_name": "Helheim Blizzard Lunge",
+        "nameEn": "Helheim Blizzard Lunge",
+        "descEn": "Targets Rank 1/2: 10-14 DMG, Bleed 3/T (3T)."
       },
       {
         "id": "nor_e11_s2",
-        "name": "战斧顺势横斩",
+        "name": "冥界号角·战斧顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -13651,11 +14496,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Helheim Tundra Strike",
+        "nameEn": "Helheim Tundra Strike",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "nor_e11_s3",
-        "name": "狂怒突刺",
+        "name": "霜狼冥界·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -13680,7 +14528,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Helheim Wintry Ambush",
+        "nameEn": "Helheim Wintry Ambush",
+        "descEn": "Targets Rank 1/2/3: 7-10 DMG, Advance."
       },
       {
         "id": "nor_e11_s4",
@@ -13714,7 +14565,10 @@
         ],
         "cooldown": 2,
         "weight": 32,
-        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。"
+        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。",
+        "en_name": "Helheim Glacial Cleave",
+        "nameEn": "Helheim Glacial Cleave",
+        "descEn": "Targets Rank 1/2/3: 11-16 DMG, +8 Stress."
       }
     ]
   },
@@ -13787,7 +14641,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Troll Tundra Cleave",
+        "nameEn": "Troll Tundra Cleave",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Stun."
       },
       {
         "id": "nor_e12_s2",
@@ -13820,11 +14677,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Troll Wintry Rend",
+        "nameEn": "Troll Wintry Rend",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +8 Stress, PROT% -15."
       },
       {
         "id": "nor_e12_s3",
-        "name": "巨躯冲锋",
+        "name": "山岭符柱·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -13853,7 +14713,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Troll Glacial Pounce",
+        "nameEn": "Troll Glacial Pounce",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, Advance."
       },
       {
         "id": "nor_e12_s4",
@@ -13894,7 +14757,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Troll Permafrost Spear",
+        "nameEn": "Troll Permafrost Spear",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +11 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -13937,7 +14803,7 @@
     "skills": [
       {
         "id": "nor_e13_s1",
-        "name": "英灵裂颅猛劈",
+        "name": "霜狼克拉·英灵裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -13963,11 +14829,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带英灵持续伤害。"
+        "desc": "前排高伤重劈并附带英灵持续伤害。",
+        "en_name": "Kraken Wintry Thrust",
+        "nameEn": "Kraken Wintry Thrust",
+        "descEn": "Targets Rank 1/2: 10-14 DMG, Bleed 3/T (3T)."
       },
       {
         "id": "nor_e13_s2",
-        "name": "战斧顺势横斩",
+        "name": "克拉肯深·战斧顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -13994,11 +14863,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Kraken Glacial Bash",
+        "nameEn": "Kraken Glacial Bash",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "nor_e13_s3",
-        "name": "狂怒突刺",
+        "name": "极寒克拉·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -14023,7 +14895,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Kraken Permafrost Shift",
+        "nameEn": "Kraken Permafrost Shift",
+        "descEn": "Targets Rank 1/2/3: 7-10 DMG, Advance."
       },
       {
         "id": "nor_e13_s4",
@@ -14057,7 +14932,10 @@
         ],
         "cooldown": 2,
         "weight": 32,
-        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。"
+        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。",
+        "en_name": "Kraken Boreal Strike",
+        "nameEn": "Kraken Boreal Strike",
+        "descEn": "Targets Rank 1/2/3: 11-16 DMG, +8 Stress."
       }
     ]
   },
@@ -14134,7 +15012,10 @@
         ],
         "cooldown": 1,
         "weight": 40,
-        "desc": "治疗一名受伤友军并提升其攻击力。"
+        "desc": "治疗一名受伤友军并提升其攻击力。",
+        "en_name": "Ice-Wight Glacial Ward",
+        "nameEn": "Ice-Wight Glacial Ward",
+        "descEn": "Supports an ally: Heal 4 HP, DMG% +18."
       },
       {
         "id": "nor_e14_s2",
@@ -14174,11 +15055,14 @@
         ],
         "cooldown": 0,
         "weight": 36,
-        "desc": "诅咒一名英雄，附加持续伤害、压力与破甲。"
+        "desc": "诅咒一名英雄，附加持续伤害、压力与破甲。",
+        "en_name": "Ice-Wight Permafrost Slash",
+        "nameEn": "Ice-Wight Permafrost Slash",
+        "descEn": "Targets all ranks: 5-8 DMG, +11 Stress, Bleed 3/T (3T), PROT% -10."
       },
       {
         "id": "nor_e14_s3",
-        "name": "祭杖自卫",
+        "name": "冰尸符文·祭杖自卫",
         "type": "reposition",
         "fromRanks": [
           1
@@ -14201,7 +15085,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "挥击前排后退回后排支援位。"
+        "desc": "挥击前排后退回后排支援位。",
+        "en_name": "Ice-Wight Boreal Feint",
+        "nameEn": "Ice-Wight Boreal Feint",
+        "descEn": "Targets Rank 1/2: 5-8 DMG, +5 Stress, Retreat."
       },
       {
         "id": "nor_e14_s4",
@@ -14245,7 +15132,10 @@
         ],
         "cooldown": 3,
         "weight": 30,
-        "desc": "为全体友军回复生命并大幅强化速度与暴击。"
+        "desc": "为全体友军回复生命并大幅强化速度与暴击。",
+        "en_name": "Ice-Wight Rime Aegis",
+        "nameEn": "Ice-Wight Rime Aegis",
+        "descEn": "Targets all ranks: SPD +3, CRIT% +8, Heal 4 HP."
       }
     ]
   },
@@ -14322,7 +15212,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "将后排英雄强行拉至前排并施加标记。"
+        "desc": "将后排英雄强行拉至前排并施加标记。",
+        "en_name": "Fenrir Permafrost Lance",
+        "nameEn": "Fenrir Permafrost Lance",
+        "descEn": "Targets all ranks: 6-8 DMG, +8 Stress, Mark."
       },
       {
         "id": "nor_e15_s2",
@@ -14360,11 +15253,14 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。"
+        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "en_name": "Fenrir Boreal Shot",
+        "nameEn": "Fenrir Boreal Shot",
+        "descEn": "Targets all ranks: 4-6 DMG, +10 Stress, Stun, SPD -4."
       },
       {
         "id": "nor_e15_s3",
-        "name": "咒缚退步",
+        "name": "冻土断链·咒缚退步",
         "type": "reposition",
         "fromRanks": [
           1
@@ -14392,7 +15288,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "推开前排并退回中后排。"
+        "desc": "推开前排并退回中后排。",
+        "en_name": "Fenrir Rime Sweep",
+        "nameEn": "Fenrir Rime Sweep",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, +6 Stress, Retreat."
       },
       {
         "id": "nor_e15_s4",
@@ -14431,7 +15330,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "彻底打乱英雄全队阵型并削弱闪避。"
+        "desc": "彻底打乱英雄全队阵型并削弱闪避。",
+        "en_name": "Fenrir Frostbite Bash",
+        "nameEn": "Fenrir Frostbite Bash",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +11 Stress, DODGE -10."
       }
     ]
   },
@@ -14505,7 +15407,10 @@
             "amt": 1,
             "chance": 105
           }
-        ]
+        ],
+        "en_name": "Fenrir Boreal Bash",
+        "nameEn": "Fenrir Boreal Bash",
+        "descEn": "Targets Rank 1/2: 11-16 DMG, +10 Stress."
       },
       {
         "id": "nor_b01_s2",
@@ -14538,7 +15443,10 @@
             "dur": 2,
             "chance": 110
           }
-        ]
+        ],
+        "en_name": "Fenrir Rime Lunge",
+        "nameEn": "Fenrir Rime Lunge",
+        "descEn": "Targets Rank 1/2/3: 9-13 DMG, +12 Stress."
       },
       {
         "id": "nor_b01_s3",
@@ -14572,7 +15480,10 @@
             "type": "torchDelta",
             "val": -14
           }
-        ]
+        ],
+        "en_name": "Fenrir Frostbite Volley",
+        "nameEn": "Fenrir Frostbite Volley",
+        "descEn": "Sweeps all ranks: 6-9 DMG, +18 Stress, Stun, Torch -14."
       },
       {
         "id": "nor_b01_s4",
@@ -14611,7 +15522,10 @@
             "dur": 2,
             "label": "冰鳞甲"
           }
-        ]
+        ],
+        "en_name": "Fenrir Blizzard Rally",
+        "nameEn": "Fenrir Blizzard Rally",
+        "descEn": "Self-buffs: PROT% +16."
       },
       {
         "id": "nor_b01_s5",
@@ -14653,7 +15567,10 @@
             "type": "torchDelta",
             "val": -18
           }
-        ]
+        ],
+        "en_name": "Fenrir Tundra Bolt",
+        "nameEn": "Fenrir Tundra Bolt",
+        "descEn": "Sweeps all ranks: 10-15 DMG, +20 Stress, Torch -18."
       }
     ],
     "passive": {
@@ -14734,7 +15651,10 @@
             "amt": 2,
             "chance": 110
           }
-        ]
+        ],
+        "en_name": "Jormungandr Rime Slash",
+        "nameEn": "Jormungandr Rime Slash",
+        "descEn": "Targets Rank 1/2/3: 10-15 DMG, +10 Stress."
       },
       {
         "id": "nor_b02_s2",
@@ -14770,7 +15690,10 @@
             "dur": 2,
             "chance": 100
           }
-        ]
+        ],
+        "en_name": "Jormungandr Frostbite Bolt",
+        "nameEn": "Jormungandr Frostbite Bolt",
+        "descEn": "Targets all ranks: 8-12 DMG, +12 Stress, Blight 4/T (3T)."
       },
       {
         "id": "nor_b02_s3",
@@ -14806,7 +15729,10 @@
             "dur": 2,
             "chance": 115
           }
-        ]
+        ],
+        "en_name": "Jormungandr Blizzard Lance",
+        "nameEn": "Jormungandr Blizzard Lance",
+        "descEn": "Targets all ranks: 7-10 DMG, +16 Stress, Mark."
       },
       {
         "id": "nor_b02_s4",
@@ -14842,7 +15768,10 @@
             "min": 14,
             "max": 20
           }
-        ]
+        ],
+        "en_name": "Jormungandr Tundra Rite",
+        "nameEn": "Jormungandr Tundra Rite",
+        "descEn": "Self-buffs: Heal 4 HP."
       },
       {
         "id": "nor_b02_s5",
@@ -14886,7 +15815,10 @@
             "amt": 1,
             "chance": 105
           }
-        ]
+        ],
+        "en_name": "Jormungandr Wintry Spear",
+        "nameEn": "Jormungandr Wintry Spear",
+        "descEn": "Sweeps all ranks: 10-14 DMG, +18 Stress, Blight 4/T (3T)."
       }
     ],
     "passive": {
@@ -14967,7 +15899,10 @@
             "dur": 3,
             "chance": 110
           }
-        ]
+        ],
+        "en_name": "Hel Frostbite Shot",
+        "nameEn": "Hel Frostbite Shot",
+        "descEn": "Targets all ranks: 9-14 DMG, +14 Stress."
       },
       {
         "id": "nor_b03_s2",
@@ -15004,7 +15939,10 @@
             "dur": 2,
             "chance": 110
           }
-        ]
+        ],
+        "en_name": "Hel Blizzard Spear",
+        "nameEn": "Hel Blizzard Spear",
+        "descEn": "Targets Rank 2/3/4: 7-11 DMG, +20 Stress, DODGE -12."
       },
       {
         "id": "nor_b03_s3",
@@ -15039,7 +15977,10 @@
             "type": "torchDelta",
             "val": -16
           }
-        ]
+        ],
+        "en_name": "Hel Tundra Surge",
+        "nameEn": "Hel Tundra Surge",
+        "descEn": "Self-buffs: Torch -16."
       },
       {
         "id": "nor_b03_s4",
@@ -15074,7 +16015,10 @@
             "dur": 2,
             "chance": 110
           }
-        ]
+        ],
+        "en_name": "Hel Wintry Gaze",
+        "nameEn": "Hel Wintry Gaze",
+        "descEn": "Targets all ranks: 10-14 DMG, +12 Stress."
       },
       {
         "id": "nor_b03_s5",
@@ -15116,7 +16060,10 @@
             "type": "torchDelta",
             "val": -20
           }
-        ]
+        ],
+        "en_name": "Hel Glacial Volley",
+        "nameEn": "Hel Glacial Volley",
+        "descEn": "Sweeps all ranks: 9-13 DMG, +22 Stress, Torch -20."
       }
     ],
     "passive": {
@@ -15196,7 +16143,10 @@
             "dur": 3,
             "chance": 110
           }
-        ]
+        ],
+        "en_name": "Surtr Blizzard Lunge",
+        "nameEn": "Surtr Blizzard Lunge",
+        "descEn": "Targets Rank 1/2: 12-17 DMG, +10 Stress, Burn 4/T (3T)."
       },
       {
         "id": "nor_b04_s2",
@@ -15231,7 +16181,10 @@
             "dur": 2,
             "chance": 100
           }
-        ]
+        ],
+        "en_name": "Surtr Tundra Volley",
+        "nameEn": "Surtr Tundra Volley",
+        "descEn": "Targets Rank 1/2/3: 9-13 DMG, +12 Stress, Burn 4/T (3T)."
       },
       {
         "id": "nor_b04_s3",
@@ -15266,7 +16219,10 @@
             "type": "torchDelta",
             "val": -12
           }
-        ]
+        ],
+        "en_name": "Surtr Wintry Barrage",
+        "nameEn": "Surtr Wintry Barrage",
+        "descEn": "Targets all ranks: 8-11 DMG, +16 Stress, Mark, Torch -12."
       },
       {
         "id": "nor_b04_s4",
@@ -15305,7 +16261,10 @@
             "dur": 2,
             "label": "熔岩甲"
           }
-        ]
+        ],
+        "en_name": "Surtr Glacial Blessing",
+        "nameEn": "Surtr Glacial Blessing",
+        "descEn": "Self-buffs: PROT% +18."
       },
       {
         "id": "nor_b04_s5",
@@ -15349,7 +16308,10 @@
             "dur": 2,
             "chance": 110
           }
-        ]
+        ],
+        "en_name": "Surtr Permafrost Lance",
+        "nameEn": "Surtr Permafrost Lance",
+        "descEn": "Sweeps all ranks: 10-15 DMG, +18 Stress, Burn 4/T (3T)."
       }
     ],
     "passive": {
@@ -15428,7 +16390,10 @@
             "dur": 2,
             "chance": 110
           }
-        ]
+        ],
+        "en_name": "Nidhogg Tundra Cleave",
+        "nameEn": "Nidhogg Tundra Cleave",
+        "descEn": "Targets Rank 1/2: 11-16 DMG, +12 Stress."
       },
       {
         "id": "nor_b05_s2",
@@ -15464,7 +16429,10 @@
             "dur": 2,
             "chance": 110
           }
-        ]
+        ],
+        "en_name": "Nidhogg Wintry Lance",
+        "nameEn": "Nidhogg Wintry Lance",
+        "descEn": "Targets all ranks: 8-13 DMG, +14 Stress, Blight 4/T (3T)."
       },
       {
         "id": "nor_b05_s3",
@@ -15501,7 +16469,10 @@
             "dur": 2,
             "chance": 110
           }
-        ]
+        ],
+        "en_name": "Nidhogg Glacial Shot",
+        "nameEn": "Nidhogg Glacial Shot",
+        "descEn": "Sweeps all ranks: 6-9 DMG, +20 Stress, Stun, DMG% -12."
       },
       {
         "id": "nor_b05_s4",
@@ -15540,7 +16511,10 @@
             "dur": 2,
             "chance": 110
           }
-        ]
+        ],
+        "en_name": "Nidhogg Permafrost Spear",
+        "nameEn": "Nidhogg Permafrost Spear",
+        "descEn": "Sweeps all ranks: 7-10 DMG, +12 Stress, DODGE -10."
       },
       {
         "id": "nor_b05_s5",
@@ -15582,7 +16556,10 @@
             "type": "torchDelta",
             "val": -18
           }
-        ]
+        ],
+        "en_name": "Nidhogg Boreal Dart",
+        "nameEn": "Nidhogg Boreal Dart",
+        "descEn": "Sweeps all ranks: 10-15 DMG, +20 Stress, Torch -18."
       }
     ],
     "passive": {
@@ -15666,7 +16643,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以英灵神威重创前排英雄并附加持续异常。"
+        "desc": "以英灵神威重创前排英雄并附加持续异常。",
+        "en_name": "Ymir Wintry Thrust",
+        "nameEn": "Ymir Wintry Thrust",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +6 Stress, Bleed 4/T (3T), Mark."
       },
       {
         "id": "nor_b06_s2",
@@ -15707,7 +16687,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的战斧范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的战斧范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Ymir Glacial Dart",
+        "nameEn": "Ymir Glacial Dart",
+        "descEn": "Targets all ranks: 6-8 DMG, +10 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "nor_b06_s3",
@@ -15743,7 +16726,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的极北凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的极北凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Ymir Permafrost Lunge",
+        "nameEn": "Ymir Permafrost Lunge",
+        "descEn": "Targets all ranks: 4-6 DMG, +17 Stress, Stun, Torch -6."
       },
       {
         "id": "nor_b06_s4",
@@ -15788,11 +16774,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Ymir Boreal Ward",
+        "nameEn": "Ymir Boreal Ward",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "nor_b06_s5",
-        "name": "【二阶段】英灵灭世降临",
+        "name": "始祖霜巨尤弥尔·暴雪吞噬",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -15808,33 +16797,32 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 9,
         "crit": 17,
-        "stress": 15,
+        "stress": 12,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
+            "type": "blight",
+            "dmg": 3,
             "dur": 3,
             "chance": 115
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "debuff",
+            "stat": "dodge",
+            "val": -9,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "en_name": "Ymir Primeval-Giant's Blizzard Devour",
+        "nameEn": "Ymir Primeval-Giant's Blizzard Devour",
+        "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
       }
     ],
     "passive": {
@@ -15916,7 +16904,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以诸神黄昏神威重创前排英雄并附加持续异常。"
+        "desc": "以诸神黄昏神威重创前排英雄并附加持续异常。",
+        "en_name": "Corrupted Glacial Strike",
+        "nameEn": "Corrupted Glacial Strike",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +6 Stress, Bleed 4/T (3T)."
       },
       {
         "id": "nor_b07_s2",
@@ -15957,7 +16948,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的符文范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的符文范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Corrupted Permafrost Barrage",
+        "nameEn": "Corrupted Permafrost Barrage",
+        "descEn": "Targets all ranks: 6-8 DMG, +10 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "nor_b07_s3",
@@ -15993,7 +16987,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的世界树凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的世界树凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Corrupted Boreal Cleave",
+        "nameEn": "Corrupted Boreal Cleave",
+        "descEn": "Targets all ranks: 4-6 DMG, +17 Stress, Stun, Torch -6."
       },
       {
         "id": "nor_b07_s4",
@@ -16038,11 +17035,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Corrupted Rime Aegis",
+        "nameEn": "Corrupted Rime Aegis",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "nor_b07_s5",
-        "name": "【二阶段】诸神黄昏灭世降临",
+        "name": "堕落众神之父奥丁·极光裁决",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -16058,33 +17058,28 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 15,
+        "stress": 14,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "type": "move",
+            "delta": -1,
+            "chance": 100
           },
           {
             "type": "torchDelta",
-            "val": -15
+            "val": -8
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "en_name": "Corrupted Odin All-Father's Aurora Judgment",
+        "nameEn": "Corrupted Odin All-Father's Aurora Judgment",
+        "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
       }
     ],
     "passive": {
@@ -16166,7 +17161,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以战斧神威重创前排英雄并附加持续异常。"
+        "desc": "以战斧神威重创前排英雄并附加持续异常。",
+        "en_name": "Corrupted Permafrost Rend",
+        "nameEn": "Corrupted Permafrost Rend",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +6 Stress, Bleed 4/T (3T)."
       },
       {
         "id": "nor_b08_s2",
@@ -16207,7 +17205,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的霜寒范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的霜寒范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Corrupted Boreal Shot",
+        "nameEn": "Corrupted Boreal Shot",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +10 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "nor_b08_s3",
@@ -16244,7 +17245,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的英灵凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的英灵凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Corrupted Rime Thrust",
+        "nameEn": "Corrupted Rime Thrust",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +17 Stress, Mark, Torch -6."
       },
       {
         "id": "nor_b08_s4",
@@ -16280,11 +17284,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "Corrupted Frostbite Bash",
+        "nameEn": "Corrupted Frostbite Bash",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +8 Stress."
       },
       {
         "id": "nor_b08_s5",
-        "name": "【二阶段】战斧灭世降临",
+        "name": "堕落雷神托尔·永冬极寒",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -16294,39 +17301,35 @@
         ],
         "targetRanks": [
           1,
-          2,
-          3,
-          4
+          2
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 8,
+        "dmgMax": 12,
         "crit": 17,
-        "stress": 15,
+        "stress": 11,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "stat": "prot",
+            "val": -10,
+            "dur": 2,
+            "chance": 110
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "move",
+            "delta": 1,
+            "chance": 95
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "en_name": "Corrupted Thor Thunderer's Permafrost Wrath",
+        "nameEn": "Corrupted Thor Thunderer's Permafrost Wrath",
+        "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
       }
     ],
     "passive": {
@@ -16409,7 +17412,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以英灵神威重创前排英雄并附加持续异常。"
+        "desc": "以英灵神威重创前排英雄并附加持续异常。",
+        "en_name": "Loki Boreal Bash",
+        "nameEn": "Loki Boreal Bash",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +6 Stress, Bleed 4/T (3T), Mark."
       },
       {
         "id": "nor_b09_s2",
@@ -16450,7 +17456,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的战斧范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的战斧范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Loki Rime Gaze",
+        "nameEn": "Loki Rime Gaze",
+        "descEn": "Targets all ranks: 6-8 DMG, +10 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "nor_b09_s3",
@@ -16486,7 +17495,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的极北凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的极北凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Loki Frostbite Strike",
+        "nameEn": "Loki Frostbite Strike",
+        "descEn": "Targets all ranks: 4-6 DMG, +17 Stress, Stun, Torch -6."
       },
       {
         "id": "nor_b09_s4",
@@ -16531,11 +17543,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Loki Blizzard Rally",
+        "nameEn": "Loki Blizzard Rally",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "nor_b09_s5",
-        "name": "【二阶段】英灵灭世降临",
+        "name": "诡计邪神洛基·霜狼裂空",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -16544,8 +17559,6 @@
           4
         ],
         "targetRanks": [
-          1,
-          2,
           3,
           4
         ],
@@ -16554,30 +17567,28 @@
         "dmgMin": 7,
         "dmgMax": 11,
         "crit": 17,
-        "stress": 15,
+        "stress": 16,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "mark",
+            "dur": 2,
+            "chance": 115
           },
           {
             "type": "debuff",
             "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "val": -10,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "en_name": "Loki Trickster-Fiend's Frostwolf Rend",
+        "nameEn": "Loki Trickster-Fiend's Frostwolf Rend",
+        "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
       }
     ],
     "passive": {
@@ -16662,7 +17673,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以符文神威重创前排英雄并附加持续异常。"
+        "desc": "以符文神威重创前排英雄并附加持续异常。",
+        "en_name": "Fafnir Rime Slash",
+        "nameEn": "Fafnir Rime Slash",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +6 Stress, Bleed 4/T (3T)."
       },
       {
         "id": "nor_b10_s2",
@@ -16703,7 +17717,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的冥冰范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的冥冰范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Fafnir Frostbite Bolt",
+        "nameEn": "Fafnir Frostbite Bolt",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +10 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "nor_b10_s3",
@@ -16740,7 +17757,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的诸神黄昏凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的诸神黄昏凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Fafnir Blizzard Rend",
+        "nameEn": "Fafnir Blizzard Rend",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +17 Stress, Mark, Torch -6."
       },
       {
         "id": "nor_b10_s4",
@@ -16776,11 +17796,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "Fafnir Tundra Maul",
+        "nameEn": "Fafnir Tundra Maul",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +8 Stress."
       },
       {
         "id": "nor_b10_s5",
-        "name": "【二阶段】符文灭世降临",
+        "name": "贪婪金龙法夫纳·冰川崩裂",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -16794,35 +17817,34 @@
           3,
           4
         ],
-        "targetScope": "all",
+        "targetScope": "single",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
-        "crit": 17,
-        "stress": 15,
+        "dmgMin": 9,
+        "dmgMax": 14,
+        "crit": 23,
+        "stress": 13,
         "effects": [
           {
             "type": "bleed",
             "dmg": 4,
             "dur": 3,
-            "chance": 125
+            "chance": 120
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "prot",
+            "val": -8,
+            "dur": 2,
+            "chance": 100
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "en_name": "Fafnir Cursed-Dragon's Glacier Shatter",
+        "nameEn": "Fafnir Cursed-Dragon's Glacier Shatter",
+        "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
       }
     ],
     "passive": {
@@ -16901,7 +17923,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Bronze Gorgon Maul",
+        "nameEn": "Bronze Gorgon Maul",
+        "descEn": "Targets Rank 1/2: 6-7 DMG, Stun."
       },
       {
         "id": "grk_01_s2",
@@ -16938,11 +17963,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Bronze Bronze Pact",
+        "nameEn": "Bronze Bronze Pact",
+        "descEn": "Supports an ally: PROT% +12."
       },
       {
         "id": "grk_01_s3",
-        "name": "盾阵前压",
+        "name": "青铜斯巴·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -16972,7 +18000,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Bronze Elysian Tackle",
+        "nameEn": "Bronze Elysian Tackle",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Advance, PROT% +10."
       }
     ]
   },
@@ -17000,8 +18031,8 @@
     "sprite": "../assets/dd_monsters/greek/grk_02.webp",
     "stats": {
       "hp": 18,
-      "dodge": 20,
-      "prot": 5,
+      "dodge": 21,
+      "prot": 4,
       "spd": 6
     },
     "res": {
@@ -17040,7 +18071,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Gorgon Bronze Gaze",
+        "nameEn": "Gorgon Bronze Gaze",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "grk_02_s2",
@@ -17071,11 +18105,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Gorgon Elysian Volley",
+        "nameEn": "Gorgon Elysian Volley",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +5 Stress, Mark."
       },
       {
         "id": "grk_02_s3",
-        "name": "疾退射击",
+        "name": "冥犬美杜·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -17100,7 +18137,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Gorgon Underworld Ambush",
+        "nameEn": "Gorgon Underworld Ambush",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -17128,8 +18168,8 @@
     "sprite": "../assets/dd_monsters/greek/grk_03.webp",
     "stats": {
       "hp": 25,
-      "dodge": 8,
-      "prot": 12,
+      "dodge": 7,
+      "prot": 13,
       "spd": 4
     },
     "res": {
@@ -17169,7 +18209,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带塔耳塔洛斯持续伤害。"
+        "desc": "前排高伤重劈并附带塔耳塔洛斯持续伤害。",
+        "en_name": "Cerberus Elysian Cleave",
+        "nameEn": "Cerberus Elysian Cleave",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "grk_03_s2",
@@ -17200,11 +18243,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Cerberus Underworld Rend",
+        "nameEn": "Cerberus Underworld Rend",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "grk_03_s3",
-        "name": "狂怒突刺",
+        "name": "刻耳柏洛·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -17229,7 +18275,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Cerberus Stygian Pounce",
+        "nameEn": "Cerberus Stygian Pounce",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -17302,7 +18351,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Siren Underworld Dread",
+        "nameEn": "Siren Underworld Dread",
+        "descEn": "Targets all ranks: 2-4 DMG, +15 Stress, ACC -8."
       },
       {
         "id": "grk_04_s2",
@@ -17333,11 +18385,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Siren Stygian Bash",
+        "nameEn": "Siren Stygian Bash",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +9 Stress, Torch -8."
       },
       {
         "id": "grk_04_s3",
-        "name": "惶恐退避",
+        "name": "死境塞壬·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -17361,7 +18416,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Siren Tartarus Shift",
+        "nameEn": "Siren Tartarus Shift",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +8 Stress, Retreat."
       }
     ]
   },
@@ -17391,7 +18449,9 @@
       "hp": 24,
       "dodge": 10,
       "prot": 12,
-      "spd": 6
+      "spd": 6,
+      "acc": 1,
+      "crit": 1
     },
     "res": {
       "stun": 47,
@@ -17430,7 +18490,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带神罚持续伤害。"
+        "desc": "前排高伤重劈并附带神罚持续伤害。",
+        "en_name": "Minotaur Stygian Strike",
+        "nameEn": "Minotaur Stygian Strike",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "grk_05_s2",
@@ -17461,11 +18524,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Minotaur Tartarus Slash",
+        "nameEn": "Minotaur Tartarus Slash",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "grk_05_s3",
-        "name": "狂怒突刺",
+        "name": "迷宫牛头·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -17490,7 +18556,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Minotaur Chthonic Feint",
+        "nameEn": "Minotaur Chthonic Feint",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -17521,7 +18590,8 @@
       "hp": 19,
       "dodge": 22,
       "prot": 5,
-      "spd": 6
+      "spd": 7,
+      "maxHp": 17
     },
     "res": {
       "stun": 29,
@@ -17559,7 +18629,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Harpy Tartarus Lance",
+        "nameEn": "Harpy Tartarus Lance",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "grk_06_s2",
@@ -17590,11 +18663,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Harpy Chthonic Shot",
+        "nameEn": "Harpy Chthonic Shot",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +5 Stress, Mark."
       },
       {
         "id": "grk_06_s3",
-        "name": "疾退射击",
+        "name": "青铜鹰身·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -17619,7 +18695,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Harpy Ashen Sweep",
+        "nameEn": "Harpy Ashen Sweep",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -17647,8 +18726,9 @@
     "stats": {
       "hp": 25,
       "dodge": 8,
-      "prot": 12,
-      "spd": 4
+      "prot": 13,
+      "spd": 4,
+      "maxHp": 20
     },
     "res": {
       "stun": 46,
@@ -17687,7 +18767,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带方阵持续伤害。"
+        "desc": "前排高伤重劈并附带方阵持续伤害。",
+        "en_name": "Cyclops Chthonic Bash",
+        "nameEn": "Cyclops Chthonic Bash",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "grk_07_s2",
@@ -17718,11 +18801,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Cyclops Ashen Lunge",
+        "nameEn": "Cyclops Ashen Lunge",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "grk_07_s3",
-        "name": "狂怒突刺",
+        "name": "独眼巨柱·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -17747,7 +18833,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Cyclops Gorgon Charge",
+        "nameEn": "Cyclops Gorgon Charge",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -17816,7 +18905,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Centaur Ashen Barrage",
+        "nameEn": "Centaur Ashen Barrage",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "grk_08_s2",
@@ -17847,11 +18939,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Centaur Gorgon Bolt",
+        "nameEn": "Centaur Gorgon Bolt",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +5 Stress, Mark."
       },
       {
         "id": "grk_08_s3",
-        "name": "疾退射击",
+        "name": "石像骸骨·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -17876,7 +18971,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Centaur Bronze Retreat",
+        "nameEn": "Centaur Bronze Retreat",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -17905,8 +19003,8 @@
     "sprite": "../assets/dd_monsters/greek/grk_09.webp",
     "stats": {
       "hp": 20,
-      "dodge": 17,
-      "prot": 8,
+      "dodge": 16,
+      "prot": 9,
       "spd": 7
     },
     "res": {
@@ -17949,7 +19047,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Chimera Gorgon Shot",
+        "nameEn": "Chimera Gorgon Shot",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "grk_09_s2",
@@ -17988,11 +19089,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Chimera Bronze Miasma",
+        "nameEn": "Chimera Bronze Miasma",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +6 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "grk_09_s3",
-        "name": "毒牙退咬",
+        "name": "奇美拉疫·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -18022,7 +19126,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Chimera Elysian Tackle",
+        "nameEn": "Chimera Elysian Tackle",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -18052,9 +19159,10 @@
     "sprite": "../assets/dd_monsters/greek/grk_10.webp",
     "stats": {
       "hp": 20,
-      "dodge": 18,
+      "dodge": 17,
       "prot": 8,
-      "spd": 6
+      "spd": 6,
+      "maxHp": 19
     },
     "res": {
       "stun": 37,
@@ -18067,7 +19175,7 @@
     "skills": [
       {
         "id": "grk_10_s1",
-        "name": "冥河剧毒喷吐",
+        "name": "石像许德·冥河剧毒喷吐",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -18096,11 +19204,14 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Hydra Bronze Gaze",
+        "nameEn": "Hydra Bronze Gaze",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "grk_10_s2",
-        "name": "泰坦瘟疫瘴气",
+        "name": "许德拉沼·泰坦瘟疫瘴气",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -18135,11 +19246,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Hydra Elysian Blight",
+        "nameEn": "Hydra Elysian Blight",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +6 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "grk_10_s3",
-        "name": "毒牙退咬",
+        "name": "冥犬许德·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -18169,7 +19283,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Hydra Underworld Ambush",
+        "nameEn": "Hydra Underworld Ambush",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -18240,7 +19357,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Satyr Elysian Curse",
+        "nameEn": "Satyr Elysian Curse",
+        "descEn": "Targets all ranks: 2-4 DMG, +15 Stress, ACC -8."
       },
       {
         "id": "grk_11_s2",
@@ -18271,11 +19391,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Satyr Underworld Rend",
+        "nameEn": "Satyr Underworld Rend",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +9 Stress, Torch -8."
       },
       {
         "id": "grk_11_s3",
-        "name": "惶恐退避",
+        "name": "萨提尔狂·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -18299,7 +19422,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Satyr Stygian Pounce",
+        "nameEn": "Satyr Stygian Pounce",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +8 Stress, Retreat."
       }
     ]
   },
@@ -18373,7 +19499,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Talos Underworld Thrust",
+        "nameEn": "Talos Underworld Thrust",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +6 Stress, Stun."
       },
       {
         "id": "grk_12_s2",
@@ -18406,11 +19535,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Talos Stygian Bash",
+        "nameEn": "Talos Stygian Bash",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +8 Stress, PROT% -15."
       },
       {
         "id": "grk_12_s3",
-        "name": "巨躯冲锋",
+        "name": "死境青铜·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -18439,7 +19571,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Talos Tartarus Shift",
+        "nameEn": "Talos Tartarus Shift",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, Advance."
       }
     ]
   },
@@ -18508,7 +19643,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Stymphalian Stygian Volley",
+        "nameEn": "Stymphalian Stygian Volley",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "grk_13_s2",
@@ -18539,11 +19677,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Stymphalian Tartarus Barrage",
+        "nameEn": "Stymphalian Tartarus Barrage",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +5 Stress, Mark."
       },
       {
         "id": "grk_13_s3",
-        "name": "疾退射击",
+        "name": "青铜怪鸟·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -18568,7 +19709,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Stymphalian Chthonic Feint",
+        "nameEn": "Stymphalian Chthonic Feint",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -18641,7 +19785,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Lamia Tartarus Lance",
+        "nameEn": "Lamia Tartarus Lance",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "grk_14_s2",
@@ -18680,11 +19827,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Lamia Chthonic Snare",
+        "nameEn": "Lamia Chthonic Snare",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +6 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "grk_14_s3",
-        "name": "毒牙退咬",
+        "name": "青铜拉弥·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -18714,7 +19864,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Lamia Ashen Sweep",
+        "nameEn": "Lamia Ashen Sweep",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -18743,8 +19896,8 @@
     "sprite": "../assets/dd_monsters/greek/grk_15.webp",
     "stats": {
       "hp": 26,
-      "dodge": 4,
-      "prot": 25,
+      "dodge": 3,
+      "prot": 26,
       "spd": 2
     },
     "res": {
@@ -18787,7 +19940,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Sphinx Chthonic Bash",
+        "nameEn": "Sphinx Chthonic Bash",
+        "descEn": "Targets Rank 1/2: 6-7 DMG, Stun."
       },
       {
         "id": "grk_15_s2",
@@ -18824,11 +19980,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Sphinx Ashen Roar",
+        "nameEn": "Sphinx Ashen Roar",
+        "descEn": "Supports an ally: PROT% +12."
       },
       {
         "id": "grk_15_s3",
-        "name": "盾阵前压",
+        "name": "斯芬克斯·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -18858,7 +20017,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Sphinx Gorgon Charge",
+        "nameEn": "Sphinx Gorgon Charge",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Advance, PROT% +10."
       }
     ]
   },
@@ -18927,7 +20089,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带石化持续伤害。"
+        "desc": "前排高伤重劈并附带石化持续伤害。",
+        "en_name": "Fury Ashen Slash",
+        "nameEn": "Fury Ashen Slash",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "grk_16_s2",
@@ -18958,11 +20123,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Fury Gorgon Cleave",
+        "nameEn": "Fury Gorgon Cleave",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "grk_16_s3",
-        "name": "狂怒突刺",
+        "name": "石像复仇·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -18987,7 +20155,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Fury Bronze Retreat",
+        "nameEn": "Fury Bronze Retreat",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -19018,7 +20189,9 @@
       "hp": 20,
       "dodge": 16,
       "prot": 8,
-      "spd": 7
+      "spd": 7,
+      "acc": 1,
+      "crit": 1
     },
     "res": {
       "stun": 38,
@@ -19031,7 +20204,7 @@
     "skills": [
       {
         "id": "grk_17_s1",
-        "name": "冥河剧毒喷吐",
+        "name": "蝎尾狮曼·冥河剧毒喷吐",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -19060,11 +20233,14 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Manticore Gorgon Shot",
+        "nameEn": "Manticore Gorgon Shot",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "grk_17_s2",
-        "name": "泰坦瘟疫瘴气",
+        "name": "石像蝎尾·泰坦瘟疫瘴气",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -19099,11 +20275,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Manticore Bronze Miasma",
+        "nameEn": "Manticore Bronze Miasma",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +6 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "grk_17_s3",
-        "name": "毒牙退咬",
+        "name": "蝎尾狮曼·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -19133,7 +20312,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Manticore Elysian Tackle",
+        "nameEn": "Manticore Elysian Tackle",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -19175,7 +20357,7 @@
     "skills": [
       {
         "id": "grk_18_s1",
-        "name": "塔耳塔洛斯裂颅猛劈",
+        "name": "石像冥河·塔耳塔洛斯裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -19201,11 +20383,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带塔耳塔洛斯持续伤害。"
+        "desc": "前排高伤重劈并附带塔耳塔洛斯持续伤害。",
+        "en_name": "Charon Bronze Lunge",
+        "nameEn": "Charon Bronze Lunge",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "grk_18_s2",
-        "name": "方阵顺势横斩",
+        "name": "冥河摆渡·方阵顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -19232,11 +20417,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Charon Elysian Strike",
+        "nameEn": "Charon Elysian Strike",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "grk_18_s3",
-        "name": "狂怒突刺",
+        "name": "冥犬冥河·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -19261,7 +20449,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Charon Underworld Ambush",
+        "nameEn": "Charon Underworld Ambush",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -19334,7 +20525,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Empusa Elysian Curse",
+        "nameEn": "Empusa Elysian Curse",
+        "descEn": "Targets all ranks: 2-4 DMG, +15 Stress, ACC -8."
       },
       {
         "id": "grk_19_s2",
@@ -19365,11 +20559,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Empusa Underworld Rend",
+        "nameEn": "Empusa Underworld Rend",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +9 Stress, Torch -8."
       },
       {
         "id": "grk_19_s3",
-        "name": "惶恐退避",
+        "name": "炎发女妖·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -19393,7 +20590,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Empusa Stygian Pounce",
+        "nameEn": "Empusa Stygian Pounce",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +8 Stress, Retreat."
       }
     ]
   },
@@ -19463,7 +20663,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带方阵持续伤害。"
+        "desc": "前排高伤重劈并附带方阵持续伤害。",
+        "en_name": "Calydonian Underworld Thrust",
+        "nameEn": "Calydonian Underworld Thrust",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "grk_20_s2",
@@ -19494,11 +20697,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Calydonian Stygian Bash",
+        "nameEn": "Calydonian Stygian Bash",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "grk_20_s3",
-        "name": "狂怒突刺",
+        "name": "死境卡吕·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -19523,7 +20729,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Calydonian Tartarus Shift",
+        "nameEn": "Calydonian Tartarus Shift",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -19551,8 +20760,8 @@
     "sprite": "../assets/dd_monsters/greek/grk_21.webp",
     "stats": {
       "hp": 26,
-      "dodge": 11,
-      "prot": 12,
+      "dodge": 10,
+      "prot": 13,
       "spd": 4
     },
     "res": {
@@ -19566,7 +20775,7 @@
     "skills": [
       {
         "id": "grk_21_s1",
-        "name": "塔耳塔洛斯裂颅猛劈",
+        "name": "涅墨亚铁·塔耳塔洛斯裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -19592,11 +20801,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带塔耳塔洛斯持续伤害。"
+        "desc": "前排高伤重劈并附带塔耳塔洛斯持续伤害。",
+        "en_name": "Nemean Stygian Strike",
+        "nameEn": "Nemean Stygian Strike",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "grk_21_s2",
-        "name": "方阵顺势横斩",
+        "name": "死境涅墨·方阵顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -19623,11 +20835,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Nemean Tartarus Slash",
+        "nameEn": "Nemean Tartarus Slash",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "grk_21_s3",
-        "name": "狂怒突刺",
+        "name": "涅墨亚铁·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -19652,7 +20867,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Nemean Chthonic Feint",
+        "nameEn": "Nemean Chthonic Feint",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -19721,7 +20939,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带冥河持续伤害。"
+        "desc": "前排高伤重劈并附带冥河持续伤害。",
+        "en_name": "Scylla Tartarus Rend",
+        "nameEn": "Scylla Tartarus Rend",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "grk_22_s2",
@@ -19752,11 +20973,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Scylla Chthonic Maul",
+        "nameEn": "Scylla Chthonic Maul",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "grk_22_s3",
-        "name": "狂怒突刺",
+        "name": "青铜斯库·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -19781,7 +21005,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Scylla Ashen Sweep",
+        "nameEn": "Scylla Ashen Sweep",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -19853,7 +21080,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Orthrus Chthonic Bash",
+        "nameEn": "Orthrus Chthonic Bash",
+        "descEn": "Targets Rank 1/2/3: 6-7 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "grk_23_s2",
@@ -19888,11 +21118,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Orthrus Ashen Shift",
+        "nameEn": "Orthrus Ashen Shift",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +4 Stress, Advance."
       },
       {
         "id": "grk_23_s3",
-        "name": "影步后撤",
+        "name": "双头冥犬·影步后撤",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -19922,7 +21155,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Orthrus Gorgon Charge",
+        "nameEn": "Orthrus Gorgon Charge",
+        "descEn": "Targets Rank 1/2: 4-5 DMG, Retreat, DODGE +12."
       }
     ]
   },
@@ -19995,7 +21231,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Dryad Ashen Barrage",
+        "nameEn": "Dryad Ashen Barrage",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "grk_24_s2",
@@ -20034,11 +21273,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Dryad Gorgon Shackle",
+        "nameEn": "Dryad Gorgon Shackle",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +6 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "grk_24_s3",
-        "name": "毒牙退咬",
+        "name": "石像枯萎·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -20068,7 +21310,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Dryad Bronze Retreat",
+        "nameEn": "Dryad Bronze Retreat",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -20141,7 +21386,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Arachne Gorgon Shot",
+        "nameEn": "Arachne Gorgon Shot",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "grk_25_s2",
@@ -20180,11 +21428,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Arachne Bronze Miasma",
+        "nameEn": "Arachne Bronze Miasma",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +6 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "grk_25_s3",
-        "name": "毒牙退咬",
+        "name": "织网蛛女·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -20214,7 +21465,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Arachne Elysian Tackle",
+        "nameEn": "Arachne Elysian Tackle",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -20286,7 +21540,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Spartan Bronze Lunge",
+        "nameEn": "Spartan Bronze Lunge",
+        "descEn": "Targets Rank 1/2: 8-11 DMG, Stun."
       },
       {
         "id": "grk_e01_s2",
@@ -20323,11 +21580,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Spartan Elysian Ward",
+        "nameEn": "Spartan Elysian Ward",
+        "descEn": "Supports an ally: PROT% +18."
       },
       {
         "id": "grk_e01_s3",
-        "name": "盾阵前压",
+        "name": "冥犬斯巴·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -20357,7 +21617,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Spartan Underworld Ambush",
+        "nameEn": "Spartan Underworld Ambush",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Advance, PROT% +10."
       },
       {
         "id": "grk_e01_s4",
@@ -20392,7 +21655,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "横扫前排双目标并开启反击姿态。"
+        "desc": "横扫前排双目标并开启反击姿态。",
+        "en_name": "Spartan Stygian Cleave",
+        "nameEn": "Spartan Stygian Cleave",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, +5 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -20466,7 +21732,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "撕咬目标吸取 55% 生命并造成流血。"
+        "desc": "撕咬目标吸取 55% 生命并造成流血。",
+        "en_name": "Gorgon Elysian Cleave",
+        "nameEn": "Gorgon Elysian Cleave",
+        "descEn": "Targets Rank 1/2/3: 8-11 DMG, +5 Stress, Bleed 3/T (3T)."
       },
       {
         "id": "grk_e02_s2",
@@ -20501,11 +21770,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "猎杀中后排目标并施加血腥标记。"
+        "desc": "猎杀中后排目标并施加血腥标记。",
+        "en_name": "Gorgon Underworld Lance",
+        "nameEn": "Gorgon Underworld Lance",
+        "descEn": "Targets Rank 2/3/4: 6-9 DMG, +6 Stress, Mark."
       },
       {
         "id": "grk_e02_s3",
-        "name": "血雾潜袭",
+        "name": "金鳞戈耳·血雾潜袭",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -20535,7 +21807,10 @@
         ],
         "cooldown": 0,
         "weight": 25,
-        "desc": "在暗影中调整站位并吞噬微弱火光。"
+        "desc": "在暗影中调整站位并吞噬微弱火光。",
+        "en_name": "Gorgon Stygian Pounce",
+        "nameEn": "Gorgon Stygian Pounce",
+        "descEn": "Targets all ranks: 4-7 DMG, +6 Stress, Advance, Torch -6."
       },
       {
         "id": "grk_e02_s4",
@@ -20573,7 +21848,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "对全体英雄释放血雾吸取生命并附加流血。"
+        "desc": "对全体英雄释放血雾吸取生命并附加流血。",
+        "en_name": "Gorgon Tartarus Spear",
+        "nameEn": "Gorgon Tartarus Spear",
+        "descEn": "Sweeps all ranks: 3-6 DMG, +10 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -20644,7 +21922,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Minotaur Underworld Spear",
+        "nameEn": "Minotaur Underworld Spear",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +4 Stress, Burn 3/T (3T)."
       },
       {
         "id": "grk_e03_s2",
@@ -20683,11 +21964,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Minotaur Stygian Dart",
+        "nameEn": "Minotaur Stygian Dart",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +6 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "grk_e03_s3",
-        "name": "余烬跃迁",
+        "name": "死境迷宫·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -20719,7 +22003,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Minotaur Tartarus Shift",
+        "nameEn": "Minotaur Tartarus Shift",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "grk_e03_s4",
@@ -20757,7 +22044,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Minotaur Chthonic Volley",
+        "nameEn": "Minotaur Chthonic Volley",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +10 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -20830,7 +22120,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Centaur Stygian Strike",
+        "nameEn": "Centaur Stygian Strike",
+        "descEn": "Targets Rank 1/2: 8-11 DMG, Stun."
       },
       {
         "id": "grk_e04_s2",
@@ -20867,11 +22160,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Centaur Tartarus Rally",
+        "nameEn": "Centaur Tartarus Rally",
+        "descEn": "Supports an ally: PROT% +18."
       },
       {
         "id": "grk_e04_s3",
-        "name": "盾阵前压",
+        "name": "青铜铠半·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -20901,7 +22197,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Centaur Chthonic Feint",
+        "nameEn": "Centaur Chthonic Feint",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Advance, PROT% +10."
       },
       {
         "id": "grk_e04_s4",
@@ -20936,7 +22235,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "横扫前排双目标并开启反击姿态。"
+        "desc": "横扫前排双目标并开启反击姿态。",
+        "en_name": "Centaur Ashen Rend",
+        "nameEn": "Centaur Ashen Rend",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, +5 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -21009,7 +22311,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Cyclops Tartarus Rend",
+        "nameEn": "Cyclops Tartarus Rend",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Stun."
       },
       {
         "id": "grk_e05_s2",
@@ -21042,11 +22347,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Cyclops Chthonic Maul",
+        "nameEn": "Cyclops Chthonic Maul",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +8 Stress, PROT% -15."
       },
       {
         "id": "grk_e05_s3",
-        "name": "巨躯冲锋",
+        "name": "青铜独眼·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -21075,7 +22383,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Cyclops Ashen Sweep",
+        "nameEn": "Cyclops Ashen Sweep",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, Advance."
       },
       {
         "id": "grk_e05_s4",
@@ -21116,7 +22427,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Cyclops Gorgon Dart",
+        "nameEn": "Cyclops Gorgon Dart",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +12 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -21185,7 +22499,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Harpy Chthonic Dart",
+        "nameEn": "Harpy Chthonic Dart",
+        "descEn": "Targets Rank 2/3/4: 8-11 DMG."
       },
       {
         "id": "grk_e06_s2",
@@ -21216,11 +22533,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Harpy Ashen Gaze",
+        "nameEn": "Harpy Ashen Gaze",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG, +5 Stress, Mark."
       },
       {
         "id": "grk_e06_s3",
-        "name": "疾退射击",
+        "name": "鹰身女妖·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -21245,7 +22565,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Harpy Gorgon Charge",
+        "nameEn": "Harpy Gorgon Charge",
+        "descEn": "Targets Rank 1/2/3: 4-6 DMG, Retreat."
       },
       {
         "id": "grk_e06_s4",
@@ -21282,7 +22605,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "贯穿任意站位的破甲狙击，附带重度流血。"
+        "desc": "贯穿任意站位的破甲狙击，附带重度流血。",
+        "en_name": "Harpy Bronze Barrage",
+        "nameEn": "Harpy Bronze Barrage",
+        "descEn": "Targets all ranks: 9-13 DMG, +8 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -21355,7 +22681,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Siren Ashen Sunder",
+        "nameEn": "Siren Ashen Sunder",
+        "descEn": "Targets all ranks: 3-5 DMG, +20 Stress, ACC -8."
       },
       {
         "id": "grk_e07_s2",
@@ -21386,11 +22715,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Siren Gorgon Curse",
+        "nameEn": "Siren Gorgon Curse",
+        "descEn": "Sweeps all ranks: 3-4 DMG, +13 Stress, Torch -8."
       },
       {
         "id": "grk_e07_s3",
-        "name": "惶恐退避",
+        "name": "石像深渊·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -21414,7 +22746,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Siren Bronze Retreat",
+        "nameEn": "Siren Bronze Retreat",
+        "descEn": "Targets Rank 1/2: 3-5 DMG, +8 Stress, Retreat."
       },
       {
         "id": "grk_e07_s4",
@@ -21450,7 +22785,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "令目标陷入疯狂并强制打乱站位。"
+        "desc": "令目标陷入疯狂并强制打乱站位。",
+        "en_name": "Siren Elysian Snare",
+        "nameEn": "Siren Elysian Snare",
+        "descEn": "Targets all ranks: 3-5 DMG, +18 Stress, Mark."
       }
     ]
   },
@@ -21524,7 +22862,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Talos Gorgon Maul",
+        "nameEn": "Talos Gorgon Maul",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Stun."
       },
       {
         "id": "grk_e08_s2",
@@ -21557,11 +22898,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Talos Bronze Thrust",
+        "nameEn": "Talos Bronze Thrust",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +8 Stress, PROT% -15."
       },
       {
         "id": "grk_e08_s3",
-        "name": "巨躯冲锋",
+        "name": "熔核青铜·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -21590,7 +22934,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Talos Elysian Tackle",
+        "nameEn": "Talos Elysian Tackle",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, Advance."
       },
       {
         "id": "grk_e08_s4",
@@ -21631,7 +22978,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Talos Underworld Gaze",
+        "nameEn": "Talos Underworld Gaze",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +12 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -21699,7 +23049,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带泰坦持续伤害。"
+        "desc": "前排高伤重劈并附带泰坦持续伤害。",
+        "en_name": "Erinye Bronze Lunge",
+        "nameEn": "Erinye Bronze Lunge",
+        "descEn": "Targets Rank 1/2: 10-14 DMG, Bleed 3/T (3T)."
       },
       {
         "id": "grk_e09_s2",
@@ -21730,11 +23083,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Erinye Elysian Strike",
+        "nameEn": "Erinye Elysian Strike",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "grk_e09_s3",
-        "name": "狂怒突刺",
+        "name": "冥犬四翼·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -21759,7 +23115,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Erinye Underworld Ambush",
+        "nameEn": "Erinye Underworld Ambush",
+        "descEn": "Targets Rank 1/2/3: 7-10 DMG, Advance."
       },
       {
         "id": "grk_e09_s4",
@@ -21793,7 +23152,10 @@
         ],
         "cooldown": 2,
         "weight": 32,
-        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。"
+        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。",
+        "en_name": "Erinye Stygian Cleave",
+        "nameEn": "Erinye Stygian Cleave",
+        "descEn": "Targets Rank 1/2/3: 11-16 DMG, +8 Stress."
       }
     ]
   },
@@ -21866,7 +23228,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Hydra Elysian Cleave",
+        "nameEn": "Hydra Elysian Cleave",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Stun."
       },
       {
         "id": "grk_e10_s2",
@@ -21899,11 +23264,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Hydra Underworld Rend",
+        "nameEn": "Hydra Underworld Rend",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +8 Stress, PROT% -15."
       },
       {
         "id": "grk_e10_s3",
-        "name": "巨躯冲锋",
+        "name": "五头许德·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -21932,7 +23300,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Hydra Stygian Pounce",
+        "nameEn": "Hydra Stygian Pounce",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, Advance."
       },
       {
         "id": "grk_e10_s4",
@@ -21973,7 +23344,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Hydra Tartarus Spear",
+        "nameEn": "Hydra Tartarus Spear",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +12 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -22045,7 +23419,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Chimera Underworld Thrust",
+        "nameEn": "Chimera Underworld Thrust",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Stun."
       },
       {
         "id": "grk_e11_s2",
@@ -22078,11 +23455,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Chimera Stygian Bash",
+        "nameEn": "Chimera Stygian Bash",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +8 Stress, PROT% -15."
       },
       {
         "id": "grk_e11_s3",
-        "name": "巨躯冲锋",
+        "name": "死境重甲·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -22111,7 +23491,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Chimera Tartarus Shift",
+        "nameEn": "Chimera Tartarus Shift",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, Advance."
       },
       {
         "id": "grk_e11_s4",
@@ -22152,7 +23535,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Chimera Chthonic Volley",
+        "nameEn": "Chimera Chthonic Volley",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +12 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -22224,7 +23610,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Sphinx Stygian Strike",
+        "nameEn": "Sphinx Stygian Strike",
+        "descEn": "Targets Rank 1/2: 8-11 DMG, Stun."
       },
       {
         "id": "grk_e12_s2",
@@ -22261,11 +23650,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Sphinx Tartarus Rally",
+        "nameEn": "Sphinx Tartarus Rally",
+        "descEn": "Supports an ally: PROT% +18."
       },
       {
         "id": "grk_e12_s3",
-        "name": "盾阵前压",
+        "name": "大理石皇·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -22295,7 +23687,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Sphinx Chthonic Feint",
+        "nameEn": "Sphinx Chthonic Feint",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Advance, PROT% +10."
       },
       {
         "id": "grk_e12_s4",
@@ -22330,7 +23725,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "横扫前排双目标并开启反击姿态。"
+        "desc": "横扫前排双目标并开启反击姿态。",
+        "en_name": "Sphinx Ashen Rend",
+        "nameEn": "Sphinx Ashen Rend",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, +5 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -22403,7 +23801,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Manticore Tartarus Lance",
+        "nameEn": "Manticore Tartarus Lance",
+        "descEn": "Targets all ranks: 6-9 DMG, Blight 3/T (3T)."
       },
       {
         "id": "grk_e13_s2",
@@ -22442,11 +23843,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Manticore Chthonic Shot",
+        "nameEn": "Manticore Chthonic Shot",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +6 Stress, Blight 3/T (3T), DODGE -8."
       },
       {
         "id": "grk_e13_s3",
-        "name": "毒牙退咬",
+        "name": "青铜黑毒·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -22476,7 +23880,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Manticore Ashen Sweep",
+        "nameEn": "Manticore Ashen Sweep",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Retreat, Blight 3/T (3T)."
       },
       {
         "id": "grk_e13_s4",
@@ -22517,7 +23924,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "腐蚀全体英雄护甲并施加剧烈枯萎。"
+        "desc": "腐蚀全体英雄护甲并施加剧烈枯萎。",
+        "en_name": "Manticore Gorgon Dart",
+        "nameEn": "Manticore Gorgon Dart",
+        "descEn": "Sweeps all ranks: 5-6 DMG, +8 Stress, Blight 3/T (3T), PROT% -12."
       }
     ]
   },
@@ -22546,8 +23956,9 @@
     "stats": {
       "hp": 51,
       "dodge": 13,
-      "prot": 17,
-      "spd": 5
+      "prot": 18,
+      "spd": 5,
+      "maxHp": 31
     },
     "res": {
       "stun": 63,
@@ -22586,7 +23997,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带石化持续伤害。"
+        "desc": "前排高伤重劈并附带石化持续伤害。",
+        "en_name": "Charon Chthonic Bash",
+        "nameEn": "Charon Chthonic Bash",
+        "descEn": "Targets Rank 1/2: 10-14 DMG, Bleed 3/T (3T)."
       },
       {
         "id": "grk_e14_s2",
@@ -22617,11 +24031,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Charon Ashen Lunge",
+        "nameEn": "Charon Ashen Lunge",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "grk_e14_s3",
-        "name": "狂怒突刺",
+        "name": "冥河渡魂·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -22646,7 +24063,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Charon Gorgon Charge",
+        "nameEn": "Charon Gorgon Charge",
+        "descEn": "Targets Rank 1/2/3: 7-10 DMG, Advance."
       },
       {
         "id": "grk_e14_s4",
@@ -22680,7 +24100,10 @@
         ],
         "cooldown": 2,
         "weight": 32,
-        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。"
+        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。",
+        "en_name": "Charon Bronze Slash",
+        "nameEn": "Charon Bronze Slash",
+        "descEn": "Targets Rank 1/2/3: 11-16 DMG, +8 Stress."
       }
     ]
   },
@@ -22751,7 +24174,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Tartarus Ashen Slash",
+        "nameEn": "Tartarus Ashen Slash",
+        "descEn": "Targets Rank 1/2: 8-11 DMG, Stun."
       },
       {
         "id": "grk_e15_s2",
@@ -22788,11 +24214,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Tartarus Gorgon Blessing",
+        "nameEn": "Tartarus Gorgon Blessing",
+        "descEn": "Supports an ally: PROT% +18."
       },
       {
         "id": "grk_e15_s3",
-        "name": "盾阵前压",
+        "name": "石像塔尔·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -22822,7 +24251,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Tartarus Bronze Retreat",
+        "nameEn": "Tartarus Bronze Retreat",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Advance, PROT% +10."
       },
       {
         "id": "grk_e15_s4",
@@ -22857,7 +24289,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "横扫前排双目标并开启反击姿态。"
+        "desc": "横扫前排双目标并开启反击姿态。",
+        "en_name": "Tartarus Elysian Maul",
+        "nameEn": "Tartarus Elysian Maul",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, +5 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -22932,7 +24367,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以泰坦神威重创前排英雄并附加持续异常。"
+        "desc": "以泰坦神威重创前排英雄并附加持续异常。",
+        "en_name": "Hades Gorgon Maul",
+        "nameEn": "Hades Gorgon Maul",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +6 Stress, Bleed 4/T (3T), Mark."
       },
       {
         "id": "grk_b01_s2",
@@ -22973,7 +24411,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的青铜范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的青铜范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Hades Bronze Spear",
+        "nameEn": "Hades Bronze Spear",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +10 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "grk_b01_s3",
@@ -23010,7 +24451,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的冥河凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的冥河凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Hades Elysian Bash",
+        "nameEn": "Hades Elysian Bash",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +18 Stress, Mark, Torch -6."
       },
       {
         "id": "grk_b01_s4",
@@ -23046,11 +24490,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "Hades Underworld Lunge",
+        "nameEn": "Hades Underworld Lunge",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +8 Stress."
       },
       {
         "id": "grk_b01_s5",
-        "name": "【二阶段】泰坦灭世降临",
+        "name": "冥王哈迪斯·石化凝视",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -23067,32 +24514,29 @@
         "targetScope": "all",
         "acc": 96,
         "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 16,
+        "stress": 15,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "torchDelta",
+            "val": -12
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "acc",
+            "val": -8,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "en_name": "Hades Lord of Underworld's Gorgon Petrify",
+        "nameEn": "Hades Lord of Underworld's Gorgon Petrify",
+        "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
       }
     ],
     "passive": {
@@ -23173,7 +24617,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以青铜神威重创前排英雄并附加持续异常。"
+        "desc": "以青铜神威重创前排英雄并附加持续异常。",
+        "en_name": "Corrupted Bronze Lunge",
+        "nameEn": "Corrupted Bronze Lunge",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +6 Stress, Bleed 4/T (3T), Mark."
       },
       {
         "id": "grk_b02_s2",
@@ -23214,7 +24661,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的石化范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的石化范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Corrupted Elysian Volley",
+        "nameEn": "Corrupted Elysian Volley",
+        "descEn": "Targets all ranks: 6-8 DMG, +10 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "grk_b02_s3",
@@ -23250,7 +24700,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的泰坦凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的泰坦凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Corrupted Underworld Slash",
+        "nameEn": "Corrupted Underworld Slash",
+        "descEn": "Targets all ranks: 4-6 DMG, +18 Stress, Stun, Torch -6."
       },
       {
         "id": "grk_b02_s4",
@@ -23289,11 +24742,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Corrupted Stygian Blessing",
+        "nameEn": "Corrupted Stygian Blessing",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "grk_b02_s5",
-        "name": "【二阶段】青铜灭世降临",
+        "name": "堕落雷霆神王宙斯·塔耳塔洛斯之怒",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -23309,33 +24765,32 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 9,
         "crit": 17,
-        "stress": 16,
+        "stress": 13,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
+            "type": "blight",
+            "dmg": 3,
             "dur": 3,
             "chance": 115
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "debuff",
+            "stat": "dodge",
+            "val": -9,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "en_name": "Corrupted Zeus Sky-Tyrant's Tartarus Fury",
+        "nameEn": "Corrupted Zeus Sky-Tyrant's Tartarus Fury",
+        "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
       }
     ],
     "passive": {
@@ -23370,7 +24825,9 @@
       "hp": 110,
       "dodge": 16,
       "prot": 18,
-      "spd": 6
+      "spd": 6,
+      "acc": 1,
+      "crit": 2
     },
     "res": {
       "stun": 96,
@@ -23416,7 +24873,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以方阵神威重创前排英雄并附加持续异常。"
+        "desc": "以方阵神威重创前排英雄并附加持续异常。",
+        "en_name": "Corrupted Elysian Cleave",
+        "nameEn": "Corrupted Elysian Cleave",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +6 Stress, Bleed 4/T (3T)."
       },
       {
         "id": "grk_b03_s2",
@@ -23457,7 +24917,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的奥林匹斯范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的奥林匹斯范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Corrupted Underworld Lance",
+        "nameEn": "Corrupted Underworld Lance",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +10 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "grk_b03_s3",
@@ -23494,7 +24957,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的塔耳塔洛斯凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的塔耳塔洛斯凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Corrupted Stygian Maul",
+        "nameEn": "Corrupted Stygian Maul",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +18 Stress, Mark, Torch -6."
       },
       {
         "id": "grk_b03_s4",
@@ -23530,11 +24996,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "Corrupted Tartarus Thrust",
+        "nameEn": "Corrupted Tartarus Thrust",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +8 Stress."
       },
       {
         "id": "grk_b03_s5",
-        "name": "【二阶段】方阵灭世降临",
+        "name": "堕落海皇波塞冬·魂火焚城",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -23550,33 +25019,28 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 16,
+        "stress": 15,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "type": "move",
+            "delta": -1,
+            "chance": 100
           },
           {
             "type": "torchDelta",
-            "val": -15
+            "val": -8
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "en_name": "Corrupted Poseidon Abyss-King's Soulfire Pyre",
+        "nameEn": "Corrupted Poseidon Abyss-King's Soulfire Pyre",
+        "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
       }
     ],
     "passive": {
@@ -23660,7 +25124,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以神罚神威重创前排英雄并附加持续异常。"
+        "desc": "以神罚神威重创前排英雄并附加持续异常。",
+        "en_name": "Typhon Underworld Thrust",
+        "nameEn": "Typhon Underworld Thrust",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +6 Stress, Bleed 4/T (3T)."
       },
       {
         "id": "grk_b04_s2",
@@ -23701,7 +25168,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的冥河范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的冥河范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Typhon Stygian Dart",
+        "nameEn": "Typhon Stygian Dart",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +10 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "grk_b04_s3",
@@ -23738,7 +25208,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的奥林匹斯凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的奥林匹斯凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Typhon Tartarus Lunge",
+        "nameEn": "Typhon Tartarus Lunge",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +18 Stress, Mark, Torch -6."
       },
       {
         "id": "grk_b04_s4",
@@ -23774,11 +25247,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。"
+        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。",
+        "en_name": "Typhon Chthonic Strike",
+        "nameEn": "Typhon Chthonic Strike",
+        "descEn": "Targets all ranks: 11-15 DMG, +10 Stress."
       },
       {
         "id": "grk_b04_s5",
-        "name": "【二阶段】神罚灭世降临",
+        "name": "万妖之父提丰·冥河断潮",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -23788,39 +25264,35 @@
         ],
         "targetRanks": [
           1,
-          2,
-          3,
-          4
+          2
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 8,
+        "dmgMax": 12,
         "crit": 17,
-        "stress": 16,
+        "stress": 12,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "stat": "prot",
+            "val": -10,
+            "dur": 2,
+            "chance": 110
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "move",
+            "delta": 1,
+            "chance": 95
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "en_name": "Typhon Father of Monsters's Stygian Deluge",
+        "nameEn": "Typhon Father of Monsters's Stygian Deluge",
+        "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
       }
     ],
     "passive": {
@@ -23905,7 +25377,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以石化神威重创前排英雄并附加持续异常。"
+        "desc": "以石化神威重创前排英雄并附加持续异常。",
+        "en_name": "Kronos Stygian Strike",
+        "nameEn": "Kronos Stygian Strike",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +6 Stress, Bleed 4/T (3T), Mark."
       },
       {
         "id": "grk_b05_s2",
@@ -23946,7 +25421,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的塔耳塔洛斯范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的塔耳塔洛斯范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Kronos Tartarus Barrage",
+        "nameEn": "Kronos Tartarus Barrage",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +10 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "grk_b05_s3",
@@ -23983,7 +25461,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的青铜凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的青铜凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Kronos Chthonic Cleave",
+        "nameEn": "Kronos Chthonic Cleave",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +18 Stress, Mark, Torch -6."
       },
       {
         "id": "grk_b05_s4",
@@ -24019,11 +25500,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。"
+        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。",
+        "en_name": "Kronos Ashen Rend",
+        "nameEn": "Kronos Ashen Rend",
+        "descEn": "Targets all ranks: 11-15 DMG, +10 Stress."
       },
       {
         "id": "grk_b05_s5",
-        "name": "【二阶段】石化灭世降临",
+        "name": "时间泰坦王克洛诺斯·死神收割",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -24032,8 +25516,6 @@
           4
         ],
         "targetRanks": [
-          1,
-          2,
           3,
           4
         ],
@@ -24042,30 +25524,28 @@
         "dmgMin": 7,
         "dmgMax": 11,
         "crit": 17,
-        "stress": 16,
+        "stress": 17,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "mark",
+            "dur": 2,
+            "chance": 115
           },
           {
             "type": "debuff",
             "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "val": -10,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "en_name": "Kronos Time-Titan's Thanatos Reap",
+        "nameEn": "Kronos Time-Titan's Thanatos Reap",
+        "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
       }
     ],
     "passive": {
@@ -24148,7 +25628,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以神罚神威重创前排英雄并附加持续异常。"
+        "desc": "以神罚神威重创前排英雄并附加持续异常。",
+        "en_name": "Medusa Tartarus Rend",
+        "nameEn": "Medusa Tartarus Rend",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +6 Stress, Bleed 4/T (3T), Mark."
       },
       {
         "id": "grk_b06_s2",
@@ -24189,7 +25672,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的冥河范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的冥河范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Medusa Chthonic Shot",
+        "nameEn": "Medusa Chthonic Shot",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +10 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "grk_b06_s3",
@@ -24226,7 +25712,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的奥林匹斯凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的奥林匹斯凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Medusa Ashen Thrust",
+        "nameEn": "Medusa Ashen Thrust",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +18 Stress, Mark, Torch -6."
       },
       {
         "id": "grk_b06_s4",
@@ -24262,11 +25751,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。"
+        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。",
+        "en_name": "Medusa Gorgon Bash",
+        "nameEn": "Medusa Gorgon Bash",
+        "descEn": "Targets all ranks: 11-15 DMG, +10 Stress."
       },
       {
         "id": "grk_b06_s5",
-        "name": "【二阶段】神罚灭世降临",
+        "name": "蛇发女妖女王美杜莎·冥犬撕咬",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -24280,35 +25772,34 @@
           3,
           4
         ],
-        "targetScope": "all",
+        "targetScope": "single",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
-        "crit": 17,
-        "stress": 16,
+        "dmgMin": 9,
+        "dmgMax": 14,
+        "crit": 23,
+        "stress": 14,
         "effects": [
           {
             "type": "bleed",
             "dmg": 4,
             "dur": 3,
-            "chance": 125
+            "chance": 120
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "prot",
+            "val": -8,
+            "dur": 2,
+            "chance": 100
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "en_name": "Medusa Queen of Gorgons's Cerberus Maul",
+        "nameEn": "Medusa Queen of Gorgons's Cerberus Maul",
+        "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
       }
     ],
     "passive": {
@@ -24395,7 +25886,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以石化神威重创前排英雄并附加持续异常。"
+        "desc": "以石化神威重创前排英雄并附加持续异常。",
+        "en_name": "Cerberus Chthonic Bash",
+        "nameEn": "Cerberus Chthonic Bash",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +6 Stress, Bleed 4/T (3T), PROT% -15."
       },
       {
         "id": "grk_b07_s2",
@@ -24436,7 +25930,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的塔耳塔洛斯范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的塔耳塔洛斯范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Cerberus Ashen Gaze",
+        "nameEn": "Cerberus Ashen Gaze",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +10 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "grk_b07_s3",
@@ -24473,7 +25970,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的青铜凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的青铜凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Cerberus Gorgon Strike",
+        "nameEn": "Cerberus Gorgon Strike",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +18 Stress, Mark, Torch -6."
       },
       {
         "id": "grk_b07_s4",
@@ -24509,11 +26009,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。"
+        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。",
+        "en_name": "Cerberus Bronze Slash",
+        "nameEn": "Cerberus Bronze Slash",
+        "descEn": "Targets all ranks: 11-15 DMG, +10 Stress."
       },
       {
         "id": "grk_b07_s5",
-        "name": "【二阶段】石化灭世降临",
+        "name": "地狱三头犬刻耳柏洛斯·石化凝视",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -24530,32 +26033,29 @@
         "targetScope": "all",
         "acc": 96,
         "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 16,
+        "stress": 15,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "torchDelta",
+            "val": -12
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "acc",
+            "val": -8,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "en_name": "Cerberus Three-Headed Guardian's Gorgon Petrify",
+        "nameEn": "Cerberus Three-Headed Guardian's Gorgon Petrify",
+        "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
       }
     ],
     "passive": {
@@ -24607,7 +26107,7 @@
     "skills": [
       {
         "id": "grk_b08_s1",
-        "name": "青铜重击",
+        "name": "青铜勒拿·青铜重击",
         "type": "melee",
         "fromRanks": [
           1,
@@ -24641,11 +26141,14 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以青铜神威重创前排英雄并附加持续异常。"
+        "desc": "以青铜神威重创前排英雄并附加持续异常。",
+        "en_name": "Lernaean Ashen Slash",
+        "nameEn": "Lernaean Ashen Slash",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +6 Stress, Bleed 4/T (3T), Mark."
       },
       {
         "id": "grk_b08_s2",
-        "name": "石化横扫",
+        "name": "勒拿七头·石化横扫",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -24682,11 +26185,14 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的石化范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的石化范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Lernaean Gorgon Bolt",
+        "nameEn": "Lernaean Gorgon Bolt",
+        "descEn": "Targets all ranks: 6-8 DMG, +10 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "grk_b08_s3",
-        "name": "泰坦威压",
+        "name": "石像勒拿·泰坦威压",
         "type": "stress",
         "fromRanks": [
           1,
@@ -24718,11 +26224,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的泰坦凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的泰坦凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Lernaean Bronze Rend",
+        "nameEn": "Lernaean Bronze Rend",
+        "descEn": "Targets all ranks: 4-6 DMG, +18 Stress, Stun, Torch -6."
       },
       {
         "id": "grk_b08_s4",
-        "name": "青铜反噬架势",
+        "name": "勒拿七头·青铜反噬架势",
         "type": "buff",
         "fromRanks": [
           1,
@@ -24757,11 +26266,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Lernaean Elysian Rite",
+        "nameEn": "Lernaean Elysian Rite",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "grk_b08_s5",
-        "name": "【二阶段】青铜灭世降临",
+        "name": "勒拿七头九头蛇王·塔耳塔洛斯之怒",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -24777,33 +26289,32 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 9,
         "crit": 17,
-        "stress": 16,
+        "stress": 13,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
+            "type": "blight",
+            "dmg": 3,
             "dur": 3,
             "chance": 115
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "debuff",
+            "stat": "dodge",
+            "val": -9,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "en_name": "Lernaean Prime-Hydra's Tartarus Fury",
+        "nameEn": "Lernaean Prime-Hydra's Tartarus Fury",
+        "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
       }
     ],
     "passive": {
@@ -24851,7 +26362,7 @@
     "skills": [
       {
         "id": "grk_b09_s1",
-        "name": "青铜重击",
+        "name": "血战之神·青铜重击",
         "type": "melee",
         "fromRanks": [
           1,
@@ -24884,11 +26395,14 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以青铜神威重创前排英雄并附加持续异常。"
+        "desc": "以青铜神威重创前排英雄并附加持续异常。",
+        "en_name": "Ares Gorgon Maul",
+        "nameEn": "Ares Gorgon Maul",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +6 Stress, Bleed 4/T (3T)."
       },
       {
         "id": "grk_b09_s2",
-        "name": "石化横扫",
+        "name": "石像血战·石化横扫",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -24925,11 +26439,14 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的石化范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的石化范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Ares Bronze Spear",
+        "nameEn": "Ares Bronze Spear",
+        "descEn": "Targets all ranks: 6-8 DMG, +10 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "grk_b09_s3",
-        "name": "泰坦威压",
+        "name": "血战之神·泰坦威压",
         "type": "stress",
         "fromRanks": [
           1,
@@ -24961,11 +26478,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的泰坦凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的泰坦凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Ares Elysian Bash",
+        "nameEn": "Ares Elysian Bash",
+        "descEn": "Targets all ranks: 4-6 DMG, +18 Stress, Stun, Torch -6."
       },
       {
         "id": "grk_b09_s4",
-        "name": "青铜反噬架势",
+        "name": "冥犬血战·青铜反噬架势",
         "type": "buff",
         "fromRanks": [
           1,
@@ -25000,11 +26520,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Ares Underworld Roar",
+        "nameEn": "Ares Underworld Roar",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "grk_b09_s5",
-        "name": "【二阶段】青铜灭世降临",
+        "name": "血战之神阿瑞斯·魂火焚城",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -25020,33 +26543,28 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 16,
+        "stress": 15,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "type": "move",
+            "delta": -1,
+            "chance": 100
           },
           {
             "type": "torchDelta",
-            "val": -15
+            "val": -8
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "en_name": "Ares Blood-God of War's Soulfire Pyre",
+        "nameEn": "Ares Blood-God of War's Soulfire Pyre",
+        "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
       }
     ],
     "passive": {
@@ -25128,7 +26646,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以方阵神威重创前排英雄并附加持续异常。"
+        "desc": "以方阵神威重创前排英雄并附加持续异常。",
+        "en_name": "Thanatos Bronze Lunge",
+        "nameEn": "Thanatos Bronze Lunge",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +6 Stress, Bleed 4/T (3T)."
       },
       {
         "id": "grk_b10_s2",
@@ -25169,7 +26690,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的奥林匹斯范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的奥林匹斯范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Thanatos Elysian Volley",
+        "nameEn": "Thanatos Elysian Volley",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +10 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "grk_b10_s3",
@@ -25206,7 +26730,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的塔耳塔洛斯凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的塔耳塔洛斯凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Thanatos Underworld Slash",
+        "nameEn": "Thanatos Underworld Slash",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +18 Stress, Mark, Torch -6."
       },
       {
         "id": "grk_b10_s4",
@@ -25242,11 +26769,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "Thanatos Stygian Cleave",
+        "nameEn": "Thanatos Stygian Cleave",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +8 Stress."
       },
       {
         "id": "grk_b10_s5",
-        "name": "【二阶段】方阵灭世降临",
+        "name": "死神塔纳托斯·冥河断潮",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -25256,39 +26786,35 @@
         ],
         "targetRanks": [
           1,
-          2,
-          3,
-          4
+          2
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 8,
+        "dmgMax": 12,
         "crit": 17,
-        "stress": 16,
+        "stress": 12,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "stat": "prot",
+            "val": -10,
+            "dur": 2,
+            "chance": 110
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "move",
+            "delta": 1,
+            "chance": 95
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "en_name": "Thanatos Angel of Death's Stygian Deluge",
+        "nameEn": "Thanatos Angel of Death's Stygian Deluge",
+        "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
       }
     ],
     "passive": {
@@ -25321,8 +26847,8 @@
     "sprite": "../assets/dd_monsters/indian/ind_01.webp",
     "stats": {
       "hp": 25,
-      "dodge": 9,
-      "prot": 12,
+      "dodge": 8,
+      "prot": 13,
       "spd": 6
     },
     "res": {
@@ -25362,7 +26888,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带毒雾持续伤害。"
+        "desc": "前排高伤重劈并附带毒雾持续伤害。",
+        "en_name": "Asura Temple Cleave",
+        "nameEn": "Asura Temple Cleave",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Burn 2/T (3T)."
       },
       {
         "id": "ind_01_s2",
@@ -25393,11 +26922,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Asura Pharaoh Rend",
+        "nameEn": "Asura Pharaoh Rend",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "ind_01_s3",
-        "name": "狂怒突刺",
+        "name": "阿修罗四·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -25422,7 +26954,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Asura Solar Pounce",
+        "nameEn": "Asura Solar Pounce",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -25496,7 +27031,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "撕咬目标吸取 55% 生命并造成流血。"
+        "desc": "撕咬目标吸取 55% 生命并造成流血。",
+        "en_name": "Rakshasa Pharaoh Thrust",
+        "nameEn": "Rakshasa Pharaoh Thrust",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +5 Stress, Bleed 2/T (3T)."
       },
       {
         "id": "ind_02_s2",
@@ -25531,11 +27069,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "猎杀中后排目标并施加血腥标记。"
+        "desc": "猎杀中后排目标并施加血腥标记。",
+        "en_name": "Rakshasa Solar Dart",
+        "nameEn": "Rakshasa Solar Dart",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +6 Stress, Mark."
       },
       {
         "id": "ind_02_s3",
-        "name": "血雾潜袭",
+        "name": "烈阳罗刹·血雾潜袭",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -25565,7 +27106,10 @@
         ],
         "cooldown": 0,
         "weight": 25,
-        "desc": "在暗影中调整站位并吞噬微弱火光。"
+        "desc": "在暗影中调整站位并吞噬微弱火光。",
+        "en_name": "Rakshasa Ziggurat Shift",
+        "nameEn": "Rakshasa Ziggurat Shift",
+        "descEn": "Targets all ranks: 3-5 DMG, +6 Stress, Advance, Torch -6."
       }
     ]
   },
@@ -25638,7 +27182,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Naga Solar Volley",
+        "nameEn": "Naga Solar Volley",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "ind_03_s2",
@@ -25677,11 +27224,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Naga Ziggurat Sunder",
+        "nameEn": "Naga Ziggurat Sunder",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +6 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "ind_03_s3",
-        "name": "毒牙退咬",
+        "name": "那伽多头·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -25711,7 +27261,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Naga Sandstorm Feint",
+        "nameEn": "Naga Sandstorm Feint",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -25786,7 +27339,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "撕咬目标吸取 55% 生命并造成流血。"
+        "desc": "撕咬目标吸取 55% 生命并造成流血。",
+        "en_name": "Pisacha Ziggurat Rend",
+        "nameEn": "Pisacha Ziggurat Rend",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +5 Stress, Bleed 2/T (3T)."
       },
       {
         "id": "ind_04_s2",
@@ -25821,11 +27377,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "猎杀中后排目标并施加血腥标记。"
+        "desc": "猎杀中后排目标并施加血腥标记。",
+        "en_name": "Pisacha Sandstorm Shot",
+        "nameEn": "Pisacha Sandstorm Shot",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +6 Stress, Mark."
       },
       {
         "id": "ind_04_s3",
-        "name": "血雾潜袭",
+        "name": "金字塔毕舍·血雾潜袭",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -25855,7 +27414,10 @@
         ],
         "cooldown": 0,
         "weight": 25,
-        "desc": "在暗影中调整站位并吞噬微弱火光。"
+        "desc": "在暗影中调整站位并吞噬微弱火光。",
+        "en_name": "Pisacha Karmic Sweep",
+        "nameEn": "Pisacha Karmic Sweep",
+        "descEn": "Targets all ranks: 3-5 DMG, +6 Stress, Advance, Torch -6."
       }
     ]
   },
@@ -25931,7 +27493,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "撕咬目标吸取 55% 生命并造成流血。"
+        "desc": "撕咬目标吸取 55% 生命并造成流血。",
+        "en_name": "Vetala Sandstorm Bash",
+        "nameEn": "Vetala Sandstorm Bash",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +5 Stress, Bleed 2/T (3T)."
       },
       {
         "id": "ind_05_s2",
@@ -25966,11 +27531,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "猎杀中后排目标并施加血腥标记。"
+        "desc": "猎杀中后排目标并施加血腥标记。",
+        "en_name": "Vetala Karmic Gaze",
+        "nameEn": "Vetala Karmic Gaze",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +6 Stress, Mark."
       },
       {
         "id": "ind_05_s3",
-        "name": "血雾潜袭",
+        "name": "起尸鬼维·血雾潜袭",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -26000,7 +27568,10 @@
         ],
         "cooldown": 0,
         "weight": 25,
-        "desc": "在暗影中调整站位并吞噬微弱火光。"
+        "desc": "在暗影中调整站位并吞噬微弱火光。",
+        "en_name": "Vetala Gilded Charge",
+        "nameEn": "Vetala Gilded Charge",
+        "descEn": "Targets all ranks: 3-5 DMG, +6 Stress, Advance, Torch -6."
       }
     ]
   },
@@ -26072,7 +27643,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Yaksha Karmic Slash",
+        "nameEn": "Yaksha Karmic Slash",
+        "descEn": "Targets Rank 1/2: 6-7 DMG, Stun."
       },
       {
         "id": "ind_06_s2",
@@ -26109,11 +27683,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Yaksha Gilded Blessing",
+        "nameEn": "Yaksha Gilded Blessing",
+        "descEn": "Supports an ally: PROT% +12."
       },
       {
         "id": "ind_06_s3",
-        "name": "盾阵前压",
+        "name": "业火夜叉·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -26143,7 +27720,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Yaksha Obelisk Retreat",
+        "nameEn": "Yaksha Obelisk Retreat",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Advance, PROT% +10."
       }
     ]
   },
@@ -26170,8 +27750,8 @@
     "sprite": "../assets/dd_monsters/indian/ind_07.webp",
     "stats": {
       "hp": 17,
-      "dodge": 16,
-      "prot": 5,
+      "dodge": 15,
+      "prot": 6,
       "spd": 9
     },
     "res": {
@@ -26214,7 +27794,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Kinnara Gilded Howl",
+        "nameEn": "Kinnara Gilded Howl",
+        "descEn": "Targets all ranks: 2-4 DMG, +16 Stress, ACC -8."
       },
       {
         "id": "ind_07_s2",
@@ -26245,11 +27828,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Kinnara Obelisk Thrust",
+        "nameEn": "Kinnara Obelisk Thrust",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +9 Stress, Torch -8."
       },
       {
         "id": "ind_07_s3",
-        "name": "惶恐退避",
+        "name": "紧那罗魔·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -26273,7 +27859,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Kinnara Temple Tackle",
+        "nameEn": "Kinnara Temple Tackle",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +8 Stress, Retreat."
       }
     ]
   },
@@ -26341,7 +27930,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Garuda Obelisk Gaze",
+        "nameEn": "Garuda Obelisk Gaze",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "ind_08_s2",
@@ -26372,11 +27964,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Garuda Temple Volley",
+        "nameEn": "Garuda Temple Volley",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +5 Stress, Mark."
       },
       {
         "id": "ind_08_s3",
-        "name": "疾退射击",
+        "name": "法老迦楼·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -26401,7 +27996,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Garuda Pharaoh Ambush",
+        "nameEn": "Garuda Pharaoh Ambush",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -26474,7 +28072,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Makara Temple Cleave",
+        "nameEn": "Makara Temple Cleave",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +6 Stress, Stun."
       },
       {
         "id": "ind_09_s2",
@@ -26507,11 +28108,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Makara Pharaoh Rend",
+        "nameEn": "Makara Pharaoh Rend",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +8 Stress, PROT% -15."
       },
       {
         "id": "ind_09_s3",
-        "name": "巨躯冲锋",
+        "name": "摩羯河海·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -26540,7 +28144,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Makara Solar Pounce",
+        "nameEn": "Makara Solar Pounce",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, Advance."
       }
     ]
   },
@@ -26613,7 +28220,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Yali Pharaoh Thrust",
+        "nameEn": "Yali Pharaoh Thrust",
+        "descEn": "Targets Rank 1/2: 6-7 DMG, Stun."
       },
       {
         "id": "ind_10_s2",
@@ -26650,11 +28260,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Yali Solar Surge",
+        "nameEn": "Yali Solar Surge",
+        "descEn": "Supports an ally: PROT% +12."
       },
       {
         "id": "ind_10_s3",
-        "name": "盾阵前压",
+        "name": "烈阳雅利·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -26684,7 +28297,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Yali Ziggurat Shift",
+        "nameEn": "Yali Ziggurat Shift",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Advance, PROT% +10."
       }
     ]
   },
@@ -26755,7 +28371,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Pretas Solar Volley",
+        "nameEn": "Pretas Solar Volley",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +4 Stress, Burn 2/T (3T)."
       },
       {
         "id": "ind_11_s2",
@@ -26794,11 +28413,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Pretas Ziggurat Sunder",
+        "nameEn": "Pretas Ziggurat Sunder",
+        "descEn": "Targets Rank 1/2/3: 4-5 DMG, +6 Stress, Burn 2/T (3T), ACC -8."
       },
       {
         "id": "ind_11_s3",
-        "name": "余烬跃迁",
+        "name": "饿鬼普雷·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -26830,7 +28452,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Pretas Sandstorm Feint",
+        "nameEn": "Pretas Sandstorm Feint",
+        "descEn": "Targets all ranks: 4-5 DMG, Advance, Burn 2/T (3T)."
       }
     ]
   },
@@ -26903,7 +28528,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Daitya Ziggurat Rend",
+        "nameEn": "Daitya Ziggurat Rend",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +6 Stress, Stun."
       },
       {
         "id": "ind_12_s2",
@@ -26936,11 +28564,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Daitya Sandstorm Maul",
+        "nameEn": "Daitya Sandstorm Maul",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +8 Stress, PROT% -15."
       },
       {
         "id": "ind_12_s3",
-        "name": "巨躯冲锋",
+        "name": "金字塔底提·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -26969,7 +28600,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Daitya Karmic Sweep",
+        "nameEn": "Daitya Karmic Sweep",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, Advance."
       }
     ]
   },
@@ -27040,7 +28674,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Gandharva Sandstorm Chant",
+        "nameEn": "Gandharva Sandstorm Chant",
+        "descEn": "Targets all ranks: 2-4 DMG, +16 Stress, ACC -8."
       },
       {
         "id": "ind_13_s2",
@@ -27071,11 +28708,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Gandharva Karmic Lunge",
+        "nameEn": "Gandharva Karmic Lunge",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +9 Stress, Torch -8."
       },
       {
         "id": "ind_13_s3",
-        "name": "惶恐退避",
+        "name": "堕落乾闼·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -27099,7 +28739,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Gandharva Gilded Charge",
+        "nameEn": "Gandharva Gilded Charge",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +8 Stress, Retreat."
       }
     ]
   },
@@ -27170,7 +28813,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Danava Karmic Slash",
+        "nameEn": "Danava Karmic Slash",
+        "descEn": "Targets Rank 1/2/3: 6-7 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "ind_14_s2",
@@ -27205,11 +28851,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Danava Gilded Feint",
+        "nameEn": "Danava Gilded Feint",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +4 Stress, Advance."
       },
       {
         "id": "ind_14_s3",
-        "name": "影步后撤",
+        "name": "业火檀那·影步后撤",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -27239,7 +28888,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Danava Obelisk Retreat",
+        "nameEn": "Danava Obelisk Retreat",
+        "descEn": "Targets Rank 1/2: 4-5 DMG, Retreat, DODGE +12."
       }
     ]
   },
@@ -27312,7 +28964,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Bhuta Gilded Howl",
+        "nameEn": "Bhuta Gilded Howl",
+        "descEn": "Targets all ranks: 2-4 DMG, +16 Stress, ACC -8."
       },
       {
         "id": "ind_15_s2",
@@ -27343,11 +28998,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Bhuta Obelisk Thrust",
+        "nameEn": "Bhuta Obelisk Thrust",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +9 Stress, Torch -8."
       },
       {
         "id": "ind_15_s3",
-        "name": "惶恐退避",
+        "name": "部多灰烬·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -27371,7 +29029,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Bhuta Temple Tackle",
+        "nameEn": "Bhuta Temple Tackle",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +8 Stress, Retreat."
       }
     ]
   },
@@ -27441,7 +29102,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带梵天咒持续伤害。"
+        "desc": "前排高伤重劈并附带梵天咒持续伤害。",
+        "en_name": "Sharabha Obelisk Lunge",
+        "nameEn": "Sharabha Obelisk Lunge",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Burn 2/T (3T)."
       },
       {
         "id": "ind_16_s2",
@@ -27472,11 +29136,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Sharabha Temple Strike",
+        "nameEn": "Sharabha Temple Strike",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "ind_16_s3",
-        "name": "狂怒突刺",
+        "name": "法老八足·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -27501,7 +29168,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Sharabha Pharaoh Ambush",
+        "nameEn": "Sharabha Pharaoh Ambush",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -27570,7 +29240,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带梵天咒持续伤害。"
+        "desc": "前排高伤重劈并附带梵天咒持续伤害。",
+        "en_name": "Bakasura Temple Cleave",
+        "nameEn": "Bakasura Temple Cleave",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Burn 2/T (3T)."
       },
       {
         "id": "ind_17_s2",
@@ -27601,11 +29274,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Bakasura Pharaoh Rend",
+        "nameEn": "Bakasura Pharaoh Rend",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "ind_17_s3",
-        "name": "狂怒突刺",
+        "name": "暴食魔巴·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -27630,7 +29306,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Bakasura Solar Pounce",
+        "nameEn": "Bakasura Solar Pounce",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -27658,8 +29337,8 @@
     "sprite": "../assets/dd_monsters/indian/ind_18.webp",
     "stats": {
       "hp": 19,
-      "dodge": 18,
-      "prot": 5,
+      "dodge": 19,
+      "prot": 4,
       "spd": 8
     },
     "res": {
@@ -27698,7 +29377,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Churel Pharaoh Spear",
+        "nameEn": "Churel Pharaoh Spear",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "ind_18_s2",
@@ -27729,11 +29411,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Churel Solar Dart",
+        "nameEn": "Churel Solar Dart",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +5 Stress, Mark."
       },
       {
         "id": "ind_18_s3",
-        "name": "疾退射击",
+        "name": "烈阳墓地·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -27758,7 +29443,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Churel Ziggurat Shift",
+        "nameEn": "Churel Ziggurat Shift",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -27785,8 +29473,8 @@
     "sprite": "../assets/dd_monsters/indian/ind_19.webp",
     "stats": {
       "hp": 25,
-      "dodge": 9,
-      "prot": 12,
+      "dodge": 8,
+      "prot": 13,
       "spd": 5
     },
     "res": {
@@ -27826,7 +29514,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带血舞持续伤害。"
+        "desc": "前排高伤重劈并附带血舞持续伤害。",
+        "en_name": "Kirtimukha Solar Strike",
+        "nameEn": "Kirtimukha Solar Strike",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Burn 2/T (3T)."
       },
       {
         "id": "ind_19_s2",
@@ -27857,11 +29548,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Kirtimukha Ziggurat Slash",
+        "nameEn": "Kirtimukha Ziggurat Slash",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "ind_19_s3",
-        "name": "狂怒突刺",
+        "name": "吞噬魔面·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -27886,7 +29580,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Kirtimukha Sandstorm Feint",
+        "nameEn": "Kirtimukha Sandstorm Feint",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -27960,7 +29657,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Vritra Ziggurat Lance",
+        "nameEn": "Vritra Ziggurat Lance",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "ind_20_s2",
@@ -27999,11 +29699,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Vritra Sandstorm Snare",
+        "nameEn": "Vritra Sandstorm Snare",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +6 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "ind_20_s3",
-        "name": "毒牙退咬",
+        "name": "金字塔旱灾·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -28033,7 +29736,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Vritra Karmic Sweep",
+        "nameEn": "Vritra Karmic Sweep",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -28063,7 +29769,9 @@
       "hp": 26,
       "dodge": 9,
       "prot": 12,
-      "spd": 6
+      "spd": 6,
+      "acc": 1,
+      "crit": 1
     },
     "res": {
       "stun": 33,
@@ -28102,7 +29810,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带须弥持续伤害。"
+        "desc": "前排高伤重劈并附带须弥持续伤害。",
+        "en_name": "Mahisha Sandstorm Bash",
+        "nameEn": "Mahisha Sandstorm Bash",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Burn 2/T (3T)."
       },
       {
         "id": "ind_21_s2",
@@ -28133,11 +29844,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Mahisha Karmic Lunge",
+        "nameEn": "Mahisha Karmic Lunge",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "ind_21_s3",
-        "name": "狂怒突刺",
+        "name": "水牛魔将·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -28162,7 +29876,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Mahisha Gilded Charge",
+        "nameEn": "Mahisha Gilded Charge",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -28206,7 +29923,7 @@
     "skills": [
       {
         "id": "ind_22_s1",
-        "name": "多臂重盾猛击",
+        "name": "金字塔黑曜·多臂重盾猛击",
         "type": "melee",
         "fromRanks": [
           1,
@@ -28235,11 +29952,14 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Nandi Karmic Slash",
+        "nameEn": "Nandi Karmic Slash",
+        "descEn": "Targets Rank 1/2: 6-7 DMG, Stun."
       },
       {
         "id": "ind_22_s2",
-        "name": "毒雾铁壁守护",
+        "name": "黑曜石神·毒雾铁壁守护",
         "type": "buff",
         "fromRanks": [
           1,
@@ -28272,11 +29992,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Nandi Gilded Blessing",
+        "nameEn": "Nandi Gilded Blessing",
+        "descEn": "Supports an ally: PROT% +12."
       },
       {
         "id": "ind_22_s3",
-        "name": "盾阵前压",
+        "name": "业火黑曜·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -28306,7 +30029,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Nandi Obelisk Retreat",
+        "nameEn": "Nandi Obelisk Retreat",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Advance, PROT% +10."
       }
     ]
   },
@@ -28334,8 +30060,9 @@
     "stats": {
       "hp": 26,
       "dodge": 9,
-      "prot": 12,
-      "spd": 4
+      "prot": 13,
+      "spd": 4,
+      "maxHp": 20
     },
     "res": {
       "stun": 38,
@@ -28374,7 +30101,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带毒雾持续伤害。"
+        "desc": "前排高伤重劈并附带毒雾持续伤害。",
+        "en_name": "Timi Gilded Maul",
+        "nameEn": "Timi Gilded Maul",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Burn 2/T (3T)."
       },
       {
         "id": "ind_23_s2",
@@ -28405,11 +30135,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Timi Obelisk Thrust",
+        "nameEn": "Timi Obelisk Thrust",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "ind_23_s3",
-        "name": "狂怒突刺",
+        "name": "深渊鲸魔·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -28434,7 +30167,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Timi Temple Tackle",
+        "nameEn": "Timi Temple Tackle",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -28502,7 +30238,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带修罗持续伤害。"
+        "desc": "前排高伤重劈并附带修罗持续伤害。",
+        "en_name": "Kali-Gana Obelisk Lunge",
+        "nameEn": "Kali-Gana Obelisk Lunge",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Burn 2/T (3T)."
       },
       {
         "id": "ind_24_s2",
@@ -28533,11 +30272,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Kali-Gana Temple Strike",
+        "nameEn": "Kali-Gana Temple Strike",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "ind_24_s3",
-        "name": "狂怒突刺",
+        "name": "法老骷髅·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -28562,7 +30304,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Kali-Gana Pharaoh Ambush",
+        "nameEn": "Kali-Gana Pharaoh Ambush",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -28636,7 +30381,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Airavata Temple Cleave",
+        "nameEn": "Airavata Temple Cleave",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +6 Stress, Stun."
       },
       {
         "id": "ind_25_s2",
@@ -28669,11 +30417,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Airavata Pharaoh Rend",
+        "nameEn": "Airavata Pharaoh Rend",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +8 Stress, PROT% -15."
       },
       {
         "id": "ind_25_s3",
-        "name": "巨躯冲锋",
+        "name": "四牙战象·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -28702,7 +30453,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Airavata Solar Pounce",
+        "nameEn": "Airavata Solar Pounce",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, Advance."
       }
     ]
   },
@@ -28771,7 +30525,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带血舞持续伤害。"
+        "desc": "前排高伤重劈并附带血舞持续伤害。",
+        "en_name": "Asura Pharaoh Thrust",
+        "nameEn": "Asura Pharaoh Thrust",
+        "descEn": "Targets Rank 1/2: 10-14 DMG, Burn 3/T (3T)."
       },
       {
         "id": "ind_e01_s2",
@@ -28802,11 +30559,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Asura Solar Bash",
+        "nameEn": "Asura Solar Bash",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "ind_e01_s3",
-        "name": "狂怒突刺",
+        "name": "烈阳六臂·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -28831,7 +30591,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Asura Ziggurat Shift",
+        "nameEn": "Asura Ziggurat Shift",
+        "descEn": "Targets Rank 1/2/3: 7-10 DMG, Advance."
       },
       {
         "id": "ind_e01_s4",
@@ -28865,7 +30628,10 @@
         ],
         "cooldown": 2,
         "weight": 32,
-        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。"
+        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。",
+        "en_name": "Asura Sandstorm Strike",
+        "nameEn": "Asura Sandstorm Strike",
+        "descEn": "Targets Rank 1/2/3: 11-16 DMG, +8 Stress."
       }
     ]
   },
@@ -28939,7 +30705,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "撕咬目标吸取 55% 生命并造成流血。"
+        "desc": "撕咬目标吸取 55% 生命并造成流血。",
+        "en_name": "Rakshasa Solar Strike",
+        "nameEn": "Rakshasa Solar Strike",
+        "descEn": "Targets Rank 1/2/3: 8-11 DMG, +5 Stress, Bleed 3/T (3T)."
       },
       {
         "id": "ind_e02_s2",
@@ -28974,11 +30743,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "猎杀中后排目标并施加血腥标记。"
+        "desc": "猎杀中后排目标并施加血腥标记。",
+        "en_name": "Rakshasa Ziggurat Barrage",
+        "nameEn": "Rakshasa Ziggurat Barrage",
+        "descEn": "Targets Rank 2/3/4: 6-9 DMG, +6 Stress, Mark."
       },
       {
         "id": "ind_e02_s3",
-        "name": "血雾潜袭",
+        "name": "嗜血罗刹·血雾潜袭",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -29008,7 +30780,10 @@
         ],
         "cooldown": 0,
         "weight": 25,
-        "desc": "在暗影中调整站位并吞噬微弱火光。"
+        "desc": "在暗影中调整站位并吞噬微弱火光。",
+        "en_name": "Rakshasa Sandstorm Feint",
+        "nameEn": "Rakshasa Sandstorm Feint",
+        "descEn": "Targets all ranks: 4-7 DMG, +6 Stress, Advance, Torch -6."
       },
       {
         "id": "ind_e02_s4",
@@ -29046,7 +30821,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "对全体英雄释放血雾吸取生命并附加流血。"
+        "desc": "对全体英雄释放血雾吸取生命并附加流血。",
+        "en_name": "Rakshasa Karmic Lance",
+        "nameEn": "Rakshasa Karmic Lance",
+        "descEn": "Sweeps all ranks: 3-6 DMG, +10 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -29119,7 +30897,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Naga Ziggurat Lance",
+        "nameEn": "Naga Ziggurat Lance",
+        "descEn": "Targets all ranks: 6-9 DMG, Blight 3/T (3T)."
       },
       {
         "id": "ind_e03_s2",
@@ -29158,11 +30939,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Naga Sandstorm Shot",
+        "nameEn": "Naga Sandstorm Shot",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +6 Stress, Blight 3/T (3T), DODGE -8."
       },
       {
         "id": "ind_e03_s3",
-        "name": "毒牙退咬",
+        "name": "金字塔七首·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -29192,7 +30976,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Naga Karmic Sweep",
+        "nameEn": "Naga Karmic Sweep",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Retreat, Blight 3/T (3T)."
       },
       {
         "id": "ind_e03_s4",
@@ -29233,7 +31020,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "腐蚀全体英雄护甲并施加剧烈枯萎。"
+        "desc": "腐蚀全体英雄护甲并施加剧烈枯萎。",
+        "en_name": "Naga Gilded Dart",
+        "nameEn": "Naga Gilded Dart",
+        "descEn": "Sweeps all ranks: 5-6 DMG, +8 Stress, Blight 3/T (3T), PROT% -12."
       }
     ]
   },
@@ -29300,7 +31090,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Garuda Sandstorm Dart",
+        "nameEn": "Garuda Sandstorm Dart",
+        "descEn": "Targets Rank 2/3/4: 8-11 DMG."
       },
       {
         "id": "ind_e04_s2",
@@ -29331,11 +31124,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Garuda Karmic Gaze",
+        "nameEn": "Garuda Karmic Gaze",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG, +5 Stress, Mark."
       },
       {
         "id": "ind_e04_s3",
-        "name": "疾退射击",
+        "name": "日轮金甲·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -29360,7 +31156,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Garuda Gilded Charge",
+        "nameEn": "Garuda Gilded Charge",
+        "descEn": "Targets Rank 1/2/3: 4-6 DMG, Retreat."
       },
       {
         "id": "ind_e04_s4",
@@ -29397,7 +31196,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "贯穿任意站位的破甲狙击，附带重度流血。"
+        "desc": "贯穿任意站位的破甲狙击，附带重度流血。",
+        "en_name": "Garuda Obelisk Barrage",
+        "nameEn": "Garuda Obelisk Barrage",
+        "descEn": "Targets all ranks: 9-13 DMG, +8 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -29439,7 +31241,7 @@
     "skills": [
       {
         "id": "ind_e05_s1",
-        "name": "多臂重盾猛击",
+        "name": "金字塔多角·多臂重盾猛击",
         "type": "melee",
         "fromRanks": [
           1,
@@ -29468,11 +31270,14 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Yaksha Karmic Slash",
+        "nameEn": "Yaksha Karmic Slash",
+        "descEn": "Targets Rank 1/2: 8-11 DMG, Stun."
       },
       {
         "id": "ind_e05_s2",
-        "name": "毒雾铁壁守护",
+        "name": "多角金锤·毒雾铁壁守护",
         "type": "buff",
         "fromRanks": [
           1,
@@ -29505,11 +31310,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Yaksha Gilded Blessing",
+        "nameEn": "Yaksha Gilded Blessing",
+        "descEn": "Supports an ally: PROT% +18."
       },
       {
         "id": "ind_e05_s3",
-        "name": "盾阵前压",
+        "name": "业火多角·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -29539,7 +31347,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Yaksha Obelisk Retreat",
+        "nameEn": "Yaksha Obelisk Retreat",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Advance, PROT% +10."
       },
       {
         "id": "ind_e05_s4",
@@ -29574,7 +31385,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "横扫前排双目标并开启反击姿态。"
+        "desc": "横扫前排双目标并开启反击姿态。",
+        "en_name": "Yaksha Temple Maul",
+        "nameEn": "Yaksha Temple Maul",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, +5 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -29646,7 +31460,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Vetala Gilded Shot",
+        "nameEn": "Vetala Gilded Shot",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +4 Stress, Burn 3/T (3T)."
       },
       {
         "id": "ind_e06_s2",
@@ -29685,11 +31502,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Vetala Obelisk Spear",
+        "nameEn": "Vetala Obelisk Spear",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +6 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "ind_e06_s3",
-        "name": "余烬跃迁",
+        "name": "炎颅起尸·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -29721,7 +31541,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Vetala Temple Tackle",
+        "nameEn": "Vetala Temple Tackle",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "ind_e06_s4",
@@ -29759,7 +31582,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Vetala Pharaoh Gaze",
+        "nameEn": "Vetala Pharaoh Gaze",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +10 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -29831,7 +31657,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Kinnara Obelisk Corrupt",
+        "nameEn": "Kinnara Obelisk Corrupt",
+        "descEn": "Targets all ranks: 3-5 DMG, +21 Stress, ACC -8."
       },
       {
         "id": "ind_e07_s2",
@@ -29862,11 +31691,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Kinnara Temple Wail",
+        "nameEn": "Kinnara Temple Wail",
+        "descEn": "Sweeps all ranks: 3-4 DMG, +14 Stress, Torch -8."
       },
       {
         "id": "ind_e07_s3",
-        "name": "惶恐退避",
+        "name": "法老四臂·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -29890,7 +31722,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Kinnara Pharaoh Ambush",
+        "nameEn": "Kinnara Pharaoh Ambush",
+        "descEn": "Targets Rank 1/2: 3-5 DMG, +8 Stress, Retreat."
       },
       {
         "id": "ind_e07_s4",
@@ -29926,7 +31761,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "令目标陷入疯狂并强制打乱站位。"
+        "desc": "令目标陷入疯狂并强制打乱站位。",
+        "en_name": "Kinnara Solar Shackle",
+        "nameEn": "Kinnara Solar Shackle",
+        "descEn": "Targets all ranks: 3-5 DMG, +19 Stress, Mark."
       }
     ]
   },
@@ -30000,7 +31838,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Yali Temple Cleave",
+        "nameEn": "Yali Temple Cleave",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Stun."
       },
       {
         "id": "ind_e08_s2",
@@ -30033,11 +31874,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Yali Pharaoh Rend",
+        "nameEn": "Yali Pharaoh Rend",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +8 Stress, PROT% -15."
       },
       {
         "id": "ind_e08_s3",
-        "name": "巨躯冲锋",
+        "name": "熔脉雅利·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -30066,7 +31910,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Yali Solar Pounce",
+        "nameEn": "Yali Solar Pounce",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, Advance."
       },
       {
         "id": "ind_e08_s4",
@@ -30107,7 +31954,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Yali Ziggurat Spear",
+        "nameEn": "Yali Ziggurat Spear",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +13 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -30180,7 +32030,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Daitya Pharaoh Thrust",
+        "nameEn": "Daitya Pharaoh Thrust",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Stun."
       },
       {
         "id": "ind_e09_s2",
@@ -30213,11 +32066,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Daitya Solar Bash",
+        "nameEn": "Daitya Solar Bash",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +8 Stress, PROT% -15."
       },
       {
         "id": "ind_e09_s3",
-        "name": "巨躯冲锋",
+        "name": "烈阳双链·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -30246,7 +32102,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Daitya Ziggurat Shift",
+        "nameEn": "Daitya Ziggurat Shift",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, Advance."
       },
       {
         "id": "ind_e09_s4",
@@ -30287,7 +32146,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Daitya Sandstorm Volley",
+        "nameEn": "Daitya Sandstorm Volley",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +13 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -30360,7 +32222,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Makara Solar Strike",
+        "nameEn": "Makara Solar Strike",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Stun."
       },
       {
         "id": "ind_e10_s2",
@@ -30393,11 +32258,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Makara Ziggurat Slash",
+        "nameEn": "Makara Ziggurat Slash",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +8 Stress, PROT% -15."
       },
       {
         "id": "ind_e10_s3",
-        "name": "巨躯冲锋",
+        "name": "铁牙深渊·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -30426,7 +32294,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Makara Sandstorm Feint",
+        "nameEn": "Makara Sandstorm Feint",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, Advance."
       },
       {
         "id": "ind_e10_s4",
@@ -30467,7 +32338,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Makara Karmic Lance",
+        "nameEn": "Makara Karmic Lance",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +13 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -30538,7 +32412,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Sharabha Ziggurat Lance",
+        "nameEn": "Sharabha Ziggurat Lance",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +4 Stress, Burn 3/T (3T)."
       },
       {
         "id": "ind_e11_s2",
@@ -30577,11 +32454,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Sharabha Sandstorm Shot",
+        "nameEn": "Sharabha Sandstorm Shot",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +6 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "ind_e11_s3",
-        "name": "余烬跃迁",
+        "name": "金字塔炎爪·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -30613,7 +32493,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Sharabha Karmic Sweep",
+        "nameEn": "Sharabha Karmic Sweep",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "ind_e11_s4",
@@ -30651,7 +32534,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Sharabha Gilded Dart",
+        "nameEn": "Sharabha Gilded Dart",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +10 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -30725,7 +32611,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "撕咬目标吸取 55% 生命并造成流血。"
+        "desc": "撕咬目标吸取 55% 生命并造成流血。",
+        "en_name": "Kali-Gana Sandstorm Bash",
+        "nameEn": "Kali-Gana Sandstorm Bash",
+        "descEn": "Targets Rank 1/2/3: 8-11 DMG, +5 Stress, Bleed 3/T (3T)."
       },
       {
         "id": "ind_e12_s2",
@@ -30760,11 +32649,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "猎杀中后排目标并施加血腥标记。"
+        "desc": "猎杀中后排目标并施加血腥标记。",
+        "en_name": "Kali-Gana Karmic Gaze",
+        "nameEn": "Kali-Gana Karmic Gaze",
+        "descEn": "Targets Rank 2/3/4: 6-9 DMG, +6 Stress, Mark."
       },
       {
         "id": "ind_e12_s3",
-        "name": "血雾潜袭",
+        "name": "六臂骷髅·血雾潜袭",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -30794,7 +32686,10 @@
         ],
         "cooldown": 0,
         "weight": 25,
-        "desc": "在暗影中调整站位并吞噬微弱火光。"
+        "desc": "在暗影中调整站位并吞噬微弱火光。",
+        "en_name": "Kali-Gana Gilded Charge",
+        "nameEn": "Kali-Gana Gilded Charge",
+        "descEn": "Targets all ranks: 4-7 DMG, +6 Stress, Advance, Torch -6."
       },
       {
         "id": "ind_e12_s4",
@@ -30832,7 +32727,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "对全体英雄释放血雾吸取生命并附加流血。"
+        "desc": "对全体英雄释放血雾吸取生命并附加流血。",
+        "en_name": "Kali-Gana Obelisk Barrage",
+        "nameEn": "Kali-Gana Obelisk Barrage",
+        "descEn": "Sweeps all ranks: 3-6 DMG, +10 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -30906,7 +32804,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Airavata Karmic Slash",
+        "nameEn": "Airavata Karmic Slash",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Stun."
       },
       {
         "id": "ind_e13_s2",
@@ -30939,11 +32840,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Airavata Gilded Cleave",
+        "nameEn": "Airavata Gilded Cleave",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +8 Stress, PROT% -15."
       },
       {
         "id": "ind_e13_s3",
-        "name": "巨躯冲锋",
+        "name": "业火攻城·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -30972,7 +32876,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Airavata Obelisk Retreat",
+        "nameEn": "Airavata Obelisk Retreat",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, Advance."
       },
       {
         "id": "ind_e13_s4",
@@ -31013,7 +32920,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Airavata Temple Shot",
+        "nameEn": "Airavata Temple Shot",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +13 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -31083,7 +32993,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Bhuta Gilded Shot",
+        "nameEn": "Bhuta Gilded Shot",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +4 Stress, Burn 3/T (3T)."
       },
       {
         "id": "ind_e14_s2",
@@ -31122,11 +33035,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Bhuta Obelisk Spear",
+        "nameEn": "Bhuta Obelisk Spear",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +6 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "ind_e14_s3",
-        "name": "余烬跃迁",
+        "name": "火葬场灰·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -31158,7 +33074,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Bhuta Temple Tackle",
+        "nameEn": "Bhuta Temple Tackle",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "ind_e14_s4",
@@ -31196,7 +33115,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Bhuta Pharaoh Gaze",
+        "nameEn": "Bhuta Pharaoh Gaze",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +10 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -31266,7 +33188,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Danava Obelisk Gaze",
+        "nameEn": "Danava Obelisk Gaze",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +4 Stress, Burn 3/T (3T)."
       },
       {
         "id": "ind_e15_s2",
@@ -31305,11 +33230,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Danava Temple Volley",
+        "nameEn": "Danava Temple Volley",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +6 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "ind_e15_s3",
-        "name": "余烬跃迁",
+        "name": "法老雷叉·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -31341,7 +33269,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Danava Pharaoh Ambush",
+        "nameEn": "Danava Pharaoh Ambush",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "ind_e15_s4",
@@ -31379,7 +33310,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Danava Solar Bolt",
+        "nameEn": "Danava Solar Bolt",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +10 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -31456,7 +33390,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以梵天咒神威重创前排英雄并附加持续异常。"
+        "desc": "以梵天咒神威重创前排英雄并附加持续异常。",
+        "en_name": "Ravana Temple Cleave",
+        "nameEn": "Ravana Temple Cleave",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +6 Stress, Burn 4/T (3T), PROT% -15."
       },
       {
         "id": "ind_b01_s2",
@@ -31497,7 +33434,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的血舞范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的血舞范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Ravana Pharaoh Lance",
+        "nameEn": "Ravana Pharaoh Lance",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +10 Stress, ACC -10, Burn 4/T (3T)."
       },
       {
         "id": "ind_b01_s3",
@@ -31534,7 +33474,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的业火凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的业火凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Ravana Solar Maul",
+        "nameEn": "Ravana Solar Maul",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +19 Stress, Mark, Torch -6."
       },
       {
         "id": "ind_b01_s4",
@@ -31570,11 +33513,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。"
+        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。",
+        "en_name": "Ravana Ziggurat Thrust",
+        "nameEn": "Ravana Ziggurat Thrust",
+        "descEn": "Targets all ranks: 11-15 DMG, +10 Stress."
       },
       {
         "id": "ind_b01_s5",
-        "name": "【二阶段】梵天咒灭世降临",
+        "name": "十首魔王罗波那·圣碑镇压",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -31583,8 +33529,6 @@
           4
         ],
         "targetRanks": [
-          1,
-          2,
           3,
           4
         ],
@@ -31593,30 +33537,28 @@
         "dmgMin": 7,
         "dmgMax": 11,
         "crit": 17,
-        "stress": 17,
+        "stress": 18,
         "effects": [
           {
-            "type": "burn",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "mark",
+            "dur": 2,
+            "chance": 115
           },
           {
             "type": "debuff",
             "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "val": -10,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "en_name": "Ravana Ten-Headed King's Ziggurat Crush",
+        "nameEn": "Ravana Ten-Headed King's Ziggurat Crush",
+        "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
       }
     ],
     "passive": {
@@ -31702,7 +33644,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以多臂神威重创前排英雄并附加持续异常。"
+        "desc": "以多臂神威重创前排英雄并附加持续异常。",
+        "en_name": "Mahishasura Pharaoh Thrust",
+        "nameEn": "Mahishasura Pharaoh Thrust",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +6 Stress, Burn 4/T (3T), Mark."
       },
       {
         "id": "ind_b02_s2",
@@ -31743,7 +33688,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的毒雾范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的毒雾范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Mahishasura Solar Dart",
+        "nameEn": "Mahishasura Solar Dart",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +10 Stress, ACC -10, Burn 4/T (3T)."
       },
       {
         "id": "ind_b02_s3",
@@ -31780,7 +33728,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的血舞凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的血舞凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Mahishasura Ziggurat Lunge",
+        "nameEn": "Mahishasura Ziggurat Lunge",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +19 Stress, Mark, Torch -6."
       },
       {
         "id": "ind_b02_s4",
@@ -31816,11 +33767,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "Mahishasura Sandstorm Strike",
+        "nameEn": "Mahishasura Sandstorm Strike",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +8 Stress."
       },
       {
         "id": "ind_b02_s5",
-        "name": "【二阶段】多臂灭世降临",
+        "name": "水牛魔皇摩希沙修罗·沙暴葬仪",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -31834,35 +33788,34 @@
           3,
           4
         ],
-        "targetScope": "all",
+        "targetScope": "single",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
-        "crit": 17,
-        "stress": 17,
+        "dmgMin": 9,
+        "dmgMax": 14,
+        "crit": 23,
+        "stress": 14,
         "effects": [
           {
-            "type": "burn",
+            "type": "bleed",
             "dmg": 4,
             "dur": 3,
-            "chance": 125
+            "chance": 120
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "prot",
+            "val": -8,
+            "dur": 2,
+            "chance": 100
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "en_name": "Mahishasura Buffalo-Emperor's Sandstorm Entomb",
+        "nameEn": "Mahishasura Buffalo-Emperor's Sandstorm Entomb",
+        "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
       }
     ],
     "passive": {
@@ -31947,7 +33900,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以血舞神威重创前排英雄并附加持续异常。"
+        "desc": "以血舞神威重创前排英雄并附加持续异常。",
+        "en_name": "Vritra Solar Strike",
+        "nameEn": "Vritra Solar Strike",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +6 Stress, Burn 4/T (3T), Mark."
       },
       {
         "id": "ind_b03_s2",
@@ -31988,7 +33944,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的多臂范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的多臂范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Vritra Ziggurat Barrage",
+        "nameEn": "Vritra Ziggurat Barrage",
+        "descEn": "Targets all ranks: 6-8 DMG, +10 Stress, ACC -10, Burn 4/T (3T)."
       },
       {
         "id": "ind_b03_s3",
@@ -32024,7 +33983,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的梵天咒凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的梵天咒凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Vritra Sandstorm Cleave",
+        "nameEn": "Vritra Sandstorm Cleave",
+        "descEn": "Targets all ranks: 4-6 DMG, +19 Stress, Stun, Torch -6."
       },
       {
         "id": "ind_b03_s4",
@@ -32069,11 +34031,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Vritra Karmic Aegis",
+        "nameEn": "Vritra Karmic Aegis",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "ind_b03_s5",
-        "name": "【二阶段】血舞灭世降临",
+        "name": "旱灾雷龙王弗栗多·业火焚身",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -32090,32 +34055,29 @@
         "targetScope": "all",
         "acc": 96,
         "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 17,
+        "stress": 16,
         "effects": [
           {
-            "type": "burn",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "torchDelta",
+            "val": -12
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "acc",
+            "val": -8,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "en_name": "Vritra World-Drought Dragon's Karmic Conflagration",
+        "nameEn": "Vritra World-Drought Dragon's Karmic Conflagration",
+        "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
       }
     ],
     "passive": {
@@ -32198,7 +34160,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以修罗神威重创前排英雄并附加持续异常。"
+        "desc": "以修罗神威重创前排英雄并附加持续异常。",
+        "en_name": "Kali Ziggurat Rend",
+        "nameEn": "Kali Ziggurat Rend",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +6 Stress, Burn 4/T (3T), PROT% -15."
       },
       {
         "id": "ind_b04_s2",
@@ -32239,7 +34204,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的轮回范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的轮回范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Kali Sandstorm Shot",
+        "nameEn": "Kali Sandstorm Shot",
+        "descEn": "Targets all ranks: 6-8 DMG, +10 Stress, ACC -10, Burn 4/T (3T)."
       },
       {
         "id": "ind_b04_s3",
@@ -32275,7 +34243,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的须弥凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的须弥凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Kali Karmic Thrust",
+        "nameEn": "Kali Karmic Thrust",
+        "descEn": "Targets all ranks: 4-6 DMG, +19 Stress, Stun, Torch -6."
       },
       {
         "id": "ind_b04_s4",
@@ -32320,11 +34291,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Kali Gilded Surge",
+        "nameEn": "Kali Gilded Surge",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "ind_b04_s5",
-        "name": "【二阶段】修罗灭世降临",
+        "name": "毁灭黑母迦梨·王权审判",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -32340,33 +34314,32 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 9,
         "crit": 17,
-        "stress": 17,
+        "stress": 14,
         "effects": [
           {
             "type": "burn",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
+            "dmg": 3,
             "dur": 3,
             "chance": 115
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "debuff",
+            "stat": "dodge",
+            "val": -9,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "en_name": "Kali Wrathful-Destroyer's Sovereign Verdict",
+        "nameEn": "Kali Wrathful-Destroyer's Sovereign Verdict",
+        "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
       }
     ],
     "passive": {
@@ -32451,7 +34424,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以修罗神威重创前排英雄并附加持续异常。"
+        "desc": "以修罗神威重创前排英雄并附加持续异常。",
+        "en_name": "Yama Sandstorm Bash",
+        "nameEn": "Yama Sandstorm Bash",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +6 Stress, Burn 4/T (3T), PROT% -15."
       },
       {
         "id": "ind_b05_s2",
@@ -32492,7 +34468,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的轮回范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的轮回范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Yama Karmic Gaze",
+        "nameEn": "Yama Karmic Gaze",
+        "descEn": "Targets all ranks: 6-8 DMG, +10 Stress, ACC -10, Burn 4/T (3T)."
       },
       {
         "id": "ind_b05_s3",
@@ -32528,7 +34507,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的须弥凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的须弥凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Yama Gilded Strike",
+        "nameEn": "Yama Gilded Strike",
+        "descEn": "Targets all ranks: 4-6 DMG, +19 Stress, Stun, Torch -6."
       },
       {
         "id": "ind_b05_s4",
@@ -32573,11 +34555,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Yama Obelisk Rally",
+        "nameEn": "Yama Obelisk Rally",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "ind_b05_s5",
-        "name": "【二阶段】修罗灭世降临",
+        "name": "阎摩冥界死神·毒莲瘴气",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -32593,33 +34578,28 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 17,
+        "stress": 16,
         "effects": [
           {
-            "type": "burn",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "type": "move",
+            "delta": -1,
+            "chance": 100
           },
           {
             "type": "torchDelta",
-            "val": -15
+            "val": -8
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "en_name": "Yama Lord of Death's Lotus Miasma",
+        "nameEn": "Yama Lord of Death's Lotus Miasma",
+        "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
       }
     ],
     "passive": {
@@ -32703,7 +34683,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以业火神威重创前排英雄并附加持续异常。"
+        "desc": "以业火神威重创前排英雄并附加持续异常。",
+        "en_name": "Rahu Karmic Slash",
+        "nameEn": "Rahu Karmic Slash",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +6 Stress, Burn 4/T (3T)."
       },
       {
         "id": "ind_b06_s2",
@@ -32744,7 +34727,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的梵天咒范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的梵天咒范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Rahu Gilded Bolt",
+        "nameEn": "Rahu Gilded Bolt",
+        "descEn": "Targets all ranks: 6-8 DMG, +10 Stress, ACC -10, Burn 4/T (3T)."
       },
       {
         "id": "ind_b06_s3",
@@ -32780,7 +34766,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的轮回凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的轮回凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Rahu Obelisk Rend",
+        "nameEn": "Rahu Obelisk Rend",
+        "descEn": "Targets all ranks: 4-6 DMG, +19 Stress, Stun, Torch -6."
       },
       {
         "id": "ind_b06_s4",
@@ -32819,11 +34808,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Rahu Temple Rite",
+        "nameEn": "Rahu Temple Rite",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "ind_b06_s5",
-        "name": "【二阶段】业火灭世降临",
+        "name": "蚀日魔首罗睺·炽阳天罚",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -32833,39 +34825,35 @@
         ],
         "targetRanks": [
           1,
-          2,
-          3,
-          4
+          2
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 8,
+        "dmgMax": 12,
         "crit": 17,
-        "stress": 17,
+        "stress": 12,
         "effects": [
           {
-            "type": "burn",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "stat": "prot",
+            "val": -10,
+            "dur": 2,
+            "chance": 110
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "move",
+            "delta": 1,
+            "chance": 95
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "en_name": "Rahu Eclipse-Devourer's Solar Scourge",
+        "nameEn": "Rahu Eclipse-Devourer's Solar Scourge",
+        "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
       }
     ],
     "passive": {
@@ -32947,7 +34935,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以轮回神威重创前排英雄并附加持续异常。"
+        "desc": "以轮回神威重创前排英雄并附加持续异常。",
+        "en_name": "Ketu Gilded Maul",
+        "nameEn": "Ketu Gilded Maul",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +6 Stress, Burn 4/T (3T)."
       },
       {
         "id": "ind_b07_s2",
@@ -32988,7 +34979,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的业火范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的业火范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Ketu Obelisk Spear",
+        "nameEn": "Ketu Obelisk Spear",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +10 Stress, ACC -10, Burn 4/T (3T)."
       },
       {
         "id": "ind_b07_s3",
@@ -33025,7 +35019,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的修罗凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的修罗凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Ketu Temple Bash",
+        "nameEn": "Ketu Temple Bash",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +19 Stress, Mark, Torch -6."
       },
       {
         "id": "ind_b07_s4",
@@ -33061,11 +35058,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "Ketu Pharaoh Lunge",
+        "nameEn": "Ketu Pharaoh Lunge",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +8 Stress."
       },
       {
         "id": "ind_b07_s5",
-        "name": "【二阶段】轮回灭世降临",
+        "name": "彗尾暗蛇计都·圣碑镇压",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -33074,8 +35074,6 @@
           4
         ],
         "targetRanks": [
-          1,
-          2,
           3,
           4
         ],
@@ -33084,30 +35082,28 @@
         "dmgMin": 7,
         "dmgMax": 11,
         "crit": 17,
-        "stress": 17,
+        "stress": 18,
         "effects": [
           {
-            "type": "burn",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "mark",
+            "dur": 2,
+            "chance": 115
           },
           {
             "type": "debuff",
             "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "val": -10,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "en_name": "Ketu Comet-Serpent's Ziggurat Crush",
+        "nameEn": "Ketu Comet-Serpent's Ziggurat Crush",
+        "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
       }
     ],
     "passive": {
@@ -33189,7 +35185,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以毒雾神威重创前排英雄并附加持续异常。"
+        "desc": "以毒雾神威重创前排英雄并附加持续异常。",
+        "en_name": "Hiranyakashipu Obelisk Lunge",
+        "nameEn": "Hiranyakashipu Obelisk Lunge",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +6 Stress, Burn 4/T (3T)."
       },
       {
         "id": "ind_b08_s2",
@@ -33230,7 +35229,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的须弥范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的须弥范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Hiranyakashipu Temple Volley",
+        "nameEn": "Hiranyakashipu Temple Volley",
+        "descEn": "Targets all ranks: 6-8 DMG, +10 Stress, ACC -10, Burn 4/T (3T)."
       },
       {
         "id": "ind_b08_s3",
@@ -33266,7 +35268,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的多臂凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的多臂凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Hiranyakashipu Pharaoh Slash",
+        "nameEn": "Hiranyakashipu Pharaoh Slash",
+        "descEn": "Targets all ranks: 4-6 DMG, +19 Stress, Stun, Torch -6."
       },
       {
         "id": "ind_b08_s4",
@@ -33305,11 +35310,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Hiranyakashipu Solar Blessing",
+        "nameEn": "Hiranyakashipu Solar Blessing",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "ind_b08_s5",
-        "name": "【二阶段】毒雾灭世降临",
+        "name": "黄金阿修罗王金床·沙暴葬仪",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -33323,35 +35331,34 @@
           3,
           4
         ],
-        "targetScope": "all",
+        "targetScope": "single",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
-        "crit": 17,
-        "stress": 17,
+        "dmgMin": 9,
+        "dmgMax": 14,
+        "crit": 23,
+        "stress": 14,
         "effects": [
           {
-            "type": "burn",
+            "type": "bleed",
             "dmg": 4,
             "dur": 3,
-            "chance": 125
+            "chance": 120
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "prot",
+            "val": -8,
+            "dur": 2,
+            "chance": 100
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "en_name": "Hiranyakashipu Lion-Bane's Sandstorm Entomb",
+        "nameEn": "Hiranyakashipu Lion-Bane's Sandstorm Entomb",
+        "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
       }
     ],
     "passive": {
@@ -33436,7 +35443,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以业火神威重创前排英雄并附加持续异常。"
+        "desc": "以业火神威重创前排英雄并附加持续异常。",
+        "en_name": "Kumbhakarna Temple Cleave",
+        "nameEn": "Kumbhakarna Temple Cleave",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +6 Stress, Burn 4/T (3T)."
       },
       {
         "id": "ind_b09_s2",
@@ -33477,7 +35487,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的梵天咒范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的梵天咒范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Kumbhakarna Pharaoh Lance",
+        "nameEn": "Kumbhakarna Pharaoh Lance",
+        "descEn": "Targets all ranks: 6-8 DMG, +10 Stress, ACC -10, Burn 4/T (3T)."
       },
       {
         "id": "ind_b09_s3",
@@ -33513,7 +35526,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的轮回凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的轮回凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Kumbhakarna Solar Maul",
+        "nameEn": "Kumbhakarna Solar Maul",
+        "descEn": "Targets all ranks: 4-6 DMG, +19 Stress, Stun, Torch -6."
       },
       {
         "id": "ind_b09_s4",
@@ -33552,11 +35568,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Kumbhakarna Ziggurat Pact",
+        "nameEn": "Kumbhakarna Ziggurat Pact",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "ind_b09_s5",
-        "name": "【二阶段】业火灭世降临",
+        "name": "沉睡巨魔昆巴卡纳·业火焚身",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -33573,32 +35592,29 @@
         "targetScope": "all",
         "acc": 96,
         "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 17,
+        "stress": 16,
         "effects": [
           {
-            "type": "burn",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "torchDelta",
+            "val": -12
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "acc",
+            "val": -8,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "en_name": "Kumbhakarna Slumber-Titan's Karmic Conflagration",
+        "nameEn": "Kumbhakarna Slumber-Titan's Karmic Conflagration",
+        "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
       }
     ],
     "passive": {
@@ -33684,7 +35700,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以轮回神威重创前排英雄并附加持续异常。"
+        "desc": "以轮回神威重创前排英雄并附加持续异常。",
+        "en_name": "Vasuki Pharaoh Thrust",
+        "nameEn": "Vasuki Pharaoh Thrust",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +6 Stress, Burn 4/T (3T), Mark."
       },
       {
         "id": "ind_b10_s2",
@@ -33725,7 +35744,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的业火范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的业火范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Vasuki Solar Dart",
+        "nameEn": "Vasuki Solar Dart",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +10 Stress, ACC -10, Burn 4/T (3T)."
       },
       {
         "id": "ind_b10_s3",
@@ -33762,7 +35784,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的修罗凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的修罗凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Vasuki Ziggurat Lunge",
+        "nameEn": "Vasuki Ziggurat Lunge",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +19 Stress, Mark, Torch -6."
       },
       {
         "id": "ind_b10_s4",
@@ -33798,11 +35823,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "Vasuki Sandstorm Strike",
+        "nameEn": "Vasuki Sandstorm Strike",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +8 Stress."
       },
       {
         "id": "ind_b10_s5",
-        "name": "【二阶段】轮回灭世降临",
+        "name": "七首蛇神王婆苏吉·王权审判",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -33818,33 +35846,32 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 9,
         "crit": 17,
-        "stress": 17,
+        "stress": 14,
         "effects": [
           {
             "type": "burn",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
+            "dmg": 3,
             "dur": 3,
             "chance": 115
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "debuff",
+            "stat": "dodge",
+            "val": -9,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "en_name": "Vasuki King of Nagas's Sovereign Verdict",
+        "nameEn": "Vasuki King of Nagas's Sovereign Verdict",
+        "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
       }
     ],
     "passive": {
@@ -33880,7 +35907,9 @@
       "hp": 24,
       "dodge": 11,
       "prot": 12,
-      "spd": 6
+      "spd": 6,
+      "acc": 1,
+      "crit": 1
     },
     "res": {
       "stun": 33,
@@ -33919,7 +35948,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带哀嚎持续伤害。"
+        "desc": "前排高伤重劈并附带哀嚎持续伤害。",
+        "en_name": "Dullahan Mistwood Strike",
+        "nameEn": "Dullahan Mistwood Strike",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "cel_01_s2",
@@ -33950,11 +35982,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Dullahan Briar Slash",
+        "nameEn": "Dullahan Briar Slash",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cel_01_s3",
-        "name": "狂怒突刺",
+        "name": "无头骑士·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -33979,7 +36014,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Dullahan Unseelie Feint",
+        "nameEn": "Dullahan Unseelie Feint",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -34051,7 +36089,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Banshee Briar Hex",
+        "nameEn": "Banshee Briar Hex",
+        "descEn": "Targets all ranks: 2-4 DMG, +18 Stress, ACC -8."
       },
       {
         "id": "cel_02_s2",
@@ -34082,11 +36123,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Banshee Unseelie Maul",
+        "nameEn": "Banshee Unseelie Maul",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +11 Stress, Torch -8."
       },
       {
         "id": "cel_02_s3",
-        "name": "惶恐退避",
+        "name": "幽林报丧·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -34110,7 +36154,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Banshee Fomorian Sweep",
+        "nameEn": "Banshee Fomorian Sweep",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +10 Stress, Retreat."
       }
     ]
   },
@@ -34138,8 +36185,9 @@
     "stats": {
       "hp": 25,
       "dodge": 12,
-      "prot": 12,
-      "spd": 5
+      "prot": 13,
+      "spd": 5,
+      "maxHp": 20
     },
     "res": {
       "stun": 38,
@@ -34178,7 +36226,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带妖精持续伤害。"
+        "desc": "前排高伤重劈并附带妖精持续伤害。",
+        "en_name": "Redcap Unseelie Bash",
+        "nameEn": "Redcap Unseelie Bash",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "cel_03_s2",
@@ -34209,11 +36260,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Redcap Fomorian Lunge",
+        "nameEn": "Redcap Fomorian Lunge",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cel_03_s3",
-        "name": "狂怒突刺",
+        "name": "红帽杀手·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -34238,7 +36292,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Redcap Elderwood Charge",
+        "nameEn": "Redcap Elderwood Charge",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -34311,7 +36368,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Kelpie Fomorian Barrage",
+        "nameEn": "Kelpie Fomorian Barrage",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "cel_04_s2",
@@ -34350,11 +36410,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Kelpie Elderwood Shackle",
+        "nameEn": "Kelpie Elderwood Shackle",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +7 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "cel_04_s3",
-        "name": "毒牙退咬",
+        "name": "荒沼沼泽·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -34384,7 +36447,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Kelpie Mire Retreat",
+        "nameEn": "Kelpie Mire Retreat",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -34411,8 +36477,8 @@
     "sprite": "../assets/dd_monsters/celtic/cel_05.webp",
     "stats": {
       "hp": 25,
-      "dodge": 9,
-      "prot": 12,
+      "dodge": 8,
+      "prot": 13,
       "spd": 4
     },
     "res": {
@@ -34452,7 +36518,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带迷雾持续伤害。"
+        "desc": "前排高伤重劈并附带迷雾持续伤害。",
+        "en_name": "Fomorian Elderwood Maul",
+        "nameEn": "Fomorian Elderwood Maul",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "cel_05_s2",
@@ -34483,11 +36552,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Fomorian Mire Thrust",
+        "nameEn": "Fomorian Mire Thrust",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cel_05_s3",
-        "name": "狂怒突刺",
+        "name": "弗摩尔独·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -34512,7 +36584,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Fomorian Sylvan Tackle",
+        "nameEn": "Fomorian Sylvan Tackle",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -34584,7 +36659,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Pooka Mire Lunge",
+        "nameEn": "Pooka Mire Lunge",
+        "descEn": "Targets Rank 1/2/3: 6-7 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "cel_06_s2",
@@ -34619,11 +36697,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Pooka Sylvan Charge",
+        "nameEn": "Pooka Sylvan Charge",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +5 Stress, Advance."
       },
       {
         "id": "cel_06_s3",
-        "name": "影步后撤",
+        "name": "野猎暗影·影步后撤",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -34653,7 +36734,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Pooka Moonlit Ambush",
+        "nameEn": "Pooka Moonlit Ambush",
+        "descEn": "Targets Rank 1/2: 4-5 DMG, Retreat, DODGE +12."
       }
     ]
   },
@@ -34696,7 +36780,7 @@
     "skills": [
       {
         "id": "cel_07_s1",
-        "name": "荆棘剧毒喷吐",
+        "name": "食腐翼灵·荆棘剧毒喷吐",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -34725,11 +36809,14 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Sluagh Sylvan Bolt",
+        "nameEn": "Sluagh Sylvan Bolt",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "cel_07_s2",
-        "name": "泥炭瘟疫瘴气",
+        "name": "野猎食腐·泥炭瘟疫瘴气",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -34764,11 +36851,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Sluagh Moonlit Wither",
+        "nameEn": "Sluagh Moonlit Wither",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +7 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "cel_07_s3",
-        "name": "毒牙退咬",
+        "name": "食腐翼灵·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -34798,7 +36888,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Sluagh Mistwood Pounce",
+        "nameEn": "Sluagh Mistwood Pounce",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -34829,7 +36922,8 @@
       "hp": 24,
       "dodge": 12,
       "prot": 12,
-      "spd": 5
+      "spd": 6,
+      "maxHp": 17
     },
     "res": {
       "stun": 37,
@@ -34842,7 +36936,7 @@
     "skills": [
       {
         "id": "cel_08_s1",
-        "name": "迷雾裂颅猛劈",
+        "name": "野猎剥皮·迷雾裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -34868,11 +36962,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带迷雾持续伤害。"
+        "desc": "前排高伤重劈并附带迷雾持续伤害。",
+        "en_name": "Nuckelavee Moonlit Thrust",
+        "nameEn": "Nuckelavee Moonlit Thrust",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "cel_08_s2",
-        "name": "妖精顺势横斩",
+        "name": "剥皮海魔·妖精顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -34899,11 +36996,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Nuckelavee Mistwood Bash",
+        "nameEn": "Nuckelavee Mistwood Bash",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cel_08_s3",
-        "name": "狂怒突刺",
+        "name": "古树剥皮·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -34928,7 +37028,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Nuckelavee Briar Shift",
+        "nameEn": "Nuckelavee Briar Shift",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -34959,8 +37062,9 @@
     "stats": {
       "hp": 20,
       "dodge": 14,
-      "prot": 8,
-      "spd": 6
+      "prot": 9,
+      "spd": 6,
+      "maxHp": 20
     },
     "res": {
       "stun": 27,
@@ -34973,7 +37077,7 @@
     "skills": [
       {
         "id": "cel_09_s1",
-        "name": "荆棘剧毒喷吐",
+        "name": "苔原幽灵·荆棘剧毒喷吐",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -35002,11 +37106,14 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Cu Mistwood Volley",
+        "nameEn": "Cu Mistwood Volley",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "cel_09_s2",
-        "name": "泥炭瘟疫瘴气",
+        "name": "古树苔原·泥炭瘟疫瘴气",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -35041,11 +37148,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Cu Briar Sunder",
+        "nameEn": "Cu Briar Sunder",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +7 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "cel_09_s3",
-        "name": "毒牙退咬",
+        "name": "苔原幽灵·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -35075,7 +37185,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Cu Unseelie Feint",
+        "nameEn": "Cu Unseelie Feint",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -35147,7 +37260,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Cat Briar Rend",
+        "nameEn": "Cat Briar Rend",
+        "descEn": "Targets Rank 1/2/3: 6-7 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "cel_10_s2",
@@ -35182,11 +37298,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Cat Unseelie Pounce",
+        "nameEn": "Cat Unseelie Pounce",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +5 Stress, Advance."
       },
       {
         "id": "cel_10_s3",
-        "name": "影步后撤",
+        "name": "幽林暗影·影步后撤",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -35216,7 +37335,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Cat Fomorian Sweep",
+        "nameEn": "Cat Fomorian Sweep",
+        "descEn": "Targets Rank 1/2: 4-5 DMG, Retreat, DODGE +12."
       }
     ]
   },
@@ -35258,7 +37380,7 @@
     "skills": [
       {
         "id": "cel_11_s1",
-        "name": "迷雾裂颅猛劈",
+        "name": "遗迹树根·迷雾裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -35284,11 +37406,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带迷雾持续伤害。"
+        "desc": "前排高伤重劈并附带迷雾持续伤害。",
+        "en_name": "Spriggan Unseelie Bash",
+        "nameEn": "Spriggan Unseelie Bash",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "cel_11_s2",
-        "name": "妖精顺势横斩",
+        "name": "幽林遗迹·妖精顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -35315,11 +37440,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Spriggan Fomorian Lunge",
+        "nameEn": "Spriggan Fomorian Lunge",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cel_11_s3",
-        "name": "狂怒突刺",
+        "name": "遗迹树根·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -35344,7 +37472,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Spriggan Elderwood Charge",
+        "nameEn": "Spriggan Elderwood Charge",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -35416,7 +37547,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Selkie Fomorian Slash",
+        "nameEn": "Selkie Fomorian Slash",
+        "descEn": "Targets Rank 1/2/3: 6-7 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "cel_12_s2",
@@ -35451,11 +37585,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Selkie Elderwood Feint",
+        "nameEn": "Selkie Elderwood Feint",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +5 Stress, Advance."
       },
       {
         "id": "cel_12_s3",
-        "name": "影步后撤",
+        "name": "荒沼剥皮·影步后撤",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -35485,7 +37622,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Selkie Mire Retreat",
+        "nameEn": "Selkie Mire Retreat",
+        "descEn": "Targets Rank 1/2: 4-5 DMG, Retreat, DODGE +12."
       }
     ]
   },
@@ -35515,7 +37655,9 @@
       "hp": 25,
       "dodge": 9,
       "prot": 12,
-      "spd": 4
+      "spd": 4,
+      "acc": 1,
+      "crit": 1
     },
     "res": {
       "stun": 34,
@@ -35554,7 +37696,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带泥炭持续伤害。"
+        "desc": "前排高伤重劈并附带泥炭持续伤害。",
+        "en_name": "Fachan Elderwood Maul",
+        "nameEn": "Fachan Elderwood Maul",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "cel_13_s2",
@@ -35585,11 +37730,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Fachan Mire Thrust",
+        "nameEn": "Fachan Mire Thrust",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cel_13_s3",
-        "name": "狂怒突刺",
+        "name": "半身独眼·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -35614,7 +37762,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Fachan Sylvan Tackle",
+        "nameEn": "Fachan Sylvan Tackle",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -35644,7 +37795,8 @@
       "hp": 20,
       "dodge": 22,
       "prot": 5,
-      "spd": 7
+      "spd": 8,
+      "maxHp": 17
     },
     "res": {
       "stun": 24,
@@ -35689,7 +37841,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "撕咬目标吸取 55% 生命并造成流血。"
+        "desc": "撕咬目标吸取 55% 生命并造成流血。",
+        "en_name": "Abhartach Mire Lunge",
+        "nameEn": "Abhartach Mire Lunge",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +6 Stress, Bleed 2/T (3T)."
       },
       {
         "id": "cel_14_s2",
@@ -35724,11 +37879,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "猎杀中后排目标并施加血腥标记。"
+        "desc": "猎杀中后排目标并施加血腥标记。",
+        "en_name": "Abhartach Sylvan Volley",
+        "nameEn": "Abhartach Sylvan Volley",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +7 Stress, Mark."
       },
       {
         "id": "cel_14_s3",
-        "name": "血雾潜袭",
+        "name": "野猎墓地·血雾潜袭",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -35758,7 +37916,10 @@
         ],
         "cooldown": 0,
         "weight": 25,
-        "desc": "在暗影中调整站位并吞噬微弱火光。"
+        "desc": "在暗影中调整站位并吞噬微弱火光。",
+        "en_name": "Abhartach Moonlit Ambush",
+        "nameEn": "Abhartach Moonlit Ambush",
+        "descEn": "Targets all ranks: 3-5 DMG, +7 Stress, Advance, Torch -6."
       }
     ]
   },
@@ -35786,8 +37947,9 @@
     "stats": {
       "hp": 20,
       "dodge": 24,
-      "prot": 5,
-      "spd": 7
+      "prot": 6,
+      "spd": 7,
+      "maxHp": 20
     },
     "res": {
       "stun": 28,
@@ -35832,7 +37994,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "撕咬目标吸取 55% 生命并造成流血。"
+        "desc": "撕咬目标吸取 55% 生命并造成流血。",
+        "en_name": "Dearg Sylvan Cleave",
+        "nameEn": "Dearg Sylvan Cleave",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +6 Stress, Bleed 2/T (3T)."
       },
       {
         "id": "cel_15_s2",
@@ -35867,11 +38032,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "猎杀中后排目标并施加血腥标记。"
+        "desc": "猎杀中后排目标并施加血腥标记。",
+        "en_name": "Dearg Moonlit Lance",
+        "nameEn": "Dearg Moonlit Lance",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +7 Stress, Mark."
       },
       {
         "id": "cel_15_s3",
-        "name": "血雾潜袭",
+        "name": "猩红吸血·血雾潜袭",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -35901,7 +38069,10 @@
         ],
         "cooldown": 0,
         "weight": 25,
-        "desc": "在暗影中调整站位并吞噬微弱火光。"
+        "desc": "在暗影中调整站位并吞噬微弱火光。",
+        "en_name": "Dearg Mistwood Pounce",
+        "nameEn": "Dearg Mistwood Pounce",
+        "descEn": "Targets all ranks: 3-5 DMG, +7 Stress, Advance, Torch -6."
       }
     ]
   },
@@ -35977,7 +38148,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "将后排英雄强行拉至前排并施加标记。"
+        "desc": "将后排英雄强行拉至前排并施加标记。",
+        "en_name": "Clurichaun Moonlit Spear",
+        "nameEn": "Clurichaun Moonlit Spear",
+        "descEn": "Targets all ranks: 4-6 DMG, +10 Stress, Mark."
       },
       {
         "id": "cel_16_s2",
@@ -36015,11 +38189,14 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。"
+        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "en_name": "Clurichaun Mistwood Chant",
+        "nameEn": "Clurichaun Mistwood Chant",
+        "descEn": "Targets all ranks: 3-4 DMG, +12 Stress, Stun, SPD -4."
       },
       {
         "id": "cel_16_s3",
-        "name": "咒缚退步",
+        "name": "古树酒窖·咒缚退步",
         "type": "reposition",
         "fromRanks": [
           1
@@ -36047,7 +38224,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "推开前排并退回中后排。"
+        "desc": "推开前排并退回中后排。",
+        "en_name": "Clurichaun Briar Shift",
+        "nameEn": "Clurichaun Briar Shift",
+        "descEn": "Targets Rank 1/2: 3-4 DMG, +7 Stress, Retreat."
       }
     ]
   },
@@ -36075,9 +38255,10 @@
     "sprite": "../assets/dd_monsters/celtic/cel_17.webp",
     "stats": {
       "hp": 26,
-      "dodge": 11,
+      "dodge": 10,
       "prot": 12,
-      "spd": 4
+      "spd": 4,
+      "maxHp": 19
     },
     "res": {
       "stun": 33,
@@ -36090,7 +38271,7 @@
     "skills": [
       {
         "id": "cel_17_s1",
-        "name": "哀嚎裂颅猛劈",
+        "name": "河王巨獭·哀嚎裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -36116,11 +38297,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带哀嚎持续伤害。"
+        "desc": "前排高伤重劈并附带哀嚎持续伤害。",
+        "en_name": "Dobhar-Chu Mistwood Strike",
+        "nameEn": "Dobhar-Chu Mistwood Strike",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "cel_17_s2",
-        "name": "幽冥顺势横斩",
+        "name": "古树河王·幽冥顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -36147,11 +38331,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Dobhar-Chu Briar Slash",
+        "nameEn": "Dobhar-Chu Briar Slash",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cel_17_s3",
-        "name": "狂怒突刺",
+        "name": "河王巨獭·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -36176,7 +38363,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Dobhar-Chu Unseelie Feint",
+        "nameEn": "Dobhar-Chu Unseelie Feint",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -36252,7 +38442,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "将后排英雄强行拉至前排并施加标记。"
+        "desc": "将后排英雄强行拉至前排并施加标记。",
+        "en_name": "Changeling Briar Lance",
+        "nameEn": "Changeling Briar Lance",
+        "descEn": "Targets all ranks: 4-6 DMG, +10 Stress, Mark."
       },
       {
         "id": "cel_18_s2",
@@ -36290,11 +38483,14 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。"
+        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "en_name": "Changeling Unseelie Howl",
+        "nameEn": "Changeling Unseelie Howl",
+        "descEn": "Targets all ranks: 3-4 DMG, +12 Stress, Stun, SPD -4."
       },
       {
         "id": "cel_18_s3",
-        "name": "咒缚退步",
+        "name": "幽林空壳·咒缚退步",
         "type": "reposition",
         "fromRanks": [
           1
@@ -36322,7 +38518,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "推开前排并退回中后排。"
+        "desc": "推开前排并退回中后排。",
+        "en_name": "Changeling Fomorian Sweep",
+        "nameEn": "Changeling Fomorian Sweep",
+        "descEn": "Targets Rank 1/2: 3-4 DMG, +7 Stress, Retreat."
       }
     ]
   },
@@ -36398,7 +38597,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "撕咬目标吸取 55% 生命并造成流血。"
+        "desc": "撕咬目标吸取 55% 生命并造成流血。",
+        "en_name": "Baobhan Unseelie Bash",
+        "nameEn": "Baobhan Unseelie Bash",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +6 Stress, Bleed 2/T (3T)."
       },
       {
         "id": "cel_19_s2",
@@ -36433,11 +38635,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "猎杀中后排目标并施加血腥标记。"
+        "desc": "猎杀中后排目标并施加血腥标记。",
+        "en_name": "Baobhan Fomorian Gaze",
+        "nameEn": "Baobhan Fomorian Gaze",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +7 Stress, Mark."
       },
       {
         "id": "cel_19_s3",
-        "name": "血雾潜袭",
+        "name": "鸦翼吸血·血雾潜袭",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -36467,7 +38672,10 @@
         ],
         "cooldown": 0,
         "weight": 25,
-        "desc": "在暗影中调整站位并吞噬微弱火光。"
+        "desc": "在暗影中调整站位并吞噬微弱火光。",
+        "en_name": "Baobhan Elderwood Charge",
+        "nameEn": "Baobhan Elderwood Charge",
+        "descEn": "Targets all ranks: 3-5 DMG, +7 Stress, Advance, Torch -6."
       }
     ]
   },
@@ -36497,7 +38705,8 @@
       "hp": 25,
       "dodge": 9,
       "prot": 12,
-      "spd": 5
+      "spd": 6,
+      "maxHp": 17
     },
     "res": {
       "stun": 36,
@@ -36510,7 +38719,7 @@
     "skills": [
       {
         "id": "cel_20_s1",
-        "name": "哀嚎裂颅猛劈",
+        "name": "幽林山羊·哀嚎裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -36536,11 +38745,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带哀嚎持续伤害。"
+        "desc": "前排高伤重劈并附带哀嚎持续伤害。",
+        "en_name": "Glaistig Fomorian Slash",
+        "nameEn": "Glaistig Fomorian Slash",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "cel_20_s2",
-        "name": "幽冥顺势横斩",
+        "name": "山羊幽灵·幽冥顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -36567,11 +38779,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Glaistig Elderwood Cleave",
+        "nameEn": "Glaistig Elderwood Cleave",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cel_20_s3",
-        "name": "狂怒突刺",
+        "name": "荒沼山羊·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -36596,7 +38811,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Glaistig Mire Retreat",
+        "nameEn": "Glaistig Mire Retreat",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -36670,7 +38888,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Buggane Elderwood Shot",
+        "nameEn": "Buggane Elderwood Shot",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "cel_21_s2",
@@ -36709,11 +38930,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Buggane Mire Miasma",
+        "nameEn": "Buggane Mire Miasma",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +7 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "cel_21_s3",
-        "name": "毒牙退咬",
+        "name": "獠牙沼泽·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -36743,7 +38967,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Buggane Sylvan Tackle",
+        "nameEn": "Buggane Sylvan Tackle",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -36811,7 +39038,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Each-Uisge Mire Gaze",
+        "nameEn": "Each-Uisge Mire Gaze",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "cel_22_s2",
@@ -36842,11 +39072,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Each-Uisge Sylvan Volley",
+        "nameEn": "Each-Uisge Sylvan Volley",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +6 Stress, Mark."
       },
       {
         "id": "cel_22_s3",
-        "name": "疾退射击",
+        "name": "野猎深湖·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -36871,7 +39104,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Each-Uisge Moonlit Ambush",
+        "nameEn": "Each-Uisge Moonlit Ambush",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -36947,7 +39183,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "将后排英雄强行拉至前排并施加标记。"
+        "desc": "将后排英雄强行拉至前排并施加标记。",
+        "en_name": "Cailleach Sylvan Bolt",
+        "nameEn": "Cailleach Sylvan Bolt",
+        "descEn": "Targets all ranks: 4-6 DMG, +10 Stress, Mark."
       },
       {
         "id": "cel_23_s2",
@@ -36985,11 +39224,14 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。"
+        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "en_name": "Cailleach Moonlit Hex",
+        "nameEn": "Cailleach Moonlit Hex",
+        "descEn": "Targets all ranks: 3-4 DMG, +12 Stress, Stun, SPD -4."
       },
       {
         "id": "cel_23_s3",
-        "name": "咒缚退步",
+        "name": "寒冬老巫·咒缚退步",
         "type": "reposition",
         "fromRanks": [
           1
@@ -37017,7 +39259,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "推开前排并退回中后排。"
+        "desc": "推开前排并退回中后排。",
+        "en_name": "Cailleach Mistwood Pounce",
+        "nameEn": "Cailleach Mistwood Pounce",
+        "descEn": "Targets Rank 1/2: 3-4 DMG, +7 Stress, Retreat."
       }
     ]
   },
@@ -37094,7 +39339,10 @@
         ],
         "cooldown": 1,
         "weight": 40,
-        "desc": "治疗一名受伤友军并提升其攻击力。"
+        "desc": "治疗一名受伤友军并提升其攻击力。",
+        "en_name": "Bog-Wight Moonlit Pact",
+        "nameEn": "Bog-Wight Moonlit Pact",
+        "descEn": "Supports an ally: Heal 4 HP, DMG% +18."
       },
       {
         "id": "cel_24_s2",
@@ -37134,11 +39382,14 @@
         ],
         "cooldown": 0,
         "weight": 36,
-        "desc": "诅咒一名英雄，附加持续伤害、压力与破甲。"
+        "desc": "诅咒一名英雄，附加持续伤害、压力与破甲。",
+        "en_name": "Bog-Wight Mistwood Weaken",
+        "nameEn": "Bog-Wight Mistwood Weaken",
+        "descEn": "Targets all ranks: 4-5 DMG, +14 Stress, Bleed 2/T (3T), PROT% -10."
       },
       {
         "id": "cel_24_s3",
-        "name": "祭杖自卫",
+        "name": "古树泥炭·祭杖自卫",
         "type": "reposition",
         "fromRanks": [
           1
@@ -37161,7 +39412,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "挥击前排后退回后排支援位。"
+        "desc": "挥击前排后退回后排支援位。",
+        "en_name": "Bog-Wight Briar Shift",
+        "nameEn": "Bog-Wight Briar Shift",
+        "descEn": "Targets Rank 1/2: 4-5 DMG, +6 Stress, Retreat."
       }
     ]
   },
@@ -37232,7 +39486,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Unseelie Mistwood Strike",
+        "nameEn": "Unseelie Mistwood Strike",
+        "descEn": "Targets Rank 1/2: 6-7 DMG, Stun."
       },
       {
         "id": "cel_25_s2",
@@ -37269,11 +39526,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Unseelie Briar Rally",
+        "nameEn": "Unseelie Briar Rally",
+        "descEn": "Supports an ally: PROT% +12."
       },
       {
         "id": "cel_25_s3",
-        "name": "盾阵前压",
+        "name": "暗夜荆棘·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -37303,7 +39563,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Unseelie Unseelie Feint",
+        "nameEn": "Unseelie Unseelie Feint",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Advance, PROT% +10."
       }
     ]
   },
@@ -37375,7 +39638,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Dullahan Briar Rend",
+        "nameEn": "Dullahan Briar Rend",
+        "descEn": "Targets Rank 1/2: 8-11 DMG, Stun."
       },
       {
         "id": "cel_e01_s2",
@@ -37412,11 +39678,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Dullahan Unseelie Rite",
+        "nameEn": "Dullahan Unseelie Rite",
+        "descEn": "Supports an ally: PROT% +18."
       },
       {
         "id": "cel_e01_s3",
-        "name": "盾阵前压",
+        "name": "幽林无头·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -37446,7 +39715,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Dullahan Fomorian Sweep",
+        "nameEn": "Dullahan Fomorian Sweep",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Advance, PROT% +10."
       },
       {
         "id": "cel_e01_s4",
@@ -37481,7 +39753,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "横扫前排双目标并开启反击姿态。"
+        "desc": "横扫前排双目标并开启反击姿态。",
+        "en_name": "Dullahan Elderwood Bash",
+        "nameEn": "Dullahan Elderwood Bash",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, +6 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -37553,7 +39828,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Banshee Unseelie Weaken",
+        "nameEn": "Banshee Unseelie Weaken",
+        "descEn": "Targets all ranks: 3-5 DMG, +24 Stress, ACC -8."
       },
       {
         "id": "cel_e02_s2",
@@ -37584,11 +39862,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Banshee Fomorian Omen",
+        "nameEn": "Banshee Fomorian Omen",
+        "descEn": "Sweeps all ranks: 3-4 DMG, +16 Stress, Torch -8."
       },
       {
         "id": "cel_e02_s3",
-        "name": "惶恐退避",
+        "name": "万魂哀嚎·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -37612,7 +39893,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Banshee Elderwood Charge",
+        "nameEn": "Banshee Elderwood Charge",
+        "descEn": "Targets Rank 1/2: 3-5 DMG, +10 Stress, Retreat."
       },
       {
         "id": "cel_e02_s4",
@@ -37648,7 +39932,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "令目标陷入疯狂并强制打乱站位。"
+        "desc": "令目标陷入疯狂并强制打乱站位。",
+        "en_name": "Banshee Mire Sunder",
+        "nameEn": "Banshee Mire Sunder",
+        "descEn": "Targets all ranks: 3-5 DMG, +22 Stress, Mark."
       }
     ]
   },
@@ -37720,7 +40007,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Redcap Fomorian Slash",
+        "nameEn": "Redcap Fomorian Slash",
+        "descEn": "Targets Rank 1/2: 8-11 DMG, Stun."
       },
       {
         "id": "cel_e03_s2",
@@ -37757,11 +40047,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Redcap Elderwood Blessing",
+        "nameEn": "Redcap Elderwood Blessing",
+        "descEn": "Supports an ally: PROT% +18."
       },
       {
         "id": "cel_e03_s3",
-        "name": "盾阵前压",
+        "name": "荒沼铁甲·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -37791,7 +40084,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Redcap Mire Retreat",
+        "nameEn": "Redcap Mire Retreat",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Advance, PROT% +10."
       },
       {
         "id": "cel_e03_s4",
@@ -37826,7 +40122,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "横扫前排双目标并开启反击姿态。"
+        "desc": "横扫前排双目标并开启反击姿态。",
+        "en_name": "Redcap Sylvan Maul",
+        "nameEn": "Redcap Sylvan Maul",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, +6 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -37869,7 +40168,7 @@
     "skills": [
       {
         "id": "cel_e04_s1",
-        "name": "哀嚎裂颅猛劈",
+        "name": "弗摩尔独·哀嚎裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -37895,11 +40194,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带哀嚎持续伤害。"
+        "desc": "前排高伤重劈并附带哀嚎持续伤害。",
+        "en_name": "Fomorian Elderwood Maul",
+        "nameEn": "Fomorian Elderwood Maul",
+        "descEn": "Targets Rank 1/2: 10-14 DMG, Bleed 3/T (3T)."
       },
       {
         "id": "cel_e04_s2",
-        "name": "幽冥顺势横斩",
+        "name": "荒沼弗摩·幽冥顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -37926,11 +40228,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Fomorian Mire Thrust",
+        "nameEn": "Fomorian Mire Thrust",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cel_e04_s3",
-        "name": "狂怒突刺",
+        "name": "弗摩尔独·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -37955,7 +40260,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Fomorian Sylvan Tackle",
+        "nameEn": "Fomorian Sylvan Tackle",
+        "descEn": "Targets Rank 1/2/3: 7-10 DMG, Advance."
       },
       {
         "id": "cel_e04_s4",
@@ -37989,7 +40297,10 @@
         ],
         "cooldown": 2,
         "weight": 32,
-        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。"
+        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。",
+        "en_name": "Fomorian Moonlit Lunge",
+        "nameEn": "Fomorian Moonlit Lunge",
+        "descEn": "Targets Rank 1/2/3: 11-16 DMG, +10 Stress."
       }
     ]
   },
@@ -38060,7 +40371,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Kelpie Mire Gaze",
+        "nameEn": "Kelpie Mire Gaze",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +5 Stress, Burn 3/T (3T)."
       },
       {
         "id": "cel_e05_s2",
@@ -38099,11 +40413,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Kelpie Sylvan Volley",
+        "nameEn": "Kelpie Sylvan Volley",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +7 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "cel_e05_s3",
-        "name": "余烬跃迁",
+        "name": "野猎重甲·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -38135,7 +40452,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Kelpie Moonlit Ambush",
+        "nameEn": "Kelpie Moonlit Ambush",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "cel_e05_s4",
@@ -38173,7 +40493,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Kelpie Mistwood Bolt",
+        "nameEn": "Kelpie Mistwood Bolt",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +12 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -38247,7 +40570,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Nuckelavee Sylvan Bolt",
+        "nameEn": "Nuckelavee Sylvan Bolt",
+        "descEn": "Targets all ranks: 6-9 DMG, Blight 3/T (3T)."
       },
       {
         "id": "cel_e06_s2",
@@ -38286,11 +40612,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Nuckelavee Moonlit Lance",
+        "nameEn": "Nuckelavee Moonlit Lance",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +7 Stress, Blight 3/T (3T), DODGE -8."
       },
       {
         "id": "cel_e06_s3",
-        "name": "毒牙退咬",
+        "name": "剥皮瘟疫·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -38320,7 +40649,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Nuckelavee Mistwood Pounce",
+        "nameEn": "Nuckelavee Mistwood Pounce",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Retreat, Blight 3/T (3T)."
       },
       {
         "id": "cel_e06_s4",
@@ -38361,7 +40693,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "腐蚀全体英雄护甲并施加剧烈枯萎。"
+        "desc": "腐蚀全体英雄护甲并施加剧烈枯萎。",
+        "en_name": "Nuckelavee Briar Spear",
+        "nameEn": "Nuckelavee Briar Spear",
+        "descEn": "Sweeps all ranks: 5-6 DMG, +10 Stress, Blight 3/T (3T), PROT% -12."
       }
     ]
   },
@@ -38430,7 +40765,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带古冢持续伤害。"
+        "desc": "前排高伤重劈并附带古冢持续伤害。",
+        "en_name": "Unseelie Moonlit Thrust",
+        "nameEn": "Unseelie Moonlit Thrust",
+        "descEn": "Targets Rank 1/2: 10-14 DMG, Bleed 3/T (3T)."
       },
       {
         "id": "cel_e07_s2",
@@ -38461,11 +40799,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Unseelie Mistwood Bash",
+        "nameEn": "Unseelie Mistwood Bash",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cel_e07_s3",
-        "name": "狂怒突刺",
+        "name": "古树暗夜·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -38490,7 +40831,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Unseelie Briar Shift",
+        "nameEn": "Unseelie Briar Shift",
+        "descEn": "Targets Rank 1/2/3: 7-10 DMG, Advance."
       },
       {
         "id": "cel_e07_s4",
@@ -38524,7 +40868,10 @@
         ],
         "cooldown": 2,
         "weight": 32,
-        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。"
+        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。",
+        "en_name": "Unseelie Unseelie Strike",
+        "nameEn": "Unseelie Unseelie Strike",
+        "descEn": "Targets Rank 1/2/3: 11-16 DMG, +10 Stress."
       }
     ]
   },
@@ -38601,7 +40948,10 @@
         ],
         "cooldown": 1,
         "weight": 40,
-        "desc": "治疗一名受伤友军并提升其攻击力。"
+        "desc": "治疗一名受伤友军并提升其攻击力。",
+        "en_name": "Bog-Wight Mistwood Ward",
+        "nameEn": "Bog-Wight Mistwood Ward",
+        "descEn": "Supports an ally: Heal 4 HP, DMG% +18."
       },
       {
         "id": "cel_e08_s2",
@@ -38641,11 +40991,14 @@
         ],
         "cooldown": 0,
         "weight": 36,
-        "desc": "诅咒一名英雄，附加持续伤害、压力与破甲。"
+        "desc": "诅咒一名英雄，附加持续伤害、压力与破甲。",
+        "en_name": "Bog-Wight Briar Slash",
+        "nameEn": "Bog-Wight Briar Slash",
+        "descEn": "Targets all ranks: 5-8 DMG, +14 Stress, Bleed 3/T (3T), PROT% -10."
       },
       {
         "id": "cel_e08_s3",
-        "name": "祭杖自卫",
+        "name": "鹿角泥炭·祭杖自卫",
         "type": "reposition",
         "fromRanks": [
           1
@@ -38668,7 +41021,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "挥击前排后退回后排支援位。"
+        "desc": "挥击前排后退回后排支援位。",
+        "en_name": "Bog-Wight Unseelie Feint",
+        "nameEn": "Bog-Wight Unseelie Feint",
+        "descEn": "Targets Rank 1/2: 5-8 DMG, +6 Stress, Retreat."
       },
       {
         "id": "cel_e08_s4",
@@ -38712,7 +41068,10 @@
         ],
         "cooldown": 3,
         "weight": 30,
-        "desc": "为全体友军回复生命并大幅强化速度与暴击。"
+        "desc": "为全体友军回复生命并大幅强化速度与暴击。",
+        "en_name": "Bog-Wight Fomorian Aegis",
+        "nameEn": "Bog-Wight Fomorian Aegis",
+        "descEn": "Targets all ranks: SPD +3, CRIT% +8, Heal 4 HP."
       }
     ]
   },
@@ -38783,7 +41142,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Cu Briar Lance",
+        "nameEn": "Cu Briar Lance",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +5 Stress, Burn 3/T (3T)."
       },
       {
         "id": "cel_e09_s2",
@@ -38822,11 +41184,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Cu Unseelie Shot",
+        "nameEn": "Cu Unseelie Shot",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +7 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "cel_e09_s3",
-        "name": "余烬跃迁",
+        "name": "幽林幽火·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -38858,7 +41223,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Cu Fomorian Sweep",
+        "nameEn": "Cu Fomorian Sweep",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "cel_e09_s4",
@@ -38896,7 +41264,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Cu Elderwood Dart",
+        "nameEn": "Cu Elderwood Dart",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +12 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -38970,7 +41341,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "撕咬目标吸取 55% 生命并造成流血。"
+        "desc": "撕咬目标吸取 55% 生命并造成流血。",
+        "en_name": "Dearg Unseelie Bash",
+        "nameEn": "Dearg Unseelie Bash",
+        "descEn": "Targets Rank 1/2/3: 8-11 DMG, +6 Stress, Bleed 3/T (3T)."
       },
       {
         "id": "cel_e10_s2",
@@ -39005,11 +41379,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "猎杀中后排目标并施加血腥标记。"
+        "desc": "猎杀中后排目标并施加血腥标记。",
+        "en_name": "Dearg Fomorian Gaze",
+        "nameEn": "Dearg Fomorian Gaze",
+        "descEn": "Targets Rank 2/3/4: 6-9 DMG, +7 Stress, Mark."
       },
       {
         "id": "cel_e10_s3",
-        "name": "血雾潜袭",
+        "name": "猩红血雾·血雾潜袭",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -39039,7 +41416,10 @@
         ],
         "cooldown": 0,
         "weight": 25,
-        "desc": "在暗影中调整站位并吞噬微弱火光。"
+        "desc": "在暗影中调整站位并吞噬微弱火光。",
+        "en_name": "Dearg Elderwood Charge",
+        "nameEn": "Dearg Elderwood Charge",
+        "descEn": "Targets all ranks: 4-7 DMG, +7 Stress, Advance, Torch -6."
       },
       {
         "id": "cel_e10_s4",
@@ -39077,7 +41457,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "对全体英雄释放血雾吸取生命并附加流血。"
+        "desc": "对全体英雄释放血雾吸取生命并附加流血。",
+        "en_name": "Dearg Mire Barrage",
+        "nameEn": "Dearg Mire Barrage",
+        "descEn": "Sweeps all ranks: 3-6 DMG, +12 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -39146,7 +41529,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带泥炭持续伤害。"
+        "desc": "前排高伤重劈并附带泥炭持续伤害。",
+        "en_name": "Abhartach Fomorian Slash",
+        "nameEn": "Abhartach Fomorian Slash",
+        "descEn": "Targets Rank 1/2: 10-14 DMG, Bleed 3/T (3T)."
       },
       {
         "id": "cel_e11_s2",
@@ -39177,11 +41563,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Abhartach Elderwood Cleave",
+        "nameEn": "Abhartach Elderwood Cleave",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cel_e11_s3",
-        "name": "狂怒突刺",
+        "name": "荒沼铁棺·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -39206,7 +41595,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Abhartach Mire Retreat",
+        "nameEn": "Abhartach Mire Retreat",
+        "descEn": "Targets Rank 1/2/3: 7-10 DMG, Advance."
       },
       {
         "id": "cel_e11_s4",
@@ -39240,7 +41632,10 @@
         ],
         "cooldown": 2,
         "weight": 32,
-        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。"
+        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。",
+        "en_name": "Abhartach Sylvan Maul",
+        "nameEn": "Abhartach Sylvan Maul",
+        "descEn": "Targets Rank 1/2/3: 11-16 DMG, +10 Stress."
       }
     ]
   },
@@ -39309,7 +41704,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带幽冥持续伤害。"
+        "desc": "前排高伤重劈并附带幽冥持续伤害。",
+        "en_name": "Sluagh Elderwood Maul",
+        "nameEn": "Sluagh Elderwood Maul",
+        "descEn": "Targets Rank 1/2: 10-14 DMG, Bleed 3/T (3T)."
       },
       {
         "id": "cel_e12_s2",
@@ -39340,11 +41738,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Sluagh Mire Thrust",
+        "nameEn": "Sluagh Mire Thrust",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "cel_e12_s3",
-        "name": "狂怒突刺",
+        "name": "四翼骸骨·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -39369,7 +41770,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Sluagh Sylvan Tackle",
+        "nameEn": "Sluagh Sylvan Tackle",
+        "descEn": "Targets Rank 1/2/3: 7-10 DMG, Advance."
       },
       {
         "id": "cel_e12_s4",
@@ -39403,7 +41807,10 @@
         ],
         "cooldown": 2,
         "weight": 32,
-        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。"
+        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。",
+        "en_name": "Sluagh Moonlit Lunge",
+        "nameEn": "Sluagh Moonlit Lunge",
+        "descEn": "Targets Rank 1/2/3: 11-16 DMG, +10 Stress."
       }
     ]
   },
@@ -39477,7 +41884,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Buggane Mire Lunge",
+        "nameEn": "Buggane Mire Lunge",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +7 Stress, Stun."
       },
       {
         "id": "cel_e13_s2",
@@ -39510,11 +41920,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Buggane Sylvan Strike",
+        "nameEn": "Buggane Sylvan Strike",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +10 Stress, PROT% -15."
       },
       {
         "id": "cel_e13_s3",
-        "name": "巨躯冲锋",
+        "name": "野猎石柱·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -39543,7 +41956,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Buggane Moonlit Ambush",
+        "nameEn": "Buggane Moonlit Ambush",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Advance."
       },
       {
         "id": "cel_e13_s4",
@@ -39584,7 +42000,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Buggane Mistwood Bolt",
+        "nameEn": "Buggane Mistwood Bolt",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +14 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -39660,7 +42079,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "将后排英雄强行拉至前排并施加标记。"
+        "desc": "将后排英雄强行拉至前排并施加标记。",
+        "en_name": "Cailleach Sylvan Bolt",
+        "nameEn": "Cailleach Sylvan Bolt",
+        "descEn": "Targets all ranks: 6-8 DMG, +10 Stress, Mark."
       },
       {
         "id": "cel_e14_s2",
@@ -39698,11 +42120,14 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。"
+        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "en_name": "Cailleach Moonlit Lance",
+        "nameEn": "Cailleach Moonlit Lance",
+        "descEn": "Targets all ranks: 4-6 DMG, +12 Stress, Stun, SPD -4."
       },
       {
         "id": "cel_e14_s3",
-        "name": "咒缚退步",
+        "name": "冰冠寒冬·咒缚退步",
         "type": "reposition",
         "fromRanks": [
           1
@@ -39730,7 +42155,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "推开前排并退回中后排。"
+        "desc": "推开前排并退回中后排。",
+        "en_name": "Cailleach Mistwood Pounce",
+        "nameEn": "Cailleach Mistwood Pounce",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, +7 Stress, Retreat."
       },
       {
         "id": "cel_e14_s4",
@@ -39769,7 +42197,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "彻底打乱英雄全队阵型并削弱闪避。"
+        "desc": "彻底打乱英雄全队阵型并削弱闪避。",
+        "en_name": "Cailleach Briar Thrust",
+        "nameEn": "Cailleach Briar Thrust",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +14 Stress, DODGE -10."
       }
     ]
   },
@@ -39843,7 +42274,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Dobhar-Chu Moonlit Thrust",
+        "nameEn": "Dobhar-Chu Moonlit Thrust",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +7 Stress, Stun."
       },
       {
         "id": "cel_e15_s2",
@@ -39876,11 +42310,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Dobhar-Chu Mistwood Bash",
+        "nameEn": "Dobhar-Chu Mistwood Bash",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +10 Stress, PROT% -15."
       },
       {
         "id": "cel_e15_s3",
-        "name": "巨躯冲锋",
+        "name": "古树重甲·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -39909,7 +42346,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Dobhar-Chu Briar Shift",
+        "nameEn": "Dobhar-Chu Briar Shift",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Advance."
       },
       {
         "id": "cel_e15_s4",
@@ -39950,7 +42390,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Dobhar-Chu Unseelie Volley",
+        "nameEn": "Dobhar-Chu Unseelie Volley",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +14 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -40028,7 +42471,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以荆棘神威重创前排英雄并附加持续异常。"
+        "desc": "以荆棘神威重创前排英雄并附加持续异常。",
+        "en_name": "Balor Mistwood Strike",
+        "nameEn": "Balor Mistwood Strike",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +7 Stress, Bleed 4/T (3T), PROT% -15."
       },
       {
         "id": "cel_b01_s2",
@@ -40067,7 +42513,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的泥炭范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的泥炭范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Balor Briar Barrage",
+        "nameEn": "Balor Briar Barrage",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +12 Stress, ACC -10."
       },
       {
         "id": "cel_b01_s3",
@@ -40104,7 +42553,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的古冢凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的古冢凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Balor Unseelie Cleave",
+        "nameEn": "Balor Unseelie Cleave",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +22 Stress, Mark, Torch -6."
       },
       {
         "id": "cel_b01_s4",
@@ -40140,11 +42592,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "Balor Fomorian Rend",
+        "nameEn": "Balor Fomorian Rend",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +10 Stress."
       },
       {
         "id": "cel_b01_s5",
-        "name": "【二阶段】荆棘灭世降临",
+        "name": "魔眼魔王巴罗尔·妖精幻域",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -40160,33 +42615,28 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 19,
+        "stress": 17,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "type": "move",
+            "delta": -1,
+            "chance": 100
           },
           {
             "type": "torchDelta",
-            "val": -15
+            "val": -8
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "en_name": "Balor of the Evil Eye's Unseelie Mirage",
+        "nameEn": "Balor of the Evil Eye's Unseelie Mirage",
+        "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
       }
     ],
     "passive": {
@@ -40271,7 +42721,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以泥炭神威重创前排英雄并附加持续异常。"
+        "desc": "以泥炭神威重创前排英雄并附加持续异常。",
+        "en_name": "The Briar Rend",
+        "nameEn": "The Briar Rend",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +7 Stress, Bleed 4/T (3T), PROT% -15."
       },
       {
         "id": "cel_b02_s2",
@@ -40310,7 +42763,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的血月范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的血月范围打击，扰乱阵型并施加压迫。",
+        "en_name": "The Unseelie Shot",
+        "nameEn": "The Unseelie Shot",
+        "descEn": "Targets all ranks: 6-8 DMG, +12 Stress, ACC -10."
       },
       {
         "id": "cel_b02_s3",
@@ -40346,7 +42802,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的荆棘凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的荆棘凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "The Fomorian Thrust",
+        "nameEn": "The Fomorian Thrust",
+        "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -6."
       },
       {
         "id": "cel_b02_s4",
@@ -40385,11 +42844,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "The Elderwood Surge",
+        "nameEn": "The Elderwood Surge",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "cel_b02_s5",
-        "name": "【二阶段】泥炭灭世降临",
+        "name": "黑鸦战争女神莫瑞甘·迷雾狂猎",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -40399,39 +42861,35 @@
         ],
         "targetRanks": [
           1,
-          2,
-          3,
-          4
+          2
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 8,
+        "dmgMax": 12,
         "crit": 17,
-        "stress": 19,
+        "stress": 14,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "stat": "prot",
+            "val": -10,
+            "dur": 2,
+            "chance": 110
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "move",
+            "delta": 1,
+            "chance": 95
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "en_name": "The Morrigan Phantom-Queen's Wild Hunt Surge",
+        "nameEn": "The Morrigan Phantom-Queen's Wild Hunt Surge",
+        "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
       }
     ],
     "passive": {
@@ -40513,7 +42971,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以妖精神威重创前排英雄并附加持续异常。"
+        "desc": "以妖精神威重创前排英雄并附加持续异常。",
+        "en_name": "Cernunnos Unseelie Bash",
+        "nameEn": "Cernunnos Unseelie Bash",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +7 Stress, Bleed 4/T (3T), Mark."
       },
       {
         "id": "cel_b03_s2",
@@ -40552,7 +43013,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的哀嚎范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的哀嚎范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Cernunnos Fomorian Gaze",
+        "nameEn": "Cernunnos Fomorian Gaze",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +12 Stress, ACC -10."
       },
       {
         "id": "cel_b03_s3",
@@ -40589,7 +43053,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的迷雾凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的迷雾凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Cernunnos Elderwood Strike",
+        "nameEn": "Cernunnos Elderwood Strike",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +22 Stress, Mark, Torch -6."
       },
       {
         "id": "cel_b03_s4",
@@ -40625,11 +43092,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "Cernunnos Mire Slash",
+        "nameEn": "Cernunnos Mire Slash",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +10 Stress."
       },
       {
         "id": "cel_b03_s5",
-        "name": "【二阶段】妖精灭世降临",
+        "name": "鹿角森林古神科尔努诺斯·古树绞杀",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -40638,8 +43108,6 @@
           4
         ],
         "targetRanks": [
-          1,
-          2,
           3,
           4
         ],
@@ -40648,30 +43116,28 @@
         "dmgMin": 7,
         "dmgMax": 11,
         "crit": 17,
-        "stress": 19,
+        "stress": 20,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "mark",
+            "dur": 2,
+            "chance": 115
           },
           {
             "type": "debuff",
             "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "val": -10,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "en_name": "Cernunnos Horned-God's Elderwood Bind",
+        "nameEn": "Cernunnos Horned-God's Elderwood Bind",
+        "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
       }
     ],
     "passive": {
@@ -40757,7 +43223,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以荆棘神威重创前排英雄并附加持续异常。"
+        "desc": "以荆棘神威重创前排英雄并附加持续异常。",
+        "en_name": "Crom Fomorian Slash",
+        "nameEn": "Crom Fomorian Slash",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +7 Stress, Bleed 4/T (3T), Mark."
       },
       {
         "id": "cel_b04_s2",
@@ -40796,7 +43265,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的泥炭范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的泥炭范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Crom Elderwood Bolt",
+        "nameEn": "Crom Elderwood Bolt",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +12 Stress, ACC -10."
       },
       {
         "id": "cel_b04_s3",
@@ -40833,7 +43305,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的古冢凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的古冢凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Crom Mire Rend",
+        "nameEn": "Crom Mire Rend",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +22 Stress, Mark, Torch -6."
       },
       {
         "id": "cel_b04_s4",
@@ -40869,11 +43344,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "Crom Sylvan Maul",
+        "nameEn": "Crom Sylvan Maul",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +10 Stress."
       },
       {
         "id": "cel_b04_s5",
-        "name": "【二阶段】荆棘灭世降临",
+        "name": "血祭金蛇神克罗姆克鲁阿赫·魔眼凋零",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -40887,35 +43365,34 @@
           3,
           4
         ],
-        "targetScope": "all",
+        "targetScope": "single",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
-        "crit": 17,
-        "stress": 19,
+        "dmgMin": 9,
+        "dmgMax": 14,
+        "crit": 23,
+        "stress": 16,
         "effects": [
           {
             "type": "bleed",
             "dmg": 4,
             "dur": 3,
-            "chance": 125
+            "chance": 120
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "prot",
+            "val": -8,
+            "dur": 2,
+            "chance": 100
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "en_name": "Crom Cruach Blood-Idol's Balor Wither",
+        "nameEn": "Crom Cruach Blood-Idol's Balor Wither",
+        "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
       }
     ],
     "passive": {
@@ -40997,7 +43474,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以古冢神威重创前排英雄并附加持续异常。"
+        "desc": "以古冢神威重创前排英雄并附加持续异常。",
+        "en_name": "Arawn Elderwood Maul",
+        "nameEn": "Arawn Elderwood Maul",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +7 Stress, Bleed 4/T (3T)."
       },
       {
         "id": "cel_b05_s2",
@@ -41036,7 +43516,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的荆棘范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的荆棘范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Arawn Mire Spear",
+        "nameEn": "Arawn Mire Spear",
+        "descEn": "Targets all ranks: 6-8 DMG, +12 Stress, ACC -10."
       },
       {
         "id": "cel_b05_s3",
@@ -41072,7 +43555,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的幽冥凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的幽冥凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Arawn Sylvan Bash",
+        "nameEn": "Arawn Sylvan Bash",
+        "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -6."
       },
       {
         "id": "cel_b05_s4",
@@ -41117,11 +43603,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Arawn Moonlit Roar",
+        "nameEn": "Arawn Moonlit Roar",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "cel_b05_s5",
-        "name": "【二阶段】古冢灭世降临",
+        "name": "冥界猎王阿劳恩·幽林哀嚎",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -41138,32 +43627,29 @@
         "targetScope": "all",
         "acc": 96,
         "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 19,
+        "stress": 18,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "torchDelta",
+            "val": -12
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "acc",
+            "val": -8,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "en_name": "Arawn Lord of Annwn's Banshee Wail",
+        "nameEn": "Arawn Lord of Annwn's Banshee Wail",
+        "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
       }
     ],
     "passive": {
@@ -41212,7 +43698,7 @@
     "skills": [
       {
         "id": "cel_b06_s1",
-        "name": "古冢重击",
+        "name": "荒沼狂化·古冢重击",
         "type": "melee",
         "fromRanks": [
           1,
@@ -41245,11 +43731,14 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以古冢神威重创前排英雄并附加持续异常。"
+        "desc": "以古冢神威重创前排英雄并附加持续异常。",
+        "en_name": "Cu Mire Lunge",
+        "nameEn": "Cu Mire Lunge",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +7 Stress, Bleed 4/T (3T), Mark."
       },
       {
         "id": "cel_b06_s2",
-        "name": "荆棘横扫",
+        "name": "狂化魔枪·荆棘横扫",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -41284,11 +43773,14 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的荆棘范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的荆棘范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Cu Sylvan Volley",
+        "nameEn": "Cu Sylvan Volley",
+        "descEn": "Targets all ranks: 6-8 DMG, +12 Stress, ACC -10."
       },
       {
         "id": "cel_b06_s3",
-        "name": "幽冥威压",
+        "name": "野猎狂化·幽冥威压",
         "type": "stress",
         "fromRanks": [
           1,
@@ -41320,11 +43812,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的幽冥凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的幽冥凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Cu Moonlit Slash",
+        "nameEn": "Cu Moonlit Slash",
+        "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -6."
       },
       {
         "id": "cel_b06_s4",
-        "name": "古冢神域祝祷",
+        "name": "狂化魔枪·古冢神域祝祷",
         "type": "buff",
         "fromRanks": [
           1,
@@ -41365,11 +43860,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Cu Mistwood Blessing",
+        "nameEn": "Cu Mistwood Blessing",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "cel_b06_s5",
-        "name": "【二阶段】古冢灭世降临",
+        "name": "狂化魔枪库丘林·荆棘血阵",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -41385,33 +43883,32 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 9,
         "crit": 17,
-        "stress": 19,
+        "stress": 16,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
+            "type": "blight",
+            "dmg": 3,
             "dur": 3,
             "chance": 115
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "debuff",
+            "stat": "dodge",
+            "val": -9,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "en_name": "Cu Chulainn Warp-Spasm's Briar Cataclysm",
+        "nameEn": "Cu Chulainn Warp-Spasm's Briar Cataclysm",
+        "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
       }
     ],
     "passive": {
@@ -41493,7 +43990,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以泥炭神威重创前排英雄并附加持续异常。"
+        "desc": "以泥炭神威重创前排英雄并附加持续异常。",
+        "en_name": "Bres Sylvan Cleave",
+        "nameEn": "Bres Sylvan Cleave",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +7 Stress, Bleed 4/T (3T), Mark."
       },
       {
         "id": "cel_b07_s2",
@@ -41532,7 +44032,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的血月范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的血月范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Bres Moonlit Lance",
+        "nameEn": "Bres Moonlit Lance",
+        "descEn": "Targets all ranks: 6-8 DMG, +12 Stress, ACC -10."
       },
       {
         "id": "cel_b07_s3",
@@ -41568,7 +44071,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的荆棘凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的荆棘凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Bres Mistwood Maul",
+        "nameEn": "Bres Mistwood Maul",
+        "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -6."
       },
       {
         "id": "cel_b07_s4",
@@ -41607,11 +44113,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Bres Briar Pact",
+        "nameEn": "Bres Briar Pact",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "cel_b07_s5",
-        "name": "【二阶段】泥炭灭世降临",
+        "name": "暴君死王布雷斯·妖精幻域",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -41627,33 +44136,28 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 19,
+        "stress": 17,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "type": "move",
+            "delta": -1,
+            "chance": 100
           },
           {
             "type": "torchDelta",
-            "val": -15
+            "val": -8
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "en_name": "Bres Tyrant-King's Unseelie Mirage",
+        "nameEn": "Bres Tyrant-King's Unseelie Mirage",
+        "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
       }
     ],
     "passive": {
@@ -41736,7 +44240,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以迷雾神威重创前排英雄并附加持续异常。"
+        "desc": "以迷雾神威重创前排英雄并附加持续异常。",
+        "en_name": "Cath Moonlit Thrust",
+        "nameEn": "Cath Moonlit Thrust",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +7 Stress, Bleed 4/T (3T), Mark."
       },
       {
         "id": "cel_b08_s2",
@@ -41775,7 +44282,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的妖精范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的妖精范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Cath Mistwood Dart",
+        "nameEn": "Cath Mistwood Dart",
+        "descEn": "Targets all ranks: 6-8 DMG, +12 Stress, ACC -10."
       },
       {
         "id": "cel_b08_s3",
@@ -41811,7 +44321,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的血月凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的血月凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Cath Briar Lunge",
+        "nameEn": "Cath Briar Lunge",
+        "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -6."
       },
       {
         "id": "cel_b08_s4",
@@ -41856,11 +44369,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Cath Unseelie Ward",
+        "nameEn": "Cath Unseelie Ward",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "cel_b08_s5",
-        "name": "【二阶段】迷雾灭世降临",
+        "name": "噬盾魔猫凯斯帕鲁格·迷雾狂猎",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -41870,39 +44386,35 @@
         ],
         "targetRanks": [
           1,
-          2,
-          3,
-          4
+          2
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 8,
+        "dmgMax": 12,
         "crit": 17,
-        "stress": 19,
+        "stress": 14,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "stat": "prot",
+            "val": -10,
+            "dur": 2,
+            "chance": 110
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "move",
+            "delta": 1,
+            "chance": 95
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "en_name": "Cath Palug Cat-Monstrosity's Wild Hunt Surge",
+        "nameEn": "Cath Palug Cat-Monstrosity's Wild Hunt Surge",
+        "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
       }
     ],
     "passive": {
@@ -41951,7 +44463,7 @@
     "skills": [
       {
         "id": "cel_b09_s1",
-        "name": "古冢重击",
+        "name": "暗影魔枪·古冢重击",
         "type": "melee",
         "fromRanks": [
           1,
@@ -41984,11 +44496,14 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以古冢神威重创前排英雄并附加持续异常。"
+        "desc": "以古冢神威重创前排英雄并附加持续异常。",
+        "en_name": "Lugh Mistwood Strike",
+        "nameEn": "Lugh Mistwood Strike",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +7 Stress, Bleed 4/T (3T), Mark."
       },
       {
         "id": "cel_b09_s2",
-        "name": "荆棘横扫",
+        "name": "古树暗影·荆棘横扫",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -42023,11 +44538,14 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的荆棘范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的荆棘范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Lugh Briar Barrage",
+        "nameEn": "Lugh Briar Barrage",
+        "descEn": "Targets all ranks: 6-8 DMG, +12 Stress, ACC -10."
       },
       {
         "id": "cel_b09_s3",
-        "name": "幽冥威压",
+        "name": "暗影魔枪·幽冥威压",
         "type": "stress",
         "fromRanks": [
           1,
@@ -42059,11 +44577,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的幽冥凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的幽冥凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Lugh Unseelie Cleave",
+        "nameEn": "Lugh Unseelie Cleave",
+        "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -6."
       },
       {
         "id": "cel_b09_s4",
-        "name": "古冢神域祝祷",
+        "name": "幽林暗影·古冢神域祝祷",
         "type": "buff",
         "fromRanks": [
           1,
@@ -42104,11 +44625,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Lugh Fomorian Aegis",
+        "nameEn": "Lugh Fomorian Aegis",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "cel_b09_s5",
-        "name": "【二阶段】古冢灭世降临",
+        "name": "暗影魔枪鲁格·古树绞杀",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -42117,8 +44641,6 @@
           4
         ],
         "targetRanks": [
-          1,
-          2,
           3,
           4
         ],
@@ -42127,30 +44649,28 @@
         "dmgMin": 7,
         "dmgMax": 11,
         "crit": 17,
-        "stress": 19,
+        "stress": 20,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "mark",
+            "dur": 2,
+            "chance": 115
           },
           {
             "type": "debuff",
             "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "val": -10,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "en_name": "Lugh Shadow-Spear's Elderwood Bind",
+        "nameEn": "Lugh Shadow-Spear's Elderwood Bind",
+        "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
       }
     ],
     "passive": {
@@ -42201,7 +44721,7 @@
     "skills": [
       {
         "id": "cel_b10_s1",
-        "name": "古冢重击",
+        "name": "古树沼泽·古冢重击",
         "type": "melee",
         "fromRanks": [
           1,
@@ -42237,11 +44757,14 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以古冢神威重创前排英雄并附加持续异常。"
+        "desc": "以古冢神威重创前排英雄并附加持续异常。",
+        "en_name": "Oillipheist Briar Rend",
+        "nameEn": "Oillipheist Briar Rend",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +7 Stress, Bleed 4/T (3T), PROT% -15."
       },
       {
         "id": "cel_b10_s2",
-        "name": "荆棘横扫",
+        "name": "沼泽海龙·荆棘横扫",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -42276,11 +44799,14 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的荆棘范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的荆棘范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Oillipheist Unseelie Shot",
+        "nameEn": "Oillipheist Unseelie Shot",
+        "descEn": "Targets all ranks: 6-8 DMG, +12 Stress, ACC -10."
       },
       {
         "id": "cel_b10_s3",
-        "name": "幽冥威压",
+        "name": "幽林沼泽·幽冥威压",
         "type": "stress",
         "fromRanks": [
           1,
@@ -42312,11 +44838,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的幽冥凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的幽冥凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Oillipheist Fomorian Thrust",
+        "nameEn": "Oillipheist Fomorian Thrust",
+        "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -6."
       },
       {
         "id": "cel_b10_s4",
-        "name": "古冢神域祝祷",
+        "name": "沼泽海龙·古冢神域祝祷",
         "type": "buff",
         "fromRanks": [
           1,
@@ -42357,11 +44886,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Oillipheist Elderwood Surge",
+        "nameEn": "Oillipheist Elderwood Surge",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "cel_b10_s5",
-        "name": "【二阶段】古冢灭世降临",
+        "name": "沼泽海龙奥利菲斯特·魔眼凋零",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -42375,35 +44907,34 @@
           3,
           4
         ],
-        "targetScope": "all",
+        "targetScope": "single",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
-        "crit": 17,
-        "stress": 19,
+        "dmgMin": 9,
+        "dmgMax": 14,
+        "crit": 23,
+        "stress": 16,
         "effects": [
           {
             "type": "bleed",
             "dmg": 4,
             "dur": 3,
-            "chance": 125
+            "chance": 120
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "prot",
+            "val": -8,
+            "dur": 2,
+            "chance": 100
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "en_name": "Oillipheist Lake-Dragon's Balor Wither",
+        "nameEn": "Oillipheist Lake-Dragon's Balor Wither",
+        "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
       }
     ],
     "passive": {
@@ -42437,8 +44968,8 @@
     "sprite": "../assets/dd_monsters/japanese/jpn_01.webp",
     "stats": {
       "hp": 25,
-      "dodge": 8,
-      "prot": 12,
+      "dodge": 9,
+      "prot": 11,
       "spd": 4
     },
     "res": {
@@ -42478,7 +45009,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带逢魔持续伤害。"
+        "desc": "前排高伤重劈并附带逢魔持续伤害。",
+        "en_name": "Oni Hyakki Bash",
+        "nameEn": "Oni Hyakki Bash",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "jpn_01_s2",
@@ -42509,11 +45043,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Oni Onibi Lunge",
+        "nameEn": "Oni Onibi Lunge",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "jpn_01_s3",
-        "name": "狂怒突刺",
+        "name": "赤鬼铁棒·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -42538,7 +45075,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Oni Raijin Charge",
+        "nameEn": "Oni Raijin Charge",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -42566,8 +45106,8 @@
     "sprite": "../assets/dd_monsters/japanese/jpn_02.webp",
     "stats": {
       "hp": 18,
-      "dodge": 20,
-      "prot": 5,
+      "dodge": 19,
+      "prot": 6,
       "spd": 6
     },
     "res": {
@@ -42606,7 +45146,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Tengu Onibi Barrage",
+        "nameEn": "Tengu Onibi Barrage",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "jpn_02_s2",
@@ -42637,11 +45180,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Tengu Raijin Bolt",
+        "nameEn": "Tengu Raijin Bolt",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +6 Stress, Mark."
       },
       {
         "id": "jpn_02_s3",
-        "name": "疾退射击",
+        "name": "狐影鸦天·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -42666,7 +45212,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Tengu Kagura Retreat",
+        "nameEn": "Tengu Kagura Retreat",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -42738,7 +45287,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Kappa Raijin Shot",
+        "nameEn": "Kappa Raijin Shot",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "jpn_03_s2",
@@ -42777,11 +45329,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Kappa Kagura Miasma",
+        "nameEn": "Kappa Kagura Miasma",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +8 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "jpn_03_s3",
-        "name": "毒牙退咬",
+        "name": "沼泽河童·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -42811,7 +45366,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Kappa Nightparade Tackle",
+        "nameEn": "Kappa Nightparade Tackle",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -42840,9 +45398,10 @@
     "sprite": "../assets/dd_monsters/japanese/jpn_04.webp",
     "stats": {
       "hp": 18,
-      "dodge": 17,
+      "dodge": 16,
       "prot": 5,
-      "spd": 9
+      "spd": 9,
+      "maxHp": 19
     },
     "res": {
       "stun": 29,
@@ -42884,7 +45443,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Kitsune Kagura Omen",
+        "nameEn": "Kitsune Kagura Omen",
+        "descEn": "Targets all ranks: 2-4 DMG, +19 Stress, ACC -8."
       },
       {
         "id": "jpn_04_s2",
@@ -42915,11 +45477,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Kitsune Nightparade Strike",
+        "nameEn": "Kitsune Nightparade Strike",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +11 Stress, Torch -8."
       },
       {
         "id": "jpn_04_s3",
-        "name": "惶恐退避",
+        "name": "夜行妖狐·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -42943,7 +45508,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Kitsune Phantom Ambush",
+        "nameEn": "Kitsune Phantom Ambush",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +10 Stress, Retreat."
       }
     ]
   },
@@ -43011,7 +45579,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带神隐持续伤害。"
+        "desc": "前排高伤重劈并附带神隐持续伤害。",
+        "en_name": "Rokurokubi Nightparade Cleave",
+        "nameEn": "Rokurokubi Nightparade Cleave",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "jpn_05_s2",
@@ -43042,11 +45613,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Rokurokubi Phantom Rend",
+        "nameEn": "Rokurokubi Phantom Rend",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "jpn_05_s3",
-        "name": "狂怒突刺",
+        "name": "飞头蛮辘·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -43071,7 +45645,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Rokurokubi Yomi Pounce",
+        "nameEn": "Rokurokubi Yomi Pounce",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -43102,7 +45679,8 @@
       "hp": 20,
       "dodge": 14,
       "prot": 8,
-      "spd": 7
+      "spd": 8,
+      "maxHp": 17
     },
     "res": {
       "stun": 33,
@@ -43144,7 +45722,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Jorogumo Phantom Spear",
+        "nameEn": "Jorogumo Phantom Spear",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "jpn_06_s2",
@@ -43183,11 +45764,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Jorogumo Yomi Weaken",
+        "nameEn": "Jorogumo Yomi Weaken",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +8 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "jpn_06_s3",
-        "name": "毒牙退咬",
+        "name": "妖炎络新·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -43217,7 +45801,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Jorogumo Foxfire Shift",
+        "nameEn": "Jorogumo Foxfire Shift",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -43245,8 +45832,9 @@
     "stats": {
       "hp": 18,
       "dodge": 19,
-      "prot": 5,
-      "spd": 7
+      "prot": 6,
+      "spd": 7,
+      "maxHp": 20
     },
     "res": {
       "stun": 24,
@@ -43284,7 +45872,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Gashadokuro Yomi Volley",
+        "nameEn": "Gashadokuro Yomi Volley",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "jpn_07_s2",
@@ -43315,11 +45906,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Gashadokuro Foxfire Barrage",
+        "nameEn": "Gashadokuro Foxfire Barrage",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +6 Stress, Mark."
       },
       {
         "id": "jpn_07_s3",
-        "name": "疾退射击",
+        "name": "饿者髑髅·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -43344,7 +45938,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Gashadokuro Hyakki Feint",
+        "nameEn": "Gashadokuro Hyakki Feint",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -43421,7 +46018,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "将后排英雄强行拉至前排并施加标记。"
+        "desc": "将后排英雄强行拉至前排并施加标记。",
+        "en_name": "Yuki-Onna Foxfire Lance",
+        "nameEn": "Yuki-Onna Foxfire Lance",
+        "descEn": "Targets all ranks: 4-6 DMG, +10 Stress, Mark."
       },
       {
         "id": "jpn_08_s2",
@@ -43459,11 +46059,14 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。"
+        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "en_name": "Yuki-Onna Hyakki Howl",
+        "nameEn": "Yuki-Onna Hyakki Howl",
+        "descEn": "Targets all ranks: 3-4 DMG, +12 Stress, Stun, SPD -4."
       },
       {
         "id": "jpn_08_s3",
-        "name": "咒缚退步",
+        "name": "鬼火雪女·咒缚退步",
         "type": "reposition",
         "fromRanks": [
           1
@@ -43491,7 +46094,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "推开前排并退回中后排。"
+        "desc": "推开前排并退回中后排。",
+        "en_name": "Yuki-Onna Onibi Sweep",
+        "nameEn": "Yuki-Onna Onibi Sweep",
+        "descEn": "Targets Rank 1/2: 3-4 DMG, +8 Stress, Retreat."
       }
     ]
   },
@@ -43518,8 +46124,8 @@
     "sprite": "../assets/dd_monsters/japanese/jpn_09.webp",
     "stats": {
       "hp": 25,
-      "dodge": 12,
-      "prot": 12,
+      "dodge": 11,
+      "prot": 13,
       "spd": 6
     },
     "res": {
@@ -43559,7 +46165,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带居合持续伤害。"
+        "desc": "前排高伤重劈并附带居合持续伤害。",
+        "en_name": "Karakasa Hyakki Bash",
+        "nameEn": "Karakasa Hyakki Bash",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "jpn_09_s2",
@@ -43590,11 +46199,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Karakasa Onibi Lunge",
+        "nameEn": "Karakasa Onibi Lunge",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "jpn_09_s3",
-        "name": "狂怒突刺",
+        "name": "唐伞小僧·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -43619,7 +46231,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Karakasa Raijin Charge",
+        "nameEn": "Karakasa Raijin Charge",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -43647,9 +46262,10 @@
     "sprite": "../assets/dd_monsters/japanese/jpn_10.webp",
     "stats": {
       "hp": 22,
-      "dodge": 16,
+      "dodge": 15,
       "prot": 10,
-      "spd": 6
+      "spd": 6,
+      "maxHp": 19
     },
     "res": {
       "stun": 33,
@@ -43690,7 +46306,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Nue Onibi Barrage",
+        "nameEn": "Nue Onibi Barrage",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +5 Stress, Burn 2/T (3T)."
       },
       {
         "id": "jpn_10_s2",
@@ -43729,11 +46348,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Nue Raijin Shackle",
+        "nameEn": "Nue Raijin Shackle",
+        "descEn": "Targets Rank 1/2/3: 4-5 DMG, +8 Stress, Burn 2/T (3T), ACC -8."
       },
       {
         "id": "jpn_10_s3",
-        "name": "余烬跃迁",
+        "name": "狐影雷兽·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -43765,7 +46387,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Nue Kagura Retreat",
+        "nameEn": "Nue Kagura Retreat",
+        "descEn": "Targets all ranks: 4-5 DMG, Advance, Burn 2/T (3T)."
       }
     ]
   },
@@ -43797,7 +46422,9 @@
       "hp": 20,
       "dodge": 14,
       "prot": 8,
-      "spd": 7
+      "spd": 7,
+      "acc": 1,
+      "crit": 1
     },
     "res": {
       "stun": 32,
@@ -43839,7 +46466,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Tsuchigumo Raijin Shot",
+        "nameEn": "Tsuchigumo Raijin Shot",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "jpn_11_s2",
@@ -43878,11 +46508,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Tsuchigumo Kagura Miasma",
+        "nameEn": "Tsuchigumo Kagura Miasma",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +8 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "jpn_11_s3",
-        "name": "毒牙退咬",
+        "name": "土蜘蛛窟·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -43912,7 +46545,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Tsuchigumo Nightparade Tackle",
+        "nameEn": "Tsuchigumo Nightparade Tackle",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -43982,7 +46618,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Wanyudo Kagura Gaze",
+        "nameEn": "Wanyudo Kagura Gaze",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +5 Stress, Burn 2/T (3T)."
       },
       {
         "id": "jpn_12_s2",
@@ -44021,11 +46660,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Wanyudo Nightparade Blight",
+        "nameEn": "Wanyudo Nightparade Blight",
+        "descEn": "Targets Rank 1/2/3: 4-5 DMG, +8 Stress, Burn 2/T (3T), ACC -8."
       },
       {
         "id": "jpn_12_s3",
-        "name": "余烬跃迁",
+        "name": "夜行轮入·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -44057,7 +46699,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Wanyudo Phantom Ambush",
+        "nameEn": "Wanyudo Phantom Ambush",
+        "descEn": "Targets all ranks: 4-5 DMG, Advance, Burn 2/T (3T)."
       }
     ]
   },
@@ -44130,7 +46775,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Nurikabe Nightparade Cleave",
+        "nameEn": "Nurikabe Nightparade Cleave",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +8 Stress, Stun."
       },
       {
         "id": "jpn_13_s2",
@@ -44163,11 +46811,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Nurikabe Phantom Rend",
+        "nameEn": "Nurikabe Phantom Rend",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +10 Stress, PROT% -15."
       },
       {
         "id": "jpn_13_s3",
-        "name": "巨躯冲锋",
+        "name": "涂壁石怪·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -44196,7 +46847,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Nurikabe Yomi Pounce",
+        "nameEn": "Nurikabe Yomi Pounce",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +6 Stress, Advance."
       }
     ]
   },
@@ -44267,7 +46921,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Kamaitachi Phantom Thrust",
+        "nameEn": "Kamaitachi Phantom Thrust",
+        "descEn": "Targets Rank 1/2/3: 6-7 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "jpn_14_s2",
@@ -44302,11 +46959,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Kamaitachi Yomi Tackle",
+        "nameEn": "Kamaitachi Yomi Tackle",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +5 Stress, Advance."
       },
       {
         "id": "jpn_14_s3",
-        "name": "影步后撤",
+        "name": "妖炎镰鼬·影步后撤",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -44336,7 +46996,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Kamaitachi Foxfire Shift",
+        "nameEn": "Kamaitachi Foxfire Shift",
+        "descEn": "Targets Rank 1/2: 4-5 DMG, Retreat, DODGE +12."
       }
     ]
   },
@@ -44405,7 +47068,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带逢魔持续伤害。"
+        "desc": "前排高伤重劈并附带逢魔持续伤害。",
+        "en_name": "Futakuchi-Onna Yomi Strike",
+        "nameEn": "Futakuchi-Onna Yomi Strike",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "jpn_15_s2",
@@ -44436,11 +47102,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Futakuchi-Onna Foxfire Slash",
+        "nameEn": "Futakuchi-Onna Foxfire Slash",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "jpn_15_s3",
-        "name": "狂怒突刺",
+        "name": "二口女发·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -44465,7 +47134,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Futakuchi-Onna Hyakki Feint",
+        "nameEn": "Futakuchi-Onna Hyakki Feint",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -44533,7 +47205,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带黄泉持续伤害。"
+        "desc": "前排高伤重劈并附带黄泉持续伤害。",
+        "en_name": "Hitotsume-Kozo Foxfire Rend",
+        "nameEn": "Hitotsume-Kozo Foxfire Rend",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "jpn_16_s2",
@@ -44564,11 +47239,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Hitotsume-Kozo Hyakki Maul",
+        "nameEn": "Hitotsume-Kozo Hyakki Maul",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "jpn_16_s3",
-        "name": "狂怒突刺",
+        "name": "鬼火一目·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -44593,7 +47271,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Hitotsume-Kozo Onibi Sweep",
+        "nameEn": "Hitotsume-Kozo Onibi Sweep",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -44665,7 +47346,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Bakeneko Hyakki Bash",
+        "nameEn": "Bakeneko Hyakki Bash",
+        "descEn": "Targets Rank 1/2/3: 6-7 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "jpn_17_s2",
@@ -44700,11 +47384,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Bakeneko Onibi Shift",
+        "nameEn": "Bakeneko Onibi Shift",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +5 Stress, Advance."
       },
       {
         "id": "jpn_17_s3",
-        "name": "影步后撤",
+        "name": "化猫双尾·影步后撤",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -44734,7 +47421,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Bakeneko Raijin Charge",
+        "nameEn": "Bakeneko Raijin Charge",
+        "descEn": "Targets Rank 1/2: 4-5 DMG, Retreat, DODGE +12."
       }
     ]
   },
@@ -44763,8 +47453,9 @@
     "stats": {
       "hp": 25,
       "dodge": 9,
-      "prot": 12,
-      "spd": 5
+      "prot": 13,
+      "spd": 5,
+      "maxHp": 20
     },
     "res": {
       "stun": 41,
@@ -44803,7 +47494,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带居合持续伤害。"
+        "desc": "前排高伤重劈并附带居合持续伤害。",
+        "en_name": "Namahage Onibi Slash",
+        "nameEn": "Namahage Onibi Slash",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "jpn_18_s2",
@@ -44834,11 +47528,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Namahage Raijin Cleave",
+        "nameEn": "Namahage Raijin Cleave",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "jpn_18_s3",
-        "name": "狂怒突刺",
+        "name": "狐影生剥·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -44863,7 +47560,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Namahage Kagura Retreat",
+        "nameEn": "Namahage Kagura Retreat",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -44937,7 +47637,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Ushi-Oni Raijin Shot",
+        "nameEn": "Ushi-Oni Raijin Shot",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "jpn_19_s2",
@@ -44976,11 +47679,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Ushi-Oni Kagura Miasma",
+        "nameEn": "Ushi-Oni Kagura Miasma",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +8 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "jpn_19_s3",
-        "name": "毒牙退咬",
+        "name": "牛鬼蛛魔·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -45010,7 +47716,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Ushi-Oni Nightparade Tackle",
+        "nameEn": "Ushi-Oni Nightparade Tackle",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -45082,7 +47791,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Umibozu Kagura Lunge",
+        "nameEn": "Umibozu Kagura Lunge",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +8 Stress, Stun."
       },
       {
         "id": "jpn_20_s2",
@@ -45115,11 +47827,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Umibozu Nightparade Strike",
+        "nameEn": "Umibozu Nightparade Strike",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +10 Stress, PROT% -15."
       },
       {
         "id": "jpn_20_s3",
-        "name": "巨躯冲锋",
+        "name": "夜行海坊·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -45148,7 +47863,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Umibozu Phantom Ambush",
+        "nameEn": "Umibozu Phantom Ambush",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +6 Stress, Advance."
       }
     ]
   },
@@ -45221,7 +47939,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Hone-Onna Nightparade Curse",
+        "nameEn": "Hone-Onna Nightparade Curse",
+        "descEn": "Targets all ranks: 2-4 DMG, +19 Stress, ACC -8."
       },
       {
         "id": "jpn_21_s2",
@@ -45252,11 +47973,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Hone-Onna Phantom Rend",
+        "nameEn": "Hone-Onna Phantom Rend",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +11 Stress, Torch -8."
       },
       {
         "id": "jpn_21_s3",
-        "name": "惶恐退避",
+        "name": "骨女提灯·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -45280,7 +48004,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Hone-Onna Yomi Pounce",
+        "nameEn": "Hone-Onna Yomi Pounce",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +10 Stress, Retreat."
       }
     ]
   },
@@ -45351,7 +48078,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Mokumokuren Phantom Dread",
+        "nameEn": "Mokumokuren Phantom Dread",
+        "descEn": "Targets all ranks: 2-4 DMG, +19 Stress, ACC -8."
       },
       {
         "id": "jpn_22_s2",
@@ -45382,11 +48112,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Mokumokuren Yomi Bash",
+        "nameEn": "Mokumokuren Yomi Bash",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +11 Stress, Torch -8."
       },
       {
         "id": "jpn_22_s3",
-        "name": "惶恐退避",
+        "name": "妖炎目目·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -45410,7 +48143,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Mokumokuren Foxfire Shift",
+        "nameEn": "Mokumokuren Foxfire Shift",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +10 Stress, Retreat."
       }
     ]
   },
@@ -45440,7 +48176,9 @@
       "hp": 18,
       "dodge": 19,
       "prot": 5,
-      "spd": 7
+      "spd": 7,
+      "acc": 1,
+      "crit": 1
     },
     "res": {
       "stun": 28,
@@ -45482,7 +48220,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Nurarihyon Yomi Wail",
+        "nameEn": "Nurarihyon Yomi Wail",
+        "descEn": "Targets all ranks: 2-4 DMG, +19 Stress, ACC -8."
       },
       {
         "id": "jpn_23_s2",
@@ -45513,11 +48254,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Nurarihyon Foxfire Slash",
+        "nameEn": "Nurarihyon Foxfire Slash",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +11 Stress, Torch -8."
       },
       {
         "id": "jpn_23_s3",
-        "name": "惶恐退避",
+        "name": "滑头鬼暗·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -45541,7 +48285,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Nurarihyon Hyakki Feint",
+        "nameEn": "Nurarihyon Hyakki Feint",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +10 Stress, Retreat."
       }
     ]
   },
@@ -45609,7 +48356,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带神隐持续伤害。"
+        "desc": "前排高伤重劈并附带神隐持续伤害。",
+        "en_name": "Koromodako Foxfire Rend",
+        "nameEn": "Koromodako Foxfire Rend",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "jpn_24_s2",
@@ -45640,11 +48390,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Koromodako Hyakki Maul",
+        "nameEn": "Koromodako Hyakki Maul",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "jpn_24_s3",
-        "name": "狂怒突刺",
+        "name": "鬼火衣蛸·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -45669,7 +48422,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Koromodako Onibi Sweep",
+        "nameEn": "Koromodako Onibi Sweep",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -45741,7 +48497,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Kasha Hyakki Dart",
+        "nameEn": "Kasha Hyakki Dart",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +5 Stress, Burn 2/T (3T)."
       },
       {
         "id": "jpn_25_s2",
@@ -45780,11 +48539,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Kasha Onibi Corrupt",
+        "nameEn": "Kasha Onibi Corrupt",
+        "descEn": "Targets Rank 1/2/3: 4-5 DMG, +8 Stress, Burn 2/T (3T), ACC -8."
       },
       {
         "id": "jpn_25_s3",
-        "name": "余烬跃迁",
+        "name": "火车夺尸·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -45816,7 +48578,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Kasha Raijin Charge",
+        "nameEn": "Kasha Raijin Charge",
+        "descEn": "Targets all ranks: 4-5 DMG, Advance, Burn 2/T (3T)."
       }
     ]
   },
@@ -45859,7 +48624,7 @@
     "skills": [
       {
         "id": "jpn_e01_s1",
-        "name": "居合业火灼烧",
+        "name": "鬼火黑铠·居合业火灼烧",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -45887,11 +48652,14 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Oni Onibi Barrage",
+        "nameEn": "Oni Onibi Barrage",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +5 Stress, Burn 3/T (3T)."
       },
       {
         "id": "jpn_e01_s2",
-        "name": "血樱焦狱火浪",
+        "name": "黑铠炎棒·血樱焦狱火浪",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -45926,11 +48694,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Oni Raijin Bolt",
+        "nameEn": "Oni Raijin Bolt",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +8 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "jpn_e01_s3",
-        "name": "余烬跃迁",
+        "name": "狐影黑铠·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -45962,7 +48733,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Oni Kagura Retreat",
+        "nameEn": "Oni Kagura Retreat",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "jpn_e01_s4",
@@ -46000,7 +48774,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Oni Nightparade Shot",
+        "nameEn": "Oni Nightparade Shot",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +12 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -46067,7 +48844,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Dai-Tengu Raijin Shot",
+        "nameEn": "Dai-Tengu Raijin Shot",
+        "descEn": "Targets Rank 2/3/4: 8-11 DMG."
       },
       {
         "id": "jpn_e02_s2",
@@ -46098,11 +48878,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Dai-Tengu Kagura Spear",
+        "nameEn": "Dai-Tengu Kagura Spear",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG, +6 Stress, Mark."
       },
       {
         "id": "jpn_e02_s3",
-        "name": "疾退射击",
+        "name": "四翼红面·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -46127,7 +48910,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Dai-Tengu Nightparade Tackle",
+        "nameEn": "Dai-Tengu Nightparade Tackle",
+        "descEn": "Targets Rank 1/2/3: 4-6 DMG, Retreat."
       },
       {
         "id": "jpn_e02_s4",
@@ -46164,7 +48950,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "贯穿任意站位的破甲狙击，附带重度流血。"
+        "desc": "贯穿任意站位的破甲狙击，附带重度流血。",
+        "en_name": "Dai-Tengu Phantom Gaze",
+        "nameEn": "Dai-Tengu Phantom Gaze",
+        "descEn": "Targets all ranks: 9-13 DMG, +10 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -46234,7 +49023,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Nine-Tail Kagura Gaze",
+        "nameEn": "Nine-Tail Kagura Gaze",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +5 Stress, Burn 3/T (3T)."
       },
       {
         "id": "jpn_e03_s2",
@@ -46273,11 +49065,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Nine-Tail Nightparade Volley",
+        "nameEn": "Nine-Tail Nightparade Volley",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +8 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "jpn_e03_s3",
-        "name": "余烬跃迁",
+        "name": "夜行苍炎·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -46309,7 +49104,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Nine-Tail Phantom Ambush",
+        "nameEn": "Nine-Tail Phantom Ambush",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "jpn_e03_s4",
@@ -46347,7 +49145,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Nine-Tail Yomi Bolt",
+        "nameEn": "Nine-Tail Yomi Bolt",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +12 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -46377,8 +49178,9 @@
     "stats": {
       "hp": 40,
       "dodge": 20,
-      "prot": 13,
-      "spd": 8
+      "prot": 14,
+      "spd": 8,
+      "maxHp": 31
     },
     "res": {
       "stun": 45,
@@ -46420,7 +49222,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Jorogumo Nightparade Bolt",
+        "nameEn": "Jorogumo Nightparade Bolt",
+        "descEn": "Targets all ranks: 6-9 DMG, Blight 3/T (3T)."
       },
       {
         "id": "jpn_e04_s2",
@@ -46459,11 +49264,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Jorogumo Phantom Lance",
+        "nameEn": "Jorogumo Phantom Lance",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +8 Stress, Blight 3/T (3T), DODGE -8."
       },
       {
         "id": "jpn_e04_s3",
-        "name": "毒牙退咬",
+        "name": "金缕蛛姬·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -46493,7 +49301,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Jorogumo Yomi Pounce",
+        "nameEn": "Jorogumo Yomi Pounce",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Retreat, Blight 3/T (3T)."
       },
       {
         "id": "jpn_e04_s4",
@@ -46534,7 +49345,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "腐蚀全体英雄护甲并施加剧烈枯萎。"
+        "desc": "腐蚀全体英雄护甲并施加剧烈枯萎。",
+        "en_name": "Jorogumo Foxfire Spear",
+        "nameEn": "Jorogumo Foxfire Spear",
+        "descEn": "Sweeps all ranks: 5-6 DMG, +10 Stress, Blight 3/T (3T), PROT% -12."
       }
     ]
   },
@@ -46604,7 +49418,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Gashadokuro Phantom Spear",
+        "nameEn": "Gashadokuro Phantom Spear",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +5 Stress, Burn 3/T (3T)."
       },
       {
         "id": "jpn_e05_s2",
@@ -46643,11 +49460,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Gashadokuro Yomi Dart",
+        "nameEn": "Gashadokuro Yomi Dart",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +8 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "jpn_e05_s3",
-        "name": "余烬跃迁",
+        "name": "妖炎赤甲·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -46679,7 +49499,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Gashadokuro Foxfire Shift",
+        "nameEn": "Gashadokuro Foxfire Shift",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "jpn_e05_s4",
@@ -46717,7 +49540,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Gashadokuro Hyakki Volley",
+        "nameEn": "Gashadokuro Hyakki Volley",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +12 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -46794,7 +49620,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "将后排英雄强行拉至前排并施加标记。"
+        "desc": "将后排英雄强行拉至前排并施加标记。",
+        "en_name": "Yuki-Onna Yomi Volley",
+        "nameEn": "Yuki-Onna Yomi Volley",
+        "descEn": "Targets all ranks: 6-8 DMG, +10 Stress, Mark."
       },
       {
         "id": "jpn_e06_s2",
@@ -46832,11 +49661,14 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。"
+        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "en_name": "Yuki-Onna Foxfire Barrage",
+        "nameEn": "Yuki-Onna Foxfire Barrage",
+        "descEn": "Targets all ranks: 4-6 DMG, +12 Stress, Stun, SPD -4."
       },
       {
         "id": "jpn_e06_s3",
-        "name": "咒缚退步",
+        "name": "冰冠暴雪·咒缚退步",
         "type": "reposition",
         "fromRanks": [
           1
@@ -46864,7 +49696,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "推开前排并退回中后排。"
+        "desc": "推开前排并退回中后排。",
+        "en_name": "Yuki-Onna Hyakki Feint",
+        "nameEn": "Yuki-Onna Hyakki Feint",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, +8 Stress, Retreat."
       },
       {
         "id": "jpn_e06_s4",
@@ -46903,7 +49738,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "彻底打乱英雄全队阵型并削弱闪避。"
+        "desc": "彻底打乱英雄全队阵型并削弱闪避。",
+        "en_name": "Yuki-Onna Onibi Rend",
+        "nameEn": "Yuki-Onna Onibi Rend",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +15 Stress, DODGE -10."
       }
     ]
   },
@@ -46945,7 +49783,7 @@
     "skills": [
       {
         "id": "jpn_e07_s1",
-        "name": "黄泉撼地重砸",
+        "name": "妖炎雷铠·黄泉撼地重砸",
         "type": "melee",
         "fromRanks": [
           1,
@@ -46975,11 +49813,14 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Nue Foxfire Rend",
+        "nameEn": "Nue Foxfire Rend",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +8 Stress, Stun."
       },
       {
         "id": "jpn_e07_s2",
-        "name": "逢魔泰山压顶",
+        "name": "雷铠妖鵺·逢魔泰山压顶",
         "type": "melee",
         "fromRanks": [
           1,
@@ -47008,11 +49849,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Nue Hyakki Maul",
+        "nameEn": "Nue Hyakki Maul",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +10 Stress, PROT% -15."
       },
       {
         "id": "jpn_e07_s3",
-        "name": "巨躯冲锋",
+        "name": "鬼火雷铠·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -47041,7 +49885,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Nue Onibi Sweep",
+        "nameEn": "Nue Onibi Sweep",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Advance."
       },
       {
         "id": "jpn_e07_s4",
@@ -47082,7 +49929,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Nue Raijin Dart",
+        "nameEn": "Nue Raijin Dart",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +15 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -47113,7 +49963,9 @@
       "hp": 71,
       "dodge": 10,
       "prot": 33,
-      "spd": 3
+      "spd": 3,
+      "acc": 1,
+      "crit": 2
     },
     "res": {
       "stun": 82,
@@ -47156,7 +50008,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Tsuchigumo Hyakki Bash",
+        "nameEn": "Tsuchigumo Hyakki Bash",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +8 Stress, Stun."
       },
       {
         "id": "jpn_e08_s2",
@@ -47189,11 +50044,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Tsuchigumo Onibi Lunge",
+        "nameEn": "Tsuchigumo Onibi Lunge",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +10 Stress, PROT% -15."
       },
       {
         "id": "jpn_e08_s3",
-        "name": "巨躯冲锋",
+        "name": "骷髅铁甲·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -47222,7 +50080,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Tsuchigumo Raijin Charge",
+        "nameEn": "Tsuchigumo Raijin Charge",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Advance."
       },
       {
         "id": "jpn_e08_s4",
@@ -47263,7 +50124,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Tsuchigumo Kagura Barrage",
+        "nameEn": "Tsuchigumo Kagura Barrage",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +15 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -47293,8 +50157,9 @@
     "stats": {
       "hp": 71,
       "dodge": 9,
-      "prot": 33,
-      "spd": 2
+      "prot": 34,
+      "spd": 2,
+      "maxHp": 31
     },
     "res": {
       "stun": 83,
@@ -47337,7 +50202,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Ushi-Oni Onibi Slash",
+        "nameEn": "Ushi-Oni Onibi Slash",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +8 Stress, Stun."
       },
       {
         "id": "jpn_e09_s2",
@@ -47370,11 +50238,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Ushi-Oni Raijin Cleave",
+        "nameEn": "Ushi-Oni Raijin Cleave",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +10 Stress, PROT% -15."
       },
       {
         "id": "jpn_e09_s3",
-        "name": "巨躯冲锋",
+        "name": "狐影青铜·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -47403,7 +50274,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Ushi-Oni Kagura Retreat",
+        "nameEn": "Ushi-Oni Kagura Retreat",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Advance."
       },
       {
         "id": "jpn_e09_s4",
@@ -47444,7 +50318,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Ushi-Oni Nightparade Shot",
+        "nameEn": "Ushi-Oni Nightparade Shot",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +15 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -47514,7 +50391,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Wanyudo Raijin Shot",
+        "nameEn": "Wanyudo Raijin Shot",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +5 Stress, Burn 3/T (3T)."
       },
       {
         "id": "jpn_e10_s2",
@@ -47553,11 +50433,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Wanyudo Kagura Spear",
+        "nameEn": "Wanyudo Kagura Spear",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +8 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "jpn_e10_s3",
-        "name": "余烬跃迁",
+        "name": "业火双轮·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -47589,7 +50472,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Wanyudo Nightparade Tackle",
+        "nameEn": "Wanyudo Nightparade Tackle",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "jpn_e10_s4",
@@ -47627,7 +50513,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Wanyudo Phantom Gaze",
+        "nameEn": "Wanyudo Phantom Gaze",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +12 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -47670,7 +50559,7 @@
     "skills": [
       {
         "id": "jpn_e11_s1",
-        "name": "黄泉撼地重砸",
+        "name": "狐影沉船·黄泉撼地重砸",
         "type": "melee",
         "fromRanks": [
           1,
@@ -47700,11 +50589,14 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Umibozu Kagura Lunge",
+        "nameEn": "Umibozu Kagura Lunge",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +8 Stress, Stun."
       },
       {
         "id": "jpn_e11_s2",
-        "name": "逢魔泰山压顶",
+        "name": "沉船巨影·逢魔泰山压顶",
         "type": "melee",
         "fromRanks": [
           1,
@@ -47733,11 +50625,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Umibozu Nightparade Strike",
+        "nameEn": "Umibozu Nightparade Strike",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +10 Stress, PROT% -15."
       },
       {
         "id": "jpn_e11_s3",
-        "name": "巨躯冲锋",
+        "name": "夜行沉船·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -47766,7 +50661,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Umibozu Phantom Ambush",
+        "nameEn": "Umibozu Phantom Ambush",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Advance."
       },
       {
         "id": "jpn_e11_s4",
@@ -47807,7 +50705,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Umibozu Yomi Bolt",
+        "nameEn": "Umibozu Yomi Bolt",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +15 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -47879,7 +50780,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Nurarihyon Nightparade Shackle",
+        "nameEn": "Nurarihyon Nightparade Shackle",
+        "descEn": "Targets all ranks: 3-5 DMG, +25 Stress, ACC -8."
       },
       {
         "id": "jpn_e12_s2",
@@ -47910,11 +50814,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Nurarihyon Phantom Hex",
+        "nameEn": "Nurarihyon Phantom Hex",
+        "descEn": "Sweeps all ranks: 3-4 DMG, +16 Stress, Torch -8."
       },
       {
         "id": "jpn_e12_s3",
-        "name": "惶恐退避",
+        "name": "百鬼夜行·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -47938,7 +50845,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Nurarihyon Yomi Pounce",
+        "nameEn": "Nurarihyon Yomi Pounce",
+        "descEn": "Targets Rank 1/2: 3-5 DMG, +10 Stress, Retreat."
       },
       {
         "id": "jpn_e12_s4",
@@ -47974,7 +50884,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "令目标陷入疯狂并强制打乱站位。"
+        "desc": "令目标陷入疯狂并强制打乱站位。",
+        "en_name": "Nurarihyon Foxfire Miasma",
+        "nameEn": "Nurarihyon Foxfire Miasma",
+        "descEn": "Targets all ranks: 3-5 DMG, +22 Stress, Mark."
       }
     ]
   },
@@ -48017,7 +50930,7 @@
     "skills": [
       {
         "id": "jpn_e13_s1",
-        "name": "居合业火灼烧",
+        "name": "夜行焦狱·居合业火灼烧",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -48045,11 +50958,14 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Kasha Phantom Spear",
+        "nameEn": "Kasha Phantom Spear",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +5 Stress, Burn 3/T (3T)."
       },
       {
         "id": "jpn_e13_s2",
-        "name": "血樱焦狱火浪",
+        "name": "焦狱骷髅·血樱焦狱火浪",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -48084,11 +51000,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Kasha Yomi Dart",
+        "nameEn": "Kasha Yomi Dart",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +8 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "jpn_e13_s3",
-        "name": "余烬跃迁",
+        "name": "妖炎焦狱·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -48120,7 +51039,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Kasha Foxfire Shift",
+        "nameEn": "Kasha Foxfire Shift",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "jpn_e13_s4",
@@ -48158,7 +51080,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Kasha Hyakki Volley",
+        "nameEn": "Kasha Hyakki Volley",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +12 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -48232,7 +51157,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Komainu Yomi Strike",
+        "nameEn": "Komainu Yomi Strike",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +8 Stress, Stun."
       },
       {
         "id": "jpn_e14_s2",
@@ -48265,11 +51193,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Komainu Foxfire Slash",
+        "nameEn": "Komainu Foxfire Slash",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +10 Stress, PROT% -15."
       },
       {
         "id": "jpn_e14_s3",
-        "name": "巨躯冲锋",
+        "name": "紫符诅咒·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -48298,7 +51229,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Komainu Hyakki Feint",
+        "nameEn": "Komainu Hyakki Feint",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Advance."
       },
       {
         "id": "jpn_e14_s4",
@@ -48339,7 +51273,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Komainu Onibi Lance",
+        "nameEn": "Komainu Onibi Lance",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +15 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -48415,7 +51352,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "撕咬目标吸取 55% 生命并造成流血。"
+        "desc": "撕咬目标吸取 55% 生命并造成流血。",
+        "en_name": "Namahage Foxfire Rend",
+        "nameEn": "Namahage Foxfire Rend",
+        "descEn": "Targets Rank 1/2/3: 8-11 DMG, +6 Stress, Bleed 3/T (3T)."
       },
       {
         "id": "jpn_e15_s2",
@@ -48450,11 +51390,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "猎杀中后排目标并施加血腥标记。"
+        "desc": "猎杀中后排目标并施加血腥标记。",
+        "en_name": "Namahage Hyakki Shot",
+        "nameEn": "Namahage Hyakki Shot",
+        "descEn": "Targets Rank 2/3/4: 6-9 DMG, +8 Stress, Mark."
       },
       {
         "id": "jpn_e15_s3",
-        "name": "血雾潜袭",
+        "name": "鬼火血刃·血雾潜袭",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -48484,7 +51427,10 @@
         ],
         "cooldown": 0,
         "weight": 25,
-        "desc": "在暗影中调整站位并吞噬微弱火光。"
+        "desc": "在暗影中调整站位并吞噬微弱火光。",
+        "en_name": "Namahage Onibi Sweep",
+        "nameEn": "Namahage Onibi Sweep",
+        "descEn": "Targets all ranks: 4-7 DMG, +8 Stress, Advance, Torch -6."
       },
       {
         "id": "jpn_e15_s4",
@@ -48522,7 +51468,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "对全体英雄释放血雾吸取生命并附加流血。"
+        "desc": "对全体英雄释放血雾吸取生命并附加流血。",
+        "en_name": "Namahage Raijin Dart",
+        "nameEn": "Namahage Raijin Dart",
+        "descEn": "Sweeps all ranks: 3-6 DMG, +12 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -48602,7 +51551,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以妖炎神威重创前排英雄并附加持续异常。"
+        "desc": "以妖炎神威重创前排英雄并附加持续异常。",
+        "en_name": "Yamata-no-Orochi Hyakki Bash",
+        "nameEn": "Yamata-no-Orochi Hyakki Bash",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +8 Stress, Bleed 4/T (3T)."
       },
       {
         "id": "jpn_b01_s2",
@@ -48641,7 +51593,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的神隐范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的神隐范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Yamata-no-Orochi Onibi Gaze",
+        "nameEn": "Yamata-no-Orochi Onibi Gaze",
+        "descEn": "Targets all ranks: 6-8 DMG, +12 Stress, ACC -10."
       },
       {
         "id": "jpn_b01_s3",
@@ -48677,7 +51632,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的血樱凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的血樱凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Yamata-no-Orochi Raijin Strike",
+        "nameEn": "Yamata-no-Orochi Raijin Strike",
+        "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
       },
       {
         "id": "jpn_b01_s4",
@@ -48722,11 +51680,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Yamata-no-Orochi Kagura Rally",
+        "nameEn": "Yamata-no-Orochi Kagura Rally",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "jpn_b01_s5",
-        "name": "【二阶段】妖炎灭世降临",
+        "name": "八岐大蛇·百鬼夜嚎",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -48743,32 +51704,29 @@
         "targetScope": "all",
         "acc": 96,
         "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 20,
+        "stress": 19,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "torchDelta",
+            "val": -12
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "acc",
+            "val": -8,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "en_name": "Yamata-no-Orochi's Hyakki Howl",
+        "nameEn": "Yamata-no-Orochi's Hyakki Howl",
+        "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
       }
     ],
     "passive": {
@@ -48853,7 +51811,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以逢魔神威重创前排英雄并附加持续异常。"
+        "desc": "以逢魔神威重创前排英雄并附加持续异常。",
+        "en_name": "Shuten-Doji Onibi Slash",
+        "nameEn": "Shuten-Doji Onibi Slash",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +8 Stress, Bleed 4/T (3T), PROT% -15."
       },
       {
         "id": "jpn_b02_s2",
@@ -48892,7 +51853,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的百鬼范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的百鬼范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Shuten-Doji Raijin Bolt",
+        "nameEn": "Shuten-Doji Raijin Bolt",
+        "descEn": "Targets all ranks: 6-8 DMG, +12 Stress, ACC -10."
       },
       {
         "id": "jpn_b02_s3",
@@ -48928,7 +51892,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的黄泉凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的黄泉凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Shuten-Doji Kagura Rend",
+        "nameEn": "Shuten-Doji Kagura Rend",
+        "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
       },
       {
         "id": "jpn_b02_s4",
@@ -48973,11 +51940,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Shuten-Doji Nightparade Rite",
+        "nameEn": "Shuten-Doji Nightparade Rite",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "jpn_b02_s5",
-        "name": "【二阶段】逢魔灭世降临",
+        "name": "鬼王酒吞童子·黄泉斩魄",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -48993,33 +51963,32 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 9,
         "crit": 17,
-        "stress": 20,
+        "stress": 16,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
+            "type": "burn",
+            "dmg": 3,
             "dur": 3,
             "chance": 115
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "debuff",
+            "stat": "dodge",
+            "val": -9,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "en_name": "Shuten-Doji Oni-Emperor's Yomi Soul-Cleave",
+        "nameEn": "Shuten-Doji Oni-Emperor's Yomi Soul-Cleave",
+        "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
       }
     ],
     "passive": {
@@ -49102,7 +52071,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以神隐神威重创前排英雄并附加持续异常。"
+        "desc": "以神隐神威重创前排英雄并附加持续异常。",
+        "en_name": "Tamamo-no-Mae Raijin Maul",
+        "nameEn": "Tamamo-no-Mae Raijin Maul",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +8 Stress, Bleed 4/T (3T), PROT% -15."
       },
       {
         "id": "jpn_b03_s2",
@@ -49141,7 +52113,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的怨念范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的怨念范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Tamamo-no-Mae Kagura Spear",
+        "nameEn": "Tamamo-no-Mae Kagura Spear",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +12 Stress, ACC -10."
       },
       {
         "id": "jpn_b03_s3",
@@ -49178,7 +52153,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的妖炎凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的妖炎凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Tamamo-no-Mae Nightparade Bash",
+        "nameEn": "Tamamo-no-Mae Nightparade Bash",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +22 Stress, Mark, Torch -12."
       },
       {
         "id": "jpn_b03_s4",
@@ -49214,11 +52192,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "Tamamo-no-Mae Phantom Lunge",
+        "nameEn": "Tamamo-no-Mae Phantom Lunge",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +10 Stress."
       },
       {
         "id": "jpn_b03_s5",
-        "name": "【二阶段】神隐灭世降临",
+        "name": "金毛九尾玉藻前·鬼火迷阵",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -49234,33 +52215,28 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 20,
+        "stress": 18,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "type": "move",
+            "delta": -1,
+            "chance": 100
           },
           {
             "type": "torchDelta",
-            "val": -15
+            "val": -8
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "en_name": "Tamamo-no-Mae's Onibi Vortex",
+        "nameEn": "Tamamo-no-Mae's Onibi Vortex",
+        "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
       }
     ],
     "passive": {
@@ -49344,7 +52320,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以黄泉神威重创前排英雄并附加持续异常。"
+        "desc": "以黄泉神威重创前排英雄并附加持续异常。",
+        "en_name": "Sutoku-Tenno Kagura Lunge",
+        "nameEn": "Sutoku-Tenno Kagura Lunge",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +8 Stress, Bleed 4/T (3T), PROT% -15."
       },
       {
         "id": "jpn_b04_s2",
@@ -49383,7 +52362,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的逢魔范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的逢魔范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Sutoku-Tenno Nightparade Volley",
+        "nameEn": "Sutoku-Tenno Nightparade Volley",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +12 Stress, ACC -10."
       },
       {
         "id": "jpn_b04_s3",
@@ -49420,7 +52402,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的怨念凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的怨念凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Sutoku-Tenno Phantom Slash",
+        "nameEn": "Sutoku-Tenno Phantom Slash",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +22 Stress, Mark, Torch -12."
       },
       {
         "id": "jpn_b04_s4",
@@ -49456,11 +52441,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。"
+        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。",
+        "en_name": "Sutoku-Tenno Yomi Cleave",
+        "nameEn": "Sutoku-Tenno Yomi Cleave",
+        "descEn": "Targets all ranks: 11-15 DMG, +12 Stress."
       },
       {
         "id": "jpn_b04_s5",
-        "name": "【二阶段】黄泉灭世降临",
+        "name": "大怨灵崇德天皇大天狗·八岐天崩",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -49470,39 +52458,35 @@
         ],
         "targetRanks": [
           1,
-          2,
-          3,
-          4
+          2
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 8,
+        "dmgMax": 12,
         "crit": 17,
-        "stress": 20,
+        "stress": 14,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "stat": "prot",
+            "val": -10,
+            "dur": 2,
+            "chance": 110
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "move",
+            "delta": 1,
+            "chance": 95
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "en_name": "Sutoku-Tenno Great-Tengu's Orochi Sundering",
+        "nameEn": "Sutoku-Tenno Great-Tengu's Orochi Sundering",
+        "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
       }
     ],
     "passive": {
@@ -49553,7 +52537,7 @@
     "skills": [
       {
         "id": "jpn_b05_s1",
-        "name": "妖炎重击",
+        "name": "黄泉污秽·妖炎重击",
         "type": "melee",
         "fromRanks": [
           1,
@@ -49587,11 +52571,14 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以妖炎神威重创前排英雄并附加持续异常。"
+        "desc": "以妖炎神威重创前排英雄并附加持续异常。",
+        "en_name": "Izanami Nightparade Cleave",
+        "nameEn": "Izanami Nightparade Cleave",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +8 Stress, Bleed 4/T (3T), Mark."
       },
       {
         "id": "jpn_b05_s2",
-        "name": "神隐横扫",
+        "name": "夜行黄泉·神隐横扫",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -49626,11 +52613,14 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的神隐范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的神隐范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Izanami Phantom Lance",
+        "nameEn": "Izanami Phantom Lance",
+        "descEn": "Targets all ranks: 6-8 DMG, +12 Stress, ACC -10."
       },
       {
         "id": "jpn_b05_s3",
-        "name": "血樱威压",
+        "name": "黄泉污秽·血樱威压",
         "type": "stress",
         "fromRanks": [
           1,
@@ -49662,11 +52652,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的血樱凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的血樱凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Izanami Yomi Maul",
+        "nameEn": "Izanami Yomi Maul",
+        "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
       },
       {
         "id": "jpn_b05_s4",
-        "name": "妖炎神域祝祷",
+        "name": "妖炎黄泉·妖炎神域祝祷",
         "type": "buff",
         "fromRanks": [
           1,
@@ -49707,11 +52700,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Izanami Foxfire Pact",
+        "nameEn": "Izanami Foxfire Pact",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "jpn_b05_s5",
-        "name": "【二阶段】妖炎灭世降临",
+        "name": "黄泉污秽女王伊邪那美·九尾业炎",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -49720,8 +52716,6 @@
           4
         ],
         "targetRanks": [
-          1,
-          2,
           3,
           4
         ],
@@ -49730,30 +52724,28 @@
         "dmgMin": 7,
         "dmgMax": 11,
         "crit": 17,
-        "stress": 20,
+        "stress": 21,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "mark",
+            "dur": 2,
+            "chance": 115
           },
           {
             "type": "debuff",
             "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "val": -10,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "en_name": "Izanami Queen of Yomi's Kitsune Inferno",
+        "nameEn": "Izanami Queen of Yomi's Kitsune Inferno",
+        "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
       }
     ],
     "passive": {
@@ -49787,8 +52779,8 @@
     "sprite": "../assets/dd_monsters/japanese/jpn_b06.webp",
     "stats": {
       "hp": 102,
-      "dodge": 15,
-      "prot": 18,
+      "dodge": 14,
+      "prot": 19,
       "spd": 8
     },
     "res": {
@@ -49837,7 +52829,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以怨念神威重创前排英雄并附加持续异常。"
+        "desc": "以怨念神威重创前排英雄并附加持续异常。",
+        "en_name": "Corrupted Phantom Thrust",
+        "nameEn": "Corrupted Phantom Thrust",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +8 Stress, Bleed 4/T (3T), PROT% -15."
       },
       {
         "id": "jpn_b06_s2",
@@ -49876,7 +52871,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的黄泉范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的黄泉范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Corrupted Yomi Dart",
+        "nameEn": "Corrupted Yomi Dart",
+        "descEn": "Targets all ranks: 6-8 DMG, +12 Stress, ACC -10."
       },
       {
         "id": "jpn_b06_s3",
@@ -49912,7 +52910,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的神隐凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的神隐凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Corrupted Foxfire Lunge",
+        "nameEn": "Corrupted Foxfire Lunge",
+        "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
       },
       {
         "id": "jpn_b06_s4",
@@ -49951,11 +52952,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Corrupted Hyakki Ward",
+        "nameEn": "Corrupted Hyakki Ward",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "jpn_b06_s5",
-        "name": "【二阶段】怨念灭世降临",
+        "name": "堕落风暴神须佐之男·雷神天鼓",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -49969,35 +52973,34 @@
           3,
           4
         ],
-        "targetScope": "all",
+        "targetScope": "single",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
-        "crit": 17,
-        "stress": 20,
+        "dmgMin": 9,
+        "dmgMax": 14,
+        "crit": 23,
+        "stress": 17,
         "effects": [
           {
             "type": "bleed",
             "dmg": 4,
             "dur": 3,
-            "chance": 125
+            "chance": 120
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "prot",
+            "val": -8,
+            "dur": 2,
+            "chance": 100
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "en_name": "Corrupted Susanoo's Raijin Thunderclap",
+        "nameEn": "Corrupted Susanoo's Raijin Thunderclap",
+        "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
       }
     ],
     "passive": {
@@ -50084,7 +53087,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以黄泉神威重创前排英雄并附加持续异常。"
+        "desc": "以黄泉神威重创前排英雄并附加持续异常。",
+        "en_name": "Corrupted Yomi Strike",
+        "nameEn": "Corrupted Yomi Strike",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +8 Stress, Bleed 4/T (3T), PROT% -15."
       },
       {
         "id": "jpn_b07_s2",
@@ -50123,7 +53129,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的逢魔范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的逢魔范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Corrupted Foxfire Barrage",
+        "nameEn": "Corrupted Foxfire Barrage",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +12 Stress, ACC -10."
       },
       {
         "id": "jpn_b07_s3",
@@ -50160,7 +53169,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的怨念凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的怨念凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Corrupted Hyakki Cleave",
+        "nameEn": "Corrupted Hyakki Cleave",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +22 Stress, Mark, Torch -12."
       },
       {
         "id": "jpn_b07_s4",
@@ -50196,11 +53208,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。"
+        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。",
+        "en_name": "Corrupted Onibi Rend",
+        "nameEn": "Corrupted Onibi Rend",
+        "descEn": "Targets all ranks: 11-15 DMG, +12 Stress."
       },
       {
         "id": "jpn_b07_s5",
-        "name": "【二阶段】黄泉灭世降临",
+        "name": "黑日蚀天照大神·百鬼夜嚎",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -50217,32 +53232,29 @@
         "targetScope": "all",
         "acc": 96,
         "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 20,
+        "stress": 19,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "torchDelta",
+            "val": -12
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "acc",
+            "val": -8,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "en_name": "Corrupted Amaterasu's Hyakki Howl",
+        "nameEn": "Corrupted Amaterasu's Hyakki Howl",
+        "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
       }
     ],
     "passive": {
@@ -50292,7 +53304,7 @@
     "skills": [
       {
         "id": "jpn_b08_s1",
-        "name": "妖炎重击",
+        "name": "妖炎天鼓·妖炎重击",
         "type": "melee",
         "fromRanks": [
           1,
@@ -50327,11 +53339,14 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以妖炎神威重创前排英雄并附加持续异常。"
+        "desc": "以妖炎神威重创前排英雄并附加持续异常。",
+        "en_name": "Raijin Foxfire Rend",
+        "nameEn": "Raijin Foxfire Rend",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +8 Stress, Bleed 4/T (3T), PROT% -15."
       },
       {
         "id": "jpn_b08_s2",
-        "name": "神隐横扫",
+        "name": "天鼓雷神·神隐横扫",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -50366,11 +53381,14 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的神隐范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的神隐范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Raijin Hyakki Shot",
+        "nameEn": "Raijin Hyakki Shot",
+        "descEn": "Targets all ranks: 6-8 DMG, +12 Stress, ACC -10."
       },
       {
         "id": "jpn_b08_s3",
-        "name": "血樱威压",
+        "name": "鬼火天鼓·血樱威压",
         "type": "stress",
         "fromRanks": [
           1,
@@ -50402,11 +53420,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的血樱凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的血樱凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Raijin Onibi Thrust",
+        "nameEn": "Raijin Onibi Thrust",
+        "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
       },
       {
         "id": "jpn_b08_s4",
-        "name": "妖炎神域祝祷",
+        "name": "天鼓雷神·妖炎神域祝祷",
         "type": "buff",
         "fromRanks": [
           1,
@@ -50447,11 +53468,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Raijin Raijin Surge",
+        "nameEn": "Raijin Raijin Surge",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "jpn_b08_s5",
-        "name": "【二阶段】妖炎灭世降临",
+        "name": "天鼓雷神·黄泉斩魄",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -50467,33 +53491,32 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 9,
         "crit": 17,
-        "stress": 20,
+        "stress": 16,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
+            "type": "burn",
+            "dmg": 3,
             "dur": 3,
             "chance": 115
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "debuff",
+            "stat": "dodge",
+            "val": -9,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "en_name": "Raijin Thunder-Demon's Yomi Soul-Cleave",
+        "nameEn": "Raijin Thunder-Demon's Yomi Soul-Cleave",
+        "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
       }
     ],
     "passive": {
@@ -50576,7 +53599,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以血樱神威重创前排英雄并附加持续异常。"
+        "desc": "以血樱神威重创前排英雄并附加持续异常。",
+        "en_name": "Fujin Hyakki Bash",
+        "nameEn": "Fujin Hyakki Bash",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +8 Stress, Bleed 4/T (3T)."
       },
       {
         "id": "jpn_b09_s2",
@@ -50615,7 +53641,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的妖炎范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的妖炎范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Fujin Onibi Gaze",
+        "nameEn": "Fujin Onibi Gaze",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +12 Stress, ACC -10."
       },
       {
         "id": "jpn_b09_s3",
@@ -50652,7 +53681,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的居合凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的居合凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Fujin Raijin Strike",
+        "nameEn": "Fujin Raijin Strike",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +22 Stress, Mark, Torch -12."
       },
       {
         "id": "jpn_b09_s4",
@@ -50688,11 +53720,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。"
+        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。",
+        "en_name": "Fujin Kagura Slash",
+        "nameEn": "Fujin Kagura Slash",
+        "descEn": "Targets all ranks: 11-15 DMG, +12 Stress."
       },
       {
         "id": "jpn_b09_s5",
-        "name": "【二阶段】血樱灭世降临",
+        "name": "黑风袋风神·鬼火迷阵",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -50708,33 +53743,28 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 20,
+        "stress": 18,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "type": "move",
+            "delta": -1,
+            "chance": 100
           },
           {
             "type": "torchDelta",
-            "val": -15
+            "val": -8
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "en_name": "Fujin Wind-Demon's Onibi Vortex",
+        "nameEn": "Fujin Wind-Demon's Onibi Vortex",
+        "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
       }
     ],
     "passive": {
@@ -50819,7 +53849,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以居合神威重创前排英雄并附加持续异常。"
+        "desc": "以居合神威重创前排英雄并附加持续异常。",
+        "en_name": "Otakemaru Onibi Slash",
+        "nameEn": "Otakemaru Onibi Slash",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +8 Stress, Bleed 4/T (3T), PROT% -15."
       },
       {
         "id": "jpn_b10_s2",
@@ -50858,7 +53891,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的血樱范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的血樱范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Otakemaru Raijin Bolt",
+        "nameEn": "Otakemaru Raijin Bolt",
+        "descEn": "Targets all ranks: 6-8 DMG, +12 Stress, ACC -10."
       },
       {
         "id": "jpn_b10_s3",
@@ -50894,7 +53930,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的百鬼凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的百鬼凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Otakemaru Kagura Rend",
+        "nameEn": "Otakemaru Kagura Rend",
+        "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
       },
       {
         "id": "jpn_b10_s4",
@@ -50933,11 +53972,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Otakemaru Nightparade Rite",
+        "nameEn": "Otakemaru Nightparade Rite",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "jpn_b10_s5",
-        "name": "【二阶段】居合灭世降临",
+        "name": "三剑大鬼神大岳丸·八岐天崩",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -50947,39 +53989,35 @@
         ],
         "targetRanks": [
           1,
-          2,
-          3,
-          4
+          2
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 8,
+        "dmgMax": 12,
         "crit": 17,
-        "stress": 20,
+        "stress": 14,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "stat": "prot",
+            "val": -10,
+            "dur": 2,
+            "chance": 110
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "move",
+            "delta": 1,
+            "chance": 95
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "en_name": "Otakemaru Three-Sword Demon's Orochi Sundering",
+        "nameEn": "Otakemaru Three-Sword Demon's Orochi Sundering",
+        "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
       }
     ],
     "passive": {
@@ -51014,8 +54052,8 @@
     "sprite": "../assets/dd_monsters/sumerian/sum_01.webp",
     "stats": {
       "hp": 24,
-      "dodge": 10,
-      "prot": 12,
+      "dodge": 9,
+      "prot": 13,
       "spd": 4
     },
     "res": {
@@ -51055,7 +54093,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带青金持续伤害。"
+        "desc": "前排高伤重劈并附带青金持续伤害。",
+        "en_name": "Lamassu Gilded Maul",
+        "nameEn": "Lamassu Gilded Maul",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "sum_01_s2",
@@ -51086,11 +54127,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Lamassu Obelisk Thrust",
+        "nameEn": "Lamassu Obelisk Thrust",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "sum_01_s3",
-        "name": "狂怒突刺",
+        "name": "堕落翼牛·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -51115,7 +54159,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Lamassu Temple Tackle",
+        "nameEn": "Lamassu Temple Tackle",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -51185,7 +54232,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Pazuzu Obelisk Gaze",
+        "nameEn": "Pazuzu Obelisk Gaze",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +4 Stress, Burn 2/T (3T)."
       },
       {
         "id": "sum_02_s2",
@@ -51224,11 +54274,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Pazuzu Temple Blight",
+        "nameEn": "Pazuzu Temple Blight",
+        "descEn": "Targets Rank 1/2/3: 4-5 DMG, +6 Stress, Burn 2/T (3T), ACC -8."
       },
       {
         "id": "sum_02_s3",
-        "name": "余烬跃迁",
+        "name": "法老风暴·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -51260,7 +54313,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Pazuzu Pharaoh Ambush",
+        "nameEn": "Pazuzu Pharaoh Ambush",
+        "descEn": "Targets all ranks: 4-5 DMG, Advance, Burn 2/T (3T)."
       }
     ]
   },
@@ -51334,7 +54390,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Mushhushshu Temple Bolt",
+        "nameEn": "Mushhushshu Temple Bolt",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "sum_03_s2",
@@ -51373,11 +54432,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Mushhushshu Pharaoh Wither",
+        "nameEn": "Mushhushshu Pharaoh Wither",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +6 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "sum_03_s3",
-        "name": "毒牙退咬",
+        "name": "怒蛇龙穆·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -51407,7 +54469,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Mushhushshu Solar Pounce",
+        "nameEn": "Mushhushshu Solar Pounce",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -51437,7 +54502,8 @@
       "hp": 18,
       "dodge": 21,
       "prot": 5,
-      "spd": 7
+      "spd": 8,
+      "maxHp": 17
     },
     "res": {
       "stun": 30,
@@ -51475,7 +54541,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Anzu Pharaoh Spear",
+        "nameEn": "Anzu Pharaoh Spear",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "sum_04_s2",
@@ -51506,11 +54575,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Anzu Solar Dart",
+        "nameEn": "Anzu Solar Dart",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +5 Stress, Mark."
       },
       {
         "id": "sum_04_s3",
-        "name": "疾退射击",
+        "name": "烈阳雷霆·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -51535,7 +54607,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Anzu Ziggurat Shift",
+        "nameEn": "Anzu Ziggurat Shift",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -51603,7 +54678,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Girtablilu Solar Volley",
+        "nameEn": "Girtablilu Solar Volley",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "sum_05_s2",
@@ -51634,11 +54712,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Girtablilu Ziggurat Barrage",
+        "nameEn": "Girtablilu Ziggurat Barrage",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +5 Stress, Mark."
       },
       {
         "id": "sum_05_s3",
-        "name": "疾退射击",
+        "name": "天蝎弓手·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -51663,7 +54744,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Girtablilu Sandstorm Feint",
+        "nameEn": "Girtablilu Sandstorm Feint",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -51691,8 +54775,8 @@
     "sprite": "../assets/dd_monsters/sumerian/sum_06.webp",
     "stats": {
       "hp": 19,
-      "dodge": 15,
-      "prot": 8,
+      "dodge": 16,
+      "prot": 7,
       "spd": 8
     },
     "res": {
@@ -51739,7 +54823,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "将后排英雄强行拉至前排并施加标记。"
+        "desc": "将后排英雄强行拉至前排并施加标记。",
+        "en_name": "Gallu Ziggurat Lance",
+        "nameEn": "Gallu Ziggurat Lance",
+        "descEn": "Targets all ranks: 4-6 DMG, +8 Stress, Mark."
       },
       {
         "id": "sum_06_s2",
@@ -51777,11 +54864,14 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。"
+        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "en_name": "Gallu Sandstorm Snare",
+        "nameEn": "Gallu Sandstorm Snare",
+        "descEn": "Targets all ranks: 3-4 DMG, +10 Stress, Stun, SPD -4."
       },
       {
         "id": "sum_06_s3",
-        "name": "咒缚退步",
+        "name": "金字塔冥府·咒缚退步",
         "type": "reposition",
         "fromRanks": [
           1
@@ -51809,7 +54899,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "推开前排并退回中后排。"
+        "desc": "推开前排并退回中后排。",
+        "en_name": "Gallu Karmic Sweep",
+        "nameEn": "Gallu Karmic Sweep",
+        "descEn": "Targets Rank 1/2: 3-4 DMG, +6 Stress, Retreat."
       }
     ]
   },
@@ -51880,7 +54973,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Lamashtu Sandstorm Dart",
+        "nameEn": "Lamashtu Sandstorm Dart",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +4 Stress, Burn 2/T (3T)."
       },
       {
         "id": "sum_07_s2",
@@ -51919,11 +55015,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Lamashtu Karmic Corrupt",
+        "nameEn": "Lamashtu Karmic Corrupt",
+        "descEn": "Targets Rank 1/2/3: 4-5 DMG, +6 Stress, Burn 2/T (3T), ACC -8."
       },
       {
         "id": "sum_07_s3",
-        "name": "余烬跃迁",
+        "name": "噬婴女魔·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -51955,7 +55054,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Lamashtu Gilded Charge",
+        "nameEn": "Lamashtu Gilded Charge",
+        "descEn": "Targets all ranks: 4-5 DMG, Advance, Burn 2/T (3T)."
       }
     ]
   },
@@ -52024,7 +55126,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带天命持续伤害。"
+        "desc": "前排高伤重劈并附带天命持续伤害。",
+        "en_name": "Humbaba Karmic Slash",
+        "nameEn": "Humbaba Karmic Slash",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "sum_08_s2",
@@ -52055,11 +55160,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Humbaba Gilded Cleave",
+        "nameEn": "Humbaba Gilded Cleave",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "sum_08_s3",
-        "name": "狂怒突刺",
+        "name": "业火杉木·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -52084,7 +55192,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Humbaba Obelisk Retreat",
+        "nameEn": "Humbaba Obelisk Retreat",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -52114,7 +55225,9 @@
       "hp": 26,
       "dodge": 9,
       "prot": 12,
-      "spd": 5
+      "spd": 5,
+      "acc": 1,
+      "crit": 1
     },
     "res": {
       "stun": 47,
@@ -52153,7 +55266,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带风暴持续伤害。"
+        "desc": "前排高伤重劈并附带风暴持续伤害。",
+        "en_name": "Urmahlullu Gilded Maul",
+        "nameEn": "Urmahlullu Gilded Maul",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "sum_09_s2",
@@ -52184,11 +55300,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Urmahlullu Obelisk Thrust",
+        "nameEn": "Urmahlullu Obelisk Thrust",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "sum_09_s3",
-        "name": "狂怒突刺",
+        "name": "狮身人马·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -52213,7 +55332,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Urmahlullu Temple Tackle",
+        "nameEn": "Urmahlullu Temple Tackle",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -52244,7 +55366,8 @@
       "hp": 20,
       "dodge": 14,
       "prot": 8,
-      "spd": 6
+      "spd": 7,
+      "maxHp": 17
     },
     "res": {
       "stun": 34,
@@ -52286,7 +55409,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Asag Obelisk Gaze",
+        "nameEn": "Asag Obelisk Gaze",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "sum_10_s2",
@@ -52325,11 +55451,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Asag Temple Blight",
+        "nameEn": "Asag Temple Blight",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +6 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "sum_10_s3",
-        "name": "毒牙退咬",
+        "name": "法老熔岩·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -52359,7 +55488,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Asag Pharaoh Ambush",
+        "nameEn": "Asag Pharaoh Ambush",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -52430,7 +55562,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Ugallu Temple Bolt",
+        "nameEn": "Ugallu Temple Bolt",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +4 Stress, Burn 2/T (3T)."
       },
       {
         "id": "sum_11_s2",
@@ -52469,11 +55604,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Ugallu Pharaoh Wither",
+        "nameEn": "Ugallu Pharaoh Wither",
+        "descEn": "Targets Rank 1/2/3: 4-5 DMG, +6 Stress, Burn 2/T (3T), ACC -8."
       },
       {
         "id": "sum_11_s3",
-        "name": "余烬跃迁",
+        "name": "风暴狮魔·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -52505,7 +55643,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Ugallu Solar Pounce",
+        "nameEn": "Ugallu Solar Pounce",
+        "descEn": "Targets all ranks: 4-5 DMG, Advance, Burn 2/T (3T)."
       }
     ]
   },
@@ -52576,7 +55717,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Kulullu Pharaoh Thrust",
+        "nameEn": "Kulullu Pharaoh Thrust",
+        "descEn": "Targets Rank 1/2: 6-7 DMG, Stun."
       },
       {
         "id": "sum_12_s2",
@@ -52613,11 +55757,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Kulullu Solar Surge",
+        "nameEn": "Kulullu Solar Surge",
+        "descEn": "Supports an ally: PROT% +12."
       },
       {
         "id": "sum_12_s3",
-        "name": "盾阵前压",
+        "name": "烈阳巴比·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -52647,7 +55794,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Kulullu Ziggurat Shift",
+        "nameEn": "Kulullu Ziggurat Shift",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Advance, PROT% +10."
       }
     ]
   },
@@ -52716,7 +55866,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带通天塔持续伤害。"
+        "desc": "前排高伤重劈并附带通天塔持续伤害。",
+        "en_name": "Kusarikku Solar Strike",
+        "nameEn": "Kusarikku Solar Strike",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "sum_13_s2",
@@ -52747,11 +55900,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Kusarikku Ziggurat Slash",
+        "nameEn": "Kusarikku Ziggurat Slash",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "sum_13_s3",
-        "name": "狂怒突刺",
+        "name": "楔形锤牛·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -52776,7 +55932,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Kusarikku Sandstorm Feint",
+        "nameEn": "Kusarikku Sandstorm Feint",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -52849,7 +56008,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Lilu Ziggurat Hex",
+        "nameEn": "Lilu Ziggurat Hex",
+        "descEn": "Targets all ranks: 2-4 DMG, +16 Stress, ACC -8."
       },
       {
         "id": "sum_14_s2",
@@ -52880,11 +56042,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Lilu Sandstorm Maul",
+        "nameEn": "Lilu Sandstorm Maul",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +9 Stress, Torch -8."
       },
       {
         "id": "sum_14_s3",
-        "name": "惶恐退避",
+        "name": "金字塔荒漠·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -52908,7 +56073,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Lilu Karmic Sweep",
+        "nameEn": "Lilu Karmic Sweep",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +8 Stress, Retreat."
       }
     ]
   },
@@ -52952,7 +56120,7 @@
     "skills": [
       {
         "id": "sum_15_s1",
-        "name": "通天塔裂颅猛劈",
+        "name": "陶面冥魂·通天塔裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -52978,11 +56146,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带通天塔持续伤害。"
+        "desc": "前排高伤重劈并附带通天塔持续伤害。",
+        "en_name": "Utukku Sandstorm Bash",
+        "nameEn": "Utukku Sandstorm Bash",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "sum_15_s2",
-        "name": "风暴顺势横斩",
+        "name": "金字塔陶面·风暴顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -53009,11 +56180,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Utukku Karmic Lunge",
+        "nameEn": "Utukku Karmic Lunge",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "sum_15_s3",
-        "name": "狂怒突刺",
+        "name": "陶面冥魂·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -53038,7 +56212,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Utukku Gilded Charge",
+        "nameEn": "Utukku Gilded Charge",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -53069,7 +56246,8 @@
       "hp": 20,
       "dodge": 21,
       "prot": 5,
-      "spd": 7
+      "spd": 8,
+      "maxHp": 17
     },
     "res": {
       "stun": 35,
@@ -53110,7 +56288,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Rabisu Karmic Slash",
+        "nameEn": "Rabisu Karmic Slash",
+        "descEn": "Targets Rank 1/2/3: 6-7 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "sum_16_s2",
@@ -53145,11 +56326,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Rabisu Gilded Feint",
+        "nameEn": "Rabisu Gilded Feint",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +4 Stress, Advance."
       },
       {
         "id": "sum_16_s3",
-        "name": "影步后撤",
+        "name": "业火暗影·影步后撤",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -53179,7 +56363,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Rabisu Obelisk Retreat",
+        "nameEn": "Rabisu Obelisk Retreat",
+        "descEn": "Targets Rank 1/2: 4-5 DMG, Retreat, DODGE +12."
       }
     ]
   },
@@ -53248,7 +56435,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带沙蚀持续伤害。"
+        "desc": "前排高伤重劈并附带沙蚀持续伤害。",
+        "en_name": "Uridimmu Gilded Maul",
+        "nameEn": "Uridimmu Gilded Maul",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "sum_17_s2",
@@ -53279,11 +56469,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Uridimmu Obelisk Thrust",
+        "nameEn": "Uridimmu Obelisk Thrust",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "sum_17_s3",
-        "name": "狂怒突刺",
+        "name": "狂狮矛兵·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -53308,7 +56501,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Uridimmu Temple Tackle",
+        "nameEn": "Uridimmu Temple Tackle",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -53337,8 +56533,8 @@
     "sprite": "../assets/dd_monsters/sumerian/sum_18.webp",
     "stats": {
       "hp": 20,
-      "dodge": 17,
-      "prot": 8,
+      "dodge": 18,
+      "prot": 7,
       "spd": 7
     },
     "res": {
@@ -53352,7 +56548,7 @@
     "skills": [
       {
         "id": "sum_18_s1",
-        "name": "通天塔剧毒喷吐",
+        "name": "业火太古·通天塔剧毒喷吐",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -53381,11 +56577,14 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Bashmu Obelisk Gaze",
+        "nameEn": "Bashmu Obelisk Gaze",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "sum_18_s2",
-        "name": "风暴瘟疫瘴气",
+        "name": "太古角蛇·风暴瘟疫瘴气",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -53420,11 +56619,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Bashmu Temple Blight",
+        "nameEn": "Bashmu Temple Blight",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +6 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "sum_18_s3",
-        "name": "毒牙退咬",
+        "name": "法老太古·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -53454,7 +56656,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Bashmu Pharaoh Ambush",
+        "nameEn": "Bashmu Pharaoh Ambush",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -53523,7 +56728,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带沙蚀持续伤害。"
+        "desc": "前排高伤重劈并附带沙蚀持续伤害。",
+        "en_name": "Usumgallu Temple Cleave",
+        "nameEn": "Usumgallu Temple Cleave",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "sum_19_s2",
@@ -53554,11 +56762,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Usumgallu Pharaoh Rend",
+        "nameEn": "Usumgallu Pharaoh Rend",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "sum_19_s3",
-        "name": "狂怒突刺",
+        "name": "原始巨龙·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -53583,7 +56794,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Usumgallu Solar Pounce",
+        "nameEn": "Usumgallu Solar Pounce",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -53655,7 +56869,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Lahmu Pharaoh Thrust",
+        "nameEn": "Lahmu Pharaoh Thrust",
+        "descEn": "Targets Rank 1/2: 6-7 DMG, Stun."
       },
       {
         "id": "sum_20_s2",
@@ -53692,11 +56909,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Lahmu Solar Surge",
+        "nameEn": "Lahmu Solar Surge",
+        "descEn": "Supports an ally: PROT% +12."
       },
       {
         "id": "sum_20_s3",
-        "name": "盾阵前压",
+        "name": "烈阳泥塑·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -53726,7 +56946,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Lahmu Ziggurat Shift",
+        "nameEn": "Lahmu Ziggurat Shift",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Advance, PROT% +10."
       }
     ]
   },
@@ -53757,7 +56980,9 @@
       "hp": 24,
       "dodge": 9,
       "prot": 12,
-      "spd": 5
+      "spd": 5,
+      "acc": 1,
+      "crit": 1
     },
     "res": {
       "stun": 42,
@@ -53770,7 +56995,7 @@
     "skills": [
       {
         "id": "sum_21_s1",
-        "name": "通天塔裂颅猛劈",
+        "name": "干渴裹尸·通天塔裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -53796,11 +57021,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带通天塔持续伤害。"
+        "desc": "前排高伤重劈并附带通天塔持续伤害。",
+        "en_name": "Edimmu Solar Strike",
+        "nameEn": "Edimmu Solar Strike",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "sum_21_s2",
-        "name": "风暴顺势横斩",
+        "name": "烈阳干渴·风暴顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -53827,11 +57055,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Edimmu Ziggurat Slash",
+        "nameEn": "Edimmu Ziggurat Slash",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "sum_21_s3",
-        "name": "狂怒突刺",
+        "name": "干渴裹尸·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -53856,7 +57087,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Edimmu Sandstorm Feint",
+        "nameEn": "Edimmu Sandstorm Feint",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -53885,7 +57119,8 @@
       "hp": 24,
       "dodge": 10,
       "prot": 12,
-      "spd": 5
+      "spd": 6,
+      "maxHp": 17
     },
     "res": {
       "stun": 43,
@@ -53898,7 +57133,7 @@
     "skills": [
       {
         "id": "sum_22_s1",
-        "name": "通天塔裂颅猛劈",
+        "name": "烈阳无面·通天塔裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -53924,11 +57159,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带通天塔持续伤害。"
+        "desc": "前排高伤重劈并附带通天塔持续伤害。",
+        "en_name": "Alu Ziggurat Rend",
+        "nameEn": "Alu Ziggurat Rend",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "sum_22_s2",
-        "name": "风暴顺势横斩",
+        "name": "无面冥魔·风暴顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -53955,11 +57193,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Alu Sandstorm Maul",
+        "nameEn": "Alu Sandstorm Maul",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "sum_22_s3",
-        "name": "狂怒突刺",
+        "name": "金字塔无面·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -53984,7 +57225,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Alu Karmic Sweep",
+        "nameEn": "Alu Karmic Sweep",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -54055,7 +57299,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Namtar Sandstorm Chant",
+        "nameEn": "Namtar Sandstorm Chant",
+        "descEn": "Targets all ranks: 2-4 DMG, +16 Stress, ACC -8."
       },
       {
         "id": "sum_23_s2",
@@ -54086,11 +57333,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Namtar Karmic Lunge",
+        "nameEn": "Namtar Karmic Lunge",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +9 Stress, Torch -8."
       },
       {
         "id": "sum_23_s3",
-        "name": "惶恐退避",
+        "name": "瘟疫传令·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -54114,7 +57364,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Namtar Gilded Charge",
+        "nameEn": "Namtar Gilded Charge",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +8 Stress, Retreat."
       }
     ]
   },
@@ -54187,7 +57440,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Gugalanna Karmic Slash",
+        "nameEn": "Gugalanna Karmic Slash",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +6 Stress, Stun."
       },
       {
         "id": "sum_24_s2",
@@ -54220,11 +57476,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Gugalanna Gilded Cleave",
+        "nameEn": "Gugalanna Gilded Cleave",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +8 Stress, PROT% -15."
       },
       {
         "id": "sum_24_s3",
-        "name": "巨躯冲锋",
+        "name": "业火天之·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -54253,7 +57512,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Gugalanna Obelisk Retreat",
+        "nameEn": "Gugalanna Obelisk Retreat",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, Advance."
       }
     ]
   },
@@ -54323,7 +57585,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Suhurmashu Gilded Shot",
+        "nameEn": "Suhurmashu Gilded Shot",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +4 Stress, Burn 2/T (3T)."
       },
       {
         "id": "sum_25_s2",
@@ -54362,11 +57627,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Suhurmashu Obelisk Miasma",
+        "nameEn": "Suhurmashu Obelisk Miasma",
+        "descEn": "Targets Rank 1/2/3: 4-5 DMG, +6 Stress, Burn 2/T (3T), ACC -8."
       },
       {
         "id": "sum_25_s3",
-        "name": "余烬跃迁",
+        "name": "摩羯鱼羊·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -54398,7 +57666,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Suhurmashu Temple Tackle",
+        "nameEn": "Suhurmashu Temple Tackle",
+        "descEn": "Targets all ranks: 4-5 DMG, Advance, Burn 2/T (3T)."
       }
     ]
   },
@@ -54442,7 +57713,7 @@
     "skills": [
       {
         "id": "sum_e01_s1",
-        "name": "楔形重盾猛击",
+        "name": "业火青金·楔形重盾猛击",
         "type": "melee",
         "fromRanks": [
           1,
@@ -54471,11 +57742,14 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Lamassu Obelisk Lunge",
+        "nameEn": "Lamassu Obelisk Lunge",
+        "descEn": "Targets Rank 1/2: 8-11 DMG, Stun."
       },
       {
         "id": "sum_e01_s2",
-        "name": "沙蚀铁壁守护",
+        "name": "青金石翼·沙蚀铁壁守护",
         "type": "buff",
         "fromRanks": [
           1,
@@ -54508,11 +57782,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Lamassu Temple Ward",
+        "nameEn": "Lamassu Temple Ward",
+        "descEn": "Supports an ally: PROT% +18."
       },
       {
         "id": "sum_e01_s3",
-        "name": "盾阵前压",
+        "name": "法老青金·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -54542,7 +57819,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Lamassu Pharaoh Ambush",
+        "nameEn": "Lamassu Pharaoh Ambush",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Advance, PROT% +10."
       },
       {
         "id": "sum_e01_s4",
@@ -54577,7 +57857,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "横扫前排双目标并开启反击姿态。"
+        "desc": "横扫前排双目标并开启反击姿态。",
+        "en_name": "Lamassu Solar Cleave",
+        "nameEn": "Lamassu Solar Cleave",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, +5 Stress, Blight 3/T (3T)."
       }
     ]
   },
@@ -54650,7 +57933,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Pazuzu Temple Bolt",
+        "nameEn": "Pazuzu Temple Bolt",
+        "descEn": "Targets all ranks: 6-9 DMG, Blight 3/T (3T)."
       },
       {
         "id": "sum_e02_s2",
@@ -54689,11 +57975,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Pazuzu Pharaoh Lance",
+        "nameEn": "Pazuzu Pharaoh Lance",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +6 Stress, Blight 3/T (3T), DODGE -8."
       },
       {
         "id": "sum_e02_s3",
-        "name": "毒牙退咬",
+        "name": "四翼铁冠·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -54723,7 +58012,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Pazuzu Solar Pounce",
+        "nameEn": "Pazuzu Solar Pounce",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Retreat, Blight 3/T (3T)."
       },
       {
         "id": "sum_e02_s4",
@@ -54764,7 +58056,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "腐蚀全体英雄护甲并施加剧烈枯萎。"
+        "desc": "腐蚀全体英雄护甲并施加剧烈枯萎。",
+        "en_name": "Pazuzu Ziggurat Spear",
+        "nameEn": "Pazuzu Ziggurat Spear",
+        "descEn": "Sweeps all ranks: 5-6 DMG, +8 Stress, Blight 3/T (3T), PROT% -12."
       }
     ]
   },
@@ -54809,7 +58104,7 @@
     "skills": [
       {
         "id": "sum_e03_s1",
-        "name": "通天塔剧毒喷吐",
+        "name": "法老重甲·通天塔剧毒喷吐",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -54838,11 +58133,14 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Mushhushshu Pharaoh Spear",
+        "nameEn": "Mushhushshu Pharaoh Spear",
+        "descEn": "Targets all ranks: 6-9 DMG, Blight 3/T (3T)."
       },
       {
         "id": "sum_e03_s2",
-        "name": "风暴瘟疫瘴气",
+        "name": "重甲酸毒·风暴瘟疫瘴气",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -54877,11 +58175,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Mushhushshu Solar Dart",
+        "nameEn": "Mushhushshu Solar Dart",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +6 Stress, Blight 3/T (3T), DODGE -8."
       },
       {
         "id": "sum_e03_s3",
-        "name": "毒牙退咬",
+        "name": "烈阳重甲·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -54911,7 +58212,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Mushhushshu Ziggurat Shift",
+        "nameEn": "Mushhushshu Ziggurat Shift",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Retreat, Blight 3/T (3T)."
       },
       {
         "id": "sum_e03_s4",
@@ -54952,7 +58256,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "腐蚀全体英雄护甲并施加剧烈枯萎。"
+        "desc": "腐蚀全体英雄护甲并施加剧烈枯萎。",
+        "en_name": "Mushhushshu Sandstorm Volley",
+        "nameEn": "Mushhushshu Sandstorm Volley",
+        "descEn": "Sweeps all ranks: 5-6 DMG, +8 Stress, Blight 3/T (3T), PROT% -12."
       }
     ]
   },
@@ -55021,7 +58328,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Anzu Solar Volley",
+        "nameEn": "Anzu Solar Volley",
+        "descEn": "Targets Rank 2/3/4: 8-11 DMG."
       },
       {
         "id": "sum_e04_s2",
@@ -55052,11 +58362,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Anzu Ziggurat Barrage",
+        "nameEn": "Anzu Ziggurat Barrage",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG, +5 Stress, Mark."
       },
       {
         "id": "sum_e04_s3",
-        "name": "疾退射击",
+        "name": "天命石板·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -55081,7 +58394,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Anzu Sandstorm Feint",
+        "nameEn": "Anzu Sandstorm Feint",
+        "descEn": "Targets Rank 1/2/3: 4-6 DMG, Retreat."
       },
       {
         "id": "sum_e04_s4",
@@ -55118,7 +58434,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "贯穿任意站位的破甲狙击，附带重度流血。"
+        "desc": "贯穿任意站位的破甲狙击，附带重度流血。",
+        "en_name": "Anzu Karmic Lance",
+        "nameEn": "Anzu Karmic Lance",
+        "descEn": "Targets all ranks: 9-13 DMG, +8 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -55186,7 +58505,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Girtablilu Ziggurat Lance",
+        "nameEn": "Girtablilu Ziggurat Lance",
+        "descEn": "Targets Rank 2/3/4: 8-11 DMG."
       },
       {
         "id": "sum_e05_s2",
@@ -55217,11 +58539,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Girtablilu Sandstorm Shot",
+        "nameEn": "Girtablilu Sandstorm Shot",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG, +5 Stress, Mark."
       },
       {
         "id": "sum_e05_s3",
-        "name": "疾退射击",
+        "name": "金字塔青金·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -55246,7 +58571,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Girtablilu Karmic Sweep",
+        "nameEn": "Girtablilu Karmic Sweep",
+        "descEn": "Targets Rank 1/2/3: 4-6 DMG, Retreat."
       },
       {
         "id": "sum_e05_s4",
@@ -55283,7 +58611,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "贯穿任意站位的破甲狙击，附带重度流血。"
+        "desc": "贯穿任意站位的破甲狙击，附带重度流血。",
+        "en_name": "Girtablilu Gilded Dart",
+        "nameEn": "Girtablilu Gilded Dart",
+        "descEn": "Targets all ranks: 9-13 DMG, +8 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -55353,7 +58684,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Gallu Sandstorm Dart",
+        "nameEn": "Gallu Sandstorm Dart",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +4 Stress, Burn 3/T (3T)."
       },
       {
         "id": "sum_e06_s2",
@@ -55392,11 +58726,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Gallu Karmic Gaze",
+        "nameEn": "Gallu Karmic Gaze",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +6 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "sum_e06_s3",
-        "name": "余烬跃迁",
+        "name": "冥府炎链·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -55428,7 +58765,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Gallu Gilded Charge",
+        "nameEn": "Gallu Gilded Charge",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "sum_e06_s4",
@@ -55466,7 +58806,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Gallu Obelisk Barrage",
+        "nameEn": "Gallu Obelisk Barrage",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +10 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -55511,7 +58854,7 @@
     "skills": [
       {
         "id": "sum_e07_s1",
-        "name": "通天塔剧毒喷吐",
+        "name": "金字塔双蛇·通天塔剧毒喷吐",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -55540,11 +58883,14 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Lamashtu Karmic Barrage",
+        "nameEn": "Lamashtu Karmic Barrage",
+        "descEn": "Targets all ranks: 6-9 DMG, Blight 3/T (3T)."
       },
       {
         "id": "sum_e07_s2",
-        "name": "风暴瘟疫瘴气",
+        "name": "双蛇狮母·风暴瘟疫瘴气",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -55579,11 +58925,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Lamashtu Gilded Bolt",
+        "nameEn": "Lamashtu Gilded Bolt",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +6 Stress, Blight 3/T (3T), DODGE -8."
       },
       {
         "id": "sum_e07_s3",
-        "name": "毒牙退咬",
+        "name": "业火双蛇·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -55613,7 +58962,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Lamashtu Obelisk Retreat",
+        "nameEn": "Lamashtu Obelisk Retreat",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Retreat, Blight 3/T (3T)."
       },
       {
         "id": "sum_e07_s4",
@@ -55654,7 +59006,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "腐蚀全体英雄护甲并施加剧烈枯萎。"
+        "desc": "腐蚀全体英雄护甲并施加剧烈枯萎。",
+        "en_name": "Lamashtu Temple Shot",
+        "nameEn": "Lamashtu Temple Shot",
+        "descEn": "Sweeps all ranks: 5-6 DMG, +8 Stress, Blight 3/T (3T), PROT% -12."
       }
     ]
   },
@@ -55698,7 +59053,7 @@
     "skills": [
       {
         "id": "sum_e08_s1",
-        "name": "楔形重盾猛击",
+        "name": "烈焰石柱·楔形重盾猛击",
         "type": "melee",
         "fromRanks": [
           1,
@@ -55727,11 +59082,14 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Humbaba Gilded Maul",
+        "nameEn": "Humbaba Gilded Maul",
+        "descEn": "Targets Rank 1/2: 8-11 DMG, Stun."
       },
       {
         "id": "sum_e08_s2",
-        "name": "沙蚀铁壁守护",
+        "name": "业火烈焰·沙蚀铁壁守护",
         "type": "buff",
         "fromRanks": [
           1,
@@ -55764,11 +59122,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Humbaba Obelisk Pact",
+        "nameEn": "Humbaba Obelisk Pact",
+        "descEn": "Supports an ally: PROT% +18."
       },
       {
         "id": "sum_e08_s3",
-        "name": "盾阵前压",
+        "name": "烈焰石柱·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -55798,7 +59159,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Humbaba Temple Tackle",
+        "nameEn": "Humbaba Temple Tackle",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Advance, PROT% +10."
       },
       {
         "id": "sum_e08_s4",
@@ -55833,7 +59197,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "横扫前排双目标并开启反击姿态。"
+        "desc": "横扫前排双目标并开启反击姿态。",
+        "en_name": "Humbaba Pharaoh Lunge",
+        "nameEn": "Humbaba Pharaoh Lunge",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, +5 Stress, Blight 3/T (3T)."
       }
     ]
   },
@@ -55905,7 +59272,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Urmahlullu Obelisk Lunge",
+        "nameEn": "Urmahlullu Obelisk Lunge",
+        "descEn": "Targets Rank 1/2/3: 8-11 DMG, Bleed 3/T (3T)."
       },
       {
         "id": "sum_e09_s2",
@@ -55940,11 +59310,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Urmahlullu Temple Charge",
+        "nameEn": "Urmahlullu Temple Charge",
+        "descEn": "Targets Rank 2/3/4: 7-9 DMG, +4 Stress, Advance."
       },
       {
         "id": "sum_e09_s3",
-        "name": "影步后撤",
+        "name": "法老黄金·影步后撤",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -55974,7 +59347,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Urmahlullu Pharaoh Ambush",
+        "nameEn": "Urmahlullu Pharaoh Ambush",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, Retreat, DODGE +12."
       },
       {
         "id": "sum_e09_s4",
@@ -56012,7 +59388,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "进入潜行状态并大幅提升下次攻击暴击率。"
+        "desc": "进入潜行状态并大幅提升下次攻击暴击率。",
+        "en_name": "Urmahlullu Solar Blessing",
+        "nameEn": "Urmahlullu Solar Blessing",
+        "descEn": "Self-buffs: CRIT% +12."
       }
     ]
   },
@@ -56085,7 +59464,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Asag Temple Cleave",
+        "nameEn": "Asag Temple Cleave",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Stun."
       },
       {
         "id": "sum_e10_s2",
@@ -56118,11 +59500,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Asag Pharaoh Rend",
+        "nameEn": "Asag Pharaoh Rend",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +8 Stress, PROT% -15."
       },
       {
         "id": "sum_e10_s3",
-        "name": "巨躯冲锋",
+        "name": "黑曜熔岩·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -56151,7 +59536,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Asag Solar Pounce",
+        "nameEn": "Asag Solar Pounce",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, Advance."
       },
       {
         "id": "sum_e10_s4",
@@ -56192,7 +59580,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Asag Ziggurat Spear",
+        "nameEn": "Asag Ziggurat Spear",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +13 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -56264,7 +59655,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Kusarikku Pharaoh Spear",
+        "nameEn": "Kusarikku Pharaoh Spear",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +4 Stress, Burn 3/T (3T)."
       },
       {
         "id": "sum_e11_s2",
@@ -56303,11 +59697,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Kusarikku Solar Dart",
+        "nameEn": "Kusarikku Solar Dart",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +6 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "sum_e11_s3",
-        "name": "余烬跃迁",
+        "name": "烈阳炎锤·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -56339,7 +59736,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Kusarikku Ziggurat Shift",
+        "nameEn": "Kusarikku Ziggurat Shift",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "sum_e11_s4",
@@ -56377,7 +59777,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Kusarikku Sandstorm Volley",
+        "nameEn": "Kusarikku Sandstorm Volley",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +10 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -56447,7 +59850,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Namtar Solar Volley",
+        "nameEn": "Namtar Solar Volley",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +4 Stress, Burn 3/T (3T)."
       },
       {
         "id": "sum_e12_s2",
@@ -56486,11 +59892,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Namtar Ziggurat Barrage",
+        "nameEn": "Namtar Ziggurat Barrage",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +6 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "sum_e12_s3",
-        "name": "余烬跃迁",
+        "name": "炎颅卷轴·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -56522,7 +59931,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Namtar Sandstorm Feint",
+        "nameEn": "Namtar Sandstorm Feint",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "sum_e12_s4",
@@ -56560,7 +59972,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Namtar Karmic Lance",
+        "nameEn": "Namtar Karmic Lance",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +10 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -56629,7 +60044,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带青金持续伤害。"
+        "desc": "前排高伤重劈并附带青金持续伤害。",
+        "en_name": "Usumgallu Ziggurat Rend",
+        "nameEn": "Usumgallu Ziggurat Rend",
+        "descEn": "Targets Rank 1/2: 10-14 DMG, Blight 3/T (3T)."
       },
       {
         "id": "sum_e13_s2",
@@ -56660,11 +60078,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Usumgallu Sandstorm Maul",
+        "nameEn": "Usumgallu Sandstorm Maul",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "sum_e13_s3",
-        "name": "狂怒突刺",
+        "name": "金字塔赤焰·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -56689,7 +60110,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Usumgallu Karmic Sweep",
+        "nameEn": "Usumgallu Karmic Sweep",
+        "descEn": "Targets Rank 1/2/3: 7-10 DMG, Advance."
       },
       {
         "id": "sum_e13_s4",
@@ -56723,7 +60147,10 @@
         ],
         "cooldown": 2,
         "weight": 32,
-        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。"
+        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。",
+        "en_name": "Usumgallu Gilded Bash",
+        "nameEn": "Usumgallu Gilded Bash",
+        "descEn": "Targets Rank 1/2/3: 11-16 DMG, +8 Stress."
       }
     ]
   },
@@ -56792,7 +60219,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带天命持续伤害。"
+        "desc": "前排高伤重劈并附带天命持续伤害。",
+        "en_name": "Sebitti Sandstorm Bash",
+        "nameEn": "Sebitti Sandstorm Bash",
+        "descEn": "Targets Rank 1/2: 10-14 DMG, Blight 3/T (3T)."
       },
       {
         "id": "sum_e14_s2",
@@ -56823,11 +60253,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Sebitti Karmic Lunge",
+        "nameEn": "Sebitti Karmic Lunge",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "sum_e14_s3",
-        "name": "狂怒突刺",
+        "name": "七面四臂·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -56852,7 +60285,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Sebitti Gilded Charge",
+        "nameEn": "Sebitti Gilded Charge",
+        "descEn": "Targets Rank 1/2/3: 7-10 DMG, Advance."
       },
       {
         "id": "sum_e14_s4",
@@ -56886,7 +60322,10 @@
         ],
         "cooldown": 2,
         "weight": 32,
-        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。"
+        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。",
+        "en_name": "Sebitti Obelisk Slash",
+        "nameEn": "Sebitti Obelisk Slash",
+        "descEn": "Targets Rank 1/2/3: 11-16 DMG, +8 Stress."
       }
     ]
   },
@@ -56959,7 +60398,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Ziggurat Karmic Slash",
+        "nameEn": "Ziggurat Karmic Slash",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Stun."
       },
       {
         "id": "sum_e15_s2",
@@ -56992,11 +60434,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Ziggurat Gilded Cleave",
+        "nameEn": "Ziggurat Gilded Cleave",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +8 Stress, PROT% -15."
       },
       {
         "id": "sum_e15_s3",
-        "name": "巨躯冲锋",
+        "name": "业火通天·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -57025,7 +60470,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Ziggurat Obelisk Retreat",
+        "nameEn": "Ziggurat Obelisk Retreat",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, Advance."
       },
       {
         "id": "sum_e15_s4",
@@ -57066,7 +60514,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Ziggurat Temple Shot",
+        "nameEn": "Ziggurat Temple Shot",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +13 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -57146,7 +60597,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以通天塔神威重创前排英雄并附加持续异常。"
+        "desc": "以通天塔神威重创前排英雄并附加持续异常。",
+        "en_name": "Tiamat Gilded Maul",
+        "nameEn": "Tiamat Gilded Maul",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +6 Stress, Blight 4/T (3T)."
       },
       {
         "id": "sum_b01_s2",
@@ -57187,7 +60641,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的风暴范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的风暴范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Tiamat Obelisk Spear",
+        "nameEn": "Tiamat Obelisk Spear",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +10 Stress, ACC -10, Blight 4/T (3T)."
       },
       {
         "id": "sum_b01_s3",
@@ -57224,7 +60681,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的库尔凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的库尔凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Tiamat Temple Bash",
+        "nameEn": "Tiamat Temple Bash",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +19 Stress, Mark, Torch -6."
       },
       {
         "id": "sum_b01_s4",
@@ -57260,11 +60720,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。"
+        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。",
+        "en_name": "Tiamat Pharaoh Lunge",
+        "nameEn": "Tiamat Pharaoh Lunge",
+        "descEn": "Targets all ranks: 11-15 DMG, +10 Stress."
       },
       {
         "id": "sum_b01_s5",
-        "name": "【二阶段】通天塔灭世降临",
+        "name": "太古混沌母神提亚马特·圣碑镇压",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -57273,8 +60736,6 @@
           4
         ],
         "targetRanks": [
-          1,
-          2,
           3,
           4
         ],
@@ -57283,30 +60744,28 @@
         "dmgMin": 7,
         "dmgMax": 11,
         "crit": 17,
-        "stress": 17,
+        "stress": 18,
         "effects": [
           {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "mark",
+            "dur": 2,
+            "chance": 115
           },
           {
             "type": "debuff",
             "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "val": -10,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "en_name": "Tiamat Primordial-Chaos's Ziggurat Crush",
+        "nameEn": "Tiamat Primordial-Chaos's Ziggurat Crush",
+        "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
       }
     ],
     "passive": {
@@ -57387,7 +60846,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以青金神威重创前排英雄并附加持续异常。"
+        "desc": "以青金神威重创前排英雄并附加持续异常。",
+        "en_name": "Kingu Obelisk Lunge",
+        "nameEn": "Kingu Obelisk Lunge",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +6 Stress, Blight 4/T (3T)."
       },
       {
         "id": "sum_b02_s2",
@@ -57428,7 +60890,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的楔形范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的楔形范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Kingu Temple Volley",
+        "nameEn": "Kingu Temple Volley",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +10 Stress, ACC -10, Blight 4/T (3T)."
       },
       {
         "id": "sum_b02_s3",
@@ -57465,7 +60930,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的风暴凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的风暴凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Kingu Pharaoh Slash",
+        "nameEn": "Kingu Pharaoh Slash",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +19 Stress, Mark, Torch -6."
       },
       {
         "id": "sum_b02_s4",
@@ -57501,11 +60969,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "Kingu Solar Cleave",
+        "nameEn": "Kingu Solar Cleave",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +8 Stress."
       },
       {
         "id": "sum_b02_s5",
-        "name": "【二阶段】青金灭世降临",
+        "name": "天命篡夺者金固·沙暴葬仪",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -57519,35 +60990,34 @@
           3,
           4
         ],
-        "targetScope": "all",
+        "targetScope": "single",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
-        "crit": 17,
-        "stress": 17,
+        "dmgMin": 9,
+        "dmgMax": 14,
+        "crit": 23,
+        "stress": 14,
         "effects": [
           {
-            "type": "blight",
+            "type": "bleed",
             "dmg": 4,
             "dur": 3,
-            "chance": 125
+            "chance": 120
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "prot",
+            "val": -8,
+            "dur": 2,
+            "chance": 100
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "en_name": "Kingu Tablet-Usurper's Sandstorm Entomb",
+        "nameEn": "Kingu Tablet-Usurper's Sandstorm Entomb",
+        "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
       }
     ],
     "passive": {
@@ -57629,7 +61099,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以青金神威重创前排英雄并附加持续异常。"
+        "desc": "以青金神威重创前排英雄并附加持续异常。",
+        "en_name": "Ereshkigal Temple Cleave",
+        "nameEn": "Ereshkigal Temple Cleave",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +6 Stress, Blight 4/T (3T), Mark."
       },
       {
         "id": "sum_b03_s2",
@@ -57670,7 +61143,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的楔形范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的楔形范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Ereshkigal Pharaoh Lance",
+        "nameEn": "Ereshkigal Pharaoh Lance",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +10 Stress, ACC -10, Blight 4/T (3T)."
       },
       {
         "id": "sum_b03_s3",
@@ -57707,7 +61183,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的风暴凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的风暴凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Ereshkigal Solar Maul",
+        "nameEn": "Ereshkigal Solar Maul",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +19 Stress, Mark, Torch -6."
       },
       {
         "id": "sum_b03_s4",
@@ -57743,11 +61222,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "Ereshkigal Ziggurat Thrust",
+        "nameEn": "Ereshkigal Ziggurat Thrust",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +8 Stress."
       },
       {
         "id": "sum_b03_s5",
-        "name": "【二阶段】青金灭世降临",
+        "name": "库尔冥界女王埃列什基伽勒·业火焚身",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -57764,32 +61246,29 @@
         "targetScope": "all",
         "acc": 96,
         "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 17,
+        "stress": 16,
         "effects": [
           {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "torchDelta",
+            "val": -12
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "acc",
+            "val": -8,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "en_name": "Ereshkigal Queen of Kur's Karmic Conflagration",
+        "nameEn": "Ereshkigal Queen of Kur's Karmic Conflagration",
+        "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
       }
     ],
     "passive": {
@@ -57824,8 +61303,9 @@
     "stats": {
       "hp": 100,
       "dodge": 13,
-      "prot": 18,
-      "spd": 8
+      "prot": 19,
+      "spd": 8,
+      "maxHp": 31
     },
     "res": {
       "stun": 96,
@@ -57873,7 +61353,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以天命神威重创前排英雄并附加持续异常。"
+        "desc": "以天命神威重创前排英雄并附加持续异常。",
+        "en_name": "Nergal Pharaoh Thrust",
+        "nameEn": "Nergal Pharaoh Thrust",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +6 Stress, Blight 4/T (3T), PROT% -15."
       },
       {
         "id": "sum_b04_s2",
@@ -57914,7 +61397,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的库尔范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的库尔范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Nergal Solar Dart",
+        "nameEn": "Nergal Solar Dart",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +10 Stress, ACC -10, Blight 4/T (3T)."
       },
       {
         "id": "sum_b04_s3",
@@ -57951,7 +61437,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的太古凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的太古凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Nergal Ziggurat Lunge",
+        "nameEn": "Nergal Ziggurat Lunge",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +19 Stress, Mark, Torch -6."
       },
       {
         "id": "sum_b04_s4",
@@ -57987,11 +61476,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "Nergal Sandstorm Strike",
+        "nameEn": "Nergal Sandstorm Strike",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +8 Stress."
       },
       {
         "id": "sum_b04_s5",
-        "name": "【二阶段】天命灭世降临",
+        "name": "瘟疫与冥战神内尔伽勒·王权审判",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -58007,33 +61499,32 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 9,
         "crit": 17,
-        "stress": 17,
+        "stress": 14,
         "effects": [
           {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
+            "type": "burn",
+            "dmg": 3,
             "dur": 3,
             "chance": 115
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "debuff",
+            "stat": "dodge",
+            "val": -9,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "en_name": "Nergal Lord of Plague's Sovereign Verdict",
+        "nameEn": "Nergal Lord of Plague's Sovereign Verdict",
+        "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
       }
     ],
     "passive": {
@@ -58068,8 +61559,8 @@
     "sprite": "../assets/dd_monsters/sumerian/sum_b05.webp",
     "stats": {
       "hp": 97,
-      "dodge": 12,
-      "prot": 18,
+      "dodge": 13,
+      "prot": 17,
       "spd": 6
     },
     "res": {
@@ -58116,7 +61607,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以风暴神威重创前排英雄并附加持续异常。"
+        "desc": "以风暴神威重创前排英雄并附加持续异常。",
+        "en_name": "Corrupted Solar Strike",
+        "nameEn": "Corrupted Solar Strike",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +6 Stress, Blight 4/T (3T)."
       },
       {
         "id": "sum_b05_s2",
@@ -58157,7 +61651,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的青金范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的青金范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Corrupted Ziggurat Barrage",
+        "nameEn": "Corrupted Ziggurat Barrage",
+        "descEn": "Targets all ranks: 6-8 DMG, +10 Stress, ACC -10, Blight 4/T (3T)."
       },
       {
         "id": "sum_b05_s3",
@@ -58193,7 +61690,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的通天塔凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的通天塔凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Corrupted Sandstorm Cleave",
+        "nameEn": "Corrupted Sandstorm Cleave",
+        "descEn": "Targets all ranks: 4-6 DMG, +19 Stress, Stun, Torch -6."
       },
       {
         "id": "sum_b05_s4",
@@ -58238,11 +61738,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Corrupted Karmic Aegis",
+        "nameEn": "Corrupted Karmic Aegis",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "sum_b05_s5",
-        "name": "【二阶段】风暴灭世降临",
+        "name": "堕落巴比伦主神马尔杜克·毒莲瘴气",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -58258,33 +61761,28 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 17,
+        "stress": 16,
         "effects": [
           {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "type": "move",
+            "delta": -1,
+            "chance": 100
           },
           {
             "type": "torchDelta",
-            "val": -15
+            "val": -8
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "en_name": "Corrupted Marduk's Lotus Miasma",
+        "nameEn": "Corrupted Marduk's Lotus Miasma",
+        "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
       }
     ],
     "passive": {
@@ -58366,7 +61864,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以太古神威重创前排英雄并附加持续异常。"
+        "desc": "以太古神威重创前排英雄并附加持续异常。",
+        "en_name": "Corrupted Ziggurat Rend",
+        "nameEn": "Corrupted Ziggurat Rend",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +6 Stress, Blight 4/T (3T)."
       },
       {
         "id": "sum_b06_s2",
@@ -58407,7 +61908,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的天命范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的天命范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Corrupted Sandstorm Shot",
+        "nameEn": "Corrupted Sandstorm Shot",
+        "descEn": "Targets all ranks: 6-8 DMG, +10 Stress, ACC -10, Blight 4/T (3T)."
       },
       {
         "id": "sum_b06_s3",
@@ -58443,7 +61947,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的沙蚀凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的沙蚀凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Corrupted Karmic Thrust",
+        "nameEn": "Corrupted Karmic Thrust",
+        "descEn": "Targets all ranks: 4-6 DMG, +19 Stress, Stun, Torch -6."
       },
       {
         "id": "sum_b06_s4",
@@ -58488,11 +61995,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Corrupted Gilded Surge",
+        "nameEn": "Corrupted Gilded Surge",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "sum_b06_s5",
-        "name": "【二阶段】太古灭世降临",
+        "name": "堕落战争女神伊什塔尔·炽阳天罚",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -58502,39 +62012,35 @@
         ],
         "targetRanks": [
           1,
-          2,
-          3,
-          4
+          2
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 8,
+        "dmgMax": 12,
         "crit": 17,
-        "stress": 17,
+        "stress": 12,
         "effects": [
           {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "stat": "prot",
+            "val": -10,
+            "dur": 2,
+            "chance": 110
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "move",
+            "delta": 1,
+            "chance": 95
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "en_name": "Corrupted Ishtar's Solar Scourge",
+        "nameEn": "Corrupted Ishtar's Solar Scourge",
+        "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
       }
     ],
     "passive": {
@@ -58617,7 +62123,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以太古神威重创前排英雄并附加持续异常。"
+        "desc": "以太古神威重创前排英雄并附加持续异常。",
+        "en_name": "Corrupted Sandstorm Bash",
+        "nameEn": "Corrupted Sandstorm Bash",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +6 Stress, Blight 4/T (3T), PROT% -15."
       },
       {
         "id": "sum_b07_s2",
@@ -58658,7 +62167,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的天命范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的天命范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Corrupted Karmic Gaze",
+        "nameEn": "Corrupted Karmic Gaze",
+        "descEn": "Targets all ranks: 6-8 DMG, +10 Stress, ACC -10, Blight 4/T (3T)."
       },
       {
         "id": "sum_b07_s3",
@@ -58694,7 +62206,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的沙蚀凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的沙蚀凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Corrupted Gilded Strike",
+        "nameEn": "Corrupted Gilded Strike",
+        "descEn": "Targets all ranks: 4-6 DMG, +19 Stress, Stun, Torch -6."
       },
       {
         "id": "sum_b07_s4",
@@ -58739,11 +62254,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Corrupted Obelisk Rally",
+        "nameEn": "Corrupted Obelisk Rally",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "sum_b07_s5",
-        "name": "【二阶段】太古灭世降临",
+        "name": "风暴暴君恩利尔·圣碑镇压",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -58752,8 +62270,6 @@
           4
         ],
         "targetRanks": [
-          1,
-          2,
           3,
           4
         ],
@@ -58762,30 +62278,28 @@
         "dmgMin": 7,
         "dmgMax": 11,
         "crit": 17,
-        "stress": 17,
+        "stress": 18,
         "effects": [
           {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "mark",
+            "dur": 2,
+            "chance": 115
           },
           {
             "type": "debuff",
             "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "val": -10,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "en_name": "Corrupted Enlil's Ziggurat Crush",
+        "nameEn": "Corrupted Enlil's Ziggurat Crush",
+        "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
       }
     ],
     "passive": {
@@ -58872,7 +62386,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以天命神威重创前排英雄并附加持续异常。"
+        "desc": "以天命神威重创前排英雄并附加持续异常。",
+        "en_name": "Gugalanna Karmic Slash",
+        "nameEn": "Gugalanna Karmic Slash",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +6 Stress, Blight 4/T (3T), PROT% -15."
       },
       {
         "id": "sum_b08_s2",
@@ -58913,7 +62430,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的库尔范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的库尔范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Gugalanna Gilded Bolt",
+        "nameEn": "Gugalanna Gilded Bolt",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +10 Stress, ACC -10, Blight 4/T (3T)."
       },
       {
         "id": "sum_b08_s3",
@@ -58950,7 +62470,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的太古凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的太古凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Gugalanna Obelisk Rend",
+        "nameEn": "Gugalanna Obelisk Rend",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +19 Stress, Mark, Torch -6."
       },
       {
         "id": "sum_b08_s4",
@@ -58986,11 +62509,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "Gugalanna Temple Maul",
+        "nameEn": "Gugalanna Temple Maul",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +8 Stress."
       },
       {
         "id": "sum_b08_s5",
-        "name": "【二阶段】天命灭世降临",
+        "name": "星角天之公牛古伽兰那·沙暴葬仪",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -59004,35 +62530,34 @@
           3,
           4
         ],
-        "targetScope": "all",
+        "targetScope": "single",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
-        "crit": 17,
-        "stress": 17,
+        "dmgMin": 9,
+        "dmgMax": 14,
+        "crit": 23,
+        "stress": 14,
         "effects": [
           {
-            "type": "blight",
+            "type": "bleed",
             "dmg": 4,
             "dur": 3,
-            "chance": 125
+            "chance": 120
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "prot",
+            "val": -8,
+            "dur": 2,
+            "chance": 100
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "en_name": "Gugalanna Bull of Heaven's Sandstorm Entomb",
+        "nameEn": "Gugalanna Bull of Heaven's Sandstorm Entomb",
+        "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
       }
     ],
     "passive": {
@@ -59117,7 +62642,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以风暴神威重创前排英雄并附加持续异常。"
+        "desc": "以风暴神威重创前排英雄并附加持续异常。",
+        "en_name": "Apsu Gilded Maul",
+        "nameEn": "Apsu Gilded Maul",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +6 Stress, Blight 4/T (3T), Mark."
       },
       {
         "id": "sum_b09_s2",
@@ -59158,7 +62686,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的青金范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的青金范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Apsu Obelisk Spear",
+        "nameEn": "Apsu Obelisk Spear",
+        "descEn": "Targets all ranks: 6-8 DMG, +10 Stress, ACC -10, Blight 4/T (3T)."
       },
       {
         "id": "sum_b09_s3",
@@ -59194,7 +62725,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的通天塔凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的通天塔凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Apsu Temple Bash",
+        "nameEn": "Apsu Temple Bash",
+        "descEn": "Targets all ranks: 4-6 DMG, +19 Stress, Stun, Torch -6."
       },
       {
         "id": "sum_b09_s4",
@@ -59239,11 +62773,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Apsu Pharaoh Roar",
+        "nameEn": "Apsu Pharaoh Roar",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "sum_b09_s5",
-        "name": "【二阶段】风暴灭世降临",
+        "name": "深渊始祖神阿普苏·业火焚身",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -59260,32 +62797,29 @@
         "targetScope": "all",
         "acc": 96,
         "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 17,
+        "stress": 16,
         "effects": [
           {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "torchDelta",
+            "val": -12
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "acc",
+            "val": -8,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "en_name": "Apsu Primordial-Abyss's Karmic Conflagration",
+        "nameEn": "Apsu Primordial-Abyss's Karmic Conflagration",
+        "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
       }
     ],
     "passive": {
@@ -59370,7 +62904,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以库尔神威重创前排英雄并附加持续异常。"
+        "desc": "以库尔神威重创前排英雄并附加持续异常。",
+        "en_name": "Humbaba Obelisk Lunge",
+        "nameEn": "Humbaba Obelisk Lunge",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +6 Stress, Blight 4/T (3T)."
       },
       {
         "id": "sum_b10_s2",
@@ -59411,7 +62948,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的通天塔范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的通天塔范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Humbaba Temple Volley",
+        "nameEn": "Humbaba Temple Volley",
+        "descEn": "Targets all ranks: 6-8 DMG, +10 Stress, ACC -10, Blight 4/T (3T)."
       },
       {
         "id": "sum_b10_s3",
@@ -59447,7 +62987,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的天命凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的天命凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Humbaba Pharaoh Slash",
+        "nameEn": "Humbaba Pharaoh Slash",
+        "descEn": "Targets all ranks: 4-6 DMG, +19 Stress, Stun, Torch -6."
       },
       {
         "id": "sum_b10_s4",
@@ -59486,11 +63029,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Humbaba Solar Blessing",
+        "nameEn": "Humbaba Solar Blessing",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "sum_b10_s5",
-        "name": "【二阶段】库尔灭世降临",
+        "name": "杉木林古神胡姆巴巴·王权审判",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -59506,33 +63052,32 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 9,
         "crit": 17,
-        "stress": 17,
+        "stress": 14,
         "effects": [
           {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
+            "type": "burn",
+            "dmg": 3,
             "dur": 3,
             "chance": 115
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "debuff",
+            "stat": "dodge",
+            "val": -9,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "en_name": "Humbaba Guardian of Cedar's Sovereign Verdict",
+        "nameEn": "Humbaba Guardian of Cedar's Sovereign Verdict",
+        "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
       }
     ],
     "passive": {
@@ -59568,7 +63113,9 @@
       "hp": 26,
       "dodge": 7,
       "prot": 25,
-      "spd": 4
+      "spd": 4,
+      "acc": 1,
+      "crit": 1
     },
     "res": {
       "stun": 42,
@@ -59610,7 +63157,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Anubis-Guard Elysian Cleave",
+        "nameEn": "Anubis-Guard Elysian Cleave",
+        "descEn": "Targets Rank 1/2: 6-7 DMG, Stun."
       },
       {
         "id": "egy_01_s2",
@@ -59647,11 +63197,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Anubis-Guard Underworld Aegis",
+        "nameEn": "Anubis-Guard Underworld Aegis",
+        "descEn": "Supports an ally: PROT% +12."
       },
       {
         "id": "egy_01_s3",
-        "name": "盾阵前压",
+        "name": "胡狼墓卫·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -59681,7 +63234,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Anubis-Guard Stygian Pounce",
+        "nameEn": "Anubis-Guard Stygian Pounce",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Advance, PROT% +10."
       }
     ]
   },
@@ -59756,7 +63312,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "撕咬目标吸取 55% 生命并造成流血。"
+        "desc": "撕咬目标吸取 55% 生命并造成流血。",
+        "en_name": "Ammit Underworld Thrust",
+        "nameEn": "Ammit Underworld Thrust",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +6 Stress, Bleed 2/T (3T)."
       },
       {
         "id": "egy_02_s2",
@@ -59791,11 +63350,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "猎杀中后排目标并施加血腥标记。"
+        "desc": "猎杀中后排目标并施加血腥标记。",
+        "en_name": "Ammit Stygian Dart",
+        "nameEn": "Ammit Stygian Dart",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +7 Stress, Mark."
       },
       {
         "id": "egy_02_s3",
-        "name": "血雾潜袭",
+        "name": "死境噬魂·血雾潜袭",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -59825,7 +63387,10 @@
         ],
         "cooldown": 0,
         "weight": 25,
-        "desc": "在暗影中调整站位并吞噬微弱火光。"
+        "desc": "在暗影中调整站位并吞噬微弱火光。",
+        "en_name": "Ammit Tartarus Shift",
+        "nameEn": "Ammit Tartarus Shift",
+        "descEn": "Targets all ranks: 3-5 DMG, +7 Stress, Advance, Torch -6."
       }
     ]
   },
@@ -59854,8 +63419,9 @@
     "stats": {
       "hp": 19,
       "dodge": 16,
-      "prot": 8,
-      "spd": 6
+      "prot": 9,
+      "spd": 6,
+      "maxHp": 20
     },
     "res": {
       "stun": 30,
@@ -59901,7 +63467,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "将后排英雄强行拉至前排并施加标记。"
+        "desc": "将后排英雄强行拉至前排并施加标记。",
+        "en_name": "Tomb-Mummy Stygian Volley",
+        "nameEn": "Tomb-Mummy Stygian Volley",
+        "descEn": "Targets all ranks: 4-6 DMG, +9 Stress, Mark."
       },
       {
         "id": "egy_03_s2",
@@ -59939,11 +63508,14 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。"
+        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "en_name": "Tomb-Mummy Tartarus Sunder",
+        "nameEn": "Tomb-Mummy Tartarus Sunder",
+        "descEn": "Targets all ranks: 3-4 DMG, +11 Stress, Stun, SPD -4."
       },
       {
         "id": "egy_03_s3",
-        "name": "咒缚退步",
+        "name": "古墓诅咒·咒缚退步",
         "type": "reposition",
         "fromRanks": [
           1
@@ -59971,7 +63543,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "推开前排并退回中后排。"
+        "desc": "推开前排并退回中后排。",
+        "en_name": "Tomb-Mummy Chthonic Feint",
+        "nameEn": "Tomb-Mummy Chthonic Feint",
+        "descEn": "Targets Rank 1/2: 3-4 DMG, +7 Stress, Retreat."
       }
     ]
   },
@@ -60044,7 +63619,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Scarab Tartarus Rend",
+        "nameEn": "Scarab Tartarus Rend",
+        "descEn": "Targets Rank 1/2: 6-7 DMG, Stun."
       },
       {
         "id": "egy_04_s2",
@@ -60081,11 +63659,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Scarab Chthonic Rite",
+        "nameEn": "Scarab Chthonic Rite",
+        "descEn": "Supports an ally: PROT% +12."
       },
       {
         "id": "egy_04_s3",
-        "name": "盾阵前压",
+        "name": "青铜圣甲·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -60115,7 +63696,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Scarab Ashen Sweep",
+        "nameEn": "Scarab Ashen Sweep",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Advance, PROT% +10."
       }
     ]
   },
@@ -60144,8 +63728,8 @@
     "sprite": "../assets/dd_monsters/egyptian/egy_05.webp",
     "stats": {
       "hp": 20,
-      "dodge": 15,
-      "prot": 8,
+      "dodge": 14,
+      "prot": 9,
       "spd": 7
     },
     "res": {
@@ -60188,7 +63772,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Apep Chthonic Dart",
+        "nameEn": "Apep Chthonic Dart",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "egy_05_s2",
@@ -60227,11 +63814,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Apep Ashen Corrupt",
+        "nameEn": "Apep Ashen Corrupt",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +7 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "egy_05_s3",
-        "name": "毒牙退咬",
+        "name": "混沌巨蛇·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -60261,7 +63851,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Apep Gorgon Charge",
+        "nameEn": "Apep Gorgon Charge",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -60333,7 +63926,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Ushabti Ashen Slash",
+        "nameEn": "Ushabti Ashen Slash",
+        "descEn": "Targets Rank 1/2: 6-7 DMG, Stun."
       },
       {
         "id": "egy_06_s2",
@@ -60370,11 +63966,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Ushabti Gorgon Blessing",
+        "nameEn": "Ushabti Gorgon Blessing",
+        "descEn": "Supports an ally: PROT% +12."
       },
       {
         "id": "egy_06_s3",
-        "name": "盾阵前压",
+        "name": "石像沙石·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -60404,7 +64003,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Ushabti Bronze Retreat",
+        "nameEn": "Ushabti Bronze Retreat",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Advance, PROT% +10."
       }
     ]
   },
@@ -60477,7 +64079,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Ba-Bird Gorgon Howl",
+        "nameEn": "Ba-Bird Gorgon Howl",
+        "descEn": "Targets all ranks: 2-4 DMG, +16 Stress, ACC -8."
       },
       {
         "id": "egy_07_s2",
@@ -60508,11 +64113,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Ba-Bird Bronze Thrust",
+        "nameEn": "Ba-Bird Bronze Thrust",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +10 Stress, Torch -8."
       },
       {
         "id": "egy_07_s3",
-        "name": "惶恐退避",
+        "name": "人面灵魂·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -60536,7 +64144,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Ba-Bird Elysian Tackle",
+        "nameEn": "Ba-Bird Elysian Tackle",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +9 Stress, Retreat."
       }
     ]
   },
@@ -60567,7 +64178,8 @@
       "hp": 20,
       "dodge": 18,
       "prot": 8,
-      "spd": 6
+      "spd": 7,
+      "maxHp": 17
     },
     "res": {
       "stun": 23,
@@ -60609,7 +64221,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Serpopard Bronze Gaze",
+        "nameEn": "Serpopard Bronze Gaze",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "egy_08_s2",
@@ -60648,11 +64263,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Serpopard Elysian Blight",
+        "nameEn": "Serpopard Elysian Blight",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +7 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "egy_08_s3",
-        "name": "毒牙退咬",
+        "name": "冥犬长颈·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -60682,7 +64300,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Serpopard Underworld Ambush",
+        "nameEn": "Serpopard Underworld Ambush",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -60712,8 +64333,9 @@
     "stats": {
       "hp": 24,
       "dodge": 10,
-      "prot": 12,
-      "spd": 4
+      "prot": 13,
+      "spd": 4,
+      "maxHp": 20
     },
     "res": {
       "stun": 37,
@@ -60752,7 +64374,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带黄金持续伤害。"
+        "desc": "前排高伤重劈并附带黄金持续伤害。",
+        "en_name": "Sobek-Spawn Elysian Cleave",
+        "nameEn": "Sobek-Spawn Elysian Cleave",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "egy_09_s2",
@@ -60783,11 +64408,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Sobek-Spawn Underworld Rend",
+        "nameEn": "Sobek-Spawn Underworld Rend",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "egy_09_s3",
-        "name": "狂怒突刺",
+        "name": "尼罗鳄魔·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -60812,7 +64440,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Sobek-Spawn Stygian Pounce",
+        "nameEn": "Sobek-Spawn Stygian Pounce",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -60840,8 +64471,8 @@
     "sprite": "../assets/dd_monsters/egyptian/egy_10.webp",
     "stats": {
       "hp": 18,
-      "dodge": 22,
-      "prot": 5,
+      "dodge": 23,
+      "prot": 4,
       "spd": 6
     },
     "res": {
@@ -60880,7 +64511,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Bennu Underworld Spear",
+        "nameEn": "Bennu Underworld Spear",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "egy_10_s2",
@@ -60911,11 +64545,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Bennu Stygian Dart",
+        "nameEn": "Bennu Stygian Dart",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +6 Stress, Mark."
       },
       {
         "id": "egy_10_s3",
-        "name": "疾退射击",
+        "name": "死境灰烬·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -60940,7 +64577,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Bennu Tartarus Shift",
+        "nameEn": "Bennu Tartarus Shift",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -60970,8 +64610,8 @@
     "sprite": "../assets/dd_monsters/egyptian/egy_11.webp",
     "stats": {
       "hp": 20,
-      "dodge": 15,
-      "prot": 8,
+      "dodge": 14,
+      "prot": 9,
       "spd": 6
     },
     "res": {
@@ -61018,7 +64658,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "将后排英雄强行拉至前排并施加标记。"
+        "desc": "将后排英雄强行拉至前排并施加标记。",
+        "en_name": "Medjed Stygian Volley",
+        "nameEn": "Medjed Stygian Volley",
+        "descEn": "Targets all ranks: 4-6 DMG, +9 Stress, Mark."
       },
       {
         "id": "egy_11_s2",
@@ -61056,11 +64699,14 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。"
+        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "en_name": "Medjed Tartarus Sunder",
+        "nameEn": "Medjed Tartarus Sunder",
+        "descEn": "Targets all ranks: 3-4 DMG, +11 Stress, Stun, SPD -4."
       },
       {
         "id": "egy_11_s3",
-        "name": "咒缚退步",
+        "name": "白布冥神·咒缚退步",
         "type": "reposition",
         "fromRanks": [
           1
@@ -61088,7 +64734,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "推开前排并退回中后排。"
+        "desc": "推开前排并退回中后排。",
+        "en_name": "Medjed Chthonic Feint",
+        "nameEn": "Medjed Chthonic Feint",
+        "descEn": "Targets Rank 1/2: 3-4 DMG, +7 Stress, Retreat."
       }
     ]
   },
@@ -61157,7 +64806,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带冥秤持续伤害。"
+        "desc": "前排高伤重劈并附带冥秤持续伤害。",
+        "en_name": "Canopic Tartarus Rend",
+        "nameEn": "Canopic Tartarus Rend",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "egy_12_s2",
@@ -61188,11 +64840,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Canopic Chthonic Maul",
+        "nameEn": "Canopic Chthonic Maul",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "egy_12_s3",
-        "name": "狂怒突刺",
+        "name": "青铜卡诺·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -61217,7 +64872,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Canopic Ashen Sweep",
+        "nameEn": "Canopic Ashen Sweep",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -61247,7 +64905,9 @@
       "hp": 20,
       "dodge": 22,
       "prot": 5,
-      "spd": 8
+      "spd": 8,
+      "acc": 1,
+      "crit": 1
     },
     "res": {
       "stun": 25,
@@ -61292,7 +64952,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "撕咬目标吸取 55% 生命并造成流血。"
+        "desc": "撕咬目标吸取 55% 生命并造成流血。",
+        "en_name": "Sekhmet-Fury Chthonic Bash",
+        "nameEn": "Sekhmet-Fury Chthonic Bash",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +6 Stress, Bleed 2/T (3T)."
       },
       {
         "id": "egy_13_s2",
@@ -61327,11 +64990,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "猎杀中后排目标并施加血腥标记。"
+        "desc": "猎杀中后排目标并施加血腥标记。",
+        "en_name": "Sekhmet-Fury Ashen Gaze",
+        "nameEn": "Sekhmet-Fury Ashen Gaze",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +7 Stress, Mark."
       },
       {
         "id": "egy_13_s3",
-        "name": "血雾潜袭",
+        "name": "狮首血战·血雾潜袭",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -61361,7 +65027,10 @@
         ],
         "cooldown": 0,
         "weight": 25,
-        "desc": "在暗影中调整站位并吞噬微弱火光。"
+        "desc": "在暗影中调整站位并吞噬微弱火光。",
+        "en_name": "Sekhmet-Fury Gorgon Charge",
+        "nameEn": "Sekhmet-Fury Gorgon Charge",
+        "descEn": "Targets all ranks: 3-5 DMG, +7 Stress, Advance, Torch -6."
       }
     ]
   },
@@ -61391,7 +65060,8 @@
       "hp": 18,
       "dodge": 22,
       "prot": 5,
-      "spd": 6
+      "spd": 7,
+      "maxHp": 17
     },
     "res": {
       "stun": 20,
@@ -61429,7 +65099,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Sphinx Ashen Barrage",
+        "nameEn": "Sphinx Ashen Barrage",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "egy_14_s2",
@@ -61460,11 +65133,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Sphinx Gorgon Bolt",
+        "nameEn": "Sphinx Gorgon Bolt",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +6 Stress, Mark."
       },
       {
         "id": "egy_14_s3",
-        "name": "疾退射击",
+        "name": "石像砂岩·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -61489,7 +65165,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Sphinx Bronze Retreat",
+        "nameEn": "Sphinx Bronze Retreat",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -61561,7 +65240,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Uraeus Gorgon Howl",
+        "nameEn": "Uraeus Gorgon Howl",
+        "descEn": "Targets all ranks: 2-4 DMG, +16 Stress, ACC -8."
       },
       {
         "id": "egy_15_s2",
@@ -61592,11 +65274,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Uraeus Bronze Thrust",
+        "nameEn": "Uraeus Bronze Thrust",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +10 Stress, Torch -8."
       },
       {
         "id": "egy_15_s3",
-        "name": "惶恐退避",
+        "name": "圣蛇祭司·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -61620,7 +65305,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Uraeus Elysian Tackle",
+        "nameEn": "Uraeus Elysian Tackle",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +9 Stress, Retreat."
       }
     ]
   },
@@ -61648,8 +65336,8 @@
     "sprite": "../assets/dd_monsters/egyptian/egy_16.webp",
     "stats": {
       "hp": 19,
-      "dodge": 19,
-      "prot": 5,
+      "dodge": 20,
+      "prot": 4,
       "spd": 8
     },
     "res": {
@@ -61692,7 +65380,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Akh Bronze Omen",
+        "nameEn": "Akh Bronze Omen",
+        "descEn": "Targets all ranks: 2-4 DMG, +16 Stress, ACC -8."
       },
       {
         "id": "egy_16_s2",
@@ -61723,11 +65414,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Akh Elysian Strike",
+        "nameEn": "Akh Elysian Strike",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +10 Stress, Torch -8."
       },
       {
         "id": "egy_16_s3",
-        "name": "惶恐退避",
+        "name": "冥犬金面·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -61751,7 +65445,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Akh Underworld Ambush",
+        "nameEn": "Akh Underworld Ambush",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +9 Stress, Retreat."
       }
     ]
   },
@@ -61823,7 +65520,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Set-Animal Elysian Cleave",
+        "nameEn": "Set-Animal Elysian Cleave",
+        "descEn": "Targets Rank 1/2/3: 6-7 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "egy_17_s2",
@@ -61858,11 +65558,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Set-Animal Underworld Retreat",
+        "nameEn": "Set-Animal Underworld Retreat",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +4 Stress, Advance."
       },
       {
         "id": "egy_17_s3",
-        "name": "影步后撤",
+        "name": "赛特混沌·影步后撤",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -61892,7 +65595,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Set-Animal Stygian Pounce",
+        "nameEn": "Set-Animal Stygian Pounce",
+        "descEn": "Targets Rank 1/2: 4-5 DMG, Retreat, DODGE +12."
       }
     ]
   },
@@ -61920,9 +65626,10 @@
     "sprite": "../assets/dd_monsters/egyptian/egy_18.webp",
     "stats": {
       "hp": 19,
-      "dodge": 21,
+      "dodge": 20,
       "prot": 5,
-      "spd": 6
+      "spd": 6,
+      "maxHp": 19
     },
     "res": {
       "stun": 22,
@@ -61960,7 +65667,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Scorpion-Serket Underworld Spear",
+        "nameEn": "Scorpion-Serket Underworld Spear",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "egy_18_s2",
@@ -61991,11 +65701,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Scorpion-Serket Stygian Dart",
+        "nameEn": "Scorpion-Serket Stygian Dart",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +6 Stress, Mark."
       },
       {
         "id": "egy_18_s3",
-        "name": "疾退射击",
+        "name": "死境骷髅·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -62020,7 +65733,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Scorpion-Serket Tartarus Shift",
+        "nameEn": "Scorpion-Serket Tartarus Shift",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -62093,7 +65809,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Khepri Stygian Strike",
+        "nameEn": "Khepri Stygian Strike",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +7 Stress, Stun."
       },
       {
         "id": "egy_19_s2",
@@ -62126,11 +65845,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Khepri Tartarus Slash",
+        "nameEn": "Khepri Tartarus Slash",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +9 Stress, PROT% -15."
       },
       {
         "id": "egy_19_s3",
-        "name": "巨躯冲锋",
+        "name": "推日圣甲·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -62159,7 +65881,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Khepri Chthonic Feint",
+        "nameEn": "Khepri Chthonic Feint",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +6 Stress, Advance."
       }
     ]
   },
@@ -62229,7 +65954,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带流沙持续伤害。"
+        "desc": "前排高伤重劈并附带流沙持续伤害。",
+        "en_name": "Taweret Tartarus Rend",
+        "nameEn": "Taweret Tartarus Rend",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Blight 2/T (3T)."
       },
       {
         "id": "egy_20_s2",
@@ -62260,11 +65988,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Taweret Chthonic Maul",
+        "nameEn": "Taweret Chthonic Maul",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "egy_20_s3",
-        "name": "狂怒突刺",
+        "name": "青铜河马·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -62289,7 +66020,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Taweret Ashen Sweep",
+        "nameEn": "Taweret Ashen Sweep",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -62361,7 +66095,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Baboon-Babi Chthonic Bash",
+        "nameEn": "Baboon-Babi Chthonic Bash",
+        "descEn": "Targets Rank 1/2/3: 6-7 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "egy_21_s2",
@@ -62396,11 +66133,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Baboon-Babi Ashen Shift",
+        "nameEn": "Baboon-Babi Ashen Shift",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +4 Stress, Advance."
       },
       {
         "id": "egy_21_s3",
-        "name": "影步后撤",
+        "name": "冥界狒狒·影步后撤",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -62430,7 +66170,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Baboon-Babi Gorgon Charge",
+        "nameEn": "Baboon-Babi Gorgon Charge",
+        "descEn": "Targets Rank 1/2: 4-5 DMG, Retreat, DODGE +12."
       }
     ]
   },
@@ -62458,8 +66201,8 @@
     "sprite": "../assets/dd_monsters/egyptian/egy_22.webp",
     "stats": {
       "hp": 27,
-      "dodge": 8,
-      "prot": 25,
+      "dodge": 9,
+      "prot": 24,
       "spd": 3
     },
     "res": {
@@ -62502,7 +66245,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Duat Ashen Slash",
+        "nameEn": "Duat Ashen Slash",
+        "descEn": "Targets Rank 1/2: 6-7 DMG, Stun."
       },
       {
         "id": "egy_22_s2",
@@ -62539,11 +66285,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Duat Gorgon Blessing",
+        "nameEn": "Duat Gorgon Blessing",
+        "descEn": "Supports an ally: PROT% +12."
       },
       {
         "id": "egy_22_s3",
-        "name": "盾阵前压",
+        "name": "石像杜阿·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -62573,7 +66322,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Duat Bronze Retreat",
+        "nameEn": "Duat Bronze Retreat",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Advance, PROT% +10."
       }
     ]
   },
@@ -62645,7 +66397,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Mummy-Cat Gorgon Maul",
+        "nameEn": "Mummy-Cat Gorgon Maul",
+        "descEn": "Targets Rank 1/2/3: 6-7 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "egy_23_s2",
@@ -62680,11 +66435,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Mummy-Cat Bronze Sweep",
+        "nameEn": "Mummy-Cat Bronze Sweep",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +4 Stress, Advance."
       },
       {
         "id": "egy_23_s3",
-        "name": "影步后撤",
+        "name": "巴斯特木·影步后撤",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -62714,7 +66472,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Mummy-Cat Elysian Tackle",
+        "nameEn": "Mummy-Cat Elysian Tackle",
+        "descEn": "Targets Rank 1/2: 4-5 DMG, Retreat, DODGE +12."
       }
     ]
   },
@@ -62782,7 +66543,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Griffin-Axex Bronze Gaze",
+        "nameEn": "Griffin-Axex Bronze Gaze",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "egy_24_s2",
@@ -62813,11 +66577,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Griffin-Axex Elysian Volley",
+        "nameEn": "Griffin-Axex Elysian Volley",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +6 Stress, Mark."
       },
       {
         "id": "egy_24_s3",
-        "name": "疾退射击",
+        "name": "冥犬鹰首·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -62842,7 +66609,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Griffin-Axex Underworld Ambush",
+        "nameEn": "Griffin-Axex Underworld Ambush",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -62916,7 +66686,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Obelisk Elysian Cleave",
+        "nameEn": "Obelisk Elysian Cleave",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +7 Stress, Stun."
       },
       {
         "id": "egy_25_s2",
@@ -62949,11 +66722,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Obelisk Underworld Rend",
+        "nameEn": "Obelisk Underworld Rend",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +9 Stress, PROT% -15."
       },
       {
         "id": "egy_25_s3",
-        "name": "巨躯冲锋",
+        "name": "方尖碑铭·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -62982,7 +66758,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Obelisk Stygian Pounce",
+        "nameEn": "Obelisk Stygian Pounce",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +6 Stress, Advance."
       }
     ]
   },
@@ -63054,7 +66833,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Anubis-Lord Underworld Spear",
+        "nameEn": "Anubis-Lord Underworld Spear",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +4 Stress, Burn 3/T (3T)."
       },
       {
         "id": "egy_e01_s2",
@@ -63093,11 +66875,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Anubis-Lord Stygian Dart",
+        "nameEn": "Anubis-Lord Stygian Dart",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +7 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "egy_e01_s3",
-        "name": "余烬跃迁",
+        "name": "死境金甲·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -63129,7 +66914,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Anubis-Lord Tartarus Shift",
+        "nameEn": "Anubis-Lord Tartarus Shift",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "egy_e01_s4",
@@ -63167,7 +66955,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Anubis-Lord Chthonic Volley",
+        "nameEn": "Anubis-Lord Chthonic Volley",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +11 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -63240,7 +67031,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Ammit Stygian Strike",
+        "nameEn": "Ammit Stygian Strike",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +7 Stress, Stun."
       },
       {
         "id": "egy_e02_s2",
@@ -63273,11 +67067,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Ammit Tartarus Slash",
+        "nameEn": "Ammit Tartarus Slash",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +9 Stress, PROT% -15."
       },
       {
         "id": "egy_e02_s3",
-        "name": "巨躯冲锋",
+        "name": "重甲血口·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -63306,7 +67103,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Ammit Chthonic Feint",
+        "nameEn": "Ammit Chthonic Feint",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Advance."
       },
       {
         "id": "egy_e02_s4",
@@ -63347,7 +67147,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Ammit Ashen Lance",
+        "nameEn": "Ammit Ashen Lance",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +13 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -63418,7 +67221,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "High-Mummy Tartarus Wither",
+        "nameEn": "High-Mummy Tartarus Wither",
+        "descEn": "Targets all ranks: 3-5 DMG, +22 Stress, ACC -8."
       },
       {
         "id": "egy_e03_s2",
@@ -63449,11 +67255,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "High-Mummy Chthonic Howl",
+        "nameEn": "High-Mummy Chthonic Howl",
+        "descEn": "Sweeps all ranks: 3-4 DMG, +14 Stress, Torch -8."
       },
       {
         "id": "egy_e03_s3",
-        "name": "惶恐退避",
+        "name": "青铜黄金·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -63477,7 +67286,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "High-Mummy Ashen Sweep",
+        "nameEn": "High-Mummy Ashen Sweep",
+        "descEn": "Targets Rank 1/2: 3-5 DMG, +9 Stress, Retreat."
       },
       {
         "id": "egy_e03_s4",
@@ -63513,7 +67325,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "令目标陷入疯狂并强制打乱站位。"
+        "desc": "令目标陷入疯狂并强制打乱站位。",
+        "en_name": "High-Mummy Gorgon Weaken",
+        "nameEn": "High-Mummy Gorgon Weaken",
+        "descEn": "Targets all ranks: 3-5 DMG, +20 Stress, Mark."
       }
     ]
   },
@@ -63586,7 +67401,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Scarab Chthonic Bash",
+        "nameEn": "Scarab Chthonic Bash",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +7 Stress, Stun."
       },
       {
         "id": "egy_e04_s2",
@@ -63619,11 +67437,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Scarab Ashen Lunge",
+        "nameEn": "Scarab Ashen Lunge",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +9 Stress, PROT% -15."
       },
       {
         "id": "egy_e04_s3",
-        "name": "巨躯冲锋",
+        "name": "黑金圣甲·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -63652,7 +67473,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Scarab Gorgon Charge",
+        "nameEn": "Scarab Gorgon Charge",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Advance."
       },
       {
         "id": "egy_e04_s4",
@@ -63693,7 +67517,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Scarab Bronze Barrage",
+        "nameEn": "Scarab Bronze Barrage",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +13 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -63763,7 +67590,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带冥秤持续伤害。"
+        "desc": "前排高伤重劈并附带冥秤持续伤害。",
+        "en_name": "Sobek-King Ashen Slash",
+        "nameEn": "Sobek-King Ashen Slash",
+        "descEn": "Targets Rank 1/2: 10-14 DMG, Blight 3/T (3T)."
       },
       {
         "id": "egy_e05_s2",
@@ -63794,11 +67624,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Sobek-King Gorgon Cleave",
+        "nameEn": "Sobek-King Gorgon Cleave",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +4 Stress, DODGE -8."
       },
       {
         "id": "egy_e05_s3",
-        "name": "狂怒突刺",
+        "name": "石像尼罗·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -63823,7 +67656,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Sobek-King Bronze Retreat",
+        "nameEn": "Sobek-King Bronze Retreat",
+        "descEn": "Targets Rank 1/2/3: 7-10 DMG, Advance."
       },
       {
         "id": "egy_e05_s4",
@@ -63857,7 +67693,10 @@
         ],
         "cooldown": 2,
         "weight": 32,
-        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。"
+        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。",
+        "en_name": "Sobek-King Elysian Maul",
+        "nameEn": "Sobek-King Elysian Maul",
+        "descEn": "Targets Rank 1/2/3: 11-16 DMG, +9 Stress."
       }
     ]
   },
@@ -63900,7 +67739,7 @@
     "skills": [
       {
         "id": "egy_e06_s1",
-        "name": "死光业火灼烧",
+        "name": "双炎弯刀·死光业火灼烧",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -63928,11 +67767,14 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Sekhmet Gorgon Shot",
+        "nameEn": "Sekhmet Gorgon Shot",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +4 Stress, Burn 3/T (3T)."
       },
       {
         "id": "egy_e06_s2",
-        "name": "圣甲焦狱火浪",
+        "name": "石像双炎·圣甲焦狱火浪",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -63967,11 +67809,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Sekhmet Bronze Spear",
+        "nameEn": "Sekhmet Bronze Spear",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +7 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "egy_e06_s3",
-        "name": "余烬跃迁",
+        "name": "双炎弯刀·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -64003,11 +67848,14 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Sekhmet Elysian Tackle",
+        "nameEn": "Sekhmet Elysian Tackle",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "egy_e06_s4",
-        "name": "日蚀焚天烈爆",
+        "name": "冥犬双炎·日蚀焚天烈爆",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -64041,7 +67889,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Sekhmet Underworld Gaze",
+        "nameEn": "Sekhmet Underworld Gaze",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +11 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -64083,7 +67934,7 @@
     "skills": [
       {
         "id": "egy_e07_s1",
-        "name": "死光业火灼烧",
+        "name": "石像雷霆·死光业火灼烧",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -64111,11 +67962,14 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Sphinx Bronze Gaze",
+        "nameEn": "Sphinx Bronze Gaze",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +4 Stress, Burn 3/T (3T)."
       },
       {
         "id": "egy_e07_s2",
-        "name": "圣甲焦狱火浪",
+        "name": "雷霆花岗·圣甲焦狱火浪",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -64150,11 +68004,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Sphinx Elysian Volley",
+        "nameEn": "Sphinx Elysian Volley",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +7 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "egy_e07_s3",
-        "name": "余烬跃迁",
+        "name": "冥犬雷霆·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -64186,11 +68043,14 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Sphinx Underworld Ambush",
+        "nameEn": "Sphinx Underworld Ambush",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "egy_e07_s4",
-        "name": "日蚀焚天烈爆",
+        "name": "雷霆花岗·日蚀焚天烈爆",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -64224,7 +68084,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Sphinx Stygian Bolt",
+        "nameEn": "Sphinx Stygian Bolt",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +11 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -64253,8 +68116,9 @@
     "stats": {
       "hp": 71,
       "dodge": 10,
-      "prot": 33,
-      "spd": 3
+      "prot": 34,
+      "spd": 3,
+      "maxHp": 31
     },
     "res": {
       "stun": 78,
@@ -64297,7 +68161,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Uraeus Elysian Cleave",
+        "nameEn": "Uraeus Elysian Cleave",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +7 Stress, Stun."
       },
       {
         "id": "egy_e08_s2",
@@ -64330,11 +68197,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Uraeus Underworld Rend",
+        "nameEn": "Uraeus Underworld Rend",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +9 Stress, PROT% -15."
       },
       {
         "id": "egy_e08_s3",
-        "name": "巨躯冲锋",
+        "name": "三首圣蛇·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -64363,7 +68233,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Uraeus Stygian Pounce",
+        "nameEn": "Uraeus Stygian Pounce",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Advance."
       },
       {
         "id": "egy_e08_s4",
@@ -64404,7 +68277,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Uraeus Tartarus Spear",
+        "nameEn": "Uraeus Tartarus Spear",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +13 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -64477,7 +68353,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Serket Underworld Spear",
+        "nameEn": "Serket Underworld Spear",
+        "descEn": "Targets all ranks: 6-9 DMG, Blight 3/T (3T)."
       },
       {
         "id": "egy_e09_s2",
@@ -64516,11 +68395,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Serket Stygian Dart",
+        "nameEn": "Serket Stygian Dart",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +7 Stress, Blight 3/T (3T), DODGE -8."
       },
       {
         "id": "egy_e09_s3",
-        "name": "毒牙退咬",
+        "name": "死境黄金·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -64550,7 +68432,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Serket Tartarus Shift",
+        "nameEn": "Serket Tartarus Shift",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Retreat, Blight 3/T (3T)."
       },
       {
         "id": "egy_e09_s4",
@@ -64591,7 +68476,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "腐蚀全体英雄护甲并施加剧烈枯萎。"
+        "desc": "腐蚀全体英雄护甲并施加剧烈枯萎。",
+        "en_name": "Serket Chthonic Volley",
+        "nameEn": "Serket Chthonic Volley",
+        "descEn": "Sweeps all ranks: 5-6 DMG, +9 Stress, Blight 3/T (3T), PROT% -12."
       }
     ]
   },
@@ -64659,7 +68547,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Bennu Stygian Volley",
+        "nameEn": "Bennu Stygian Volley",
+        "descEn": "Targets Rank 2/3/4: 8-11 DMG."
       },
       {
         "id": "egy_e10_s2",
@@ -64690,11 +68581,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Bennu Tartarus Barrage",
+        "nameEn": "Bennu Tartarus Barrage",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG, +6 Stress, Mark."
       },
       {
         "id": "egy_e10_s3",
-        "name": "疾退射击",
+        "name": "日蚀灰烬·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -64719,7 +68613,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Bennu Chthonic Feint",
+        "nameEn": "Bennu Chthonic Feint",
+        "descEn": "Targets Rank 1/2/3: 4-6 DMG, Retreat."
       },
       {
         "id": "egy_e10_s4",
@@ -64756,7 +68653,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "贯穿任意站位的破甲狙击，附带重度流血。"
+        "desc": "贯穿任意站位的破甲狙击，附带重度流血。",
+        "en_name": "Bennu Ashen Lance",
+        "nameEn": "Bennu Ashen Lance",
+        "descEn": "Targets all ranks: 9-13 DMG, +9 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -64832,7 +68732,10 @@
         ],
         "cooldown": 1,
         "weight": 40,
-        "desc": "治疗一名受伤友军并提升其攻击力。"
+        "desc": "治疗一名受伤友军并提升其攻击力。",
+        "en_name": "Medjed Tartarus Aegis",
+        "nameEn": "Medjed Tartarus Aegis",
+        "descEn": "Supports an ally: Heal 4 HP, DMG% +18."
       },
       {
         "id": "egy_e11_s2",
@@ -64872,11 +68775,14 @@
         ],
         "cooldown": 0,
         "weight": 36,
-        "desc": "诅咒一名英雄，附加持续伤害、压力与破甲。"
+        "desc": "诅咒一名英雄，附加持续伤害、压力与破甲。",
+        "en_name": "Medjed Chthonic Maul",
+        "nameEn": "Medjed Chthonic Maul",
+        "descEn": "Targets all ranks: 5-8 DMG, +13 Stress, Blight 3/T (3T), PROT% -10."
       },
       {
         "id": "egy_e11_s3",
-        "name": "祭杖自卫",
+        "name": "青铜死光·祭杖自卫",
         "type": "reposition",
         "fromRanks": [
           1
@@ -64899,7 +68805,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "挥击前排后退回后排支援位。"
+        "desc": "挥击前排后退回后排支援位。",
+        "en_name": "Medjed Ashen Sweep",
+        "nameEn": "Medjed Ashen Sweep",
+        "descEn": "Targets Rank 1/2: 5-8 DMG, +6 Stress, Retreat."
       },
       {
         "id": "egy_e11_s4",
@@ -64943,7 +68852,10 @@
         ],
         "cooldown": 3,
         "weight": 30,
-        "desc": "为全体友军回复生命并大幅强化速度与暴击。"
+        "desc": "为全体友军回复生命并大幅强化速度与暴击。",
+        "en_name": "Medjed Gorgon Surge",
+        "nameEn": "Medjed Gorgon Surge",
+        "descEn": "Targets all ranks: SPD +3, CRIT% +8, Heal 4 HP."
       }
     ]
   },
@@ -65016,7 +68928,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Khepri Chthonic Bash",
+        "nameEn": "Khepri Chthonic Bash",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +7 Stress, Stun."
       },
       {
         "id": "egy_e12_s2",
@@ -65049,11 +68964,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Khepri Ashen Lunge",
+        "nameEn": "Khepri Ashen Lunge",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +9 Stress, PROT% -15."
       },
       {
         "id": "egy_e12_s3",
-        "name": "巨躯冲锋",
+        "name": "托日六臂·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -65082,7 +69000,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Khepri Gorgon Charge",
+        "nameEn": "Khepri Gorgon Charge",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Advance."
       },
       {
         "id": "egy_e12_s4",
@@ -65123,7 +69044,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Khepri Bronze Barrage",
+        "nameEn": "Khepri Bronze Barrage",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +13 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -65194,7 +69118,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Set-Animal Ashen Barrage",
+        "nameEn": "Set-Animal Ashen Barrage",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +4 Stress, Burn 3/T (3T)."
       },
       {
         "id": "egy_e13_s2",
@@ -65233,11 +69160,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Set-Animal Gorgon Bolt",
+        "nameEn": "Set-Animal Gorgon Bolt",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +7 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "egy_e13_s3",
-        "name": "余烬跃迁",
+        "name": "石像红沙·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -65269,7 +69199,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Set-Animal Bronze Retreat",
+        "nameEn": "Set-Animal Bronze Retreat",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "egy_e13_s4",
@@ -65307,7 +69240,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Set-Animal Elysian Shot",
+        "nameEn": "Set-Animal Elysian Shot",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +11 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -65337,8 +69273,9 @@
     "stats": {
       "hp": 70,
       "dodge": 8,
-      "prot": 33,
-      "spd": 2
+      "prot": 34,
+      "spd": 2,
+      "maxHp": 31
     },
     "res": {
       "stun": 77,
@@ -65381,7 +69318,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Obelisk Gorgon Maul",
+        "nameEn": "Obelisk Gorgon Maul",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +7 Stress, Stun."
       },
       {
         "id": "egy_e14_s2",
@@ -65414,11 +69354,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Obelisk Bronze Thrust",
+        "nameEn": "Obelisk Bronze Thrust",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +9 Stress, PROT% -15."
       },
       {
         "id": "egy_e14_s3",
-        "name": "巨躯冲锋",
+        "name": "浮空符文·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -65447,7 +69390,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Obelisk Elysian Tackle",
+        "nameEn": "Obelisk Elysian Tackle",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Advance."
       },
       {
         "id": "egy_e14_s4",
@@ -65488,7 +69434,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Obelisk Underworld Gaze",
+        "nameEn": "Obelisk Underworld Gaze",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +13 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -65558,7 +69507,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Duat Bronze Gaze",
+        "nameEn": "Duat Bronze Gaze",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +4 Stress, Burn 3/T (3T)."
       },
       {
         "id": "egy_e15_s2",
@@ -65597,11 +69549,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Duat Elysian Volley",
+        "nameEn": "Duat Elysian Volley",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +7 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "egy_e15_s3",
-        "name": "余烬跃迁",
+        "name": "冥犬双炎·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -65633,7 +69588,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Duat Underworld Ambush",
+        "nameEn": "Duat Underworld Ambush",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "egy_e15_s4",
@@ -65671,7 +69629,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Duat Stygian Bolt",
+        "nameEn": "Duat Stygian Bolt",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +11 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -65750,7 +69711,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以法老神威重创前排英雄并附加持续异常。"
+        "desc": "以法老神威重创前排英雄并附加持续异常。",
+        "en_name": "Apophis Elysian Cleave",
+        "nameEn": "Apophis Elysian Cleave",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +7 Stress, Blight 4/T (3T), Mark."
       },
       {
         "id": "egy_b01_s2",
@@ -65791,7 +69755,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的黄金范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的黄金范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Apophis Underworld Lance",
+        "nameEn": "Apophis Underworld Lance",
+        "descEn": "Targets all ranks: 6-8 DMG, +11 Stress, ACC -10, Blight 4/T (3T)."
       },
       {
         "id": "egy_b01_s3",
@@ -65827,7 +69794,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的冥秤凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的冥秤凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Apophis Stygian Maul",
+        "nameEn": "Apophis Stygian Maul",
+        "descEn": "Targets all ranks: 4-6 DMG, +20 Stress, Stun, Torch -12."
       },
       {
         "id": "egy_b01_s4",
@@ -65872,11 +69842,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Apophis Tartarus Pact",
+        "nameEn": "Apophis Tartarus Pact",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "egy_b01_s5",
-        "name": "【二阶段】法老灭世降临",
+        "name": "混沌吞日蛇阿波菲斯·魂火焚城",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -65892,33 +69865,28 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 18,
+        "stress": 17,
         "effects": [
           {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "type": "move",
+            "delta": -1,
+            "chance": 100
           },
           {
             "type": "torchDelta",
-            "val": -15
+            "val": -8
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "en_name": "Apophis Serpent of Chaos's Soulfire Pyre",
+        "nameEn": "Apophis Serpent of Chaos's Soulfire Pyre",
+        "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
       }
     ],
     "passive": {
@@ -66002,7 +69970,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以黄金神威重创前排英雄并附加持续异常。"
+        "desc": "以黄金神威重创前排英雄并附加持续异常。",
+        "en_name": "Set Underworld Thrust",
+        "nameEn": "Set Underworld Thrust",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +7 Stress, Blight 4/T (3T), PROT% -15."
       },
       {
         "id": "egy_b02_s2",
@@ -66043,7 +70014,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的流沙范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的流沙范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Set Stygian Dart",
+        "nameEn": "Set Stygian Dart",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +11 Stress, ACC -10, Blight 4/T (3T)."
       },
       {
         "id": "egy_b02_s3",
@@ -66080,7 +70054,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的法老凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的法老凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Set Tartarus Lunge",
+        "nameEn": "Set Tartarus Lunge",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +20 Stress, Mark, Torch -12."
       },
       {
         "id": "egy_b02_s4",
@@ -66116,11 +70093,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "Set Chthonic Strike",
+        "nameEn": "Set Chthonic Strike",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +9 Stress."
       },
       {
         "id": "egy_b02_s5",
-        "name": "【二阶段】黄金灭世降临",
+        "name": "沙漠风暴之神赛特·冥河断潮",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -66130,39 +70110,35 @@
         ],
         "targetRanks": [
           1,
-          2,
-          3,
-          4
+          2
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 8,
+        "dmgMax": 12,
         "crit": 17,
-        "stress": 18,
+        "stress": 13,
         "effects": [
           {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "stat": "prot",
+            "val": -10,
+            "dur": 2,
+            "chance": 110
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "move",
+            "delta": 1,
+            "chance": 95
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "en_name": "Set Lord of Storms's Stygian Deluge",
+        "nameEn": "Set Lord of Storms's Stygian Deluge",
+        "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
       }
     ],
     "passive": {
@@ -66245,7 +70221,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以流沙神威重创前排英雄并附加持续异常。"
+        "desc": "以流沙神威重创前排英雄并附加持续异常。",
+        "en_name": "Anubis Stygian Strike",
+        "nameEn": "Anubis Stygian Strike",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +7 Stress, Blight 4/T (3T), Mark."
       },
       {
         "id": "egy_b03_s2",
@@ -66286,7 +70265,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的日蚀范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的日蚀范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Anubis Tartarus Barrage",
+        "nameEn": "Anubis Tartarus Barrage",
+        "descEn": "Targets all ranks: 6-8 DMG, +11 Stress, ACC -10, Blight 4/T (3T)."
       },
       {
         "id": "egy_b03_s3",
@@ -66322,7 +70304,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的黄金凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的黄金凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Anubis Chthonic Cleave",
+        "nameEn": "Anubis Chthonic Cleave",
+        "descEn": "Targets all ranks: 4-6 DMG, +20 Stress, Stun, Torch -12."
       },
       {
         "id": "egy_b03_s4",
@@ -66361,11 +70346,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Anubis Ashen Aegis",
+        "nameEn": "Anubis Ashen Aegis",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "egy_b03_s5",
-        "name": "【二阶段】流沙灭世降临",
+        "name": "亡灵审判官阿努比斯·死神收割",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -66374,8 +70362,6 @@
           4
         ],
         "targetRanks": [
-          1,
-          2,
           3,
           4
         ],
@@ -66384,30 +70370,28 @@
         "dmgMin": 7,
         "dmgMax": 11,
         "crit": 17,
-        "stress": 18,
+        "stress": 19,
         "effects": [
           {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "mark",
+            "dur": 2,
+            "chance": 115
           },
           {
             "type": "debuff",
             "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "val": -10,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "en_name": "Anubis Judge of the Dead's Thanatos Reap",
+        "nameEn": "Anubis Judge of the Dead's Thanatos Reap",
+        "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
       }
     ],
     "passive": {
@@ -66441,8 +70425,9 @@
     "stats": {
       "hp": 113,
       "dodge": 14,
-      "prot": 18,
-      "spd": 7
+      "prot": 19,
+      "spd": 7,
+      "maxHp": 31
     },
     "res": {
       "stun": 88,
@@ -66488,7 +70473,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以杜阿特神威重创前排英雄并附加持续异常。"
+        "desc": "以杜阿特神威重创前排英雄并附加持续异常。",
+        "en_name": "Osiris Tartarus Rend",
+        "nameEn": "Osiris Tartarus Rend",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +7 Stress, Blight 4/T (3T), Mark."
       },
       {
         "id": "egy_b04_s2",
@@ -66529,7 +70517,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的冥秤范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的冥秤范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Osiris Chthonic Shot",
+        "nameEn": "Osiris Chthonic Shot",
+        "descEn": "Targets all ranks: 6-8 DMG, +11 Stress, ACC -10, Blight 4/T (3T)."
       },
       {
         "id": "egy_b04_s3",
@@ -66565,7 +70556,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的圣甲凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的圣甲凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Osiris Ashen Thrust",
+        "nameEn": "Osiris Ashen Thrust",
+        "descEn": "Targets all ranks: 4-6 DMG, +20 Stress, Stun, Torch -12."
       },
       {
         "id": "egy_b04_s4",
@@ -66604,11 +70598,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Osiris Gorgon Surge",
+        "nameEn": "Osiris Gorgon Surge",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "egy_b04_s5",
-        "name": "【二阶段】杜阿特灭世降临",
+        "name": "冥界不死法老奥西里斯·冥犬撕咬",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -66622,35 +70619,34 @@
           3,
           4
         ],
-        "targetScope": "all",
+        "targetScope": "single",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
-        "crit": 17,
-        "stress": 18,
+        "dmgMin": 9,
+        "dmgMax": 14,
+        "crit": 23,
+        "stress": 15,
         "effects": [
           {
-            "type": "blight",
+            "type": "bleed",
             "dmg": 4,
             "dur": 3,
-            "chance": 125
+            "chance": 120
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "prot",
+            "val": -8,
+            "dur": 2,
+            "chance": 100
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "en_name": "Osiris Undying-Pharaoh's Cerberus Maul",
+        "nameEn": "Osiris Undying-Pharaoh's Cerberus Maul",
+        "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
       }
     ],
     "passive": {
@@ -66732,7 +70728,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以黄金神威重创前排英雄并附加持续异常。"
+        "desc": "以黄金神威重创前排英雄并附加持续异常。",
+        "en_name": "Corrupted Chthonic Bash",
+        "nameEn": "Corrupted Chthonic Bash",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +7 Stress, Blight 4/T (3T), Mark."
       },
       {
         "id": "egy_b05_s2",
@@ -66773,7 +70772,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的流沙范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的流沙范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Corrupted Ashen Gaze",
+        "nameEn": "Corrupted Ashen Gaze",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +11 Stress, ACC -10, Blight 4/T (3T)."
       },
       {
         "id": "egy_b05_s3",
@@ -66810,7 +70812,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的法老凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的法老凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Corrupted Gorgon Strike",
+        "nameEn": "Corrupted Gorgon Strike",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +20 Stress, Mark, Torch -12."
       },
       {
         "id": "egy_b05_s4",
@@ -66846,11 +70851,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "Corrupted Bronze Slash",
+        "nameEn": "Corrupted Bronze Slash",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +9 Stress."
       },
       {
         "id": "egy_b05_s5",
-        "name": "【二阶段】黄金灭世降临",
+        "name": "黑日蚀太阳神拉·石化凝视",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -66867,32 +70875,29 @@
         "targetScope": "all",
         "acc": 96,
         "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 18,
+        "stress": 17,
         "effects": [
           {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "torchDelta",
+            "val": -12
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "acc",
+            "val": -8,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "en_name": "Corrupted Ra Eclipse-Sun's Gorgon Petrify",
+        "nameEn": "Corrupted Ra Eclipse-Sun's Gorgon Petrify",
+        "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
       }
     ],
     "passive": {
@@ -66927,8 +70932,8 @@
     "sprite": "../assets/dd_monsters/egyptian/egy_b06.webp",
     "stats": {
       "hp": 111,
-      "dodge": 15,
-      "prot": 18,
+      "dodge": 14,
+      "prot": 19,
       "spd": 8
     },
     "res": {
@@ -66977,7 +70982,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以法老神威重创前排英雄并附加持续异常。"
+        "desc": "以法老神威重创前排英雄并附加持续异常。",
+        "en_name": "Sekhmet Ashen Slash",
+        "nameEn": "Sekhmet Ashen Slash",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +7 Stress, Blight 4/T (3T), PROT% -15."
       },
       {
         "id": "egy_b06_s2",
@@ -67018,7 +71026,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的黄金范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的黄金范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Sekhmet Gorgon Bolt",
+        "nameEn": "Sekhmet Gorgon Bolt",
+        "descEn": "Targets all ranks: 6-8 DMG, +11 Stress, ACC -10, Blight 4/T (3T)."
       },
       {
         "id": "egy_b06_s3",
@@ -67054,7 +71065,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的冥秤凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的冥秤凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Sekhmet Bronze Rend",
+        "nameEn": "Sekhmet Bronze Rend",
+        "descEn": "Targets all ranks: 4-6 DMG, +20 Stress, Stun, Torch -12."
       },
       {
         "id": "egy_b06_s4",
@@ -67099,11 +71113,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Sekhmet Elysian Rite",
+        "nameEn": "Sekhmet Elysian Rite",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "egy_b06_s5",
-        "name": "【二阶段】法老灭世降临",
+        "name": "屠戮炎狮女神塞赫麦特·塔耳塔洛斯之怒",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -67119,33 +71136,32 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 9,
         "crit": 17,
-        "stress": 18,
+        "stress": 15,
         "effects": [
           {
             "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
+            "dmg": 3,
             "dur": 3,
             "chance": 115
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "debuff",
+            "stat": "dodge",
+            "val": -9,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "en_name": "Sekhmet Goddess of Slaughter's Tartarus Fury",
+        "nameEn": "Sekhmet Goddess of Slaughter's Tartarus Fury",
+        "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
       }
     ],
     "passive": {
@@ -67231,7 +71247,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以杜阿特神威重创前排英雄并附加持续异常。"
+        "desc": "以杜阿特神威重创前排英雄并附加持续异常。",
+        "en_name": "Sobek Gorgon Maul",
+        "nameEn": "Sobek Gorgon Maul",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +7 Stress, Blight 4/T (3T), Mark."
       },
       {
         "id": "egy_b07_s2",
@@ -67272,7 +71291,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的冥秤范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的冥秤范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Sobek Bronze Spear",
+        "nameEn": "Sobek Bronze Spear",
+        "descEn": "Targets all ranks: 6-8 DMG, +11 Stress, ACC -10, Blight 4/T (3T)."
       },
       {
         "id": "egy_b07_s3",
@@ -67308,7 +71330,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的圣甲凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的圣甲凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Sobek Elysian Bash",
+        "nameEn": "Sobek Elysian Bash",
+        "descEn": "Targets all ranks: 4-6 DMG, +20 Stress, Stun, Torch -12."
       },
       {
         "id": "egy_b07_s4",
@@ -67347,11 +71372,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Sobek Underworld Roar",
+        "nameEn": "Sobek Underworld Roar",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "egy_b07_s5",
-        "name": "【二阶段】杜阿特灭世降临",
+        "name": "尼罗吞噬鳄神索贝克·魂火焚城",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -67367,33 +71395,28 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 18,
+        "stress": 17,
         "effects": [
           {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "type": "move",
+            "delta": -1,
+            "chance": 100
           },
           {
             "type": "torchDelta",
-            "val": -15
+            "val": -8
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "en_name": "Sobek Devourer of the Nile's Soulfire Pyre",
+        "nameEn": "Sobek Devourer of the Nile's Soulfire Pyre",
+        "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
       }
     ],
     "passive": {
@@ -67475,7 +71498,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以死光神威重创前排英雄并附加持续异常。"
+        "desc": "以死光神威重创前排英雄并附加持续异常。",
+        "en_name": "Corrupted Bronze Lunge",
+        "nameEn": "Corrupted Bronze Lunge",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +7 Stress, Blight 4/T (3T)."
       },
       {
         "id": "egy_b08_s2",
@@ -67516,7 +71542,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的圣甲范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的圣甲范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Corrupted Elysian Volley",
+        "nameEn": "Corrupted Elysian Volley",
+        "descEn": "Targets all ranks: 6-8 DMG, +11 Stress, ACC -10, Blight 4/T (3T)."
       },
       {
         "id": "egy_b08_s3",
@@ -67552,7 +71581,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的日蚀凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的日蚀凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Corrupted Underworld Slash",
+        "nameEn": "Corrupted Underworld Slash",
+        "descEn": "Targets all ranks: 4-6 DMG, +20 Stress, Stun, Torch -12."
       },
       {
         "id": "egy_b08_s4",
@@ -67597,11 +71629,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Corrupted Stygian Blessing",
+        "nameEn": "Corrupted Stygian Blessing",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "egy_b08_s5",
-        "name": "【二阶段】死光灭世降临",
+        "name": "堕落天空战神荷鲁斯·冥河断潮",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -67611,39 +71646,35 @@
         ],
         "targetRanks": [
           1,
-          2,
-          3,
-          4
+          2
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 8,
+        "dmgMax": 12,
         "crit": 17,
-        "stress": 18,
+        "stress": 13,
         "effects": [
           {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "stat": "prot",
+            "val": -10,
+            "dur": 2,
+            "chance": 110
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "move",
+            "delta": 1,
+            "chance": 95
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "en_name": "Corrupted Horus War-Falcon's Stygian Deluge",
+        "nameEn": "Corrupted Horus War-Falcon's Stygian Deluge",
+        "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
       }
     ],
     "passive": {
@@ -67730,7 +71761,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以冥秤神威重创前排英雄并附加持续异常。"
+        "desc": "以冥秤神威重创前排英雄并附加持续异常。",
+        "en_name": "Ammit Elysian Cleave",
+        "nameEn": "Ammit Elysian Cleave",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +7 Stress, Blight 4/T (3T), PROT% -15."
       },
       {
         "id": "egy_b09_s2",
@@ -67771,7 +71805,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的法老范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的法老范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Ammit Underworld Lance",
+        "nameEn": "Ammit Underworld Lance",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +11 Stress, ACC -10, Blight 4/T (3T)."
       },
       {
         "id": "egy_b09_s3",
@@ -67808,7 +71845,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的杜阿特凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的杜阿特凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Ammit Stygian Maul",
+        "nameEn": "Ammit Stygian Maul",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +20 Stress, Mark, Torch -12."
       },
       {
         "id": "egy_b09_s4",
@@ -67844,11 +71884,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。"
+        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。",
+        "en_name": "Ammit Tartarus Thrust",
+        "nameEn": "Ammit Tartarus Thrust",
+        "descEn": "Targets all ranks: 11-15 DMG, +11 Stress."
       },
       {
         "id": "egy_b09_s5",
-        "name": "【二阶段】冥秤灭世降临",
+        "name": "冥渊噬心女王阿米特·死神收割",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -67857,8 +71900,6 @@
           4
         ],
         "targetRanks": [
-          1,
-          2,
           3,
           4
         ],
@@ -67867,30 +71908,28 @@
         "dmgMin": 7,
         "dmgMax": 11,
         "crit": 17,
-        "stress": 18,
+        "stress": 19,
         "effects": [
           {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "mark",
+            "dur": 2,
+            "chance": 115
           },
           {
             "type": "debuff",
             "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "val": -10,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "en_name": "Ammit Queen of the Pit's Thanatos Reap",
+        "nameEn": "Ammit Queen of the Pit's Thanatos Reap",
+        "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
       }
     ],
     "passive": {
@@ -67972,7 +72011,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以冥秤神威重创前排英雄并附加持续异常。"
+        "desc": "以冥秤神威重创前排英雄并附加持续异常。",
+        "en_name": "Thoth Underworld Thrust",
+        "nameEn": "Thoth Underworld Thrust",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +7 Stress, Blight 4/T (3T), Mark."
       },
       {
         "id": "egy_b10_s2",
@@ -68013,7 +72055,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的法老范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的法老范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Thoth Stygian Dart",
+        "nameEn": "Thoth Stygian Dart",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +11 Stress, ACC -10, Blight 4/T (3T)."
       },
       {
         "id": "egy_b10_s3",
@@ -68050,7 +72095,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的杜阿特凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的杜阿特凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Thoth Tartarus Lunge",
+        "nameEn": "Thoth Tartarus Lunge",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +20 Stress, Mark, Torch -12."
       },
       {
         "id": "egy_b10_s4",
@@ -68086,11 +72134,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。"
+        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。",
+        "en_name": "Thoth Chthonic Strike",
+        "nameEn": "Thoth Chthonic Strike",
+        "descEn": "Targets all ranks: 11-15 DMG, +11 Stress."
       },
       {
         "id": "egy_b10_s5",
-        "name": "【二阶段】冥秤灭世降临",
+        "name": "禁典月神托特·冥犬撕咬",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -68104,35 +72155,34 @@
           3,
           4
         ],
-        "targetScope": "all",
+        "targetScope": "single",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
-        "crit": 17,
-        "stress": 18,
+        "dmgMin": 9,
+        "dmgMax": 14,
+        "crit": 23,
+        "stress": 15,
         "effects": [
           {
-            "type": "blight",
+            "type": "bleed",
             "dmg": 4,
             "dur": 3,
-            "chance": 125
+            "chance": 120
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "prot",
+            "val": -8,
+            "dur": 2,
+            "chance": 100
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "en_name": "Thoth Forbidden-Scribe's Cerberus Maul",
+        "nameEn": "Thoth Forbidden-Scribe's Cerberus Maul",
+        "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
       }
     ],
     "passive": {
@@ -68211,7 +72261,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Jaguar-Warrior Eclipse Strike",
+        "nameEn": "Jaguar-Warrior Eclipse Strike",
+        "descEn": "Targets Rank 1/2: 6-7 DMG, Stun."
       },
       {
         "id": "azt_01_s2",
@@ -68248,11 +72301,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Jaguar-Warrior Obsidian Rally",
+        "nameEn": "Jaguar-Warrior Obsidian Rally",
+        "descEn": "Supports an ally: PROT% +12."
       },
       {
         "id": "azt_01_s3",
-        "name": "盾阵前压",
+        "name": "黑曜石美·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -68282,7 +72338,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Jaguar-Warrior Bloodsun Feint",
+        "nameEn": "Jaguar-Warrior Bloodsun Feint",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Advance, PROT% +10."
       }
     ]
   },
@@ -68311,8 +72370,8 @@
     "sprite": "../assets/dd_monsters/aztec/azt_02.webp",
     "stats": {
       "hp": 24,
-      "dodge": 12,
-      "prot": 12,
+      "dodge": 13,
+      "prot": 11,
       "spd": 5
     },
     "res": {
@@ -68352,7 +72411,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带星历持续伤害。"
+        "desc": "前排高伤重劈并附带星历持续伤害。",
+        "en_name": "Cipactli Obsidian Rend",
+        "nameEn": "Cipactli Obsidian Rend",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "azt_02_s2",
@@ -68383,11 +72445,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Cipactli Bloodsun Maul",
+        "nameEn": "Cipactli Bloodsun Maul",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "azt_02_s3",
-        "name": "狂怒突刺",
+        "name": "羽蛇太古·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -68412,7 +72477,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Cipactli Quetzal Sweep",
+        "nameEn": "Cipactli Quetzal Sweep",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -68487,7 +72555,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "撕咬目标吸取 55% 生命并造成流血。"
+        "desc": "撕咬目标吸取 55% 生命并造成流血。",
+        "en_name": "Camazotz Bloodsun Bash",
+        "nameEn": "Camazotz Bloodsun Bash",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +6 Stress, Bleed 2/T (3T)."
       },
       {
         "id": "azt_03_s2",
@@ -68522,11 +72593,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "猎杀中后排目标并施加血腥标记。"
+        "desc": "猎杀中后排目标并施加血腥标记。",
+        "en_name": "Camazotz Quetzal Gaze",
+        "nameEn": "Camazotz Quetzal Gaze",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +7 Stress, Mark."
       },
       {
         "id": "azt_03_s3",
-        "name": "血雾潜袭",
+        "name": "死亡巨蝠·血雾潜袭",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -68556,7 +72630,10 @@
         ],
         "cooldown": 0,
         "weight": 25,
-        "desc": "在暗影中调整站位并吞噬微弱火光。"
+        "desc": "在暗影中调整站位并吞噬微弱火光。",
+        "en_name": "Camazotz Jaguar Charge",
+        "nameEn": "Camazotz Jaguar Charge",
+        "descEn": "Targets all ranks: 3-5 DMG, +7 Stress, Advance, Torch -6."
       }
     ]
   },
@@ -68583,9 +72660,10 @@
     "sprite": "../assets/dd_monsters/aztec/azt_04.webp",
     "stats": {
       "hp": 24,
-      "dodge": 12,
+      "dodge": 11,
       "prot": 12,
-      "spd": 4
+      "spd": 4,
+      "maxHp": 19
     },
     "res": {
       "stun": 38,
@@ -68624,7 +72702,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带星历持续伤害。"
+        "desc": "前排高伤重劈并附带星历持续伤害。",
+        "en_name": "Ahuizotl Quetzal Slash",
+        "nameEn": "Ahuizotl Quetzal Slash",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "azt_04_s2",
@@ -68655,11 +72736,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Ahuizotl Jaguar Cleave",
+        "nameEn": "Ahuizotl Jaguar Cleave",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "azt_04_s3",
-        "name": "狂怒突刺",
+        "name": "暗蝠手尾·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -68684,7 +72768,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Ahuizotl Umbral Retreat",
+        "nameEn": "Ahuizotl Umbral Retreat",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -68753,7 +72840,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带圣井持续伤害。"
+        "desc": "前排高伤重劈并附带圣井持续伤害。",
+        "en_name": "Tzitzimitl Jaguar Maul",
+        "nameEn": "Tzitzimitl Jaguar Maul",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "azt_05_s2",
@@ -68784,11 +72874,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Tzitzimitl Umbral Thrust",
+        "nameEn": "Tzitzimitl Umbral Thrust",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "azt_05_s3",
-        "name": "狂怒突刺",
+        "name": "星辰骷髅·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -68813,7 +72906,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Tzitzimitl Sacrificial Tackle",
+        "nameEn": "Tzitzimitl Sacrificial Tackle",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -68844,7 +72940,8 @@
       "hp": 19,
       "dodge": 16,
       "prot": 8,
-      "spd": 5
+      "spd": 6,
+      "maxHp": 17
     },
     "res": {
       "stun": 23,
@@ -68886,7 +72983,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Feathered-Serpent Umbral Gaze",
+        "nameEn": "Feathered-Serpent Umbral Gaze",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "azt_06_s2",
@@ -68925,11 +73025,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Feathered-Serpent Sacrificial Blight",
+        "nameEn": "Feathered-Serpent Sacrificial Blight",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +7 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "azt_06_s3",
-        "name": "毒牙退咬",
+        "name": "烟镜羽蛇·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -68959,7 +73062,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Feathered-Serpent Jade Ambush",
+        "nameEn": "Feathered-Serpent Jade Ambush",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -69027,7 +73133,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Eagle-Knight Sacrificial Bolt",
+        "nameEn": "Eagle-Knight Sacrificial Bolt",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "azt_07_s2",
@@ -69058,11 +73167,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Eagle-Knight Jade Lance",
+        "nameEn": "Eagle-Knight Jade Lance",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +6 Stress, Mark."
       },
       {
         "id": "azt_07_s3",
-        "name": "疾退射击",
+        "name": "雄鹰骸骨·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -69087,7 +73199,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Eagle-Knight Eclipse Pounce",
+        "nameEn": "Eagle-Knight Eclipse Pounce",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -69155,7 +73270,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Xibalba Jade Spear",
+        "nameEn": "Xibalba Jade Spear",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "azt_08_s2",
@@ -69186,11 +73304,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Xibalba Eclipse Dart",
+        "nameEn": "Xibalba Eclipse Dart",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +6 Stress, Mark."
       },
       {
         "id": "azt_08_s3",
-        "name": "疾退射击",
+        "name": "黑曜西巴·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -69215,7 +73336,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Xibalba Obsidian Shift",
+        "nameEn": "Xibalba Obsidian Shift",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -69244,8 +73368,8 @@
     "sprite": "../assets/dd_monsters/aztec/azt_09.webp",
     "stats": {
       "hp": 21,
-      "dodge": 20,
-      "prot": 5,
+      "dodge": 19,
+      "prot": 6,
       "spd": 8
     },
     "res": {
@@ -69287,7 +73411,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Nagual Eclipse Strike",
+        "nameEn": "Nagual Eclipse Strike",
+        "descEn": "Targets Rank 1/2/3: 6-7 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "azt_09_s2",
@@ -69322,11 +73449,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Nagual Obsidian Ambush",
+        "nameEn": "Nagual Obsidian Ambush",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +5 Stress, Advance."
       },
       {
         "id": "azt_09_s3",
-        "name": "影步后撤",
+        "name": "符文影豹·影步后撤",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -69356,7 +73486,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Nagual Bloodsun Feint",
+        "nameEn": "Nagual Bloodsun Feint",
+        "descEn": "Targets Rank 1/2: 4-5 DMG, Retreat, DODGE +12."
       }
     ]
   },
@@ -69384,9 +73517,10 @@
     "sprite": "../assets/dd_monsters/aztec/azt_10.webp",
     "stats": {
       "hp": 18,
-      "dodge": 22,
+      "dodge": 21,
       "prot": 5,
-      "spd": 6
+      "spd": 6,
+      "maxHp": 19
     },
     "res": {
       "stun": 22,
@@ -69424,7 +73558,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Chaneque Obsidian Lance",
+        "nameEn": "Chaneque Obsidian Lance",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "azt_10_s2",
@@ -69455,11 +73592,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Chaneque Bloodsun Shot",
+        "nameEn": "Chaneque Bloodsun Shot",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +6 Stress, Mark."
       },
       {
         "id": "azt_10_s3",
-        "name": "疾退射击",
+        "name": "羽蛇丛林·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -69484,7 +73624,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Chaneque Quetzal Sweep",
+        "nameEn": "Chaneque Quetzal Sweep",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -69514,7 +73657,9 @@
       "hp": 18,
       "dodge": 17,
       "prot": 5,
-      "spd": 9
+      "spd": 9,
+      "acc": 1,
+      "crit": 1
     },
     "res": {
       "stun": 26,
@@ -69556,7 +73701,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Cihuateteo Bloodsun Chant",
+        "nameEn": "Cihuateteo Bloodsun Chant",
+        "descEn": "Targets all ranks: 2-4 DMG, +17 Stress, ACC -8."
       },
       {
         "id": "azt_11_s2",
@@ -69587,11 +73735,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Cihuateteo Quetzal Lunge",
+        "nameEn": "Cihuateteo Quetzal Lunge",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +10 Stress, Torch -8."
       },
       {
         "id": "azt_11_s3",
-        "name": "惶恐退避",
+        "name": "暗夜骷髅·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -69615,7 +73766,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Cihuateteo Jaguar Charge",
+        "nameEn": "Cihuateteo Jaguar Charge",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +9 Stress, Retreat."
       }
     ]
   },
@@ -69688,7 +73842,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Alux Quetzal Slash",
+        "nameEn": "Alux Quetzal Slash",
+        "descEn": "Targets Rank 1/2: 6-7 DMG, Stun."
       },
       {
         "id": "azt_12_s2",
@@ -69725,11 +73882,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Alux Jaguar Blessing",
+        "nameEn": "Alux Jaguar Blessing",
+        "descEn": "Supports an ally: PROT% +12."
       },
       {
         "id": "azt_12_s3",
-        "name": "盾阵前压",
+        "name": "暗蝠玛雅·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -69759,7 +73919,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Alux Umbral Retreat",
+        "nameEn": "Alux Umbral Retreat",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Advance, PROT% +10."
       }
     ]
   },
@@ -69833,7 +73996,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Xiuhcoatl Jaguar Shot",
+        "nameEn": "Xiuhcoatl Jaguar Shot",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "azt_13_s2",
@@ -69872,11 +74038,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Xiuhcoatl Umbral Miasma",
+        "nameEn": "Xiuhcoatl Umbral Miasma",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +7 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "azt_13_s3",
-        "name": "毒牙退咬",
+        "name": "绿松石火·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -69906,7 +74075,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Xiuhcoatl Sacrificial Tackle",
+        "nameEn": "Xiuhcoatl Sacrificial Tackle",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -69933,8 +74105,8 @@
     "sprite": "../assets/dd_monsters/aztec/azt_14.webp",
     "stats": {
       "hp": 24,
-      "dodge": 9,
-      "prot": 12,
+      "dodge": 10,
+      "prot": 11,
       "spd": 4
     },
     "res": {
@@ -69974,7 +74146,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带黑曜持续伤害。"
+        "desc": "前排高伤重劈并附带黑曜持续伤害。",
+        "en_name": "Sisimito Umbral Lunge",
+        "nameEn": "Sisimito Umbral Lunge",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "azt_14_s2",
@@ -70005,11 +74180,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Sisimito Sacrificial Strike",
+        "nameEn": "Sisimito Sacrificial Strike",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "azt_14_s3",
-        "name": "狂怒突刺",
+        "name": "烟镜反足·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -70034,7 +74212,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Sisimito Jade Ambush",
+        "nameEn": "Sisimito Jade Ambush",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -70062,8 +74243,8 @@
     "sprite": "../assets/dd_monsters/aztec/azt_15.webp",
     "stats": {
       "hp": 18,
-      "dodge": 16,
-      "prot": 5,
+      "dodge": 15,
+      "prot": 6,
       "spd": 8
     },
     "res": {
@@ -70106,7 +74287,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Tlahuelpuchi Sacrificial Curse",
+        "nameEn": "Tlahuelpuchi Sacrificial Curse",
+        "descEn": "Targets all ranks: 2-4 DMG, +17 Stress, ACC -8."
       },
       {
         "id": "azt_15_s2",
@@ -70137,11 +74321,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Tlahuelpuchi Jade Rend",
+        "nameEn": "Tlahuelpuchi Jade Rend",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +10 Stress, Torch -8."
       },
       {
         "id": "azt_15_s3",
-        "name": "惶恐退避",
+        "name": "吸血秃鹫·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -70165,7 +74352,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Tlahuelpuchi Eclipse Pounce",
+        "nameEn": "Tlahuelpuchi Eclipse Pounce",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +9 Stress, Retreat."
       }
     ]
   },
@@ -70194,9 +74384,10 @@
     "sprite": "../assets/dd_monsters/aztec/azt_16.webp",
     "stats": {
       "hp": 21,
-      "dodge": 19,
+      "dodge": 18,
       "prot": 5,
-      "spd": 9
+      "spd": 9,
+      "maxHp": 19
     },
     "res": {
       "stun": 25,
@@ -70237,7 +74428,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Cadejo Jade Thrust",
+        "nameEn": "Cadejo Jade Thrust",
+        "descEn": "Targets Rank 1/2/3: 6-7 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "azt_16_s2",
@@ -70272,11 +74466,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Cadejo Eclipse Tackle",
+        "nameEn": "Cadejo Eclipse Tackle",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +5 Stress, Advance."
       },
       {
         "id": "azt_16_s3",
-        "name": "影步后撤",
+        "name": "黑曜铁链·影步后撤",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -70306,7 +74503,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Cadejo Obsidian Shift",
+        "nameEn": "Cadejo Obsidian Shift",
+        "descEn": "Targets Rank 1/2: 4-5 DMG, Retreat, DODGE +12."
       }
     ]
   },
@@ -70378,7 +74578,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Wayob Eclipse Wail",
+        "nameEn": "Wayob Eclipse Wail",
+        "descEn": "Targets all ranks: 2-4 DMG, +17 Stress, ACC -8."
       },
       {
         "id": "azt_17_s2",
@@ -70409,11 +74612,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Wayob Obsidian Slash",
+        "nameEn": "Wayob Obsidian Slash",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +10 Stress, Torch -8."
       },
       {
         "id": "azt_17_s3",
-        "name": "惶恐退避",
+        "name": "变身豹巫·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -70437,7 +74643,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Wayob Bloodsun Feint",
+        "nameEn": "Wayob Bloodsun Feint",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +9 Stress, Retreat."
       }
     ]
   },
@@ -70514,7 +74723,10 @@
         ],
         "cooldown": 1,
         "weight": 40,
-        "desc": "治疗一名受伤友军并提升其攻击力。"
+        "desc": "治疗一名受伤友军并提升其攻击力。",
+        "en_name": "Obsidian-Heart Obsidian Aegis",
+        "nameEn": "Obsidian-Heart Obsidian Aegis",
+        "descEn": "Supports an ally: Heal 4 HP, DMG% +18."
       },
       {
         "id": "azt_18_s2",
@@ -70554,11 +74766,14 @@
         ],
         "cooldown": 0,
         "weight": 36,
-        "desc": "诅咒一名英雄，附加持续伤害、压力与破甲。"
+        "desc": "诅咒一名英雄，附加持续伤害、压力与破甲。",
+        "en_name": "Obsidian-Heart Bloodsun Snare",
+        "nameEn": "Obsidian-Heart Bloodsun Snare",
+        "descEn": "Targets all ranks: 4-5 DMG, +14 Stress, Bleed 2/T (3T), PROT% -10."
       },
       {
         "id": "azt_18_s3",
-        "name": "祭杖自卫",
+        "name": "羽蛇黑曜·祭杖自卫",
         "type": "reposition",
         "fromRanks": [
           1
@@ -70581,7 +74796,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "挥击前排后退回后排支援位。"
+        "desc": "挥击前排后退回后排支援位。",
+        "en_name": "Obsidian-Heart Quetzal Sweep",
+        "nameEn": "Obsidian-Heart Quetzal Sweep",
+        "descEn": "Targets Rank 1/2: 4-5 DMG, +6 Stress, Retreat."
       }
     ]
   },
@@ -70611,8 +74829,9 @@
     "stats": {
       "hp": 20,
       "dodge": 22,
-      "prot": 5,
-      "spd": 8
+      "prot": 6,
+      "spd": 8,
+      "maxHp": 20
     },
     "res": {
       "stun": 27,
@@ -70653,7 +74872,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Tepeyollotl Bloodsun Bash",
+        "nameEn": "Tepeyollotl Bloodsun Bash",
+        "descEn": "Targets Rank 1/2/3: 6-7 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "azt_19_s2",
@@ -70688,11 +74910,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Tepeyollotl Quetzal Shift",
+        "nameEn": "Tepeyollotl Quetzal Shift",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +5 Stress, Advance."
       },
       {
         "id": "azt_19_s3",
-        "name": "影步后撤",
+        "name": "岩甲山豹·影步后撤",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -70722,7 +74947,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Tepeyollotl Jaguar Charge",
+        "nameEn": "Tepeyollotl Jaguar Charge",
+        "descEn": "Targets Rank 1/2: 4-5 DMG, Retreat, DODGE +12."
       }
     ]
   },
@@ -70749,8 +74977,8 @@
     "sprite": "../assets/dd_monsters/aztec/azt_20.webp",
     "stats": {
       "hp": 17,
-      "dodge": 20,
-      "prot": 5,
+      "dodge": 21,
+      "prot": 4,
       "spd": 8
     },
     "res": {
@@ -70793,7 +75021,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Mictlan Quetzal Whisper",
+        "nameEn": "Mictlan Quetzal Whisper",
+        "descEn": "Targets all ranks: 2-4 DMG, +17 Stress, ACC -8."
       },
       {
         "id": "azt_20_s2",
@@ -70824,11 +75055,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Mictlan Jaguar Cleave",
+        "nameEn": "Mictlan Jaguar Cleave",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +10 Stress, Torch -8."
       },
       {
         "id": "azt_20_s3",
-        "name": "惶恐退避",
+        "name": "暗蝠米克·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -70852,7 +75086,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Mictlan Umbral Retreat",
+        "nameEn": "Mictlan Umbral Retreat",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +9 Stress, Retreat."
       }
     ]
   },
@@ -70881,8 +75118,8 @@
     "sprite": "../assets/dd_monsters/aztec/azt_21.webp",
     "stats": {
       "hp": 24,
-      "dodge": 10,
-      "prot": 12,
+      "dodge": 9,
+      "prot": 13,
       "spd": 5
     },
     "res": {
@@ -70922,7 +75159,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带米克特兰持续伤害。"
+        "desc": "前排高伤重劈并附带米克特兰持续伤害。",
+        "en_name": "Xolotl Jaguar Maul",
+        "nameEn": "Xolotl Jaguar Maul",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "azt_21_s2",
@@ -70953,11 +75193,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Xolotl Umbral Thrust",
+        "nameEn": "Xolotl Umbral Thrust",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "azt_21_s3",
-        "name": "狂怒突刺",
+        "name": "冥犬引路·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -70982,7 +75225,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Xolotl Sacrificial Tackle",
+        "nameEn": "Xolotl Sacrificial Tackle",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -71010,9 +75256,10 @@
     "sprite": "../assets/dd_monsters/aztec/azt_22.webp",
     "stats": {
       "hp": 23,
-      "dodge": 8,
+      "dodge": 7,
       "prot": 12,
-      "spd": 5
+      "spd": 5,
+      "maxHp": 19
     },
     "res": {
       "stun": 38,
@@ -71051,7 +75298,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带米克特兰持续伤害。"
+        "desc": "前排高伤重劈并附带米克特兰持续伤害。",
+        "en_name": "Zipacna Umbral Lunge",
+        "nameEn": "Zipacna Umbral Lunge",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "azt_22_s2",
@@ -71082,11 +75332,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Zipacna Sacrificial Strike",
+        "nameEn": "Zipacna Sacrificial Strike",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "azt_22_s3",
-        "name": "狂怒突刺",
+        "name": "烟镜撼地·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -71111,7 +75364,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Zipacna Jade Ambush",
+        "nameEn": "Zipacna Jade Ambush",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -71181,7 +75437,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Vucub-Caquix Sacrificial Bolt",
+        "nameEn": "Vucub-Caquix Sacrificial Bolt",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +5 Stress, Burn 2/T (3T)."
       },
       {
         "id": "azt_23_s2",
@@ -71220,11 +75479,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Vucub-Caquix Jade Wither",
+        "nameEn": "Vucub-Caquix Jade Wither",
+        "descEn": "Targets Rank 1/2/3: 4-5 DMG, +7 Stress, Burn 2/T (3T), ACC -8."
       },
       {
         "id": "azt_23_s3",
-        "name": "余烬跃迁",
+        "name": "伪日金刚·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -71256,7 +75518,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Vucub-Caquix Eclipse Pounce",
+        "nameEn": "Vucub-Caquix Eclipse Pounce",
+        "descEn": "Targets all ranks: 4-5 DMG, Advance, Burn 2/T (3T)."
       }
     ]
   },
@@ -71328,7 +75593,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Chaac Jade Spear",
+        "nameEn": "Chaac Jade Spear",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +5 Stress, Burn 2/T (3T)."
       },
       {
         "id": "azt_24_s2",
@@ -71367,11 +75635,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Chaac Eclipse Weaken",
+        "nameEn": "Chaac Eclipse Weaken",
+        "descEn": "Targets Rank 1/2/3: 4-5 DMG, +7 Stress, Burn 2/T (3T), ACC -8."
       },
       {
         "id": "azt_24_s3",
-        "name": "余烬跃迁",
+        "name": "黑曜雷斧·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -71403,7 +75674,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Chaac Obsidian Shift",
+        "nameEn": "Chaac Obsidian Shift",
+        "descEn": "Targets all ranks: 4-5 DMG, Advance, Burn 2/T (3T)."
       }
     ]
   },
@@ -71471,7 +75745,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带黑曜持续伤害。"
+        "desc": "前排高伤重劈并附带黑曜持续伤害。",
+        "en_name": "Cenote Eclipse Strike",
+        "nameEn": "Cenote Eclipse Strike",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "azt_25_s2",
@@ -71502,11 +75779,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Cenote Obsidian Slash",
+        "nameEn": "Cenote Obsidian Slash",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "azt_25_s3",
-        "name": "狂怒突刺",
+        "name": "圣井溺亡·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -71531,7 +75811,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Cenote Bloodsun Feint",
+        "nameEn": "Cenote Bloodsun Feint",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -71604,7 +75887,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Jaguar Obsidian Rend",
+        "nameEn": "Jaguar Obsidian Rend",
+        "descEn": "Targets Rank 1/2/3: 8-11 DMG, Bleed 3/T (3T)."
       },
       {
         "id": "azt_e01_s2",
@@ -71639,11 +75925,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Jaguar Bloodsun Pounce",
+        "nameEn": "Jaguar Bloodsun Pounce",
+        "descEn": "Targets Rank 2/3/4: 7-9 DMG, +5 Stress, Advance."
       },
       {
         "id": "azt_e01_s3",
-        "name": "影步后撤",
+        "name": "羽蛇烈焰·影步后撤",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -71673,7 +75962,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Jaguar Quetzal Sweep",
+        "nameEn": "Jaguar Quetzal Sweep",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, Retreat, DODGE +12."
       },
       {
         "id": "azt_e01_s4",
@@ -71711,7 +76003,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "进入潜行状态并大幅提升下次攻击暴击率。"
+        "desc": "进入潜行状态并大幅提升下次攻击暴击率。",
+        "en_name": "Jaguar Jaguar Surge",
+        "nameEn": "Jaguar Jaguar Surge",
+        "descEn": "Self-buffs: CRIT% +12."
       }
     ]
   },
@@ -71779,7 +76074,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Eagle Bloodsun Dart",
+        "nameEn": "Eagle Bloodsun Dart",
+        "descEn": "Targets Rank 2/3/4: 8-11 DMG."
       },
       {
         "id": "azt_e02_s2",
@@ -71810,11 +76108,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Eagle Quetzal Gaze",
+        "nameEn": "Eagle Quetzal Gaze",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG, +6 Stress, Mark."
       },
       {
         "id": "azt_e02_s3",
-        "name": "疾退射击",
+        "name": "金羽日盾·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -71839,7 +76140,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Eagle Jaguar Charge",
+        "nameEn": "Eagle Jaguar Charge",
+        "descEn": "Targets Rank 1/2/3: 4-6 DMG, Retreat."
       },
       {
         "id": "azt_e02_s4",
@@ -71876,7 +76180,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "贯穿任意站位的破甲狙击，附带重度流血。"
+        "desc": "贯穿任意站位的破甲狙击，附带重度流血。",
+        "en_name": "Eagle Umbral Barrage",
+        "nameEn": "Eagle Umbral Barrage",
+        "descEn": "Targets all ranks: 9-13 DMG, +9 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -71951,7 +76258,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "撕咬目标吸取 55% 生命并造成流血。"
+        "desc": "撕咬目标吸取 55% 生命并造成流血。",
+        "en_name": "Camazotz Quetzal Slash",
+        "nameEn": "Camazotz Quetzal Slash",
+        "descEn": "Targets Rank 1/2/3: 8-11 DMG, +6 Stress, Bleed 3/T (3T)."
       },
       {
         "id": "azt_e03_s2",
@@ -71986,11 +76296,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "猎杀中后排目标并施加血腥标记。"
+        "desc": "猎杀中后排目标并施加血腥标记。",
+        "en_name": "Camazotz Jaguar Bolt",
+        "nameEn": "Camazotz Jaguar Bolt",
+        "descEn": "Targets Rank 2/3/4: 6-9 DMG, +7 Stress, Mark."
       },
       {
         "id": "azt_e03_s3",
-        "name": "血雾潜袭",
+        "name": "暗蝠皇冠·血雾潜袭",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -72020,7 +76333,10 @@
         ],
         "cooldown": 0,
         "weight": 25,
-        "desc": "在暗影中调整站位并吞噬微弱火光。"
+        "desc": "在暗影中调整站位并吞噬微弱火光。",
+        "en_name": "Camazotz Umbral Retreat",
+        "nameEn": "Camazotz Umbral Retreat",
+        "descEn": "Targets all ranks: 4-7 DMG, +7 Stress, Advance, Torch -6."
       },
       {
         "id": "azt_e03_s4",
@@ -72058,7 +76374,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "对全体英雄释放血雾吸取生命并附加流血。"
+        "desc": "对全体英雄释放血雾吸取生命并附加流血。",
+        "en_name": "Camazotz Sacrificial Shot",
+        "nameEn": "Camazotz Sacrificial Shot",
+        "descEn": "Sweeps all ranks: 3-6 DMG, +12 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -72088,8 +76407,9 @@
     "stats": {
       "hp": 47,
       "dodge": 14,
-      "prot": 17,
-      "spd": 7
+      "prot": 18,
+      "spd": 7,
+      "maxHp": 31
     },
     "res": {
       "stun": 53,
@@ -72128,7 +76448,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带挖心持续伤害。"
+        "desc": "前排高伤重劈并附带挖心持续伤害。",
+        "en_name": "Cipactli Jaguar Maul",
+        "nameEn": "Cipactli Jaguar Maul",
+        "descEn": "Targets Rank 1/2: 10-14 DMG, Bleed 3/T (3T)."
       },
       {
         "id": "azt_e04_s2",
@@ -72159,11 +76482,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Cipactli Umbral Thrust",
+        "nameEn": "Cipactli Umbral Thrust",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "azt_e04_s3",
-        "name": "狂怒突刺",
+        "name": "翡翠棘背·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -72188,7 +76514,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Cipactli Sacrificial Tackle",
+        "nameEn": "Cipactli Sacrificial Tackle",
+        "descEn": "Targets Rank 1/2/3: 7-10 DMG, Advance."
       },
       {
         "id": "azt_e04_s4",
@@ -72222,7 +76551,10 @@
         ],
         "cooldown": 2,
         "weight": 32,
-        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。"
+        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。",
+        "en_name": "Cipactli Jade Lunge",
+        "nameEn": "Cipactli Jade Lunge",
+        "descEn": "Targets Rank 1/2/3: 11-16 DMG, +9 Stress."
       }
     ]
   },
@@ -72292,7 +76624,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Tzitzimitl Umbral Gaze",
+        "nameEn": "Tzitzimitl Umbral Gaze",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +5 Stress, Burn 3/T (3T)."
       },
       {
         "id": "azt_e05_s2",
@@ -72331,11 +76666,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Tzitzimitl Sacrificial Volley",
+        "nameEn": "Tzitzimitl Sacrificial Volley",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +7 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "azt_e05_s3",
-        "name": "余烬跃迁",
+        "name": "烟镜日蚀·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -72367,7 +76705,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Tzitzimitl Jade Ambush",
+        "nameEn": "Tzitzimitl Jade Ambush",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "azt_e05_s4",
@@ -72405,7 +76746,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Tzitzimitl Eclipse Bolt",
+        "nameEn": "Tzitzimitl Eclipse Bolt",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +12 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -72479,7 +76823,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Xiuhcoatl Sacrificial Bolt",
+        "nameEn": "Xiuhcoatl Sacrificial Bolt",
+        "descEn": "Targets all ranks: 6-9 DMG, Blight 3/T (3T)."
       },
       {
         "id": "azt_e06_s2",
@@ -72518,11 +76865,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Xiuhcoatl Jade Lance",
+        "nameEn": "Xiuhcoatl Jade Lance",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +7 Stress, Blight 3/T (3T), DODGE -8."
       },
       {
         "id": "azt_e06_s3",
-        "name": "毒牙退咬",
+        "name": "绿松石熔·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -72552,7 +76902,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Xiuhcoatl Eclipse Pounce",
+        "nameEn": "Xiuhcoatl Eclipse Pounce",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Retreat, Blight 3/T (3T)."
       },
       {
         "id": "azt_e06_s4",
@@ -72593,7 +76946,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "腐蚀全体英雄护甲并施加剧烈枯萎。"
+        "desc": "腐蚀全体英雄护甲并施加剧烈枯萎。",
+        "en_name": "Xiuhcoatl Obsidian Spear",
+        "nameEn": "Xiuhcoatl Obsidian Spear",
+        "descEn": "Sweeps all ranks: 5-6 DMG, +9 Stress, Blight 3/T (3T), PROT% -12."
       }
     ]
   },
@@ -72669,7 +77025,10 @@
         ],
         "cooldown": 1,
         "weight": 40,
-        "desc": "治疗一名受伤友军并提升其攻击力。"
+        "desc": "治疗一名受伤友军并提升其攻击力。",
+        "en_name": "Obsidian Jade Pact",
+        "nameEn": "Obsidian Jade Pact",
+        "descEn": "Supports an ally: Heal 4 HP, DMG% +18."
       },
       {
         "id": "azt_e07_s2",
@@ -72709,11 +77068,14 @@
         ],
         "cooldown": 0,
         "weight": 36,
-        "desc": "诅咒一名英雄，附加持续伤害、压力与破甲。"
+        "desc": "诅咒一名英雄，附加持续伤害、压力与破甲。",
+        "en_name": "Obsidian Eclipse Bash",
+        "nameEn": "Obsidian Eclipse Bash",
+        "descEn": "Targets all ranks: 5-8 DMG, +14 Stress, Bleed 3/T (3T), PROT% -10."
       },
       {
         "id": "azt_e07_s3",
-        "name": "祭杖自卫",
+        "name": "黑曜捧心·祭杖自卫",
         "type": "reposition",
         "fromRanks": [
           1
@@ -72736,7 +77098,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "挥击前排后退回后排支援位。"
+        "desc": "挥击前排后退回后排支援位。",
+        "en_name": "Obsidian Obsidian Shift",
+        "nameEn": "Obsidian Obsidian Shift",
+        "descEn": "Targets Rank 1/2: 5-8 DMG, +6 Stress, Retreat."
       },
       {
         "id": "azt_e07_s4",
@@ -72780,7 +77145,10 @@
         ],
         "cooldown": 3,
         "weight": 30,
-        "desc": "为全体友军回复生命并大幅强化速度与暴击。"
+        "desc": "为全体友军回复生命并大幅强化速度与暴击。",
+        "en_name": "Obsidian Bloodsun Ward",
+        "nameEn": "Obsidian Bloodsun Ward",
+        "descEn": "Targets all ranks: SPD +3, CRIT% +8, Heal 4 HP."
       }
     ]
   },
@@ -72853,7 +77221,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Wayob Eclipse Strike",
+        "nameEn": "Wayob Eclipse Strike",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +7 Stress, Stun."
       },
       {
         "id": "azt_e08_s2",
@@ -72886,11 +77257,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Wayob Obsidian Slash",
+        "nameEn": "Wayob Obsidian Slash",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +9 Stress, PROT% -15."
       },
       {
         "id": "azt_e08_s3",
-        "name": "巨躯冲锋",
+        "name": "玉面鹿角·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -72919,7 +77293,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Wayob Bloodsun Feint",
+        "nameEn": "Wayob Bloodsun Feint",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Advance."
       },
       {
         "id": "azt_e08_s4",
@@ -72960,7 +77337,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Wayob Quetzal Lance",
+        "nameEn": "Wayob Quetzal Lance",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +14 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -72989,8 +77369,9 @@
     "stats": {
       "hp": 69,
       "dodge": 9,
-      "prot": 33,
-      "spd": 4
+      "prot": 34,
+      "spd": 4,
+      "maxHp": 31
     },
     "res": {
       "stun": 76,
@@ -73033,7 +77414,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Pyramid Obsidian Rend",
+        "nameEn": "Pyramid Obsidian Rend",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +7 Stress, Stun."
       },
       {
         "id": "azt_e09_s2",
@@ -73066,11 +77450,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Pyramid Bloodsun Maul",
+        "nameEn": "Pyramid Bloodsun Maul",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +9 Stress, PROT% -15."
       },
       {
         "id": "azt_e09_s3",
-        "name": "巨躯冲锋",
+        "name": "羽蛇金字·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -73099,7 +77486,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Pyramid Quetzal Sweep",
+        "nameEn": "Pyramid Quetzal Sweep",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Advance."
       },
       {
         "id": "azt_e09_s4",
@@ -73140,7 +77530,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Pyramid Jaguar Dart",
+        "nameEn": "Pyramid Jaguar Dart",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +14 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -73167,8 +77560,8 @@
     "sprite": "../assets/dd_monsters/aztec/azt_e10.webp",
     "stats": {
       "hp": 35,
-      "dodge": 25,
-      "prot": 10,
+      "dodge": 26,
+      "prot": 9,
       "spd": 7
     },
     "res": {
@@ -73182,7 +77575,7 @@
     "skills": [
       {
         "id": "azt_e10_s1",
-        "name": "羽蛇贯心狙射",
+        "name": "深渊三尾·羽蛇贯心狙射",
         "type": "ranged",
         "fromRanks": [
           3,
@@ -73207,11 +77600,14 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Ahuizotl Bloodsun Dart",
+        "nameEn": "Ahuizotl Bloodsun Dart",
+        "descEn": "Targets Rank 2/3/4: 8-11 DMG."
       },
       {
         "id": "azt_e10_s2",
-        "name": "圣井齐射压制",
+        "name": "羽蛇深渊·圣井齐射压制",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -73238,11 +77634,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Ahuizotl Quetzal Gaze",
+        "nameEn": "Ahuizotl Quetzal Gaze",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG, +6 Stress, Mark."
       },
       {
         "id": "azt_e10_s3",
-        "name": "疾退射击",
+        "name": "深渊三尾·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -73267,7 +77666,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Ahuizotl Jaguar Charge",
+        "nameEn": "Ahuizotl Jaguar Charge",
+        "descEn": "Targets Rank 1/2/3: 4-6 DMG, Retreat."
       },
       {
         "id": "azt_e10_s4",
@@ -73304,7 +77706,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "贯穿任意站位的破甲狙击，附带重度流血。"
+        "desc": "贯穿任意站位的破甲狙击，附带重度流血。",
+        "en_name": "Ahuizotl Umbral Barrage",
+        "nameEn": "Ahuizotl Umbral Barrage",
+        "descEn": "Targets all ranks: 9-13 DMG, +9 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -73347,7 +77752,7 @@
     "skills": [
       {
         "id": "azt_e11_s1",
-        "name": "羽蛇贯心狙射",
+        "name": "羽蛇骷髅·羽蛇贯心狙射",
         "type": "ranged",
         "fromRanks": [
           3,
@@ -73372,11 +77777,14 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Xibalba Quetzal Barrage",
+        "nameEn": "Xibalba Quetzal Barrage",
+        "descEn": "Targets Rank 2/3/4: 8-11 DMG."
       },
       {
         "id": "azt_e11_s2",
-        "name": "圣井齐射压制",
+        "name": "骷髅冠冥·圣井齐射压制",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -73403,11 +77811,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Xibalba Jaguar Bolt",
+        "nameEn": "Xibalba Jaguar Bolt",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG, +6 Stress, Mark."
       },
       {
         "id": "azt_e11_s3",
-        "name": "疾退射击",
+        "name": "暗蝠骷髅·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -73432,7 +77843,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Xibalba Umbral Retreat",
+        "nameEn": "Xibalba Umbral Retreat",
+        "descEn": "Targets Rank 1/2/3: 4-6 DMG, Retreat."
       },
       {
         "id": "azt_e11_s4",
@@ -73469,7 +77883,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "贯穿任意站位的破甲狙击，附带重度流血。"
+        "desc": "贯穿任意站位的破甲狙击，附带重度流血。",
+        "en_name": "Xibalba Sacrificial Shot",
+        "nameEn": "Xibalba Sacrificial Shot",
+        "descEn": "Targets all ranks: 9-13 DMG, +9 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -73543,7 +77960,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Chaac Jaguar Maul",
+        "nameEn": "Chaac Jaguar Maul",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +7 Stress, Stun."
       },
       {
         "id": "azt_e12_s2",
@@ -73576,11 +77996,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Chaac Umbral Thrust",
+        "nameEn": "Chaac Umbral Thrust",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +9 Stress, PROT% -15."
       },
       {
         "id": "azt_e12_s3",
-        "name": "巨躯冲锋",
+        "name": "双雷斧玉·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -73609,7 +78032,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Chaac Sacrificial Tackle",
+        "nameEn": "Chaac Sacrificial Tackle",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Advance."
       },
       {
         "id": "azt_e12_s4",
@@ -73650,7 +78076,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Chaac Jade Gaze",
+        "nameEn": "Chaac Jade Gaze",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +14 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -73719,7 +78148,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带血祭持续伤害。"
+        "desc": "前排高伤重劈并附带血祭持续伤害。",
+        "en_name": "Zipacna Umbral Lunge",
+        "nameEn": "Zipacna Umbral Lunge",
+        "descEn": "Targets Rank 1/2: 10-14 DMG, Bleed 3/T (3T)."
       },
       {
         "id": "azt_e13_s2",
@@ -73750,11 +78182,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Zipacna Sacrificial Strike",
+        "nameEn": "Zipacna Sacrificial Strike",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "azt_e13_s3",
-        "name": "狂怒突刺",
+        "name": "烟镜岩棘·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -73779,7 +78214,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Zipacna Jade Ambush",
+        "nameEn": "Zipacna Jade Ambush",
+        "descEn": "Targets Rank 1/2/3: 7-10 DMG, Advance."
       },
       {
         "id": "azt_e13_s4",
@@ -73813,7 +78251,10 @@
         ],
         "cooldown": 2,
         "weight": 32,
-        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。"
+        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。",
+        "en_name": "Zipacna Eclipse Cleave",
+        "nameEn": "Zipacna Eclipse Cleave",
+        "descEn": "Targets Rank 1/2/3: 11-16 DMG, +9 Stress."
       }
     ]
   },
@@ -73884,7 +78325,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Vucub-Caquix Sacrificial Bolt",
+        "nameEn": "Vucub-Caquix Sacrificial Bolt",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +5 Stress, Burn 3/T (3T)."
       },
       {
         "id": "azt_e14_s2",
@@ -73923,11 +78367,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Vucub-Caquix Jade Lance",
+        "nameEn": "Vucub-Caquix Jade Lance",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +7 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "azt_e14_s3",
-        "name": "余烬跃迁",
+        "name": "暗焰伪日·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -73959,7 +78406,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Vucub-Caquix Eclipse Pounce",
+        "nameEn": "Vucub-Caquix Eclipse Pounce",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "azt_e14_s4",
@@ -73997,7 +78447,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Vucub-Caquix Obsidian Spear",
+        "nameEn": "Vucub-Caquix Obsidian Spear",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +12 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -74068,7 +78521,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Mictlan Jade Miasma",
+        "nameEn": "Mictlan Jade Miasma",
+        "descEn": "Targets all ranks: 3-5 DMG, +23 Stress, ACC -8."
       },
       {
         "id": "azt_e15_s2",
@@ -74099,11 +78555,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Mictlan Eclipse Chant",
+        "nameEn": "Mictlan Eclipse Chant",
+        "descEn": "Sweeps all ranks: 3-4 DMG, +15 Stress, Torch -8."
       },
       {
         "id": "azt_e15_s3",
-        "name": "惶恐退避",
+        "name": "黑曜四臂·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -74127,7 +78586,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Mictlan Obsidian Shift",
+        "nameEn": "Mictlan Obsidian Shift",
+        "descEn": "Targets Rank 1/2: 3-5 DMG, +9 Stress, Retreat."
       },
       {
         "id": "azt_e15_s4",
@@ -74163,7 +78625,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "令目标陷入疯狂并强制打乱站位。"
+        "desc": "令目标陷入疯狂并强制打乱站位。",
+        "en_name": "Mictlan Bloodsun Blight",
+        "nameEn": "Mictlan Bloodsun Blight",
+        "descEn": "Targets all ranks: 3-5 DMG, +21 Stress, Mark."
       }
     ]
   },
@@ -74243,7 +78708,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以黑曜神威重创前排英雄并附加持续异常。"
+        "desc": "以黑曜神威重创前排英雄并附加持续异常。",
+        "en_name": "Quetzalcoatl Eclipse Strike",
+        "nameEn": "Quetzalcoatl Eclipse Strike",
+        "descEn": "Targets Rank 1/2/3: 10-13 DMG, +8 Stress, Bleed 4/T (3T)."
       },
       {
         "id": "azt_b01_s2",
@@ -74284,7 +78752,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的米克特兰范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的米克特兰范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Quetzalcoatl Obsidian Barrage",
+        "nameEn": "Quetzalcoatl Obsidian Barrage",
+        "descEn": "Targets all ranks: 6-8 DMG, +13 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "azt_b01_s3",
@@ -74320,7 +78791,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的挖心凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的挖心凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Quetzalcoatl Bloodsun Cleave",
+        "nameEn": "Quetzalcoatl Bloodsun Cleave",
+        "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
       },
       {
         "id": "azt_b01_s4",
@@ -74359,11 +78833,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Quetzalcoatl Quetzal Aegis",
+        "nameEn": "Quetzalcoatl Quetzal Aegis",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "azt_b01_s5",
-        "name": "【二阶段】黑曜灭世降临",
+        "name": "堕落羽蛇神魁札尔科亚特尔·血阳焚界",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -74380,32 +78857,29 @@
         "targetScope": "all",
         "acc": 96,
         "dmgMin": 7,
-        "dmgMax": 12,
+        "dmgMax": 11,
         "crit": 17,
-        "stress": 19,
+        "stress": 18,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "torchDelta",
+            "val": -12
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "acc",
+            "val": -8,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "en_name": "Quetzalcoatl Fallen-Serpent's Blood-Sun Flare",
+        "nameEn": "Quetzalcoatl Fallen-Serpent's Blood-Sun Flare",
+        "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
       }
     ],
     "passive": {
@@ -74488,7 +78962,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以圣井神威重创前排英雄并附加持续异常。"
+        "desc": "以圣井神威重创前排英雄并附加持续异常。",
+        "en_name": "Tezcatlipoca Obsidian Rend",
+        "nameEn": "Tezcatlipoca Obsidian Rend",
+        "descEn": "Targets Rank 1/2: 10-13 DMG, +8 Stress, Bleed 4/T (3T)."
       },
       {
         "id": "azt_b02_s2",
@@ -74529,7 +79006,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的日蚀范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的日蚀范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Tezcatlipoca Bloodsun Shot",
+        "nameEn": "Tezcatlipoca Bloodsun Shot",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +13 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "azt_b02_s3",
@@ -74566,7 +79046,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的羽蛇凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的羽蛇凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Tezcatlipoca Quetzal Thrust",
+        "nameEn": "Tezcatlipoca Quetzal Thrust",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +22 Stress, Mark, Torch -12."
       },
       {
         "id": "azt_b02_s4",
@@ -74602,11 +79085,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。"
+        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。",
+        "en_name": "Tezcatlipoca Jaguar Bash",
+        "nameEn": "Tezcatlipoca Jaguar Bash",
+        "descEn": "Targets all ranks: 12-16 DMG, +13 Stress."
       },
       {
         "id": "azt_b02_s5",
-        "name": "【二阶段】圣井灭世降临",
+        "name": "烟雾镜夜豹神特斯卡特利波卡·暗蝠掠魂",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -74622,33 +79108,32 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 12,
+        "dmgMin": 6,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 19,
+        "stress": 16,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
+            "type": "burn",
+            "dmg": 3,
             "dur": 3,
             "chance": 115
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "debuff",
+            "stat": "dodge",
+            "val": -9,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "en_name": "Tezcatlipoca Smoking-Mirror's Camazotz Swarm",
+        "nameEn": "Tezcatlipoca Smoking-Mirror's Camazotz Swarm",
+        "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
       }
     ],
     "passive": {
@@ -74730,7 +79215,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以挖心神威重创前排英雄并附加持续异常。"
+        "desc": "以挖心神威重创前排英雄并附加持续异常。",
+        "en_name": "Mictlantecuhtli Bloodsun Bash",
+        "nameEn": "Mictlantecuhtli Bloodsun Bash",
+        "descEn": "Targets Rank 1/2: 10-13 DMG, +8 Stress, Bleed 4/T (3T), Mark."
       },
       {
         "id": "azt_b03_s2",
@@ -74771,7 +79259,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的黑曜范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的黑曜范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Mictlantecuhtli Quetzal Gaze",
+        "nameEn": "Mictlantecuhtli Quetzal Gaze",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +13 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "azt_b03_s3",
@@ -74808,7 +79299,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的日蚀凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的日蚀凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Mictlantecuhtli Jaguar Strike",
+        "nameEn": "Mictlantecuhtli Jaguar Strike",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +22 Stress, Mark, Torch -12."
       },
       {
         "id": "azt_b03_s4",
@@ -74844,11 +79338,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "Mictlantecuhtli Umbral Slash",
+        "nameEn": "Mictlantecuhtli Umbral Slash",
+        "descEn": "Targets Rank 1/2/3: 10-13 DMG, +10 Stress."
       },
       {
         "id": "azt_b03_s5",
-        "name": "【二阶段】挖心灭世降临",
+        "name": "冥界骷髅帝王米克特兰特库特利·烟镜幻杀",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -74864,33 +79361,28 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 12,
+        "dmgMin": 6,
+        "dmgMax": 11,
         "crit": 17,
-        "stress": 19,
+        "stress": 17,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "type": "move",
+            "delta": -1,
+            "chance": 100
           },
           {
             "type": "torchDelta",
-            "val": -15
+            "val": -8
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "en_name": "Mictlantecuhtli Lord of Mictlan's Smoking Mirror Hex",
+        "nameEn": "Mictlantecuhtli Lord of Mictlan's Smoking Mirror Hex",
+        "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
       }
     ],
     "passive": {
@@ -74972,7 +79464,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以血祭神威重创前排英雄并附加持续异常。"
+        "desc": "以血祭神威重创前排英雄并附加持续异常。",
+        "en_name": "Huitzilopochtli Quetzal Slash",
+        "nameEn": "Huitzilopochtli Quetzal Slash",
+        "descEn": "Targets Rank 1/2: 10-13 DMG, +8 Stress, Bleed 4/T (3T)."
       },
       {
         "id": "azt_b04_s2",
@@ -75013,7 +79508,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的羽蛇范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的羽蛇范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Huitzilopochtli Jaguar Bolt",
+        "nameEn": "Huitzilopochtli Jaguar Bolt",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +13 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "azt_b04_s3",
@@ -75050,7 +79548,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的星历凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的星历凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Huitzilopochtli Umbral Rend",
+        "nameEn": "Huitzilopochtli Umbral Rend",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +22 Stress, Mark, Torch -12."
       },
       {
         "id": "azt_b04_s4",
@@ -75086,11 +79587,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "Huitzilopochtli Sacrificial Maul",
+        "nameEn": "Huitzilopochtli Sacrificial Maul",
+        "descEn": "Targets Rank 1/2/3: 10-13 DMG, +10 Stress."
       },
       {
         "id": "azt_b04_s5",
-        "name": "【二阶段】血祭灭世降临",
+        "name": "血阳战神维齐洛波奇特利·日蚀血祭",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -75100,39 +79604,35 @@
         ],
         "targetRanks": [
           1,
-          2,
-          3,
-          4
+          2
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 12,
+        "dmgMin": 8,
+        "dmgMax": 13,
         "crit": 17,
-        "stress": 19,
+        "stress": 14,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "stat": "prot",
+            "val": -10,
+            "dur": 2,
+            "chance": 110
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "move",
+            "delta": 1,
+            "chance": 95
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "en_name": "Huitzilopochtli Blood-Sun's Eclipse Sacrifice",
+        "nameEn": "Huitzilopochtli Blood-Sun's Eclipse Sacrifice",
+        "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
       }
     ],
     "passive": {
@@ -75220,7 +79720,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以米克特兰神威重创前排英雄并附加持续异常。"
+        "desc": "以米克特兰神威重创前排英雄并附加持续异常。",
+        "en_name": "Coatlicue Jaguar Maul",
+        "nameEn": "Coatlicue Jaguar Maul",
+        "descEn": "Targets Rank 1/2/3: 10-13 DMG, +8 Stress, Bleed 4/T (3T), PROT% -15."
       },
       {
         "id": "azt_b05_s2",
@@ -75261,7 +79764,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的星历范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的星历范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Coatlicue Umbral Spear",
+        "nameEn": "Coatlicue Umbral Spear",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +13 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "azt_b05_s3",
@@ -75298,7 +79804,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的黑曜凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的黑曜凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Coatlicue Sacrificial Bash",
+        "nameEn": "Coatlicue Sacrificial Bash",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +22 Stress, Mark, Torch -12."
       },
       {
         "id": "azt_b05_s4",
@@ -75334,11 +79843,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。"
+        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。",
+        "en_name": "Coatlicue Jade Lunge",
+        "nameEn": "Coatlicue Jade Lunge",
+        "descEn": "Targets all ranks: 12-16 DMG, +13 Stress."
       },
       {
         "id": "azt_b05_s5",
-        "name": "【二阶段】米克特兰灭世降临",
+        "name": "蛇裙大地母神科亚特利库埃·黑曜裂颅",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -75347,8 +79859,6 @@
           4
         ],
         "targetRanks": [
-          1,
-          2,
           3,
           4
         ],
@@ -75357,30 +79867,28 @@
         "dmgMin": 7,
         "dmgMax": 12,
         "crit": 17,
-        "stress": 19,
+        "stress": 20,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "mark",
+            "dur": 2,
+            "chance": 115
           },
           {
             "type": "debuff",
             "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "val": -10,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "en_name": "Coatlicue Serpent-Skirt's Obsidian Cleave",
+        "nameEn": "Coatlicue Serpent-Skirt's Obsidian Cleave",
+        "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
       }
     ],
     "passive": {
@@ -75463,7 +79971,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以羽蛇神威重创前排英雄并附加持续异常。"
+        "desc": "以羽蛇神威重创前排英雄并附加持续异常。",
+        "en_name": "Camazotz Umbral Lunge",
+        "nameEn": "Camazotz Umbral Lunge",
+        "descEn": "Targets Rank 1/2: 10-13 DMG, +8 Stress, Bleed 4/T (3T), Mark."
       },
       {
         "id": "azt_b06_s2",
@@ -75504,7 +80015,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的圣井范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的圣井范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Camazotz Sacrificial Volley",
+        "nameEn": "Camazotz Sacrificial Volley",
+        "descEn": "Targets all ranks: 6-8 DMG, +13 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "azt_b06_s3",
@@ -75540,7 +80054,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的血祭凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的血祭凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Camazotz Jade Slash",
+        "nameEn": "Camazotz Jade Slash",
+        "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
       },
       {
         "id": "azt_b06_s4",
@@ -75579,11 +80096,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Camazotz Eclipse Blessing",
+        "nameEn": "Camazotz Eclipse Blessing",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "azt_b06_s5",
-        "name": "【二阶段】羽蛇灭世降临",
+        "name": "西巴尔巴血蝠之王卡马佐茨·羽蛇风暴",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -75597,35 +80117,34 @@
           3,
           4
         ],
-        "targetScope": "all",
+        "targetScope": "single",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 12,
-        "crit": 17,
-        "stress": 19,
+        "dmgMin": 9,
+        "dmgMax": 15,
+        "crit": 23,
+        "stress": 16,
         "effects": [
           {
             "type": "bleed",
             "dmg": 4,
             "dur": 3,
-            "chance": 125
+            "chance": 120
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "prot",
+            "val": -8,
+            "dur": 2,
+            "chance": 100
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "en_name": "Camazotz Lord of Xibalba's Quetzal Tempest",
+        "nameEn": "Camazotz Lord of Xibalba's Quetzal Tempest",
+        "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
       }
     ],
     "passive": {
@@ -75676,7 +80195,7 @@
     "skills": [
       {
         "id": "azt_b07_s1",
-        "name": "黑曜重击",
+        "name": "玛雅风暴·黑曜重击",
         "type": "melee",
         "fromRanks": [
           1,
@@ -75712,11 +80231,14 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以黑曜神威重创前排英雄并附加持续异常。"
+        "desc": "以黑曜神威重创前排英雄并附加持续异常。",
+        "en_name": "Kukulkan Sacrificial Cleave",
+        "nameEn": "Kukulkan Sacrificial Cleave",
+        "descEn": "Targets Rank 1/2/3: 10-13 DMG, +8 Stress, Bleed 4/T (3T), PROT% -15."
       },
       {
         "id": "azt_b07_s2",
-        "name": "米克特兰横扫",
+        "name": "烟镜玛雅·米克特兰横扫",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -75753,11 +80275,14 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的米克特兰范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的米克特兰范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Kukulkan Jade Lance",
+        "nameEn": "Kukulkan Jade Lance",
+        "descEn": "Targets all ranks: 6-8 DMG, +13 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "azt_b07_s3",
-        "name": "挖心威压",
+        "name": "玛雅风暴·挖心威压",
         "type": "stress",
         "fromRanks": [
           1,
@@ -75789,11 +80314,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的挖心凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的挖心凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Kukulkan Eclipse Maul",
+        "nameEn": "Kukulkan Eclipse Maul",
+        "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
       },
       {
         "id": "azt_b07_s4",
-        "name": "黑曜反噬架势",
+        "name": "黑曜玛雅·黑曜反噬架势",
         "type": "buff",
         "fromRanks": [
           1,
@@ -75828,11 +80356,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Kukulkan Obsidian Pact",
+        "nameEn": "Kukulkan Obsidian Pact",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "azt_b07_s5",
-        "name": "【二阶段】黑曜灭世降临",
+        "name": "玛雅风暴羽蛇库库尔坎·血阳焚界",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -75849,32 +80380,29 @@
         "targetScope": "all",
         "acc": 96,
         "dmgMin": 7,
-        "dmgMax": 12,
+        "dmgMax": 11,
         "crit": 17,
-        "stress": 19,
+        "stress": 18,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "torchDelta",
+            "val": -12
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "acc",
+            "val": -8,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "en_name": "Kukulkan Abyssal-Serpent's Blood-Sun Flare",
+        "nameEn": "Kukulkan Abyssal-Serpent's Blood-Sun Flare",
+        "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
       }
     ],
     "passive": {
@@ -75923,7 +80451,7 @@
     "skills": [
       {
         "id": "azt_b08_s1",
-        "name": "黑曜重击",
+        "name": "烟镜腐朽·黑曜重击",
         "type": "melee",
         "fromRanks": [
           1,
@@ -75956,11 +80484,14 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以黑曜神威重创前排英雄并附加持续异常。"
+        "desc": "以黑曜神威重创前排英雄并附加持续异常。",
+        "en_name": "Ah Jade Thrust",
+        "nameEn": "Ah Jade Thrust",
+        "descEn": "Targets Rank 1/2: 10-13 DMG, +8 Stress, Bleed 4/T (3T)."
       },
       {
         "id": "azt_b08_s2",
-        "name": "米克特兰横扫",
+        "name": "腐朽铃冠·米克特兰横扫",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -75997,11 +80528,14 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的米克特兰范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的米克特兰范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Ah Eclipse Dart",
+        "nameEn": "Ah Eclipse Dart",
+        "descEn": "Targets all ranks: 6-8 DMG, +13 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "azt_b08_s3",
-        "name": "挖心威压",
+        "name": "黑曜腐朽·挖心威压",
         "type": "stress",
         "fromRanks": [
           1,
@@ -76033,11 +80567,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的挖心凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的挖心凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Ah Obsidian Lunge",
+        "nameEn": "Ah Obsidian Lunge",
+        "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
       },
       {
         "id": "azt_b08_s4",
-        "name": "黑曜反噬架势",
+        "name": "腐朽铃冠·黑曜反噬架势",
         "type": "buff",
         "fromRanks": [
           1,
@@ -76072,11 +80609,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Ah Bloodsun Ward",
+        "nameEn": "Ah Bloodsun Ward",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "azt_b08_s5",
-        "name": "【二阶段】黑曜灭世降临",
+        "name": "腐朽铃冠死神阿普奇·暗蝠掠魂",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -76092,33 +80632,32 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 12,
+        "dmgMin": 6,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 19,
+        "stress": 16,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
+            "type": "burn",
+            "dmg": 3,
             "dur": 3,
             "chance": 115
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "debuff",
+            "stat": "dodge",
+            "val": -9,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "en_name": "Ah Puch Decay-King's Camazotz Swarm",
+        "nameEn": "Ah Puch Decay-King's Camazotz Swarm",
+        "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
       }
     ],
     "passive": {
@@ -76202,7 +80741,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以日蚀神威重创前排英雄并附加持续异常。"
+        "desc": "以日蚀神威重创前排英雄并附加持续异常。",
+        "en_name": "Tlaloc Eclipse Strike",
+        "nameEn": "Tlaloc Eclipse Strike",
+        "descEn": "Targets Rank 1/2: 10-13 DMG, +8 Stress, Bleed 4/T (3T), PROT% -15."
       },
       {
         "id": "azt_b09_s2",
@@ -76243,7 +80785,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的挖心范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的挖心范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Tlaloc Obsidian Barrage",
+        "nameEn": "Tlaloc Obsidian Barrage",
+        "descEn": "Targets all ranks: 6-8 DMG, +13 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "azt_b09_s3",
@@ -76279,7 +80824,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的圣井凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的圣井凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Tlaloc Bloodsun Cleave",
+        "nameEn": "Tlaloc Bloodsun Cleave",
+        "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
       },
       {
         "id": "azt_b09_s4",
@@ -76324,11 +80872,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Tlaloc Quetzal Aegis",
+        "nameEn": "Tlaloc Quetzal Aegis",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "azt_b09_s5",
-        "name": "【二阶段】日蚀灭世降临",
+        "name": "雷暴玉面雨神特拉洛克·烟镜幻杀",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -76344,33 +80895,28 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 12,
+        "dmgMin": 6,
+        "dmgMax": 11,
         "crit": 17,
-        "stress": 19,
+        "stress": 17,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "type": "move",
+            "delta": -1,
+            "chance": 100
           },
           {
             "type": "torchDelta",
-            "val": -15
+            "val": -8
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "en_name": "Tlaloc Storm-Tyrant's Smoking Mirror Hex",
+        "nameEn": "Tlaloc Storm-Tyrant's Smoking Mirror Hex",
+        "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
       }
     ],
     "passive": {
@@ -76454,7 +81000,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以羽蛇神威重创前排英雄并附加持续异常。"
+        "desc": "以羽蛇神威重创前排英雄并附加持续异常。",
+        "en_name": "Xipe Obsidian Rend",
+        "nameEn": "Xipe Obsidian Rend",
+        "descEn": "Targets Rank 1/2: 10-13 DMG, +8 Stress, Bleed 4/T (3T), PROT% -15."
       },
       {
         "id": "azt_b10_s2",
@@ -76495,7 +81044,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的圣井范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的圣井范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Xipe Bloodsun Shot",
+        "nameEn": "Xipe Bloodsun Shot",
+        "descEn": "Targets all ranks: 6-8 DMG, +13 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "azt_b10_s3",
@@ -76531,7 +81083,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的血祭凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的血祭凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Xipe Quetzal Thrust",
+        "nameEn": "Xipe Quetzal Thrust",
+        "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
       },
       {
         "id": "azt_b10_s4",
@@ -76570,11 +81125,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Xipe Jaguar Surge",
+        "nameEn": "Xipe Jaguar Surge",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "azt_b10_s5",
-        "name": "【二阶段】羽蛇灭世降临",
+        "name": "剥皮之主西佩托特克·日蚀血祭",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -76584,39 +81142,35 @@
         ],
         "targetRanks": [
           1,
-          2,
-          3,
-          4
+          2
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 12,
+        "dmgMin": 8,
+        "dmgMax": 13,
         "crit": 17,
-        "stress": 19,
+        "stress": 14,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "stat": "prot",
+            "val": -10,
+            "dur": 2,
+            "chance": 110
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "move",
+            "delta": 1,
+            "chance": 95
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "en_name": "Xipe Totec Flayed-Lord's Eclipse Sacrifice",
+        "nameEn": "Xipe Totec Flayed-Lord's Eclipse Sacrifice",
+        "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
       }
     ],
     "passive": {
@@ -76689,7 +81243,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Leshy Boreal Dart",
+        "nameEn": "Leshy Boreal Dart",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "sla_01_s2",
@@ -76720,11 +81277,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Leshy Rime Gaze",
+        "nameEn": "Leshy Rime Gaze",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +6 Stress, Mark."
       },
       {
         "id": "sla_01_s3",
-        "name": "疾退射击",
+        "name": "鹿角林妖·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -76749,7 +81309,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Leshy Frostbite Charge",
+        "nameEn": "Leshy Frostbite Charge",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -76818,7 +81381,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带狼嚎持续伤害。"
+        "desc": "前排高伤重劈并附带狼嚎持续伤害。",
+        "en_name": "Rusalka Rime Slash",
+        "nameEn": "Rusalka Rime Slash",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "sla_02_s2",
@@ -76849,11 +81415,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Rusalka Frostbite Cleave",
+        "nameEn": "Rusalka Frostbite Cleave",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "sla_02_s3",
-        "name": "狂怒突刺",
+        "name": "黑森溺水·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -76878,7 +81447,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Rusalka Blizzard Retreat",
+        "nameEn": "Rusalka Blizzard Retreat",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -76909,7 +81481,8 @@
       "hp": 20,
       "dodge": 16,
       "prot": 8,
-      "spd": 7
+      "spd": 6,
+      "maxHp": 19
     },
     "res": {
       "stun": 25,
@@ -76951,7 +81524,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Vodyanoy Frostbite Shot",
+        "nameEn": "Vodyanoy Frostbite Shot",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "sla_03_s2",
@@ -76990,11 +81566,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Vodyanoy Blizzard Miasma",
+        "nameEn": "Vodyanoy Blizzard Miasma",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +7 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "sla_03_s3",
-        "name": "毒牙退咬",
+        "name": "沼泽水鬼·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -77024,7 +81603,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Vodyanoy Tundra Tackle",
+        "nameEn": "Vodyanoy Tundra Tackle",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -77054,7 +81636,8 @@
       "hp": 25,
       "dodge": 9,
       "prot": 12,
-      "spd": 6
+      "spd": 7,
+      "maxHp": 17
     },
     "res": {
       "stun": 37,
@@ -77067,7 +81650,7 @@
     "skills": [
       {
         "id": "sla_04_s1",
-        "name": "狼嚎裂颅猛劈",
+        "name": "黑森纺锤·狼嚎裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -77093,11 +81676,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带狼嚎持续伤害。"
+        "desc": "前排高伤重劈并附带狼嚎持续伤害。",
+        "en_name": "Kikimora Blizzard Lunge",
+        "nameEn": "Kikimora Blizzard Lunge",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "sla_04_s2",
-        "name": "黑森顺势横斩",
+        "name": "纺锤家妖·黑森顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -77124,11 +81710,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Kikimora Tundra Strike",
+        "nameEn": "Kikimora Tundra Strike",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "sla_04_s3",
-        "name": "狂怒突刺",
+        "name": "霜狼纺锤·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -77153,7 +81742,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Kikimora Wintry Ambush",
+        "nameEn": "Kikimora Wintry Ambush",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -77222,7 +81814,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Strzyga Tundra Bolt",
+        "nameEn": "Strzyga Tundra Bolt",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG."
       },
       {
         "id": "sla_05_s2",
@@ -77253,11 +81848,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Strzyga Wintry Lance",
+        "nameEn": "Strzyga Wintry Lance",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +6 Stress, Mark."
       },
       {
         "id": "sla_05_s3",
-        "name": "疾退射击",
+        "name": "双牙吸血·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -77282,7 +81880,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Strzyga Glacial Pounce",
+        "nameEn": "Strzyga Glacial Pounce",
+        "descEn": "Targets Rank 1/2/3: 3-5 DMG, Retreat."
       }
     ]
   },
@@ -77310,8 +81911,8 @@
     "sprite": "../assets/dd_monsters/slavic/sla_06.webp",
     "stats": {
       "hp": 18,
-      "dodge": 20,
-      "prot": 5,
+      "dodge": 21,
+      "prot": 4,
       "spd": 9
     },
     "res": {
@@ -77354,7 +81955,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Likho Wintry Dread",
+        "nameEn": "Likho Wintry Dread",
+        "descEn": "Targets all ranks: 2-4 DMG, +17 Stress, ACC -8."
       },
       {
         "id": "sla_06_s2",
@@ -77385,11 +81989,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Likho Glacial Bash",
+        "nameEn": "Likho Glacial Bash",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +10 Stress, Torch -8."
       },
       {
         "id": "sla_06_s3",
-        "name": "惶恐退避",
+        "name": "极寒独眼·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -77413,7 +82020,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Likho Permafrost Shift",
+        "nameEn": "Likho Permafrost Shift",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +9 Stress, Retreat."
       }
     ]
   },
@@ -77487,7 +82097,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "撕咬目标吸取 55% 生命并造成流血。"
+        "desc": "撕咬目标吸取 55% 生命并造成流血。",
+        "en_name": "Upyr Glacial Strike",
+        "nameEn": "Upyr Glacial Strike",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +6 Stress, Bleed 2/T (3T)."
       },
       {
         "id": "sla_07_s2",
@@ -77522,11 +82135,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "猎杀中后排目标并施加血腥标记。"
+        "desc": "猎杀中后排目标并施加血腥标记。",
+        "en_name": "Upyr Permafrost Barrage",
+        "nameEn": "Upyr Permafrost Barrage",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +7 Stress, Mark."
       },
       {
         "id": "sla_07_s3",
-        "name": "血雾潜袭",
+        "name": "墓地吸血·血雾潜袭",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -77556,7 +82172,10 @@
         ],
         "cooldown": 0,
         "weight": 25,
-        "desc": "在暗影中调整站位并吞噬微弱火光。"
+        "desc": "在暗影中调整站位并吞噬微弱火光。",
+        "en_name": "Upyr Boreal Feint",
+        "nameEn": "Upyr Boreal Feint",
+        "descEn": "Targets all ranks: 3-5 DMG, +7 Stress, Advance, Torch -6."
       }
     ]
   },
@@ -77627,7 +82246,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Domovoi Permafrost Lance",
+        "nameEn": "Domovoi Permafrost Lance",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +5 Stress, Burn 2/T (3T)."
       },
       {
         "id": "sla_08_s2",
@@ -77666,11 +82288,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Domovoi Boreal Snare",
+        "nameEn": "Domovoi Boreal Snare",
+        "descEn": "Targets Rank 1/2/3: 4-5 DMG, +7 Stress, Burn 2/T (3T), ACC -8."
       },
       {
         "id": "sla_08_s3",
-        "name": "余烬跃迁",
+        "name": "冻土诅咒·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -77702,7 +82327,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Domovoi Rime Sweep",
+        "nameEn": "Domovoi Rime Sweep",
+        "descEn": "Targets all ranks: 4-5 DMG, Advance, Burn 2/T (3T)."
       }
     ]
   },
@@ -77732,7 +82360,9 @@
       "hp": 24,
       "dodge": 8,
       "prot": 12,
-      "spd": 5
+      "spd": 5,
+      "acc": 1,
+      "crit": 1
     },
     "res": {
       "stun": 38,
@@ -77771,7 +82401,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带黑森持续伤害。"
+        "desc": "前排高伤重劈并附带黑森持续伤害。",
+        "en_name": "Mavka Boreal Bash",
+        "nameEn": "Mavka Boreal Bash",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "sla_09_s2",
@@ -77802,11 +82435,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Mavka Rime Lunge",
+        "nameEn": "Mavka Rime Lunge",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "sla_09_s3",
-        "name": "狂怒突刺",
+        "name": "空背森林·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -77831,7 +82467,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Mavka Frostbite Charge",
+        "nameEn": "Mavka Frostbite Charge",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -77862,7 +82501,8 @@
       "hp": 17,
       "dodge": 17,
       "prot": 5,
-      "spd": 8
+      "spd": 9,
+      "maxHp": 17
     },
     "res": {
       "stun": 27,
@@ -77904,7 +82544,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Poludnitsa Rime Whisper",
+        "nameEn": "Poludnitsa Rime Whisper",
+        "descEn": "Targets all ranks: 2-4 DMG, +17 Stress, ACC -8."
       },
       {
         "id": "sla_10_s2",
@@ -77935,11 +82578,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Poludnitsa Frostbite Cleave",
+        "nameEn": "Poludnitsa Frostbite Cleave",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +10 Stress, Torch -8."
       },
       {
         "id": "sla_10_s3",
-        "name": "惶恐退避",
+        "name": "黑森正午·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -77963,7 +82609,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Poludnitsa Blizzard Retreat",
+        "nameEn": "Poludnitsa Blizzard Retreat",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +9 Stress, Retreat."
       }
     ]
   },
@@ -78039,7 +82688,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "撕咬目标吸取 55% 生命并造成流血。"
+        "desc": "撕咬目标吸取 55% 生命并造成流血。",
+        "en_name": "Bannik Frostbite Maul",
+        "nameEn": "Bannik Frostbite Maul",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +6 Stress, Bleed 2/T (3T)."
       },
       {
         "id": "sla_11_s2",
@@ -78074,11 +82726,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "猎杀中后排目标并施加血腥标记。"
+        "desc": "猎杀中后排目标并施加血腥标记。",
+        "en_name": "Bannik Blizzard Spear",
+        "nameEn": "Bannik Blizzard Spear",
+        "descEn": "Targets Rank 2/3/4: 4-6 DMG, +7 Stress, Mark."
       },
       {
         "id": "sla_11_s3",
-        "name": "血雾潜袭",
+        "name": "蒸汽浴场·血雾潜袭",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -78108,7 +82763,10 @@
         ],
         "cooldown": 0,
         "weight": 25,
-        "desc": "在暗影中调整站位并吞噬微弱火光。"
+        "desc": "在暗影中调整站位并吞噬微弱火光。",
+        "en_name": "Bannik Tundra Tackle",
+        "nameEn": "Bannik Tundra Tackle",
+        "descEn": "Targets all ranks: 3-5 DMG, +7 Stress, Advance, Torch -6."
       }
     ]
   },
@@ -78137,8 +82795,8 @@
     "sprite": "../assets/dd_monsters/slavic/sla_12.webp",
     "stats": {
       "hp": 19,
-      "dodge": 17,
-      "prot": 8,
+      "dodge": 18,
+      "prot": 7,
       "spd": 7
     },
     "res": {
@@ -78181,7 +82839,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Zmey Blizzard Gaze",
+        "nameEn": "Zmey Blizzard Gaze",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "sla_12_s2",
@@ -78220,11 +82881,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Zmey Tundra Blight",
+        "nameEn": "Zmey Tundra Blight",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +7 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "sla_12_s3",
-        "name": "毒牙退咬",
+        "name": "霜狼三头·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -78254,7 +82918,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Zmey Wintry Ambush",
+        "nameEn": "Zmey Wintry Ambush",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -78327,7 +82994,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Volkolak Tundra Cleave",
+        "nameEn": "Volkolak Tundra Cleave",
+        "descEn": "Targets Rank 1/2/3: 6-7 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "sla_13_s2",
@@ -78362,11 +83032,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Volkolak Wintry Retreat",
+        "nameEn": "Volkolak Wintry Retreat",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +5 Stress, Advance."
       },
       {
         "id": "sla_13_s3",
-        "name": "影步后撤",
+        "name": "斯拉夫狼·影步后撤",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -78396,7 +83069,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Volkolak Glacial Pounce",
+        "nameEn": "Volkolak Glacial Pounce",
+        "descEn": "Targets Rank 1/2: 4-5 DMG, Retreat, DODGE +12."
       }
     ]
   },
@@ -78423,9 +83099,10 @@
     "sprite": "../assets/dd_monsters/slavic/sla_14.webp",
     "stats": {
       "hp": 19,
-      "dodge": 19,
+      "dodge": 18,
       "prot": 5,
-      "spd": 7
+      "spd": 7,
+      "maxHp": 19
     },
     "res": {
       "stun": 27,
@@ -78438,7 +83115,7 @@
     "skills": [
       {
         "id": "sla_14_s1",
-        "name": "铁臼蚀心低语",
+        "name": "霜狼暗羽·铁臼蚀心低语",
         "type": "stress",
         "fromRanks": [
           3,
@@ -78467,11 +83144,14 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Sirin Wintry Dread",
+        "nameEn": "Sirin Wintry Dread",
+        "descEn": "Targets all ranks: 2-4 DMG, +17 Stress, ACC -8."
       },
       {
         "id": "sla_14_s2",
-        "name": "死视绝望挽歌",
+        "name": "暗羽人面·死视绝望挽歌",
         "type": "stress",
         "fromRanks": [
           2,
@@ -78498,11 +83178,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Sirin Glacial Bash",
+        "nameEn": "Sirin Glacial Bash",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +10 Stress, Torch -8."
       },
       {
         "id": "sla_14_s3",
-        "name": "惶恐退避",
+        "name": "极寒暗羽·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -78526,7 +83209,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Sirin Permafrost Shift",
+        "nameEn": "Sirin Permafrost Shift",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +9 Stress, Retreat."
       }
     ]
   },
@@ -78557,7 +83243,9 @@
       "hp": 19,
       "dodge": 16,
       "prot": 8,
-      "spd": 7
+      "spd": 7,
+      "acc": 1,
+      "crit": 1
     },
     "res": {
       "stun": 28,
@@ -78599,7 +83287,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Bukavac Glacial Volley",
+        "nameEn": "Bukavac Glacial Volley",
+        "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
       },
       {
         "id": "sla_15_s2",
@@ -78638,11 +83329,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Bukavac Permafrost Sunder",
+        "nameEn": "Bukavac Permafrost Sunder",
+        "descEn": "Targets Rank 2/3/4: 3-4 DMG, +7 Stress, Blight 2/T (3T), DODGE -8."
       },
       {
         "id": "sla_15_s3",
-        "name": "毒牙退咬",
+        "name": "六足沼泽·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -78672,7 +83366,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Bukavac Boreal Feint",
+        "nameEn": "Bukavac Boreal Feint",
+        "descEn": "Targets Rank 1/2: 4-6 DMG, Retreat, Blight 2/T (3T)."
       }
     ]
   },
@@ -78744,7 +83441,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Drekavac Permafrost Hex",
+        "nameEn": "Drekavac Permafrost Hex",
+        "descEn": "Targets all ranks: 2-4 DMG, +17 Stress, ACC -8."
       },
       {
         "id": "sla_16_s2",
@@ -78775,11 +83475,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Drekavac Boreal Maul",
+        "nameEn": "Drekavac Boreal Maul",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +10 Stress, Torch -8."
       },
       {
         "id": "sla_16_s3",
-        "name": "惶恐退避",
+        "name": "冻土尖啸·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -78803,7 +83506,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Drekavac Rime Sweep",
+        "nameEn": "Drekavac Rime Sweep",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +9 Stress, Retreat."
       }
     ]
   },
@@ -78831,8 +83537,8 @@
     "sprite": "../assets/dd_monsters/slavic/sla_17.webp",
     "stats": {
       "hp": 24,
-      "dodge": 10,
-      "prot": 12,
+      "dodge": 11,
+      "prot": 11,
       "spd": 4
     },
     "res": {
@@ -78846,7 +83552,7 @@
     "skills": [
       {
         "id": "sla_17_s1",
-        "name": "狼嚎裂颅猛劈",
+        "name": "黑毛羊角·狼嚎裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -78872,11 +83578,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带狼嚎持续伤害。"
+        "desc": "前排高伤重劈并附带狼嚎持续伤害。",
+        "en_name": "Bies Boreal Bash",
+        "nameEn": "Bies Boreal Bash",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "sla_17_s2",
-        "name": "黑森顺势横斩",
+        "name": "冻土黑毛·黑森顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -78903,11 +83612,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Bies Rime Lunge",
+        "nameEn": "Bies Rime Lunge",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "sla_17_s3",
-        "name": "狂怒突刺",
+        "name": "黑毛羊角·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -78932,7 +83644,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Bies Frostbite Charge",
+        "nameEn": "Bies Frostbite Charge",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -78961,8 +83676,8 @@
     "sprite": "../assets/dd_monsters/slavic/sla_18.webp",
     "stats": {
       "hp": 24,
-      "dodge": 9,
-      "prot": 12,
+      "dodge": 10,
+      "prot": 11,
       "spd": 6
     },
     "res": {
@@ -79002,7 +83717,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带溺魂持续伤害。"
+        "desc": "前排高伤重劈并附带溺魂持续伤害。",
+        "en_name": "Chort Rime Slash",
+        "nameEn": "Chort Rime Slash",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "sla_18_s2",
@@ -79033,11 +83751,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Chort Frostbite Cleave",
+        "nameEn": "Chort Frostbite Cleave",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "sla_18_s3",
-        "name": "狂怒突刺",
+        "name": "黑森猪首·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -79062,7 +83783,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Chort Blizzard Retreat",
+        "nameEn": "Chort Blizzard Retreat",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -79089,8 +83813,8 @@
     "sprite": "../assets/dd_monsters/slavic/sla_19.webp",
     "stats": {
       "hp": 19,
-      "dodge": 16,
-      "prot": 5,
+      "dodge": 15,
+      "prot": 6,
       "spd": 9
     },
     "res": {
@@ -79133,7 +83857,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Baba-Yaga Frostbite Howl",
+        "nameEn": "Baba-Yaga Frostbite Howl",
+        "descEn": "Targets all ranks: 2-4 DMG, +17 Stress, ACC -8."
       },
       {
         "id": "sla_19_s2",
@@ -79164,11 +83891,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Baba-Yaga Blizzard Thrust",
+        "nameEn": "Baba-Yaga Blizzard Thrust",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +10 Stress, Torch -8."
       },
       {
         "id": "sla_19_s3",
-        "name": "惶恐退避",
+        "name": "铁臼女巫·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -79192,7 +83922,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Baba-Yaga Tundra Tackle",
+        "nameEn": "Baba-Yaga Tundra Tackle",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +9 Stress, Retreat."
       }
     ]
   },
@@ -79235,7 +83968,7 @@
     "skills": [
       {
         "id": "sla_20_s1",
-        "name": "狼嚎裂颅猛劈",
+        "name": "黑森不死·狼嚎裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -79261,11 +83994,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带狼嚎持续伤害。"
+        "desc": "前排高伤重劈并附带狼嚎持续伤害。",
+        "en_name": "Koschei Blizzard Lunge",
+        "nameEn": "Koschei Blizzard Lunge",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "sla_20_s2",
-        "name": "黑森顺势横斩",
+        "name": "不死骸骨·黑森顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -79292,11 +84028,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Koschei Tundra Strike",
+        "nameEn": "Koschei Tundra Strike",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "sla_20_s3",
-        "name": "狂怒突刺",
+        "name": "霜狼不死·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -79321,7 +84060,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Koschei Wintry Ambush",
+        "nameEn": "Koschei Wintry Ambush",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -79352,7 +84094,8 @@
       "hp": 24,
       "dodge": 8,
       "prot": 12,
-      "spd": 5
+      "spd": 4,
+      "maxHp": 19
     },
     "res": {
       "stun": 38,
@@ -79391,7 +84134,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带铁臼持续伤害。"
+        "desc": "前排高伤重劈并附带铁臼持续伤害。",
+        "en_name": "Indrik Tundra Cleave",
+        "nameEn": "Indrik Tundra Cleave",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "sla_21_s2",
@@ -79422,11 +84168,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Indrik Wintry Rend",
+        "nameEn": "Indrik Wintry Rend",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "sla_21_s3",
-        "name": "狂怒突刺",
+        "name": "地底双角·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -79451,7 +84200,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Indrik Glacial Pounce",
+        "nameEn": "Indrik Glacial Pounce",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -79482,7 +84234,8 @@
       "hp": 25,
       "dodge": 8,
       "prot": 12,
-      "spd": 6
+      "spd": 7,
+      "maxHp": 17
     },
     "res": {
       "stun": 32,
@@ -79521,7 +84274,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带黑森持续伤害。"
+        "desc": "前排高伤重劈并附带黑森持续伤害。",
+        "en_name": "Psoglav Wintry Thrust",
+        "nameEn": "Psoglav Wintry Thrust",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "sla_22_s2",
@@ -79552,11 +84308,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Psoglav Glacial Bash",
+        "nameEn": "Psoglav Glacial Bash",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "sla_22_s3",
-        "name": "狂怒突刺",
+        "name": "极寒独眼·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -79581,7 +84340,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Psoglav Permafrost Shift",
+        "nameEn": "Psoglav Permafrost Shift",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -79609,8 +84371,9 @@
     "stats": {
       "hp": 17,
       "dodge": 19,
-      "prot": 5,
-      "spd": 7
+      "prot": 6,
+      "spd": 7,
+      "maxHp": 20
     },
     "res": {
       "stun": 25,
@@ -79652,7 +84415,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Nocnitsa Glacial Wail",
+        "nameEn": "Nocnitsa Glacial Wail",
+        "descEn": "Targets all ranks: 2-4 DMG, +17 Stress, ACC -8."
       },
       {
         "id": "sla_23_s2",
@@ -79683,11 +84449,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Nocnitsa Permafrost Slash",
+        "nameEn": "Nocnitsa Permafrost Slash",
+        "descEn": "Sweeps all ranks: 2-3 DMG, +10 Stress, Torch -8."
       },
       {
         "id": "sla_23_s3",
-        "name": "惶恐退避",
+        "name": "暗夜虫肢·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -79711,7 +84480,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Nocnitsa Boreal Feint",
+        "nameEn": "Nocnitsa Boreal Feint",
+        "descEn": "Targets Rank 1/2: 2-4 DMG, +9 Stress, Retreat."
       }
     ]
   },
@@ -79788,7 +84560,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "将后排英雄强行拉至前排并施加标记。"
+        "desc": "将后排英雄强行拉至前排并施加标记。",
+        "en_name": "Morana Permafrost Lance",
+        "nameEn": "Morana Permafrost Lance",
+        "descEn": "Targets all ranks: 4-6 DMG, +9 Stress, Mark."
       },
       {
         "id": "sla_24_s2",
@@ -79826,11 +84601,14 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。"
+        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "en_name": "Morana Boreal Howl",
+        "nameEn": "Morana Boreal Howl",
+        "descEn": "Targets all ranks: 3-4 DMG, +12 Stress, Stun, SPD -4."
       },
       {
         "id": "sla_24_s3",
-        "name": "咒缚退步",
+        "name": "冻土冰霜·咒缚退步",
         "type": "reposition",
         "fromRanks": [
           1
@@ -79858,7 +84636,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "推开前排并退回中后排。"
+        "desc": "推开前排并退回中后排。",
+        "en_name": "Morana Rime Sweep",
+        "nameEn": "Morana Rime Sweep",
+        "descEn": "Targets Rank 1/2: 3-4 DMG, +7 Stress, Retreat."
       }
     ]
   },
@@ -79886,8 +84667,8 @@
     "sprite": "../assets/dd_monsters/slavic/sla_25.webp",
     "stats": {
       "hp": 23,
-      "dodge": 12,
-      "prot": 12,
+      "dodge": 11,
+      "prot": 13,
       "spd": 6
     },
     "res": {
@@ -79901,7 +84682,7 @@
     "skills": [
       {
         "id": "sla_25_s1",
-        "name": "狼嚎裂颅猛劈",
+        "name": "铁睑地底·狼嚎裂颅猛劈",
         "type": "melee",
         "fromRanks": [
           1,
@@ -79927,11 +84708,14 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带狼嚎持续伤害。"
+        "desc": "前排高伤重劈并附带狼嚎持续伤害。",
+        "en_name": "Viy Boreal Bash",
+        "nameEn": "Viy Boreal Bash",
+        "descEn": "Targets Rank 1/2: 7-9 DMG, Bleed 2/T (3T)."
       },
       {
         "id": "sla_25_s2",
-        "name": "黑森顺势横斩",
+        "name": "冻土铁睑·黑森顺势横斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -79958,11 +84742,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Viy Rime Lunge",
+        "nameEn": "Viy Rime Lunge",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "sla_25_s3",
-        "name": "狂怒突刺",
+        "name": "铁睑地底·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -79987,7 +84774,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Viy Frostbite Charge",
+        "nameEn": "Viy Frostbite Charge",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, Advance."
       }
     ]
   },
@@ -80058,7 +84848,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Leshy Rime Slash",
+        "nameEn": "Leshy Rime Slash",
+        "descEn": "Targets Rank 1/2: 8-11 DMG, Stun."
       },
       {
         "id": "sla_e01_s2",
@@ -80095,11 +84888,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Leshy Frostbite Blessing",
+        "nameEn": "Leshy Frostbite Blessing",
+        "descEn": "Supports an ally: PROT% +18."
       },
       {
         "id": "sla_e01_s3",
-        "name": "盾阵前压",
+        "name": "黑森古桦·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -80129,7 +84925,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Leshy Blizzard Retreat",
+        "nameEn": "Leshy Blizzard Retreat",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Advance, PROT% +10."
       },
       {
         "id": "sla_e01_s4",
@@ -80164,7 +84963,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "横扫前排双目标并开启反击姿态。"
+        "desc": "横扫前排双目标并开启反击姿态。",
+        "en_name": "Leshy Tundra Maul",
+        "nameEn": "Leshy Tundra Maul",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, +6 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -80236,7 +85038,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。"
+        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "en_name": "Vodyanoy Frostbite Shot",
+        "nameEn": "Vodyanoy Frostbite Shot",
+        "descEn": "Targets all ranks: 6-9 DMG, Blight 3/T (3T)."
       },
       {
         "id": "sla_e02_s2",
@@ -80275,11 +85080,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。"
+        "desc": "毒雾笼罩后排双人，施加枯萎与闪避削弱。",
+        "en_name": "Vodyanoy Blizzard Spear",
+        "nameEn": "Vodyanoy Blizzard Spear",
+        "descEn": "Targets Rank 2/3/4: 5-6 DMG, +7 Stress, Blight 3/T (3T), DODGE -8."
       },
       {
         "id": "sla_e02_s3",
-        "name": "毒牙退咬",
+        "name": "皇冠双锚·毒牙退咬",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -80309,7 +85117,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "近身毒咬后退回安全站位。"
+        "desc": "近身毒咬后退回安全站位。",
+        "en_name": "Vodyanoy Tundra Tackle",
+        "nameEn": "Vodyanoy Tundra Tackle",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Retreat, Blight 3/T (3T)."
       },
       {
         "id": "sla_e02_s4",
@@ -80350,7 +85161,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "腐蚀全体英雄护甲并施加剧烈枯萎。"
+        "desc": "腐蚀全体英雄护甲并施加剧烈枯萎。",
+        "en_name": "Vodyanoy Wintry Gaze",
+        "nameEn": "Vodyanoy Wintry Gaze",
+        "descEn": "Sweeps all ranks: 5-6 DMG, +9 Stress, Blight 3/T (3T), PROT% -12."
       }
     ]
   },
@@ -80422,7 +85236,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Rusalka Blizzard Corrupt",
+        "nameEn": "Rusalka Blizzard Corrupt",
+        "descEn": "Targets all ranks: 3-5 DMG, +23 Stress, ACC -8."
       },
       {
         "id": "sla_e03_s2",
@@ -80453,11 +85270,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Rusalka Tundra Wail",
+        "nameEn": "Rusalka Tundra Wail",
+        "descEn": "Sweeps all ranks: 3-4 DMG, +15 Stress, Torch -8."
       },
       {
         "id": "sla_e03_s3",
-        "name": "惶恐退避",
+        "name": "霜狼冰冠·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -80481,7 +85301,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Rusalka Wintry Ambush",
+        "nameEn": "Rusalka Wintry Ambush",
+        "descEn": "Targets Rank 1/2: 3-5 DMG, +9 Stress, Retreat."
       },
       {
         "id": "sla_e03_s4",
@@ -80517,7 +85340,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "令目标陷入疯狂并强制打乱站位。"
+        "desc": "令目标陷入疯狂并强制打乱站位。",
+        "en_name": "Rusalka Glacial Shackle",
+        "nameEn": "Rusalka Glacial Shackle",
+        "descEn": "Targets all ranks: 3-5 DMG, +21 Stress, Mark."
       }
     ]
   },
@@ -80585,7 +85411,10 @@
         ],
         "cooldown": 0,
         "weight": 46,
-        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。"
+        "desc": "高命中高暴击后排狙杀，对标记目标伤害 +50%。",
+        "en_name": "Strzyga Tundra Bolt",
+        "nameEn": "Strzyga Tundra Bolt",
+        "descEn": "Targets Rank 2/3/4: 8-11 DMG."
       },
       {
         "id": "sla_e04_s2",
@@ -80616,11 +85445,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "齐射覆盖后排双目标并施加猎杀标记。"
+        "desc": "齐射覆盖后排双目标并施加猎杀标记。",
+        "en_name": "Strzyga Wintry Lance",
+        "nameEn": "Strzyga Wintry Lance",
+        "descEn": "Targets Rank 2/3/4: 6-8 DMG, +6 Stress, Mark."
       },
       {
         "id": "sla_e04_s3",
-        "name": "疾退射击",
+        "name": "四翼血甲·疾退射击",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -80645,7 +85477,10 @@
         ],
         "cooldown": 0,
         "weight": 38,
-        "desc": "被拉至前排时边射击边急速后撤。"
+        "desc": "被拉至前排时边射击边急速后撤。",
+        "en_name": "Strzyga Glacial Pounce",
+        "nameEn": "Strzyga Glacial Pounce",
+        "descEn": "Targets Rank 1/2/3: 4-6 DMG, Retreat."
       },
       {
         "id": "sla_e04_s4",
@@ -80682,7 +85517,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "贯穿任意站位的破甲狙击，附带重度流血。"
+        "desc": "贯穿任意站位的破甲狙击，附带重度流血。",
+        "en_name": "Strzyga Permafrost Spear",
+        "nameEn": "Strzyga Permafrost Spear",
+        "descEn": "Targets all ranks: 9-13 DMG, +9 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -80754,7 +85592,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Volkolak Wintry Thrust",
+        "nameEn": "Volkolak Wintry Thrust",
+        "descEn": "Targets Rank 1/2/3: 8-11 DMG, Bleed 3/T (3T)."
       },
       {
         "id": "sla_e05_s2",
@@ -80789,11 +85630,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Volkolak Glacial Tackle",
+        "nameEn": "Volkolak Glacial Tackle",
+        "descEn": "Targets Rank 2/3/4: 7-9 DMG, +5 Stress, Advance."
       },
       {
         "id": "sla_e05_s3",
-        "name": "影步后撤",
+        "name": "极寒棘甲·影步后撤",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -80823,7 +85667,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Volkolak Permafrost Shift",
+        "nameEn": "Volkolak Permafrost Shift",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, Retreat, DODGE +12."
       },
       {
         "id": "sla_e05_s4",
@@ -80861,7 +85708,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "进入潜行状态并大幅提升下次攻击暴击率。"
+        "desc": "进入潜行状态并大幅提升下次攻击暴击率。",
+        "en_name": "Volkolak Boreal Ward",
+        "nameEn": "Volkolak Boreal Ward",
+        "descEn": "Self-buffs: CRIT% +12."
       }
     ]
   },
@@ -80937,7 +85787,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "撕咬目标吸取 55% 生命并造成流血。"
+        "desc": "撕咬目标吸取 55% 生命并造成流血。",
+        "en_name": "Upyr Glacial Strike",
+        "nameEn": "Upyr Glacial Strike",
+        "descEn": "Targets Rank 1/2/3: 8-11 DMG, +6 Stress, Bleed 3/T (3T)."
       },
       {
         "id": "sla_e06_s2",
@@ -80972,11 +85825,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "猎杀中后排目标并施加血腥标记。"
+        "desc": "猎杀中后排目标并施加血腥标记。",
+        "en_name": "Upyr Permafrost Barrage",
+        "nameEn": "Upyr Permafrost Barrage",
+        "descEn": "Targets Rank 2/3/4: 6-9 DMG, +7 Stress, Mark."
       },
       {
         "id": "sla_e06_s3",
-        "name": "血雾潜袭",
+        "name": "血刃贵族·血雾潜袭",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -81006,7 +85862,10 @@
         ],
         "cooldown": 0,
         "weight": 25,
-        "desc": "在暗影中调整站位并吞噬微弱火光。"
+        "desc": "在暗影中调整站位并吞噬微弱火光。",
+        "en_name": "Upyr Boreal Feint",
+        "nameEn": "Upyr Boreal Feint",
+        "descEn": "Targets all ranks: 4-7 DMG, +7 Stress, Advance, Torch -6."
       },
       {
         "id": "sla_e06_s4",
@@ -81044,7 +85903,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "对全体英雄释放血雾吸取生命并附加流血。"
+        "desc": "对全体英雄释放血雾吸取生命并附加流血。",
+        "en_name": "Upyr Rime Lance",
+        "nameEn": "Upyr Rime Lance",
+        "descEn": "Sweeps all ranks: 3-6 DMG, +12 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -81116,7 +85978,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "精准高暴击切裂，施加高概率流血。"
+        "desc": "精准高暴击切裂，施加高概率流血。",
+        "en_name": "Poludnitsa Permafrost Rend",
+        "nameEn": "Poludnitsa Permafrost Rend",
+        "descEn": "Targets Rank 1/2/3: 8-11 DMG, Bleed 3/T (3T)."
       },
       {
         "id": "sla_e07_s2",
@@ -81151,11 +86016,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "前移一格突袭中后排并将其拉前。"
+        "desc": "前移一格突袭中后排并将其拉前。",
+        "en_name": "Poludnitsa Boreal Pounce",
+        "nameEn": "Poludnitsa Boreal Pounce",
+        "descEn": "Targets Rank 2/3/4: 7-9 DMG, +5 Stress, Advance."
       },
       {
         "id": "sla_e07_s3",
-        "name": "影步后撤",
+        "name": "冻土烈焰·影步后撤",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -81185,7 +86053,10 @@
         ],
         "cooldown": 1,
         "weight": 24,
-        "desc": "挥击后灵巧后退并提升闪避。"
+        "desc": "挥击后灵巧后退并提升闪避。",
+        "en_name": "Poludnitsa Rime Sweep",
+        "nameEn": "Poludnitsa Rime Sweep",
+        "descEn": "Targets Rank 1/2: 5-7 DMG, Retreat, DODGE +12."
       },
       {
         "id": "sla_e07_s4",
@@ -81223,7 +86094,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "进入潜行状态并大幅提升下次攻击暴击率。"
+        "desc": "进入潜行状态并大幅提升下次攻击暴击率。",
+        "en_name": "Poludnitsa Frostbite Surge",
+        "nameEn": "Poludnitsa Frostbite Surge",
+        "descEn": "Self-buffs: CRIT% +12."
       }
     ]
   },
@@ -81296,7 +86170,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "震裂前排双格地面，击退并震晕英雄。"
+        "desc": "震裂前排双格地面，击退并震晕英雄。",
+        "en_name": "Zmey Boreal Bash",
+        "nameEn": "Zmey Boreal Bash",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +7 Stress, Stun."
       },
       {
         "id": "sla_e08_s2",
@@ -81329,11 +86206,14 @@
         ],
         "cooldown": 1,
         "weight": 36,
-        "desc": "粉碎护甲的毁灭级单体打击。"
+        "desc": "粉碎护甲的毁灭级单体打击。",
+        "en_name": "Zmey Rime Lunge",
+        "nameEn": "Zmey Rime Lunge",
+        "descEn": "Targets Rank 1/2/3: 12-15 DMG, +9 Stress, PROT% -15."
       },
       {
         "id": "sla_e08_s3",
-        "name": "巨躯冲锋",
+        "name": "铁甲三首·巨躯冲锋",
         "type": "reposition",
         "fromRanks": [
           2,
@@ -81362,7 +86242,10 @@
         ],
         "cooldown": 0,
         "weight": 22,
-        "desc": "沉重前冲撞散敌方阵型。"
+        "desc": "沉重前冲撞散敌方阵型。",
+        "en_name": "Zmey Frostbite Charge",
+        "nameEn": "Zmey Frostbite Charge",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +6 Stress, Advance."
       },
       {
         "id": "sla_e08_s4",
@@ -81403,7 +86286,10 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。"
+        "desc": "震慑全场的战吼，降低英雄速度并强化自身攻击。",
+        "en_name": "Zmey Blizzard Barrage",
+        "nameEn": "Zmey Blizzard Barrage",
+        "descEn": "Sweeps all ranks: 4-7 DMG, +14 Stress, SPD -3, DMG% +20."
       }
     ]
   },
@@ -81475,7 +86361,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Bukavac Rime Slash",
+        "nameEn": "Bukavac Rime Slash",
+        "descEn": "Targets Rank 1/2: 8-11 DMG, Stun."
       },
       {
         "id": "sla_e09_s2",
@@ -81512,11 +86401,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Bukavac Frostbite Blessing",
+        "nameEn": "Bukavac Frostbite Blessing",
+        "descEn": "Supports an ally: PROT% +18."
       },
       {
         "id": "sla_e09_s3",
-        "name": "盾阵前压",
+        "name": "黑森重甲·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -81546,7 +86438,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Bukavac Blizzard Retreat",
+        "nameEn": "Bukavac Blizzard Retreat",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Advance, PROT% +10."
       },
       {
         "id": "sla_e09_s4",
@@ -81581,7 +86476,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "横扫前排双目标并开启反击姿态。"
+        "desc": "横扫前排双目标并开启反击姿态。",
+        "en_name": "Bukavac Tundra Maul",
+        "nameEn": "Bukavac Tundra Maul",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, +6 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -81653,7 +86551,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Likho Frostbite Snare",
+        "nameEn": "Likho Frostbite Snare",
+        "descEn": "Targets all ranks: 3-5 DMG, +23 Stress, ACC -8."
       },
       {
         "id": "sla_e10_s2",
@@ -81684,11 +86585,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Likho Blizzard Dread",
+        "nameEn": "Likho Blizzard Dread",
+        "descEn": "Sweeps all ranks: 3-4 DMG, +15 Stress, Torch -8."
       },
       {
         "id": "sla_e10_s3",
-        "name": "惶恐退避",
+        "name": "提颅锁链·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -81712,7 +86616,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Likho Tundra Tackle",
+        "nameEn": "Likho Tundra Tackle",
+        "descEn": "Targets Rank 1/2: 3-5 DMG, +9 Stress, Retreat."
       },
       {
         "id": "sla_e10_s4",
@@ -81748,7 +86655,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "令目标陷入疯狂并强制打乱站位。"
+        "desc": "令目标陷入疯狂并强制打乱站位。",
+        "en_name": "Likho Wintry Corrupt",
+        "nameEn": "Likho Wintry Corrupt",
+        "descEn": "Targets all ranks: 3-5 DMG, +21 Stress, Mark."
       }
     ]
   },
@@ -81817,7 +86727,10 @@
         ],
         "cooldown": 0,
         "weight": 45,
-        "desc": "前排高伤重劈并附带铁臼持续伤害。"
+        "desc": "前排高伤重劈并附带铁臼持续伤害。",
+        "en_name": "Bies Blizzard Lunge",
+        "nameEn": "Bies Blizzard Lunge",
+        "descEn": "Targets Rank 1/2: 10-14 DMG, Bleed 3/T (3T)."
       },
       {
         "id": "sla_e11_s2",
@@ -81848,11 +86761,14 @@
         ],
         "cooldown": 1,
         "weight": 30,
-        "desc": "同时斩击前排两名英雄并削弱闪避。"
+        "desc": "同时斩击前排两名英雄并削弱闪避。",
+        "en_name": "Bies Tundra Strike",
+        "nameEn": "Bies Tundra Strike",
+        "descEn": "Targets Rank 1/2: 7-10 DMG, +5 Stress, DODGE -8."
       },
       {
         "id": "sla_e11_s3",
-        "name": "狂怒突刺",
+        "name": "霜狼巨斧·狂怒突刺",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -81877,7 +86793,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "向前突进两格重返前排。"
+        "desc": "向前突进两格重返前排。",
+        "en_name": "Bies Wintry Ambush",
+        "nameEn": "Bies Wintry Ambush",
+        "descEn": "Targets Rank 1/2/3: 7-10 DMG, Advance."
       },
       {
         "id": "sla_e11_s4",
@@ -81911,7 +86830,10 @@
         ],
         "cooldown": 2,
         "weight": 32,
-        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。"
+        "desc": "无视护甲的处决技，对标记目标额外 +50% 伤害。",
+        "en_name": "Bies Glacial Cleave",
+        "nameEn": "Bies Glacial Cleave",
+        "descEn": "Targets Rank 1/2/3: 11-16 DMG, +9 Stress."
       }
     ]
   },
@@ -81984,7 +86906,10 @@
         ],
         "cooldown": 0,
         "weight": 42,
-        "desc": "以重盾冲击前排，附带眩晕与击退。"
+        "desc": "以重盾冲击前排，附带眩晕与击退。",
+        "en_name": "Psoglav Tundra Cleave",
+        "nameEn": "Psoglav Tundra Cleave",
+        "descEn": "Targets Rank 1/2: 8-11 DMG, Stun."
       },
       {
         "id": "sla_e12_s2",
@@ -82021,11 +86946,14 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。"
+        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "en_name": "Psoglav Wintry Aegis",
+        "nameEn": "Psoglav Wintry Aegis",
+        "descEn": "Supports an ally: PROT% +18."
       },
       {
         "id": "sla_e12_s3",
-        "name": "盾阵前压",
+        "name": "链锤重甲·盾阵前压",
         "type": "reposition",
         "fromRanks": [
           3,
@@ -82055,7 +86983,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "从后排突进至前排并重整盾阵。"
+        "desc": "从后排突进至前排并重整盾阵。",
+        "en_name": "Psoglav Glacial Pounce",
+        "nameEn": "Psoglav Glacial Pounce",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, Advance, PROT% +10."
       },
       {
         "id": "sla_e12_s4",
@@ -82090,7 +87021,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "横扫前排双目标并开启反击姿态。"
+        "desc": "横扫前排双目标并开启反击姿态。",
+        "en_name": "Psoglav Permafrost Thrust",
+        "nameEn": "Psoglav Permafrost Thrust",
+        "descEn": "Targets Rank 1/2: 6-9 DMG, +6 Stress, Bleed 3/T (3T)."
       }
     ]
   },
@@ -82163,7 +87097,10 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Sirin Wintry Miasma",
+        "nameEn": "Sirin Wintry Miasma",
+        "descEn": "Targets all ranks: 3-5 DMG, +23 Stress, ACC -8."
       },
       {
         "id": "sla_e13_s2",
@@ -82194,11 +87131,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Sirin Glacial Chant",
+        "nameEn": "Sirin Glacial Chant",
+        "descEn": "Sweeps all ranks: 3-4 DMG, +15 Stress, Torch -8."
       },
       {
         "id": "sla_e13_s3",
-        "name": "惶恐退避",
+        "name": "极寒黑雾·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -82222,7 +87162,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Sirin Permafrost Shift",
+        "nameEn": "Sirin Permafrost Shift",
+        "descEn": "Targets Rank 1/2: 3-5 DMG, +9 Stress, Retreat."
       },
       {
         "id": "sla_e13_s4",
@@ -82258,7 +87201,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "令目标陷入疯狂并强制打乱站位。"
+        "desc": "令目标陷入疯狂并强制打乱站位。",
+        "en_name": "Sirin Boreal Blight",
+        "nameEn": "Sirin Boreal Blight",
+        "descEn": "Targets all ranks: 3-5 DMG, +21 Stress, Mark."
       }
     ]
   },
@@ -82287,8 +87233,9 @@
     "stats": {
       "hp": 45,
       "dodge": 19,
-      "prot": 15,
-      "spd": 6
+      "prot": 16,
+      "spd": 6,
+      "maxHp": 31
     },
     "res": {
       "stun": 43,
@@ -82329,7 +87276,10 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "烈焰焚击目标并点燃持续灼烧。"
+        "desc": "烈焰焚击目标并点燃持续灼烧。",
+        "en_name": "Rarog Glacial Volley",
+        "nameEn": "Rarog Glacial Volley",
+        "descEn": "Targets Rank 1/2/3: 8-10 DMG, +5 Stress, Burn 3/T (3T)."
       },
       {
         "id": "sla_e14_s2",
@@ -82368,11 +87318,14 @@
         ],
         "cooldown": 1,
         "weight": 32,
-        "desc": "炙热火浪灼烧前排并致盲降低命中。"
+        "desc": "炙热火浪灼烧前排并致盲降低命中。",
+        "en_name": "Rarog Permafrost Barrage",
+        "nameEn": "Rarog Permafrost Barrage",
+        "descEn": "Targets Rank 1/2/3: 5-7 DMG, +7 Stress, Burn 3/T (3T), ACC -8."
       },
       {
         "id": "sla_e14_s3",
-        "name": "余烬跃迁",
+        "name": "灰烬烈焰·余烬跃迁",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -82404,7 +87357,10 @@
         ],
         "cooldown": 0,
         "weight": 26,
-        "desc": "踏火换位并灼伤一名英雄。"
+        "desc": "踏火换位并灼伤一名英雄。",
+        "en_name": "Rarog Boreal Feint",
+        "nameEn": "Rarog Boreal Feint",
+        "descEn": "Targets all ranks: 5-7 DMG, Advance, Burn 3/T (3T)."
       },
       {
         "id": "sla_e14_s4",
@@ -82442,7 +87398,10 @@
         ],
         "cooldown": 3,
         "weight": 28,
-        "desc": "无视护甲的全体烈焰爆裂。"
+        "desc": "无视护甲的全体烈焰爆裂。",
+        "en_name": "Rarog Rime Lance",
+        "nameEn": "Rarog Rime Lance",
+        "descEn": "Sweeps all ranks: 5-7 DMG, +12 Stress, Burn 3/T (3T)."
       }
     ]
   },
@@ -82470,8 +87429,8 @@
     "sprite": "../assets/dd_monsters/slavic/sla_e15.webp",
     "stats": {
       "hp": 36,
-      "dodge": 24,
-      "prot": 10,
+      "dodge": 25,
+      "prot": 9,
       "spd": 9
     },
     "res": {
@@ -82485,7 +87444,7 @@
     "skills": [
       {
         "id": "sla_e15_s1",
-        "name": "铁臼蚀心低语",
+        "name": "极寒双冰·铁臼蚀心低语",
         "type": "stress",
         "fromRanks": [
           3,
@@ -82514,11 +87473,14 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。"
+        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "en_name": "Morana Permafrost Wither",
+        "nameEn": "Morana Permafrost Wither",
+        "descEn": "Targets all ranks: 3-5 DMG, +23 Stress, ACC -8."
       },
       {
         "id": "sla_e15_s2",
-        "name": "死视绝望挽歌",
+        "name": "双冰镰霜·死视绝望挽歌",
         "type": "stress",
         "fromRanks": [
           2,
@@ -82545,11 +87507,14 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "折磨全队精神并削弱火把光照。"
+        "desc": "折磨全队精神并削弱火把光照。",
+        "en_name": "Morana Boreal Howl",
+        "nameEn": "Morana Boreal Howl",
+        "descEn": "Sweeps all ranks: 3-4 DMG, +15 Stress, Torch -8."
       },
       {
         "id": "sla_e15_s3",
-        "name": "惶恐退避",
+        "name": "冻土双冰·惶恐退避",
         "type": "reposition",
         "fromRanks": [
           1,
@@ -82573,7 +87538,10 @@
         ],
         "cooldown": 0,
         "weight": 40,
-        "desc": "近身扰乱前排并退回后排施法位。"
+        "desc": "近身扰乱前排并退回后排施法位。",
+        "en_name": "Morana Rime Sweep",
+        "nameEn": "Morana Rime Sweep",
+        "descEn": "Targets Rank 1/2: 3-5 DMG, +9 Stress, Retreat."
       },
       {
         "id": "sla_e15_s4",
@@ -82609,7 +87577,10 @@
         ],
         "cooldown": 2,
         "weight": 30,
-        "desc": "令目标陷入疯狂并强制打乱站位。"
+        "desc": "令目标陷入疯狂并强制打乱站位。",
+        "en_name": "Morana Frostbite Weaken",
+        "nameEn": "Morana Frostbite Weaken",
+        "descEn": "Targets all ranks: 3-5 DMG, +21 Stress, Mark."
       }
     ]
   },
@@ -82685,7 +87656,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以溺魂神威重创前排英雄并附加持续异常。"
+        "desc": "以溺魂神威重创前排英雄并附加持续异常。",
+        "en_name": "Chernobog Boreal Bash",
+        "nameEn": "Chernobog Boreal Bash",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +7 Stress, Bleed 4/T (3T)."
       },
       {
         "id": "sla_b01_s2",
@@ -82726,7 +87700,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的血镰范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的血镰范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Chernobog Rime Gaze",
+        "nameEn": "Chernobog Rime Gaze",
+        "descEn": "Targets all ranks: 6-8 DMG, +12 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "sla_b01_s3",
@@ -82762,7 +87739,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的严冬凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的严冬凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Chernobog Frostbite Strike",
+        "nameEn": "Chernobog Frostbite Strike",
+        "descEn": "Targets all ranks: 4-6 DMG, +21 Stress, Stun, Torch -6."
       },
       {
         "id": "sla_b01_s4",
@@ -82801,11 +87781,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Chernobog Blizzard Rally",
+        "nameEn": "Chernobog Blizzard Rally",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "sla_b01_s5",
-        "name": "【二阶段】溺魂灭世降临",
+        "name": "黑神切尔诺伯格·霜狼裂空",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -82814,8 +87797,6 @@
           4
         ],
         "targetRanks": [
-          1,
-          2,
           3,
           4
         ],
@@ -82824,30 +87805,28 @@
         "dmgMin": 7,
         "dmgMax": 11,
         "crit": 17,
-        "stress": 18,
+        "stress": 19,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "mark",
+            "dur": 2,
+            "chance": 115
           },
           {
             "type": "debuff",
             "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "val": -10,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "en_name": "Chernobog Black-God's Frostwolf Rend",
+        "nameEn": "Chernobog Black-God's Frostwolf Rend",
+        "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
       }
     ],
     "passive": {
@@ -82928,7 +87907,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以血镰神威重创前排英雄并附加持续异常。"
+        "desc": "以血镰神威重创前排英雄并附加持续异常。",
+        "en_name": "Koschei Rime Slash",
+        "nameEn": "Koschei Rime Slash",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +7 Stress, Bleed 4/T (3T), Mark."
       },
       {
         "id": "sla_b02_s2",
@@ -82969,7 +87951,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的古沼范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的古沼范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Koschei Frostbite Bolt",
+        "nameEn": "Koschei Frostbite Bolt",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +12 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "sla_b02_s3",
@@ -83006,7 +87991,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的溺魂凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的溺魂凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Koschei Blizzard Rend",
+        "nameEn": "Koschei Blizzard Rend",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +21 Stress, Mark, Torch -6."
       },
       {
         "id": "sla_b02_s4",
@@ -83042,11 +88030,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。"
+        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。",
+        "en_name": "Koschei Tundra Maul",
+        "nameEn": "Koschei Tundra Maul",
+        "descEn": "Targets all ranks: 11-15 DMG, +12 Stress."
       },
       {
         "id": "sla_b02_s5",
-        "name": "【二阶段】血镰灭世降临",
+        "name": "不死者科什切伊·冰川崩裂",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -83060,35 +88051,34 @@
           3,
           4
         ],
-        "targetScope": "all",
+        "targetScope": "single",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
-        "crit": 17,
-        "stress": 18,
+        "dmgMin": 9,
+        "dmgMax": 14,
+        "crit": 23,
+        "stress": 15,
         "effects": [
           {
             "type": "bleed",
             "dmg": 4,
             "dur": 3,
-            "chance": 125
+            "chance": 120
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "prot",
+            "val": -8,
+            "dur": 2,
+            "chance": 100
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "en_name": "Koschei the Deathless's Glacier Shatter",
+        "nameEn": "Koschei the Deathless's Glacier Shatter",
+        "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
       }
     ],
     "passive": {
@@ -83169,7 +88159,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以死视神威重创前排英雄并附加持续异常。"
+        "desc": "以死视神威重创前排英雄并附加持续异常。",
+        "en_name": "Baba Frostbite Maul",
+        "nameEn": "Baba Frostbite Maul",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +7 Stress, Bleed 4/T (3T), Mark."
       },
       {
         "id": "sla_b03_s2",
@@ -83210,7 +88203,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的严冬范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的严冬范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Baba Blizzard Spear",
+        "nameEn": "Baba Blizzard Spear",
+        "descEn": "Targets all ranks: 6-8 DMG, +12 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "sla_b03_s3",
@@ -83246,7 +88242,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的铁臼凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的铁臼凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Baba Tundra Bash",
+        "nameEn": "Baba Tundra Bash",
+        "descEn": "Targets all ranks: 4-6 DMG, +21 Stress, Stun, Torch -6."
       },
       {
         "id": "sla_b03_s4",
@@ -83291,11 +88290,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "强化自身与随从的攻击与速度，并回复一定生命。"
+        "desc": "强化自身与随从的攻击与速度，并回复一定生命。",
+        "en_name": "Baba Wintry Roar",
+        "nameEn": "Baba Wintry Roar",
+        "descEn": "Targets all ranks: DMG% +20, SPD +3, Heal 4 HP."
       },
       {
         "id": "sla_b03_s5",
-        "name": "【二阶段】死视灭世降临",
+        "name": "铁齿飞臼女巫芭芭雅嘎·冥霜葬礼",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -83312,32 +88314,29 @@
         "targetScope": "all",
         "acc": 96,
         "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 18,
+        "stress": 17,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "torchDelta",
+            "val": -12
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "acc",
+            "val": -8,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "en_name": "Baba Yaga Iron-Crone's Helheim Requiem",
+        "nameEn": "Baba Yaga Iron-Crone's Helheim Requiem",
+        "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
       }
     ],
     "passive": {
@@ -83419,7 +88418,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以狼嚎神威重创前排英雄并附加持续异常。"
+        "desc": "以狼嚎神威重创前排英雄并附加持续异常。",
+        "en_name": "Corrupted Blizzard Lunge",
+        "nameEn": "Corrupted Blizzard Lunge",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +7 Stress, Bleed 4/T (3T), Mark."
       },
       {
         "id": "sla_b04_s2",
@@ -83460,7 +88462,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的黑森范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的黑森范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Corrupted Tundra Volley",
+        "nameEn": "Corrupted Tundra Volley",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +12 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "sla_b04_s3",
@@ -83497,7 +88502,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的古沼凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的古沼凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Corrupted Wintry Slash",
+        "nameEn": "Corrupted Wintry Slash",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +21 Stress, Mark, Torch -6."
       },
       {
         "id": "sla_b04_s4",
@@ -83533,11 +88541,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "Corrupted Glacial Cleave",
+        "nameEn": "Corrupted Glacial Cleave",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +9 Stress."
       },
       {
         "id": "sla_b04_s5",
-        "name": "【二阶段】狼嚎灭世降临",
+        "name": "堕落雷神佩伦·暴雪吞噬",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -83553,33 +88564,32 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 9,
         "crit": 17,
-        "stress": 18,
+        "stress": 15,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
+            "type": "blight",
+            "dmg": 3,
             "dur": 3,
             "chance": 115
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "debuff",
+            "stat": "dodge",
+            "val": -9,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "en_name": "Corrupted Perun Thunder-God's Blizzard Devour",
+        "nameEn": "Corrupted Perun Thunder-God's Blizzard Devour",
+        "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
       }
     ],
     "passive": {
@@ -83667,7 +88677,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以狼嚎神威重创前排英雄并附加持续异常。"
+        "desc": "以狼嚎神威重创前排英雄并附加持续异常。",
+        "en_name": "Veles Tundra Cleave",
+        "nameEn": "Veles Tundra Cleave",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +7 Stress, Bleed 4/T (3T), PROT% -15."
       },
       {
         "id": "sla_b05_s2",
@@ -83708,7 +88721,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的黑森范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的黑森范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Veles Wintry Lance",
+        "nameEn": "Veles Wintry Lance",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +12 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "sla_b05_s3",
@@ -83745,7 +88761,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的古沼凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的古沼凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Veles Glacial Maul",
+        "nameEn": "Veles Glacial Maul",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +21 Stress, Mark, Torch -6."
       },
       {
         "id": "sla_b05_s4",
@@ -83781,11 +88800,14 @@
         ],
         "cooldown": 2,
         "weight": 20,
-        "desc": "将目标拉至前排并吸取生命值回复自身。"
+        "desc": "将目标拉至前排并吸取生命值回复自身。",
+        "en_name": "Veles Permafrost Thrust",
+        "nameEn": "Veles Permafrost Thrust",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +9 Stress."
       },
       {
         "id": "sla_b05_s5",
-        "name": "【二阶段】狼嚎灭世降临",
+        "name": "冥界黑蛇兽神维列斯·极光裁决",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -83801,33 +88823,28 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 18,
+        "stress": 17,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "type": "move",
+            "delta": -1,
+            "chance": 100
           },
           {
             "type": "torchDelta",
-            "val": -15
+            "val": -8
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "en_name": "Veles Horned-Underworld's Aurora Judgment",
+        "nameEn": "Veles Horned-Underworld's Aurora Judgment",
+        "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
       }
     ],
     "passive": {
@@ -83912,7 +88929,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以溺魂神威重创前排英雄并附加持续异常。"
+        "desc": "以溺魂神威重创前排英雄并附加持续异常。",
+        "en_name": "Zmey Wintry Thrust",
+        "nameEn": "Zmey Wintry Thrust",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +7 Stress, Bleed 4/T (3T)."
       },
       {
         "id": "sla_b06_s2",
@@ -83953,7 +88973,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的血镰范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的血镰范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Zmey Glacial Dart",
+        "nameEn": "Zmey Glacial Dart",
+        "descEn": "Targets all ranks: 6-8 DMG, +12 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "sla_b06_s3",
@@ -83989,7 +89012,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的严冬凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的严冬凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Zmey Permafrost Lunge",
+        "nameEn": "Zmey Permafrost Lunge",
+        "descEn": "Targets all ranks: 4-6 DMG, +21 Stress, Stun, Torch -6."
       },
       {
         "id": "sla_b06_s4",
@@ -84028,11 +89054,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Zmey Boreal Ward",
+        "nameEn": "Zmey Boreal Ward",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "sla_b06_s5",
-        "name": "【二阶段】溺魂灭世降临",
+        "name": "三首山岳火龙兹梅伊戈雷尼奇·永冬极寒",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -84042,39 +89071,35 @@
         ],
         "targetRanks": [
           1,
-          2,
-          3,
-          4
+          2
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 8,
+        "dmgMax": 12,
         "crit": 17,
-        "stress": 18,
+        "stress": 13,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
+            "stat": "prot",
+            "val": -10,
+            "dur": 2,
+            "chance": 110
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "move",
+            "delta": 1,
+            "chance": 95
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "en_name": "Zmey Gorynych Mountain-Dragon's Permafrost Wrath",
+        "nameEn": "Zmey Gorynych Mountain-Dragon's Permafrost Wrath",
+        "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
       }
     ],
     "passive": {
@@ -84156,7 +89181,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以黑森神威重创前排英雄并附加持续异常。"
+        "desc": "以黑森神威重创前排英雄并附加持续异常。",
+        "en_name": "Viy Glacial Strike",
+        "nameEn": "Viy Glacial Strike",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +7 Stress, Bleed 4/T (3T)."
       },
       {
         "id": "sla_b07_s2",
@@ -84197,7 +89225,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的铁臼范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的铁臼范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Viy Permafrost Barrage",
+        "nameEn": "Viy Permafrost Barrage",
+        "descEn": "Targets all ranks: 6-8 DMG, +12 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "sla_b07_s3",
@@ -84233,7 +89264,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的狼嚎凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的狼嚎凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Viy Boreal Cleave",
+        "nameEn": "Viy Boreal Cleave",
+        "descEn": "Targets all ranks: 4-6 DMG, +21 Stress, Stun, Torch -6."
       },
       {
         "id": "sla_b07_s4",
@@ -84272,11 +89306,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Viy Rime Aegis",
+        "nameEn": "Viy Rime Aegis",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "sla_b07_s5",
-        "name": "【二阶段】黑森灭世降临",
+        "name": "铁睑死视地底魔王维伊·霜狼裂空",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -84285,8 +89322,6 @@
           4
         ],
         "targetRanks": [
-          1,
-          2,
           3,
           4
         ],
@@ -84295,30 +89330,28 @@
         "dmgMin": 7,
         "dmgMax": 11,
         "crit": 17,
-        "stress": 18,
+        "stress": 19,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "mark",
+            "dur": 2,
+            "chance": 115
           },
           {
             "type": "debuff",
             "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "val": -10,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "en_name": "Viy King of Gnomes's Frostwolf Rend",
+        "nameEn": "Viy King of Gnomes's Frostwolf Rend",
+        "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
       }
     ],
     "passive": {
@@ -84354,7 +89387,9 @@
       "hp": 101,
       "dodge": 14,
       "prot": 18,
-      "spd": 6
+      "spd": 6,
+      "acc": 1,
+      "crit": 2
     },
     "res": {
       "stun": 87,
@@ -84367,7 +89402,7 @@
     "skills": [
       {
         "id": "sla_b08_s1",
-        "name": "黑森重击",
+        "name": "极寒寒冬·黑森重击",
         "type": "melee",
         "fromRanks": [
           1,
@@ -84400,11 +89435,14 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以黑森神威重创前排英雄并附加持续异常。"
+        "desc": "以黑森神威重创前排英雄并附加持续异常。",
+        "en_name": "Morana Permafrost Rend",
+        "nameEn": "Morana Permafrost Rend",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +7 Stress, Bleed 4/T (3T)."
       },
       {
         "id": "sla_b08_s2",
-        "name": "铁臼横扫",
+        "name": "寒冬死神·铁臼横扫",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -84441,11 +89479,14 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的铁臼范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的铁臼范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Morana Boreal Shot",
+        "nameEn": "Morana Boreal Shot",
+        "descEn": "Targets all ranks: 6-8 DMG, +12 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "sla_b08_s3",
-        "name": "狼嚎威压",
+        "name": "冻土寒冬·狼嚎威压",
         "type": "stress",
         "fromRanks": [
           1,
@@ -84477,11 +89518,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的狼嚎凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的狼嚎凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Morana Rime Thrust",
+        "nameEn": "Morana Rime Thrust",
+        "descEn": "Targets all ranks: 4-6 DMG, +21 Stress, Stun, Torch -6."
       },
       {
         "id": "sla_b08_s4",
-        "name": "黑森反噬架势",
+        "name": "寒冬死神·黑森反噬架势",
         "type": "buff",
         "fromRanks": [
           1,
@@ -84516,11 +89560,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Morana Frostbite Surge",
+        "nameEn": "Morana Frostbite Surge",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "sla_b08_s5",
-        "name": "【二阶段】黑森灭世降临",
+        "name": "寒冬死神女王莫拉娜·冰川崩裂",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -84534,35 +89581,34 @@
           3,
           4
         ],
-        "targetScope": "all",
+        "targetScope": "single",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
-        "crit": 17,
-        "stress": 18,
+        "dmgMin": 9,
+        "dmgMax": 14,
+        "crit": 23,
+        "stress": 15,
         "effects": [
           {
             "type": "bleed",
             "dmg": 4,
             "dur": 3,
-            "chance": 125
+            "chance": 120
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "prot",
+            "val": -8,
+            "dur": 2,
+            "chance": 100
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "en_name": "Morana Goddess of Winter-Death's Glacier Shatter",
+        "nameEn": "Morana Goddess of Winter-Death's Glacier Shatter",
+        "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
       }
     ],
     "passive": {
@@ -84611,7 +89657,7 @@
     "skills": [
       {
         "id": "sla_b09_s1",
-        "name": "黑森重击",
+        "name": "三首战神·黑森重击",
         "type": "melee",
         "fromRanks": [
           1,
@@ -84644,11 +89690,14 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以黑森神威重创前排英雄并附加持续异常。"
+        "desc": "以黑森神威重创前排英雄并附加持续异常。",
+        "en_name": "Triglav Boreal Bash",
+        "nameEn": "Triglav Boreal Bash",
+        "descEn": "Targets Rank 1/2: 9-12 DMG, +7 Stress, Bleed 4/T (3T), Mark."
       },
       {
         "id": "sla_b09_s2",
-        "name": "铁臼横扫",
+        "name": "冻土三首·铁臼横扫",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -84685,11 +89734,14 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的铁臼范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的铁臼范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Triglav Rime Gaze",
+        "nameEn": "Triglav Rime Gaze",
+        "descEn": "Targets all ranks: 6-8 DMG, +12 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "sla_b09_s3",
-        "name": "狼嚎威压",
+        "name": "三首战神·狼嚎威压",
         "type": "stress",
         "fromRanks": [
           1,
@@ -84721,11 +89773,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的狼嚎凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的狼嚎凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Triglav Frostbite Strike",
+        "nameEn": "Triglav Frostbite Strike",
+        "descEn": "Targets all ranks: 4-6 DMG, +21 Stress, Stun, Torch -6."
       },
       {
         "id": "sla_b09_s4",
-        "name": "黑森反噬架势",
+        "name": "黑森三首·黑森反噬架势",
         "type": "buff",
         "fromRanks": [
           1,
@@ -84760,11 +89815,14 @@
         ],
         "cooldown": 3,
         "weight": 18,
-        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。"
+        "desc": "进入反击架势并提升护甲，反制所有来袭攻击。",
+        "en_name": "Triglav Blizzard Rally",
+        "nameEn": "Triglav Blizzard Rally",
+        "descEn": "Self-buffs: PROT% +15."
       },
       {
         "id": "sla_b09_s5",
-        "name": "【二阶段】黑森灭世降临",
+        "name": "三首战神特里格拉夫·冥霜葬礼",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -84781,32 +89839,29 @@
         "targetScope": "all",
         "acc": 96,
         "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMax": 10,
         "crit": 17,
-        "stress": 18,
+        "stress": 17,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "torchDelta",
+            "val": -12
           },
           {
             "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -15
+            "stat": "acc",
+            "val": -8,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "en_name": "Triglav Three-Headed God's Helheim Requiem",
+        "nameEn": "Triglav Three-Headed God's Helheim Requiem",
+        "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
       }
     ],
     "passive": {
@@ -84894,7 +89949,10 @@
         ],
         "cooldown": 0,
         "weight": 35,
-        "desc": "以铁臼神威重创前排英雄并附加持续异常。"
+        "desc": "以铁臼神威重创前排英雄并附加持续异常。",
+        "en_name": "Svarog Rime Slash",
+        "nameEn": "Svarog Rime Slash",
+        "descEn": "Targets Rank 1/2/3: 9-12 DMG, +7 Stress, Bleed 4/T (3T), PROT% -15."
       },
       {
         "id": "sla_b10_s2",
@@ -84935,7 +89993,10 @@
         ],
         "cooldown": 1,
         "weight": 28,
-        "desc": "席卷多名英雄的死视范围打击，扰乱阵型并施加压迫。"
+        "desc": "席卷多名英雄的死视范围打击，扰乱阵型并施加压迫。",
+        "en_name": "Svarog Frostbite Bolt",
+        "nameEn": "Svarog Frostbite Bolt",
+        "descEn": "Sweeps all ranks: 6-8 DMG, +12 Stress, ACC -10, Bleed 4/T (3T)."
       },
       {
         "id": "sla_b10_s3",
@@ -84972,7 +90033,10 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的黑森凝视，造成高额压力伤害并削弱火把光照。"
+        "desc": "直击心智的黑森凝视，造成高额压力伤害并削弱火把光照。",
+        "en_name": "Svarog Blizzard Rend",
+        "nameEn": "Svarog Blizzard Rend",
+        "descEn": "Sweeps all ranks: 4-6 DMG, +21 Stress, Mark, Torch -6."
       },
       {
         "id": "sla_b10_s4",
@@ -85008,11 +90072,14 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。"
+        "desc": "无视护甲的致命裁决，对被标记目标额外造成 +45% 伤害。",
+        "en_name": "Svarog Tundra Maul",
+        "nameEn": "Svarog Tundra Maul",
+        "descEn": "Targets all ranks: 11-15 DMG, +12 Stress."
       },
       {
         "id": "sla_b10_s5",
-        "name": "【二阶段】铁臼灭世降临",
+        "name": "天火锻造神斯瓦罗格·暴雪吞噬",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -85028,33 +90095,32 @@
         ],
         "targetScope": "all",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 6,
+        "dmgMax": 9,
         "crit": 17,
-        "stress": 18,
+        "stress": 15,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "dodge",
-            "val": -12,
+            "type": "blight",
+            "dmg": 3,
             "dur": 3,
             "chance": 115
           },
           {
-            "type": "torchDelta",
-            "val": -15
+            "type": "debuff",
+            "stat": "dodge",
+            "val": -9,
+            "dur": 2,
+            "chance": 105
           }
         ],
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "生命低于 50% 解锁的终极奥义，席卷全队造成重伤、异常与大幅压力打击。"
+        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "en_name": "Svarog Forge-Titan's Blizzard Devour",
+        "nameEn": "Svarog Forge-Titan's Blizzard Devour",
+        "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
       }
     ],
     "passive": {

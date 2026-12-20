@@ -190,9 +190,9 @@
       var pills = intel.regionSets.map(function (st) {
         var label = en ? (st.en || st.zh) : st.zh;
         var tip = en ? (st.descEn || st.setProcEn || label) : (st.desc || st.setProcZh || st.zh);
-        return '<span class="dd-ri-set-pill" title="' + escHtml(tip) + '">' +
+        return '<button type="button" class="dd-ri-set-pill dd-ri-set-btn" data-ri-set-id="' + escHtml(st.id || '') + '" title="' + escHtml(tip) + '">' +
           st.elemIcon + ' ' + escHtml(label) +
-        '</span>';
+        '</button>';
       }).join('');
       setsLine =
         '<div class="dd-ri-row dd-ri-sets">' +
@@ -200,6 +200,16 @@
           '<span class="dd-ri-set-list">' + pills + '</span>' +
         '</div>';
     }
+
+    var bossDropCount = (typeof root !== 'undefined' && Array.isArray(root.DD_EQUIPMENT))
+      ? root.DD_EQUIPMENT.filter(function (e) { return e && e.region === intel.regionId && e.dropSource === 'boss'; }).length
+      : 20;
+    var bossDropsBtn =
+      '<div class="dd-ri-row dd-ri-boss-drops-row">' +
+        '<button type="button" class="dd-ri-boss-drops-btn" data-ri-boss-drops="' + escHtml(intel.regionId) + '">' +
+          (en ? ('👑 Boss Unique Drops (' + bossDropCount + ') ▸') : ('👑 Boss 专属掉落 (' + bossDropCount + ' 件) ▸')) +
+        '</button>' +
+      '</div>';
 
     return (
       '<div class="dd-reg-intel-block" data-region-intel="' + escHtml(intel.regionId) + '">' +
@@ -210,6 +220,7 @@
         '</div>' +
         bossLine +
         setsLine +
+        bossDropsBtn +
       '</div>'
     );
   }
@@ -232,8 +243,38 @@
       '.dd-ri-lbl{color:#bfaee0;font-weight:700;white-space:nowrap;}',
       '.dd-ri-val{color:#f5ebd4;}',
       '.dd-ri-set-list{display:inline-flex;flex-wrap:wrap;gap:4px;}',
-      '.dd-ri-set-pill{display:inline-flex;align-items:center;padding:1px 6px;border-radius:6px;background:rgba(62,46,96,0.9);border:1px solid rgba(212,175,92,0.45);color:#ffeab8;font-size:11px;font-weight:700;}',
-      '@media (max-width:520px){.dd-reg-intel-block{padding:6px 8px;font-size:11px;}.dd-ri-pill,.dd-ri-set-pill{font-size:10.5px;}}',
+      '.dd-ri-set-pill{display:inline-flex;align-items:center;padding:2px 7px;border-radius:6px;background:rgba(62,46,96,0.92);border:1px solid rgba(212,175,92,0.52);color:#ffeab8;font-size:11px;font-weight:700;cursor:pointer;transition:transform .12s,border-color .12s,background .12s;}',
+      '.dd-ri-set-btn:hover{background:rgba(92,66,138,0.98);border-color:#fde047;transform:translateY(-1px);}',
+      '.dd-ri-boss-drops-row{margin-top:2px;}',
+      '.dd-ri-boss-drops-btn{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:8px;background:linear-gradient(135deg,rgba(120,44,44,0.92),rgba(78,32,94,0.94));border:1px solid rgba(250,204,21,0.68);color:#fef08a;font-size:11.5px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.35);transition:transform .12s,filter .12s;}',
+      '.dd-ri-boss-drops-btn:hover{filter:brightness(1.12);transform:translateY(-1px);}',
+      '.dd-bd-modal-mask{position:fixed;inset:0;z-index:10050;background:rgba(8,6,16,0.82);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;}',
+      '.dd-bd-modal-box{width:min(960px,100%);max-height:88vh;display:flex;flex-direction:column;background:#161126;border:2px solid #b88b3a;border-radius:14px;box-shadow:0 16px 48px rgba(0,0,0,0.75);color:#efe8ff;overflow:hidden;}',
+      '.dd-bd-modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:linear-gradient(90deg,#25193f,#1b132e);border-bottom:1px solid rgba(212,175,92,0.4);}',
+      '.dd-bd-modal-title{font-size:15px;font-weight:900;color:#ffe799;line-height:1.3;}',
+      '.dd-bd-close-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:36px;min-height:36px;padding:4px 10px;border-radius:8px;background:#7f1d1d;border:1px solid #f87171;color:#fff;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0;}',
+      '.dd-bd-filter-bar{display:flex;flex-wrap:wrap;gap:6px;padding:9px 14px;background:#120d20;border-bottom:1px solid rgba(138,112,174,0.28);}',
+      '.dd-bd-fbtn{padding:5px 11px;min-height:34px;border-radius:999px;background:#261d3e;border:1px solid rgba(167,139,250,0.4);color:#ddd6fe;font-size:12px;font-weight:800;cursor:pointer;}',
+      '.dd-bd-fbtn.active{background:#6d28d9;border-color:#fde047;color:#fef08a;}',
+      '.dd-bd-grid{padding:12px 14px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:10px;-webkit-overflow-scrolling:touch;}',
+      '.dd-bd-card{background:rgba(28,22,46,0.96);border:1.5px solid rgba(168,139,250,0.38);border-radius:11px;padding:10px 11px;display:flex;flex-direction:column;gap:6px;}',
+      '.dd-bd-card.is-mythic{border-color:rgba(250,204,21,0.72);background:linear-gradient(160deg,rgba(44,24,52,0.96),rgba(24,18,40,0.98));}',
+      '.dd-bd-card.is-legendary{border-color:rgba(251,146,60,0.62);}',
+      '.dd-bd-card-top{display:flex;align-items:center;gap:9px;}',
+      '.dd-bd-icon{width:42px;height:42px;border-radius:9px;flex-shrink:0;object-fit:contain;background:#0f0b1c;border:1px solid rgba(255,255,255,0.16);}',
+      '.dd-bd-name{font-size:13px;font-weight:900;color:#fef3c7;line-height:1.25;}',
+      '.dd-bd-meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;font-size:10.5px;}',
+      '.dd-bd-tag{padding:1px 6px;border-radius:5px;font-weight:800;}',
+      '.dd-bd-tag.mythic{background:rgba(234,179,8,0.22);color:#fde047;border:1px solid rgba(250,204,21,0.55);}',
+      '.dd-bd-tag.legendary{background:rgba(249,115,22,0.22);color:#fdba74;border:1px solid rgba(251,146,60,0.55);}',
+      '.dd-bd-tag.slot{background:rgba(56,189,248,0.16);color:#bae6fd;border:1px solid rgba(56,189,248,0.38);}',
+      '.dd-bd-stats{display:flex;flex-wrap:wrap;gap:4px;}',
+      '.dd-bd-stat{padding:2px 6px;border-radius:5px;font-size:11px;font-weight:800;}',
+      '.dd-bd-stat.pos{background:rgba(34,197,94,0.16);color:#bbf7d0;border:1px solid rgba(74,222,128,0.42);}',
+      '.dd-bd-stat.neg{background:rgba(220,38,38,0.2);color:#fecaca;border:1px solid rgba(248,113,113,0.52);}',
+      '.dd-bd-imp{font-size:11.5px;color:#c4b5fd;background:rgba(88,28,135,0.24);border-left:2.5px solid #a855f7;padding:4px 7px;border-radius:4px;line-height:1.35;}',
+      '.dd-bd-mech{font-size:11.5px;color:#fef08a;background:rgba(146,64,14,0.24);border-left:2.5px solid #f59e0b;padding:4px 7px;border-radius:4px;line-height:1.38;}',
+      '@media (max-width:520px){.dd-reg-intel-block{padding:6px 8px;font-size:11px;}.dd-ri-pill,.dd-ri-set-pill{font-size:10.5px;}.dd-bd-modal-box{max-height:92vh;}.dd-bd-grid{grid-template-columns:1fr;padding:9px 10px;}}',
     ].join('');
     document.head.appendChild(st);
   }
@@ -292,7 +333,214 @@
         enhanceRegionCards(liveState, opts);
       });
     }
+    if (!grid._ddRegionModalBound) {
+      grid._ddRegionModalBound = true;
+      grid.addEventListener('click', function (ev) {
+        var bdBtn = ev.target && ev.target.closest ? ev.target.closest('[data-ri-boss-drops]') : null;
+        if (bdBtn) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          var curLang = ((root.G && root.G.lang === 'en') || (root.__DD_LANG__ === 'en') || (document.documentElement && /^en/i.test(document.documentElement.lang || ''))) ? 'en' : 'zh';
+          openRegionBossDropsModal(bdBtn.getAttribute('data-ri-boss-drops'), curLang);
+          return;
+        }
+        var stBtn = ev.target && ev.target.closest ? ev.target.closest('[data-ri-set-id]') : null;
+        if (stBtn) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          var curLang2 = ((root.G && root.G.lang === 'en') || (root.__DD_LANG__ === 'en') || (document.documentElement && /^en/i.test(document.documentElement.lang || ''))) ? 'en' : 'zh';
+          openRegionSetDetailModal(stBtn.getAttribute('data-ri-set-id'), curLang2);
+          return;
+        }
+      }, true);
+    }
     return updated;
+  }
+
+  var STAT_LABELS = {
+    dmgPct: ['伤害', 'DMG', '%'], maxHp: ['生命', 'HP', ''], maxHpPct: ['最大生命', 'Max HP', '%'],
+    acc: ['命中', 'ACC', ''], crit: ['暴击', 'CRIT', '%'], critDmg: ['爆伤', 'Crit DMG', '%'],
+    spd: ['速度', 'SPD', ''], dodge: ['闪避', 'DODGE', ''], prot: ['护甲', 'PROT', '%'],
+    armorPen: ['破甲', 'Armor Pen', '%'], reactDmgPct: ['反应伤害', 'Reaction DMG', '%'],
+    healPct: ['治疗效果', 'Heal', '%'], stressResist: ['抗压', 'Stress Res', '%'],
+    stressTakenPct: ['受压', 'Stress Taken', '%'], bleedDmg: ['流血', 'Bleed', ''],
+    blightDmg: ['枯萎', 'Blight', ''], burnDmg: ['灼烧', 'Burn', ''],
+    res_stun: ['晕抗', 'Stun Res', '%'], res_bleed: ['血抗', 'Bleed Res', '%'],
+    res_blight: ['毒抗', 'Blight Res', '%'], res_debuff: ['弱抗', 'Debuff Res', '%'],
+    res_move: ['移抗', 'Move Res', '%'], deathblowResist: ['死门抗性', 'Deathblow Res', '%'],
+    goldBonus: ['金币', 'Gold', '%'], virtueBonus: ['美德率', 'Virtue', '%']
+  };
+  var SLOT_LABELS = {
+    weapon_l: ['左手武器', 'Main-Hand'], weapon_r: ['右手武器', 'Off-Hand'],
+    hat: ['帽饰', 'Headwear'], clothes: ['上衣', 'Armor'], pants: ['下装', 'Greaves'],
+    shoes: ['战靴', 'Boots'], bracer: ['护腕', 'Bracers'],
+    acc_l: ['左饰', 'Left Ring'], acc_r: ['右饰', 'Right Amulet'], acc_c: ['核心圣物', 'Core Relic']
+  };
+
+  function formatBossDropCardHtml(item, en) {
+    var rCls = item.rarity === 'mythic' ? 'is-mythic' : 'is-legendary';
+    var rLbl = item.rarity === 'mythic' ? (en ? 'Mythic' : '神话') : (en ? 'Legendary' : '传说');
+    var slPair = SLOT_LABELS[item.slot];
+    var slLbl = slPair ? (en ? slPair[1] : slPair[0]) : (item.slotZh || item.slot || '');
+    var nm = en ? (item.en_name || item.name || item.id) : (item.name || item.en_name || item.id);
+    var stats = item.stats || {};
+    var statPills = Object.keys(stats).map(function (k) {
+      var v = Number(stats[k]);
+      if (!Number.isFinite(v) || v === 0) return '';
+      var meta = STAT_LABELS[k] || [k, k, ''];
+      var isNeg = (k === 'stressTakenPct') ? (v > 0) : (v < 0);
+      var sign = v > 0 ? '+' : '';
+      return '<span class="dd-bd-stat ' + (isNeg ? 'neg' : 'pos') + '">' + escHtml((en ? meta[1] : meta[0]) + ' ' + sign + v + meta[2]) + '</span>';
+    }).join('');
+    var impName = en ? (item.implicitEn || item.implicitZh || '') : (item.implicitZh || '');
+    var impDesc = en ? (item.implicitDescEn || item.implicitDesc || '') : (item.implicitDesc || '');
+    var impHtml = (impName || impDesc)
+      ? '<div class="dd-bd-imp"><b>' + escHtml(impName) + '</b>' + (impDesc ? (' · ' + escHtml(impDesc)) : '') + '</div>'
+      : '';
+    var bridge = root && root.DDMechUiBridge && typeof root.DDMechUiBridge.getGearMechMeta === 'function' ? root.DDMechUiBridge : null;
+    var gm = bridge ? bridge.getGearMechMeta(item) : null;
+    var mechHtml = '';
+    if (gm) {
+      var hk = en ? (gm.hookEn || gm.hook || 'Passive') : (gm.hookZh || gm.hook || '被动');
+      var mn = en ? (gm.nameEn || gm.name || '') : (gm.name || gm.nameEn || '');
+      var md = en ? (gm.descEn || gm.descZh || '') : (gm.descZh || gm.descEn || '');
+      mechHtml = '<div class="dd-bd-mech">⚡ [' + escHtml(hk) + '] <b>' + escHtml(mn) + '</b>: ' + escHtml(md) + '</div>';
+    }
+    var iconHtml = item.icon ? '<img class="dd-bd-icon" src="' + escHtml(item.icon) + '" alt="">' : '';
+    return (
+      '<div class="dd-bd-card ' + rCls + '">' +
+        '<div class="dd-bd-card-top">' +
+          iconHtml +
+          '<div style="min-width:0;flex:1;">' +
+            '<div class="dd-bd-name">' + escHtml(nm) + '</div>' +
+            '<div class="dd-bd-meta">' +
+              '<span class="dd-bd-tag ' + escHtml(item.rarity || 'legendary') + '">' + escHtml(rLbl) + '</span>' +
+              '<span class="dd-bd-tag slot">' + escHtml(slLbl) + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="dd-bd-stats">' + statPills + '</div>' +
+        impHtml +
+        mechHtml +
+      '</div>'
+    );
+  }
+
+  function closeBossDropsModal(modalId) {
+    if (typeof document === 'undefined') return;
+    var el = document.getElementById(modalId || 'ddRegionBossDropsModal');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+    if (root.__ddBdEscHandler) {
+      document.removeEventListener('keydown', root.__ddBdEscHandler);
+      root.__ddBdEscHandler = null;
+    }
+  }
+
+  function openRegionBossDropsModal(regionId, lang) {
+    if (typeof document === 'undefined') return false;
+    injectStyles();
+    closeBossDropsModal('ddRegionBossDropsModal');
+    closeBossDropsModal('ddRegionSetDetailModal');
+    var en = lang === 'en';
+    var regions = Array.isArray(root.DD_REGIONS) ? root.DD_REGIONS : [];
+    var reg = regions.find(function (r) { return r && r.id === regionId; }) || {};
+    var regName = en ? (reg.en_name || reg.zh_name || regionId) : (reg.zh_name || regionId);
+    var allItems = (Array.isArray(root.DD_EQUIPMENT) ? root.DD_EQUIPMENT : [])
+      .filter(function (e) { return e && e.region === regionId && e.dropSource === 'boss'; });
+    var mythCnt = allItems.filter(function (e) { return e.rarity === 'mythic'; }).length;
+    var legCnt = allItems.filter(function (e) { return e.rarity === 'legendary'; }).length;
+
+    var mask = document.createElement('div');
+    mask.id = 'ddRegionBossDropsModal';
+    mask.className = 'dd-bd-modal-mask';
+    mask.setAttribute('role', 'dialog');
+    mask.setAttribute('aria-modal', 'true');
+    mask.innerHTML =
+      '<div class="dd-bd-modal-box">' +
+        '<div class="dd-bd-modal-head">' +
+          '<div class="dd-bd-modal-title">👑 ' + escHtml(regName) + ' · ' + (en ? ('Boss Unique Drops (' + allItems.length + ')') : ('Boss 专属掉落 (' + allItems.length + ' 件)')) + '</div>' +
+          '<button type="button" class="dd-bd-close-btn" id="ddBdCloseBtn" aria-label="' + (en ? 'Close' : '关闭') + '"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg> ' + (en ? 'Close' : '关闭') + '</button>' +
+        '</div>' +
+        '<div class="dd-bd-filter-bar">' +
+          '<button type="button" class="dd-bd-fbtn active" data-bd-rarity="all">' + (en ? ('All (' + allItems.length + ')') : ('全部 (' + allItems.length + ')')) + '</button>' +
+          '<button type="button" class="dd-bd-fbtn" data-bd-rarity="mythic">' + (en ? ('Mythic (' + mythCnt + ')') : ('神话 (' + mythCnt + ')')) + '</button>' +
+          '<button type="button" class="dd-bd-fbtn" data-bd-rarity="legendary">' + (en ? ('Legendary (' + legCnt + ')') : ('传说 (' + legCnt + ')')) + '</button>' +
+        '</div>' +
+        '<div class="dd-bd-grid" id="ddBdGrid"></div>' +
+      '</div>';
+
+    document.body.appendChild(mask);
+
+    function renderGrid(rarityFilter) {
+      var grid = mask.querySelector('#ddBdGrid');
+      if (!grid) return;
+      var list = rarityFilter === 'all' ? allItems : allItems.filter(function (e) { return e.rarity === rarityFilter; });
+      grid.innerHTML = list.map(function (it) { return formatBossDropCardHtml(it, en); }).join('');
+    }
+    renderGrid('all');
+
+    mask.querySelectorAll('[data-bd-rarity]').forEach(function (btn) {
+      btn.onclick = function () {
+        mask.querySelectorAll('[data-bd-rarity]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        renderGrid(btn.getAttribute('data-bd-rarity') || 'all');
+      };
+    });
+    var closeBtn = mask.querySelector('#ddBdCloseBtn');
+    if (closeBtn) closeBtn.onclick = function () { closeBossDropsModal('ddRegionBossDropsModal'); };
+    mask.onclick = function (e) { if (e.target === mask) closeBossDropsModal('ddRegionBossDropsModal'); };
+    root.__ddBdEscHandler = function (e) {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        closeBossDropsModal('ddRegionBossDropsModal');
+      }
+    };
+    document.addEventListener('keydown', root.__ddBdEscHandler);
+    return true;
+  }
+
+  function openRegionSetDetailModal(setId, lang) {
+    if (typeof document === 'undefined' || !setId) return false;
+    injectStyles();
+    closeBossDropsModal('ddRegionBossDropsModal');
+    closeBossDropsModal('ddRegionSetDetailModal');
+    var en = lang === 'en';
+    var sets = Array.isArray(root.DD_SETS) ? root.DD_SETS : [];
+    var st = sets.find(function (s) { return s && s.id === setId; });
+    if (!st) return false;
+    var title = en ? (st.en || st.nameEn || st.zh || st.id) : (st.zh || st.en || st.id);
+    var regLbl = en ? (st.regionEn || st.region || '') : (st.regionZh || '');
+    var desc = en ? (st.descEn || st.desc || '') : (st.desc || '');
+    var bridge = root && root.DDMechUiBridge && typeof root.DDMechUiBridge.renderSetOrRelicMechHtml === 'function' ? root.DDMechUiBridge : null;
+    var mechHtml = bridge ? bridge.renderSetOrRelicMechHtml(st.id, null) : '';
+
+    var mask = document.createElement('div');
+    mask.id = 'ddRegionSetDetailModal';
+    mask.className = 'dd-bd-modal-mask';
+    mask.setAttribute('role', 'dialog');
+    mask.setAttribute('aria-modal', 'true');
+    mask.innerHTML =
+      '<div class="dd-bd-modal-box" style="max-width:560px;">' +
+        '<div class="dd-bd-modal-head">' +
+          '<div class="dd-bd-modal-title">🎁 ' + escHtml(title) + (regLbl ? (' · ' + escHtml(regLbl)) : '') + '</div>' +
+          '<button type="button" class="dd-bd-close-btn" id="ddSetCloseBtn" aria-label="' + (en ? 'Close' : '关闭') + '"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg> ' + (en ? 'Close' : '关闭') + '</button>' +
+        '</div>' +
+        '<div style="padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;">' +
+          '<div style="font-size:12.5px;line-height:1.55;color:#efe8ff;background:rgba(36,27,58,0.92);border:1px solid rgba(212,175,92,0.45);border-radius:10px;padding:10px 12px;">' + escHtml(desc) + '</div>' +
+          (mechHtml ? ('<div>' + mechHtml + '</div>') : '') +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(mask);
+    var closeBtn = mask.querySelector('#ddSetCloseBtn');
+    if (closeBtn) closeBtn.onclick = function () { closeBossDropsModal('ddRegionSetDetailModal'); };
+    mask.onclick = function (e) { if (e.target === mask) closeBossDropsModal('ddRegionSetDetailModal'); };
+    root.__ddBdEscHandler = function (e) {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        closeBossDropsModal('ddRegionSetDetailModal');
+      }
+    };
+    document.addEventListener('keydown', root.__ddBdEscHandler);
+    return true;
   }
 
   var api = {
@@ -303,6 +551,9 @@
     computeRegionIntel: computeRegionIntel,
     buildRegionIntelHtml: buildRegionIntelHtml,
     enhanceRegionCards: enhanceRegionCards,
+    openRegionBossDropsModal: openRegionBossDropsModal,
+    openRegionSetDetailModal: openRegionSetDetailModal,
+    formatBossDropCardHtml: formatBossDropCardHtml,
   };
 
   root.DDRegionCardIntel = api;

@@ -963,7 +963,7 @@
   }
 
   function instantiateMonster(template, diffObj, uid) {
-    const _bossHpScale = 1.0;
+    const _bossHpScale = (template.tier === 'boss' && diffObj.id === 'champion') ? 0.91 : 1.0;
     const hp = Math.max(8, Math.round(template.stats.hp * diffObj.hpMul * _bossHpScale));
     const res = {};
     for (const k in template.res) {
@@ -998,7 +998,7 @@
       prot: clamp(template.stats.prot + diffObj.protAdd, 0, 75),
       spd: template.stats.spd + (typeof diffObj.spdAdd === 'number' ? diffObj.spdAdd : (diffObj.id === 'darkest' ? 7 : (diffObj.id === 'champion' ? 4 : (diffObj.id === 'veteran' ? 2 : 0)))),
       accMod: diffObj.accAdd,
-      dmgPct: Math.round((((diffObj.id !== 'apprentice' && template.tier !== 'boss' && (diffObj._eliteDmgScale || diffObj._normalDmgScale)) ? (1 + (diffObj.dmgMul - 1) * (template.tier === 'elite' ? (diffObj._eliteDmgScale || 1) : (diffObj._normalDmgScale || 1))) : diffObj.dmgMul) - 1) * 100) + ((template.stats && template.stats.dmgPct) || 0),
+      dmgPct: Math.round((((diffObj.id !== 'apprentice' && template.tier !== 'boss' && (diffObj._eliteDmgScale || diffObj._normalDmgScale)) ? (1 + (diffObj.dmgMul - 1) * (template.tier === 'elite' ? (diffObj._eliteDmgScale || 1) : (diffObj._normalDmgScale || 1))) : ((template.tier === 'boss' && diffObj.id === 'champion') ? (1 + (diffObj.dmgMul - 1) * 0.86) : ((template.tier === 'boss' && diffObj.id === 'darkest') ? (1 + (diffObj.dmgMul - 1) * 0.92) : diffObj.dmgMul))) - 1) * 100) + ((template.stats && template.stats.dmgPct) || 0),
       critMod: diffObj.id === 'darkest' ? 10 : (diffObj.id === 'champion' ? 6 : 0),
       res,
       skills: template.skills,
@@ -1021,6 +1021,11 @@
       level: diffObj.id === 'darkest' ? 6 : (diffObj.id === 'champion' ? 5 : (diffObj.id === 'veteran' ? 3 : 1)),
       affixes: [],
       platedStacks: 0,
+      breakShieldMax: (template.tier === 'boss' ? 3 : (template.tier === 'elite' ? 2 : 0)),
+      breakShield: (template.tier === 'boss' ? 3 : (template.tier === 'elite' ? 2 : 0)),
+      isBroken: false,
+      breakVuln: 0,
+      nextIntent: null,
       corpseTurns: 0,
       dead: false,
     };
@@ -1412,8 +1417,8 @@
       } else if (_avgEq < 5) {
         const _gap = (5 - _avgEq) / 5;
         const _floorHp = effDiff.id === 'veteran' ? 0.56 : (effDiff.id === 'champion' ? 0.48 : 0.52);
-        const _floorDmg = effDiff.id === 'veteran' ? 0.46 : (effDiff.id === 'champion' ? 0.25 : 0.19);
-        const _floorStress = effDiff.id === 'veteran' ? 0.74 : (effDiff.id === 'champion' ? 0.68 : 0.64);
+        const _floorDmg = effDiff.id === 'veteran' ? 0.43 : (effDiff.id === 'champion' ? 0.25 : 0.19);
+        const _floorStress = effDiff.id === 'veteran' ? 0.66 : (effDiff.id === 'champion' ? 0.68 : 0.64);
         effDiff.hpMul = Math.max(4.5, effDiff.hpMul * (1 - _gap * (1 - _floorHp)));
         effDiff.dmgMul = Math.max(1.45, effDiff.dmgMul * (1 - _gap * (1 - _floorDmg)));
         effDiff.stressMul = Math.max(1.25, (effDiff.stressMul || 1) * (1 - _gap * (1 - _floorStress)));
@@ -1753,6 +1758,8 @@
       if (state.stats) state.stats.rxTacticalTriggers = (state.stats.rxTacticalTriggers || 0) + 1;
     }
     applyDamage(state, target, rxDmg, { killer: actor, isCrit: isCritRx, armorPierce: rxPierce, sourceLabel: matched.name });
+    if (target) target._rxJustTriggered = true;
+    if (actor && actor.side === 'hero' && target && target.side === 'enemy') damageEnemyBreakShield(state, target, actor, 'reaction');
     if (isCritRx && actor && actor.side === 'hero' && !actor.dead) applyStress(state, actor, -5, matched.name);
     let _rxAlreadyMoved = false;
     if (matched.tactical && target && !target.isCorpse) {
@@ -1868,7 +1875,7 @@
     // 8-piece set mastery: rxStressHeal / lowLightCrit
     if (actor && actor.side === 'hero' && actor.eqBonus && actor.eqBonus.set8Effects &&
         (actor.eqBonus.set8Effects.includes('rxStressHeal') || actor.eqBonus.set8Effects.includes('lowLightCrit'))) {
-      state.heroes.filter(h => !h.dead).forEach(h => applyStress(state, h, -4, '8件套元素共鸣'));
+      state.heroes.filter(h => !h.dead).forEach(h => applyStress(state, h, -4, '6件套元素共鸣'));
     }
 
     if (actor && actor.side === 'hero' && actor.evoStage >= 2 && actor.evoCatalystIdx === 1) {
@@ -1945,7 +1952,7 @@
     const _aliveBosses = state.enemies.filter((e) => !e.dead && !e.isCorpse && e.tier === 'boss');
     if (_aliveBosses.length > 0 && state.round >= 1) {
       const _diffId = (state.difficulty && state.difficulty.id) || 'apprentice';
-      const _dreadBase = _diffId === 'darkest' ? 27 : (_diffId === 'champion' ? 20 : (_diffId === 'veteran' ? 24 : 0));
+      const _dreadBase = _diffId === 'darkest' ? 28 : (_diffId === 'champion' ? 20 : (_diffId === 'veteran' ? 17 : 0));
       if (_dreadBase > 0) {
         const _aliveH = state.heroes.filter((h) => !h.dead);
         for (let hi = 0; hi < _aliveH.length; hi++) {
@@ -1966,7 +1973,7 @@
           const pool = isSent ? liveTargets.filter((e) => e.rank <= 2) : liveTargets;
           const pickPool = pool.length ? pool : liveTargets;
           const tgt = pickPool[Math.floor(state.rng() * pickPool.length)];
-          applyDamage(state, tgt, Math.round(sm.power * (tgt.tier === 'boss' ? 1.65 : 1)), { killer: h, armorPierce: tgt.tier === 'boss', sourceLabel: isSent ? '烈焰哨兵' : '感电机蜂' });
+          applyDamage(state, tgt, Math.round(sm.power * (tgt.tier === 'boss' ? 1.52 : 0.92)), { killer: h, armorPierce: tgt.tier === 'boss', sourceLabel: isSent ? '烈焰哨兵' : '感电机蜂' });
           applyElementAndCheckReaction(state, h, tgt, isSent ? 'burn' : 'shock', 0);
           if (isSent && Array.isArray(tgt.dots)) tgt.dots.push({ type: 'burn', dmg: 3, dur: 2 });
         }
@@ -2126,6 +2133,7 @@
     });
     state.turnQueue = queue;
     state.currentTurn = null;
+    assignAllEnemyIntents(state);
   }
 
   function findUnit(state, uid) {
@@ -2367,6 +2375,7 @@
     }
     if (!isDot && !target.isCorpse) {
       if (target.vulnerable > 0) dmg = Math.max(1, Math.round(dmg * 1.25));
+      if (target.isBroken && (target.breakVuln || 0) > 0) dmg = Math.max(1, Math.round(dmg * (1 + target.breakVuln)));
       if (target.blockStacks > 0) {
         target.blockStacks -= 1;
         dmg = Math.max(1, Math.round(dmg * 0.55));
@@ -2834,6 +2843,17 @@
 
     if (unit.stunned) {
       unit.stunned = false;
+      if (unit.isBroken) {
+        unit.isBroken = false;
+        unit.breakVuln = 0;
+        unit._brokenRecoveryPending = false;
+        unit.breakShield = unit.breakShieldMax || 0;
+        if (unit.side === 'enemy' && !unit.dead && !unit.isCorpse) assignEnemyIntent(state, unit);
+        logEvent(state, _isCombatEn(state)
+          ? `🛡️ [Stance Restored] ${_uName(unit, true)} skipped turn due to BREAK and restored ${unit.breakShield} Break Shield.`
+          : `🛡️ [架势重整] ${unit.zh_name} 破防跳过本回合，架势盾恢复至 ${unit.breakShield} 层！`);
+        return { canAct: false };
+      }
       unit.mods.push({ stat: 'res_stun', val: 40, dur: 2, label: '眩晕缓冲' });
       logEvent(state, _isCombatEn(state) ? `💫 ${_uName(unit, true)} is Stunned and skips their turn!` : `💫 ${unit.zh_name} 处于眩晕状态，跳过本回合！`);
       return { canAct: false };
@@ -2951,6 +2971,7 @@
   }
 
   function executeSkill(state, actor, skill, preferredTargetUid, isRiposte, isCloneEcho) {
+    if (state) state._breakActionSeq = (state._breakActionSeq || 0) + 1;
     if (!isRiposte && !isCloneEcho && actor && global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
       const _tsAllies = actor.side === 'hero' ? state.heroes : state.enemies;
       const _tsEnemies = actor.side === 'hero' ? state.enemies : state.heroes;
@@ -4469,6 +4490,16 @@
         if (lastTaggedElem) {
           resolveElementalReactions(state, actor, target, 0, lastTaggedElem);
         }
+        if (actor && actor.side === 'hero' && target && target.side === 'enemy' && !target.dead && !target.isCorpse && (target.breakShieldMax || 0) > 0 && !target.isBroken) {
+          const _hasCtrlHit = Array.isArray(skill.effects) && skill.effects.some((ef) => ef && (ef.type === 'stun' || ef.type === 'push' || ef.type === 'pull'));
+          if (isCrit) {
+            damageEnemyBreakShield(state, target, actor, 'crit');
+          } else if (checkSkillHitsEnemyWeakness(target, skill, lastTaggedElem)) {
+            damageEnemyBreakShield(state, target, actor, 'weakness');
+          } else if (_hasCtrlHit) {
+            damageEnemyBreakShield(state, target, actor, 'control');
+          }
+        }
         if (actor.side === 'hero' && actor.id === 'mistral_baguette' && !actor.isDegraded) {
           if (skill.id === 'mis_1' && !target.dead && !target.isCorpse) {
             actor._mis1HitTarget = target;
@@ -4615,7 +4646,7 @@
         }
         if ((isCrit || (!_wasCorpse && (target.dead || target.isCorpse))) && actor.eqBonus.set8Effects.includes('killExtraAct')) {
           applyHeal(state, actor, Math.max(3, Math.round(actor.maxHp * 0.12)));
-          pushUniqueMod(actor, { stat: 'spd', val: 4, dur: 2, label: '8件套嗜血疾驰', sourceKey: 'set8_bloodlust:spd' });
+          pushUniqueMod(actor, { stat: 'spd', val: 4, dur: 2, label: '6件套嗜血疾驰', sourceKey: 'set8_bloodlust:spd' });
         }
       }
 
@@ -4953,6 +4984,265 @@
   }
 
   const _bossUniqueMechRoundMap = new WeakMap();
+  const _breakActionSeqMap = new WeakMap();
+  function checkSkillHitsEnemyWeakness(target, skill, lastTaggedElem) {
+    if (!target || !target.res || !skill) return false;
+    const res = target.res;
+    const keys = [];
+    const pushElem = (e) => {
+      if (!e) return;
+      const k = String(e).toLowerCase();
+      if (k === 'poison' || k === 'blight') keys.push('blight');
+      else if (k === 'burn' || k === 'fire') keys.push('burn');
+      else if (k === 'bleed') keys.push('bleed');
+      else if (k === 'stun') keys.push('stun');
+      else if (k === 'push' || k === 'pull' || k === 'move') keys.push('move');
+      else if (k === 'freeze' || k === 'shock' || k === 'void' || k === 'debuff' || k === 'mark') keys.push('debuff');
+    };
+    pushElem(skill.element || skill.elem);
+    pushElem(lastTaggedElem);
+    if (Array.isArray(skill.effects)) {
+      for (let i = 0; i < skill.effects.length; i++) {
+        const ef = skill.effects[i];
+        if (!ef || !ef.type) continue;
+        pushElem(ef.type);
+        if (ef.elem) pushElem(ef.elem);
+      }
+    }
+    for (let i = 0; i < keys.length; i++) {
+      const rk = keys[i];
+      if (typeof res[rk] === 'number' && res[rk] <= 25) return true;
+    }
+    return false;
+  }
+
+  function damageEnemyBreakShield(state, target, actor, reason) {
+    if (!state || !target || target.side !== 'enemy' || target.dead || target.isCorpse) return false;
+    if (!actor || actor.side !== 'hero') return false;
+    if (!(target.breakShieldMax > 0) || target.isBroken || !(target.breakShield > 0)) return false;
+    const seq = state._breakActionSeq || 0;
+    if (seq > 0 && _breakActionSeqMap.get(target) === seq) return false;
+    _breakActionSeqMap.set(target, seq);
+    target.breakShield = Math.max(0, target.breakShield - 1);
+    if (target.breakShield > 0) {
+      if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+        global.DDEvents.emit('combat:break_chip', { u: target, unitUid: target.uid, left: target.breakShield, max: target.breakShieldMax, reason: reason || 'hit' });
+      }
+      return true;
+    }
+    target.isBroken = true;
+    target.breakVuln = 0.25;
+    target.stunned = true;
+    target._brokenRecoveryPending = true;
+    target.nextIntent = {
+      type: 'stunned',
+      estDmg: 0,
+      skillId: null,
+      skillName: '破防失衡',
+      skillNameEn: 'BROKEN',
+      targetHint: 'none',
+      targetUid: null,
+      targetRank: null,
+      isBroken: true,
+      round: state.round || 1,
+    };
+    if (target.tier === 'boss' && target.bossTelegraph) {
+      tryCounterBossTelegraph(state, target, '弱点破防');
+    }
+    if (state.stats) state.stats.enemyBreaks = (state.stats.enemyBreaks || 0) + 1;
+    logEvent(state, _isCombatEn(state)
+      ? `💥 [BREAK!] ${_uName(target, true)} stance shattered! Action interrupted & +25% DMG taken!`
+      : `💥 [破防 BREAK!] ${target.zh_name} 架势崩解！行动被打断且受到伤害 +25%！`);
+    if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+      global.DDEvents.emit('combat:enemy_break', {
+        u: target,
+        unitUid: target.uid,
+        actorUid: actor ? actor.uid : null,
+        reason: reason || 'weakness',
+        max: target.breakShieldMax,
+      });
+    }
+    return true;
+  }
+
+  function pickEnemySkillCandidate(state, enemy) {
+    const usable = [];
+    for (let i = 0; i < (enemy.skills || []).length; i++) {
+      const sk = enemy.skills[i];
+      if ((sk.phaseReq && (enemy.phase || 1) < sk.phaseReq) || (sk.phase2Only && (enemy.phase || 1) < 2)) continue;
+      if ((enemy.cooldowns[sk.id] || 0) > 0) continue;
+      if (!unitCoversAnyRank(enemy, sk.fromRanks)) continue;
+      const tgts = resolveTargets(state, enemy, sk, null);
+      if (!tgts.length) continue;
+      usable.push(sk);
+    }
+    if (!usable.length) return null;
+    const hasMarkedHero = state.heroes.some(h => !h.dead && h.marked > 0);
+    const hasHighStressHero = state.heroes.some(h => !h.dead && (h.stress || 0) >= 60);
+    const lowHpBoss = enemy.tier === 'boss' && enemy.maxHp > 0 && (enemy.hp / enemy.maxHp) <= 0.55;
+    const allEnemiesHealthy = state.enemies.filter(e => !e.dead && !e.isCorpse).every(e => e.maxHp > 0 && (e.hp / e.maxHp) >= 0.9);
+    const weights = usable.map(sk => {
+      let w = sk.weight || 20;
+      if (allEnemiesHealthy && sk.type === 'heal' && !(sk.dmgMax > 0) && usable.length > 1) return 0;
+      if (enemy.tier === 'boss' || enemy.tier === 'elite') {
+        const se = sk.effects || [];
+        if (enemy.tier === 'boss' && (enemy.phase || 1) >= 2 && (sk.phaseReq >= 2 || sk.phase2Only || sk.targetScope === 'all')) w *= 2.2;
+        if (hasMarkedHero && se.some(e => e.type === 'bonusVsMarked')) w *= 2.0;
+        if (hasHighStressHero && (sk.type === 'stress' || (sk.stress || 0) >= 8)) w *= 1.6;
+        if (lowHpBoss && (sk.type === 'heal' || se.some(e => e.type === 'heal' || e.type === 'guard' || e.type === 'riposte'))) w *= 1.8;
+      }
+      return w;
+    });
+    let totalW = weights.reduce((a, b) => a + b, 0);
+    let r = state.rng() * totalW;
+    for (let i = 0; i < usable.length; i++) {
+      r -= weights[i];
+      if (r <= 0) return usable[i];
+    }
+    return usable[0];
+  }
+
+  function assignEnemyIntent(state, enemy) {
+    if (!state || !enemy || enemy.side !== 'enemy' || enemy.dead || enemy.isCorpse) {
+      if (enemy) enemy.nextIntent = null;
+      return null;
+    }
+    if (enemy.isBroken || enemy.stunned) {
+      enemy.nextIntent = {
+        type: 'stunned',
+        estDmg: 0,
+        skillId: null,
+        skillName: enemy.isBroken ? '破防失衡' : '眩晕',
+        skillNameEn: enemy.isBroken ? 'BROKEN' : 'Stunned',
+        targetHint: 'none',
+        targetUid: null,
+        targetRank: null,
+        isBroken: !!enemy.isBroken,
+        round: state.round || 1,
+      };
+      return enemy.nextIntent;
+    }
+    if (!state._intentRng) {
+      let _s = ((Number(state.seed) || 1337) ^ 0x5f3759df) >>> 0;
+      state._intentRng = () => {
+        _s = (_s + 0x6d2b79f5) | 0;
+        let t = Math.imul(_s ^ (_s >>> 15), 1 | _s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    const _savedRng = state.rng;
+    state.rng = state._intentRng;
+    let sk = null;
+    try {
+      sk = pickEnemySkillCandidate(state, enemy);
+    } finally {
+      state.rng = _savedRng;
+    }
+    if (!sk) {
+      enemy.nextIntent = {
+        type: 'buff',
+        estDmg: 0,
+        skillId: null,
+        skillName: '调整站位',
+        skillNameEn: 'Reposition',
+        targetHint: 'self',
+        targetUid: null,
+        targetRank: null,
+        isBroken: false,
+        round: state.round || 1,
+      };
+      return enemy.nextIntent;
+    }
+    const scope = sk.targetScope || 'single';
+    const isAoe = scope === 'all' || scope === 'multi';
+    const isSup = sk.type === 'heal' || sk.type === 'buff' || scope === 'self' || scope === 'ally' || scope === 'all_allies';
+    const hasDmg = (sk.dmgMax || 0) > 0;
+    const isStress = (sk.type === 'stress' && (!hasDmg || (sk.dmgMax || 0) <= 4)) || (!hasDmg && (sk.stress || 0) > 0);
+    let estDmg = 0;
+    if (hasDmg) {
+      const avgBase = ((sk.dmgMin || 0) + (sk.dmgMax || 0)) * 0.5;
+      const dmgPct = getStat(enemy, 'dmgPct', state) || 0;
+      estDmg = Math.max(1, Math.round(avgBase * Math.max(0.25, 1 + dmgPct / 100)));
+    }
+    let type = 'attack';
+    if (hasDmg && isAoe) type = 'aoe';
+    else if (hasDmg) type = 'attack';
+    else if (isStress) type = 'stress';
+    else if (isSup) type = 'buff';
+    else type = 'debuff';
+
+    let targetUid = null;
+    let targetRank = null;
+    let targetHint = isAoe ? 'all' : (isSup ? 'self' : 'single');
+    if (!isAoe && !isSup) {
+      const _savedRng2 = state.rng;
+      state.rng = state._intentRng;
+      let tgts = [];
+      try {
+        tgts = resolveTargets(state, enemy, sk, null);
+      } finally {
+        state.rng = _savedRng2;
+      }
+      if (tgts.length) {
+        const hasMarkedBonus = Array.isArray(sk.effects) && sk.effects.some(e => e && e.type === 'bonusVsMarked');
+        const markedTgt = hasMarkedBonus ? tgts.find(t => !t.dead && (t.marked || 0) > 0) : null;
+        const picked = markedTgt || tgts[Math.floor(state._intentRng() * tgts.length)] || tgts[0];
+        if (picked) {
+          targetUid = picked.uid;
+          targetRank = picked.rank || 1;
+        }
+      }
+    }
+    enemy.nextIntent = {
+      type,
+      estDmg,
+      skillId: sk.id || '',
+      skillName: sk.name || '',
+      skillNameEn: sk.en_name || sk.name || '',
+      targetHint,
+      targetUid,
+      targetRank,
+      isBroken: false,
+      round: state.round || 1,
+    };
+    return enemy.nextIntent;
+  }
+
+  function assignAllEnemyIntents(state) {
+    if (!state || !Array.isArray(state.enemies)) return;
+    for (let i = 0; i < state.enemies.length; i++) {
+      const e = state.enemies[i];
+      if (!e || e.dead || e.isCorpse) {
+        if (e) e.nextIntent = null;
+        continue;
+      }
+      assignEnemyIntent(state, e);
+    }
+  }
+
+  function formatEnemyIntentText(enemy, isEn) {
+    if (!enemy || !enemy.nextIntent) return '';
+    const it = enemy.nextIntent;
+    if (it.type === 'stunned') {
+      if (it.isBroken) return isEn ? 'Next: BROKEN (Action Interrupted · +25% DMG Taken)' : '下一动：破防失衡（行动打断 · 受伤害 +25%）';
+      return isEn ? 'Next: Stunned (Skips Turn)' : '下一动：眩晕跳过回合';
+    }
+    if (it.type === 'attack') {
+      return isEn ? `Next: ~${it.estDmg} DMG` : `下一动：预计造成 ~${it.estDmg} 伤害`;
+    }
+    if (it.type === 'aoe') {
+      return isEn ? `Next: ~${it.estDmg} AoE DMG (All)` : `下一动：预计群体造成 ~${it.estDmg} 伤害`;
+    }
+    if (it.type === 'stress') {
+      return isEn ? 'Next: Stress Attack' : '下一动：精神压力攻击';
+    }
+    if (it.type === 'buff') {
+      return isEn ? 'Next: Charge / Buff' : '下一动：蓄力 / 增益';
+    }
+    return isEn ? 'Next: Debuff / Hex' : '下一动：施加减益';
+  }
+
   function chooseEnemyAction(state, enemy) {
     if (typeof DDBossAiMechs !== 'undefined' && typeof DDBossAiMechs.dispatchEnemyAiMech === 'function') {
       DDBossAiMechs.dispatchEnemyAiMech(state, enemy, 'on_enemy_turn_start');
@@ -4969,6 +5259,17 @@
         }
         if (typeof DDM5ApexBossSubrules !== 'undefined' && typeof DDM5ApexBossSubrules.executeApexBossSubrule === 'function') {
           DDM5ApexBossSubrules.executeApexBossSubrule(state, enemy);
+        }
+      }
+    }
+    if (enemy && enemy.nextIntent && enemy.nextIntent.skillId) {
+      const _preSk = (enemy.skills || []).find((s) => s && s.id === enemy.nextIntent.skillId);
+      if (_preSk && !((_preSk.phaseReq && (enemy.phase || 1) < _preSk.phaseReq) || (_preSk.phase2Only && (enemy.phase || 1) < 2)) && (enemy.cooldowns[_preSk.id] || 0) <= 0 && unitCoversAnyRank(enemy, _preSk.fromRanks)) {
+        const _preTgts = resolveTargets(state, enemy, _preSk, null);
+        if (_preTgts.length) {
+          const _wantedUid = enemy.nextIntent.targetUid;
+          const _hasWanted = _wantedUid && _preTgts.some((t) => t && t.uid === _wantedUid && !t.dead);
+          return { action: 'skill', skill: _preSk, targetUid: _hasWanted ? _wantedUid : null };
         }
       }
     }
@@ -5478,6 +5779,10 @@
       }
     }
 
+    if (actor && actor.side === 'enemy' && !actor.dead && !actor.isCorpse && state.status === 'ongoing') {
+      const _hasMoreActs = Array.isArray(state.turnQueue) && state.turnQueue.some((tk) => tk && tk.uid === actor.uid);
+      if (_hasMoreActs) assignEnemyIntent(state, actor);
+    }
     checkVictoryOrDefeat(state);
     return { done: state.status !== 'ongoing', actor, decision, hits: turnHits, hitMap: turnHitMap, state };
   }
@@ -6293,6 +6598,11 @@
     computeUpcomingTurnRiskForecast,
     getHeroSignatureBadge,
     previewSkillImpact,
+    assignEnemyIntent,
+    assignAllEnemyIntents,
+    formatEnemyIntentText,
+    damageEnemyBreakShield,
+    checkSkillHitsEnemyWeakness,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = DDCombat;

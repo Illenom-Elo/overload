@@ -2301,8 +2301,9 @@
     100% { opacity: 0; transform: scale(1.32) rotate(14deg); }
   }
   /* Blacksmith 4-Tab Anti-Homogenization Workbench CSS */
-  .bs-workbench { display: grid; grid-template-columns: minmax(270px, 340px) 1fr; gap: 12px; margin-bottom: 12px; align-items: start; }
-  @media (max-width: 960px) { .bs-workbench { grid-template-columns: 1fr; } }
+  .bs-workbench { display: grid; grid-template-columns: minmax(270px, 340px) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; align-items: start; }
+  .bs-workbench > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  @media (max-width: 960px) { .bs-workbench { grid-template-columns: minmax(0, 1fr); } }
   .bs-slot-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
   .bs-slot-card {
     display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 10px;
@@ -6263,3 +6264,310 @@ body.dd-settlement-open .dd-torch-intel-pop {
 .dd-stat-sep { color: rgba(203, 213, 225, 0.45); }
 .dd-loot-stat-pos { color: #86efac !important; border-color: rgba(74, 222, 128, 0.36) !important; }
 .dd-loot-stat-neg { color: #fca5a5 !important; background: rgba(153, 27, 27, 0.36) !important; border-color: rgba(248, 113, 113, 0.46) !important; font-weight: 800 !important; }
+
+/* M6_R283: Guaranteed Gothic SVG emblem frame for corridor event cards (zero blank boxes) */
+.prop-art-frame{position:relative;width:58px;height:58px;margin:0 auto 4px;border-radius:12px;overflow:hidden;flex-shrink:0;background:#161126;}
+.prop-art-frame .prop-art-svg-bg{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;}
+.prop-art-frame .prop-art-img{position:relative;z-index:2;width:100% !important;height:100% !important;margin:0 !important;object-fit:cover;display:block;}
+@media (max-width:640px){.prop-art-frame{width:40px;height:40px;margin:0 auto 2px;}}
+
+
+/* === M6_B122_R285: Minimal Enemy Intent Pill + Elite/Boss Break Shield Badge (Zero Overlap) === */
+.dd-intent-pill {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(100% + 6px);
+  height: 18px;
+  min-width: 34px;
+  padding: 0 6px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 36;
+  background: rgba(16, 11, 24, 0.92);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+.unit-sprite-wrap.has-statuses > .dd-intent-pill {
+  bottom: calc(100% + 26px);
+}
+.dd-intent-svg {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+}
+.dd-intent-pill.intent-attack {
+  color: #fecaca;
+  border: 1.2px solid #dc2626;
+}
+.dd-intent-pill.intent-aoe {
+  color: #fed7aa;
+  border: 1.2px solid #ea580c;
+}
+.dd-intent-pill.intent-stress {
+  color: #e9d5ff;
+  border: 1.2px solid #9333ea;
+}
+.dd-intent-pill.intent-buff {
+  color: #fef08a;
+  border: 1.2px solid #ca8a04;
+}
+.dd-intent-pill.intent-debuff {
+  color: #bae6fd;
+  border: 1.2px solid #0284c7;
+}
+.dd-intent-pill.intent-stunned {
+  color: #e2e8f0;
+  border: 1.2px solid #64748b;
+}
+.dd-intent-pill.intent-stunned.is-broken {
+  color: #fef08a;
+  border: 1.4px solid #38bdf8;
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.92), rgba(161, 98, 7, 0.92));
+}
+.dd-hp-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.dd-hp-row > .dd-hp-bar {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.dd-break-badge {
+  flex: 0 0 auto;
+  height: 15px;
+  min-width: 24px;
+  padding: 0 4px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1;
+  color: #e0f2fe;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.95), rgba(30, 58, 138, 0.92));
+  border: 1px solid #38bdf8;
+  box-shadow: 0 1px 4px rgba(56, 189, 248, 0.35);
+}
+.dd-break-badge .dd-break-svg {
+  width: 9px;
+  height: 9px;
+  color: #fbbf24;
+  flex-shrink: 0;
+}
+.dd-break-badge.is-broken {
+  color: #fef08a;
+  background: linear-gradient(135deg, #0369a1, #b45309);
+  border-color: #fde047;
+  animation: ddBreakPulse 0.9s ease-in-out infinite alternate;
+}
+@keyframes ddBreakPulse {
+  0% { transform: scale(0.96); box-shadow: 0 0 4px rgba(251, 191, 36, 0.55); }
+  100% { transform: scale(1.05); box-shadow: 0 0 10px rgba(56, 189, 248, 0.85); }
+}
+.float-callout.break {
+  color: #fef08a !important;
+  background: linear-gradient(135deg, rgba(12, 74, 110, 0.96), rgba(146, 64, 14, 0.96)) !important;
+  border: 2px solid #38bdf8 !important;
+  font-size: 16px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.8px;
+  text-shadow: 0 2px 4px #0b1120;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.78), 0 0 6px rgba(251, 191, 36, 0.75) !important;
+}
+.dd-tip-intent-line {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fca5a5;
+  margin-bottom: 3px;
+}
+.dd-tip-break-line {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #7dd3fc;
+  margin-bottom: 4px;
+}
+@media (max-width: 900px) {
+  .dd-intent-pill {
+    height: 17px;
+    padding: 0 5px;
+    font-size: 9.5px;
+    bottom: calc(100% + 4px);
+  }
+  .unit-sprite-wrap.has-statuses > .dd-intent-pill {
+    bottom: calc(100% + 22px);
+  }
+  .dd-break-badge {
+    height: 14px;
+    min-width: 21px;
+    padding: 0 3px;
+    font-size: 9px;
+  }
+}
+
+/* === M6_B122_R285: Loot Delta Row + TFT Bronze/Silver/Gold Set Tier Badges + Set Proc Callouts === */
+.dd-loot-delta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+  font-size: 10.5px;
+  line-height: 1.25;
+}
+.dd-loot-delta-who { color: #a79cc7; font-weight: 700; }
+.dd-loot-delta-chip { padding: 1px 5px; border-radius: 4px; font-weight: 800; }
+.dd-loot-delta-chip.is-up { color: #7ef5b8; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.45); }
+.dd-loot-delta-chip.is-down { color: #ff8a8a; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(248, 113, 113, 0.40); }
+.dd-set-tier-row { margin-bottom: 4px; line-height: 1.4; }
+.dd-set-tier-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.2px;
+  margin-right: 4px;
+}
+.dd-set-tier-badge.tier-bronze {
+  color: #fed7aa;
+  background: linear-gradient(135deg, rgba(120, 53, 15, 0.85), rgba(67, 20, 7, 0.92));
+  border: 1.2px solid #d97706;
+  box-shadow: 0 0 6px rgba(217, 119, 6, 0.35);
+}
+.dd-set-tier-badge.tier-silver {
+  color: #e2e8f0;
+  background: linear-gradient(135deg, rgba(71, 85, 105, 0.90), rgba(30, 41, 59, 0.94));
+  border: 1.3px solid #cbd5e1;
+  box-shadow: 0 0 8px rgba(203, 213, 225, 0.45);
+}
+.dd-set-tier-badge.tier-gold {
+  color: #fef08a;
+  background: linear-gradient(135deg, rgba(161, 98, 7, 0.92), rgba(113, 63, 18, 0.95));
+  border: 1.4px solid #facc15;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.55);
+}
+.dd-set-tier-desc { font-size: 11px; color: #d6cee8; }
+.float-callout.set-bronze {
+  color: #fed7aa !important;
+  background: rgba(67, 20, 7, 0.92) !important;
+  border: 1.5px solid #d97706 !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+}
+.float-callout.set-silver {
+  color: #f1f5f9 !important;
+  background: rgba(30, 41, 59, 0.94) !important;
+  border: 1.5px solid #cbd5e1 !important;
+  font-size: 12.5px !important;
+  font-weight: 900 !important;
+}
+.float-callout.set-gold {
+  color: #fef08a !important;
+  background: rgba(113, 63, 18, 0.95) !important;
+  border: 1.6px solid #facc15 !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.55) !important;
+}
+
+/* === M6_B131_R294: Boutique Keyboard :focus-visible Ring & Break-Chip Callout === */
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+.nav-pill:focus-visible,
+.bs-slot-card:focus-visible,
+.dd-skill-btn:focus-visible,
+.q-btn:focus-visible {
+  outline: 2px solid #facc15 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.24) !important;
+}
+button, [role="button"], .nav-pill, .bs-slot-card, .dd-skill-btn, .q-btn {
+  -webkit-tap-highlight-color: transparent;
+}
+.float-callout.break-chip {
+  color: #e0f2fe !important;
+  background: linear-gradient(135deg, rgba(12, 74, 110, 0.92), rgba(30, 58, 138, 0.92)) !important;
+  border: 1.5px solid #38bdf8 !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85) !important;
+  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.35) !important;
+}
+
+/* === M6_B133_R296: Weakness Break Preview & Skill Bar Tactical Badges === */
+.sk-top-row .sk-weak-badge {
+  position: static !important;
+  flex-shrink: 0;
+  font-size: 9px;
+  line-height: 1.1;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 5px;
+  white-space: nowrap;
+  background: rgba(8, 145, 178, 0.28);
+  color: #67e8f9;
+  border: 1px solid rgba(34, 211, 238, 0.55);
+  letter-spacing: 0.01em;
+}
+.sk-top-row .sk-weak-badge.is-break-ready {
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  color: #1c1002;
+  border-color: #fef08a;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.55);
+}
+.dd-hp-preview-tag.is-break-ready {
+  border-color: rgba(251, 191, 36, 0.85) !important;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
+}
+.sd-hl-meta.sd-hl-weak {
+  color: #67e8f9;
+  font-weight: 700;
+  margin-left: 3px;
+}
+.sd-hl-meta.sd-hl-break {
+  color: #fde047;
+  font-weight: 800;
+  margin-left: 3px;
+}
+
+/* === M6_B134_R297: Stage Torch/Region Help Cursor & Desktop Skill Hotkey Keycaps === */
+#stageTorchBracket,
+#stageRegionMech {
+  cursor: help;
+}
+@media (min-width: 900px) {
+  .dd-skill-btn[data-hotkey]::after {
+    content: attr(data-hotkey);
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1;
+    color: rgba(226, 232, 240, 0.58);
+    pointer-events: none;
+    letter-spacing: 0;
+  }
+  .dd-skill-btn.selected[data-hotkey]::after {
+    color: rgba(254, 240, 138, 0.92);
+  }
+}

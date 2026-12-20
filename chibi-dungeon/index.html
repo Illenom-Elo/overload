@@ -7,8 +7,8 @@
 <title>Cyber Roguelike · Chibi Dark Dungeon | Overload</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2a1f4a">
-<link rel="stylesheet" href="dd_rpg/dd_base.css?v=m6r210">
-<link rel="stylesheet" href="dd_rpg/dd_mobile_ux.css?v=m6r210">
+<link rel="stylesheet" href="dd_rpg/dd_base.css?v=m6r303">
+<link rel="stylesheet" href="dd_rpg/dd_mobile_ux.css?v=m6r303">
 </head>
 <body>
 <div id="narrationBanner"></div>
@@ -35,7 +35,7 @@
     </div>
   </header>
 
-  <nav class="estate-nav" aria-label="城镇主导航">
+  <nav class="estate-nav" id="hamletMainNav" aria-label="城镇主导航">
     <button class="nav-pill nav-primary-slot active" id="tabStagecoach">🏕️ 营地</button>
     <button class="nav-pill nav-primary-slot" id="tabBlacksmith">⚒️ 锻造</button>
     <button class="nav-pill nav-primary-slot" id="tabPrepHub">🏛️ 整备</button>
@@ -299,7 +299,7 @@
   <div class="modal-sheet" style="max-width:640px;">
     <div class="modal-head">
       <strong id="settingsTitle" style="font-size:15.5px;">⚙️ 全局游戏设置 · 暗黑地牢 / Mod 规则</strong>
-      <button class="q-btn q-btn-coral" id="btnCloseSettings" style="padding:4px 10px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
+      <button class="q-btn q-btn-coral" id="btnCloseSettings" aria-label="Close" style="padding:4px 10px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
     </div>
     <div class="settings-save-bar" id="settingsSaveActions" style="display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-bottom:1px solid rgba(167,139,250,0.22);background:rgba(16,12,28,0.88);"><button class="q-btn" id="btnExportSave" title="导出存档 JSON">💾 导出</button><button class="q-btn" id="btnImportSave" title="导入存档 JSON">📥 导入</button><button class="q-btn q-btn-coral" id="btnResetSave">🔄 重置</button></div>
     <div class="modal-body" id="settingsBody"></div>
@@ -372,7 +372,7 @@
         </div>
       </div>
       <div class="story-card dark-card" style="padding:10px 12px;">
-        <div style="font-size:12px;font-weight:800;color:var(--gold-hi);margin-bottom:4px;">✨ 已激活套装效果（职业专属 2 件套 · 区域 2 / 4 / 6 / 8 件套）</div>
+        <div id="eqActiveSetsTitle" style="font-size:12px;font-weight:800;color:var(--gold-hi);margin-bottom:4px;">✨ 已激活套装效果（职业专属 2 件套 · 区域 2 / 4 / 6 件套）</div>
         <div id="pdActiveSets" style="font-size:11.5px;color:#e4dcf7;line-height:1.5;"></div>
       </div>
       <div class="story-card dark-card pd-skill-strip" id="pdHeroSkillStrip"></div>
@@ -409,13 +409,13 @@
   <div class="full-map-box">
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <strong style="font-size:15px;color:var(--gold-hi)" id="fullMapTitle">🗺️ 全层深渊大地图（点击相邻绿色房间直接走格子前往）</strong>
-      <button class="q-btn q-btn-coral" id="btnCloseFullMap"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg> 关闭地图</button>
+      <button class="q-btn q-btn-coral" id="btnCloseFullMap" aria-label="Close"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg> 关闭地图</button>
     </div>
     <div style="flex:1;background:#120e24;border:2px solid #594e87;border-radius:12px;padding:8px;overflow:auto;">
       <svg id="fullMapSvg" viewBox="0 0 540 270" style="width:100%;height:min(62vh,440px);display:block;"></svg>
     </div>
     <div style="font-size:11.5px;color:#c7bee6;display:flex;flex-wrap:wrap;gap:12px;">
-      <span>🚪 入口</span><span>⚔️ 遭遇战</span><span>💀 精英</span><span>🎁 秘宝宝库</span><span>🏛️ 祭坛</span><span>🏕️ 篝火</span><span>🛒 地牢游商</span><span>⬇️ 下层阶梯</span><span>👑 区域首领</span>
+      <span id="fullMapLegend"><span>🚪 入口</span><span>⚔️ 遭遇战</span><span>💀 精英</span><span>🎁 秘宝宝库</span><span>🏛️ 祭坛</span><span>🏕️ 篝火</span><span>🛒 地牢游商</span><span>⬇️ 下层阶梯</span><span>👑 区域首领</span></span>
     </div>
   </div>
 </div>
@@ -432,11 +432,11 @@
   </div>
 </div>
 
-<!-- M5_R44 bundled modules (67): dd_guild_squad_upgrade.js?v=m6r210, dd_expedition_intel_bar.js?v=m6r210, dd_squad_recovery_bar.js?v=m6r210, dd_vault_batch_salvage.js?v=m6r210, dd_expedition_readiness_guard.js?v=m6r210, dd_squad_power_gear.js?v=m6r210, dd_turn_order_and_status_ux.js?v=m6r210, dd_party_presets.js?v=m6r210, dd_combat_ux_speed_log.js?v=m6r210, dd_audio_keyboard_ux.js?v=m6r210, dd_changelog_and_funnel.js?v=m6r210, dd_abyss_prestige.js?v=m6r210, dd_object_pools.js?v=m6r210, dd_event_bus.js?v=m6r210, dd_icon_atlas.js?v=m6r210, dd_regions.js?v=m6r210, dd_reactions.js?v=m6r210, dd_heroes_db.js?v=m6r210, dd_equip_svg.js?v=m6r210, dd_equipment_db.js?v=m6r210, dd_unique_gear_yomi.js?v=m6r210, dd_unique_gear_med.js?v=m6r210, dd_unique_gear_rlyeh.js?v=m6r210, dd_unique_gear_ac.js?v=m6r210, dd_unique_gear_me.js?v=m6r210, dd_unique_gear_nf.js?v=m6r210, dd_unique_gear_cm.js?v=m6r210, dd_relic_mechs.js?v=m6r210, dd_set_mechs.js?v=m6r210, dd_boss_ai_mechs.js?v=m6r210, dd_hero_evo_matrix.js?v=m6r210, dd_mech_ui_bridge.js?v=m6r210, dd_mech_feedback_bridge.js?v=m6r210, dd_build_synergy_radar.js?v=m6r210, dd_evo_stage2_b1.js?v=m6r210, dd_evo_stage2_b2.js?v=m6r210, dd_evo_stage2_b3.js?v=m6r210, dd_skill_evolution.js?v=m6r210, dd_dd_systems.js?v=m6r210, dd_monsters_db.js?v=m6r210, dd_boss_phase2_dewater.js?v=m6r210, dd_monster_region_dewater.js?v=m6r210, dd_battlefield_primitives.js?v=m6r210, dd_b1_rework_whale_dragon.js?v=m6r210, dd_b1_rework_flame_vamp.js?v=m6r210, dd_b2_primitives_cat_wenxin.js?v=m6r210, dd_b3_tile_traps_trio.js?v=m6r210, dd_b4_primitives_final6.js?v=m6r210, dd_r86_primitives_sfx_sweep.js?v=m6r210, dd_boss_unique_mechs_p1.js?v=m6r210, dd_boss_unique_mechs_p2.js?v=m6r210, dd_mob_primitives_declone.js?v=m6r210, dd_hero_motion_vfx_overhaul.js?v=m6r210, dd_m5_combat_feel_polish.js?v=m6r210, dd_m5_primitive_vfx_spawner.js?v=m6r210, dd_m5_r03_real_settlement.js?v=m6r210, dd_evo_stage2_runtime.js?v=m6r210, dd_m5_r05_boss_stance_settlement.js?v=m6r210, dd_m5_r08_primitives_hud_audio.js?v=m6r210, dd_m5_r11_tooltip_highlight_polish.js?v=m6r210, dd_m5_r12_stage2_event_triggers.js?v=m6r210, dd_m5_r13_apex_boss_subrules.js?v=m6r210, dd_combat_engine.js?v=m6r210, dd_chibi_svg.js?v=m6r210, dd_save_guard.js?v=m6r210, dd_retention_mechanics.js?v=m6r210, dd_feedback_reporter.js?v=m6r210, dd_onboarding_coach.js?v=m6r210, dd_puppet_juice.js?v=m6r210, dd_vfx_perf_guard.js?v=m6r210, dd_sanctuary_ux.js?v=m6r210, dd_combat_tooltip.js?v=m6r210, dd_audio_sfx.js?v=m6r210, dd_dd_rig_engine.js?v=m6r210, dd_onboarding_and_longpress.js?v=m6r210, dd_daily_seed_and_share.js?v=m6r210 -->
-<script src="dd_rpg/dd_event_bus.js?v=m6r210"></script>
-<script src="dd_rpg/dd_core_data.bundle.js?v=m6r210"></script>
-<script src="dd_rpg/dd_combat_systems.bundle.js?v=m6r210"></script>
-<script defer src="dd_rpg/dd_ui_polish.bundle.js?v=m6r210"></script>
-<script defer src="dd_rpg/dd_app_main.bundle.js?v=m6r210"></script>
+<!-- M5_R44 bundled modules (67): dd_guild_squad_upgrade.js?v=m6r303, dd_expedition_intel_bar.js?v=m6r303, dd_squad_recovery_bar.js?v=m6r303, dd_vault_batch_salvage.js?v=m6r303, dd_expedition_readiness_guard.js?v=m6r303, dd_squad_power_gear.js?v=m6r303, dd_turn_order_and_status_ux.js?v=m6r303, dd_party_presets.js?v=m6r303, dd_combat_ux_speed_log.js?v=m6r303, dd_audio_keyboard_ux.js?v=m6r303, dd_changelog_and_funnel.js?v=m6r303, dd_abyss_prestige.js?v=m6r303, dd_object_pools.js?v=m6r303, dd_event_bus.js?v=m6r303, dd_icon_atlas.js?v=m6r303, dd_regions.js?v=m6r303, dd_reactions.js?v=m6r303, dd_heroes_db.js?v=m6r303, dd_equip_svg.js?v=m6r303, dd_equipment_db.js?v=m6r303, dd_unique_gear_yomi.js?v=m6r303, dd_unique_gear_med.js?v=m6r303, dd_unique_gear_rlyeh.js?v=m6r303, dd_unique_gear_ac.js?v=m6r303, dd_unique_gear_me.js?v=m6r303, dd_unique_gear_nf.js?v=m6r303, dd_unique_gear_cm.js?v=m6r303, dd_relic_mechs.js?v=m6r303, dd_set_mechs.js?v=m6r303, dd_boss_ai_mechs.js?v=m6r303, dd_hero_evo_matrix.js?v=m6r303, dd_mech_ui_bridge.js?v=m6r303, dd_mech_feedback_bridge.js?v=m6r303, dd_build_synergy_radar.js?v=m6r303, dd_evo_stage2_b1.js?v=m6r303, dd_evo_stage2_b2.js?v=m6r303, dd_evo_stage2_b3.js?v=m6r303, dd_skill_evolution.js?v=m6r303, dd_dd_systems.js?v=m6r303, dd_monsters_db.js?v=m6r303, dd_boss_phase2_dewater.js?v=m6r303, dd_monster_region_dewater.js?v=m6r303, dd_battlefield_primitives.js?v=m6r303, dd_b1_rework_whale_dragon.js?v=m6r303, dd_b1_rework_flame_vamp.js?v=m6r303, dd_b2_primitives_cat_wenxin.js?v=m6r303, dd_b3_tile_traps_trio.js?v=m6r303, dd_b4_primitives_final6.js?v=m6r303, dd_r86_primitives_sfx_sweep.js?v=m6r303, dd_boss_unique_mechs_p1.js?v=m6r303, dd_boss_unique_mechs_p2.js?v=m6r303, dd_mob_primitives_declone.js?v=m6r303, dd_hero_motion_vfx_overhaul.js?v=m6r303, dd_m5_combat_feel_polish.js?v=m6r303, dd_m5_primitive_vfx_spawner.js?v=m6r303, dd_m5_r03_real_settlement.js?v=m6r303, dd_evo_stage2_runtime.js?v=m6r303, dd_m5_r05_boss_stance_settlement.js?v=m6r303, dd_m5_r08_primitives_hud_audio.js?v=m6r303, dd_m5_r11_tooltip_highlight_polish.js?v=m6r303, dd_m5_r12_stage2_event_triggers.js?v=m6r303, dd_m5_r13_apex_boss_subrules.js?v=m6r303, dd_combat_engine.js?v=m6r303, dd_chibi_svg.js?v=m6r303, dd_save_guard.js?v=m6r303, dd_retention_mechanics.js?v=m6r303, dd_feedback_reporter.js?v=m6r303, dd_onboarding_coach.js?v=m6r303, dd_puppet_juice.js?v=m6r303, dd_vfx_perf_guard.js?v=m6r303, dd_sanctuary_ux.js?v=m6r303, dd_combat_tooltip.js?v=m6r303, dd_audio_sfx.js?v=m6r303, dd_dd_rig_engine.js?v=m6r303, dd_onboarding_and_longpress.js?v=m6r303, dd_daily_seed_and_share.js?v=m6r303 -->
+<script src="dd_rpg/dd_event_bus.js?v=m6r303"></script>
+<script src="dd_rpg/dd_core_data.bundle.js?v=m6r303"></script>
+<script src="dd_rpg/dd_combat_systems.bundle.js?v=m6r303"></script>
+<script defer src="dd_rpg/dd_ui_polish.bundle.js?v=m6r303"></script>
+<script defer src="dd_rpg/dd_app_main.bundle.js?v=m6r303"></script>
 </body>
 </html>

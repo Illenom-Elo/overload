@@ -234,6 +234,18 @@
       if (impTxt) subParts.push(`<span class="dd-loot-sub-tag dd-loot-sub-imp">◈ ${esc(impTxt)}</span>`);
       const restrictTxt = it && (isEn ? (it.heroRestrict || it.heroRestrictZh) : (it.heroRestrictZh || it.heroRestrict));
       if (restrictTxt) subParts.push(`<span class="dd-loot-sub-tag dd-loot-sub-res">🔒 ${isEn ? 'Only' : '专属'}: ${esc(restrictTxt)}</span>`);
+      let deltaLineHtml = '';
+      if (it && !findEquippedOwner(entry.id, partyHeroes) && partyHeroes.length > 0 && global.DDGearCompareDelta && typeof global.DDGearCompareDelta.compareItemsWithSet === 'function') {
+        const refHero = partyHeroes.find(h => h && (!it.heroRestrict || it.heroRestrict === h.id)) || partyHeroes[0];
+        if (refHero && it.slot) {
+          const cmp = global.DDGearCompareDelta.compareItemsWithSet(it, refHero, it.slot, o.eqById || global.DD_EQUIP_BY_ID, setsById, isEn);
+          if (cmp && ((cmp.deltas && cmp.deltas.length) || cmp.setDeltaHtml)) {
+            const hNm = isEn ? (refHero.en_name || refHero.name || refHero.id) : (refHero.zh_name || refHero.name || refHero.id);
+            const dChips = (cmp.deltas || []).map(d => `<span class="dd-loot-delta-chip ${d.cls === 'is-up' ? 'is-up' : 'is-down'}">${esc(d.text)}</span>`).join('');
+            deltaLineHtml = `<div class="dd-loot-delta-row"><span class="dd-loot-delta-who">${isEn ? 'vs ' : '对比 '}${esc(hNm)}:</span>${dChips}${cmp.setDeltaHtml ? `<span class="dd-loot-delta-set">${cmp.setDeltaHtml}</span>` : ''}</div>`;
+          }
+        }
+      }
 
       const owner = findEquippedOwner(entry.id, partyHeroes);
       const inVault = vault.indexOf(entry.id) >= 0;
@@ -293,6 +305,7 @@
             <div class="dd-loot-stats-chips">${statsLine}</div>
             ${actionBtnHtml ? `<div class="dd-loot-card-act">${actionBtnHtml}</div>` : ''}
           </div>
+          ${deltaLineHtml}
           ${subParts.length ? `<div class="dd-loot-sub-row" data-loot-expand="${rowIdx}">${subParts.join('')}</div>` : ''}
           ${heroPickerHtml}
           ${detailHtml}

@@ -777,12 +777,30 @@
           ? global.DDM5CombatFeelPolish.renderBossCounterplayStripHtml(enemy) : '';
         var primHtml = (global.DDM5PrimitivesHudAudio && typeof global.DDM5PrimitivesHudAudio.renderUnitPrimitivesTooltipHtml === 'function')
           ? global.DDM5PrimitivesHudAudio.renderUnitPrimitivesTooltipHtml(liveC, enemy) : '';
-        var titleStr = (enemy.isBoss || enemy.tier === 'boss' ? '👑 ' : '⚔️ ') + _unitName(enemy, _isEnTip() ? 'Enemy' : '敌方单位') +
+        var _enTip = _isEnTip();
+        var titleStr = (enemy.isBoss || enemy.tier === 'boss' ? '👑 ' : '⚔️ ') + _unitName(enemy, _enTip ? 'Enemy' : '敌方单位') +
           '  HP ' + Math.max(0, Math.round(enemy.hp || 0)) + '/' + Math.max(1, Math.round(enemy.maxHp || 1));
-        var richHtml = apexHtml + cpHtml + primHtml;
-        if (richHtml) return { label: titleStr, desc: '', html: richHtml };
+        var _intentLine = (global.DDCombat && typeof global.DDCombat.formatEnemyIntentText === 'function')
+          ? global.DDCombat.formatEnemyIntentText(enemy, _enTip) : '';
+        var _breakLine = '';
+        if ((enemy.breakShieldMax || 0) > 0) {
+          if (enemy.isBroken) {
+            _breakLine = _enTip ? '💥 Stance BROKEN (+25% DMG Taken)' : '💥 架势已破防（受伤害 +25%）';
+          } else {
+            _breakLine = _enTip
+              ? ('🛡️ Break Shield: ' + (enemy.breakShield || 0) + '/' + enemy.breakShieldMax + ' (Weakness / Reaction / Crit / Control)')
+              : ('🛡️ 架势盾：' + (enemy.breakShield || 0) + '/' + enemy.breakShieldMax + '（弱点/元素反应/暴击/控制可破防）');
+          }
+        }
+        var _topInfoParts = [];
+        if (_intentLine) _topInfoParts.push('<div class="dd-tip-intent-line">' + _intentLine + '</div>');
+        if (_breakLine) _topInfoParts.push('<div class="dd-tip-break-line">' + _breakLine + '</div>');
+        var _topInfoHtml = _topInfoParts.join('');
+        var richHtml = _topInfoHtml + apexHtml + cpHtml + primHtml;
         var wk = formatEnemyWeaknessSummary(enemy);
-        return { label: titleStr, desc: (wk && wk.summaryText) ? wk.summaryText : (_isEnTip() ? 'Click for full stats & skills' : '点击查看完整属性与技能详情') };
+        var wkTxt = (wk && wk.summaryText) ? wk.summaryText : '';
+        if (richHtml) return { label: titleStr, desc: wkTxt, html: richHtml };
+        return { label: titleStr, desc: wkTxt || (_enTip ? 'Click for full stats & skills' : '点击查看完整属性与技能详情') };
       }
     }
     var lbl = el.getAttribute('data-st-label') || '';

@@ -12,6 +12,8 @@
     deathsDoor: 0,
     virtues: 0,
     afflictions: 0,
+    breaks: 0,
+    setProcs: 0,
     actorHits: Object.create(null)
   };
   var lastAttackerName = '';
@@ -24,6 +26,8 @@
     stats.deathsDoor = 0;
     stats.virtues = 0;
     stats.afflictions = 0;
+    stats.breaks = 0;
+    stats.setProcs = 0;
     stats.actorHits = Object.create(null);
     lastAttackerName = '';
   }
@@ -85,6 +89,15 @@
       if (ev && ev.isVirtue) stats.virtues++;
       else stats.afflictions++;
     });
+    global.DDEvents.on('combat:enemy_break', function () {
+      stats.breaks++;
+      if (lastAttackerName) {
+        stats.actorHits[lastAttackerName] = (stats.actorHits[lastAttackerName] || 0) + 3;
+      }
+    });
+    global.DDEvents.on('combat:set_proc', function () {
+      stats.setProcs++;
+    });
     global.DDEvents.on('combat:walk', function () {
       // Reset telemetry cleanly when transitioning to next corridor room
       if (stats.hits > 0 || stats.kills > 0) resetStats();
@@ -109,7 +122,7 @@
       mvpName = resolveUnitName(firstAlive);
     }
     var grade = 'A';
-    if ((s.deathsDoor || 0) === 0 && (s.afflictions || 0) === 0 && ((s.crits || 0) >= 2 || (s.kills || 0) >= 2)) {
+    if ((s.deathsDoor || 0) === 0 && (s.afflictions || 0) === 0 && ((s.crits || 0) >= 2 || (s.kills || 0) >= 2 || (s.breaks || 0) >= 1)) {
       grade = 'S';
     } else if ((s.deathsDoor || 0) >= 2 || (s.afflictions || 0) >= 2) {
       grade = 'B';
@@ -121,7 +134,9 @@
       crits: s.crits || 0,
       kills: s.kills || 0,
       heals: s.heals || 0,
-      deathsDoor: s.deathsDoor || 0
+      deathsDoor: s.deathsDoor || 0,
+      breaks: s.breaks || 0,
+      setProcs: s.setProcs || 0
     };
   }
 
@@ -197,6 +212,8 @@
         '<span class="dd-vmvp-pill">💥 ' + (en ? 'Crits ' : '暴击 ') + sum.crits + '</span>' +
         '<span class="dd-vmvp-pill">☠️ ' + (en ? 'Kills ' : '击杀 ') + sum.kills + '</span>' +
         '<span class="dd-vmvp-pill">💚 ' + (en ? 'Heals ' : '治疗 ') + sum.heals + '</span>' +
+        (sum.breaks > 0 ? ('<span class="dd-vmvp-pill">🛡️ ' + (en ? 'Breaks ' : '破防 ') + sum.breaks + '</span>') : '') +
+        (sum.setProcs > 0 ? ('<span class="dd-vmvp-pill">✨ ' + (en ? 'Set Procs ' : '套装触发 ') + sum.setProcs + '</span>') : '') +
         (sum.deathsDoor > 0 ? ('<span class="dd-vmvp-pill">🕯️ ' + (en ? 'DD Saves ' : '死门抢救 ') + sum.deathsDoor + '</span>') : '') +
       '</div>' + (function () { var n = computeNextStepNudge(null, en); return n ? ('<div class="dd-vmvp-nudge">' + n + '</div>') : ''; })();
     var bodyWrap = host.querySelector('.prop-card-body');

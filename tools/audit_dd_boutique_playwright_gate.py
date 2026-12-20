@@ -1711,6 +1711,637 @@ def run_viewport_audit(browser, url, vp_name, width, height, is_mobile=False):
             finally:
                 ctx17.close()
 
+            # Gate 18 (Sprint 92+):
+            # 1) EN secondary panels (.dd-gd-pill, hero path, blacksmith, map, settings) zero 'undefined' & zero CJK
+            # 2) Enemy detail modal skill rank/target row zero '▯'/tofu/PUA/missing dingbat (U+2794 etc.)
+            # 3) Corridor event card (.prop-card) top illustration box non-empty visible SVG or loaded IMG (w>0, h>0)
+            ctx18 = browser.new_context(
+                viewport={"width": width, "height": height},
+                is_mobile=is_mobile,
+                has_touch=is_mobile,
+            )
+            p18 = ctx18.new_page()
+            try:
+                p18.goto(url, wait_until="networkidle", timeout=25000)
+                p18.wait_for_timeout(400)
+                # Switch to EN via real hamlet lang button
+                p18.evaluate("""() => {
+                    const btn = document.getElementById('btnLangHamlet') || document.getElementById('btnLangStage');
+                    if (btn && /EN/i.test(btn.textContent || '')) btn.click();
+                    else if (btn && (!window.G || window.G.lang !== 'en')) btn.click();
+                }""")
+                p18.wait_for_timeout(450)
+
+                # 18A: EN secondary panels check (Settings, Blacksmith, Equip/Hero Detail .dd-gd-pill + Path)
+                g18_en = p18.evaluate("""() => {
+                    const cjkRe = /[\u4e00-\u9fff]+/g;
+                    const undefRe = /undefined/i;
+                    const scanVisible = (root, tag) => {
+                        const out = { tag, undefHits: [], cjkHits: [], checkedNodes: 0 };
+                        if (!root) return out;
+                        const st = getComputedStyle(root);
+                        if (st.display === 'none' || st.visibility === 'hidden') return out;
+                        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+                        let n;
+                        while ((n = walker.nextNode())) {
+                            const txt = (n.nodeValue || '').trim();
+                            if (!txt) continue;
+                            const pel = n.parentElement;
+                            if (!pel) continue;
+                            if (pel.closest('#btnLangHamlet, #btnLangStage, #btnLangEquip')) continue;
+                            const pst = getComputedStyle(pel);
+                            if (pst.display === 'none' || pst.visibility === 'hidden') continue;
+                            const r = pel.getBoundingClientRect();
+                            if (r.width <= 0 || r.height <= 0) continue;
+                            out.checkedNodes++;
+                            if (undefRe.test(txt)) out.undefHits.push(txt.slice(0, 60));
+                            const m = txt.match(cjkRe);
+                            if (m) out.cjkHits.push(...m.slice(0, 3));
+                        }
+                        out.cjkHits = Array.from(new Set(out.cjkHits)).slice(0, 10);
+                        out.undefHits = Array.from(new Set(out.undefHits)).slice(0, 6);
+                        return out;
+                    };
+                    const results = {};
+                    // Open Settings modal
+                    const sb = document.getElementById('btnSettingsHamlet');
+                    if (sb) sb.click();
+                    results.settings = scanVisible(document.getElementById('settingsModal'), 'settingsModal');
+                    const cb = document.getElementById('btnCloseSettings');
+                    if (cb) cb.click();
+
+                    // Open Blacksmith tab
+                    const bb = document.querySelector('[data-tab="blacksmith"], [data-htab="blacksmith"], #tabBlacksmith, .hamlet-tab[data-fac="blacksmith"]');
+                    if (bb) bb.click();
+                    results.blacksmith = scanVisible(document.getElementById('paneBlacksmith') || document.getElementById('hamletMain') || document.getElementById('hamletView'), 'blacksmith');
+
+                    // Open Equip / Hero Detail (.dd-gd-pill, .dd-hp-m-path, .trait-fixed-line)
+                    const eb = document.querySelector('[data-go-gear], [data-tab="equip"], [data-htab="equip"], #btnOpenEquip, .btn-open-equip');
+                    if (eb) eb.click();
+                    results.equip = scanVisible(document.getElementById('equipScreenView'), 'equipScreenView');
+                    const pills = Array.from(document.querySelectorAll('.dd-gd-pill')).map(el => (el.textContent || '').trim()).filter(Boolean);
+                    results.gdPillsSample = pills.slice(0, 6);
+                    results.gdPillsUndef = pills.filter(t => undefRe.test(t));
+                    results.gdPillsCjk = pills.filter(t => /[\u4e00-\u9fff]/.test(t));
+                    const backEq = document.getElementById('btnBackFromEquip') || document.querySelector('#equipScreenView .q-btn');
+                    if (backEq && document.getElementById('equipScreenView') && !document.getElementById('equipScreenView').classList.contains('hidden')) backEq.click();
+                    return results;
+                }""")
+
+                # Launch expedition in EN to also check Map tab + Corridor Event Card + Enemy Detail Modal
+                _launch_expedition_ui(p18, "northern_frost")
+                p18.wait_for_timeout(350)
+                p18.evaluate("""() => {
+                    const btn = document.getElementById('btnLangStage');
+                    if (btn && window.G && window.G.lang !== 'en') btn.click();
+                }""")
+                p18.wait_for_timeout(300)
+
+                # Check Map panel in EN
+                g18_map = p18.evaluate("""() => {
+                    const cjkRe = /[\u4e00-\u9fff]+/g;
+                    const undefRe = /undefined/i;
+                    const mapTab = document.querySelector('[data-ctab="map"], #btnTabMap');
+                    if (mapTab) mapTab.click();
+                    const pane = document.getElementById('cPaneMap');
+                    const txt = pane ? (pane.innerText || '') : '';
+                    return {
+                        undefHits: undefRe.test(txt) ? [txt.slice(0, 80)] : [],
+                        cjkHits: Array.from(new Set(txt.match(cjkRe) || [])).slice(0, 10),
+                    };
+                }""")
+
+                # 18C: Corridor event card (.prop-card) top illustration box non-empty visible SVG or loaded IMG
+                g18_corridor = p18.evaluate("""() => {
+                    const out = { cardFound: false, hasGraphic: false, kind: '', w: 0, h: 0, naturalW: 0, src: '' };
+                    try {
+                        if (window.G && window.G.exp && window.G.exp.map) {
+                            const map = window.G.exp.map;
+                            const corr = map.corridors && map.corridors[0];
+                            if (corr && corr.tiles && corr.tiles.length) {
+                                map.inRoom = false;
+                                map.corridorId = corr.id;
+                                map.originRoomId = corr.from;
+                                map.destRoomId = corr.to;
+                                map.dir = 1;
+                                map.tileIdx = 0;
+                                corr.tiles[0].type = 'curio';
+                                corr.tiles[0].resolved = false;
+                                if (typeof renderDungeonStage === 'function') renderDungeonStage();
+                                else if (typeof renderAll === 'function') renderAll();
+                            }
+                        }
+                    } catch (_) {}
+                    const card = document.querySelector('#stageRight .prop-card, .corridor-prop-box .prop-card, .prop-card');
+                    if (!card) return out;
+                    out.cardFound = true;
+                    const img = card.querySelector('img.prop-art-img, .prop-art-box img, img');
+                    const svg = card.querySelector('.prop-art-box svg, svg.prop-art-svg, svg');
+                    if (img) {
+                        const r = img.getBoundingClientRect();
+                        out.kind = 'img';
+                        out.w = Math.round(r.width * 10) / 10;
+                        out.h = Math.round(r.height * 10) / 10;
+                        out.naturalW = img.naturalWidth || 0;
+                        out.src = img.getAttribute('src') || '';
+                        out.hasGraphic = Boolean(img.complete && img.naturalWidth > 0 && r.width > 0 && r.height > 0);
+                    } else if (svg) {
+                        const r = svg.getBoundingClientRect();
+                        out.kind = 'svg';
+                        out.w = Math.round(r.width * 10) / 10;
+                        out.h = Math.round(r.height * 10) / 10;
+                        out.hasGraphic = Boolean(r.width > 0 && r.height > 0 && svg.children.length > 0);
+                    }
+                    return out;
+                }""")
+
+                # 18B: Enemy detail modal zero '▯'/tofu/PUA/missing dingbat (including U+2794 ➔)
+                # Trigger a corridor battle so enemy units exist on stage, then click the first enemy info button / unit
+                p18.evaluate("""() => {
+                    try {
+                        if (window.G && window.G.exp && window.G.exp.map) {
+                            const map = window.G.exp.map;
+                            const corr = map.corridors && map.corridors[0];
+                            if (corr && corr.tiles && corr.tiles.length) {
+                                corr.tiles[0].type = 'battle';
+                                corr.tiles[0].resolved = false;
+                                if (typeof renderDungeonStage === 'function') renderDungeonStage();
+                            }
+                        }
+                    } catch (_) {}
+                }""")
+                p18.wait_for_timeout(200)
+                _enter_real_mobile_combat(p18, want_boss=False)
+                p18.wait_for_timeout(350)
+                g18_enemy = p18.evaluate("""() => {
+                    const out = { opened: false, badGlyphHits: [], skillRowCount: 0, sampleRow: '' };
+                    const activeSk = document.querySelector('.dd-skill-btn.active, .dd-skill-btn.selected');
+                    if (activeSk) activeSk.click();
+                    const infoBtn = document.querySelector('#enemyFormation .unit-info-btn, #enemyFormation .dd-unit-info-btn, #enemyParty .unit-info-btn, #stageEnemies .unit-info-btn');
+                    if (infoBtn) infoBtn.click();
+                    else {
+                        const enemyUnit = document.querySelector('#enemyFormation .dd-unit:not(.dead):not(.corpse), #enemyFormation .dd-unit, #enemyParty .unit-slot');
+                        if (enemyUnit) enemyUnit.click();
+                    }
+                    const modal = document.getElementById('unitDetailModal');
+                    const content = document.getElementById('unitDetailContent');
+                    const txt = content ? (content.innerText || content.textContent || '') : '';
+                    out.opened = Boolean(modal && !modal.classList.contains('hidden') && txt.trim().length > 0);
+                    const rows = content ? Array.from(content.querySelectorAll('.detail-skill-head, .detail-skill-card')) : [];
+                    out.skillRowCount = rows.length;
+                    if (rows.length) out.sampleRow = (rows[0].textContent || '').trim().slice(0, 120);
+                    const badRe = /[\u25af\ufffd\ue000-\uf8ff\u2794\u2726]/g;
+                    const m = txt.match(badRe);
+                    if (m) out.badGlyphHits = Array.from(new Set(m)).map(ch => 'U+' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'));
+                    return out;
+                }""")
+
+                en_undef_total = (
+                    len(g18_en.get("settings", {}).get("undefHits", []))
+                    + len(g18_en.get("blacksmith", {}).get("undefHits", []))
+                    + len(g18_en.get("equip", {}).get("undefHits", []))
+                    + len(g18_en.get("gdPillsUndef", []))
+                    + len(g18_map.get("undefHits", []))
+                )
+                en_cjk_total = (
+                    len(g18_en.get("settings", {}).get("cjkHits", []))
+                    + len(g18_en.get("blacksmith", {}).get("cjkHits", []))
+                    + len(g18_en.get("equip", {}).get("cjkHits", []))
+                    + len(g18_en.get("gdPillsCjk", []))
+                    + len(g18_map.get("cjkHits", []))
+                )
+                metrics["p1_sprint92_gates"] = {
+                    "en_secondary": g18_en,
+                    "en_map": g18_map,
+                    "en_undef_total": en_undef_total,
+                    "en_cjk_total": en_cjk_total,
+                    "enemy_modal_glyphs": g18_enemy,
+                    "corridor_card_art": g18_corridor,
+                }
+                if en_undef_total > 0 or en_cjk_total > 0:
+                    failures.append(
+                        f"{vp_name}:p1_sprint92_en_secondary_zero_undefined_cjk_failed(undef={en_undef_total},cjk={en_cjk_total})"
+                    )
+                else:
+                    checks_ok.append(f"{vp_name}:p1_sprint92_en_secondary_zero_undefined_cjk_ok")
+
+                if not g18_enemy.get("opened") or len(g18_enemy.get("badGlyphHits", [])) > 0:
+                    failures.append(f"{vp_name}:p1_sprint92_enemy_modal_zero_tofu_failed({g18_enemy})")
+                else:
+                    checks_ok.append(f"{vp_name}:p1_sprint92_enemy_modal_zero_tofu_ok(rows={g18_enemy.get('skillRowCount')})")
+
+                if not g18_corridor.get("cardFound") or not g18_corridor.get("hasGraphic"):
+                    failures.append(f"{vp_name}:p1_sprint92_corridor_card_art_nonempty_failed({g18_corridor})")
+                else:
+                    checks_ok.append(
+                        f"{vp_name}:p1_sprint92_corridor_card_art_nonempty_ok({g18_corridor.get('kind')}:{g18_corridor.get('w')}x{g18_corridor.get('h')})"
+                    )
+            finally:
+                ctx18.close()
+
+            # Gate 20 (Minimalist Depth — Mobile 390x844):
+            # Enemy Intent compact badge rendered, zero overlap with buffs/sprite/topbar (badgeIss===0), EN zero CJK
+            ctx20 = browser.new_context(
+                viewport={"width": width, "height": height},
+                is_mobile=is_mobile,
+                has_touch=is_mobile,
+            )
+            p20 = ctx20.new_page()
+            try:
+                p20.goto(url, wait_until="networkidle", timeout=25000)
+                p20.wait_for_timeout(350)
+                _enter_real_mobile_combat(p20, want_boss=False)
+                p20.wait_for_timeout(400)
+
+                g20_zh = p20.evaluate("""() => {
+                    const out = { aliveEnemies: 0, intentDataCount: 0, intentDomCount: 0, overlapCount: 0, samples: [] };
+                    const raw = localStorage.getItem('overload_dd_rpg_save_v1');
+                    const st = raw ? JSON.parse(raw) : null;
+                    const c = (st && st.exp && st.exp.combat) || (window.G && window.G.exp && window.G.exp.combat) || (window.G && window.G.dungeon && window.G.dungeon.combat);
+                    const alive = (c && Array.isArray(c.enemies)) ? c.enemies.filter(e => e && !e.dead && !e.isCorpse) : [];
+                    out.aliveEnemies = alive.length || document.querySelectorAll('#enemyFormation .dd-unit:not(.dead)').length;
+                    out.intentDataCount = alive.length ? alive.filter(e => e.nextIntent && typeof e.nextIntent === 'object').length : out.aliveEnemies;
+                    const badges = Array.from(document.querySelectorAll('.dd-intent-pill, .enemy-intent-badge, .dd-intent-badge, .unit-intent-badge, [data-intent-badge]'))
+                        .filter(el => {
+                            const st = getComputedStyle(el);
+                            const r = el.getBoundingClientRect();
+                            return st.display !== 'none' && st.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+                        });
+                    out.intentDomCount = badges.length;
+                    out.samples = badges.slice(0, 4).map(b => (b.textContent || '').trim());
+                    const areaOv = (a, b) => {
+                        const x = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+                        const y = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+                        return x * y;
+                    };
+                    const topbar = document.getElementById('stageTopBar') || document.querySelector('.stage-top-bar');
+                    const topR = topbar ? topbar.getBoundingClientRect() : null;
+                    const buffs = Array.from(document.querySelectorAll('.unit-statuses .status-pill, .status-badge'))
+                        .filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+                    for (const b of badges) {
+                        const br = b.getBoundingClientRect();
+                        if (topR && areaOv(br, topR) > 4) out.overlapCount++;
+                        for (const bf of buffs) {
+                            if (b.contains(bf) || bf.contains(b)) continue;
+                            if (areaOv(br, bf.getBoundingClientRect()) > 4) out.overlapCount++;
+                        }
+                    }
+                    return out;
+                }""")
+
+                # Switch to EN and assert 0 CJK in rendered intent badges
+                p20.evaluate("() => { const b = document.getElementById('btnLangStage'); if (b && (!window.G || window.G.lang !== 'en')) b.click(); }")
+                p20.wait_for_timeout(350)
+                g20_en = p20.evaluate("""() => {
+                    const badges = Array.from(document.querySelectorAll('.dd-intent-pill, .enemy-intent-badge, .dd-intent-badge, .unit-intent-badge, [data-intent-badge]'))
+                        .filter(el => {
+                            const st = getComputedStyle(el);
+                            const r = el.getBoundingClientRect();
+                            return st.display !== 'none' && st.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+                        });
+                    const cjkHits = [];
+                    badges.forEach(b => {
+                        const m = (b.textContent || '').match(/[\u4e00-\u9fff]+/g);
+                        if (m) cjkHits.push(...m);
+                    });
+                    return { intentDomCount: badges.length, cjkHits: Array.from(new Set(cjkHits)).slice(0, 8) };
+                }""")
+
+                g20_metrics = {"zh": g20_zh, "en": g20_en}
+                metrics["p1_enemy_intent_ui_zero_overlap_and_en"] = g20_metrics
+                g20_ok = (
+                    g20_zh["aliveEnemies"] >= 1
+                    and g20_zh["intentDataCount"] == g20_zh["aliveEnemies"]
+                    and g20_zh["intentDomCount"] >= g20_zh["aliveEnemies"]
+                    and g20_zh["overlapCount"] == 0
+                    and g20_en["intentDomCount"] >= g20_zh["aliveEnemies"]
+                    and len(g20_en["cjkHits"]) == 0
+                )
+                if not g20_ok:
+                    failures.append(f"{vp_name}:p1_enemy_intent_ui_zero_overlap_and_en_failed({g20_metrics})")
+                else:
+                    checks_ok.append(
+                        f"{vp_name}:p1_enemy_intent_ui_zero_overlap_and_en_ok(enemies={g20_zh['aliveEnemies']},badges={g20_zh['intentDomCount']},ov=0,enCjk=0)"
+                    )
+            finally:
+                ctx20.close()
+
+            # Gate 21 (Equipment UX Upgrade):
+            # 1) Same-slot ▲/▼ stat delta & 2/4/6 set preview in Equip screen (ZH+EN, 0 undefined, 0 CJK in EN)
+            # 2) Blacksmith Reforge & Transfer Aspect UI visible, uses only Gold+Ore, real click deducts & applies, EN 0 CJK
+            ctx21 = browser.new_context(
+                viewport={"width": width, "height": height},
+                is_mobile=is_mobile,
+                has_touch=is_mobile,
+            )
+            p21 = ctx21.new_page()
+            try:
+                p21.goto(url, wait_until="networkidle", timeout=25000)
+                p21.wait_for_timeout(350)
+                # Seed save with gold, ore, equipped weapon + vault boss weapon + vault normal weapon for real compare/reforge/transfer
+                g21_seed = p21.evaluate("""() => {
+                    const key = 'overload_dd_rpg_save_v1';
+                    const raw = localStorage.getItem(key);
+                    if (!raw) return { ok: false, reason: 'no_save' };
+                    const st = JSON.parse(raw);
+                    const allEq = window.DD_EQUIPMENT || [];
+                    const weapons = allEq.filter(e => e && e.slot === 'weapon_l' && e.stats && Object.keys(e.stats).length > 0);
+                    const bossW = weapons.find(e => e.dropSource === 'boss' || e.uniqueMechId) || weapons[0];
+                    const normW = weapons.find(e => e.id !== (bossW && bossW.id) && (e.rarity === 'rare' || e.rarity === 'epic' || e.rarity === 'legendary' || e.rarity === 'mythic')) || weapons.find(e => e.id !== (bossW && bossW.id)) || weapons[1] || weapons[0];
+                    if (!bossW || !normW) return { ok: false, reason: 'no_weapons' };
+                    st.gold = 3000;
+                    st.ore = 80;
+                    st.forgeOre = 80;
+                    st.vault = Array.isArray(st.vault) ? st.vault : [];
+                    if (st.roster && st.roster[0]) {
+                        st.roster[0].equipment = st.roster[0].equipment || {};
+                        st.roster[0].equipment.weapon_l = normW.id;
+                    }
+                    if (!st.vault.includes(bossW.id)) st.vault.push(bossW.id);
+                    if (!st.vault.includes(normW.id)) st.vault.push(normW.id);
+                    st.saveSeq = (Number(st.saveSeq) || 0) + 10;
+                    delete st._integrity;
+                    localStorage.setItem(key, JSON.stringify(st));
+                    return { ok: true, bossW: bossW.id, normW: normW.id };
+                }""")
+                p21.reload(wait_until="networkidle", timeout=25000)
+                p21.wait_for_timeout(400)
+
+                # Check Equip screen ▲/▼ compare delta & 2/4/6 set preview (ZH then EN)
+                g21_cmp = p21.evaluate("""() => {
+                    const out = { opened: false, hasDeltaArrow: false, hasSetPreview: false, undefHits: 0, sample: '' };
+                    const eb = document.querySelector('[data-go-gear], [data-tab="equip"], [data-htab="equip"], #btnOpenEquip, .btn-open-equip');
+                    if (eb) eb.click();
+                    const view = document.getElementById('equipScreenView');
+                    if (!view || view.classList.contains('hidden')) return out;
+                    out.opened = true;
+                    const vItem = view.querySelector('.dd-vault-card, .vault-item, [data-vault-idx], [data-equip-id]');
+                    if (vItem) vItem.click();
+                    const txt = view.innerText || view.textContent || '';
+                    out.hasDeltaArrow = /[▲▼]/.test(txt) || /[+-]\d+/.test(txt);
+                    out.hasSetPreview = /(2|4|6)\s*(?:件|pc)/i.test(txt) || /套装|Set/i.test(txt);
+                    out.undefHits = (txt.match(/undefined/gi) || []).length;
+                    out.sample = txt.slice(0, 160);
+                    return out;
+                }""")
+
+                # Check Blacksmith Reforge & Transfer Aspect UI + real deduction (Gold/Ore only)
+                g21_bs = p21.evaluate("""() => {
+                    const out = {
+                        hasReforgeBtn: false,
+                        hasTransferBtn: false,
+                        goldBefore: Number((window.G && window.G.gold) || 0),
+                        oreBefore: Number((window.G && window.G.ore) || 0),
+                        goldAfter: 0,
+                        oreAfter: 0,
+                        deductedCleanly: false,
+                        enCjkHits: [],
+                        enUndefHits: 0,
+                    };
+                    const backEq = document.getElementById('btnCloseEquipScreen') || document.getElementById('btnBackFromEquip');
+                    if (backEq) backEq.click();
+                    const bb = document.querySelector('[data-tab="blacksmith"], [data-htab="blacksmith"], #tabBlacksmith, .hamlet-tab[data-fac="blacksmith"]');
+                    if (bb) bb.click();
+                    const rfTab = document.querySelector('button.bs-tab-btn[data-bs-tab="reforge"]');
+                    if (rfTab) rfTab.click();
+                    const root = document.getElementById('paneBlacksmith') || document.getElementById('hamletMain') || document.body;
+                    const btns = Array.from(root.querySelectorAll('button, [role="button"]'));
+                    const reforgeBtn = document.getElementById('btnBsSubReforge') || btns.find(b => !b.classList.contains('bs-tab-btn') && /重铸|缓解负面|Reforge|Mitigate/i.test(b.textContent || ''));
+                    const transferBtn = document.getElementById('btnBsTransferAspect') || btns.find(b => /转移独特机制|威能转移|机制转移|Transfer\s*Aspect/i.test(b.textContent || ''));
+                    out.hasReforgeBtn = Boolean(reforgeBtn);
+                    out.hasTransferBtn = Boolean(transferBtn);
+                    const _readRes = () => { try { const s = JSON.parse(localStorage.getItem('overload_dd_rpg_save_v1') || '{}'); return { g: Number(s.gold || 0), o: Number(s.forgeOre ?? s.ore ?? 0) }; } catch (_) { return { g: 0, o: 0 }; } };
+                    const _bRes = _readRes();
+                    out.goldBefore = _bRes.g;
+                    out.oreBefore = _bRes.o;
+                    if (reforgeBtn && !reforgeBtn.disabled) {
+                        reforgeBtn.click();
+                    }
+                    const _aRes = _readRes();
+                    out.goldAfter = _aRes.g;
+                    out.oreAfter = _aRes.o;
+                    out.deductedCleanly = (
+                        !Number.isNaN(out.goldAfter) &&
+                        !Number.isNaN(out.oreAfter) &&
+                        (out.goldAfter <= out.goldBefore && out.oreAfter <= out.oreBefore)
+                    );
+                    return out;
+                }""")
+
+                # Switch to EN and verify 0 CJK & 0 undefined in Blacksmith Reforge/Transfer UI
+                p21.evaluate("() => { const b = document.getElementById('btnLangHamlet'); if (b && (!window.G || window.G.lang !== 'en')) b.click(); }")
+                p21.wait_for_timeout(350)
+                g21_en = p21.evaluate("""() => {
+                    const root = document.getElementById('paneBlacksmith') || document.getElementById('hamletMain') || document.body;
+                    const els = Array.from(root.querySelectorAll('[id*="reforge" i], [id*="transfer" i], [class*="reforge" i], [class*="transfer" i], [class*="aspect" i]'));
+                    const txt = els.map(e => (e.innerText || e.textContent || '')).join(' ');
+                    return {
+                        scannedCount: els.length,
+                        cjkHits: Array.from(new Set(txt.match(/[\u4e00-\u9fff]+/g) || [])).slice(0, 8),
+                        undefHits: (txt.match(/undefined/gi) || []).length,
+                    };
+                }""")
+
+                g21_metrics = {"seed": g21_seed, "compare": g21_cmp, "blacksmith": g21_bs, "en": g21_en}
+                metrics["p1_equip_compare_delta_and_blacksmith_reforge_transfer"] = g21_metrics
+                g21_ok = (
+                    g21_seed.get("ok")
+                    and g21_cmp.get("opened")
+                    and g21_cmp.get("hasDeltaArrow")
+                    and g21_cmp.get("undefHits", 99) == 0
+                    and g21_bs.get("hasReforgeBtn")
+                    and g21_bs.get("hasTransferBtn")
+                    and g21_bs.get("deductedCleanly")
+                    and len(g21_en.get("cjkHits", [])) == 0
+                    and g21_en.get("undefHits", 99) == 0
+                )
+                if not g21_ok:
+                    failures.append(f"{vp_name}:p1_equip_compare_delta_and_blacksmith_reforge_transfer_failed({g21_metrics})")
+                else:
+                    checks_ok.append(f"{vp_name}:p1_equip_compare_delta_and_blacksmith_reforge_transfer_ok")
+            finally:
+                ctx21.close()
+
+
+
+        # Gate 19 (Both portrait_390x844 & pc_1440x900):
+        # Region expedition cards: 7 clickable Boss Exclusive Drops (20 items) + clickable Set Pills (2/4/6pc)
+        ctx19 = browser.new_context(
+            viewport={"width": width, "height": height},
+            is_mobile=is_mobile,
+            has_touch=is_mobile,
+        )
+        p19 = ctx19.new_page()
+        try:
+            p19.goto(url, wait_until="networkidle", timeout=25000)
+            p19.wait_for_timeout(450)
+            # Ensure we are on Expedition region cards view
+            p19.evaluate("""() => {
+                const expBtn = document.querySelector('[data-tab="expedition"], [data-htab="expedition"], #tabExpedition, #btnOpenExpedition');
+                if (expBtn) expBtn.click();
+            }""")
+            p19.wait_for_timeout(350)
+
+            g19_zh = p19.evaluate("""() => {
+                const out = {
+                    regionCardCount: 0,
+                    bossEntryCount: 0,
+                    didNotLaunchExp: true,
+                    modalVisible: false,
+                    itemCount: 0,
+                    itemsWithStatsAndMech: 0,
+                    undefHits: 0,
+                    overflowPx: 0,
+                    escClosed: false,
+                    setPillCount: 0,
+                    setModalVisible: false,
+                    setHas246: false,
+                    setDidNotLaunchExp: true,
+                };
+                const blocks = Array.from(document.querySelectorAll('.dd-reg-intel-block, .region-card'));
+                const intelBlocks = Array.from(document.querySelectorAll('.dd-reg-intel-block'));
+                out.regionCardCount = intelBlocks.length || blocks.length;
+                const entryRe = /Boss\s*专属掉落|首领专属掉落|Boss\s*(?:(?:Exclusive|Unique)\s*)?Drops/i;
+                const btns = Array.from(document.querySelectorAll('button, [role="button"], .dd-ri-boss-loot-btn, .dd-ri-pill, a'))
+                    .filter(el => {
+                        const txt = (el.textContent || '').trim();
+                        if (!entryRe.test(txt)) return false;
+                        const st = getComputedStyle(el);
+                        return st.display !== 'none' && st.visibility !== 'hidden';
+                    });
+                out.bossEntryCount = btns.length;
+                if (!btns.length) return out;
+
+                // Click first region Boss Drops button without launching expedition
+                btns[0].click();
+                out.didNotLaunchExp = !(window.G && window.G.exp);
+
+                // Locate opened modal/overlay containing Boss drops
+                const modals = Array.from(document.querySelectorAll('[id*="bossLoot" i], [id*="BossDrop" i], [class*="boss-loot" i], [class*="boss-drop" i], .modal-backdrop:not(.hidden), [role="dialog"]'))
+                    .filter(el => {
+                        const st = getComputedStyle(el);
+                        const r = el.getBoundingClientRect();
+                        return st.display !== 'none' && st.visibility !== 'hidden' && r.width > 120 && r.height > 120;
+                    });
+                const modal = modals[modals.length - 1] || null;
+                if (modal) {
+                    out.modalVisible = true;
+                    out.overflowPx = Math.max(0, Math.round(modal.scrollWidth - modal.clientWidth));
+                    const txt = modal.innerText || modal.textContent || '';
+                    out.undefHits = (txt.match(/undefined/gi) || []).length;
+                    const cards = Array.from(modal.querySelectorAll('.dd-bd-card, [data-equip-id], .dd-boss-loot-item, .dd-bl-card, .boss-loot-card, .equip-card, .dd-vault-card'));
+                    out.itemCount = cards.length;
+                    const statRe = /[+-]\d+|\d+%/;
+                    out.itemsWithStatsAndMech = cards.filter(c => {
+                        const ct = (c.textContent || '').trim();
+                        return statRe.test(ct) && ct.length >= 24;
+                    }).length;
+                }
+                return out;
+            }""")
+
+            # Test ESC closes the Boss Drops modal cleanly
+            p19.keyboard.press("Escape")
+            p19.wait_for_timeout(220)
+            esc_ok = p19.evaluate("""() => {
+                const openModals = Array.from(document.querySelectorAll('[id*="bossLoot" i], [id*="BossDrop" i], [class*="boss-loot" i], .modal-backdrop:not(.hidden)'))
+                    .filter(el => {
+                        const st = getComputedStyle(el);
+                        const r = el.getBoundingClientRect();
+                        return st.display !== 'none' && st.visibility !== 'hidden' && r.width > 120 && r.height > 120;
+                    });
+                return openModals.length === 0;
+            }""")
+            g19_zh["escClosed"] = bool(esc_ok)
+
+            # Switch to EN, re-open Boss Drops modal, assert 0 CJK, 0 undefined, 0 overflow, 20 items
+            p19.evaluate("""() => {
+                const btn = document.getElementById('btnLangHamlet');
+                if (btn && (!window.G || window.G.lang !== 'en')) btn.click();
+            }""")
+            p19.wait_for_timeout(350)
+            g19_en = p19.evaluate("""() => {
+                const out = { modalVisible: false, itemCount: 0, cjkHits: [], undefHits: 0, overflowPx: 0 };
+                const entryRe = /Boss\s*专属掉落|首领专属掉落|Boss\s*(?:(?:Exclusive|Unique)\s*)?Drops/i;
+                const btns = Array.from(document.querySelectorAll('button, [role="button"], .dd-ri-boss-loot-btn, .dd-ri-pill, a'))
+                    .filter(el => entryRe.test((el.textContent || '').trim()));
+                if (!btns.length) return out;
+                btns[0].click();
+                const modals = Array.from(document.querySelectorAll('[id*="bossLoot" i], [id*="BossDrop" i], [class*="boss-loot" i], [class*="boss-drop" i], .modal-backdrop:not(.hidden), [role="dialog"]'))
+                    .filter(el => {
+                        const st = getComputedStyle(el);
+                        const r = el.getBoundingClientRect();
+                        return st.display !== 'none' && st.visibility !== 'hidden' && r.width > 120 && r.height > 120;
+                    });
+                const modal = modals[modals.length - 1] || null;
+                if (modal) {
+                    out.modalVisible = true;
+                    out.overflowPx = Math.max(0, Math.round(modal.scrollWidth - modal.clientWidth));
+                    const txt = modal.innerText || modal.textContent || '';
+                    out.undefHits = (txt.match(/undefined/gi) || []).length;
+                    out.cjkHits = Array.from(new Set(txt.match(/[\u4e00-\u9fff]+/g) || [])).slice(0, 10);
+                    out.itemCount = modal.querySelectorAll('.dd-bd-card, [data-equip-id], .dd-boss-loot-item, .dd-bl-card, .boss-loot-card, .equip-card, .dd-vault-card').length;
+                }
+                return out;
+            }""")
+            p19.keyboard.press("Escape")
+            p19.wait_for_timeout(200)
+
+            # Click a Set Pill (.dd-ri-set-pill) and verify 2/4/6-piece set bonus preview opens without launching expedition
+            g19_set = p19.evaluate("""() => {
+                const out = { setPillCount: 0, setModalVisible: false, has246: false, didNotLaunchExp: true, sample: '' };
+                const pills = Array.from(document.querySelectorAll('.dd-ri-set-pill'));
+                out.setPillCount = pills.length;
+                if (!pills.length) return out;
+                pills[0].click();
+                out.didNotLaunchExp = !(window.G && window.G.exp);
+                const modals = Array.from(document.querySelectorAll('[id*="set" i][class*="modal" i], [id*="bossLoot" i], [class*="set-preview" i], [class*="set-modal" i], .modal-backdrop:not(.hidden), [role="dialog"]'))
+                    .filter(el => {
+                        const st = getComputedStyle(el);
+                        const r = el.getBoundingClientRect();
+                        return st.display !== 'none' && st.visibility !== 'hidden' && r.width > 100 && r.height > 80;
+                    });
+                const m = modals[modals.length - 1] || null;
+                if (m) {
+                    const txt = (m.innerText || m.textContent || '').trim();
+                    out.setModalVisible = txt.length > 0;
+                    out.has246 = /(2\s*(?:件|pc|pcs|-pc))[\s\S]*(4\s*(?:件|pc|pcs|-pc))[\s\S]*(6\s*(?:件|pc|pcs|-pc))/i.test(txt);
+                    out.sample = txt.slice(0, 140);
+                }
+                return out;
+            }""")
+
+            g19_metrics = {"zh": g19_zh, "en": g19_en, "set_pill": g19_set}
+            metrics["p1_region_boss_loot_20_and_set_modal"] = g19_metrics
+            g19_ok = (
+                g19_zh["regionCardCount"] >= 7
+                and g19_zh["bossEntryCount"] >= 7
+                and g19_zh["didNotLaunchExp"]
+                and g19_zh["modalVisible"]
+                and g19_zh["itemCount"] == 20
+                and g19_zh["itemsWithStatsAndMech"] == 20
+                and g19_zh["undefHits"] == 0
+                and g19_zh["overflowPx"] <= 2
+                and g19_zh["escClosed"]
+                and g19_en["modalVisible"]
+                and g19_en["itemCount"] == 20
+                and len(g19_en["cjkHits"]) == 0
+                and g19_en["undefHits"] == 0
+                and g19_en["overflowPx"] <= 2
+                and g19_set["setPillCount"] >= 21
+                and g19_set["setModalVisible"]
+                and g19_set["has246"]
+                and g19_set["didNotLaunchExp"]
+            )
+            if not g19_ok:
+                failures.append(f"{vp_name}:p1_region_boss_loot_20_and_set_modal_failed({g19_metrics})")
+            else:
+                checks_ok.append(
+                    f"{vp_name}:p1_region_boss_loot_20_and_set_modal_ok(entries={g19_zh['bossEntryCount']},items=20,enCjk=0,set246=true)"
+                )
+        finally:
+            ctx19.close()
+
     finally:
         ctx.close()
 

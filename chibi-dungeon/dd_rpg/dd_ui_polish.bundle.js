@@ -1,3 +1,5 @@
+/* M5_R40 Auto-generated bundle: dd_ui_polish.bundle.js (47 modules) */
+
 /* === MODULE: dd_rpg/dd_feedback_reporter.js === */
 /* Overload Chibi-Dungeon Lightweight Player Feedback & Error Reporter (M14/W3-2 Whitelist + Rate-Limit + PII Guard + Full ZH/EN & Keyboard A11y) */
 (function (root) {
@@ -586,6 +588,8 @@
   if (root) { root.DDTelemetryGuard = guardApi; root.DDFeedback = guardApi; }
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_onboarding_coach.js === */
 /* Overload Chibi-Dungeon — M12/W3-POST First-3-Minute Contextual Onboarding Coach
  * Non-blocking, zero backdrop-filter, >=44px touch targets, bilingual ZH/EN.
@@ -984,6 +988,7 @@
       window.addEventListener('pagehide', _cleanupCoach);
 
       render();
+    if ((window.DDEvents || window.DDEventBus) && typeof (window.DDEvents || window.DDEventBus).on === 'function') { (window.DDEvents || window.DDEventBus).on('sanctuary:lang_change', function () { try { render(); } catch (_) {} }); }
     } catch (_) {}
   }
 
@@ -1177,6 +1182,8 @@
     else init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 
 /* === MODULE: dd_rpg/dd_puppet_juice.js === */
 /* Overload Chibi-Dungeon — M04 Full Puppet Lifecycle, Bespoke 15-Hero Curves, Crit Flash/Scale, Kill Afterimage & 0 Drift
@@ -2084,6 +2091,8 @@
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_vfx_perf_guard.js === */
 /* Overload Chibi-Dungeon — M05/W3-3/W3-POST/W4-4 Banana 3.0 VFX Matrix, Live SFX Pairing, 0% Occlusion & M03 Perf/Leak Guard
  * External zero-line mount for index.html. Zero backdrop-filter.
@@ -2926,6 +2935,8 @@
     else init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 
 /* === MODULE: dd_rpg/dd_sanctuary_ux.js === */
 /* Overload Chibi-Dungeon — M11/W3-2 6 Zero-Flicker Sanctuary Themes, Bilingual Parity & Accessible <=2-Tap Mobile UX
@@ -5687,7 +5698,7 @@
       ? '推荐走「6件镇锻+2秘法注魂+2职业圣物」混搭天花板路线'
       : (bestRoute === 'rainbow_mythic'
         ? '推荐走「多区域神话散件」路线，叠满不同区域原生基底机制'
-        : '推荐走「8件区域镇锻套装」路线，稳步强化至+3/+5里程碑');
+        : '推荐走「2+4/6件区域混搭套装」路线，稳步强化至+3/+5里程碑');
     var nextStep = recommendNextGearUpgradeStep(hero, global.G && global.G.vault, false);
     var tipZh = baseTipZh + (nextStep && nextStep.textZh ? (' · 下一步：' + nextStep.textZh) : '');
     return {
@@ -7113,6 +7124,8 @@
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_combat_tooltip.js === */
 /* Overload Chibi-Dungeon — M12/W3-2 In-Combat Real Affix & Damage Formula Inspector
  * External zero-line mount for index.html. Zero backdrop-filter. Zero blocking modals.
@@ -7893,12 +7906,30 @@
           ? global.DDM5CombatFeelPolish.renderBossCounterplayStripHtml(enemy) : '';
         var primHtml = (global.DDM5PrimitivesHudAudio && typeof global.DDM5PrimitivesHudAudio.renderUnitPrimitivesTooltipHtml === 'function')
           ? global.DDM5PrimitivesHudAudio.renderUnitPrimitivesTooltipHtml(liveC, enemy) : '';
-        var titleStr = (enemy.isBoss || enemy.tier === 'boss' ? '👑 ' : '⚔️ ') + _unitName(enemy, _isEnTip() ? 'Enemy' : '敌方单位') +
+        var _enTip = _isEnTip();
+        var titleStr = (enemy.isBoss || enemy.tier === 'boss' ? '👑 ' : '⚔️ ') + _unitName(enemy, _enTip ? 'Enemy' : '敌方单位') +
           '  HP ' + Math.max(0, Math.round(enemy.hp || 0)) + '/' + Math.max(1, Math.round(enemy.maxHp || 1));
-        var richHtml = apexHtml + cpHtml + primHtml;
-        if (richHtml) return { label: titleStr, desc: '', html: richHtml };
+        var _intentLine = (global.DDCombat && typeof global.DDCombat.formatEnemyIntentText === 'function')
+          ? global.DDCombat.formatEnemyIntentText(enemy, _enTip) : '';
+        var _breakLine = '';
+        if ((enemy.breakShieldMax || 0) > 0) {
+          if (enemy.isBroken) {
+            _breakLine = _enTip ? '💥 Stance BROKEN (+25% DMG Taken)' : '💥 架势已破防（受伤害 +25%）';
+          } else {
+            _breakLine = _enTip
+              ? ('🛡️ Break Shield: ' + (enemy.breakShield || 0) + '/' + enemy.breakShieldMax + ' (Weakness / Reaction / Crit / Control)')
+              : ('🛡️ 架势盾：' + (enemy.breakShield || 0) + '/' + enemy.breakShieldMax + '（弱点/元素反应/暴击/控制可破防）');
+          }
+        }
+        var _topInfoParts = [];
+        if (_intentLine) _topInfoParts.push('<div class="dd-tip-intent-line">' + _intentLine + '</div>');
+        if (_breakLine) _topInfoParts.push('<div class="dd-tip-break-line">' + _breakLine + '</div>');
+        var _topInfoHtml = _topInfoParts.join('');
+        var richHtml = _topInfoHtml + apexHtml + cpHtml + primHtml;
         var wk = formatEnemyWeaknessSummary(enemy);
-        return { label: titleStr, desc: (wk && wk.summaryText) ? wk.summaryText : (_isEnTip() ? 'Click for full stats & skills' : '点击查看完整属性与技能详情') };
+        var wkTxt = (wk && wk.summaryText) ? wk.summaryText : '';
+        if (richHtml) return { label: titleStr, desc: wkTxt, html: richHtml };
+        return { label: titleStr, desc: wkTxt || (_enTip ? 'Click for full stats & skills' : '点击查看完整属性与技能详情') };
       }
     }
     var lbl = el.getAttribute('data-st-label') || '';
@@ -9486,6 +9517,8 @@
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_audio_sfx.js === */
 /* Overload Chibi-Dungeon — M06 Procedural WebAudio SFX Engine (Gate 6: Anti-Clip <=0.85, Cooldown >=60ms, Max Voices <=4, iOS Unlock)
  * External zero-line mount for index.html. Zero external audio assets required.
@@ -9700,6 +9733,7 @@
     bounty_complete: function () { tone(587.33, 587.33, 0.13, 'triangle', 0.15, 0); tone(783.99, 783.99, 0.14, 'triangle', 0.16, 0.08); tone(1174.66, 1567.98, 0.26, 'sine', 0.17, 0.16); },
     shield_block:    function () { tone(1180, 840, 0.14, 'triangle', 0.17, 0); tone(185, 92, 0.13, 'sawtooth', 0.16, 0.01); tone(1560, 1240, 0.11, 'sine', 0.10, 0.02); playImpactNoiseSynth(0.75); },
     armor_break:     function () { tone(1280, 260, 0.16, 'sawtooth', 0.20, 0); tone(420, 110, 0.18, 'square', 0.14, 0.03); },
+    break_shatter:   function () { tone(1560, 420, 0.15, 'triangle', 0.22, 0); tone(2093, 880, 0.12, 'sine', 0.16, 0.02); tone(160, 52, 0.24, 'sawtooth', 0.24, 0.01); playImpactNoiseSynth(1.25); },
     bleed:           function () { tone(260, 130, 0.14, 'sawtooth', 0.13, 0); },
     blight:          function () { tone(340, 560, 0.10, 'triangle', 0.12, 0); tone(520, 210, 0.14, 'sine', 0.12, 0.06); },
     stun:            function () { tone(920, 660, 0.14, 'sine', 0.14, 0); tone(660, 520, 0.12, 'triangle', 0.11, 0.06); },
@@ -9722,7 +9756,11 @@
     reaction_thermal:  function () { tone(330, 880, 0.16, 'sawtooth', 0.17, 0); tone(659.25, 1318.5, 0.18, 'triangle', 0.16, 0.04); tone(140, 62, 0.20, 'triangle', 0.18, 0.02); playImpactNoiseSynth(1.15); },
     reaction_arcane:   function () { tone(293.66, 587.33, 0.18, 'sine', 0.16, 0); tone(440.0, 880.0, 0.20, 'triangle', 0.15, 0.05); tone(110.0, 73.42, 0.24, 'sine', 0.18, 0.02); },
     boss_charge_warn:  function () { tone(146.83, 293.66, 0.26, 'sawtooth', 0.20, 0); tone(155.56, 311.13, 0.26, 'square', 0.13, 0.05); tone(73.42, 55.0, 0.32, 'triangle', 0.22, 0.10); },
-    lethal_execute:    function () { tone(784.0, 220.0, 0.18, 'sawtooth', 0.22, 0); tone(1046.5, 1567.98, 0.22, 'triangle', 0.16, 0.05); tone(82.41, 41.2, 0.28, 'triangle', 0.24, 0.02); playImpactNoiseSynth(1.5); }
+    lethal_execute:    function () { tone(784.0, 220.0, 0.18, 'sawtooth', 0.22, 0); tone(1046.5, 1567.98, 0.22, 'triangle', 0.16, 0.05); tone(82.41, 41.2, 0.28, 'triangle', 0.24, 0.02); playImpactNoiseSynth(1.5); },
+    break_chip:        function () { tone(1280.0, 740.0, 0.08, 'triangle', 0.16, 0); tone(1920.0, 1480.0, 0.06, 'sine', 0.10, 0.02); playImpactNoiseSynth(0.8); },
+    set_proc_2:        function () { tone(523.25, 523.25, 0.11, 'triangle', 0.13, 0); tone(783.99, 783.99, 0.16, 'sine', 0.14, 0.05); },
+    set_proc_4:        function () { tone(587.33, 587.33, 0.10, 'triangle', 0.13, 0); tone(880.0, 880.0, 0.12, 'sine', 0.14, 0.045); tone(1174.66, 1174.66, 0.18, 'sine', 0.15, 0.09); },
+    set_proc_6:        function () { tone(659.25, 659.25, 0.10, 'triangle', 0.14, 0); tone(987.77, 987.77, 0.11, 'sine', 0.14, 0.04); tone(1318.51, 1318.51, 0.14, 'sine', 0.15, 0.08); tone(1975.53, 1975.53, 0.22, 'sine', 0.16, 0.12); }
   };
 
   function resolveAudioCueForLog(msg) {
@@ -9731,6 +9769,7 @@
     if (/蓄力|预告|Telegraph|意图/i.test(m)) return 'telegraph_warn';
     if (/共鸣爆发|元素反应|Resonance|Reaction/i.test(m)) return 'resonance_burst';
     if (/悬赏完成|Bounty Complete/i.test(m)) return 'bounty_complete';
+    if (/破防|BREAK!/i.test(m)) return 'break_shatter';
     if (/破甲|易伤|护盾破碎|Armor Break|Vuln/i.test(m)) return 'armor_break';
     if (/流血|Bleed/i.test(m)) return 'bleed';
     if (/瘟疫|中毒|腐蚀|Blight/i.test(m)) return 'blight';
@@ -9915,6 +9954,16 @@
           }
         });
         global.DDEvents.on('combat:boss_charge_warn', function () { playSfx('boss_charge_warn'); });
+        global.DDEvents.on('combat:break_chip', function (ev) {
+          if (ev && ev.broken) playSfx('break_shatter', { gainScale: 1.05 });
+          else playSfx('break_chip', { gainScale: 0.90 });
+        });
+        global.DDEvents.on('combat:set_proc', function (ev) {
+          var tier = Number((ev && (ev.tier || ev.pieceCount || ev.pieces)) || 2);
+          if (tier >= 6) playSfx('set_proc_6', { gainScale: 0.92 });
+          else if (tier >= 4) playSfx('set_proc_4', { gainScale: 0.85 });
+          else playSfx('set_proc_2', { gainScale: 0.78 });
+        });
         global.DDEvents.on('combat:lethal_kill', function () { playSfx('lethal_execute'); });
         global.DDEvents.on('combat:reaction:triple', function (ev) {
           var _sel = selectCombatAudioCue('reaction_triple', ev);
@@ -9938,6 +9987,11 @@
         global.DDEvents.on('combat:virtue_rally', function () { playSfx('virtue_chime'); });
         global.DDEvents.on('combat:encounter_surprise', function (ev) { playSfx(ev && ev.ambushed ? 'affliction_toll' : 'virtue_chime'); });
         global.DDEvents.on('combat:trinket_proc', function () { playSfx('virtue_chime', { gainScale: 0.72 }); });
+    global.DDEvents.on('combat:bomb_detonated', function () { playSfx('bomb_detonate'); });
+    global.DDEvents.on('combat:boss_unique_mech', function () { playSfx('boss_unique_mech'); });
+    global.DDEvents.on('combat:stage2_awaken', function () { playSfx('stage2_awaken'); });
+    global.DDEvents.on('combat:tile_zone_triggered', function () { playSfx('tile_zone_trigger'); });
+    global.DDEvents.on('combat:stance_changed', function () { playSfx('unit_link_bind', { gainScale: 0.88 }); });
         global.DDEvents.on('log:add', function (ev) {
           var cue = resolveAudioCueForLog(ev && ev.msg);
           if (cue) playSfx(cue);
@@ -11312,6 +11366,8 @@
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_onboarding_and_longpress.js === */
 /* Overload Chibi-Dungeon — M5_R37
  * 1) New-save first-screen progressive disclosure (64 -> <=12 visible buttons)
@@ -12127,6 +12183,8 @@
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_daily_seed_and_share.js === */
 /* Overload Chibi-Dungeon — M5_R39
  * 1) UTC Daily Fixed-Seed Challenge (Mulberry32 deterministic PRNG + 8 tactical mutators)
@@ -12871,6 +12929,8 @@
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_combat_ux_speed_log.js === */
 /* M5_R45: Combat Speed Persistence & Combat Log Category Filter Bar */
 (function (global) {
@@ -13052,6 +13112,8 @@
   global.DDCombatUxSpeedLog = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 
 /* === MODULE: dd_rpg/dd_party_presets.js === */
 /* M5_R46: 3-Slot Party Preset Loadouts with 1-Tap Swap */
@@ -13290,6 +13352,8 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_turn_order_and_status_ux.js === */
 /* M5_R47 + M6_B06_R169: In-Combat Turn-Order Preview Strip & Status Stack Clarity Helper (ZH/EN Parity) */
 (function (global) {
@@ -13432,6 +13496,8 @@
   global.DDTurnOrderStatusUX = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 
 /* === MODULE: dd_rpg/dd_squad_power_gear.js === */
 /* M5_R48: Squad Combat Power Readout & 1-Tap Full-Party Auto-Equip */
@@ -13591,6 +13657,8 @@
   global.DDSquadPowerGear = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 
 /* === MODULE: dd_rpg/dd_expedition_readiness_guard.js === */
 /* ============================================================================
@@ -13782,6 +13850,8 @@
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_vault_batch_salvage.js === */
 /* ============================================================================
    M5_R51: Blacksmith Vault Batch-Salvage & Rarity Quick-Filter
@@ -13951,6 +14021,8 @@
     renderVaultSalvageBar: renderVaultSalvageBar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 
 /* === MODULE: dd_rpg/dd_squad_recovery_bar.js === */
 /* ============================================================================
@@ -14206,6 +14278,8 @@
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_expedition_intel_bar.js === */
 /* ============================================================================
    M5_R53: Expedition Difficulty Intel & Supply Fee Preview Bar
@@ -14362,6 +14436,8 @@
     renderExpeditionIntelBar: renderExpeditionIntelBar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 
 /* === MODULE: dd_rpg/dd_guild_squad_upgrade.js === */
 /* ============================================================================
@@ -14538,6 +14614,8 @@
     renderGuildSquadUpgradeBar: renderGuildSquadUpgradeBar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 
 /* === MODULE: dd_rpg/dd_roster_filter_bar.js === */
 /* ============================================================================
@@ -14753,6 +14831,8 @@
     renderRosterToolbar: renderRosterToolbar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 
 /* === MODULE: dd_rpg/dd_codex_quick_search.js === */
 /**
@@ -15068,6 +15148,8 @@
   initBindings();
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_dungeon_loot_summary.js === */
 // Dungeon Live Loot Haul Summary — Full Stats, Affixes, Tap-to-Expand & Real-Time Equip (ZH/EN)
 (function (global) {
@@ -15305,6 +15387,18 @@
       if (impTxt) subParts.push(`<span class="dd-loot-sub-tag dd-loot-sub-imp">◈ ${esc(impTxt)}</span>`);
       const restrictTxt = it && (isEn ? (it.heroRestrict || it.heroRestrictZh) : (it.heroRestrictZh || it.heroRestrict));
       if (restrictTxt) subParts.push(`<span class="dd-loot-sub-tag dd-loot-sub-res">🔒 ${isEn ? 'Only' : '专属'}: ${esc(restrictTxt)}</span>`);
+      let deltaLineHtml = '';
+      if (it && !findEquippedOwner(entry.id, partyHeroes) && partyHeroes.length > 0 && global.DDGearCompareDelta && typeof global.DDGearCompareDelta.compareItemsWithSet === 'function') {
+        const refHero = partyHeroes.find(h => h && (!it.heroRestrict || it.heroRestrict === h.id)) || partyHeroes[0];
+        if (refHero && it.slot) {
+          const cmp = global.DDGearCompareDelta.compareItemsWithSet(it, refHero, it.slot, o.eqById || global.DD_EQUIP_BY_ID, setsById, isEn);
+          if (cmp && ((cmp.deltas && cmp.deltas.length) || cmp.setDeltaHtml)) {
+            const hNm = isEn ? (refHero.en_name || refHero.name || refHero.id) : (refHero.zh_name || refHero.name || refHero.id);
+            const dChips = (cmp.deltas || []).map(d => `<span class="dd-loot-delta-chip ${d.cls === 'is-up' ? 'is-up' : 'is-down'}">${esc(d.text)}</span>`).join('');
+            deltaLineHtml = `<div class="dd-loot-delta-row"><span class="dd-loot-delta-who">${isEn ? 'vs ' : '对比 '}${esc(hNm)}:</span>${dChips}${cmp.setDeltaHtml ? `<span class="dd-loot-delta-set">${cmp.setDeltaHtml}</span>` : ''}</div>`;
+          }
+        }
+      }
 
       const owner = findEquippedOwner(entry.id, partyHeroes);
       const inVault = vault.indexOf(entry.id) >= 0;
@@ -15364,6 +15458,7 @@
             <div class="dd-loot-stats-chips">${statsLine}</div>
             ${actionBtnHtml ? `<div class="dd-loot-card-act">${actionBtnHtml}</div>` : ''}
           </div>
+          ${deltaLineHtml}
           ${subParts.length ? `<div class="dd-loot-sub-row" data-loot-expand="${rowIdx}">${subParts.join('')}</div>` : ''}
           ${heroPickerHtml}
           ${detailHtml}
@@ -15390,6 +15485,8 @@
     RARITY_META,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 
 /* === MODULE: dd_rpg/dd_floor_intel_hud.js === */
 /**
@@ -15639,6 +15736,8 @@
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_supply_triage_bar.js === */
 /**
  * Overload: Chibi-Dungeon — M5_R59 Dungeon Supply Target Selector & Smart Triage Strip
@@ -15883,6 +15982,8 @@
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_settings_save_summary.js === */
 /**
  * Overload: Chibi-Dungeon — M5_R60 Settings Save Health Snapshot & Active Mod Impact Summary Bar
@@ -16069,6 +16170,8 @@
     mount: mount
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 
 /* === MODULE: dd_rpg/dd_blacksmith_batch_enhance.js === */
 /**
@@ -16331,6 +16434,8 @@
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_region_card_intel.js === */
 /* M5_R62: Expedition 7-Region Card Boss, Set-Drop & Torch-Drain Tactical Intel
  * Enriches each region card inside #regionMapGrid with:
@@ -16524,9 +16629,9 @@
       var pills = intel.regionSets.map(function (st) {
         var label = en ? (st.en || st.zh) : st.zh;
         var tip = en ? (st.descEn || st.setProcEn || label) : (st.desc || st.setProcZh || st.zh);
-        return '<span class="dd-ri-set-pill" title="' + escHtml(tip) + '">' +
+        return '<button type="button" class="dd-ri-set-pill dd-ri-set-btn" data-ri-set-id="' + escHtml(st.id || '') + '" title="' + escHtml(tip) + '">' +
           st.elemIcon + ' ' + escHtml(label) +
-        '</span>';
+        '</button>';
       }).join('');
       setsLine =
         '<div class="dd-ri-row dd-ri-sets">' +
@@ -16534,6 +16639,16 @@
           '<span class="dd-ri-set-list">' + pills + '</span>' +
         '</div>';
     }
+
+    var bossDropCount = (typeof root !== 'undefined' && Array.isArray(root.DD_EQUIPMENT))
+      ? root.DD_EQUIPMENT.filter(function (e) { return e && e.region === intel.regionId && e.dropSource === 'boss'; }).length
+      : 20;
+    var bossDropsBtn =
+      '<div class="dd-ri-row dd-ri-boss-drops-row">' +
+        '<button type="button" class="dd-ri-boss-drops-btn" data-ri-boss-drops="' + escHtml(intel.regionId) + '">' +
+          (en ? ('👑 Boss Unique Drops (' + bossDropCount + ') ▸') : ('👑 Boss 专属掉落 (' + bossDropCount + ' 件) ▸')) +
+        '</button>' +
+      '</div>';
 
     return (
       '<div class="dd-reg-intel-block" data-region-intel="' + escHtml(intel.regionId) + '">' +
@@ -16544,6 +16659,7 @@
         '</div>' +
         bossLine +
         setsLine +
+        bossDropsBtn +
       '</div>'
     );
   }
@@ -16566,8 +16682,38 @@
       '.dd-ri-lbl{color:#bfaee0;font-weight:700;white-space:nowrap;}',
       '.dd-ri-val{color:#f5ebd4;}',
       '.dd-ri-set-list{display:inline-flex;flex-wrap:wrap;gap:4px;}',
-      '.dd-ri-set-pill{display:inline-flex;align-items:center;padding:1px 6px;border-radius:6px;background:rgba(62,46,96,0.9);border:1px solid rgba(212,175,92,0.45);color:#ffeab8;font-size:11px;font-weight:700;}',
-      '@media (max-width:520px){.dd-reg-intel-block{padding:6px 8px;font-size:11px;}.dd-ri-pill,.dd-ri-set-pill{font-size:10.5px;}}',
+      '.dd-ri-set-pill{display:inline-flex;align-items:center;padding:2px 7px;border-radius:6px;background:rgba(62,46,96,0.92);border:1px solid rgba(212,175,92,0.52);color:#ffeab8;font-size:11px;font-weight:700;cursor:pointer;transition:transform .12s,border-color .12s,background .12s;}',
+      '.dd-ri-set-btn:hover{background:rgba(92,66,138,0.98);border-color:#fde047;transform:translateY(-1px);}',
+      '.dd-ri-boss-drops-row{margin-top:2px;}',
+      '.dd-ri-boss-drops-btn{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:8px;background:linear-gradient(135deg,rgba(120,44,44,0.92),rgba(78,32,94,0.94));border:1px solid rgba(250,204,21,0.68);color:#fef08a;font-size:11.5px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.35);transition:transform .12s,filter .12s;}',
+      '.dd-ri-boss-drops-btn:hover{filter:brightness(1.12);transform:translateY(-1px);}',
+      '.dd-bd-modal-mask{position:fixed;inset:0;z-index:10050;background:rgba(8,6,16,0.82);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;}',
+      '.dd-bd-modal-box{width:min(960px,100%);max-height:88vh;display:flex;flex-direction:column;background:#161126;border:2px solid #b88b3a;border-radius:14px;box-shadow:0 16px 48px rgba(0,0,0,0.75);color:#efe8ff;overflow:hidden;}',
+      '.dd-bd-modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:linear-gradient(90deg,#25193f,#1b132e);border-bottom:1px solid rgba(212,175,92,0.4);}',
+      '.dd-bd-modal-title{font-size:15px;font-weight:900;color:#ffe799;line-height:1.3;}',
+      '.dd-bd-close-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:36px;min-height:36px;padding:4px 10px;border-radius:8px;background:#7f1d1d;border:1px solid #f87171;color:#fff;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0;}',
+      '.dd-bd-filter-bar{display:flex;flex-wrap:wrap;gap:6px;padding:9px 14px;background:#120d20;border-bottom:1px solid rgba(138,112,174,0.28);}',
+      '.dd-bd-fbtn{padding:5px 11px;min-height:34px;border-radius:999px;background:#261d3e;border:1px solid rgba(167,139,250,0.4);color:#ddd6fe;font-size:12px;font-weight:800;cursor:pointer;}',
+      '.dd-bd-fbtn.active{background:#6d28d9;border-color:#fde047;color:#fef08a;}',
+      '.dd-bd-grid{padding:12px 14px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:10px;-webkit-overflow-scrolling:touch;}',
+      '.dd-bd-card{background:rgba(28,22,46,0.96);border:1.5px solid rgba(168,139,250,0.38);border-radius:11px;padding:10px 11px;display:flex;flex-direction:column;gap:6px;}',
+      '.dd-bd-card.is-mythic{border-color:rgba(250,204,21,0.72);background:linear-gradient(160deg,rgba(44,24,52,0.96),rgba(24,18,40,0.98));}',
+      '.dd-bd-card.is-legendary{border-color:rgba(251,146,60,0.62);}',
+      '.dd-bd-card-top{display:flex;align-items:center;gap:9px;}',
+      '.dd-bd-icon{width:42px;height:42px;border-radius:9px;flex-shrink:0;object-fit:contain;background:#0f0b1c;border:1px solid rgba(255,255,255,0.16);}',
+      '.dd-bd-name{font-size:13px;font-weight:900;color:#fef3c7;line-height:1.25;}',
+      '.dd-bd-meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;font-size:10.5px;}',
+      '.dd-bd-tag{padding:1px 6px;border-radius:5px;font-weight:800;}',
+      '.dd-bd-tag.mythic{background:rgba(234,179,8,0.22);color:#fde047;border:1px solid rgba(250,204,21,0.55);}',
+      '.dd-bd-tag.legendary{background:rgba(249,115,22,0.22);color:#fdba74;border:1px solid rgba(251,146,60,0.55);}',
+      '.dd-bd-tag.slot{background:rgba(56,189,248,0.16);color:#bae6fd;border:1px solid rgba(56,189,248,0.38);}',
+      '.dd-bd-stats{display:flex;flex-wrap:wrap;gap:4px;}',
+      '.dd-bd-stat{padding:2px 6px;border-radius:5px;font-size:11px;font-weight:800;}',
+      '.dd-bd-stat.pos{background:rgba(34,197,94,0.16);color:#bbf7d0;border:1px solid rgba(74,222,128,0.42);}',
+      '.dd-bd-stat.neg{background:rgba(220,38,38,0.2);color:#fecaca;border:1px solid rgba(248,113,113,0.52);}',
+      '.dd-bd-imp{font-size:11.5px;color:#c4b5fd;background:rgba(88,28,135,0.24);border-left:2.5px solid #a855f7;padding:4px 7px;border-radius:4px;line-height:1.35;}',
+      '.dd-bd-mech{font-size:11.5px;color:#fef08a;background:rgba(146,64,14,0.24);border-left:2.5px solid #f59e0b;padding:4px 7px;border-radius:4px;line-height:1.38;}',
+      '@media (max-width:520px){.dd-reg-intel-block{padding:6px 8px;font-size:11px;}.dd-ri-pill,.dd-ri-set-pill{font-size:10.5px;}.dd-bd-modal-box{max-height:92vh;}.dd-bd-grid{grid-template-columns:1fr;padding:9px 10px;}}',
     ].join('');
     document.head.appendChild(st);
   }
@@ -16626,7 +16772,214 @@
         enhanceRegionCards(liveState, opts);
       });
     }
+    if (!grid._ddRegionModalBound) {
+      grid._ddRegionModalBound = true;
+      grid.addEventListener('click', function (ev) {
+        var bdBtn = ev.target && ev.target.closest ? ev.target.closest('[data-ri-boss-drops]') : null;
+        if (bdBtn) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          var curLang = ((root.G && root.G.lang === 'en') || (root.__DD_LANG__ === 'en') || (document.documentElement && /^en/i.test(document.documentElement.lang || ''))) ? 'en' : 'zh';
+          openRegionBossDropsModal(bdBtn.getAttribute('data-ri-boss-drops'), curLang);
+          return;
+        }
+        var stBtn = ev.target && ev.target.closest ? ev.target.closest('[data-ri-set-id]') : null;
+        if (stBtn) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          var curLang2 = ((root.G && root.G.lang === 'en') || (root.__DD_LANG__ === 'en') || (document.documentElement && /^en/i.test(document.documentElement.lang || ''))) ? 'en' : 'zh';
+          openRegionSetDetailModal(stBtn.getAttribute('data-ri-set-id'), curLang2);
+          return;
+        }
+      }, true);
+    }
     return updated;
+  }
+
+  var STAT_LABELS = {
+    dmgPct: ['伤害', 'DMG', '%'], maxHp: ['生命', 'HP', ''], maxHpPct: ['最大生命', 'Max HP', '%'],
+    acc: ['命中', 'ACC', ''], crit: ['暴击', 'CRIT', '%'], critDmg: ['爆伤', 'Crit DMG', '%'],
+    spd: ['速度', 'SPD', ''], dodge: ['闪避', 'DODGE', ''], prot: ['护甲', 'PROT', '%'],
+    armorPen: ['破甲', 'Armor Pen', '%'], reactDmgPct: ['反应伤害', 'Reaction DMG', '%'],
+    healPct: ['治疗效果', 'Heal', '%'], stressResist: ['抗压', 'Stress Res', '%'],
+    stressTakenPct: ['受压', 'Stress Taken', '%'], bleedDmg: ['流血', 'Bleed', ''],
+    blightDmg: ['枯萎', 'Blight', ''], burnDmg: ['灼烧', 'Burn', ''],
+    res_stun: ['晕抗', 'Stun Res', '%'], res_bleed: ['血抗', 'Bleed Res', '%'],
+    res_blight: ['毒抗', 'Blight Res', '%'], res_debuff: ['弱抗', 'Debuff Res', '%'],
+    res_move: ['移抗', 'Move Res', '%'], deathblowResist: ['死门抗性', 'Deathblow Res', '%'],
+    goldBonus: ['金币', 'Gold', '%'], virtueBonus: ['美德率', 'Virtue', '%']
+  };
+  var SLOT_LABELS = {
+    weapon_l: ['左手武器', 'Main-Hand'], weapon_r: ['右手武器', 'Off-Hand'],
+    hat: ['帽饰', 'Headwear'], clothes: ['上衣', 'Armor'], pants: ['下装', 'Greaves'],
+    shoes: ['战靴', 'Boots'], bracer: ['护腕', 'Bracers'],
+    acc_l: ['左饰', 'Left Ring'], acc_r: ['右饰', 'Right Amulet'], acc_c: ['核心圣物', 'Core Relic']
+  };
+
+  function formatBossDropCardHtml(item, en) {
+    var rCls = item.rarity === 'mythic' ? 'is-mythic' : 'is-legendary';
+    var rLbl = item.rarity === 'mythic' ? (en ? 'Mythic' : '神话') : (en ? 'Legendary' : '传说');
+    var slPair = SLOT_LABELS[item.slot];
+    var slLbl = slPair ? (en ? slPair[1] : slPair[0]) : (item.slotZh || item.slot || '');
+    var nm = en ? (item.en_name || item.name || item.id) : (item.name || item.en_name || item.id);
+    var stats = item.stats || {};
+    var statPills = Object.keys(stats).map(function (k) {
+      var v = Number(stats[k]);
+      if (!Number.isFinite(v) || v === 0) return '';
+      var meta = STAT_LABELS[k] || [k, k, ''];
+      var isNeg = (k === 'stressTakenPct') ? (v > 0) : (v < 0);
+      var sign = v > 0 ? '+' : '';
+      return '<span class="dd-bd-stat ' + (isNeg ? 'neg' : 'pos') + '">' + escHtml((en ? meta[1] : meta[0]) + ' ' + sign + v + meta[2]) + '</span>';
+    }).join('');
+    var impName = en ? (item.implicitEn || item.implicitZh || '') : (item.implicitZh || '');
+    var impDesc = en ? (item.implicitDescEn || item.implicitDesc || '') : (item.implicitDesc || '');
+    var impHtml = (impName || impDesc)
+      ? '<div class="dd-bd-imp"><b>' + escHtml(impName) + '</b>' + (impDesc ? (' · ' + escHtml(impDesc)) : '') + '</div>'
+      : '';
+    var bridge = root && root.DDMechUiBridge && typeof root.DDMechUiBridge.getGearMechMeta === 'function' ? root.DDMechUiBridge : null;
+    var gm = bridge ? bridge.getGearMechMeta(item) : null;
+    var mechHtml = '';
+    if (gm) {
+      var hk = en ? (gm.hookEn || gm.hook || 'Passive') : (gm.hookZh || gm.hook || '被动');
+      var mn = en ? (gm.nameEn || gm.name || '') : (gm.name || gm.nameEn || '');
+      var md = en ? (gm.descEn || gm.descZh || '') : (gm.descZh || gm.descEn || '');
+      mechHtml = '<div class="dd-bd-mech">⚡ [' + escHtml(hk) + '] <b>' + escHtml(mn) + '</b>: ' + escHtml(md) + '</div>';
+    }
+    var iconHtml = item.icon ? '<img class="dd-bd-icon" src="' + escHtml(item.icon) + '" alt="">' : '';
+    return (
+      '<div class="dd-bd-card ' + rCls + '">' +
+        '<div class="dd-bd-card-top">' +
+          iconHtml +
+          '<div style="min-width:0;flex:1;">' +
+            '<div class="dd-bd-name">' + escHtml(nm) + '</div>' +
+            '<div class="dd-bd-meta">' +
+              '<span class="dd-bd-tag ' + escHtml(item.rarity || 'legendary') + '">' + escHtml(rLbl) + '</span>' +
+              '<span class="dd-bd-tag slot">' + escHtml(slLbl) + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="dd-bd-stats">' + statPills + '</div>' +
+        impHtml +
+        mechHtml +
+      '</div>'
+    );
+  }
+
+  function closeBossDropsModal(modalId) {
+    if (typeof document === 'undefined') return;
+    var el = document.getElementById(modalId || 'ddRegionBossDropsModal');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+    if (root.__ddBdEscHandler) {
+      document.removeEventListener('keydown', root.__ddBdEscHandler);
+      root.__ddBdEscHandler = null;
+    }
+  }
+
+  function openRegionBossDropsModal(regionId, lang) {
+    if (typeof document === 'undefined') return false;
+    injectStyles();
+    closeBossDropsModal('ddRegionBossDropsModal');
+    closeBossDropsModal('ddRegionSetDetailModal');
+    var en = lang === 'en';
+    var regions = Array.isArray(root.DD_REGIONS) ? root.DD_REGIONS : [];
+    var reg = regions.find(function (r) { return r && r.id === regionId; }) || {};
+    var regName = en ? (reg.en_name || reg.zh_name || regionId) : (reg.zh_name || regionId);
+    var allItems = (Array.isArray(root.DD_EQUIPMENT) ? root.DD_EQUIPMENT : [])
+      .filter(function (e) { return e && e.region === regionId && e.dropSource === 'boss'; });
+    var mythCnt = allItems.filter(function (e) { return e.rarity === 'mythic'; }).length;
+    var legCnt = allItems.filter(function (e) { return e.rarity === 'legendary'; }).length;
+
+    var mask = document.createElement('div');
+    mask.id = 'ddRegionBossDropsModal';
+    mask.className = 'dd-bd-modal-mask';
+    mask.setAttribute('role', 'dialog');
+    mask.setAttribute('aria-modal', 'true');
+    mask.innerHTML =
+      '<div class="dd-bd-modal-box">' +
+        '<div class="dd-bd-modal-head">' +
+          '<div class="dd-bd-modal-title">👑 ' + escHtml(regName) + ' · ' + (en ? ('Boss Unique Drops (' + allItems.length + ')') : ('Boss 专属掉落 (' + allItems.length + ' 件)')) + '</div>' +
+          '<button type="button" class="dd-bd-close-btn" id="ddBdCloseBtn" aria-label="' + (en ? 'Close' : '关闭') + '"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg> ' + (en ? 'Close' : '关闭') + '</button>' +
+        '</div>' +
+        '<div class="dd-bd-filter-bar">' +
+          '<button type="button" class="dd-bd-fbtn active" data-bd-rarity="all">' + (en ? ('All (' + allItems.length + ')') : ('全部 (' + allItems.length + ')')) + '</button>' +
+          '<button type="button" class="dd-bd-fbtn" data-bd-rarity="mythic">' + (en ? ('Mythic (' + mythCnt + ')') : ('神话 (' + mythCnt + ')')) + '</button>' +
+          '<button type="button" class="dd-bd-fbtn" data-bd-rarity="legendary">' + (en ? ('Legendary (' + legCnt + ')') : ('传说 (' + legCnt + ')')) + '</button>' +
+        '</div>' +
+        '<div class="dd-bd-grid" id="ddBdGrid"></div>' +
+      '</div>';
+
+    document.body.appendChild(mask);
+
+    function renderGrid(rarityFilter) {
+      var grid = mask.querySelector('#ddBdGrid');
+      if (!grid) return;
+      var list = rarityFilter === 'all' ? allItems : allItems.filter(function (e) { return e.rarity === rarityFilter; });
+      grid.innerHTML = list.map(function (it) { return formatBossDropCardHtml(it, en); }).join('');
+    }
+    renderGrid('all');
+
+    mask.querySelectorAll('[data-bd-rarity]').forEach(function (btn) {
+      btn.onclick = function () {
+        mask.querySelectorAll('[data-bd-rarity]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        renderGrid(btn.getAttribute('data-bd-rarity') || 'all');
+      };
+    });
+    var closeBtn = mask.querySelector('#ddBdCloseBtn');
+    if (closeBtn) closeBtn.onclick = function () { closeBossDropsModal('ddRegionBossDropsModal'); };
+    mask.onclick = function (e) { if (e.target === mask) closeBossDropsModal('ddRegionBossDropsModal'); };
+    root.__ddBdEscHandler = function (e) {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        closeBossDropsModal('ddRegionBossDropsModal');
+      }
+    };
+    document.addEventListener('keydown', root.__ddBdEscHandler);
+    return true;
+  }
+
+  function openRegionSetDetailModal(setId, lang) {
+    if (typeof document === 'undefined' || !setId) return false;
+    injectStyles();
+    closeBossDropsModal('ddRegionBossDropsModal');
+    closeBossDropsModal('ddRegionSetDetailModal');
+    var en = lang === 'en';
+    var sets = Array.isArray(root.DD_SETS) ? root.DD_SETS : [];
+    var st = sets.find(function (s) { return s && s.id === setId; });
+    if (!st) return false;
+    var title = en ? (st.en || st.nameEn || st.zh || st.id) : (st.zh || st.en || st.id);
+    var regLbl = en ? (st.regionEn || st.region || '') : (st.regionZh || '');
+    var desc = en ? (st.descEn || st.desc || '') : (st.desc || '');
+    var bridge = root && root.DDMechUiBridge && typeof root.DDMechUiBridge.renderSetOrRelicMechHtml === 'function' ? root.DDMechUiBridge : null;
+    var mechHtml = bridge ? bridge.renderSetOrRelicMechHtml(st.id, null) : '';
+
+    var mask = document.createElement('div');
+    mask.id = 'ddRegionSetDetailModal';
+    mask.className = 'dd-bd-modal-mask';
+    mask.setAttribute('role', 'dialog');
+    mask.setAttribute('aria-modal', 'true');
+    mask.innerHTML =
+      '<div class="dd-bd-modal-box" style="max-width:560px;">' +
+        '<div class="dd-bd-modal-head">' +
+          '<div class="dd-bd-modal-title">🎁 ' + escHtml(title) + (regLbl ? (' · ' + escHtml(regLbl)) : '') + '</div>' +
+          '<button type="button" class="dd-bd-close-btn" id="ddSetCloseBtn" aria-label="' + (en ? 'Close' : '关闭') + '"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg> ' + (en ? 'Close' : '关闭') + '</button>' +
+        '</div>' +
+        '<div style="padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;">' +
+          '<div style="font-size:12.5px;line-height:1.55;color:#efe8ff;background:rgba(36,27,58,0.92);border:1px solid rgba(212,175,92,0.45);border-radius:10px;padding:10px 12px;">' + escHtml(desc) + '</div>' +
+          (mechHtml ? ('<div>' + mechHtml + '</div>') : '') +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(mask);
+    var closeBtn = mask.querySelector('#ddSetCloseBtn');
+    if (closeBtn) closeBtn.onclick = function () { closeBossDropsModal('ddRegionSetDetailModal'); };
+    mask.onclick = function (e) { if (e.target === mask) closeBossDropsModal('ddRegionSetDetailModal'); };
+    root.__ddBdEscHandler = function (e) {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        closeBossDropsModal('ddRegionSetDetailModal');
+      }
+    };
+    document.addEventListener('keydown', root.__ddBdEscHandler);
+    return true;
   }
 
   var api = {
@@ -16637,6 +16990,9 @@
     computeRegionIntel: computeRegionIntel,
     buildRegionIntelHtml: buildRegionIntelHtml,
     enhanceRegionCards: enhanceRegionCards,
+    openRegionBossDropsModal: openRegionBossDropsModal,
+    openRegionSetDetailModal: openRegionSetDetailModal,
+    formatBossDropCardHtml: formatBossDropCardHtml,
   };
 
   root.DDRegionCardIntel = api;
@@ -16644,6 +17000,8 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 
 /* === MODULE: dd_rpg/dd_hamlet_facility_preview.js === */
 /* M5_R63: Hamlet Facility Next-Level Preview, Resource Shortage Readout & 44px Touch Upgrade Enhancement
@@ -16871,6 +17229,8 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 
 /* === MODULE: dd_rpg/dd_party_synergy_and_rank_bar.js === */
 /* M5_R64: Party Formation Fit, Affiliation Aura Breakdown & One-Tap Optimal Rank Auto-Sort Bar
@@ -17189,6 +17549,8 @@
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_hero_path_delta_and_party_strip.js === */
 /* M5_R65: Hero Path Party Quick-Switch Strip & Live Stat-Delta Comparison Chips
  * Enriches #campHeroPathsSection rendered by renderCampHeroPathsSection():
@@ -17286,9 +17648,9 @@
         rank: p + 1,
         uid: h.uid,
         id: h.id,
-        name: ((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') ? (h.en_name || h.zh_name || h.id) : (h.zh_name || h.id)),
+        name: ((typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) || (g && g.lang === 'en') ? (h.en_name || h.zh_name || h.id) : (h.zh_name || h.id)),
         pathId: pathObj.id,
-        pathName: pathObj.zh || pathObj.id,
+        pathName: ((typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) || (g && g.lang === 'en') ? (pathObj.en || pathObj.zh || pathObj.id) : (pathObj.zh || pathObj.id)),
         pathIcon: pathObj.icon || '🧭',
         isSpecialized: isSpecialized,
         isSelected: h.uid === selectedUid,
@@ -17463,6 +17825,8 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 
 /* === MODULE: dd_rpg/dd_campfire_triage_advisor.js === */
 /* M5_R66: Dungeon Campfire Squad Triage Strip & One-Tap Smart Camp Plan
@@ -17712,6 +18076,8 @@
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_blacksmith_reforge_diff.js === */
 /* M5_R67: Blacksmith Affix Reforge Before/After Diff Strip, Affordable Rolls Counter & 44px Lock Pills
  * Enriches the 'reforge' sub-tab inside renderBlacksmith():
@@ -17956,6 +18322,8 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 
 /* === MODULE: dd_rpg/dd_prep_ward_polish.js === */
 /* M5_R68: Sanitarium One-Tap Squad Resistance Tonic (+12% RES),
@@ -18298,6 +18666,8 @@
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_codex_browser.js === */
 /* M5_R69: Interactive 4-Tab Codex Browser (Terms / Equipment Sets / Class Relics / Boss Compendium)
  * Upgrades #glossaryModal (#tabCodex / #btnGlossaryHamlet) with:
@@ -18436,11 +18806,33 @@
       };
     });
 
+    var rawEq = Array.isArray(s.DD_EQUIPMENT) ? s.DD_EQUIPMENT : (Array.isArray(root.DD_EQUIPMENT) ? root.DD_EQUIPMENT : []);
+    var gBridge = root && root.DDMechUiBridge && typeof root.DDMechUiBridge.getGearMechMeta === 'function' ? root.DDMechUiBridge : null;
+    var bossDrops = rawEq.filter(function (e) { return e && e.dropSource === 'boss'; }).map(function (it) {
+      var rNm = (it.region && regionMap[it.region]) ? regionMap[it.region] : (en ? (it.regionEn || it.region || '') : (it.regionZh || it.region || ''));
+      var rTag = it.rarity === 'mythic' ? (en ? 'Mythic' : '神话') : (en ? 'Legendary' : '传说');
+      var statsTxt = Object.keys(it.stats || {}).map(function (k) {
+        var v = it.stats[k];
+        return k + (v > 0 ? '+' : '') + v;
+      }).join(' · ');
+      var impTxt = en ? ((it.implicitEn || '') + (it.implicitDescEn ? (': ' + it.implicitDescEn) : '')) : ((it.implicitZh || '') + (it.implicitDesc ? ('：' + it.implicitDesc) : ''));
+      var gm = gBridge ? gBridge.getGearMechMeta(it) : null;
+      var mechTxt = gm ? ('⚡ [' + (en ? (gm.hookEn || gm.hook) : (gm.hookZh || gm.hook)) + '] ' + (en ? (gm.nameEn || gm.name) : (gm.name || gm.nameEn)) + ': ' + (en ? (gm.descEn || gm.descZh) : (gm.descZh || gm.descEn))) : '';
+      return {
+        id: it.id || '',
+        region: it.region || '',
+        title: en ? (it.en_name || it.name || it.id) : (it.name || it.en_name || it.id),
+        desc: [statsTxt, impTxt, mechTxt].filter(Boolean).join(' | '),
+        tags: [rTag, rNm, en ? (it.slot || '') : (it.slotZh || it.slot || '')].filter(Boolean),
+      };
+    });
+
     return {
       terms: terms,
       sets: sets,
       relics: relics,
       bosses: bosses,
+      bossDrops: bossDrops,
     };
   }
 
@@ -18493,6 +18885,7 @@
       { id: 'sets', label: (en ? '🛡️ Sets' : '🛡️ 套装') + ' (' + data.sets.length + ')' },
       { id: 'relics', label: (en ? '👑 Relics' : '👑 圣物') + ' (' + data.relics.length + ')' },
       { id: 'bosses', label: (en ? '👹 Bosses' : '👹 首领') + ' (' + data.bosses.length + ')' },
+      { id: 'bossDrops', label: (en ? '💎 Boss Drops' : '💎 Boss掉落') + ' (' + (data.bossDrops ? data.bossDrops.length : 0) + ')' },
     ];
     var list = data[activeTab] || data.terms || [];
     var limit = (activeTab === 'bosses' && !normStr(query)) ? 30 : 80;
@@ -18580,6 +18973,7 @@
       DD_CLASS_RELIC_BY_HERO: root.DD_CLASS_RELIC_BY_HERO,
       DD_MONSTERS: root.DD_MONSTERS,
       DD_REGIONS: root.DD_REGIONS,
+      DD_EQUIPMENT: root.DD_EQUIPMENT,
     });
 
     bodyEl.innerHTML = buildCodexShellHtml(data, _activeTab, _query, resolvedLang);
@@ -18589,7 +18983,7 @@
       var cntEl = document.getElementById('ddCodexCount');
       if (!listEl) return;
       var list = data[_activeTab] || data.terms || [];
-      var limit = (_activeTab === 'bosses' && !normStr(_query)) ? 30 : 80;
+      var limit = (_activeTab === 'bossDrops') ? 140 : ((_activeTab === 'bosses' && !normStr(_query)) ? 30 : 80);
       var filtered = filterCodexItems(list, _query, limit);
       listEl.innerHTML = buildCodexListHtml(filtered, resolvedLang);
       if (cntEl) {
@@ -18676,6 +19070,8 @@
     }
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 
 /* === MODULE: dd_rpg/dd_stagecoach_recruit_advisor.js === */
 /* Overload Chibi-Dungeon — M5_R70 Stagecoach Recruit Advisor
@@ -19279,6 +19675,8 @@
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_stairs_and_peddler_advisor.js === */
 /* Overload Chibi-Dungeon — M5_R71 Abyss Stairs Risk Advisor & Peddler Stock Bar
  * Pure-data descent readiness assessment (Safe / Caution / Extract) + 1-tap stair ration heal + peddler live inventory shortage bar.
@@ -19677,6 +20075,8 @@
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_corridor_hazard_intel.js === */
 /* Overload Chibi-Dungeon — M5_R72 Corridor Hazard & Track Intel
  * Pure-data consequence previews for Collapsed Rubble (obstacle), Floor Trap (trap), and Corridor Track progress pill.
@@ -19972,6 +20372,8 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 
 /* === MODULE: dd_rpg/dd_combat_tactical_preview.js === */
 /* M5_R76: Real-Time Skill Tactical Preview Bar + Post-Defeat Build Diagnostic Advisor (Standalone Additive Module) */
@@ -20400,6 +20802,8 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_victory_mvp_summary.js === */
 /* M5_R77: Victory Battle Telemetry & MVP Summary Card (Standalone Additive UI Module) */
 (function (global) {
@@ -20415,6 +20819,8 @@
     deathsDoor: 0,
     virtues: 0,
     afflictions: 0,
+    breaks: 0,
+    setProcs: 0,
     actorHits: Object.create(null)
   };
   var lastAttackerName = '';
@@ -20427,6 +20833,8 @@
     stats.deathsDoor = 0;
     stats.virtues = 0;
     stats.afflictions = 0;
+    stats.breaks = 0;
+    stats.setProcs = 0;
     stats.actorHits = Object.create(null);
     lastAttackerName = '';
   }
@@ -20488,6 +20896,15 @@
       if (ev && ev.isVirtue) stats.virtues++;
       else stats.afflictions++;
     });
+    global.DDEvents.on('combat:enemy_break', function () {
+      stats.breaks++;
+      if (lastAttackerName) {
+        stats.actorHits[lastAttackerName] = (stats.actorHits[lastAttackerName] || 0) + 3;
+      }
+    });
+    global.DDEvents.on('combat:set_proc', function () {
+      stats.setProcs++;
+    });
     global.DDEvents.on('combat:walk', function () {
       // Reset telemetry cleanly when transitioning to next corridor room
       if (stats.hits > 0 || stats.kills > 0) resetStats();
@@ -20512,7 +20929,7 @@
       mvpName = resolveUnitName(firstAlive);
     }
     var grade = 'A';
-    if ((s.deathsDoor || 0) === 0 && (s.afflictions || 0) === 0 && ((s.crits || 0) >= 2 || (s.kills || 0) >= 2)) {
+    if ((s.deathsDoor || 0) === 0 && (s.afflictions || 0) === 0 && ((s.crits || 0) >= 2 || (s.kills || 0) >= 2 || (s.breaks || 0) >= 1)) {
       grade = 'S';
     } else if ((s.deathsDoor || 0) >= 2 || (s.afflictions || 0) >= 2) {
       grade = 'B';
@@ -20524,7 +20941,9 @@
       crits: s.crits || 0,
       kills: s.kills || 0,
       heals: s.heals || 0,
-      deathsDoor: s.deathsDoor || 0
+      deathsDoor: s.deathsDoor || 0,
+      breaks: s.breaks || 0,
+      setProcs: s.setProcs || 0
     };
   }
 
@@ -20600,6 +21019,8 @@
         '<span class="dd-vmvp-pill">💥 ' + (en ? 'Crits ' : '暴击 ') + sum.crits + '</span>' +
         '<span class="dd-vmvp-pill">☠️ ' + (en ? 'Kills ' : '击杀 ') + sum.kills + '</span>' +
         '<span class="dd-vmvp-pill">💚 ' + (en ? 'Heals ' : '治疗 ') + sum.heals + '</span>' +
+        (sum.breaks > 0 ? ('<span class="dd-vmvp-pill">🛡️ ' + (en ? 'Breaks ' : '破防 ') + sum.breaks + '</span>') : '') +
+        (sum.setProcs > 0 ? ('<span class="dd-vmvp-pill">✨ ' + (en ? 'Set Procs ' : '套装触发 ') + sum.setProcs + '</span>') : '') +
         (sum.deathsDoor > 0 ? ('<span class="dd-vmvp-pill">🕯️ ' + (en ? 'DD Saves ' : '死门抢救 ') + sum.deathsDoor + '</span>') : '') +
       '</div>' + (function () { var n = computeNextStepNudge(null, en); return n ? ('<div class="dd-vmvp-nudge">' + n + '</div>') : ''; })();
     var bodyWrap = host.querySelector('.prop-card-body');
@@ -20632,6 +21053,8 @@
   global.DDVictoryMvpSummary = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 
 /* === MODULE: dd_rpg/dd_embark_readiness_banner.js === */
 /* M5_R78: Hamlet Pre-Embark Squad Readiness & Elemental Coverage Strip (Standalone Additive Module) */
@@ -20801,6 +21224,8 @@
   global.DDEmbarkReadinessBanner = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 
 /* === MODULE: dd_rpg/dd_torch_tier_intel.js === */
 /* M5_R79: Dungeon Torch Light-Tier Real-Time Modifiers & Threshold Popover (Standalone Additive Module) */
@@ -21042,6 +21467,8 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_sanctuary_evo_advisor.js === */
 /* M5_R80: Sanctuary Evolution Progress & Squad Unspent-Evo Advisor (Standalone Additive Module) */
 (function (global) {
@@ -21209,6 +21636,8 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_gear_compare_delta.js === */
 /* M5_R81: Blacksmith Selected-Hero Gear Gap & Vault Item Delta Comparator (Standalone Additive Module) */
 (function (global) {
@@ -21217,14 +21646,20 @@
   global.__DD_GEAR_COMPARE_DELTA_V1__ = true;
 
   var STAT_META = [
+    { key: 'maxHp', zh: '生命', en: 'HP' },
+    { key: 'dmgPct', zh: '伤害%', en: 'DMG%' },
+    { key: 'crit', zh: '暴击', en: 'CRIT' },
+    { key: 'acc', zh: '命中', en: 'ACC' },
+    { key: 'dodge', zh: '闪避', en: 'DODGE' },
+    { key: 'prot', zh: '护甲', en: 'PROT' },
+    { key: 'spd', zh: '速度', en: 'SPD' },
+    { key: 'reactDmgPct', zh: '反应%', en: 'React%' },
+    { key: 'healPct', zh: '治疗%', en: 'Heal%' },
+    { key: 'stressResist', zh: '抗压', en: 'StrRes' },
+    { key: 'lifesteal', zh: '吸血', en: 'Leech' },
     { key: 'atk', zh: '攻', en: 'ATK' },
     { key: 'hp', zh: '血', en: 'HP' },
-    { key: 'def', zh: '防', en: 'DEF' },
-    { key: 'prot', zh: '护', en: 'PROT' },
-    { key: 'spd', zh: '速', en: 'SPD' },
-    { key: 'crit', zh: '暴', en: 'CRIT' },
-    { key: 'acc', zh: '准', en: 'ACC' },
-    { key: 'dodge', zh: '闪', en: 'DODGE' }
+    { key: 'def', zh: '防', en: 'DEF' }
   ];
 
   var SLOT_ZH = {
@@ -21242,6 +21677,7 @@
 
   function isEn() {
     try {
+      if (global.DDI18n && typeof global.DDI18n.getLang === 'function') return /^en/i.test(String(global.DDI18n.getLang() || ''));
       if (global.G && global.G.lang) return String(global.G.lang).toLowerCase().indexOf('en') === 0;
       if (typeof global.DD_LANG === 'string') return /^en/i.test(global.DD_LANG);
       if (typeof global.__DD_LANG === 'string') return /^en/i.test(global.__DD_LANG);
@@ -21298,12 +21734,86 @@
         });
       }
     }
-    return { isUpgrade: score > 0, emptySlot: false, deltas: deltas.slice(0, 3) };
+    return { isUpgrade: score > 0, emptySlot: false, deltas: deltas.slice(0, 4) };
   }
+
+  function computeSetProgressDelta(candidate, hero, cmpSlot, eqById, setsById, en) {
+    if (!candidate || !hero || !hero.equipment) return { html: '', text: '', activatesTier: 0 };
+    var eqMap = hero.equipment;
+    var resolveItem = function (eid) {
+      if (!eid) return null;
+      if (typeof eid === 'object') return eid;
+      return (eqById && eqById[eid]) || (global.DD_EQUIP_BY_ID && global.DD_EQUIP_BY_ID[eid]) || null;
+    };
+    var resolveSetName = function (sid, fallbackIt) {
+      var sObj = (setsById && setsById[sid]) || (global.DD_SET_BY_ID && global.DD_SET_BY_ID[sid]) || null;
+      if (sObj) return en ? (sObj.en || sObj.nameEn || sObj.zh || sid) : (sObj.zh || sObj.name || sid);
+      if (fallbackIt) return en ? (fallbackIt.infusedSetEn || fallbackIt.setEn || fallbackIt.setZh || sid) : (fallbackIt.infusedSetZh || fallbackIt.setZh || sid);
+      return sid;
+    };
+    var candSetId = candidate.infusedSetId || candidate.setId || null;
+    var curIt = cmpSlot ? resolveItem(eqMap[cmpSlot]) : null;
+    var curSetId = curIt ? (curIt.infusedSetId || curIt.setId || null) : null;
+    var parts = [];
+    var activatesTier = 0;
+    if (candSetId && candSetId !== curSetId) {
+      var beforeCnt = 0;
+      Object.keys(eqMap).forEach(function (sl) {
+        if (sl === cmpSlot) return;
+        var it = resolveItem(eqMap[sl]);
+        if (it && (it.infusedSetId || it.setId) === candSetId) beforeCnt++;
+      });
+      var afterCnt = beforeCnt + 1;
+      var sName = resolveSetName(candSetId, candidate);
+      var targetTier = afterCnt <= 2 ? 2 : (afterCnt <= 4 ? 4 : 6);
+      if (afterCnt === 2 || afterCnt === 4 || afterCnt === 6) {
+        activatesTier = afterCnt;
+        var tierTag = afterCnt === 6 ? (en ? 'ULTIMATE ACTIVE!' : '终极质变激活！') : (afterCnt === 4 ? (en ? 'CORE PROC ACTIVE!' : '核心机制激活！') : (en ? 'ACTIVE!' : '激活！'));
+        parts.push({ cls: 'is-up', txt: '★ ' + sName + ' ' + beforeCnt + '/' + targetTier + ' → ' + afterCnt + '/' + targetTier + ' ' + tierTag });
+      } else if (afterCnt < 6) {
+        parts.push({ cls: 'is-mid', txt: '🎁 ' + sName + ' ' + beforeCnt + '/' + targetTier + ' → ' + afterCnt + '/' + targetTier });
+      }
+    }
+    if (curSetId && curSetId !== candSetId) {
+      var cBefore = 0;
+      Object.keys(eqMap).forEach(function (sl) {
+        var it = resolveItem(eqMap[sl]);
+        if (it && (it.infusedSetId || it.setId) === curSetId) cBefore++;
+      });
+      var cAfter = Math.max(0, cBefore - 1);
+      if (cBefore === 2 || cBefore === 4 || cBefore === 6) {
+        var lostName = resolveSetName(curSetId, curIt);
+        parts.push({ cls: 'is-down', txt: '▼ ' + lostName + ' ' + cBefore + '/' + cBefore + ' → ' + cAfter + '/' + cBefore });
+      }
+    }
+    var html = parts.map(function (p) {
+      var col = p.cls === 'is-up' ? '#fde047' : (p.cls === 'is-down' ? '#fda4af' : '#a5f3fc');
+      return '<span style="color:' + col + ';font-weight:800;">' + p.txt + '</span>';
+    }).join(' · ');
+    return { html: html, text: parts.map(function (p) { return p.txt; }).join(' · '), activatesTier: activatesTier };
+  }
+
+  function compareItemsWithSet(candidate, hero, cmpSlot, eqById, setsById, forceEn) {
+    var en = typeof forceEn === 'boolean' ? forceEn : isEn();
+    var eqMap = (hero && hero.equipment) ? hero.equipment : {};
+    var curRaw = cmpSlot ? eqMap[cmpSlot] : null;
+    var curIt = (curRaw && typeof curRaw === 'object') ? curRaw : ((curRaw && eqById && eqById[curRaw]) || (curRaw && global.DD_EQUIP_BY_ID && global.DD_EQUIP_BY_ID[curRaw]) || null);
+    var statRes = compareItems(candidate, curIt, en);
+    var setRes = computeSetProgressDelta(candidate, hero, cmpSlot, eqById, setsById, en);
+    return {
+      isUpgrade: statRes.isUpgrade || setRes.activatesTier > 0,
+      emptySlot: statRes.emptySlot,
+      deltas: statRes.deltas,
+      setDeltaHtml: setRes.html,
+      setDeltaText: setRes.text,
+      activatesTier: setRes.activatesTier
+    };
+  }
+
 
   function analyzeHeroGear(heroObj, en) {
     if (!heroObj || typeof heroObj !== 'object') {
-      return { filled: 0, totalSlots: 10, lowestEnhanceSlot: null, emptySlots: [] };
+      return { heroName: en ? 'Party Hero' : '出征英雄', filled: 0, totalSlots: 10, lowestEnhanceSlot: null, emptySlots: [] };
     }
     var eq = heroObj.equipment && typeof heroObj.equipment === 'object' ? heroObj.equipment : {};
     var keys = Object.keys(eq);
@@ -21384,11 +21894,12 @@
       anchor.parentNode.insertBefore(bar, anchor.nextSibling);
     }
     var pills = [];
+    var safeHeroName = info.heroName || (en ? 'Party Hero' : '出征英雄');
     pills.push({
       cls: info.filled >= 6 ? 'is-up' : 'is-info',
       txt: en
-        ? ('🛡️ ' + info.heroName + ': ' + info.filled + '/' + info.totalSlots + ' Slots')
-        : ('🛡️ ' + info.heroName + ' · 已穿 ' + info.filled + '/' + info.totalSlots + ' 槽')
+        ? ('🛡️ ' + safeHeroName + ' · Equipped ' + info.filled + '/' + info.totalSlots + ' Slots')
+        : ('🛡️ ' + safeHeroName + ' · 已穿 ' + info.filled + '/' + info.totalSlots + ' 槽')
     });
     if (info.emptySlots.length > 0) {
       pills.push({
@@ -21442,12 +21953,16 @@
   var api = {
     version: 'm5_r81_v1',
     compareItems: compareItems,
+    computeSetProgressDelta: computeSetProgressDelta,
+    compareItemsWithSet: compareItemsWithSet,
     analyzeHeroGear: analyzeHeroGear,
     renderBlacksmithDeltaBar: renderBlacksmithDeltaBar
   };
   global.DDGearCompareDelta = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 
 /* === MODULE: dd_rpg/dd_m5_r93_mobile_subtraction.js === */
 /* M5_B07D_R93: Mobile First-Screen Subtraction & First-3-Minutes Clean UX
@@ -21625,6 +22140,8 @@
 
   window.DDM5R93MobileSubtraction = { apply: applyMobileSubtraction };
 })();
+
+;
 
 /* === MODULE: dd_rpg/dd_abyss_prestige.js === */
 /* M5_R42: Abyssal Uncapped Resource Sink & Post-Champion-3 Prestige Soft-Reset Legacy Talents */
@@ -22337,6 +22854,8 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_changelog_and_funnel.js === */
 /* M5_R43 + M6_B18_R181: Bilingual Version Changelog Modal & 100% Local Anonymous Funnel Stats Panel */
 (function (global) {
@@ -22829,6 +23348,8 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
 /* === MODULE: dd_rpg/dd_audio_keyboard_ux.js === */
 /* M5_R44: Procedural WebAudio Combat Layering & Keyboard Shortcut Accessibility UX */
 (function (global) {
@@ -23111,3 +23632,5 @@
   global.DDAudioKeyboardUX = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;

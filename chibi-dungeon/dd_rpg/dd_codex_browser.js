@@ -135,11 +135,33 @@
       };
     });
 
+    var rawEq = Array.isArray(s.DD_EQUIPMENT) ? s.DD_EQUIPMENT : (Array.isArray(root.DD_EQUIPMENT) ? root.DD_EQUIPMENT : []);
+    var gBridge = root && root.DDMechUiBridge && typeof root.DDMechUiBridge.getGearMechMeta === 'function' ? root.DDMechUiBridge : null;
+    var bossDrops = rawEq.filter(function (e) { return e && e.dropSource === 'boss'; }).map(function (it) {
+      var rNm = (it.region && regionMap[it.region]) ? regionMap[it.region] : (en ? (it.regionEn || it.region || '') : (it.regionZh || it.region || ''));
+      var rTag = it.rarity === 'mythic' ? (en ? 'Mythic' : '神话') : (en ? 'Legendary' : '传说');
+      var statsTxt = Object.keys(it.stats || {}).map(function (k) {
+        var v = it.stats[k];
+        return k + (v > 0 ? '+' : '') + v;
+      }).join(' · ');
+      var impTxt = en ? ((it.implicitEn || '') + (it.implicitDescEn ? (': ' + it.implicitDescEn) : '')) : ((it.implicitZh || '') + (it.implicitDesc ? ('：' + it.implicitDesc) : ''));
+      var gm = gBridge ? gBridge.getGearMechMeta(it) : null;
+      var mechTxt = gm ? ('⚡ [' + (en ? (gm.hookEn || gm.hook) : (gm.hookZh || gm.hook)) + '] ' + (en ? (gm.nameEn || gm.name) : (gm.name || gm.nameEn)) + ': ' + (en ? (gm.descEn || gm.descZh) : (gm.descZh || gm.descEn))) : '';
+      return {
+        id: it.id || '',
+        region: it.region || '',
+        title: en ? (it.en_name || it.name || it.id) : (it.name || it.en_name || it.id),
+        desc: [statsTxt, impTxt, mechTxt].filter(Boolean).join(' | '),
+        tags: [rTag, rNm, en ? (it.slot || '') : (it.slotZh || it.slot || '')].filter(Boolean),
+      };
+    });
+
     return {
       terms: terms,
       sets: sets,
       relics: relics,
       bosses: bosses,
+      bossDrops: bossDrops,
     };
   }
 
@@ -192,6 +214,7 @@
       { id: 'sets', label: (en ? '🛡️ Sets' : '🛡️ 套装') + ' (' + data.sets.length + ')' },
       { id: 'relics', label: (en ? '👑 Relics' : '👑 圣物') + ' (' + data.relics.length + ')' },
       { id: 'bosses', label: (en ? '👹 Bosses' : '👹 首领') + ' (' + data.bosses.length + ')' },
+      { id: 'bossDrops', label: (en ? '💎 Boss Drops' : '💎 Boss掉落') + ' (' + (data.bossDrops ? data.bossDrops.length : 0) + ')' },
     ];
     var list = data[activeTab] || data.terms || [];
     var limit = (activeTab === 'bosses' && !normStr(query)) ? 30 : 80;
@@ -279,6 +302,7 @@
       DD_CLASS_RELIC_BY_HERO: root.DD_CLASS_RELIC_BY_HERO,
       DD_MONSTERS: root.DD_MONSTERS,
       DD_REGIONS: root.DD_REGIONS,
+      DD_EQUIPMENT: root.DD_EQUIPMENT,
     });
 
     bodyEl.innerHTML = buildCodexShellHtml(data, _activeTab, _query, resolvedLang);
@@ -288,7 +312,7 @@
       var cntEl = document.getElementById('ddCodexCount');
       if (!listEl) return;
       var list = data[_activeTab] || data.terms || [];
-      var limit = (_activeTab === 'bosses' && !normStr(_query)) ? 30 : 80;
+      var limit = (_activeTab === 'bossDrops') ? 140 : ((_activeTab === 'bosses' && !normStr(_query)) ? 30 : 80);
       var filtered = filterCodexItems(list, _query, limit);
       listEl.innerHTML = buildCodexListHtml(filtered, resolvedLang);
       if (cntEl) {

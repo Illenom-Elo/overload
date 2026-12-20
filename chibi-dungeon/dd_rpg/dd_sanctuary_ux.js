@@ -2757,7 +2757,7 @@
       ? '推荐走「6件镇锻+2秘法注魂+2职业圣物」混搭天花板路线'
       : (bestRoute === 'rainbow_mythic'
         ? '推荐走「多区域神话散件」路线，叠满不同区域原生基底机制'
-        : '推荐走「8件区域镇锻套装」路线，稳步强化至+3/+5里程碑');
+        : '推荐走「2+4/6件区域混搭套装」路线，稳步强化至+3/+5里程碑');
     var nextStep = recommendNextGearUpgradeStep(hero, global.G && global.G.vault, false);
     var tipZh = baseTipZh + (nextStep && nextStep.textZh ? (' · 下一步：' + nextStep.textZh) : '');
     return {

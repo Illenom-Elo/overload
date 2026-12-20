@@ -36,7 +36,7 @@
       srcElite: '⭐ 精英掉落（每区15件）',
       srcNormal: '🗡️ 小怪掉落（每区15件）',
       activeSetsPrefix: '✨ 已激活套装：',
-      noActiveSets: '尚未激活套装（同套装穿戴 2 / 4 / 6 / 8 件触发元素反应与属性加成）',
+      noActiveSets: '尚未激活套装（同套装穿戴 2 / 4 / 6 件触发元素反应与属性加成）',
       unequip: '卸下',
       equipTo: nm => `装备给 ${nm}`,
       noVaultItems: '仓库暂无符合筛选的装备，可前往远征掉落或在铁匠铺锻造获取。',
@@ -69,7 +69,7 @@
         ['火把光照（Torchlight 0–100）', '每走一格走廊基础消耗约 4 点光照（随区域与迷雾浮动，进入新房间消耗 4 点）。光照高时我方更安全、侦查率高；光照低（昏暗/幽影/永夜）时敌方更凶猛，但掉落与暴击更高（GLM 狐狸享有低亮额外加成）。点击顶部火把或按 T 可 +25 光照。'],
         ['压力 / 决心 / 死门（Stress & Death\'s Door）', '英雄压力满 100 时触发决心检定（美德增益或折磨减益），达 200 触发心脏病。生命归 0 时不会立刻阵亡，而是进入「死门」状态，再次受击才会进行致死检定。'],
         ['48 种元素反应（Elemental Reactions）', '完整继承《无限超载》8 元素体系（灼烧/冻结/感电/剧毒/流血/破甲/衰变/虚空）。敌方同时附着 2 种或 3 种元素时立即引爆双元素/三元素共鸣反应，造成巨额伤害或强力控制。'],
-        ['10 格装备、2/4/6/8 镇锻套装与职业圣物', '每位英雄可佩戴主副手/防具/饰品共 10 格装备（帽子与武器专注命中/伤害，不提供暴击率；暴击由护腕、饰品、套装与职业圣物提供）。怪物掉落装备作为淬炼强化素材；城镇铁匠铺可定向锻造区域 2/4/6/8 套装与职业先祖圣物，并支持锁词条洗练。'],
+        ['10 格装备、2/4/6 区域套装与职业圣物', '每位英雄可佩戴主副手/防具/饰品共 10 格装备（帽子与武器专注命中/伤害，不提供暴击率；暴击由护腕、饰品、套装与职业圣物提供）。怪物掉落装备作为淬炼强化素材；城镇铁匠铺可定向锻造区域 2/4/6 套装与职业先祖圣物，并支持锁词条洗练。'],
         ['走廊走格子（奇物 / 陷阱 / 瓦砾 / 扎营）', '通过键盘 A/D、底部步进条或地牢地图在房间与动态长度走廊（2–6 格）间移动。遇到奇物可用圣水/药草安全净化，遇到瓦砾可用铁铲无伤清除，篝火房间可大幅回血减压。'],
         ['驿站马车（Stagecoach）', '参考暗黑地牢每周机制：马车每周随机带来 5 位冒险者，招募后编入 4 人小队即可出征；通关或点击「刷新马车」将推进一周并迎来新一批来客。'],
       ],
@@ -106,7 +106,7 @@
       srcElite: '⭐ Elite Drops (15/Region)',
       srcNormal: '🗡️ Normal Drops (15/Region)',
       activeSetsPrefix: '✨ Active Sets: ',
-      noActiveSets: 'No set bonus yet (equip 2 / 4 / 6 / 8 pieces from the same set for big bonuses).',
+      noActiveSets: 'No set bonus yet (equip 2 / 4 / 6 pieces from the same set for big bonuses).',
       unequip: 'Unequip',
       equipTo: nm => `Equip on ${nm}`,
       noVaultItems: 'No matching gear in vault. Explore dungeons or craft at the Forge.',
@@ -139,7 +139,7 @@
         ['Torchlight (0–100)', 'Walking each corridor tile drains ~4 Torch (varies by region/fog; entering a room drains 4). High light keeps combat safer; low light boosts enemy danger but increases loot & crits (GLM Fox gains low-light bonus). Tap Torch or press T for +25 light.'],
         ['Stress, Resolve & Death\'s Door', 'At 100 Stress a hero triggers a Resolve Test (Virtue or Affliction); 200 Stress causes a Heart Attack. Reaching 0 HP enters Death\'s Door instead of instant death until a Deathblow check fails.'],
         ['48 Elemental Reactions', 'Preserves all 48 Overload reactions across 8 elements (Burn, Freeze, Shock, Poison, Bleed, Sunder, Curse, Void). Combining 2 or 3 elements on a target triggers explosive Dual/Triple Resonances.'],
-        ['10-Slot Gear, Crafted Sets & 12 Slot Aspects', 'Each hero equips 10 slots. Monster drops fuel +0→+5 Enhancement, while the Blacksmith Workbench crafts 2/4/6/8 regional sets and Class Relics with locked-stat Reforging and 12 slot-exclusive unique Aspects.'],
+        ['10-Slot Gear, Crafted Sets & 12 Slot Aspects', 'Each hero equips 10 slots. Monster drops fuel +0→+5 Enhancement, while the Blacksmith Workbench crafts 2/4/6 regional sets and Class Relics with locked-stat Reforging and 12 slot-exclusive unique Aspects.'],
         ['Corridor Grid Walking (Curios / Traps / Obstacles)', 'Move tile-by-tile across variable-length corridors (2–6 tiles) between rooms using A/D, the corridor bar, or the Grid Map. Use Holy Water/Herbs to purify Curios and Shovels to clear Obstacles safely.'],
         ['Weekly Stagecoach', 'Just like Darkest Dungeon, 5 random recruits arrive at the Stagecoach each week. Hire heroes into your roster and advance the week or clear a Boss to refresh arrivals.'],
       ],
@@ -435,9 +435,11 @@
       hero.resolveState = DDSystems.rollResolveCheck(hero, res.virtue || 25);
       if (hero.resolveState) {
         if (hero.resolveState.type === 'virtue') hero.stress = 45;
+        const _rHeroNm = isEn() ? (hero.en_name || hero.zh_name) : hero.zh_name;
+        const _rStNm = isEn() ? (hero.resolveState.en || hero.resolveState.zh) : hero.resolveState.zh;
         addExpLog(hero.resolveState.type === 'virtue'
-          ? `✨ ${hero.zh_name} 触发美德【${hero.resolveState.zh}】！`
-          : `😱 ${hero.zh_name} 陷入折磨【${hero.resolveState.zh}】！`);
+          ? (isEn() ? `✨ ${_rHeroNm} gained Virtue [${_rStNm}]!` : `✨ ${_rHeroNm} 触发美德【${_rStNm}】！`)
+          : (isEn() ? `😱 ${_rHeroNm} suffered Affliction [${_rStNm}]!` : `😱 ${_rHeroNm} 陷入折磨【${_rStNm}】！`));
       }
     }
     if (hero.stress >= 200 && !ms.noHeartAttack) {
@@ -801,6 +803,90 @@
     _setTxt('btnMobWalkFwd', '➡ 前进', '➡ Advance');
     _setTxt('btnConfirmCancel', '取消', 'Cancel');
     _setTxt('btnConfirmOk', '确认执行', 'Confirm');
+    _setTxt('confirmActionTitle', '⚠️ 确认操作', '⚠️ Confirm Action');
+    _setTxt('settingsTitle', '⚙️ 全局游戏设置 · 暗黑地牢 / Mod 规则', '⚙️ Global Settings · Darkest Dungeon / Mod Rules');
+    _setTxt('btnCloseEquipScreen', '↩ 返回', '↩ Back');
+    _setTxt('eqTitleMain', '⚒️ 铁匠铺 · 10 格全身装备打造殿堂', '⚒️ Blacksmith · 10-Slot Full Loadout Forge');
+    _setTxt('eqSubDesc', '左右手武器 · 帽子 · 衣服 · 裤子 · 鞋子 · 护腕 · 三饰品(左/右/奇物护符) · +0→+5 锻造强化与分解', 'Dual Weapons · Head · Armor · Greaves · Boots · Bracer · 3 Trinkets · +0→+5 Enhance & Salvage');
+    _setTxt('btnOpenHotkeyOverlay', '⌨️ 快捷键', '⌨️ Keys');
+    const _setAttr = (id, attr, zh, en) => { const el = document.getElementById(id); if (el) el.setAttribute(attr, isEn() ? en : zh); };
+    _setAttr('btnSettingsHamlet', 'title', '全局难度与Mod规则设置', 'Global Difficulty & Mod Settings');
+    _setAttr('btnGlossaryHamlet', 'title', '打开怪物图鉴与战斗词条百科', 'Open Bestiary & Combat Glossary');
+    _setAttr('btnLangHamlet', 'title', '切换中文 / 英文界面', 'Switch Language (ZH / EN)');
+    _setAttr('btnWalkBack', 'title', '[A / ←] 向后退回一格', '[A / ←] Step Back');
+    _setAttr('btnWalkFwd', 'title', '[D / →] 向前探索一格', '[D / →] Advance Forward');
+    _setAttr('btnInteractTile', 'title', '[Space] 与当前地格奇物或房间互动', '[Space] Interact with Curio or Room');
+    _setAttr('btnOpenFullMap', 'title', '展开完整地牢拓扑大图', 'Expand Full Dungeon Map');
+    _setAttr('btnCloseSettings', 'title', '关闭设置弹窗 [Esc]', 'Close Settings [Esc]');
+    _setAttr('btnCloseGlossary', 'title', '关闭术语百科 [Esc]', 'Close Glossary [Esc]');
+    _setAttr('btnResetSave', 'title', '清空当前存档并重新开始', 'Reset Save and Start Fresh');
+    _setAttr('hamletMainNav', 'aria-label', '城镇主导航', 'Hamlet Main Navigation');
+    _setAttr('btnExportSave', 'title', '导出存档 JSON', 'Export Save JSON');
+    _setAttr('btnImportSave', 'title', '导入存档 JSON', 'Import Save JSON');
+    _setAttr('btnCloseFullMap', 'title', '关闭地牢大图 [Esc]', 'Close Full Map [Esc]');
+    _setAttr('btnCloseEquipScreen', 'title', '返回上一界面 [Esc]', 'Return to Previous Screen [Esc]');
+    _setAttr('ddFeedbackFab', 'aria-label', '反馈与建议', 'Feedback & Suggestions');
+    _setAttr('ddFeedbackCard', 'aria-label', '玩家反馈', 'Player Feedback');
+    _setAttr('ddFeedbackText', 'placeholder', '哪里看不懂、不好看或卡住了？直接写下来，会自动进入修复队列（最多600字，Ctrl+Enter 提交）', 'Found a bug, visual glitch, or unclear rule? Share it here (up to 600 chars, Ctrl+Enter to submit)');
+    const _setParentTitle = (childId, zh, en) => { const el = document.getElementById(childId); if (el && el.parentElement) el.parentElement.title = isEn() ? en : zh; };
+    _setParentTitle('hudGold', '金币 · 招募、锻造、技能升级与补给通用货币', 'Gold · Currency for Forge, Guild & Supplies');
+    _setParentTitle('hudOre', '星铁矿石 · 铁匠铺锻造与淬炼强化材料', 'Star-Iron Ore · Material for Blacksmith Forging & Enhancing');
+    _setParentTitle('hudTorches', '火把储备 · 地牢探索维持光照增益', 'Torches · Maintain Light Bonuses in Dungeon Expeditions');
+    _setParentTitle('hudVaultCount', '仓库装备数 · 当前可穿戴或作强化素材的装备', 'Vault Gear · Stored Equipment & Trinkets');
+    _setParentTitle('eqScreenGold', '金币 · 锻造、强化与词条重铸货币', 'Gold · Currency for Forging, Enhancing & Reforging');
+    _setParentTitle('eqScreenOre', '星铁矿石 · 铁匠铺锻造与强化材料', 'Star-Iron Ore · Material for Forging & Enhancing');
+    _setAttr('hamletPrepSubnav', 'aria-label', '整备子设施', 'Prep Sub-Facilities');
+    _setAttr('ddQuickStartCard', 'aria-label', '新手快速出征', 'Quick Start Expedition');
+    _setAttr('btnDungeonEquip', 'title', '安全房间换装与升级', 'Safe-Room Equip & Upgrade');
+    _setAttr('btnSettingsStage', 'title', '全局难度与Mod规则设置', 'Global Difficulty & Mod Settings');
+    _setAttr('btnStageToolsMore', 'title', '更多地牢工具', 'More Dungeon Tools');
+    _setAttr('btnStageToolsMore', 'aria-label', '更多地牢工具', 'More Dungeon Tools');
+    _setAttr('hudTraitBar', 'title', '点击查看英雄完整被动、怪癖与技能详情', 'Click for hero passives, quirks & skill details');
+    _setAttr('btnExportSave', 'title', '导出存档 JSON', 'Export Save JSON');
+    _setAttr('btnImportSave', 'title', '导入存档 JSON', 'Import Save JSON');
+    _setAttr('btnCopyLzSaveCode', 'title', '生成 LZ 压缩短存档码（OCDS1-...）', 'Generate LZ Short Save Code (OCDS1-...)');
+    _setAttr('btnImportLzSaveCode', 'title', '粘贴 OCDS1-... 短码恢复存档', 'Paste OCDS1-... Short Code to Restore Save');
+    _setAttr('btnToggleIdbSnapshots', 'title', '查看 IndexedDB 异步双写 3 槽自动快照', 'View IndexedDB 3-Slot Auto Snapshots');
+    _setAttr('btnEqBatchSalvage', 'title', '一键分解仓库中所有未穿戴的优秀/精良低阶装备', 'Salvage all unequipped Uncommon/Rare low-tier gear');
+    _setAttr('eqSearchInput', 'placeholder', '🔍 搜索装备/套装...', '🔍 Search gear / sets...');
+    const _enav = document.querySelector('.estate-nav');
+    if (_enav) _enav.setAttribute('aria-label', isEn() ? 'Hamlet Main Navigation' : '城镇主导航');
+    document.querySelectorAll('.res-pill[title]').forEach(el => {
+      const t = el.getAttribute('title') || '';
+      if (/传家宝|Heirlooms/.test(t)) el.setAttribute('title', isEn() ? 'Heirlooms (for Set/Relic crafting & Guild upgrades)' : '传家宝（用于套装/圣物打造与公会进阶）');
+      else if (/首领印记|Boss Marks/.test(t)) el.setAttribute('title', isEn() ? 'Boss Marks (dropped by region bosses for Ancestral Relics)' : '首领印记（击杀区域首领掉落，用于锻造职业专属先祖圣物）');
+    });
+    const _demoBtn = document.getElementById('btnPdDemoAll'); if (_demoBtn) _demoBtn.innerHTML = '<svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:-1px;margin-right:2px"><path d="M4 2.5L13.5 8 4 13.5V2.5z"/></svg>' + (isEn() ? 'Demo All Skills' : '演示全部技能');
+    _setTxt('btnEqInspectSkills', '📖 技能与被动', '📖 Skills & Passives');
+    _setTxt('btnEqAutoWear', '⚡ 一键穿满10格', '⚡ Auto-Equip 10 Slots');
+    _setTxt('btnEqUnequipAll', '🧹 全部卸下', '🧹 Unequip All');
+    _setTxt('btnPdModeChibi', '✨ Q版可动', '✨ Chibi Rig');
+    _setTxt('btnPdModePortrait', '🖼️ 4K立绘', '🖼️ 4K Portrait');
+    _setTxt('pdDemoBannerName', '⚔️ 点击下方任意技能卡可实时演示专属Q版动作与特效', '⚔️ Tap any skill card below to preview live Chibi motion & VFX');
+    _setTxt('pdForgeSlotTitle', '⚒️ 装备打造、淬炼强化与词条锁洗已整合至【铁匠铺工坊】', '⚒️ Forging, Enhancement & Locked Reforge are unified in the Blacksmith Workbench');
+    _setTxt('pdForgeMilestoneHint', '💡 部位专属副属性分工（爆伤/破甲/元素反应/抗压），前往工坊按部位一键锻造与强化', '💡 Slot-specific affixes (Crit DMG / Armor Pen / Reaction / Stress Res) — open Workbench to forge & enhance');
+    _setTxt('eqActiveSetsTitle', '✨ 已激活套装效果（职业专属 2 件套 · 区域 2 / 4 / 6 件套）', '✨ Active Set Bonuses (Class 2pc · Regional 2 / 4 / 6pc)');
+    _setTxt('fullMapTitle', '🗺️ 全层深渊大地图（点击相邻绿色房间直接走格子前往）', '🗺️ Full Floor Abyssal Map (Tap adjacent green rooms to march)');
+    const _fml = document.getElementById('fullMapLegend');
+    if (_fml) {
+      _fml.innerHTML = isEn()
+        ? '<span>🚪 Entrance</span><span>⚔️ Battle</span><span>💀 Elite</span><span>🎁 Treasure</span><span>🏛️ Altar</span><span>🏕️ Camp</span><span>🛒 Peddler</span><span>⬇️ Stairs</span><span>👑 Boss</span>'
+        : '<span>🚪 入口</span><span>⚔️ 遭遇战</span><span>💀 精英</span><span>🎁 秘宝宝库</span><span>🏛️ 祭坛</span><span>🏕️ 篝火</span><span>🛒 地牢游商</span><span>⬇️ 下层阶梯</span><span>👑 区域首领</span>';
+    }
+    const _vCnt = document.getElementById('eqVaultCountLabel');
+    if (_vCnt) {
+      const _vcN = (G && Array.isArray(G.vault)) ? G.vault.length : 0;
+      _vCnt.textContent = isEn() ? `Vault: ${_vcN} items` : `仓库 ${_vcN} 件`;
+    }
+    const _sReg = document.getElementById('stageRegionName');
+    if (_sReg && (!G || !G.exp)) _sReg.textContent = isEn() ? 'Dungeon Exploration' : '地牢探索';
+    const _mLoc = document.getElementById('mapLocationLabel');
+    if (_mLoc && (!G || !G.exp)) _mLoc.textContent = isEn() ? '🗺️ Dungeon Map' : '🗺️ 地牢地图';
+    const _bNm = document.getElementById('bossHpName');
+    if (_bNm && (!combat || !(combat.enemies || []).some(e => e && e.tier === 'boss'))) _bNm.textContent = isEn() ? '👑 Boss' : '👑 首领';
+    if (window.DDGearCompareDelta && typeof window.DDGearCompareDelta.renderBlacksmithDeltaBar === 'function') {
+      window.DDGearCompareDelta.renderBlacksmithDeltaBar();
+    }
     const eqSearch = document.getElementById('eqSearchInput');
     if (eqSearch) { eqSearch.placeholder = isEn() ? '🔍 Search gear/sets...' : '🔍 搜索装备/套装...'; if (!eqSearch.value && _sfInit.q) eqSearch.value = _sfInit.q; }
     const eqSort = document.getElementById('eqSortSelect');
@@ -1004,7 +1090,7 @@
         h.exp -= expNeededForLevel(h.level);
         h.level++;
         h.hp = Math.min(getHeroMaxHp(h), h.hp + 5);
-        leveled.push(`${h.zh_name} ${getResolveTitle(h.level)}`);
+        leveled.push(`${isEn() ? (h.en_name || h.zh_name) : h.zh_name} ${getResolveTitle(h.level)}`);
       }
       if (h.level >= 6) h.exp = 0;
     });
@@ -1386,7 +1472,7 @@
       const eqCnt = Object.values(h.equipment).filter(Boolean).length;
       return `<button class="eq-hero-pill ${h.uid === hero.uid ? 'active' : ''}" data-eq-hero="${h.uid}">
         <img src="${escapeHtml(h.sprite)}" alt="${escapeHtml(h.zh_name)}">
-        <span>${escapeHtml(h.zh_name)} <small style="opacity:.85">Lv.${h.level} (${eqCnt}/10)</small></span>
+        <span>${escapeHtml(isEn() ? (h.en_name || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].en_name) || h.zh_name) : h.zh_name)} <small style="opacity:.85">Lv.${h.level} (${eqCnt}/10)</small></span>
       </button>`;
     }).join('');
     document.getElementById('eqHeroTabs').querySelectorAll('[data-eq-hero]').forEach(b => {
@@ -1573,7 +1659,7 @@
       const slotSubHtml = it
         ? (it.isCrafted
             ? `${it.isClassRelic ? `<span class="eq-class-relic-badge" data-set-id="${it.setId || ''}">${en ? '👑 Relic' : '👑圣物'}</span>` : `<span class="eq-crafted-badge" data-set-id="${it.setId || ''}">${en ? 'Forged' : 'Q版镇锻'}</span>`} ${traitTag}${escapeHtml(itSetDisp)}${itInfusedDisp ? ` <span class="eq-infuse-badge" data-set-id="${it.infusedSetId || ''}">🔮${escapeHtml(itInfusedDisp)}</span>` : ''}`
-            : `<span class="eq-drop-badge">${en ? 'Drop' : '怪物掉落'}</span>${it.rollQualityPct != null ? ` <span class="eq-rune-badge" style="border-color:#f5c542;color:#fde68a;">🎲${it.rollQualityPct}%</span>` : ''}${it.implicitId ? ` <span class="eq-rune-badge" style="border-color:#c084fc;color:#e9d5ff;" title="${escapeHtml(impTipTxt)}">${en ? '👑 Implicit' : '👑基底'}</span>` : ''} ${itInfusedDisp ? `<span class="eq-infuse-badge" data-set-id="${it.infusedSetId || ''}">🔮${escapeHtml(itInfusedDisp)}</span>` : (en ? 'No Set' : '无套装')}`)
+            : `<span class="eq-drop-badge">${en ? 'Drop' : '怪物掉落'}</span>${it.rollQualityPct != null ? ` <span class="eq-rune-badge" style="border-color:#f5c542;color:#fde68a;">🎲${it.rollQualityPct}%</span>` : ''}${it.implicitId ? ` <span class="eq-rune-badge" style="border-color:#c084fc;color:#e9d5ff;" title="${escapeHtml(impTipTxt)}">${en ? '👑 Implicit' : '👑基底'}</span>` : ''} ${itInfusedDisp ? `<span class="eq-infuse-badge" data-set-id="${it.infusedSetId || ''}">🔮${escapeHtml(itInfusedDisp)}</span>` : (itSetDisp ? `<span class="eq-crafted-badge" data-set-id="${it.setId || ''}">🎁${escapeHtml(itSetDisp)}</span>` : (en ? 'No Set' : '无套装'))}`)
         : emptySub;
       return `
         <div class="pd-slot ${it ? 'filled ' + rCls : ''} ${enh > 0 ? 'enh-tier-' + enh : ''} ${isSel ? 'selected-slot' : ''}" data-pd-slot="${sid}">
@@ -1610,13 +1696,14 @@
 
     document.getElementById('pdActiveSets').innerHTML = b.activeSets.length
       ? b.activeSets.map(s => {
-          const sTitle = en
-            ? `${escapeHtml(s.en || s.zh)} (${s.count}p · Active ${s.tiers.join('/')}p)`
-            : `${escapeHtml(s.zh)}（${s.count}件 · 已激活 ${s.tiers.join('/')} 件套）`;
+          const maxTier = Math.max.apply(null, (s.tiers && s.tiers.length) ? s.tiers : [2]);
+          const tierCls = s.isClassSet ? 'tier-gold' : (maxTier >= 6 ? 'tier-gold' : (maxTier >= 4 ? 'tier-silver' : 'tier-bronze'));
+          const tierLbl = s.isClassSet ? (en ? 'RELIC 2p' : '圣物2件') : (maxTier >= 6 ? (en ? 'GOLD 6p' : '辉金6件') : (maxTier >= 4 ? (en ? 'SILVER 4p' : '秘银4件') : (en ? 'BRONZE 2p' : '古铜2件')));
+          const sName = escapeHtml(en ? (s.en || s.zh) : s.zh);
           const sDesc = escapeHtml(en ? (s.descEn || s.desc || '') : (s.desc || ''));
-          return `<div>${s.isClassSet ? '👑' : '🌟'} <b style="color:${s.isClassSet ? '#fde047' : 'var(--gold-hi)'}">${sTitle}</b> — ${sDesc}</div>`;
+          return `<div class="dd-set-tier-row"><span class="dd-set-tier-badge ${tierCls}">${s.isClassSet ? '👑' : '◆'} ${sName} · ${tierLbl} (${s.count}p)</span> <span class="dd-set-tier-desc">${sDesc}</span></div>`;
         }).join('')
-      : (en ? 'No active sets (Region Forged gear activates 2/4/6/8p bonuses; Ancestral Class Relics activate a signature 2p trait)' : '尚未激活套装（区域【Q版镇锻】计入 2/4/6/8 件套；【先祖职业圣物】2件即激活专属职业质变）');
+      : (en ? 'No active sets (Region drops & forged gear activate 2/4/6pc bonuses; Class Relics activate 2pc)' : '尚未激活套装（区域掉落与镇锻装共享 2 / 4 / 6 件套激活；职业圣物 2 件激活专属质变）');
 
     const skillStripEl = document.getElementById('pdHeroSkillStrip');
     if (skillStripEl) {
@@ -1871,7 +1958,7 @@
                 <span class="tag t-${it.rarity}">${escapeHtml(rarDisp)}</span>${typeof renderEquipRollBadgeHtml === 'function' ? renderEquipRollBadgeHtml(it) : ''}
                 ${it.isClassRelic ? `<span class="eq-class-relic-badge" data-set-id="${it.setId || ''}">👑 ${escapeHtml(restrictLbl)}${en ? ' Relic' : '专属'}${(it.enhanceLv || 0) > 0 ? ' +' + it.enhanceLv : ''}</span>` : (it.isCrafted ? `<span class="eq-crafted-badge" data-set-id="${it.setId || ''}">${en ? 'Forged Set' : 'Q版镇锻'}${(it.enhanceLv || 0) > 0 ? ' +' + it.enhanceLv : ''}${en ? '' : '·套装'}</span>` : (en ? '<span class="eq-drop-badge">Drop · Salvage</span>' : '<span class="eq-drop-badge">怪物掉落·强化素材</span>'))}
               </div>
-              <div style="font-size:10px;color:#b6add4;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.isCrafted ? `${escapeHtml(setDisp)} · ${escapeHtml(regDisp)}` : `${en ? 'No Set' : '无套装'} · ${escapeHtml(regDisp)}`}</div>
+              <div style="font-size:10px;color:#b6add4;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${(it.isCrafted || it.setId) && setDisp ? `${escapeHtml(setDisp)} · ${escapeHtml(regDisp)}` : `${en ? 'No Set' : '无套装'} · ${escapeHtml(regDisp)}`}</div>
             </div>
           </div>
           <div style="font-size:11px;color:#ffe599;font-weight:700;line-height:1.35;word-break:break-word;">${formatStatsZh(getEffectiveItemStats(it, hero.enhanceMap), it)}${(it.isCrafted && (it.enhanceLv || 0) >= 3) ? ` <span class="eq-ms-badge">+${it.enhanceLv}${en ? ' Milestone' : '里程碑'}</span>` : ''}</div>
@@ -1886,10 +1973,16 @@
             const curEq = cmpSlot && hero.equipment[cmpSlot] ? DD_EQUIP_BY_ID[hero.equipment[cmpSlot]] : null;
             const effNew = getEffectiveItemStats(it, hero.enhanceMap);
             let setHint = '';
-            if (it.isCrafted && it.setId) {
-              const curCnt = Object.entries(hero.equipment || {}).filter(([sl, eid]) => sl !== cmpSlot && eid && DD_EQUIP_BY_ID[eid] && DD_EQUIP_BY_ID[eid].isCrafted && DD_EQUIP_BY_ID[eid].setId === it.setId).length;
-              const nextCnt = curCnt + 1;
-              if (nextCnt === 2 || nextCnt === 4 || nextCnt === 6 || nextCnt === 8) setHint = ` <span style="color:#fde047;font-weight:800;">${en ? `★ Completes ${nextCnt}p Set` : `★凑齐${nextCnt}件套`}</span>`;
+            if (window.DDGearCompareDelta && typeof window.DDGearCompareDelta.computeSetProgressDelta === 'function') {
+              const _sd = window.DDGearCompareDelta.computeSetProgressDelta(it, hero, cmpSlot, DD_EQUIP_BY_ID, DD_SET_BY_ID, en);
+              if (_sd && _sd.html) setHint = ' ' + _sd.html;
+            } else {
+              const _effItemSet = it.infusedSetId || it.setId;
+              if (_effItemSet) {
+                const curCnt = Object.entries(hero.equipment || {}).filter(([sl, eid]) => sl !== cmpSlot && eid && DD_EQUIP_BY_ID[eid] && (DD_EQUIP_BY_ID[eid].infusedSetId || DD_EQUIP_BY_ID[eid].setId) === _effItemSet).length;
+                const nextCnt = curCnt + 1;
+                if (nextCnt === 2 || nextCnt === 4 || nextCnt === 6) setHint = ` <span style="color:#fde047;font-weight:800;">${en ? `★ ${curCnt}/${nextCnt} → ${nextCnt}/${nextCnt} ACTIVE!` : `★ ${curCnt}/${nextCnt} → ${nextCnt}/${nextCnt} 激活！`}</span>`;
+              }
             }
             const cmpLbl = en ? ((DD_SLOT_BY_ID[cmpSlot] && (DD_SLOT_BY_ID[cmpSlot].en || DD_SLOT_BY_ID[cmpSlot].zh)) || '') : (DD_SLOT_BY_ID[cmpSlot]?.zh || '');
             if (!curEq) return `<div style="font-size:10px;color:#7ef5b8;">${en ? `✨ Compare ${escapeHtml(cmpLbl)}: Empty slot — ready to equip` : `✨ 对比 ${escapeHtml(cmpLbl)}：空槽可直接穿戴`}${setHint}</div>`;
@@ -1909,7 +2002,7 @@
               const arrow = d > 0 ? '▲+' + d : '▼-' + Math.abs(d);
               return `<span style="color:${col}">${STAT_ZH[k] || k}${arrow}</span>`;
             }).filter(Boolean);
-            return (window.DDSanctuaryUX && DDSanctuaryUX.renderEquipDeltaPillsHtml) ? DDSanctuaryUX.renderEquipDeltaPillsHtml(effNew, effCur, DD_SLOT_BY_ID[cmpSlot]?.zh || '', setHint) : (diffs.length ? `<div style="font-size:10px;color:#c2b8e0;">对比已穿(${DD_SLOT_BY_ID[cmpSlot]?.zh})：${diffs.join(' · ')}${setHint}</div>` : `<div style="font-size:10px;color:#9d94bd;">对比已穿：属性持平${setHint}</div>`);
+            return (window.DDSanctuaryUX && DDSanctuaryUX.renderEquipDeltaPillsHtml) ? DDSanctuaryUX.renderEquipDeltaPillsHtml(effNew, effCur, cmpLbl, setHint) : (diffs.length ? `<div style="font-size:10px;color:#c2b8e0;">${en ? 'vs Equipped' : '对比已穿'}(${escapeHtml(cmpLbl)})：${diffs.join(' · ')}${setHint}</div>` : `<div style="font-size:10px;color:#9d94bd;">${en ? 'vs Equipped: Even' : '对比已穿：属性持平'}${setHint}</div>`);
           })()}
           <div class="eq-equip-btns">${btnsHtml}</div>
         </div>`;

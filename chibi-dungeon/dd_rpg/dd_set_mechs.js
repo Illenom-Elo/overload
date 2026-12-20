@@ -751,6 +751,253 @@
     }
   });
 
+
+  function emitSetProcEvent(state, unit, sid, tier, effectZh, effectEn, icon) {
+    if (!global || !global.DDEvents || typeof global.DDEvents.emit !== 'function') return;
+    const sObj = (global.DD_SET_BY_ID && global.DD_SET_BY_ID[sid]) || null;
+    const nameZh = (sObj && sObj.zh) || sid;
+    const nameEn = (sObj && (sObj.en || sObj.nameEn || sObj.zh)) || nameZh;
+    const region = (sObj && sObj.region) || '';
+    global.DDEvents.emit('combat:set_proc', {
+      unitUid: unit ? unit.uid : null,
+      setId: sid,
+      tier: tier,
+      icon: icon || (tier === 6 ? '👑' : (tier === 4 ? '✨' : '🔹')),
+      nameZh: nameZh,
+      nameEn: nameEn,
+      effectZh: effectZh || '',
+      effectEn: effectEn || effectZh || '',
+      region: region
+    });
+  }
+
+  function findAdjEnemy(state, target) {
+    if (!state || !Array.isArray(state.enemies) || !target) return null;
+    const tr = target.rank || 1;
+    const cands = state.enemies.filter((e) => e && !e.dead && !e.isCorpse && e.uid !== target.uid);
+    if (!cands.length) return null;
+    const adj = cands.find((e) => Math.abs((e.rank || 1) - tr) <= 1);
+    return adj || cands[0];
+  }
+
+  const REGION_SET_2P_MECHS = Object.freeze({
+    set_nf_ragnarok: {
+      uniqueMechId: 'p2_nf_ragnarok', hook: 'on_turn_start', icon: '❄️',
+      run(state, ctx) {
+        if ((state.round || 1) !== 1) return null;
+        const u = ctx.unit;
+        const sh = Math.max(4, Math.round((u.maxHp || 45) * 0.08));
+        u.shield = Math.min(Math.round((u.maxHp || 50) * 0.65), (u.shield || 0) + sh);
+        return { triggered: true, effectZh: `霜盾 +${sh}`, effectEn: `Frost Shield +${sh}` };
+      }
+    },
+    set_nf_blackwood: {
+      uniqueMechId: 'p2_nf_blackwood', hook: 'on_hurt', icon: '🧊',
+      run(state, ctx) {
+        const atk = ctx.attacker;
+        if (!atk || atk.dead || atk.isCorpse) return null;
+        pushMod(atk, 'spd', -2, 1, '寒霜反震', 'p2_nf_blackwood:spd');
+        pushMod(ctx.unit, 'prot', 4, 1, '黑森霜甲', 'p2_nf_blackwood:prot');
+        return { triggered: true, effectZh: '寒霜反震 -2速', effectEn: 'Chill -2 SPD' };
+      }
+    },
+    set_nf_rune: {
+      uniqueMechId: 'p2_nf_rune', hook: 'on_attack_pre', icon: '💠',
+      run(state, ctx) {
+        const t = ctx.target;
+        if (!t || t.isCorpse) return null;
+        if ((t.elements && t.elements.freeze > 0) || (t.slow || 0) > 0) {
+          return { triggered: true, dmgMul: 1.10, effectZh: '碎冰增伤 +10%', effectEn: 'Frost Shatter +10%' };
+        }
+        return null;
+      }
+    },
+    set_cm_balor: {
+      uniqueMechId: 'p2_cm_balor', hook: 'on_hit', icon: '☠️',
+      run(state, ctx) {
+        const t = ctx.target;
+        if (!t || t.isCorpse) return null;
+        const hasBlight = (t.elements && (t.elements.poison > 0 || t.elements.blight > 0)) || (Array.isArray(t.dots) && t.dots.some(d => d && d.type === 'blight'));
+        if (!hasBlight) return null;
+        const adj = findAdjEnemy(state, t);
+        if (!adj) return null;
+        addDot(adj, 'blight', 2, 2);
+        return { triggered: true, effectZh: '剧毒扩散', effectEn: 'Blight Spread' };
+      }
+    },
+    set_cm_druid: {
+      uniqueMechId: 'p2_cm_druid', hook: 'on_heal', icon: '🌿',
+      run(state, ctx) {
+        const tgt = ctx.target || ctx.unit;
+        if (!tgt || tgt.dead) return null;
+        tgt.shield = Math.min(Math.round((tgt.maxHp || 50) * 0.65), (tgt.shield || 0) + 5);
+        return { triggered: true, effectZh: '翡翠护盾 +5', effectEn: 'Jade Shield +5' };
+      }
+    },
+    set_cm_unseelie: {
+      uniqueMechId: 'p2_cm_unseelie', hook: 'on_turn_start', icon: '🌙',
+      run(state, ctx) {
+        const u = ctx.unit;
+        const dg = Math.max(u.dodge || 0, (global.DDCombat && typeof global.DDCombat.getStat === 'function') ? global.DDCombat.getStat(u, 'dodge', state) : 0);
+        if (dg < 20) return null;
+        const h = Math.max(2, Math.round((u.maxHp || 40) * 0.04));
+        safeHeal(state, u, h);
+        safeStress(state, u, -3, '妖精灵息');
+        return { triggered: true, effectZh: `灵息 +${h}血/-3压`, effectEn: `Fae Grace +${h}HP/-3Str` };
+      }
+    },
+    set_mh_olympus: {
+      uniqueMechId: 'p2_mh_olympus', hook: 'on_hit', icon: '⚡',
+      run(state, ctx) {
+        const t = ctx.target;
+        if (!t || t.isCorpse || !(t.elements && t.elements.shock > 0)) return null;
+        const other = findAdjEnemy(state, t);
+        if (!other) return null;
+        dealTrueDmg(other, 4);
+        return { triggered: true, effectZh: '雷击弹射 4', effectEn: 'Chain Bolt 4' };
+      }
+    },
+    set_mh_duat: {
+      uniqueMechId: 'p2_mh_duat', hook: 'on_hurt', icon: '☀️',
+      run(state, ctx) {
+        const u = ctx.unit;
+        if (!((u.shield || 0) > 0 || (u.tempShield || 0) > 0)) return null;
+        pushMod(u, 'crit', 8, 2, '法老圣盾暴击', 'p2_mh_duat:crit');
+        return { triggered: true, effectZh: '护盾转暴 +8%', effectEn: 'Ward CRIT +8%' };
+      }
+    },
+    set_mh_styx: {
+      uniqueMechId: 'p2_mh_styx', hook: 'on_hurt', icon: '⚖️',
+      run(state, ctx) {
+        const u = ctx.unit;
+        if (u._p2StyxSaved || u.dead) return null;
+        if (u.hp > Math.round((u.maxHp || 45) * 0.25)) return null;
+        u._p2StyxSaved = true;
+        const h = Math.max(4, Math.round((u.maxHp || 45) * 0.08));
+        safeHeal(state, u, h);
+        u.riposte = { dur: 1, dmgMod: 0.85 };
+        return { triggered: true, effectZh: `冥河稳血 +${h}·反击`, effectEn: `Styx Ward +${h} & Riposte` };
+      }
+    },
+    set_ac_babylon: {
+      uniqueMechId: 'p2_ac_babylon', hook: 'on_turn_start', icon: '🏛️',
+      run(state, ctx) {
+        if ((state.round || 1) !== 1) return null;
+        const u = ctx.unit;
+        pushMod(u, 'spd', 4, 1, '天命先手', 'p2_ac_babylon:spd');
+        pushMod(u, 'dmgPct', 10, 1, '天命首击', 'p2_ac_babylon:dmgPct');
+        return { triggered: true, effectZh: '先手 +4速/+10%伤', effectEn: 'First Strike +4SPD/+10%' };
+      }
+    },
+    set_ac_asura: {
+      uniqueMechId: 'p2_ac_asura', hook: 'on_attack_pre', icon: '🔥',
+      run(state, ctx) {
+        const t = ctx.target;
+        if (!t || t.isCorpse) return null;
+        const pr = (global.DDCombat && typeof global.DDCombat.getStat === 'function') ? global.DDCombat.getStat(t, 'prot', state) : (t.prot || 0);
+        if (pr >= 15) return { triggered: true, dmgMul: 1.12, effectZh: '破甲穿刺 +12%', effectEn: 'Armor Pierce +12%' };
+        return null;
+      }
+    },
+    set_ac_naga: {
+      uniqueMechId: 'p2_ac_naga', hook: 'on_hit', icon: '🐍',
+      run(state, ctx) {
+        const u = ctx.unit;
+        if ((u.rank || 1) < 2) return null;
+        pushMod(u, 'dodge', 8, 1, '毒莲灵步', 'p2_ac_naga:dodge');
+        return { triggered: true, effectZh: '灵步 +8闪避', effectEn: 'Lotus Step +8 DODGE' };
+      }
+    },
+    set_yh_orochi: {
+      uniqueMechId: 'p2_yh_orochi', hook: 'on_attack_pre', icon: '🩸',
+      run(state, ctx) {
+        const t = ctx.target;
+        if (!t || t.isCorpse) return null;
+        const bleeding = (t.elements && t.elements.bleed > 0) || (Array.isArray(t.dots) && t.dots.some(d => d && d.type === 'bleed'));
+        if (!bleeding) return null;
+        pushMod(ctx.unit, 'crit', 10, 1, '妖刀嗜血', 'p2_yh_orochi:crit');
+        return { triggered: true, dmgMul: 1.08, effectZh: '血刃 +10%暴/+8%伤', effectEn: 'Blood Edge +10%CRIT/+8%' };
+      }
+    },
+    set_yh_kitsune: {
+      uniqueMechId: 'p2_yh_kitsune', hook: 'on_attack_pre', icon: '🦊',
+      run(state, ctx) {
+        const t = ctx.target;
+        if (!t || t.isCorpse || !(t.maxHp > 0)) return null;
+        if (t.hp / t.maxHp <= 0.35) return { triggered: true, dmgMul: 1.14, effectZh: '妖狐斩杀 +14%', effectEn: 'Execute +14%' };
+        return null;
+      }
+    },
+    set_yh_raijin: {
+      uniqueMechId: 'p2_yh_raijin', hook: 'on_kill', icon: '🥁',
+      run(state, ctx) {
+        const u = ctx.unit;
+        const h = Math.max(3, Math.round((u.maxHp || 45) * 0.06));
+        safeHeal(state, u, h);
+        pushMod(u, 'spd', 3, 2, '天鼓疾行', 'p2_yh_raijin:spd');
+        return { triggered: true, effectZh: `击杀 +${h}血/+3速`, effectEn: `Kill +${h}HP/+3SPD` };
+      }
+    },
+    set_me_bloodsun: {
+      uniqueMechId: 'p2_me_bloodsun', hook: 'on_attack_pre', icon: '🩸',
+      run(state, ctx) {
+        const u = ctx.unit;
+        if (!(u.maxHp > 0) || u.hp <= Math.round(u.maxHp * 0.5)) return null;
+        const cost = Math.max(1, Math.round(u.maxHp * 0.03));
+        u.hp = Math.max(1, u.hp - cost);
+        return { triggered: true, dmgMul: 1.12, effectZh: '血祭爆发 +12%', effectEn: 'Blood Surge +12%' };
+      }
+    },
+    set_me_mirror: {
+      uniqueMechId: 'p2_me_mirror', hook: 'on_hit', icon: '🪞',
+      run(state, ctx) {
+        const t = ctx.target;
+        if (!t || t.isCorpse) return null;
+        const burning = (t.elements && t.elements.burn > 0) || (Array.isArray(t.dots) && t.dots.some(d => d && d.type === 'burn'));
+        if (!burning) return null;
+        pushMod(ctx.unit, 'spd', 2, 2, '炽镜提速', 'p2_me_mirror:spd');
+        return { triggered: true, effectZh: '灼烧提速 +2速', effectEn: 'Burn Haste +2 SPD' };
+      }
+    },
+    set_me_jade: {
+      uniqueMechId: 'p2_me_jade', hook: 'on_attack_pre', icon: '🔆',
+      run(state, ctx) {
+        if ((state.torch == null ? 75 : state.torch) < 70) return null;
+        return { triggered: true, dmgMul: 1.10, effectZh: '耀阳增伤 +10%', effectEn: 'Radiant +10%' };
+      }
+    },
+    set_ra_cthulhu: {
+      uniqueMechId: 'p2_ra_cthulhu', hook: 'on_attack_pre', icon: '👁️',
+      run(state, ctx) {
+        if ((state.torch == null ? 75 : state.torch) > 40) return null;
+        pushMod(ctx.unit, 'crit', 10, 1, '深渊暗暴', 'p2_ra_cthulhu:crit');
+        return { triggered: true, dmgMul: 1.08, effectZh: '低光暗暴 +10%', effectEn: 'Dark CRIT +10%' };
+      }
+    },
+    set_ra_hastur: {
+      uniqueMechId: 'p2_ra_hastur', hook: 'on_hit', icon: '👑',
+      run(state, ctx) {
+        const t = ctx.target;
+        if (!t || t.isCorpse) return null;
+        const cursed = (t.elements && (t.elements.curse > 0 || t.elements.void > 0)) || (t.marked || 0) > 0 || (Array.isArray(t.dots) && t.dots.length > 0);
+        if (!cursed) return null;
+        const adj = findAdjEnemy(state, t);
+        if (!adj) return null;
+        pushMod(adj, 'dodge', -10, 2, '黄衣传染', 'p2_ra_hastur:dodge');
+        return { triggered: true, effectZh: '诅咒传染 -10闪', effectEn: 'Hex Spread -10 DODGE' };
+      }
+    },
+    set_ra_yog: {
+      uniqueMechId: 'p2_ra_yog', hook: 'on_hit', icon: '🌀',
+      run(state, ctx) {
+        const u = ctx.unit, t = ctx.target;
+        if (!t || t.dead || t.isCorpse || (u.stress || 0) < 40) return null;
+        dealTrueDmg(t, 4);
+        return { triggered: true, effectZh: '高压真伤 +4', effectEn: 'Abyss True +4' };
+      }
+    }
+  });
+
   function dispatchRegionSetMech(state, hook, ctx) {
     if (!state || !ctx || !ctx.unit || ctx.unit.side !== 'hero' || ctx.unit.dead) {
       return { dmgMul: 1 };
@@ -776,11 +1023,14 @@
         if (!spec) continue;
 
         const tiers = [];
-        if (cnt >= 4 && spec.p4) tiers.push(spec.p4);
-        if (cnt >= 6 && spec.p6) tiers.push(spec.p6);
+        const p2Entry = REGION_SET_2P_MECHS[sid];
+        if (cnt >= 2 && p2Entry) tiers.push({ tier: 2, entry: p2Entry });
+        if (cnt >= 4 && spec.p4) tiers.push({ tier: 4, entry: spec.p4 });
+        if (cnt >= 6 && spec.p6) tiers.push({ tier: 6, entry: spec.p6 });
 
         for (let t = 0; t < tiers.length; t++) {
-          const entry = tiers[t];
+          const tierNum = tiers[t].tier;
+          const entry = tiers[t].entry;
           if (entry.hook !== hook) continue;
           const icdKey = `${entry.uniqueMechId}:${round}`;
           if (unit._setMechIcd[icdKey]) continue;
@@ -792,10 +1042,12 @@
             unit._setMechIcd[icdKey] = true;
             if (state.stats) {
               state.stats.mechTriggers = (state.stats.mechTriggers || 0) + 1;
+              if (tierNum === 2) state.stats.set2ProcTriggers = (state.stats.set2ProcTriggers || 0) + 1;
             }
             if (typeof r.dmgMul === 'number' && r.dmgMul > 0) {
               out.dmgMul *= r.dmgMul;
             }
+            emitSetProcEvent(state, unit, sid, tierNum, r.effectZh || entry.zh || '', r.effectEn || entry.en || '', entry.icon);
           }
         }
       }
@@ -807,6 +1059,7 @@
 
   const api = {
     REGION_SET_MECHS,
+    REGION_SET_2P_MECHS,
     SET_MECH_EN_MAP,
     getSetMechDisplay,
     dispatchRegionSetMech

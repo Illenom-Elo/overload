@@ -14,7 +14,7 @@
     div.textContent = text; const _pup = el.querySelector('.chibi4k-puppet'); const _cSig = _pup && HERO_SIGNATURE_VFX[_pup.dataset.heroId]; if (_cSig && _cSig.colors) { div.style.borderColor = _cSig.colors[0]; div.style.boxShadow = `0 0 12px ${_cSig.colors[0]}66`; }
     if (window.DDEvents) { DDEvents.emit('vfx:callout', { el: div, unitUid: unitUid }); if (cls === 'heal') DDEvents.emit('combat:heal', {}); else if (cls === 'stress') DDEvents.emit('combat:stress', {}); }
     const ox = existing > 0 ? (existing % 2 === 1 ? 14 : -14) : 0, oy = existing > 0 ? (-existing * 22) : 0;
-    if (!_usePool) host.appendChild(div);
+    if (!_usePool || div.parentNode !== host) host.appendChild(div);
     if (useLayer) {
       div.style.left = '0'; div.style.top = '0';
       const _rawW = Math.max(div.offsetWidth || 0, String(text || '').length * (cls === 'crit' ? 14 : 11) + 12);
@@ -101,6 +101,19 @@
   function resolvePropPath(name) {
     const p = `../assets/dd_props/${name}.webp`;
     return (typeof window.__DD_RESOLVE_ASSET__ === 'function') ? window.__DD_RESOLVE_ASSET__(p) : p;
+  }
+  function renderPropArtHtml(propName, altText, kind) {
+    const k = kind || propName || 'corridor';
+    const svgs = {
+      curio: '<svg class="prop-art-svg-bg" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="gC" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/><stop offset="100%" stop-color="#141024" stop-opacity="0.95"/></radialGradient></defs><rect x="3" y="3" width="58" height="58" rx="12" fill="url(#gC)" stroke="#d4af37" stroke-width="2.2"/><path d="M22 50h20l-2-8H24z" fill="#475569" stroke="#cbd5e1" stroke-width="1.4"/><path d="M26 42l2-24 4-6 4 6 2 24z" fill="#1e293b" stroke="#7dd3fc" stroke-width="1.8"/><path d="M32 18v18M28 24l4 4 4-4M29 32h6" stroke="#bae6fd" stroke-width="1.8" stroke-linecap="round"/></svg>',
+      obstacle: '<svg class="prop-art-svg-bg" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="12" fill="#1b1526" stroke="#b45309" stroke-width="2.2"/><polygon points="12,50 22,28 36,34 44,50" fill="#475569" stroke="#94a3b8" stroke-width="1.6"/><polygon points="30,50 40,22 54,40 52,50" fill="#334155" stroke="#cbd5e1" stroke-width="1.6"/><path d="M18 44l10-8 8 6" stroke="#f59e0b" stroke-width="1.6" fill="none"/></svg>',
+      trap: '<svg class="prop-art-svg-bg" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="12" fill="#1c1122" stroke="#e11d48" stroke-width="2.2"/><circle cx="32" cy="34" r="15" fill="none" stroke="#f43f5e" stroke-width="2.4" stroke-dasharray="4 3"/><path d="M18 34h28M32 20v28M22 24l20 20M42 24L22 44" stroke="#fda4af" stroke-width="1.8" stroke-linecap="round"/></svg>',
+      battle: '<svg class="prop-art-svg-bg" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="12" fill="#1f1022" stroke="#ef4444" stroke-width="2.2"/><path d="M18 46L44 18M46 46L20 18" stroke="#fde047" stroke-width="3" stroke-linecap="round"/><path d="M16 42l6 6M48 42l-6 6" stroke="#f87171" stroke-width="2.6" stroke-linecap="round"/></svg>',
+      door: '<svg class="prop-art-svg-bg" viewBox="0 0 64 64" aria-hidden="true"><rect x="3" y="3" width="58" height="58" rx="12" fill="#191328" stroke="#d4af37" stroke-width="2.2"/><path d="M20 52V28a12 12 0 0 1 24 0v24z" fill="#2e2348" stroke="#fbbf24" stroke-width="2"/><circle cx="38" cy="38" r="2.4" fill="#fde047"/><path d="M32 16v36" stroke="#a78bfa" stroke-width="1.4" opacity="0.6"/></svg>',
+      corridor: '<svg class="prop-art-svg-bg" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="gT" cx="50%" cy="35%" r="55%"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.5"/><stop offset="100%" stop-color="#141024" stop-opacity="0.96"/></radialGradient></defs><rect x="3" y="3" width="58" height="58" rx="12" fill="url(#gT)" stroke="#c084fc" stroke-width="2.2"/><path d="M18 52V24a14 14 0 0 1 28 0v28" fill="none" stroke="#94a3b8" stroke-width="2"/><path d="M32 22c3 5 5 8 5 11a5 5 0 0 1-10 0c0-3 2-6 5-11z" fill="#fbbf24" stroke="#fde68a" stroke-width="1.4"/><rect x="30" y="38" width="4" height="12" rx="1" fill="#92400e"/></svg>'
+    };
+    const svg = svgs[k] || svgs.corridor;
+    return `<div class="prop-art-frame">${svg}<img class="prop-art-img" src="${resolvePropPath(propName)}" alt="${escapeHtml(altText || k)}" onerror="this.style.display='none'"></div>`;
   }
 
   const HERO_SIGNATURE_VFX = {
@@ -894,7 +907,7 @@
       else if (triggeredRx) showBanner(isEn() ? '⚡ Elemental Resonance!' : '⚡ 元素共鸣反应爆发！');
       else if (isCrit && actor && actor.side === 'hero') showBanner(isEn() ? '💥 CRITICAL HIT!' : '💥 致命一击！');
       else if (actor && actor.side === 'enemy' && actor.tier === 'boss' && usedSkill) {
-        showBanner(`💀 ${actor.zh_name} · ${usedSkill.name}！`, true);
+        showBanner(isEn() ? `💀 ${actor.en_name || actor.zh_name} · ${usedSkill.en_name || usedSkill.nameEn || usedSkill.name}!` : `💀 ${actor.zh_name} · ${usedSkill.name}！`, true);
       }
 
       if (triggeredRx || isCrit || isHeartAttack || (stresses.length > 0 && hits.length === 0)) {
@@ -1299,7 +1312,7 @@
         h.stress = Math.max(0, (h.stress || 0) - 80);
         if (h.stress <= 0 && h.resolveState && h.resolveState.type === 'affliction') h.resolveState = null;
         h.diseases = [];
-        restedNames.push(h.zh_name);
+        restedNames.push(isEn() ? (h.en_name || h.zh_name) : h.zh_name);
       });
       G.restingUids = [];
     }
@@ -1390,7 +1403,7 @@
     combat._settled = true; { const _ef = document.getElementById('enemyFormation'), _bw = document.getElementById('bossHpBarWrap'), _cl = document.getElementById('stageCalloutLayer'); if (_ef) _ef.innerHTML = ''; if (_bw) _bw.classList.add('hidden'); if (_cl) { _cl.innerHTML = ''; _cl._coCnt = Object.create(null); } if (typeof invalidateStageRectSnap === 'function') invalidateStageRectSnap(); if (window.DDRigEngine && DDRigEngine.clearClashSpotlight) DDRigEngine.clearClashSpotlight(true); }
     G.exp.torch = combat.torch;
     const fallenUids = [];
-    const regName = (DD_REGION_BY_ID[G.exp.regionId] && DD_REGION_BY_ID[G.exp.regionId].zh_name) || '深渊';
+    const regName = (DD_REGION_BY_ID[G.exp.regionId] && (isEn() ? (DD_REGION_BY_ID[G.exp.regionId].en_name || DD_REGION_BY_ID[G.exp.regionId].zh_name) : DD_REGION_BY_ID[G.exp.regionId].zh_name)) || (isEn() ? 'The Abyss' : '深渊');
     if (G.exp) G.exp.activeCombat = null;
     for (let i = 0; i < G.partyUids.length; i++) {
       const rHero = G.roster.find(x => x.uid === G.partyUids[i]);
@@ -1574,7 +1587,7 @@
           stressDeaths: _hs.filter(h => h && ((h.stress || 0) >= 150 || /压力|心脏|崩溃|stress|heart/i.test(String(h.deathCause || '')))).length,
           regionZh: regName,
           week: (G && G.week) || 1,
-          fallenNames: _hs.filter(h => h && h.dead).map(h => h.zh_name || h.id)
+          fallenNames: _hs.filter(h => h && h.dead).map(h => (isEn() ? (h.en_name || h.zh_name) : h.zh_name) || h.id)
         };
       } catch (_) {}
       autoMode = false; { const _ab = document.getElementById('btnAutoToggle'); if (_ab) { _ab.classList.remove('active'); _ab.textContent = I18N[G.lang || 'zh'].autoOff; } }
@@ -1643,7 +1656,21 @@
     }
     if (typeof tile.resolved !== 'boolean') tile.resolved = Boolean(tile.resolved);
     if (tile.type === 'curio' && !tile.curio && !tile.resolved) {
-      tile.resolved = true;
+      if (typeof DD_REGIONS !== 'undefined' && Array.isArray(DD_REGIONS)) {
+        let foundCur = null;
+        if (tile.curioId) {
+          for (let ri = 0; ri < DD_REGIONS.length && !foundCur; ri++) {
+            const cList = DD_REGIONS[ri] && DD_REGIONS[ri].curios;
+            if (Array.isArray(cList)) foundCur = cList.find(c => c && c.id === tile.curioId) || null;
+          }
+        }
+        if (!foundCur) {
+          const curReg = DD_REGIONS.find(r => r && r.id === (exp && exp.regionId)) || DD_REGIONS[0];
+          if (curReg && Array.isArray(curReg.curios) && curReg.curios.length > 0) foundCur = curReg.curios[0];
+        }
+        if (foundCur) tile.curio = foundCur;
+      }
+      if (!tile.curio) tile.resolved = true;
     }
     if (tile.type === 'empty' || tile.type === 'none' || !tile.type) {
       tile.type = 'empty';
@@ -1925,8 +1952,34 @@
     if (combat && typeof combat.torch === 'number') exp.torch = combat.torch;
     const torch = combat ? combat.torch : exp.torch;
     const tb = DDCombat.getTorchBracket(torch, DD_TORCH_BRACKETS);
-    document.getElementById('stageTorchVal').textContent = torch;
-    document.getElementById('stageTorchBracket').textContent = isEn() ? (tb.en || tb.zh) : tb.zh;
+    const _tValEl = document.getElementById('stageTorchVal');
+    const _tBrEl = document.getElementById('stageTorchBracket');
+    const _enHud = isEn();
+    _tValEl.textContent = torch;
+    _tBrEl.textContent = _enHud ? (tb.en || tb.zh) : tb.zh;
+    const _dodgeSign = (tb.heroDodgeAdd || 0) >= 0 ? '+' : '';
+    const _torchTip = _enHud
+      ? `🔥 ${tb.en || tb.zh} · CRIT +${tb.heroCritAdd || 0}% · DODGE ${_dodgeSign}${tb.heroDodgeAdd || 0} · Enemy DMG ×${tb.enemyDmgMul || 1} · Stress ×${tb.stressMul || 1} · Loot ×${tb.lootMul || 1} (Press T to light)`
+      : `🔥 ${tb.zh} · 暴击 +${tb.heroCritAdd || 0}% · 闪避 ${_dodgeSign}${tb.heroDodgeAdd || 0} · 敌伤 ×${tb.enemyDmgMul || 1} · 压力 ×${tb.stressMul || 1} · 战利品 ×${tb.lootMul || 1}（按 T 补光）`;
+    _tBrEl.title = _torchTip;
+    _tValEl.title = _torchTip;
+    if (_tValEl.parentElement) _tValEl.parentElement.title = _torchTip;
+    const _tPillEl = document.getElementById('btnStageTorch');
+    if (_tPillEl) _tPillEl.title = _torchTip;
+    const _stageBtnTips = [
+      ['btnSpeedToggle', '切换战斗倍速（1× / 2× / 3×）', 'Toggle Battle Speed (1× / 2× / 3×)'],
+      ['btnAutoToggle', '开启或关闭自动托管战斗', 'Toggle Auto-Battle'],
+      ['btnGlossaryStage', '打开怪物图鉴与战斗词条百科', 'Open Bestiary & Combat Glossary'],
+      ['btnLangStage', '切换中文 / 英文界面', 'Switch Language (ZH / EN)'],
+      ['btnRetreatHamlet', '撤退并返回城镇圣殿', 'Retreat to Hamlet Sanctuary'],
+    ];
+    for (let _ti = 0; _ti < _stageBtnTips.length; _ti++) {
+      const _el = document.getElementById(_stageBtnTips[_ti][0]);
+      if (_el) {
+        const _tipTxt = _enHud ? _stageBtnTips[_ti][2] : _stageBtnTips[_ti][1];
+        if (_el.title !== _tipTxt) _el.title = _tipTxt;
+      }
+    }
     document.getElementById('stageTorchBag').textContent = exp.supplies.torch || 0;
     document.getElementById('stageTorchFill').style.width = `${Math.max(0, Math.min(100, torch))}%`;
     const darkAlpha = Math.max(0.04, (100 - torch) / 135);
@@ -1937,13 +1990,42 @@
     const _ciHdr = getCorridorStepInfo(exp.map);
     const locTxt = combat ? `R${combat.round}` : (exp.map.inRoom ? roomLabel(exp.map.rooms[exp.map.roomId]) : `${_ciHdr.step}/${_ciHdr.total}`);
     document.getElementById('stageRegionName').textContent = `${rName} · ${locTxt}`;
-    document.getElementById('stageRegionMech').textContent = `⚡ ${isEn() ? (reg.mechanic.en_name || reg.mechanic.zh_name) : reg.mechanic.zh_name}`;
+    const _rMechEl = document.getElementById('stageRegionMech');
+    const _rMechName = isEn() ? (reg.mechanic.en_name || reg.mechanic.zh_name) : reg.mechanic.zh_name;
+    const _rMechDesc = isEn() ? (reg.mechanic.descEn || reg.mechanic.desc || '') : (reg.mechanic.desc || '');
+    _rMechEl.textContent = `⚡ ${_rMechName}`;
+    _rMechEl.title = _rMechDesc ? `⚡ ${_rMechName}: ${_rMechDesc}` : `⚡ ${_rMechName}`;
 
     renderStageUnitsOnly();
     renderCorridorTrackBar();
     renderHudLeftPanel();
     renderHudCenterPanel();
     renderDungeonGridMap();
+  }
+
+  function getEnemyBreakPreviewState(target, skill) {
+    if (!target || target.side === 'hero' || target.dead || target.isCorpse || !skill) return 0;
+    if (!(target.breakShieldMax > 0) || target.isBroken || !(target.breakShield > 0)) return 0;
+    const _hasCtrlHit = Array.isArray(skill.effects) && skill.effects.some((ef) => ef && (ef.type === 'stun' || ef.type === 'push' || ef.type === 'pull'));
+    const _hitsWeak = Boolean(window.DDCombat && typeof DDCombat.checkSkillHitsEnemyWeakness === 'function' && DDCombat.checkSkillHitsEnemyWeakness(target, skill));
+    if (!_hasCtrlHit && !_hitsWeak) return 0;
+    return target.breakShield <= 1 ? 2 : 1;
+  }
+
+  function getSkillWeaknessBreakState(skill, isSup) {
+    if (!combat || combat.status !== 'ongoing' || isSup || !skill) return 0;
+    if (!window.DDCombat || typeof DDCombat.checkSkillHitsEnemyWeakness !== 'function' || typeof DDCombat.unitCoversAnyRank !== 'function') return 0;
+    let best = 0;
+    const enemies = Array.isArray(combat.enemies) ? combat.enemies : [];
+    for (let i = 0; i < enemies.length; i++) {
+      const e = enemies[i];
+      if (!e || e.dead || e.isCorpse) continue;
+      if (!DDCombat.unitCoversAnyRank(e, skill.targetRanks)) continue;
+      const st = getEnemyBreakPreviewState(e, skill);
+      if (st > best) best = st;
+      if (best >= 2) break;
+    }
+    return best;
   }
 
   function renderStageUnitsOnly() {
@@ -1954,6 +2036,51 @@
       ? combat.heroes.find(h => h.uid === combat.turnQueue[0].uid) : null;
     const selSkill = (activeActor && selectedSkillId) ? activeActor.skills.find(s => s.id === selectedSkillId) : null;
     const isSupSel = selSkill && (selSkill.type === 'heal' || selSkill.type === 'buff' || selSkill.targetScope === 'ally' || selSkill.targetScope === 'all_allies' || selSkill.targetScope === 'self');
+
+    function renderEnemyIntentPillHtml(u) {
+      if (!u || u.side === 'hero' || u.dead || u.isCorpse || !u.nextIntent) return '';
+      const it = u.nextIntent;
+      const en = isEn();
+      let cls = 'dd-intent-pill intent-' + (it.type || 'attack');
+      let svg = '';
+      let txt = '';
+      if (it.type === 'stunned') {
+        svg = '<svg viewBox="0 0 16 16" class="dd-intent-svg" aria-hidden="true"><path d="M8 1.5l1.6 4.2 4.4.3-3.4 2.8 1.1 4.3L8 10.7 4.3 13.1l1.1-4.3L2 6l4.4-.3z" fill="currentColor"/></svg>';
+        txt = it.isBroken ? (en ? 'BREAK' : '破防') : (en ? 'STUN' : '眩晕');
+        if (it.isBroken) cls += ' is-broken';
+      } else if (it.type === 'attack') {
+        svg = '<svg viewBox="0 0 16 16" class="dd-intent-svg" aria-hidden="true"><path d="M13.5 2.5L7.2 8.8l-1.5-1.5-1.2 1.2 1.4 1.4-2.6 2.6 1.2 1.2 2.6-2.6 1.4 1.4 1.2-1.2-1.5-1.5 6.3-6.3V2.5z" fill="currentColor"/></svg>';
+        txt = String(Math.max(1, it.estDmg || 1));
+      } else if (it.type === 'aoe') {
+        svg = '<svg viewBox="0 0 16 16" class="dd-intent-svg" aria-hidden="true"><path d="M2 12.5L11.5 3h2v2L4 14.5H2v-2zm3.5 1.5L13 6.5l1.5 1.5L7 15.5 5.5 14zM2.5 5.5L6 2l1.5 1.5L4 7 2.5 5.5z" fill="currentColor"/></svg>';
+        txt = String(Math.max(1, it.estDmg || 1)) + (en ? '×ALL' : '×全');
+      } else if (it.type === 'stress') {
+        svg = '<svg viewBox="0 0 16 16" class="dd-intent-svg" aria-hidden="true"><path d="M8 3C4.2 3 1.5 8 1.5 8s2.7 5 6.5 5 6.5-5 6.5-5S11.8 3 8 3zm0 7.6A2.6 2.6 0 1 1 8 5.4a2.6 2.6 0 0 1 0 5.2zm0-3.9a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z" fill="currentColor"/></svg>';
+        txt = en ? 'Stress' : '压力';
+      } else if (it.type === 'buff') {
+        svg = '<svg viewBox="0 0 16 16" class="dd-intent-svg" aria-hidden="true"><path d="M8 1.5L2.5 3.8v4.1c0 3.3 2.3 5.8 5.5 6.6 3.2-.8 5.5-3.3 5.5-6.6V3.8L8 1.5z" fill="currentColor"/></svg>';
+        txt = en ? 'Charge' : '蓄力';
+      } else {
+        svg = '<svg viewBox="0 0 16 16" class="dd-intent-svg" aria-hidden="true"><path d="M8 1.5l5.5 3.2v6.6L8 14.5l-5.5-3.2V4.7L8 1.5zm0 2.6L5 5.8v3.4l3 1.7 3-1.7V5.8L8 4.1z" fill="currentColor"/></svg>';
+        txt = en ? 'Hex' : '削弱';
+      }
+      const tip = (window.DDCombat && typeof DDCombat.formatEnemyIntentText === 'function')
+        ? DDCombat.formatEnemyIntentText(u, en) : '';
+      return `<div class="${cls}" title="${escapeHtml(tip)}" data-intent-type="${escapeHtml(it.type || 'attack')}">${svg}<span class="dd-intent-txt">${escapeHtml(txt)}</span></div>`;
+    }
+
+    function renderEnemyBreakBadgeHtml(u) {
+      if (!u || u.side === 'hero' || u.dead || u.isCorpse || !(u.breakShieldMax > 0)) return '';
+      const en = isEn();
+      if (u.isBroken) {
+        return `<span class="dd-break-badge is-broken" title="${escapeHtml(en ? 'BROKEN: Action Interrupted · +25% DMG Taken' : '破防状态：行动打断 · 受伤害 +25%')}">${en ? 'BRK' : '破'}</span>`;
+      }
+      const left = Math.max(0, Number(u.breakShield) || 0);
+      const tip = en
+        ? `Break Shield ${left}/${u.breakShieldMax}: Hit weakness, elemental reaction, crit, or control to break!`
+        : `架势盾 ${left}/${u.breakShieldMax}：命中弱点/元素反应/暴击/控制可破防！`;
+      return `<span class="dd-break-badge" title="${escapeHtml(tip)}" data-break-left="${left}"><svg viewBox="0 0 14 14" class="dd-break-svg" aria-hidden="true"><path d="M7 1L2 3v3.8c0 2.9 2.1 5.1 5 5.9 2.9-.8 5-3 5-5.9V3L7 1z" fill="currentColor"/></svg><b>${left}</b></span>`;
+    }
 
     function unitHtml(u, isHero) {
       const mh = isHero ? (u.maxHp || getHeroMaxHp(u)) : (u.maxHp || (u.stats && u.stats.maxHp) || 40);
@@ -2026,8 +2153,11 @@
         if (pv.shieldAbsorb > 0) label += ` 🛡️${pv.shieldAbsorb}`;
         if (pv.dotDmg > 0) label += isEn() ? ` +${pv.dotDmg}/rd` : ` +${pv.dotDmg}/回`;
         if (pv.reactionName) label += ` ⚡${escapeHtml(pv.reactionName)}`;
-        const tagCls = pv.lethalGuaranteed ? ' is-lethal' : (pv.lethalPossible ? ' is-possible' : '');
-        const tagHtml = `<div class="dd-hp-preview-tag${tagCls}" data-preview-min="${pv.minDmg}" data-preview-max="${pv.maxDmg}">${label}</div>`;
+        const brkSt = getEnemyBreakPreviewState(u, selSkill);
+        if (brkSt === 2) label += isEn() ? ' 💥BREAK!' : ' 💥破防!';
+        else if (brkSt === 1) label += isEn() ? ' ⚡WK' : ' ⚡弱点';
+        const tagCls = (pv.lethalGuaranteed ? ' is-lethal' : (pv.lethalPossible ? ' is-possible' : '')) + (brkSt === 2 ? ' is-break-ready' : '');
+        const tagHtml = `<div class="dd-hp-preview-tag${tagCls}" data-preview-min="${pv.minDmg}" data-preview-max="${pv.maxDmg}" data-break-preview="${brkSt}">${label}</div>`;
         return { barHtml, tagHtml, preview: pv };
       };
 
@@ -2039,7 +2169,10 @@
         const ic = s.icon ? `<span class="st-emoji-ic">${s.icon}</span>` : (s.vfx ? `<img src="${resolveVfxPath(s.vfx)}" alt="${lbl}" onerror="this.outerHTML='<span class=st-emoji-ic>★</span>'">` : '<span class="st-emoji-ic">★</span>'); const ds = isEn() ? (s.descEn || '') : (s.descZh || ''); return `<span class="st-vfx-badge st-${s.tone}" data-st-label="${lbl}${s.cnt > 0 ? ' (' + s.cnt + ')' : ''}" data-st-desc="${ds}" title="${lbl}${ds ? '：' + ds : ''}">${ic}${cntTag}</span>`;
       }).join('') + (overflowCount > 0 ? `<span class="st-vfx-more" title="${activeStatuses.slice(4).map(s => isEn() ? s.en : s.zh).join(' / ')}">+${overflowCount}</span>` : '');
 
-      return `<div class="${cls}" data-unit-uid="${u.uid}">${arrow}<div class="unit-sprite-wrap${_ddoorWrapCls}"><div class="unit-statuses">${statusBadgesHtml}</div>${auraHtml}${(isHero && !u.isCorpse && window.DDChibiSvg) ? window.DDChibiSvg.renderHeroSvg(u) : `<img src="${u.isCorpse ? resolvePropPath('prop_corpse') : escapeHtml(u.sprite)}" class="unit-sprite" alt="${escapeHtml(u.zh_name)}">`}</div><div class="unit-pedestal"></div>${(() => { const _pv = buildHpPreviewParts(u, cls.includes('targetable') && !isHero); return `<div class="unit-bars">${_pv.tagHtml}<div class="u-name-tag">${escapeHtml(isEn() ? (u.en_name || u.zh_name) : u.zh_name)}</div><div class="dd-hp-bar"><div class="dd-hp-trail" style="width:${hpPct}%"></div><div class="dd-hp-fill" style="width:${hpPct}%"></div>${_pv.barHtml}</div>${stressHtml}</div>`; })()}<div class="unit-footer-badges">${(!isHero && Array.isArray(u.affixes) && u.affixes.length && window.DDCombat && DDCombat.DD_ENEMY_AFFIXES) ? `<div class="enemy-affix-row">${u.affixes.map(aid => { const af = DDCombat.DD_ENEMY_AFFIXES[aid]; return af ? `<span class="enemy-affix-badge" title="${escapeHtml(af.desc)}">${af.icon}${escapeHtml(isEn() ? af.en : af.zh)}</span>` : ''; }).join('')}</div>` : ''}${isHero && window.DDCombatTooltip && window.DDCombatTooltip.renderHeroSignatureBadgeHtml ? `<div class="u-sig-mech-row">${window.DDCombatTooltip.renderHeroSignatureBadgeHtml(u, combat, isEn())}</div>` : ''}${(window.DDBattlefieldPrimitives && combat) ? `<div class="u-bf-prim-row">` + (window.DDBattlefieldPrimitives.renderTileZoneBadgeHtml(combat, isHero ? 'hero' : 'enemy', u.rank) || '') + (window.DDBattlefieldPrimitives.renderUnitStanceBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderDelayedBombsBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderUnitLinksBadgeHtml(combat, u) || '') + `</div>` : ''}</div></div>`;
+      const intentPillHtml = (!isHero && !u.dead && !u.isCorpse) ? renderEnemyIntentPillHtml(u) : '';
+      const breakBadgeHtml = (!isHero && !u.dead && !u.isCorpse) ? renderEnemyBreakBadgeHtml(u) : '';
+      const hasStCls = visibleStatuses.length > 0 ? ' has-statuses' : '';
+      return `<div class="${cls}" data-unit-uid="${u.uid}">${arrow}<div class="unit-sprite-wrap${_ddoorWrapCls}${hasStCls}">${intentPillHtml}<div class="unit-statuses">${statusBadgesHtml}</div>${auraHtml}${(isHero && !u.isCorpse && window.DDChibiSvg) ? window.DDChibiSvg.renderHeroSvg(u) : `<img src="${u.isCorpse ? resolvePropPath('prop_corpse') : escapeHtml(u.sprite)}" class="unit-sprite" alt="${escapeHtml(u.zh_name)}">`}</div><div class="unit-pedestal"></div>${(() => { const _pv = buildHpPreviewParts(u, cls.includes('targetable') && !isHero); return `<div class="unit-bars">${_pv.tagHtml}<div class="u-name-tag">${escapeHtml(isEn() ? (u.en_name || u.zh_name) : u.zh_name)}</div><div class="dd-hp-row">${breakBadgeHtml}<div class="dd-hp-bar"><div class="dd-hp-trail" style="width:${hpPct}%"></div><div class="dd-hp-fill" style="width:${hpPct}%"></div>${_pv.barHtml}</div></div>${stressHtml}</div>`; })()}<div class="unit-footer-badges">${(!isHero && Array.isArray(u.affixes) && u.affixes.length && window.DDCombat && DDCombat.DD_ENEMY_AFFIXES) ? `<div class="enemy-affix-row">${u.affixes.map(aid => { const af = DDCombat.DD_ENEMY_AFFIXES[aid]; return af ? `<span class="enemy-affix-badge" title="${escapeHtml(af.desc)}">${af.icon}${escapeHtml(isEn() ? af.en : af.zh)}</span>` : ''; }).join('')}</div>` : ''}${isHero && window.DDCombatTooltip && window.DDCombatTooltip.renderHeroSignatureBadgeHtml ? `<div class="u-sig-mech-row">${window.DDCombatTooltip.renderHeroSignatureBadgeHtml(u, combat, isEn())}</div>` : ''}${(window.DDBattlefieldPrimitives && combat) ? `<div class="u-bf-prim-row">` + (window.DDBattlefieldPrimitives.renderTileZoneBadgeHtml(combat, isHero ? 'hero' : 'enemy', u.rank) || '') + (window.DDBattlefieldPrimitives.renderUnitStanceBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderDelayedBombsBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderUnitLinksBadgeHtml(combat, u) || '') + `</div>` : ''}</div></div>`;
     }
 
     const heroes = combat
@@ -2069,7 +2202,19 @@
         el.classList.toggle('active-turn', isActive);
         el.classList.remove('ddoor-tremble');
         const _ddSw = el.querySelector('.unit-sprite-wrap');
-        if (_ddSw) _ddSw.classList.toggle('ddoor-tremble', Boolean(u.deathsDoor && !u.dead));
+        if (_ddSw) {
+          _ddSw.classList.toggle('ddoor-tremble', Boolean(u.deathsDoor && !u.dead));
+          if (!u.dead && !u.isCorpse && !el.classList.contains('clash-attacker') && !el.classList.contains('clash-target') && !_ddSw.classList.contains('dd-keypose-active')) {
+            if (el.style && el.style.opacity && el.style.opacity !== '1') el.style.opacity = '';
+            if (el.style && el.style.visibility === 'hidden') el.style.visibility = '';
+            if (_ddSw.style && _ddSw.style.opacity === '0') _ddSw.style.opacity = '';
+            const _sImgs = _ddSw.querySelectorAll('img:not(.dd-rig-keypose-overlay):not(.dd-rig-walk-frame)');
+            for (let _si = 0; _si < _sImgs.length; _si++) {
+              if (_sImgs[_si].style && _sImgs[_si].style.opacity === '0') _sImgs[_si].style.opacity = '';
+              if (_sImgs[_si].style && _sImgs[_si].style.visibility === 'hidden') _sImgs[_si].style.visibility = '';
+            }
+          }
+        }
         el.classList.toggle('has-stealth', Boolean(u.stealth > 0));
         el.classList.toggle('dd-virtue-aura', Boolean(u.resolveState && u.resolveState.type === 'virtue'));
         el.classList.toggle('dd-afflict-aura', Boolean(u.resolveState && u.resolveState.type === 'affliction'));
@@ -2107,8 +2252,11 @@
             if (_pv.shieldAbsorb > 0) _lbl += ` 🛡️${_pv.shieldAbsorb}`;
             if (_pv.dotDmg > 0) _lbl += isEn() ? ` +${_pv.dotDmg}/rd` : ` +${_pv.dotDmg}/回`;
             if (_pv.reactionName) _lbl += ` ⚡${escapeHtml(_pv.reactionName)}`;
-            const _tCls = _pv.lethalGuaranteed ? ' is-lethal' : (_pv.lethalPossible ? ' is-possible' : '');
-            _uBars.insertAdjacentHTML('afterbegin', `<div class="dd-hp-preview-tag${_tCls}" data-preview-min="${_pv.minDmg}" data-preview-max="${_pv.maxDmg}">${_lbl}</div>`);
+            const _brkSt = getEnemyBreakPreviewState(u, selSkill);
+            if (_brkSt === 2) _lbl += isEn() ? ' 💥BREAK!' : ' 💥破防!';
+            else if (_brkSt === 1) _lbl += isEn() ? ' ⚡WK' : ' ⚡弱点';
+            const _tCls = (_pv.lethalGuaranteed ? ' is-lethal' : (_pv.lethalPossible ? ' is-possible' : '')) + (_brkSt === 2 ? ' is-break-ready' : '');
+            _uBars.insertAdjacentHTML('afterbegin', `<div class="dd-hp-preview-tag${_tCls}" data-preview-min="${_pv.minDmg}" data-preview-max="${_pv.maxDmg}" data-break-preview="${_brkSt}">${_lbl}</div>`);
           }
         }
         if (isHeroSide) {
@@ -2134,6 +2282,33 @@
             (window.DDBattlefieldPrimitives.renderUnitLinksBadgeHtml(combat, u) || '');
         }
         const activeStatuses = collectUnitStatuses(u);
+        const _swForIntent = el.querySelector('.unit-sprite-wrap');
+        if (_swForIntent) {
+          _swForIntent.classList.toggle('has-statuses', activeStatuses.length > 0);
+          if (!isHeroSide) {
+            const _oldInt = _swForIntent.querySelector('.dd-intent-pill');
+            const _intSig = u.nextIntent ? `${isEn() ? 1 : 0}|${u.nextIntent.type}|${u.nextIntent.estDmg}|${u.nextIntent.isBroken ? 1 : 0}` : '';
+            if (el.dataset.intSig !== _intSig) {
+              el.dataset.intSig = _intSig;
+              if (_oldInt) _oldInt.remove();
+              const _newIntHtml = renderEnemyIntentPillHtml(u);
+              if (_newIntHtml) _swForIntent.insertAdjacentHTML('afterbegin', _newIntHtml);
+            }
+          }
+        }
+        if (!isHeroSide) {
+          const _hpRow = el.querySelector('.dd-hp-row');
+          if (_hpRow) {
+            const _brkSig = `${isEn() ? 1 : 0}|${u.breakShieldMax || 0}|${u.breakShield || 0}|${u.isBroken ? 1 : 0}`;
+            if (el.dataset.brkSig !== _brkSig) {
+              el.dataset.brkSig = _brkSig;
+              const _oldBrk = _hpRow.querySelector('.dd-break-badge');
+              if (_oldBrk) _oldBrk.remove();
+              const _newBrkHtml = renderEnemyBreakBadgeHtml(u);
+              if (_newBrkHtml) _hpRow.insertAdjacentHTML('afterbegin', _newBrkHtml);
+            }
+          }
+        }
         const stSig = (isEn() ? '1' : '0') + '|' + activeStatuses.map(s => `${s.vfx}:${s.cnt}:${s.mode}:${s.tone}`).join(',');
         if (el.dataset.stSig === stSig) return;
         el.dataset.stSig = stSig;
@@ -2171,8 +2346,11 @@
       const bossU = combat.enemies.find(u => !u.dead && !u.isCorpse && u.tier === 'boss');
       if (bossWrap && bossU) {
         bossWrap.classList.remove('hidden');
-        document.getElementById('bossHpName').textContent = `👑 ${bossU.zh_name}`;
-        document.getElementById('bossHpVal').textContent = `${bossU.hp} / ${bossU.maxHp}`;
+        const _bossDispName = isEn() ? (bossU.en_name || bossU.zh_name) : bossU.zh_name;
+        const _bossPhaseTag = (bossU.phase || 1) >= 2 ? (isEn() ? ' [P2]' : '【二阶段】') : '';
+        document.getElementById('bossHpName').textContent = `👑 ${_bossDispName}${_bossPhaseTag}`;
+        const _bossBrkTxt = (bossU.breakShieldMax > 0) ? (bossU.isBroken ? (isEn() ? ' · 💥BREAK!' : ' · 💥破防!') : ` · 🛡️${bossU.breakShield}/${bossU.breakShieldMax}`) : '';
+        document.getElementById('bossHpVal').textContent = `${bossU.hp} / ${bossU.maxHp}${_bossBrkTxt}`;
         const _bPct = Math.max(0, Math.min(100, Math.round((bossU.hp / Math.max(1, bossU.maxHp)) * 100)));
         const _bFill = document.getElementById('bossHpFill');
         _bFill.style.width = `${_bPct}%`;
@@ -2192,9 +2370,12 @@
               _bTrack.insertAdjacentHTML('beforeend', `<div class="dd-hp-preview-loss${_bpv.lethalGuaranteed ? ' is-lethal' : ''}" style="left:${_bPost.toFixed(1)}%;width:${_bLoss.toFixed(1)}%"></div>`);
             }
             const _bDmgTxt = _bpv.minDmg === _bpv.maxDmg ? `-${_bpv.minDmg}` : `-${_bpv.minDmg}~${_bpv.maxDmg}`;
-            const _bLbl = _bpv.lethalGuaranteed ? (isEn() ? `💀 Lethal ${_bDmgTxt}` : `💀 斩杀 ${_bDmgTxt}`) : (_bpv.lethalPossible ? (isEn() ? `💀 Kill? ${_bDmgTxt}` : `💀 可斩 ${_bDmgTxt}`) : _bDmgTxt);
+            let _bLbl = _bpv.lethalGuaranteed ? (isEn() ? `💀 Lethal ${_bDmgTxt}` : `💀 斩杀 ${_bDmgTxt}`) : (_bpv.lethalPossible ? (isEn() ? `💀 Kill? ${_bDmgTxt}` : `💀 可斩 ${_bDmgTxt}`) : _bDmgTxt);
+            const _bBrkSt = getEnemyBreakPreviewState(bossU, selSkill);
+            if (_bBrkSt === 2) _bLbl += isEn() ? ' 💥BREAK!' : ' 💥破防!';
+            else if (_bBrkSt === 1) _bLbl += isEn() ? ' ⚡WK' : ' ⚡弱点';
             const _bValEl = document.getElementById('bossHpVal');
-            if (_bValEl) _bValEl.insertAdjacentHTML('afterend', `<span id="bossHpPreviewTag" class="dd-boss-hp-preview-tag${_bpv.lethalGuaranteed ? ' is-lethal' : ''}">${_bLbl}</span>`);
+            if (_bValEl) _bValEl.insertAdjacentHTML('afterend', `<span id="bossHpPreviewTag" class="dd-boss-hp-preview-tag${_bpv.lethalGuaranteed ? ' is-lethal' : ''}${_bBrkSt === 2 ? ' is-break-ready' : ''}" data-break-preview="${_bBrkSt}">${_bLbl}</span>`);
           }
         }
       } else if (bossWrap) { bossWrap.classList.add('hidden'); }
@@ -2653,7 +2834,7 @@
         return inter ? `<button class="q-btn q-btn-gold curio-sup-btn" data-curio-sup="${sid}:${ikey}"${_m}><span>${escapeHtml(_iLabel)}(${exp.supplies[sid]})${_recBadge}</span><small>${escapeHtml(_iDesc)}</small></button>` : '';
       }).join('') : '');
       container.innerHTML = `<div class="corridor-prop-box"><div class="prop-card">
-        <img class="prop-art-img" src="${resolvePropPath((exp.regionId === 'rlyeh_abyss' || exp.regionId === 'mesoamerica_eclipse') ? 'prop_eldrich_totem' : (exp.regionId === 'celtic_mists' || exp.regionId === 'ancient_cradle' ? 'prop_altar_mythic' : 'prop_curio'))}" alt="curio">
+        ${renderPropArtHtml((exp.regionId === 'rlyeh_abyss' || exp.regionId === 'mesoamerica_eclipse') ? 'prop_eldrich_totem' : (exp.regionId === 'celtic_mists' || exp.regionId === 'ancient_cradle' ? 'prop_altar_mythic' : 'prop_curio'), 'curio', 'curio')}
         <div class="prop-title">🏛️ ${(isEn() && tile.curio.en_name) ? tile.curio.en_name : tile.curio.zh_name}</div>
         <div class="prop-lore">${isEn() ? '“A strange relic stands along the shadowed corridor. Bare-handed meddling risks curses or injury, yet the right provision often turns peril into rich spoils.”' : '“幽暗走廊边静立着一处奇异遗物。贸然徒手触碰可能招致诅咒或暗伤，但若用对补给道具，往往能化险为夷、收获厚礼。”'}</div>
         <div class="prop-desc">${(isEn() && tile.curio.en_desc) ? tile.curio.en_desc : (tile.curio.desc || tile.curio.zh_desc || '')}</div>
@@ -2773,7 +2954,7 @@
     if (!tile.resolved && tile.type === 'obstacle') {
       const hasS = (exp.supplies.shovel || 0) > 0;
       container.innerHTML = `<div class="corridor-prop-box"><div class="prop-card">
-        <img class="prop-art-img" src="${resolvePropPath('prop_obstacle')}" alt="obstacle">
+        ${renderPropArtHtml('prop_obstacle', 'obstacle', 'obstacle')}
         <div class="prop-title">${isEn() ? 'Collapsed Rubble' : '🧱 坍塌瓦砾堆'}</div>
         <div class="prop-lore">${isEn() ? '“A crumbling stone arch has collapsed across the passage. A shovel clears it safely, while digging by hand bruises the party and shakes morale.”' : '“年久失修的石拱轰然坠落，碎石与腐木彻底封死了去路。用铁铲可安然清障，徒手扒开则会划伤双手并令士气受挫。”'}</div>
         <div class="prop-actions">
@@ -2793,7 +2974,7 @@
 
     if (!tile.resolved && tile.type === 'trap') {
       container.innerHTML = `<div class="corridor-prop-box"><div class="prop-card">
-        <img class="prop-art-img" src="${resolvePropPath('prop_trap')}" alt="trap">
+        ${renderPropArtHtml('prop_trap', 'trap', 'trap')}
         <div class="prop-title">${isEn() ? 'Floor Trap' : '⚙️ 隐蔽机关陷阱'}</div>
         <div class="prop-lore">${isEn() ? '“Flickering torchlight reveals taut brass wire and poisoned barbs between the flagstones. Disarming steadies morale; failure springs the barbs.”' : '“火把摇曳的余光映出石板缝隙中紧绷的铜丝与毒刺。屏住呼吸尝试拆除，成功可振奋士气，失手则必遭毒刺重创。”'}</div>
         <div class="prop-actions"><button class="q-btn q-btn-gold" id="btnDisarmTrap">${isEn() ? '🔧 Disarm' : '🔧 尝试拆除'}</button></div>
@@ -2830,7 +3011,7 @@
 
     if (!tile.resolved && tile.type === 'battle') {
       container.innerHTML = `<div class="corridor-prop-box"><div class="prop-card">
-        <img class="prop-art-img" src="${resolvePropPath('prop_boss_door')}" alt="battle">
+        ${renderPropArtHtml('prop_boss_door', 'battle', 'battle')}
         <div class="prop-title">${isEn() ? '⚔️ Corridor Ambush' : '⚔️ 走廊伏兵拦截'}</div>
         <div class="prop-lore">${isEn() ? '“Hostile silhouettes bar the narrow passage ahead. Ready your weapons and break through.”' : '“阴影中的敌群封死了狭窄走廊。整备队列，击溃拦路伏兵后方可继续前进。”'}</div>
         <div class="prop-actions"><button class="q-btn q-btn-coral" id="btnEngageCorridorBattle">${isEn() ? '⚔️ Engage Battle' : '⚔️ 立即迎战'}</button></div>
@@ -2847,7 +3028,7 @@
     const isLast = (map.tileIdx + map.dir < 0 || map.tileIdx + map.dir >= corr.tiles.length);
     const destRoom = map.rooms[map.destRoomId];
     container.innerHTML = `<div class="corridor-prop-box"><div class="prop-card">
-      <img class="prop-art-img" src="${resolvePropPath(isLast ? (destRoom.type === 'boss' ? 'prop_boss_door' : 'prop_room_door') : 'prop_supplies')}" alt="door">
+      ${renderPropArtHtml(isLast ? (destRoom.type === 'boss' ? 'prop_boss_door' : 'prop_room_door') : 'prop_supplies', isLast ? 'door' : 'corridor', isLast ? 'door' : 'corridor')}
       <div class="prop-title">${isLast ? `${destRoom.icon} ${roomLabel(destRoom)}` : (isEn() ? 'Corridor' : '🕯️ 幽暗石廊')}</div>
       <div class="prop-lore">${isLast ? (isEn() ? '“A heavy stone door blocks the way ahead, unknown drafts seeping through its seams. Grip your weapons and step into the next chamber.”' : '“沉重的石门横亘在前，门缝中透出未知的气息。握紧武器，推门步入下一个命运节点。”') : (isEn() ? '“Damp flagstones echo with heavy footsteps while unseen eyes whisper just beyond the torchlight.”' : '“潮湿的石砖回荡着沉重的脚步声，火把光芒之外仿佛有无数双眼睛在暗处低语。”')}</div>
       <div class="prop-actions"><button class="q-btn q-btn-gold" id="btnStageStepFwd">${isLast ? (isEn() ? '🚪 Enter Room' : '🚪 推门进入') : T().walkFwd}</button></div>
@@ -2984,7 +3165,7 @@
       return combat.enemies.some(u => !u.dead && DDCombat.unitCoversAnyRank(u, ranks));
     };
     const row = document.getElementById('hudSkillRow');
-    const _skillSpecs = h.skills.map(sk => {
+    const _skillSpecs = h.skills.map((sk, _skIdx) => {
       const cd = Math.max(0, Math.floor(Number((h.cooldowns && h.cooldowns[sk.id]) || 0)) || 0);
       const inRank = !combat || DDCombat.unitCoversAnyRank(h, sk.fromRanks);
       const usable = canAct && inRank && cd <= 0 && hasValidTarget(sk);
@@ -3000,9 +3181,15 @@
       const isSel = cd <= 0 && (selectedSkillId === sk.id || armedAoeSkillId === sk.id);
       const nmHtml = isEn() ? escapeHtml(sk.en_name || (tplSk && tplSk.en_name) || sk.name) : (window.DDBattlefieldPrimitives && typeof window.DDBattlefieldPrimitives.transformSkillForStance === 'function' ? (window.DDBattlefieldPrimitives.transformSkillForStance(h, sk).displayName || sk.name) : sk.name);
       const pipsHtml = `${renderPips(sk.fromRanks, 'f', true)}→${renderPips(sk.targetRanks, isSup ? 'a' : 't')}`;
-      const cls = `dd-skill-btn ${isSel ? 'selected' : ''} ${usable ? '' : 'is-unusable'} ${cd > 0 ? 'on-cd' : ''}`.trim();
-      const bodyHtml = `<div class="sk-top-row"><div class="sk-ico">${icoHtml}</div>${cdBadge}</div><div class="sk-nm">${nmHtml}</div><div class="sk-dmg">${dmgStr}</div><div class="sk-pips-row">${pipsHtml}</div>`;
-      return { sk, cd, usable, cls, bodyHtml, sig: `${h.uid}|${sk.id}|${cd}|${inRank ? 1 : 0}|${canAct ? 1 : 0}|${dmgStr}|${nmHtml}|${isEn() ? 1 : 0}` };
+      const weakState = (usable && cd <= 0 && !isSup) ? getSkillWeaknessBreakState(sk, isSup) : 0;
+      const weakBadge = weakState === 2
+        ? `<span class="sk-weak-badge is-break-ready" title="${isEn() ? 'Hits enemy weakness — triggers immediate Break!' : '命中敌方弱点——可立即触发破防！'}">${isEn() ? '💥BRK' : '💥破'}</span>`
+        : (weakState === 1 ? `<span class="sk-weak-badge" title="${isEn() ? 'Hits enemy weakness — chips Break Shield' : '命中敌方弱点——削减架势盾'}">${isEn() ? '⚡WK' : '⚡弱'}</span>` : '');
+      const cls = `dd-skill-btn ${isSel ? 'selected' : ''} ${usable ? '' : 'is-unusable'} ${cd > 0 ? 'on-cd' : ''} ${weakState === 2 ? 'has-break-ready' : (weakState === 1 ? 'has-weak-hit' : '')}`.trim();
+      const bodyHtml = `<div class="sk-top-row"><div class="sk-ico">${icoHtml}</div>${weakBadge}${cdBadge}</div><div class="sk-nm">${nmHtml}</div><div class="sk-dmg">${dmgStr}</div><div class="sk-pips-row">${pipsHtml}</div>`;
+      const _plainNm = isEn() ? (sk.en_name || (tplSk && tplSk.en_name) || sk.name) : sk.name;
+      const _skTitle = `[${_skIdx + 1}] ${_plainNm} · ${dmgStr}`;
+      return { sk, cd, usable, cls, bodyHtml, hotkey: String(_skIdx + 1), title: _skTitle, sig: `${h.uid}|${sk.id}|${cd}|${inRank ? 1 : 0}|${canAct ? 1 : 0}|${dmgStr}|${nmHtml}|${isEn() ? 1 : 0}|w${weakState}` };
     });
     const _existingBtns = row.querySelectorAll('.dd-skill-btn');
     const _reuseSkillNodes = _existingBtns.length === _skillSpecs.length && !!row.querySelector('#btnHudMoveFwd') && !!row.querySelector('#btnHudFlee');
@@ -3016,6 +3203,8 @@
         if (_b.dataset.usable !== _uStr) _b.dataset.usable = _uStr;
         const _cStr = String(_sp.cd);
         if (_b.dataset.cd !== _cStr) _b.dataset.cd = _cStr;
+        if (_b.dataset.hotkey !== _sp.hotkey) _b.dataset.hotkey = _sp.hotkey;
+        if (_b.title !== _sp.title) _b.title = _sp.title;
         if (_b.dataset.skSig !== _sp.sig) {
           _b.dataset.skSig = _sp.sig;
           _b.innerHTML = _sp.bodyHtml;
@@ -3023,15 +3212,16 @@
       }
       const _mf = document.getElementById('btnHudMoveFwd'), _mb = document.getElementById('btnHudMoveBack'), _ps = document.getElementById('btnHudPass'), _fl = document.getElementById('btnHudFlee');
       const _aliveCnt = combat ? combat.heroes.filter(x => !x.dead).length : 4;
-      if (_mf) { _mf.disabled = !(canAct && (!combat || h.rank > 1)); const _sp = _mf.querySelectorAll('span')[1]; if (_sp && _sp.textContent !== t.moveFwd) _sp.textContent = t.moveFwd; }
-      if (_mb) { _mb.disabled = !(canAct && (!combat || h.rank < _aliveCnt)); const _sp = _mb.querySelectorAll('span')[1]; if (_sp && _sp.textContent !== t.moveBack) _sp.textContent = t.moveBack; }
-      if (_ps) { _ps.disabled = !canAct; const _pTxt = isEn() ? 'Pass' : '跳过'; const _sp = _ps.querySelectorAll('span')[1]; if (_sp && _sp.textContent !== _pTxt) _sp.textContent = _pTxt; }
-      if (_fl) { _fl.disabled = !canAct; const _fTxt = isEn() ? 'Flee' : '逃跑'; const _sp = _fl.querySelectorAll('span')[1]; if (_sp && _sp.textContent !== _fTxt) _sp.textContent = _fTxt; }
+      const _enU = isEn();
+      if (_mf) { _mf.disabled = !(canAct && (!combat || h.rank > 1)); _mf.title = _enU ? '[E] Move Forward 1 Rank' : '[E] 前进 1 格'; const _sp = _mf.querySelectorAll('span')[1]; if (_sp && _sp.textContent !== t.moveFwd) _sp.textContent = t.moveFwd; }
+      if (_mb) { _mb.disabled = !(canAct && (!combat || h.rank < _aliveCnt)); _mb.title = _enU ? '[Q] Move Back 1 Rank' : '[Q] 后撤 1 格'; const _sp = _mb.querySelectorAll('span')[1]; if (_sp && _sp.textContent !== t.moveBack) _sp.textContent = t.moveBack; }
+      if (_ps) { _ps.disabled = !canAct; _ps.title = _enU ? '[P] Pass Turn' : '[P] 跳过本回合'; const _pTxt = _enU ? 'Pass' : '跳过'; const _sp = _ps.querySelectorAll('span')[1]; if (_sp && _sp.textContent !== _pTxt) _sp.textContent = _pTxt; }
+      if (_fl) { _fl.disabled = !canAct; _fl.title = _enU ? 'Attempt to Flee Battle' : '尝试撤离当前战斗'; const _fTxt = _enU ? 'Flee' : '逃跑'; const _sp = _fl.querySelectorAll('span')[1]; if (_sp && _sp.textContent !== _fTxt) _sp.textContent = _fTxt; }
     } else {
-      row.innerHTML = _skillSpecs.map(_sp => `<button class="${_sp.cls}" style="position:relative" data-sk="${_sp.sk.id}" data-usable="${_sp.usable ? '1' : '0'}" data-cd="${_sp.cd}" data-sk-sig="${escapeHtml(_sp.sig)}">${_sp.bodyHtml}</button>`).join('') + `
-        <button class="dd-util-btn" id="btnHudMoveFwd" ${(canAct && (!combat || h.rank > 1)) ? '' : 'disabled'}><span>${(window.DDSkillIcons && window.DDSkillIcons.renderActionIcon) ? window.DDSkillIcons.renderActionIcon('move_fwd', 18) : '➡'}</span><span>${t.moveFwd}</span></button>
-        <button class="dd-util-btn" id="btnHudMoveBack" ${(canAct && (!combat || h.rank < combat.heroes.filter(x => !x.dead).length)) ? '' : 'disabled'}><span>${(window.DDSkillIcons && window.DDSkillIcons.renderActionIcon) ? window.DDSkillIcons.renderActionIcon('move_back', 18) : '⬅'}</span><span>${t.moveBack}</span></button>
-        <button class="dd-util-btn" id="btnHudPass" ${canAct ? '' : 'disabled'}><span>${(window.DDSkillIcons && window.DDSkillIcons.renderActionIcon) ? window.DDSkillIcons.renderActionIcon('pass', 18) : '⏸'}</span><span>${isEn() ? 'Pass' : '跳过'}</span></button><button class="dd-util-btn dd-util-flee" id="btnHudFlee" style="margin-left:8px;border-color:rgba(244,63,94,0.55);" ${canAct ? '' : 'disabled'}><span>${(window.DDSkillIcons && window.DDSkillIcons.renderActionIcon) ? window.DDSkillIcons.renderActionIcon('flee', 18) : '🏃'}</span><span>${isEn() ? 'Flee' : '逃跑'}</span></button>`;
+      row.innerHTML = _skillSpecs.map(_sp => `<button class="${_sp.cls}" style="position:relative" data-sk="${_sp.sk.id}" data-hotkey="${_sp.hotkey}" title="${escapeHtml(_sp.title)}" data-usable="${_sp.usable ? '1' : '0'}" data-cd="${_sp.cd}" data-sk-sig="${escapeHtml(_sp.sig)}">${_sp.bodyHtml}</button>`).join('') + `
+        <button class="dd-util-btn" id="btnHudMoveFwd" title="${isEn() ? '[E] Move Forward 1 Rank' : '[E] 前进 1 格'}" ${(canAct && (!combat || h.rank > 1)) ? '' : 'disabled'}><span>${(window.DDSkillIcons && window.DDSkillIcons.renderActionIcon) ? window.DDSkillIcons.renderActionIcon('move_fwd', 18) : '➡'}</span><span>${t.moveFwd}</span></button>
+        <button class="dd-util-btn" id="btnHudMoveBack" title="${isEn() ? '[Q] Move Back 1 Rank' : '[Q] 后撤 1 格'}" ${(canAct && (!combat || h.rank < combat.heroes.filter(x => !x.dead).length)) ? '' : 'disabled'}><span>${(window.DDSkillIcons && window.DDSkillIcons.renderActionIcon) ? window.DDSkillIcons.renderActionIcon('move_back', 18) : '⬅'}</span><span>${t.moveBack}</span></button>
+        <button class="dd-util-btn" id="btnHudPass" title="${isEn() ? '[P] Pass Turn' : '[P] 跳过本回合'}" ${canAct ? '' : 'disabled'}><span>${(window.DDSkillIcons && window.DDSkillIcons.renderActionIcon) ? window.DDSkillIcons.renderActionIcon('pass', 18) : '⏸'}</span><span>${isEn() ? 'Pass' : '跳过'}</span></button><button class="dd-util-btn dd-util-flee" id="btnHudFlee" title="${isEn() ? 'Attempt to Flee Battle' : '尝试撤离当前战斗'}" style="margin-left:8px;border-color:rgba(244,63,94,0.55);" ${canAct ? '' : 'disabled'}><span>${(window.DDSkillIcons && window.DDSkillIcons.renderActionIcon) ? window.DDSkillIcons.renderActionIcon('flee', 18) : '🏃'}</span><span>${isEn() ? 'Flee' : '逃跑'}</span></button>`;
     }
 
     const descEl = document.getElementById('hudSkillDesc');
@@ -3047,8 +3237,13 @@
       if (s.crit >= 10) bits.push(_enMode ? `CRIT +${s.crit}%` : `暴击 +${s.crit}%`);
       if (s.cooldown > 0) bits.push(_enMode ? `CD ${s.cooldown}T` : `冷却 ${s.cooldown}回合`);
       const meta = bits.length ? `<span class="sd-hl-meta">[${bits.join(' · ')}]</span>` : '';
+      const _isSupS = (s.type === 'heal' || s.type === 'buff' || s.targetScope === 'ally' || s.targetScope === 'all_allies' || s.targetScope === 'self');
+      const _wSt = getSkillWeaknessBreakState(s, _isSupS);
+      const _wMeta = _wSt === 2
+        ? `<span class="sd-hl-meta sd-hl-break">${_enMode ? '[💥 Break Ready!]' : '[💥 可立即破防!]'}</span>`
+        : (_wSt === 1 ? `<span class="sd-hl-meta sd-hl-weak">${_enMode ? '[⚡ Hits Weakness]' : '[⚡ 命中弱点·削盾]'}</span>` : '');
       const descHtml = _enMode ? escapeHtml(_sDesc) : (window.DDFormatSkillDescHtml ? window.DDFormatSkillDescHtml(_sDesc) : escapeHtml(_sDesc));
-      return `<span><b style="color:var(--gold-hi)">${escapeHtml(_sName)}</b> ${meta}${descHtml}</span>`;
+      return `<span><b style="color:var(--gold-hi)">${escapeHtml(_sName)}</b> ${meta}${_wMeta}${descHtml}</span>`;
     };
     if (armedAoeSkillId) {
       const aObj = h.skills.find(x => x.id === armedAoeSkillId);
@@ -3121,11 +3316,14 @@
       supEl.dataset.supSig = supSig;
       supEl.innerHTML = SUPPLY_DEFS.map(s => {
         const cnt = exp.supplies[s.id] || 0;
-        return `<div class="supply-item ${cnt <= 0 ? 'empty' : ''}" data-sup="${s.id}" title="${isEn() ? s.descEn : s.descZh}">
+        return `<div class="supply-item ${cnt <= 0 ? 'empty' : ''}" role="button" tabindex="${cnt > 0 ? '0' : '-1'}" aria-disabled="${cnt <= 0 ? 'true' : 'false'}" data-sup="${s.id}" title="${isEn() ? s.descEn : s.descZh}">
           <span class="s-cnt">${cnt}</span><span class="s-ico">${s.icon}</span><span class="s-nm">${isEn() ? s.en : s.zh}</span><span class="s-desc">${isEn() ? s.descEn : s.descZh}</span>
         </div>`;
       }).join('');
-      supEl.querySelectorAll('[data-sup]').forEach(el => { el.onclick = () => useSupply(el.dataset.sup); });
+      supEl.querySelectorAll('[data-sup]').forEach(el => {
+        el.onclick = () => useSupply(el.dataset.sup);
+        el.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); useSupply(el.dataset.sup); } };
+      });
       if (window.DDSupplyTriageBar && typeof window.DDSupplyTriageBar.mountSupplyTriage === 'function') {
         const _expView = combat ? Object.assign({}, exp, { torch: combat.torch }) : exp;
         window.DDSupplyTriageBar.mountSupplyTriage(supEl, _expView, _supHeroes, inspectHeroUid, getHeroMaxHp, isEn(), (uid) => {
@@ -3240,26 +3438,93 @@
       }
       let s = String(entry || '');
       if (!toEn || !/[\u4e00-\u9fff]/.test(s)) return s;
-      // Translate known hero/region names & structured combat log phrases into clean English
-      if (typeof DD_HEROES !== 'undefined' && Array.isArray(DD_HEROES)) {
-        DD_HEROES.forEach(hh => {
-          if (hh && hh.zh_name && hh.en_name && s.indexOf(hh.zh_name) >= 0) {
-            s = s.split(hh.zh_name).join(hh.en_name);
+      // Lazily build cached ZH->EN lookup maps for heroes, monsters, skills, 48 reactions, and sets
+      if (!window.__ddLogEnDictCache) {
+        const dyn = new Map();
+        const add = (zh, en) => {
+          if (zh && en && typeof zh === 'string' && typeof en === 'string' && /[\u4e00-\u9fff]/.test(zh)) {
+            if (!dyn.has(zh)) dyn.set(zh, en);
           }
-          if (hh && Array.isArray(hh.skills)) {
-            hh.skills.forEach(sk => {
-              if (sk && sk.name && sk.en_name && s.indexOf(sk.name) >= 0) {
-                s = s.split(sk.name).join(sk.en_name);
-              }
-            });
-          }
-        });
+        };
+        if (typeof DD_HEROES !== 'undefined' && Array.isArray(DD_HEROES)) {
+          DD_HEROES.forEach(hh => {
+            if (!hh) return;
+            add(hh.zh_name, hh.en_name);
+            if (Array.isArray(hh.skills)) hh.skills.forEach(sk => sk && add(sk.name, sk.en_name || sk.nameEn));
+          });
+        }
+        if (typeof DD_MONSTERS !== 'undefined' && Array.isArray(DD_MONSTERS)) {
+          DD_MONSTERS.forEach(mm => {
+            if (!mm) return;
+            add(mm.zh_name, mm.en_name);
+            if (Array.isArray(mm.skills)) mm.skills.forEach(sk => sk && add(sk.name, sk.en_name || sk.nameEn));
+          });
+        }
+        if (typeof DD_REACTIONS !== 'undefined' && Array.isArray(DD_REACTIONS)) {
+          DD_REACTIONS.forEach(rx => rx && add(rx.name || rx.zh, rx.en || rx.en_name));
+        }
+        if (typeof DD_EQUIPMENT_SETS !== 'undefined' && DD_EQUIPMENT_SETS && typeof DD_EQUIPMENT_SETS === 'object') {
+          Object.values(DD_EQUIPMENT_SETS).forEach(st => st && add(st.zh || st.name, st.en || st.en_name));
+        }
+        if (typeof DD_REGIONS !== 'undefined' && Array.isArray(DD_REGIONS)) {
+          DD_REGIONS.forEach(rg => rg && add(rg.zh_name || rg.name, rg.en_name || rg.short_en));
+        }
+        window.__ddLogEnDictCache = Array.from(dyn.entries()).sort((a, b) => b[0].length - a[0].length);
       }
+      // First apply structured regex patterns for fluent English combat sentences
+      s = s.replace(/[【\[]持续伤害[】\]]\s*(.+?)\s*受到\s*(\d+)\s*点异常伤害[！!]?/g, '[DoT] $1 took $2 DoT DMG!');
+      s = s.replace(/[【\[]举盾掩护[】\]]\s*(.+?)\s*为残血同伴撑起\s*\+?(\d+)\s*护盾[！!]?/g, '[Shield Cover] $1 granted wounded ally +$2 Shield!');
+      s = s.replace(/[【\[]蓄潮护盾[】\]]\s*(.+?)\s*吸收\s*(\d+)\s*伤害\s*[（(]余盾\s*(\d+)[）)][！!]?/g, '[Tide Shield] $1 absorbed $2 DMG ($3 left)!');
+      s = s.replace(/[【\[]暴击治疗[】\]]/g, '[CRIT Heal]');
+      s = s.replace(/[【\[]族群狂怒[】\]]\s*(.+?)\s*见同伴倒下提速\s*([+\d]+)\s*\/\s*增伤\s*([+\d%]+)[！!]?/g, '[Pack Fury] $1 enraged by fallen ally: SPD $2 / DMG $3!');
+      s = s.replace(/[【\[]噬尸狂化[】\]]\s*(.+?)\s*吞食尸体回血\s*([+\d]+)\s*且增伤\s*([+\d%]+)[！!]?/g, '[Corpse Feast] $1 devoured a corpse: HP $2 & DMG $3!');
+      s = s.replace(/[【\[]强音拍·破浪音波[】\]]\s*(\d+%?)穿甲\+(\d+%?)增伤[，,]\s*将\s*(.+?)\s*击退\s*(\d+)\s*格[！!]?/g, '[Forte · Wave Lance] $1 Armor Pen +$2 DMG, knocked $3 back $4 rank!');
+      s = s.replace(/[【\[]和弦拍·潮汐咏叹[】\]]\s*清除\s*(.+?)\s*流血\/灼烧\/枯萎[，,]\s*残血额外赋予\s*([+\d]+)\s*护盾[！!]?/g, '[Chord · Tidal Hymn] cleansed $1\'s DoTs & granted $2 bonus Shield!');
+      s = s.replace(/[【\[]和弦拍·海妖回响[】\]]\s*全队减压\s*(\d+)[！!]?/g, '[Chord · Siren Echo] Party Stress -$1!');
+      s = s.replace(/[【\[]强音拍·贝壳共鸣[】\]]\s*(.+?)\s*获得\s*(\d+)\s*回合反击[，,]\s*全队暴击\s*([+\d%]+)\s*[（(](\d+)回合[）)]\s*并震荡敌方前排造成\s*([\d\-]+)\s*真伤[！!]?/g, '[Forte · Shell Resonance] $1 gained $2T Riposte, Party CRIT $3 ($4T) & shocked enemy front for $5 True DMG!');
+      s = s.replace(/[【\[]扰阵冲撞[】\]]\s*(.+?)\s*撞退前排英雄\s*(\d+)\s*格[！!]?/g, '[Disrupt Charge] $1 knocked front hero back $2 rank!');
+      s = s.replace(/[【\[]超载链爆[】\]]\s*元素共振达到临界[！!]\s*额外造成\s*(\d+)\s*共振伤[，,]\s*全队最高压英雄减压\s*(\d+)[！!]?/g, '[Overload Chain] Elemental resonance critical! +$1 resonance DMG & highest-stress hero -$2 Stress!');
+      s = s.replace(/处于\s*(眩晕|冻结|惊恐|失神)\s*状态[，,]?\s*跳过本回合[！!]?/g, (_, st) => `is ${({ '眩晕': 'Stunned', '冻结': 'Frozen', '惊恐': 'Panicked', '失神': 'Dazed' }[st] || st)} and skipped turn!`);
+      s = s.replace(/[【\[]凌空断首[】\]]\s*(.+?)\s*(\d+)号位处决触发凌空断首[，,]\s*必暴且伤害\s*([+\d%]+)[！!]?/g, '[Sky Guillotine] $1 executed from Rank $2: guaranteed CRIT & DMG $3!');
+      s = s.replace(/(\d+)号位处决触发/g, 'Rank $1 execute triggered ');
+      s = s.replace(/必暴且/g, 'guaranteed CRIT & ');
+      s = s.replace(/[【\[]强音拍·潮汐咏叹[】\]]\s*清除\s*(.+?)\s*减益[，,]\s*赋予\s*伤害\s*([+\d%]+)\s*[（(](\d+)回合[）)]并恢复火把\s*([+\d]+)[！!]?/g, '[Forte · Tidal Hymn] cleansed $1\'s debuffs, granted $2 DMG ($3T) & Torch $4!');
+      s = s.replace(/[【\[]和弦拍·贝壳共鸣[】\]]\s*(.+?)\s*获得(\d+)回合反击并清除眩晕\/减速[，,]\s*(.+?)\s*自身闪避\s*([+\d]+)\s*[（(](\d+)回合[）)][！!]?/g, '[Chord · Shell Resonance] $1 gained $2T Riposte & cleansed Stun/Slow; $3 gained $4 DODGE ($5T)!');
+      s = s.replace(/[【\[]音律连携[】\]]\s*交替变奏成功[！!]\s*(.+?)\s*自身减压\s*(\d+)\s*并回血\s*([+\d]+)[，,]\s*切换至[【\[](和弦拍|强音拍)[】\]][！!]?/g, (_, who, st, hp, mode) => `[Tempo Link] Tempo shift! ${who} -${st} Stress & ${hp} HP, switched to [${mode === '和弦拍' ? 'Chord' : 'Forte'}]!`);
+      s = s.replace(/战斗胜利[！!]\s*耗时\s*(\d+)\s*回合\s*·\s*战利品金币\s*([+\d]+)[。.]?/g, 'Victory! $1 rounds · Loot $2G.');
+      s = s.replace(/战斗失败[！!。.]?/g, 'Defeat!');
+      s = s.replace(/[【\[]元素反应·([^】\]]+)[】\]]\s*在\s*(.+?)\s*身上引爆[，,]\s*造成\s*(\d+)\s*反应爆发伤害[！!]?/g, '[Reaction · $1] detonated on $2 for $3 burst DMG!');
+      s = s.replace(/(^|\s)([^\s\]]+(?:\s+[^\s的]+)?)\s*的「([^」]+)」被\s*(.+?)\s*闪避[！!]?/g, '$1$2\'s "$3" was DODGED by $4!');
+      s = s.replace(/(^|\s)([^\s\]]+(?:\s+[^\s的]+)?)\s*的「([^」]+)」被\s*(.+?)\s*抵抗[！!]?/g, '$1$2\'s "$3" was RESISTED by $4!');
+      s = s.replace(/(.+?)\s*倒下并化为尸体占位[。.]?/g, '$1 fell and left a corpse.');
+      s = s.replace(/(.+?)\s*被彻底消灭[！!。.]?/g, '$1 was completely destroyed!');
+      s = s.replace(/(.+?)\s*被彻底击碎消散[！!。.]?/g, '$1 was shattered and destroyed!');
+      s = s.replace(/为\s*(.+?)\s*恢复了?\s*(\d+)\s*点?生命[，,。.]?\s*并减压\s*(\d+)[！!]?/g, 'restored $2 HP to $1 & -$3 Stress!');
+      s = s.replace(/为\s*(.+?)\s*回复了?\s*(\d+)\s*点?生命[，,。.]?\s*并减压\s*(\d+)[！!]?/g, 'restored $2 HP to $1 & -$3 Stress!');
+      s = s.replace(/为\s*(.+?)\s*恢复了?\s*(\d+)\s*点?生命[。.]?/g, 'restored $2 HP to $1.');
+      s = s.replace(/为\s*(.+?)\s*回复了?\s*(\d+)\s*点?生命[。.]?/g, 'restored $2 HP to $1.');
+      s = s.replace(/并减压\s*(\d+)[！!]?/g, ' & -$1 Stress!');
+      s = s.replace(/使用「([^」]+)」命中\s*/g, 'used "$1" on ');
+      s = s.replace(/施放「([^」]+)」命中\s*/g, 'cast "$1" on ');
+      s = s.replace(/使用「([^」]+)」/g, 'used "$1"');
+      s = s.replace(/施放「([^」]+)」/g, 'cast "$1"');
+      // Replace cached entity/skill/reaction/set names (longest first)
+      const cache = window.__ddLogEnDictCache;
+      for (let i = 0; i < cache.length; i++) {
+        if (s.indexOf(cache[i][0]) >= 0) s = s.split(cache[i][0]).join(cache[i][1]);
+      }
+      if (!/[\u4e00-\u9fff]/.test(s)) return s;
       const pairs = [
         ['【永久阵亡】', '[PERMADEATH] '], ['[战利品折算]', '[Loot Salvage]'], ['[入袋]', '[Loot]'],
         ['[奇物·', '[Curio · '], ['[饥饿检定]', '[Hunger Check]'], ['[饥饿折磨]', '[Starving]'],
         ['[新手启程保底]', '[Novice Drop Aid]'], ['未掉落杂装，转化为远征补给', 'Converted salvage into expedition supplies'],
-        ['精铁', 'Ore'], ['传家宝', 'Heirlooms'], ['使用', ' used '], ['施放', ' cast '],
+        ['【持续伤害】', '[DoT]'], ['【举盾掩护】', '[Shield Cover]'], ['【弱点击破】', '[BREAK]'],
+        ['【破防】', '[BREAK]'], ['【套装触发】', '[Set Proc]'], ['【区域魂】', '[Set Soul]'],
+        ['点异常伤害', ' DoT DMG'], ['反应爆发伤害', ' Reaction burst DMG'], ['点真实伤害', ' True DMG'],
+        ['倒下并化为尸体占位', ' fell and left a corpse'], ['为残血同伴撑起', ' granted wounded ally '],
+        ['身上引爆', ' detonated'], ['陷入死门', ' hit Death\'s Door'], ['抵抗死门', ' resisted Deathblow'],
+        ['跳过本回合', ' skipped turn'], ['精铁', 'Ore'], ['传家宝', 'Heirlooms'],
+        ['命中', ' hit '], ['受到', ' took '], ['使用', ' used '], ['施放', ' cast '],
         ['对', ' on '], ['造成', ' dealt '], ['点伤害', ' DMG'], ['伤害', ' DMG'],
         ['暴击！', 'CRIT! '], ['暴击', 'CRIT'], ['未命中', 'MISS'], ['闪避', 'DODGE'],
         ['治疗', 'healed'], ['回复', 'restored'], ['恢复', 'restored'], ['生命', 'HP'],
@@ -3272,12 +3537,65 @@
         ['扩散', 'Swirl'], ['结晶', 'Crystallize'], ['瓦砾', 'rubble'], ['铁铲', 'Shovel'],
         ['探索高压心脏骤停！生命骤降至 1 并负伤！', ' suffered a Heart Attack from high stress! HP dropped to 1 & injured!'],
         ['全队', 'Party '], ['小队', 'Party '], ['干粮', 'Food'], ['火把', 'Torch'],
-        ['（', ' ('], ['）', ')'], ['【', '['], ['】', ']'], ['：', ': '], ['，', ', '], ['。', '.'], ['！', '!'], ['、', ', ']
+        ['在 ', 'on '], ['的', '\'s '], ['被', 'by '],
+        ['和弦拍·海妖回响', 'Chord · Siren Echo'], ['和弦拍·潮汐咏叹', 'Chord · Tidal Hymn'],
+        ['和弦拍·破浪音波', 'Chord · Wave Lance'], ['和弦拍·贝壳共鸣', 'Chord · Shell Resonance'],
+        ['强音拍·潮汐咏叹', 'Forte · Tidal Hymn'], ['强音拍·破浪音波', 'Forte · Wave Lance'],
+        ['强音拍·贝壳共鸣', 'Forte · Shell Resonance'], ['强音拍·破防反击爆发', 'Forte · Break Counter Burst'],
+        ['和弦拍·护盾格挡安魂', 'Chord · Aegis Requiem'], ['凌空断首', 'Sky Guillotine'],
+        ['残影副刃', 'Afterimage Blade'], ['寒尾破防', 'Frost Tail Break'], ['援护挡刀', 'Guard Intercept'],
+        ['援护协反', 'Guard Counter'], ['护盾吸收', 'Shield Absorb'], ['持续减压', 'Stress HoT'],
+        ['持续治疗', 'Heal HoT'], ['暴击汲魂', 'Crit Soul Siphon'], ['圣域不朽', 'Immortal Sanctuary'],
+        ['星界分身', 'Astral Clone'], ['分身追击', 'Clone Follow-Up'], ['极寒凝滞', 'Deep Freeze'],
+        ['极寒霜蚀', 'Frostbite'], ['机蜂超频', 'Drone Overclock'], ['无蜂代价', 'No-Drone Cost'],
+        ['影袭收割', 'Shadow Reap'], ['潜影蓄势', 'Shadow Charge'], ['暗夜隐身', 'Night Stealth'],
+        ['暗夜窃益', 'Buff Steal'], ['剑圣反噬', 'Blademaster Backlash'], ['剑意换步', 'Sword Step'],
+        ['失衡处决', 'Stagger Execute'], ['弱点锁定', 'Weakpoint Lock'], ['先手突袭', 'Ambush'],
+        ['死门生还', 'Death\'s Door Survived'], ['濒死抵抗', 'Deathblow Resisted'], ['濒死护佑', 'Near-Death Ward'],
+        ['手操打断成功', 'Manual Interrupt!'], ['心脏骤停', 'Heart Attack'], ['不屈意志', 'Iron Will'],
+        ['心智清明', 'Clear Mind'], ['心境澄明', 'Serene Mind'], ['压力上限', 'Max Stress'],
+        ['斩杀嗜血', 'Execution Bloodlust'], ['清尸破阵', 'Corpse Clear'], ['昼夜切相', 'Day/Night Shift'],
+        ['暖炉提灯照', 'Hearth Lantern'], ['极意元素链', 'Elemental Chain'], ['架势重整', 'Stance Reset'],
+        ['姿态规避', 'Stance Evade'], ['契约代价', 'Pact Cost'], ['咒印反噬', 'Hex Backlash'],
+        ['厄运转嫁', 'Hex Transfer'], ['冥秤裁定', 'Scale Judgment'], ['圣焰炸骸', 'Sacred Corpse Blast'],
+        ['圣焰誓约爆', 'Sacred Oath Detonation'], ['异界幻雾', 'Eldritch Mist'], ['灵阵召唤', 'Spirit Summon'],
+        ['灾厄引爆', 'Calamity Detonation'], ['照明锁定', 'Torch Lock'], ['献祭急救', 'Sacrifice Triage'],
+        ['满编献祭', 'Full-Party Sacrifice'], ['偏执拒疗', 'Paranoid Refusal'], ['暴躁失控', 'Irrational Outburst'],
+        ['惊恐后撤', 'Fearful Retreat'], ['严阵以待', 'Brace'], ['全军乱阵', 'Party Shuffled'],
+        ['扰阵冲撞', 'Disrupt Charge'], ['玉碎护佑', 'Jade Shatter Ward'], ['疾风连携', 'Gale Link'],
+        ['盾反震击', 'Shield Counter Shock'], ['破绽处决', 'Expose Execute'], ['破阵失衡', 'Formation Stagger'],
+        ['破隐共享', 'Unstealth Share'], ['破隐狙杀', 'Unstealth Snipe'], ['破隐窃魂', 'Unstealth Siphon'],
+        ['破隐飞刃', 'Unstealth Dagger'], ['神经瘫痪', 'Neural Paralysis'], ['窑变涅槃', 'Kiln Nirvana'],
+        ['篝火守夜', 'Campfire Watch'], ['精神折磨', 'Affliction'], ['绝望放弃', 'Hopeless Pass'],
+        ['羁绊协战', 'Bond Assist'], ['美德护心', 'Virtue Shield'], ['美德振奋', 'Virtue Rally'],
+        ['美德觉醒', 'Virtue Awakened'], ['荆棘反伤', 'Thorns Reflect'], ['蚀命转嫁', 'Life Drain Transfer'],
+        ['蜂哨联动', 'Drone Whistle Link'], ['血咒代价', 'Blood Hex Cost'], ['血咒超载', 'Blood Hex Overload'],
+        ['血杯免死', 'Chalice Death Ward'], ['血杯破灭', 'Chalice Shattered'], ['血阵代价', 'Blood Array Cost'],
+        ['补釉粘瓷甲', 'Glaze Porcelain Armor'], ['败血瘟疫', 'Septic Plague'], ['赏金处决', 'Bounty Execute'],
+        ['超载链爆', 'Overload Chain'], ['迅捷连动', 'Swift Extra Turn'], ['过热爆发', 'Overheat Burst'],
+        ['过载余震', 'Overload Aftershock'], ['过载引爆', 'Overload Detonate'], ['过载蓄能', 'Overload Charge'],
+        ['连杀追猎', 'Kill Streak Hunt'], ['遭敌伏击', 'Ambushed!'], ['重伤抑制', 'Grievous Wound'],
+        ['重整阵型', 'Regroup'], ['阵营光环', 'Faction Aura'], ['阶段反制成功', 'Phase Countered!'],
+        ['阶段预警释放', 'Phase Telegraph Fired'], ['雾影偏折', 'Mist Deflect'], ['青花碎瓷', 'Porcelain Shards'],
+        ['高光暴露', 'Spotlight Expose'], ['高危蓄力释放', 'Charged Blast Released'], ['高危蓄力', 'High-Threat Charge'],
+        ['高压泄压', 'Stress Vent'], ['高压锁链', 'High-Stress Chain'], ['魅惑倒戈', 'Charmed Betrayal'],
+        ['魅惑失神', 'Charmed Daze'], ['魅惑转破绽', 'Charm Expose'],
+        ['撞退前排英雄', ' knocked front hero back '], ['震荡敌方前排', ' shocked enemy front '],
+        ['敌方前排', 'enemy front'], ['敌方后排', 'enemy back'], ['我方前排', 'ally front'], ['我方后排', 'ally back'],
+        ['前排英雄', 'front hero'], ['后排英雄', 'back hero'], ['前排', 'front'], ['后排', 'back'],
+        ['敌方', 'enemy '], ['我方', 'ally '], ['英雄', 'hero'], ['目标', 'target'], ['自身', 'self'],
+        ['获得', ' gained '], ['震荡', ' shocked '], ['真伤', ' True DMG'], ['击退', ' knocked back '],
+        ['撞退', ' knocked back '], ['拉扯', ' pulled '], ['护甲', 'ARM'], ['速度', 'SPD'], ['免伤', 'DMG Red'],
+        ['必暴', 'Guaranteed CRIT'], ['触发', ' triggered '], ['吸收', ' absorbed '], ['余盾', 'Shield left '],
+        ['号位', ' Rank '], ['处决', ' execute '], ['额外', ' bonus '], ['清除', ' cleansed '],
+        ['残血', 'low-HP '], ['赋予', ' granted '], ['回合', 'T'], ['格', ' rank'],
+        ['且', ' & '], ['并', ' & '], ['点', ' '],
+        ['「', '"'], ['」', '"'], ['（', ' ('], ['）', ')'], ['【', '['], ['】', ']'], ['：', ': '], ['，', ', '], ['。', '.'], ['！', '!'], ['、', ', ']
       ];
       for (let i = 0; i < pairs.length; i++) {
         if (s.indexOf(pairs[i][0]) >= 0) s = s.split(pairs[i][0]).join(pairs[i][1]);
       }
-      return s;
+      return s.replace(/\s{2,}/g, ' ').replace(/\s+([,\.!?:\)])/g, '$1').trim();
     };
     const _logEn = isEn();
     logEl.innerHTML = exp.log.slice(-40).map(l => {
@@ -3585,11 +3903,62 @@
       } catch (_eToast) {}
     });
     window.DDEvents.on('combat:boss_unique_mech', (ev) => {
-      try { if (ev && ev.nameZh && typeof window.DDEvents.emit === 'function') window.DDEvents.emit('ui:primitive_callout', { cueKey: 'boss_unique_' + String(ev.mechId || ''), tier: 'high', text: `👑 ${ev.nameZh}：${ev.telegraphZh || ''}${ev.counterplayZh ? ' · 应对：' + ev.counterplayZh : ''}` }); } catch (_eBossToast) {}
+      try {
+        if (ev && (ev.nameZh || ev.nameEn) && typeof window.DDEvents.emit === 'function') {
+          const en = isEn();
+          const nm = en ? (ev.nameEn || ev.nameZh) : (ev.nameZh || ev.nameEn);
+          const tg = en ? (ev.telegraphEn || ev.telegraphZh || '') : (ev.telegraphZh || ev.telegraphEn || '');
+          const cp = en ? (ev.counterplayEn || ev.counterplayZh || '') : (ev.counterplayZh || ev.counterplayEn || '');
+          const txt = en
+            ? `👑 ${nm}${tg ? ': ' + tg : ''}${cp ? ' · Counter: ' + cp : ''}`
+            : `👑 ${nm}：${tg}${cp ? ' · 应对：' + cp : ''}`;
+          window.DDEvents.emit('ui:primitive_callout', { cueKey: 'boss_unique_' + String(ev.mechId || ''), tier: 'high', text: txt });
+        }
+      } catch (_eBossToast) {}
     });
     window.DDEvents.on('ui:impact_tier_triggered', (sp) => { try { if (sp && sp.tier) (window.__ddLiveBusCache = window.__ddLiveBusCache || {}).lastImpactTier = sp.tier; } catch (_e) {} });
-    window.DDEvents.on('combat:tile_zone_triggered', (ev) => { try { if (ev && ev.zoneKind && typeof window.DDEvents.emit === 'function') window.DDEvents.emit('ui:primitive_callout', { cueKey: 'zone_' + ev.zoneKind, tier: 'medium', text: (window.DDM5PrimitivesHudAudio && DDM5PrimitivesHudAudio.formatTileZoneCalloutZh) ? DDM5PrimitivesHudAudio.formatTileZoneCalloutZh(ev) : ('⚡ 格区触发：' + (ev.label || '战术格区')) }); } catch (_e) {} });
-    window.DDEvents.on('combat:stage2_awaken', (ev) => { try { if (ev && ev.stage2Id && typeof window.DDEvents.emit === 'function') window.DDEvents.emit('ui:primitive_callout', { cueKey: 'stage2_' + ev.stage2Id, tier: 'high', text: (window.DDM5PrimitivesHudAudio && DDM5PrimitivesHudAudio.formatStage2AwakenCalloutZh) ? DDM5PrimitivesHudAudio.formatStage2AwakenCalloutZh(ev) : ('✨ 二阶觉醒：' + (ev.nameZh || '终极觉醒')) }); } catch (_e) {} });
+    window.DDEvents.on('combat:tile_zone_triggered', (ev) => { try { if (ev && ev.zoneKind && typeof window.DDEvents.emit === 'function') { const en = isEn(); const txt = en ? ('⚡ Tile Zone: ' + (ev.labelEn || ev.zoneKind || 'Tactical Zone')) : ((window.DDM5PrimitivesHudAudio && DDM5PrimitivesHudAudio.formatTileZoneCalloutZh) ? DDM5PrimitivesHudAudio.formatTileZoneCalloutZh(ev) : ('⚡ 格区触发：' + (ev.label || '战术格区'))); window.DDEvents.emit('ui:primitive_callout', { cueKey: 'zone_' + ev.zoneKind, tier: 'medium', text: txt }); } } catch (_e) {} });
+    const _setProcThrottleMap = Object.create(null);
+    window.DDEvents.on('combat:break_chip', (ev) => {
+      try {
+        if (ev && ev.unitUid && !ev.broken) {
+          const d = Number(ev.delta || 1);
+          const rem = typeof ev.left === 'number' ? ev.left : (typeof ev.breakShield === 'number' ? ev.breakShield : null);
+          const mx = typeof ev.max === 'number' ? ev.max : (typeof ev.maxBreakShield === 'number' ? ev.maxBreakShield : null);
+          const prog = (rem !== null && mx !== null) ? ` (${rem}/${mx})` : '';
+          spawnCallout(ev.unitUid, isEn() ? `🛡️ Break -${d}${prog}` : `🛡️ 破防 -${d}${prog}`, 'break-chip');
+        }
+        renderCombatHUD();
+      } catch (_) {}
+    });
+  window.DDEvents.on('combat:set_proc', (ev) => {
+      try {
+        if (!ev || !ev.unitUid) return;
+        const nowTs = Date.now();
+        const thKey = String(ev.unitUid) + ':' + String(ev.setId || '');
+        if (_setProcThrottleMap[thKey] && (nowTs - _setProcThrottleMap[thKey]) < 1200) return;
+        _setProcThrottleMap[thKey] = nowTs;
+        const en = isEn();
+        const tierNum = Number(ev.tier) || 2;
+        const tierCls = tierNum >= 6 ? 'set-gold' : (tierNum >= 4 ? 'set-silver' : 'set-bronze');
+        const sNm = en ? (ev.nameEn || ev.nameZh || '') : (ev.nameZh || ev.nameEn || '');
+        const fxTxt = en ? (ev.effectEn || ev.effectZh || '') : (ev.effectZh || ev.effectEn || '');
+        const label = en
+          ? `${ev.icon || '✨'} [${sNm} ${tierNum}pc]${fxTxt ? ' ' + fxTxt : ''}`
+          : `${ev.icon || '✨'} [${sNm}·${tierNum}件]${fxTxt ? ' ' + fxTxt : ''}`;
+        spawnCallout(ev.unitUid, label, tierCls);
+        spawnGothicSupportVfx(ev.unitUid, 'trinket_proc');
+      } catch (_eSetProc) {}
+    });
+    window.DDEvents.on('combat:enemy_break', (ev) => {
+      try {
+        if (!ev || !ev.unitUid) return;
+        spawnGothicSupportVfx(ev.unitUid, 'break_shatter');
+        spawnCallout(ev.unitUid, isEn() ? 'BREAK!' : '破防!', 'break');
+        if (window.DDAudio && typeof window.DDAudio.playSfx === 'function') window.DDAudio.playSfx('break_shatter');
+      } catch (_eBrk) {}
+    });
+    window.DDEvents.on('combat:stage2_awaken', (ev) => { try { if (ev && ev.stage2Id && typeof window.DDEvents.emit === 'function') { const en = isEn(); const txt = en ? ('✨ Stage-2 Awakening: ' + (ev.nameEn || ev.stage2Id || 'Awakened')) : ((window.DDM5PrimitivesHudAudio && DDM5PrimitivesHudAudio.formatStage2AwakenCalloutZh) ? DDM5PrimitivesHudAudio.formatStage2AwakenCalloutZh(ev) : ('✨ 二阶觉醒：' + (ev.nameZh || '终极觉醒'))); window.DDEvents.emit('ui:primitive_callout', { cueKey: 'stage2_' + ev.stage2Id, tier: 'high', text: txt }); } } catch (_e) {} });
     window.DDEvents.on('ui:primitive_callout', (c) => {
       try {
         if (!c || !c.text) return;
@@ -3762,7 +4131,7 @@
         resetDungeonRuntimeTimers();
         // Sync active combat casualties/HP/stress back to G.roster (prevents ironman flee exploit)
         if (combat && Array.isArray(combat.heroes)) {
-          const regName = (DD_REGION_BY_ID[G.exp.regionId] && DD_REGION_BY_ID[G.exp.regionId].zh_name) || '深渊';
+          const regName = (DD_REGION_BY_ID[G.exp.regionId] && (isEn() ? (DD_REGION_BY_ID[G.exp.regionId].en_name || DD_REGION_BY_ID[G.exp.regionId].zh_name) : DD_REGION_BY_ID[G.exp.regionId].zh_name)) || (isEn() ? 'The Abyss' : '深渊');
           const fallenUids = [];
           for (let i = 0; i < G.partyUids.length; i++) {
             const rHero = G.roster.find(x => x.uid === G.partyUids[i]);
@@ -4197,6 +4566,37 @@
           r: 3.0 * vScale, life: 1.0, decay: 0.048,
           color: (i % 2 === 0) ? '#4ade80' : '#bbf7d0',
           shape: 'cross', vScale
+        });
+      }
+      wake();
+    } else if (mode === 'break_shatter') {
+      // Gold-blue concentric shatter shockwaves + angular shard burst
+      _vfxParticles.push({
+        x: cx, y: bodyY, vx: 0, vy: 0, gravity: 0, additive: true,
+        r: 18 * vScale, life: 1.0, decay: 0.036,
+        color: '#fbbf24', shape: 'ring', ring: true, vScale
+      });
+      _vfxParticles.push({
+        x: cx, y: bodyY, vx: 0, vy: 0, gravity: 0, additive: true,
+        r: 12 * vScale, life: 1.0, decay: 0.028,
+        color: '#38bdf8', shape: 'ring', ring: true, vScale
+      });
+      const brkCnt = Math.max(10, Math.round(18 * qScale));
+      const brkCols = ['#fbbf24', '#fef08a', '#38bdf8', '#7dd3fc'];
+      for (let i = 0; i < brkCnt; i++) {
+        const ang = (Math.PI * 2 * i) / brkCnt + (Math.random() - 0.5) * 0.25;
+        const spd = (3.4 + Math.random() * 3.8) * vScale;
+        _vfxParticles.push({
+          x: cx + (Math.random() - 0.5) * 10 * vScale,
+          y: bodyY + (Math.random() - 0.5) * 10 * vScale,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.4 * vScale,
+          gravity: 0.18 * vScale, floorY, additive: true,
+          r: (3.8 + Math.random() * 2.8) * vScale,
+          life: 1.0, decay: 0.030 + Math.random() * 0.015,
+          color: brkCols[i % brkCols.length],
+          shape: (i % 3 === 0) ? 'star' : 'streak',
+          rot: ang, vScale
         });
       }
       wake();
