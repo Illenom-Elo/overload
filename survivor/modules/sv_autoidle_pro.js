@@ -1,4 +1,5 @@
-/* Overload Survivor Mode — M7-C1 + M25-C2 Auto-Idle Pro (Anti-Stuck, Smart Fusion Picker & EcoMode Stability)
+/* Overload 
+  function _aiQsa(sel) { return document.querySelectorAll(sel); }Survivor Mode — M7-C1 + M25-C2 Auto-Idle Pro (Anti-Stuck, Smart Fusion Picker & EcoMode Stability)
  * - Monitors lightAutoMove / ecoMode during active combat and prevents wall/obstacle stagnation
  * - When autoPickSkill is enabled, prioritizes fusion-ready & planned upgrade cards without overriding manual play
  * - Never opens blocking modals and never modifies equipped/vaultGears
@@ -239,13 +240,13 @@
         }
         if (state.mode !== 'play') {
           pickBestAutoCard();
-          document.querySelectorAll('.overlay.show').forEach(function (ov) { ov.classList.remove('show'); });
+          _aiQsa('.overlay.show').forEach(function (ov) { ov.classList.remove('show'); });
           state.mode = 'play';
         }
       }
       const elapsedMs = Number((performance.now() - t0).toFixed(2));
       const movedPx = Number(Math.hypot(state.player.x - sx, state.player.y - sy).toFixed(1));
-      const blockingOverlays = document.querySelectorAll('.overlay.show').length;
+      const blockingOverlays = (typeof window.__svHasAnyOverlayOpen === 'function') ? (window.__svHasAnyOverlayOpen() ? 1 : 0) : 0;
       if (state.settings) {
         state.settings.lightAutoMove = prevAuto;
         state.settings.autoPickSkill = prevPick;
@@ -389,15 +390,16 @@
     const pill = document.createElement('button');
     pill.type = 'button';
     pill.id = 'svAutoIdlePill';
-    pill.textContent = '🤖 智能托管中 · 优先合神器';
+    const _aiIsEn = () => Boolean((window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en') || window.__svLang === 'en');
+    pill.textContent = _aiIsEn() ? '🤖 Auto-Idle · Fusion Priority' : '🤖 智能托管中 · 优先合神器';
     let armedAt = 0;
     pill.addEventListener('click', function () {
       const now = Date.now();
       if (now - armedAt > 2500) {
         armedAt = now;
-        pill.textContent = '🤖 再点一次暂停托管';
+        pill.textContent = _aiIsEn() ? '🤖 Tap again to pause Auto' : '🤖 再点一次暂停托管';
         setTimeout(() => {
-          if (Date.now() - armedAt >= 2400) pill.textContent = '🤖 智能托管中 · 优先合神器';
+          if (Date.now() - armedAt >= 2400) pill.textContent = _aiIsEn() ? '🤖 Auto-Idle · Fusion Priority' : '🤖 智能托管中 · 优先合神器';
         }, 2500);
         return;
       }
@@ -442,7 +444,7 @@
         else if (!noHitSince) noHitSince = Date.now();
         lastObservedHp = curHpNow;
       }
-      const ovOpen = document.querySelectorAll('.overlay.show').length > 0;
+      const ovOpen = (typeof window.__svHasAnyOverlayOpen === 'function') ? window.__svHasAnyOverlayOpen() : false;
       pill.style.display = (active && !ovOpen) ? 'inline-flex' : 'none';
       pill.setAttribute('data-auto-active', active ? '1' : '0');
       pill.setAttribute('data-autopick-count', String(autoPickedCount || 0));
@@ -665,7 +667,7 @@
         } else {
           let safeBottom = 116;
           try {
-            const blockers = document.querySelectorAll('#hudLifeInvuln, #hudLifeRevive, #btnDash');
+            const blockers = [_aiGetEl('hudLifeInvuln'), _aiGetEl('hudLifeRevive'), _aiGetEl('btnDash')].filter(Boolean);
             blockers.forEach(function (b) {
               const r = b.getBoundingClientRect();
               if (r.width > 0 && r.height > 0) {
@@ -688,7 +690,7 @@
     autoIdleDomHealthSweepReady: true,
     runIdleDomHealthSweep: function () {
       try {
-        const stale = document.querySelectorAll('[data-sv-transient="expired"]');
+        const stale = _aiQsa('[data-sv-transient="expired"]');
         let cleaned = 0;
         stale.forEach(function (n) { try { n.remove(); cleaned++; } catch (_) {} });
         const totalNodes = document.getElementsByTagName('*').length;
@@ -787,7 +789,7 @@
           st.particles.splice(0, trimmedParticles);
         }
         let cleanedNodes = 0;
-        document.querySelectorAll('.sv-transient-fx[data-expired="1"], .sv-float-tip[data-expired="1"]').forEach(function (n) {
+        _aiQsa('.sv-transient-fx[data-expired="1"], .sv-float-tip[data-expired="1"]').forEach(function (n) {
           try { n.remove(); cleanedNodes++; } catch (_) {}
         });
         return { swept: true, cap: cap, trimmedParticles: trimmedParticles, cleanedNodes: cleanedNodes };
@@ -811,7 +813,7 @@
         if (!forceTrigger && st.settings && st.settings.powerSave) return { shown: false, reason: 'already_powersave' };
         const tut = _aiGetEl('tutCard');
         const tutVis = tut && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
-        const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
+        const hasOv = (typeof window.__svHasAnyOverlayOpen === 'function') ? window.__svHasAnyOverlayOpen() : false;
         if (tutVis || hasOv) return { shown: false, suppressed: true };
         const curFps = Number(fps || 60);
         if (!forceTrigger) {
@@ -828,7 +830,7 @@
           pill.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8452;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(52,211,153,0.68);color:#a7f3d0;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(2,6,23,0.45);transition:opacity 0.2s ease;';
           document.body.appendChild(pill);
         }
-        pill.textContent = '🔋 检测到帧率波动 · 可点击顶部「省电」模式稳帧护航';
+        pill.textContent = ((window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en') || window.__svLang === 'en') ? '🔋 FPS drop detected · Tap Eco at top to stabilize' : '🔋 检测到帧率波动 · 可点击顶部「省电」模式稳帧护航';
         pill.style.display = 'block';
         pill.style.opacity = '1';
         clearTimeout(m615HideTimer);
@@ -847,7 +849,7 @@
     autoApi4.autoIdleResumePillReady = true;
     autoApi4.triggerAutoIdleResumePill = function () {
       try {
-        const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
+        const hasOv = (typeof window.__svHasAnyOverlayOpen === 'function') ? window.__svHasAnyOverlayOpen() : false;
         if (hasOv) return { shown: false, suppressed: true };
         let pill = _aiGetEl('svM620AutoResumePill');
         if (!pill) {
@@ -888,7 +890,7 @@
     autoApi5.idleDomSweepReady = true;
     autoApi5.sweepIdleExpiredNodes = function () {
       try {
-        const nodes = document.querySelectorAll('.sv-float-toast-expired, .damage-float-expired');
+        const nodes = _aiQsa('.sv-float-toast-expired, .damage-float-expired');
         let removed = 0;
         nodes.forEach(function (el) {
           if (el && el.parentNode) { el.parentNode.removeChild(el); removed++; }
@@ -917,7 +919,7 @@
           autoPlay: Boolean(typeof s.autoPlay === 'boolean' ? s.autoPlay : st.autoPlay),
           avgFrameMs: typeof s.avgFrameMs === 'number' ? Number(s.avgFrameMs.toFixed(2)) : null,
           enemyCount: typeof s.enemyCount === 'number' ? s.enemyCount : (Array.isArray(st.enemies) ? st.enemies.length : 0),
-          blockingOverlays: document.querySelectorAll('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #overOverlay.show').length,
+          blockingOverlays: (typeof window.__svHasAnyOverlayOpen === 'function') ? (window.__svHasAnyOverlayOpen() ? 1 : 0) : 0,
           readOnly: true
         };
         healthRing.push(snap);

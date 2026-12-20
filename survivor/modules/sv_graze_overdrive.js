@@ -40,6 +40,7 @@
   let overdriveLeft = 0;
   let totalGrazes = 0;
   let totalActivations = 0;
+  let manualBulletsCleared = 0;
   let savedPickupBonus = 0;
   let lastTickTs = 0;
   let pulseFx = 0;
@@ -210,7 +211,8 @@
 
   function updateHud(active) {
     const inEndFade = active && overdriveLeft <= 0 && charge <= 0 && Date.now() < endFadeUntil;
-    if (!active || document.querySelector('.overlay.show, #buildModal.show') || (charge <= 0 && overdriveLeft <= 0 && !inEndFade)) {
+    const _hasOv = (typeof window.__svHasAnyOverlayOpen === 'function') ? window.__svHasAnyOverlayOpen(true) : false;
+    if (!active || _hasOv || (charge <= 0 && overdriveLeft <= 0 && !inEndFade)) {
       pill.classList.remove('end-fade');
       pill.style.display = 'none';
       return;
@@ -250,7 +252,7 @@
         }
       }
     });
-    const hudR = document.querySelector('.hud-right');
+    const hudR = (window._svHudRightCache && window._svHudRightCache.isConnected) ? window._svHudRightCache : (window._svHudRightCache = document.getElementsByClassName('hud-right')[0] || null);
     if (hudR && getComputedStyle(hudR).display !== 'none') {
       const hr = _grzGetRect(hudR);
       if (hr.height > 54 && hr.bottom > 0 && hr.bottom < window.innerHeight * 0.45) {
@@ -446,22 +448,28 @@
               }
               totalActivations++;
       if (totalActivations === 1 && window.__svGraze && window.__svGraze.triggerFirstGrazeOdTip) { window.__svGraze.triggerFirstGrazeOdTip(); }
-              try { if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playGrazeOverdriveArc === 'function') window.__svAudioFeedback.playGrazeOverdriveArc(); } catch (_) {}
+              // R431 BP-R431-2 [红队·减法]: Consolidated 4 overlapping Overdrive audio cues into single crisp 3-note electric-arc cue + O(1) swap-pop bullet clear
               pulseFx = 1.0;
               try { if (window.__svCombatVfx && typeof window.__svCombatVfx.spawnFlipbook === 'function') window.__svCombatVfx.spawnFlipbook('grazeArc'); } catch (_) {}
               if (!st.ecoMode && window.__svCombatFeel && typeof window.__svCombatFeel.triggerClimaxRitual === 'function') { try { window.__svCombatFeel.triggerClimaxRitual('graze_overdrive'); } catch (_) {} }
               if (window.__svCombatFeel && typeof window.__svCombatFeel.triggerGrazeOverdrivePulse === 'function') { try { window.__svCombatFeel.triggerGrazeOverdrivePulse(680); } catch (_) {} }
               if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playGrazeOverdriveArcCue === 'function') { try { window.__svAudioFeedback.playGrazeOverdriveArcCue(); } catch (_) {} }
-              try { if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playGrazeElectricArcBurst === 'function') window.__svAudioFeedback.playGrazeElectricArcBurst(); } catch (_) {}
-              try { if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playGrazeCounterChime === 'function') window.__svAudioFeedback.playGrazeCounterChime(); } catch (_) {}
               applyOverdriveBonus(p, st);
-              // M723: Manual Graze Overdrive activation clears nearby enemy bullets within 150px
+              // M723 + R431: Manual Graze Overdrive clears nearby enemy bullets within 150px using O(1) swap-pop (zero splice shift)
               if (_isManualPlay(st)) {
                 const _ebArr = Array.isArray(st.enemyBullets) ? st.enemyBullets : (Array.isArray(st.ebullets) ? st.ebullets : null);
                 if (_ebArr) {
                   for (let bi = _ebArr.length - 1; bi >= 0; bi--) {
                     const eb = _ebArr[bi];
-                    if (eb) { const _dx = (eb.x || 0) - p.x, _dy = (eb.y || 0) - p.y; if (_dx * _dx + _dy * _dy <= 22500) _ebArr.splice(bi, 1); }
+                    if (eb) {
+                      const _dx = (eb.x || 0) - p.x, _dy = (eb.y || 0) - p.y;
+                      if (_dx * _dx + _dy * _dy <= 22500) {
+                        const lastIdx = _ebArr.length - 1;
+                        if (bi !== lastIdx) _ebArr[bi] = _ebArr[lastIdx];
+                        _ebArr.pop();
+                        manualBulletsCleared++;
+                      }
+                    }
                   }
                 }
               }
@@ -536,8 +544,15 @@
       }
 
       updateHud(true);
-    } catch (_) {
-      // Fail-safe: never interrupt core gameplay loop
+    } catch (err) {
+      // R433 [红队·减法]: Report main graze rAF exception to window.__svLoopErrors (zero silent fake-green)
+      try {
+        const _k = 'graze|tick|' + (err && err.message ? err.message : String(err));
+        if (window.__svLastModuleError !== _k) {
+          window.__svLastModuleError = _k;
+          window.__svLoopErrors = (Number(window.__svLoopErrors) || 0) + 1;
+        }
+      } catch (_) {}
     }
 
     requestAnimationFrame(tick);
@@ -595,6 +610,8 @@
     grazeNearFullCueReady: true,
     grazeBurstPulseReady: true, grazeAfterimageRingReady: true, grazeTripleSidePulseReady: true, triggerTestGrazeSidePulse: function () { grazeSidePulseStart = performance.now(); return true; }, triggerTestAfterimageRing: function () { if (window.__svCombatFeel && typeof window.__svCombatFeel.triggerClimaxRitual === 'function') window.__svCombatFeel.triggerClimaxRitual('graze_overdrive'); if (window.__svAudioFeedback?.playGrazeElectricArcBurst) window.__svAudioFeedback.playGrazeElectricArcBurst(); return true; }, grazeChargeAttrReady: true, grazeOverdriveAttrReady: true, grazeTotalAttrReady: true, grazeActivationsAttrReady: true, grazeEndingAttrReady: true, grazeStreakTierAttrReady: true, grazeNearReadyAttrReady: true,
     firstGrazeOdTipReady: true,
+    toastSlotMutexReady: true,
+    moduleErrMonitorReady: true,
     r418ZeroGcAndTipRaceReady: true,
     triggerFirstGrazeOdTip: function () {
       try {
@@ -610,7 +627,7 @@
         var safeTop = 132;
         try {
           // R379 ADV-R377-P1-01: Yield cleanly when onboarding #tutCard is visible (0px overlap across PC/360x800/844x390)
-          var tutCardEl = document.querySelector('#tutCard, #svTutCard, #svTutorialCard, #tutorialCard');
+          var tutCardEl = (typeof window.__svGetTutCardCached === 'function') ? window.__svGetTutCardCached() : document.getElementById('tutCard');
           if (tutCardEl) {
             var tcs = getComputedStyle(tutCardEl);
             var tr = _grzGetRect(tutCardEl);
@@ -625,10 +642,10 @@
               return true;
             }
           }
-          var blockers = ['#tutCard, #svTutBox, #svTutCard, #svTutorialCard, #tutorialCard, .sv-tut-card, .tutorial-card', '#bossBarWrap', '#svBossSkillDrawer, .boss-skill-drawer'];
+          var _blkIds = ['tutCard', 'svTutBox', 'svTutCard', 'svTutorialCard', 'tutorialCard', 'bossBarWrap', 'svBossSkillDrawer'];
           var bossActive = false;
-          for (var bi = 0; bi < blockers.length; bi++) {
-            var blk = document.querySelector(blockers[bi]);
+          for (var bi = 0; bi < _blkIds.length; bi++) {
+            var blk = _goGetEl(_blkIds[bi]);
             if (!blk) continue;
             var bcs = getComputedStyle(blk);
             var br = _grzGetRect(blk);
@@ -644,7 +661,9 @@
           if (!isCompactLandscape && (bossActive || (stRef && (stRef.boss || stRef.activeBoss)))) {
             safeTop = Math.max(safeTop, Math.min(window.innerHeight - 130, 192));
           }
-        } catch (_) {}
+        } catch (err) {
+          try { window.__svLastModuleError = 'sv_graze_overdrive:' + (err && err.message ? err.message : String(err)); } catch (_) {}
+        }
         tip.style.setProperty('height', 'auto', 'important');
         if (window.innerHeight <= 440) {
           // R354 BP-R354-2 [红队·减法]: Landscape 844x390 anchors graze tip near bottom edge so center 100x100 player box & top Boss bar stay 100% clear
@@ -660,6 +679,11 @@
         clearTimeout(window.__svFirstGrazeOdTipTimer);
         clearTimeout(window.__svFirstGrazeOdTipHideTimer);
         if (tip.dataset) tip.dataset.grazeActiveUntil = String(Date.now() + 1450);
+        try {
+          tip.setAttribute('data-toast-slot', 'top-capsule');
+          var _uToast = _goGetEl('svOnbUnifiedToast');
+          if (_uToast && _uToast !== tip) { _uToast.style.opacity = '0'; _uToast.style.display = 'none'; }
+        } catch (_) {}
         tip.style.display = 'block';
         tip.style.opacity = '1';
         window.__svFirstGrazeOdTipTimer = setTimeout(function () {
@@ -712,6 +736,37 @@
         bestGrazeChain,
         bonusGold: Number((st && st._grazeOdBonusGold) || 0),
       };
+    },
+    // R431 BP-R431-1 [蓝队·增值 · 标杆④]: Live Dual-Track Efficiency Delta (Manual Graze Ceiling vs. Idle Safe Vault Farm, 0 combat DOM)
+    getDualTrackDelta(stOverride) {
+      try {
+        const st = stOverride || getGameState() || {};
+        const isManual = _isManualPlay(st);
+        const acts = Math.max(totalActivations, Number(st._grazeOdActivations || 0));
+        const cleared = Math.max(manualBulletsCleared, Number(st._manualBulletsCleared || 0));
+        const bonusGold = Math.max(0, Math.round(Number(st._grazeOdBonusGold || 0)));
+        const vaultCount = Array.isArray(st.vaultGears) ? st.vaultGears.length : 0;
+        const mult = isManual ? Number(Math.min(1.35, 1.15 + Math.min(0.20, acts * 0.05)).toFixed(2)) : 1.0;
+        const multStr = '×' + mult.toFixed(2);
+        const textZh = isManual
+          ? ('⚡ 手操效率 ' + multStr + ' · 清弹 ' + cleared + ' 枚 · 擦弹赏金 +¥' + bonusGold)
+          : ('🌙 挂机稳刷 ×1.00 · 锁库 ' + vaultCount + ' 件（切手操可冲 ×1.35）');
+        const textEn = isManual
+          ? ('⚡ Manual Eff ' + multStr + ' · ' + cleared + ' Bullets Cleared · Graze +¥' + bonusGold)
+          : ('🌙 Idle Farm ×1.00 · Vault ' + vaultCount + ' (Switch Manual for ×1.35)');
+        return {
+          mode: isManual ? 'manual' : 'idle',
+          manualEfficiencyMult: mult,
+          bulletsCleared: cleared,
+          bonusGold,
+          vaultGearsCount: vaultCount,
+          textZh,
+          textEn,
+          zeroCombatDom: true,
+        };
+      } catch (_) {
+        return { mode: 'idle', manualEfficiencyMult: 1.0, bulletsCleared: 0, bonusGold: 0, vaultGearsCount: 0, textZh: '🌙 挂机稳刷 ×1.00', textEn: '🌙 Idle Farm ×1.00', zeroCombatDom: true };
+      }
     },
     // R411 [蓝队·增值 · 标杆④]: Dual-track efficiency summary (Idle vaultGears lock + Manual Graze Overdrive ceiling, zero DOM)
     getDualTrackSummary(stOverride) {

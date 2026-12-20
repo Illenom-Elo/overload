@@ -3,6 +3,9 @@
   if (window.__svI18n && window.__svI18n.ready) return;
   const _i18nElC = Object.create(null);
   function _i18nGetEl(id) { const c = _i18nElC[id]; if (c && c.isConnected) return c; const e = document.getElementById(id); return (e && e.isConnected) ? (_i18nElC[id] = e) : e; }
+  const _i18nQsC = Object.create(null);
+  function _i18nQsa(sel) { return document.querySelectorAll(sel); }
+  function _i18nQs(sel) { const c = _i18nQsC[sel]; if (c && c.isConnected) return c; const e = document.querySelector(sel); return (e && e.isConnected) ? (_i18nQsC[sel] = e) : e; }
 
   const STORAGE_KEY = 'sv_lang_v1';
   let currentLang = 'zh';
@@ -136,7 +139,11 @@
     });
   }
 
-  function applyLang(lang) {
+  let _applyingLang = false;
+  function applyLang(lang, opts) {
+    if (_applyingLang) return currentLang;
+    _applyingLang = true;
+    try {
     const target = lang === 'en' ? 'en' : 'zh';
     const toEn = target === 'en';
     currentLang = target;
@@ -145,6 +152,35 @@
     try { if (typeof window.__svRefreshStarterBuildsI18n === 'function') window.__svRefreshStarterBuildsI18n(); } catch (_) {}
     try { if (typeof window.__svRefreshFeedbackI18n === 'function') window.__svRefreshFeedbackI18n(); } catch (_) {}
     try { if (typeof window.__svRefreshFunnelI18n === 'function') window.__svRefreshFunnelI18n(); } catch (_) {}
+    // R432 BP-R432-P2 (P2-1): Zero residual CJK in EN #hud (#pcDmgEta, #pcDmgList, #pcDmgFoot, hidden #svGrazePill)
+    try {
+      const _eta = _i18nGetEl('pcDmgEta');
+      if (_eta && toEn && /[一-鿿]/.test(_eta.textContent || '')) {
+        _eta.textContent = (_eta.textContent || '').replace(/^峰值/, 'Peak').replace(/^峰值单击/, 'Max Hit').replace(/Boss 估算中/, 'Boss Estimating').replace(/预计/, 'Est');
+      }
+      const _lst = _i18nGetEl('pcDmgList');
+      if (_lst && toEn) {
+        if (/等待造成伤害/.test(_lst.textContent || '')) {
+          const _d0 = _lst.firstElementChild;
+          if (_d0) _d0.textContent = 'Waiting for damage...';
+        }
+        _lst.querySelectorAll('.dmg-p-name').forEach(function (ne) {
+          const raw = ne.textContent || '';
+          if (/[\u4e00-\u9fff]/.test(raw)) ne.textContent = _translateOverlayText(raw);
+        });
+      }
+      const _ft = _i18nGetEl('pcDmgFoot');
+      if (_ft && toEn && /[一-鿿]/.test(_ft.textContent || '')) {
+        const _sp = _ft.querySelectorAll('span');
+        if (_sp[0]) _sp[0].textContent = (_sp[0].textContent || '').replace(/减伤/g, 'DR').replace(/闪避/g, 'Dodge').replace(/减(\d+%)/g, 'DR $1').replace(/闪(\d+%)/g, 'Dodge $1').replace(/基因/g, 'Gene ');
+        if (_sp[1]) _sp[1].textContent = (_sp[1].textContent || '').replace(/暴率/g, 'Crit').replace(/暴(\d+%)/g, 'Crit $1').replace(/穿(\d+%)/g, 'Pen $1').replace(/共鸣/g, 'Res ');
+      }
+      window.__svHudForceRefresh = true;
+      if (typeof window.__svUpdateHud === 'function') window.__svUpdateHud();
+      if (typeof window.__svRenderPcDmgPanel === 'function') window.__svRenderPcDmgPanel(true);
+      if (window.__svGraze && typeof window.__svGraze.refreshUi === 'function') window.__svGraze.refreshUi();
+      if (!(opts && opts.skipOnboardingRender) && window.__svOnboardingGuide && window.__svOnboardingGuide.active && typeof window.__svOnboardingGuide.render === 'function') window.__svOnboardingGuide.render();
+    } catch (_) {}
     try { document.documentElement.dataset.svLang = target; } catch (_) {}
 
     Object.keys(ID_TEXT_EN).forEach(function (id) {
@@ -156,11 +192,11 @@
     });
 
     SEL_TEXT_EN.forEach(function (pair) {
-      const el = document.querySelector(pair[0]);
+      const el = _i18nQs(pair[0]);
       if (el) swapTextNode(el, pair[1], toEn);
     });
 
-    document.querySelectorAll('.ui-detail-toggle').forEach(function (el) {
+    _i18nQsa('.ui-detail-toggle').forEach(function (el) {
       swapTextNode(el, 'Compact ⇄ Full', toEn);
     });
 
@@ -268,7 +304,7 @@
       }
     }
     // R360 BP-R360-1: Skip #svTurboModeBtn in starter-pill loop (prevents '10Build:Build') & translate sticky bar + section headers
-    document.querySelectorAll('#startOverlay .sv-starter-pill').forEach(function (pill) {
+    _i18nQsa('#startOverlay .sv-starter-pill').forEach(function (pill) {
       if (pill.id === 'svTurboModeBtn') return;
       if (toEn) {
         if (pill.dataset.svI18nZh == null) pill.dataset.svI18nZh = pill.textContent || '';
@@ -356,7 +392,7 @@
       ['热门融合流派', 'Popular Fusions:'],
       ['生涯进度', 'Career Progress'],
     ];
-    document.querySelectorAll('#startOverlay .sec-title, #startOverlay .starter-builds-label, #startOverlay #svStartCareerChip').forEach(function (el) {
+    _i18nQsa('#startOverlay .sec-title, #startOverlay .starter-builds-label, #startOverlay #svStartCareerChip').forEach(function (el) {
       if (toEn) {
         if (el.dataset.svI18nZh == null) el.dataset.svI18nZh = el.textContent || '';
         const src = el.dataset.svI18nZh || '';
@@ -382,7 +418,7 @@
       [/击杀/g, 'Kills'], [/武器/g, 'Weapons'], [/超武/g, 'Fusions'],
       [/火力/g, 'PWR'], [/迅捷/g, 'AGI'], [/异能/g, 'ARC'], [/套装共鸣/g, 'Set Bonus'],
     ];
-    document.querySelectorAll('#pauseOverlay .stat-lbl, #pauseOverlay .sec-title, #pauseOverlay h3, #pauseOverlay .pause-stat-label').forEach(function (el) {
+    _i18nQsa('#pauseOverlay .stat-lbl, #pauseOverlay .sec-title, #pauseOverlay h3, #pauseOverlay .pause-stat-label').forEach(function (el) {
       if (el.children && el.children.length > 0) return;
       if (toEn) {
         if (el.dataset.svI18nZh == null) el.dataset.svI18nZh = el.textContent || '';
@@ -402,7 +438,7 @@
       '自动': 'Auto',
       '关闭自动': 'Auto Off',
     };
-    document.querySelectorAll('#pauseOverlay button').forEach(function (btn) {
+    _i18nQsa('#pauseOverlay button').forEach(function (btn) {
       if (btn.id === 'svLangTogglePause') return;
       if (toEn) {
         const curTxt = (btn.textContent || '').trim();
@@ -416,7 +452,66 @@
           const iconM = src.match(/^[^\u4e00-\u9fffA-Za-z0-9]+/);
           const wNames = {
             '脉冲主炮': 'Pulse Cannon', '连锁电弧': 'Chain Arc', '环绕光刃': 'Orbit Blade',
-            '追踪蜂群': 'Homing Swarm', '极寒冻光束': 'Cryo Beam', '极寒冰核': 'Frost Core',
+            '追踪蜂群': 'Homing Swarm', '极寒冻光束': 'Cryo Beam', '高爆破甲弹': 'Ap Blast', '重装散射阵列': 'Scatter Arc', '极寒穿甲弹': 'Cryo Slug', '超载贯穿射线': 'Overdrive Beam', '无限弹幕风暴': 'Bullet Storm', '磁轨重炮弹': 'Rail Overload', 'Ω 终极弹幕矩阵': 'Omega Barrage', '离子解离炮': 'Ion Disruptor', '超维磁轨炮': 'Hyper Rail', '巨刃反伤流': 'Titan Reflect', '命中分裂飞刃流': 'Split Daggers', '相位瞬影刃': 'Phase Shift', '熔火破甲锯轮': 'Molten Saw', '万刃潮汐风暴': 'Blade Tempest', '猩红吸血环': 'Blood Ring', '星环双层刃阵': 'Stellar Blades', '绝对防御刃幕': 'Aegis Vortex', '死神收割轮': 'Reaper Wheel', '高压过载流': 'High Volt', '雷网扩散流': 'Arc Web', '霜雷交织链': 'Frost Arc', '天罚破甲落雷': 'Sky Smite', '永动磁暴链': 'Perma Storm', '超频高压网': 'Arc Overclock', '宙斯雷域觉醒': 'Zeus Domain', '超导共振链': 'Superconductor', '等离子磁网': 'Plasma Web', '熔毁蜂群': 'Thermite Hive', '极速猎杀蜂': 'Hunter Killer', '电磁干扰蜂': 'Shock Swarm', '母巢分裂流': 'Brood Split', '零度冰蜂潮': 'Cryo Swarm', '蜂王重装母舰': 'Swarm King', '纳米蚀骨蜂云': 'Nanite Cloud', '时停冰蜂群': 'Chrono Bees', '主宰自爆母巢': 'Overlord Hive', '坍缩黑洞': 'Void Hole', '聚怪斩杀流': 'Execute Pull', '冰冻领域流': 'Frost Domain', '重力破甲碾压': 'Gravity Crush', '超新星坍缩': 'Supernova', '双星射线奇点': 'Twin Singularity', '深渊虚空裂隙': 'Abyss Rift', '视界吞噬奇点': 'Event Horizon', '类星体双极喷流': 'Quasar Burst', '熵寂绝灭领域': 'Entropy Collapse', '棱镜折射阵': 'Prism Refract', '重炮护盾堡垒': 'Bastion Beam', '极寒聚焦炮': 'Cryo Turret', '轨道激光电网': 'Orbital Grid', '自爆子机母舰': 'Drone Carrier', '超能天基炮塔': 'Hyper Laser', '星舰护卫矩阵': 'Aegis Fleet', '全息折射舰队': 'Prism Fleet', '轨道歼星阵列': 'Siege Orbit', '献祭血刃': 'Blood Reaver', '猩红死契流': 'Crimson Pact', '血浪狂潮流': 'Blood Wave', '幻影双连血斩': 'Phantom Slash', '深渊残血收割': 'Abyss Reap', '血盾超载流': 'Sanguine Aegis', '血爆异常引燃': 'Crimson Nova', '猩红战神觉醒': 'Blood God', '裂魂双弧斩': 'Soul Cleave', '血海弹幕风暴': 'Crimson Storm', '光谱三棱分束': 'Chromatic Split', '聚光熔毁流': 'Focus Burn', '灼热熔晶光束': 'Thermal Prism', '全息棱镜炮阵': 'Crystal Matrix', '伽马射线过载': 'Gamma Nova', '全屏折射风暴': 'Orbital Prism', '全光谱灾变': 'Rainbow Cataclysm', '镜像棱镜编队': 'Mirror Labyrinth', '恒星湮灭主束': 'Solar Annihilate', '冰川壁垒': 'Glacier Shield', '寒冰晶刺': 'Ice Shards', '永冻领域': 'Permafrost', '绝对零度脉冲': 'Absolute Zero', '暴风雪双环': 'Blizzard Ring', '寒晶反射甲': 'Cryo Aegis', '极地灾变星': 'Arctic Nova', '冰霜君主冠': 'Frost Monarch', '碎冰连锁风暴': 'Shatter Storm', '强酸腐蚀池': 'Acid Pool', '三联毒液弹': 'Venom Fan', '剧毒爆裂弹': 'Toxic Burst', '瘟疫孢子云': 'Plague Cloud', '分子溶甲酸': 'Melt Armor', '神经麻痹毒': 'Neuro Toxin', '生化末日潮': 'Bio Cataclysm', '剧毒蛇王炮': 'Viper King', '腐蚀生命虹吸': 'Corrosive Leech', '量子光矛': 'Chrono Lance', '双联光矛': 'Twin Lance', '破甲穿星': 'Sunder Lance', '相位充能矛': 'Chrono Aegis', '虚空贯通': 'Void Pierce', '雷霆长矛': 'Shock Spear', '极寒穿刺矛': 'Frost Lance', 'Ω 弑神星矛': 'Omega Lance', '光矛齐射阵': 'Lance Rain', '时空断罪矛': 'Time Reap Lance', '集束炮弹': 'Cluster Shell', '铝热重弹': 'Thermite Shell', '引力弹坑': 'Gravity Well', '震荡地裂': 'Quake Mortar', '急速火力覆盖': 'Rapid Barrage', '电离迫击弹': 'Plasma Mortar', 'Ω 天基核爆': 'Orbital Nuke', '苍穹洗地': 'Skyfall Salvo', '壁垒护航炮': 'Bastion Barrage', '相位星轮': 'Phantom Chakram', '三星连环': 'Tri Chakram', '锯齿相位刃': 'Bleed Edge', '淬毒星轮': 'Venom Chakram', '雷暴星环': 'Storm Chakram', '无限折射': 'Hyper Bounce', '寒霜回旋轮': 'Frost Chakram', 'Ω 银河星轮狱': 'Omega Chakram', '相位收割阵': 'Phase Vortex', '星盾环流': 'Aegis Chakram', '聚变霰弹炮': 'Nova Shotgun', '重型独头弹': 'Heavy Buckshot', '广域风暴筒': 'Wide Barrage', '急冻霰弹': 'Cryo Buckshot', '龙息聚变弹': 'Dragon Breath', '自动装填机': 'Auto Loader', '电离霰弹': 'Shock Buckshot', 'Ω 炼狱十二联': 'Omega Hellfire', '震荡冲击炮': 'Shatter Blast', '嗜血聚变筒': 'Vamp Buckshot', '双膛磁轨': 'Twin Rail', '弱点锁定芯': 'Headshot Core', '超导冻弹': 'Cryo Rail', '磁暴穿心': 'Rail Shock', '超频弹匣': 'Overclock Mag', '战术狙击盾': 'Sniper Aegis', 'Ω 弑神轨炮': 'Omega Sniper', '三联狙击阵': 'Triple Rail', '奇点狙击炮': 'Singularity Rail', '炼狱喷火器': 'Flame Thrower', '凝固汽油喷口': 'Napalm Jet', '广角烈焰扇': 'Wide Flame', '毒焰喷口': 'Toxic Flame', '蓝焰融甲': 'Blue Flame', '烈焰回环': 'Inferno Ring', '炎盾护体': 'Flame Aegis', 'Ω 地狱焚天火': 'Omega Inferno', '火龙风暴': 'Dragon Storm', '日冕爆裂焰': 'Solar Flare', '特斯拉雷塔': 'Tesla Coil', '双极线圈': 'Dual Coil', '静电力场': 'Static Field', '破甲电塔': 'Sunder Coil', '超导蓄能': 'Super Cond', 'EMP清弹塔': 'Emp Coil', '超冷雷塔': 'Frost Coil', 'Ω 雷神矩阵塔': 'Omega Tesla', '雷电圣盾塔': 'Storm Aegis', '超载磁暴核': 'Overdrive Coil', '双束冻光': 'Twin Cryo', '深度急冻': 'Deep Freeze', '冰晶护盾束': 'Cryo Shield Beam', '冰晶折射': 'Prism Ice', '绝对超导': 'Zero Cd', '冰雷共振束': 'Cryo Arc Beam', 'Ω 冰川纪射线': 'Omega Glacier', '永冬光环': 'Frost Halo', '极地三联束': 'Glacier Nova Beam', '双月连斩': 'Double Scythe', '死神裂伤': 'Reaper Bleed', '瘟疫死神镰': 'Venom Scythe', '虚空勾魂': 'Void Pull', '噬魂吸血': 'Soul Leech', '寒冬死神镰': 'Frost Scythe', 'Ω 终末死神镰': 'Omega Reaper', '日蚀月牙阵': 'Eclipse Slash', '虚空风暴镰': 'Void Storm Scythe', '纳米蚀云器': 'Nanite Cloud', '强酸蚀雾': 'Acid Cloud', '双生毒云': 'Twin Cloud', '电磁毒云': 'Shock Cloud', '纳米殉爆': 'Bio Explode', '全域腐化': 'Corrode Aura', '蜂群孢子云': 'Swarm Cloud', 'Ω 灰蛊灭世云': 'Omega Plague', '纳米反哺雾': 'Nano Repair', '灾厄三联云': 'Cataclysm Cloud', '离子轨道炮': 'Ion Cannon', '聚能光柱': 'Ion Focus', '连锁离子爆': 'Ion Spread', '极寒离子柱': 'Cryo Ion', '快速充能核': 'Fast Charge', '离子清场波': 'Emp Blast', '双轨离子打击': 'Twin Ion', 'Ω 太阳风暴炮': 'Omega Ion', '天基圣盾柱': 'Orbital Aegis', '奇点天基炮': 'Ion Singularity', '等离子星环炮': 'Plasma Nova', '四联星环齐射': 'Nova Fan', '超新星震爆弹': 'Nova Blast', '磁暴电离环': 'Nova Spark', '全周星环脉冲': 'Nova Ring', '蓝巨星冻爆': 'Nova Cryo', '聚变护盾充能': 'Nova Siphon', '恒星灾变齐射': 'Solar Cataclysm', '脉冲星磁暴阵': 'Pulsar Storm', '类星体坍缩弹': 'Quasar Core', '圣盾脉冲锤': 'Aegis Hammer', '荆棘反震波': 'Ah Thorns', '圣盾清弹环': 'Ah Ward', '感电震地': 'Ah Shock Slam', '血盾转换': 'Ah Blood Shield', '全向弹反波': 'Ah Reflect Nova', '聚怪重锤': 'Ah Gravity Slam', 'Ω 圣盾神域': 'Ah Omega Aegis', 'Ω 血狱重锤': 'Ah Omega Blood', 'Ω 终极弹反': 'Ah Omega Counter', '衰变裂核': 'Sc Curse Core', '贯甲重射线': 'Sc Ap Beam', '零度奇点': 'Sc Cryo Well', '双生奇点': 'Sc Twin Rift', '裂变二爆': 'Sc Fission Burst', '重炮架设': 'Sc Siege Lock', 'Ω 终焉奇点炮': 'Sc Omega Collapse', 'Ω 虚空折射炮': 'Sc Omega Prism', 'Ω 熵增寂灭炮': 'Sc Omega Annihilate', '棱镜折射激光': 'Prism Laser', '极寒冰核': 'Frost Core',
+    '广角': 'Wide',
+    '破甲超导液': 'Oil Sunder',
+    '纳米充能液': 'Oil Shield',
+    '元素增效液': 'Oil Status',
+    '冰火催化液': 'Oil Wet Oil',
+    '虚空衰变液': 'Oil Void Curse',
+    '巨构穿刺液': 'Oil Boss',
+    '极寒凝结液': 'Oil Frost',
+    '超频冷却液': 'Oil Haste',
+    '相位护盾波': 'Wt Shield',
+    '重甲龟壳波': 'Wt Armor',
+    '再生潮汐波': 'Wt Regen',
+    '极速突袭波': 'Wt Haste',
+    '高能自爆波': 'Wt Volatile',
+    '重甲堡垒': 'Fortified',
+    '奥术魔免': 'Arcane',
+    '虚灵相位': 'Ethereal',
+    '机械抗控': 'Mechanical',
+    '异虫狂潮': 'Swarm',
+    '超载等离子爆': 'Rx2 Burn Shock',
+    '极温融化爆': 'Rx2 Burn Freeze',
+    '熔甲穿刺': 'Rx2 Burn Sunder',
+    '毒气轰燃': 'Rx2 Burn Poison',
+    '焦血沸腾': 'Rx2 Burn Bleed',
+    '恒星坍缩': 'Rx2 Burn Void',
+    '诅咒冥火': 'Rx2 Burn Curse',
+    '极寒超导': 'Rx2 Shock Freeze',
+    '电磁穿甲雷': 'Rx2 Shock Sunder',
+    '猩红电刑': 'Rx2 Shock Bleed',
+    '奇点磁暴': 'Rx2 Shock Void',
+    '相位消弹雷': 'Rx2 Shock Curse',
+    '脆裂碎甲': 'Rx2 Freeze Sunder',
+    '冻瘴瘟疫': 'Rx2 Freeze Poison',
+    '血晶穿刺': 'Rx2 Freeze Bleed',
+    '绝对零域': 'Rx2 Freeze Void',
+    '断骨重创': 'Rx2 Sunder Bleed',
+    '重力崩甲': 'Rx2 Sunder Void',
+    '剧毒坏疽': 'Rx2 Poison Bleed',
+    '深渊毒巢': 'Rx2 Poison Void',
+    '瘟疫蚀魂': 'Rx2 Poison Curse',
+    '暗血虹吸': 'Rx2 Bleed Void',
+    '鲜血献祭': 'Rx2 Bleed Curse',
+    '终焉坍缩': 'Rx2 Void Curse',
+    '绝对超导崩甲': 'Rx3 Superconduct Shatter',
+    '零度奇点雷暴': 'Rx3 Cryo Singularity Arc',
+    '极寒熵增雷狱': 'Rx3 Storm Entropy',
+    '寂灭超新星': 'Rx3 Supernova Collapse',
+    '相位寂灭清屏': 'Rx3 Phase Annihilation',
+    '零维终焉冻结': 'Rx3 Zero Dimension',
+    '猩红瘟疫大祭': 'Rx3 Plague Sacrifice',
+    '深渊腐血吞噬': 'Rx3 Abyssal Necrosis',
+    '凋零冥火毒爆': 'Rx3 Blight Hellfire',
+    '等离子穿甲核爆': 'Rx3 Plasma Overload',
+    '三相元素超新星': 'Rx3 Tri Element Nova',
+    '剧毒恒星轰燃': 'Rx3 Toxic Starfall',
+    '业火血祭狂爆': 'Rx3 Blood Hellfire',
+    '断骨献祭处决': 'Rx3 Execution Ritual',
+    '猩红磁暴血涡': 'Rx3 Crimson Singularity',
+    '异常·': 'Status·',
             '轨道重炮': 'Orbital Cannon', '浮游炮台': 'Hover Turret', '电磁狙击枪': 'Rail Sniper',
             '腐蚀毒炮': 'Acid Mortar', '奇点裂解炮': 'Singularity', '虚空死神镰': 'Void Scythe',
             '炎阳火球': 'Solar Orb', '裂变飞刃': 'Split Glaive', '量子护盾': 'Quantum Aegis',
@@ -453,7 +548,7 @@
         tutNext.textContent = tutNext.dataset.svI18nZh;
       }
     }
-    document.querySelectorAll('#buildOverlay .sv-build-qfilter-btn').forEach(function (fb) {
+    _i18nQsa('#buildOverlay .sv-build-qfilter-btn').forEach(function (fb) {
       const fk = fb.dataset.filterKey || '';
       const cntM = (fb.textContent || '').match(/\(\d+\)/);
       const cntS = cntM ? (' ' + cntM[0]) : '';
@@ -469,7 +564,7 @@
         else if (fb.dataset.svI18nZh != null) fb.textContent = fb.dataset.svI18nZh;
       }
     });
-    document.querySelectorAll('#pauseOverlay summary').forEach(function (sm) {
+    _i18nQsa('#pauseOverlay summary').forEach(function (sm) {
       if (toEn) {
         const curS = (sm.textContent || '').trim();
         if (/[\u4e00-\u9fff]/.test(curS)) sm.dataset.svI18nZh = curS;
@@ -539,7 +634,7 @@
       ['#challengeOverlay h2, #challengeOverlay h3, #challengeOverlay .panel-title', 'Endless Trials · Active Challenges']
     ];
     for (let mi = 0; mi < modalTitles.length; mi++) {
-      const mt = document.querySelector(modalTitles[mi][0]);
+      const mt = _i18nQs(modalTitles[mi][0]);
       if (!mt) continue;
       if (toEn) {
         if (mt.dataset.svI18nZh == null && /[\u4e00-\u9fff]/.test(mt.textContent || '')) mt.dataset.svI18nZh = mt.textContent || '';
@@ -569,7 +664,7 @@
         b.textContent = b.dataset.svI18nZh;
       }
     });
-    document.querySelectorAll('#archiveOverlay button').forEach(function (ab) {
+    _i18nQsa('#archiveOverlay button').forEach(function (ab) {
       if (ab.id === 'svArchiveOneHandBackBtn') return;
       const curT = (ab.textContent || '').trim();
       const cntM = curT.match(/\(\d+\)/);
@@ -607,7 +702,7 @@
         archShard.textContent = archShard.dataset.svI18nZh;
       }
     }
-    document.querySelectorAll('#metaOverlay div, #metaOverlay span, #metaOverlay .tag, #metaOverlay .pill').forEach(function (el) {
+    _i18nQsa('#metaOverlay div, #metaOverlay span, #metaOverlay .tag, #metaOverlay .pill').forEach(function (el) {
       if (el.children && el.children.length > 0) return;
       const t = (el.textContent || '').trim();
       if (toEn) {
@@ -631,7 +726,7 @@
         el.textContent = el.dataset.svI18nZh;
       }
     });
-    document.querySelectorAll('#archiveOverlay div, #archiveOverlay span, #archiveOverlay b').forEach(function (el) {
+    _i18nQsa('#archiveOverlay div, #archiveOverlay span, #archiveOverlay b').forEach(function (el) {
       if (el.children && el.children.length > 0) return;
       const t = (el.textContent || '').trim();
       if (toEn) {
@@ -683,7 +778,7 @@
       _syncPair('svFeedbackBtn', '💬 Feedback', '💬 反馈');
       _syncPair('svFeedbackCancel', 'Cancel', '取消');
       _syncPair('svFeedbackSend', 'Submit', '提交反馈');
-      const fbCardH3 = document.querySelector('#svFeedbackCard h3');
+      const fbCardH3 = _i18nQs('#svFeedbackCard h3');
       if (fbCardH3) fbCardH3.textContent = toEn ? 'Feedback & Suggestions (Survivor)' : '反馈与建议（弹幕生存）';
       const fbTxt = _i18nGetEl('svFeedbackText');
       if (fbTxt) fbTxt.placeholder = toEn ? 'Share bugs, lag scenes, or weapon ideas (auto-attaches viewport & run context).' : '说说你遇到的问题、卡顿场景或想要的武器/改动（无需登录，自动附带当前视口与局内环境）';
@@ -693,12 +788,12 @@
         '卡顿与Bug': ['Lag & Bugs', '卡顿与Bug'],
         '文案与新手引导': ['Guide & Copy', '新手与文案']
       };
-      document.querySelectorAll('#svFeedbackCats .sv-fb-cat').forEach(function (c) {
+      _i18nQsa('#svFeedbackCats .sv-fb-cat').forEach(function (c) {
         const k = c.getAttribute('data-cat') || '';
         if (fbCatMap[k]) c.textContent = toEn ? fbCatMap[k][0] : fbCatMap[k][1];
       });
       // R379 ADV-R377-P1-02: #ecoOverlay & #overOverlay recap strips bilingual sync
-      const ecoTitle = document.querySelector('#ecoOverlay .panel-title');
+      const ecoTitle = _i18nQs('#ecoOverlay .panel-title');
       if (ecoTitle) {
         const dot = ecoTitle.querySelector('.eco-live-dot');
         ecoTitle.textContent = '';
@@ -712,7 +807,7 @@
       _syncPair('btnEcoSave', 'Export Code', '导出码');
       _syncPair('btnEcoSaveFile', 'Download Save', '下载存档');
       // R380 BP-R380-3: Dynamic #ecoControls buttons, #ecoSub runtime status & #autoRulesOverlay bilingual sync
-      const ecoLbl = document.querySelector('#ecoControls .eco-quick-lbl');
+      const ecoLbl = _i18nQs('#ecoControls .eco-quick-lbl');
       if (ecoLbl) ecoLbl.textContent = toEn ? 'Auto Quick Controls:' : '挂机快捷控制:';
       const ecoBtnMap = [
         ['走位:', 'Move:'], ['姿态:', 'Stance:'], ['冲刺:', 'Dash:'], ['选技:', 'Skill:'],
@@ -723,7 +818,7 @@
         ['自适应', 'Auto'], ['全选', 'All'], ['仅预设', 'Preset'], ['全自动', 'Full'],
         ['开', 'ON'], ['关', 'OFF']
       ];
-      document.querySelectorAll('#ecoControls .eco-q-btn').forEach(function (b) {
+      _i18nQsa('#ecoControls .eco-q-btn').forEach(function (b) {
         if (toEn) {
           if (b.dataset.svI18nZh == null) b.dataset.svI18nZh = b.textContent || '';
           let s = b.dataset.svI18nZh;
@@ -742,7 +837,7 @@
           .replace('弹幕', 'Bullets')
           .replace('逻辑全速模拟', 'Full-Speed Sim');
       }
-      const arSub = document.querySelector('#autoRulesOverlay .panel-sub');
+      const arSub = _i18nQs('#autoRulesOverlay .panel-sub');
       if (arSub) {
         if (arSub.dataset.svI18nZh == null) arSub.dataset.svI18nZh = arSub.textContent || '';
         arSub.textContent = toEn ? 'Kept items are never salvaged; unkept Legendaries auto-salvage to codex/shards; Relics auto-pick only on whitelist match.' : arSub.dataset.svI18nZh;
@@ -767,6 +862,7 @@
       } catch (_) {}
 
       const _overOv = _i18nGetEl('overOverlay');
+      try { if (window.SurvivorModules && window.SurvivorModules.postrunRecap && typeof window.SurvivorModules.postrunRecap.renderNextMetaMilestone === 'function') window.SurvivorModules.postrunRecap.renderNextMetaMilestone(); } catch (_) {}
       if (_overOv && _overOv.classList.contains('show') && window.__svPostRunRecap) {
         try {
           if (typeof window.__svPostRunRecap.render === 'function') window.__svPostRunRecap.render();
@@ -783,6 +879,9 @@
     } catch (_) {}
     updateToggleButtons();
     return currentLang;
+    } finally {
+      _applyingLang = false;
+    }
   }
 
 
@@ -1241,22 +1340,29 @@
         }
       });
     });
-    const lvPanel = document.querySelector('#levelOverlay .panel');
+    const lvPanel = _i18nQs('#levelOverlay .panel');
     if (lvPanel) {
       window.__svObserveDom(lvPanel, { childList: true }, function () {
         if (currentLang === 'en') _syncAllOverlaysEn(true);
       });
     }
+    const _ovSyncTimers = Object.create(null);
     ['pauseOverlay', 'overOverlay', 'metaOverlay', 'buildOverlay', 'marketOverlay', 'cloudSaveOverlay', 'tutRoot', 'levelOverlay', 'curseOverlay', 'relicOverlay', 'challengeOverlay', 'archiveOverlay', 'ecoOverlay', 'autoRulesOverlay', 'lootModal'].forEach(function (oid) {
       const el = _i18nGetEl(oid);
       if (!el) return;
       window.__svObserveDom(el, { attributes: true, attributeFilter: ['class'] }, function () {
-        if (currentLang === 'en' && el.classList.contains('show')) {
-          applyLang('en');
+        if (_applyingLang || currentLang !== 'en' || !el.classList.contains('show')) return;
+        if (oid === 'tutRoot' && !/[\u4e00-\u9fff]/.test(el.textContent || '')) return;
+        if (_ovSyncTimers[oid]) return;
+        _ovSyncTimers[oid] = setTimeout(function () {
+          _ovSyncTimers[oid] = 0;
+          if (_applyingLang || currentLang !== 'en' || !el.classList.contains('show')) return;
+          if (oid === 'tutRoot' && !/[\u4e00-\u9fff]/.test(el.textContent || '')) return;
+          applyLang('en', { skipOnboardingRender: oid === 'tutRoot' });
           if (oid === 'levelOverlay' || oid === 'lootModal') {
-            setTimeout(function () { if (currentLang === 'en' && el.classList.contains('show')) _syncAllOverlaysEn(true); }, 60);
+            setTimeout(function () { if (!_applyingLang && currentLang === 'en' && el.classList.contains('show')) _syncAllOverlaysEn(true); }, 60);
           }
-        }
+        }, 0);
       });
     });
   }

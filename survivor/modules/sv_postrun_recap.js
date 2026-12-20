@@ -1,6 +1,37 @@
 /* Overload Survivor — Post-Run Highlights Recap & Compact Layout */
 (function () {
   'use strict';
+  // R445 [蓝队·BP-R445-BLUE-1] Closest craftable fusion route resolver when 0 fusions unlocked
+  const _CLOSEST_FUSION_ROUTES_R445 = [
+    { zh: '特斯拉雷塔', en: 'Tesla Coil', keys: ['tesla', 'coil', '特斯拉', '雷塔', 'chain_arc'], routeZh: '⚡ 最近融合：+磁轨狙击 → 磁轨雷暴', routeEn: '⚡ Closest Fusion: +Rail Sniper → Rail Storm', tagsZh: '🏷电弧·首融合', tagsEn: '🏷Arc·1st Fusion' },
+    { zh: '棱镜折射激光', en: 'Prism Laser', keys: ['prism', 'laser', '棱镜', '激光'], routeZh: '⚡ 最近融合：+极寒冰枪 → 极光折射炮', routeEn: '⚡ Closest Fusion: +Cryo Lance → Aurora Prism', tagsZh: '🏷光束·首融合', tagsEn: '🏷Beam·1st Fusion' },
+    { zh: '电磁狙击枪', en: 'Rail Sniper', keys: ['rail', 'sniper', '电磁', '狙击'], routeZh: '⚡ 最近融合：+链式电弧 → 磁轨雷暴', routeEn: '⚡ Closest Fusion: +Chain Arc → Rail Storm', tagsZh: '🏷穿透·首融合', tagsEn: '🏷Pierce·1st Fusion' },
+    { zh: '环绕光刃', en: 'Orbit Blade', keys: ['orbit', 'blade', '环绕', '光刃'], routeZh: '⚡ 最近融合：+炽炎旋风 → 烈焰刃轮', routeEn: '⚡ Closest Fusion: +Flame Vortex → Solar Saw', tagsZh: '🏷环绕·首融合', tagsEn: '🏷Orbit·1st Fusion' },
+    { zh: '脉冲连射炮', en: 'Pulse Cannon', keys: ['pulse', 'cannon', '脉冲', '连射'], routeZh: '⚡ 最近融合：+追踪蜂群 → 炽焰蜂巢', routeEn: '⚡ Closest Fusion: +Homing Swarm → Molten Swarm', tagsZh: '🏷弹幕·首融合', tagsEn: '🏷Barrage·1st Fusion' }
+  ];
+  function _resolveClosestFusionRecR445(st, isEn) {
+    try {
+      const weps = Array.isArray(st && st.weapons) ? st.weapons : [];
+      let best = null, bestLv = -1;
+      for (let i = 0; i < weps.length; i++) {
+        const w = weps[i];
+        if (!w) continue;
+        const txt = (String(w.id || '') + ' ' + String(w.name || '')).toLowerCase();
+        const lv = Number(w.lv || w.level || 1);
+        for (let j = 0; j < _CLOSEST_FUSION_ROUTES_R445.length; j++) {
+          const r = _CLOSEST_FUSION_ROUTES_R445[j];
+          if (r.keys.some((k) => txt.includes(k))) {
+            if (lv > bestLv) { bestLv = lv; best = r; }
+          }
+        }
+      }
+      return best || _CLOSEST_FUSION_ROUTES_R445[0];
+    } catch (e) {
+      _reportRecapErr('closestFusionRec', e);
+      return _CLOSEST_FUSION_ROUTES_R445[0];
+    }
+  }
+
   // R393 [红队·减法] BP-R394-1: Single unified connected-node DOM cache for post-run recap
   const _prElCache = Object.create(null);
   function _prGetEl(id) { const c = _prElCache[id]; if (c && c.isConnected) return c; const e = document.getElementById(id); return (e && e.isConnected) ? (_prElCache[id] = e) : e; }
@@ -203,7 +234,12 @@
     const finalLv = Math.max(1, Math.round(Number(st && st.player && st.player.lv) || 1));
     let sharePctTxt = '';
     try {
-      const dmgMap = (st && (st.dmgBreakdown || st.dmgBySource || st.weaponDmg || (st.player && (st.player.dmgBySource || st.player.weaponDmg)))) || {};
+      const _dmgCands = [st && st.dmgBreakdown, st && st.dmgBySource, st && st.weaponDmg, st && st.player && st.player.dmgBySource, st && st.player && st.player.weaponDmg];
+      let dmgMap = {};
+      for (let _di = 0; _di < _dmgCands.length; _di++) {
+        const _cand = _dmgCands[_di];
+        if (_cand && typeof _cand === 'object' && Object.keys(_cand).length > 0) { dmgMap = _cand; break; }
+      }
       const vals = Object.values(dmgMap).map((v) => Math.max(0, Number(v) || 0));
       const sumDmg = vals.reduce((a, b) => a + b, 0);
       let topDmg = 0;
@@ -325,6 +361,24 @@
   else setTimeout(applyDiffPrefIfAny, 60);
 
   let _recapGridCssInjected = false;
+  // R451 [蓝队·BP-R451-BLUE-1]: Manual-track achievement highlight (best graze overdrive streak + boss shield-break counters)
+  function _buildManualHighlightStatsR451(st, isEn) {
+    try {
+      const gMod = window.__svGraze || (window.SurvivorModules && window.SurvivorModules.grazeOverdrive);
+      const gStats = (gMod && typeof gMod.getStats === 'function') ? gMod.getStats() : {};
+      const bestGrazeChain = Math.max(0, Math.floor(Math.max(Number(gStats.bestGrazeChain || 0), Number((st && st._bestGrazeChain) || 0))));
+      const bp = window.__svBossPacing;
+      const bpCnt = (bp && typeof bp.getBossBreakCounterCount === 'function') ? Number(bp.getBossBreakCounterCount() || 0) : 0;
+      const bossBreakCounters = Math.max(0, Math.floor(Math.max(bpCnt, Number((st && st._bossBreakCounters) || 0))));
+      const textZh = `⚔ 手操高光：最高擦弹连击 ${bestGrazeChain} · Boss 破盾反击 ${bossBreakCounters} 次`;
+      const textEn = `⚔ Manual Highlight: Best Graze Streak ${bestGrazeChain} · Boss Breaks ${bossBreakCounters}`;
+      return { bestGrazeChain, bossBreakCounters, textZh, textEn, label: isEn ? textEn : textZh, zeroCombatDom: true };
+    } catch (e) {
+      _reportRecapErr('buildManualHighlightStatsR451', e);
+      return { bestGrazeChain: 0, bossBreakCounters: 0, textZh: '⚔ 手操高光：最高擦弹连击 0 · Boss 破盾反击 0 次', textEn: '⚔ Manual Highlight: Best Graze Streak 0 · Boss Breaks 0', label: isEn ? '⚔ Manual Highlight: Best Graze Streak 0 · Boss Breaks 0' : '⚔ 手操高光：最高擦弹连击 0 · Boss 破盾反击 0 次', zeroCombatDom: true };
+    }
+  }
+
   function renderRecap() {
     if (!_recapGridCssInjected) { _recapGridCssInjected = true; _svCss('.sv-recap-meta-badges-grid{display:grid;grid-template-columns:1fr;gap:4px;margin-top:4px;}.sv-recap-meta-badges-grid>div{margin-top:0!important;}@media (min-width:680px){.sv-recap-meta-badges-grid{grid-template-columns:1fr 1fr;gap:4px 6px;}}@media (max-height:460px){#svRecapMetaGoalBox{padding:6px 8px!important;margin-top:5px!important;font-size:10.5px!important;}#svPostRunRecap{padding:8px 10px!important;}}.sv-recap-nextbuild-row{margin-top:4px;padding:6px 9px;border-radius:8px;background:rgba(16,185,129,0.1);border:1px solid rgba(52,211,153,0.38);color:#d1fae5;font-size:11px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}.sv-recap-pref-btn{padding:5px 12px;min-height:28px;border-radius:8px;border:1px solid rgba(52,211,153,0.65);background:rgba(16,185,129,0.22);color:#ecfdf5;font:700 11px/1.25 system-ui,sans-serif;cursor:pointer;white-space:nowrap;flex-shrink:0;}@media (max-width:640px),(max-height:460px){.sv-recap-pref-btn{min-height:40px;padding:7px 14px;font-size:11.5px;border-radius:8px;}#pauseOverlay .pill-opt,#pauseOverlay .ui-detail-toggle{min-height:40px!important;display:inline-flex;align-items:center;justify-content:center;}}'); }
   const ov = _getOverOverlay();
@@ -400,7 +454,12 @@
     const _lvNum = Math.max(1, Math.round(Number(st && st.player && st.player.lv) || 1));
     let _mvpSharePct = 0;
     try {
-      const dmgMap = (st && (st.dmgBreakdown || st.dmgBySource || st.weaponDmg || (st.player && (st.player.dmgBySource || st.player.weaponDmg)))) || {};
+      const _dmgCands = [st && st.dmgBreakdown, st && st.dmgBySource, st && st.weaponDmg, st && st.player && st.player.dmgBySource, st && st.player && st.player.weaponDmg];
+      let dmgMap = {};
+      for (let _di = 0; _di < _dmgCands.length; _di++) {
+        const _cand = _dmgCands[_di];
+        if (_cand && typeof _cand === 'object' && Object.keys(_cand).length > 0) { dmgMap = _cand; break; }
+      }
       const vals = Object.values(dmgMap).map((v) => Math.max(0, Number(v) || 0));
       const sumDmg = vals.reduce((a, b) => a + b, 0);
       let topDmg = 0;
@@ -499,6 +558,7 @@
         ? `🔥 ${leftS}s to 20-min clear! Tap Replay Same Build to finish it.`
         : `🔥 距「20分钟通关里程碑」仅差 ${leftS} 秒：点「一键再来同流派」一鼓作气拿下！`;
     }
+    const _msR429 = (window.__svPostRunRecap && typeof window.__svPostRunRecap.getRunMilestones === 'function') ? window.__svPostRunRecap.getRunMilestones(st) : { mvpSharePct: 0, firstFusionSec: null, textZh: '🏆 MVP 武器：待统计 · ⚡ 首次融合：未达成', textEn: '🏆 MVP Weapon: N/A · ⚡ First Fusion: None', zeroCombatDom: true };
     const _foldOpenAttr = (typeof window !== 'undefined' && window.innerWidth > 680) ? ' open' : '';
     const _detailsHtml =
       `<details id="svRecapDetailsFold"${_foldOpenAttr} style="margin:2px 0 6px;border-radius:8px;background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.22);padding:5px 8px;">` +
@@ -529,6 +589,13 @@
               }
               return `<div id="svRecapDualTrackRow"${vCls} data-track-mode="${dt.mode}" data-vault-drops="${vDrops}" style="${vStyle}">${dt.label}${vBadge}</div>`;
             } catch (_) { return ''; }
+          })() +
+          `<div id="svRecapMilestonesRow" data-mvp-share="${_msR429.mvpSharePct}" data-first-fusion-sec="${_msR429.firstFusionSec == null ? '' : _msR429.firstFusionSec}" style="padding:4px 8px;border-radius:7px;background:rgba(139,92,246,0.12);border:1px solid rgba(167,139,250,0.34);color:#e9d5ff;font-size:11px;line-height:1.35;max-width:100%;overflow-wrap:anywhere;">${_enRc ? _msR429.textEn : _msR429.textZh}</div>` +
+          (() => {
+            try {
+              const mh = _buildManualHighlightStatsR451(st, _enRc);
+              return `<div id="svRecapManualHighlightRow" data-best-graze-chain="${mh.bestGrazeChain}" data-boss-break-counters="${mh.bossBreakCounters}" style="padding:4px 8px;border-radius:7px;background:rgba(245,158,11,0.12);border:1px solid rgba(251,191,36,0.38);color:#fde68a;font-size:11px;line-height:1.35;max-width:100%;overflow-wrap:anywhere;">${_enRc ? mh.textEn : mh.textZh}</div>`;
+            } catch (e) { _reportRecapErr('manualHighlightRow', e); return ''; }
           })() +
           `<div id="svRecapNextTip" data-meta-gold="${Math.floor(metaGold)}" style="padding:5px 8px;border-radius:7px;background:rgba(56,189,248,0.10);border:1px solid rgba(125,211,252,0.28);color:#bae6fd;font-size:11px;line-height:1.35;">${_tipTxt}</div>` +
         `</div>` +
@@ -697,7 +764,7 @@
       const totalCnt = MICRO_ACHS.length;
       const achPct = Math.round((doneCnt / Math.max(1, totalCnt)) * 100);
       const badgeStr = doneAchs.slice(0, 4).map((a) => `<span style="padding:1px 5px;border-radius:999px;background:rgba(250,204,21,0.16);border:1px solid rgba(250,204,21,0.45);color:#fef08a;font-size:10px;">🏅${a.name}</span>`).join(' ');
-      const progressBarHtml = `<div id="svRecapAchProgress" style="margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span style="color:#cbd5e1;font-size:10.5px;">成就总览 <b>${doneCnt}/${totalCnt}</b></span><span style="flex:1;min-width:60px;height:6px;border-radius:999px;background:rgba(148,163,184,0.22);overflow:hidden;"><span style="display:block;height:100%;width:${achPct}%;background:linear-gradient(90deg,#38bdf8,#facc15);border-radius:999px;"></span></span>${badgeStr}</div>`;
+      const progressBarHtml = `<div id="svRecapAchProgress" style="margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span style="color:#cbd5e1;font-size:10.5px;">${_enRc ? 'Achievements' : '成就总览'}&nbsp;<b>${doneCnt}/${totalCnt}</b></span><span style="flex:1;min-width:60px;height:6px;border-radius:999px;background:rgba(148,163,184,0.22);overflow:hidden;"><span style="display:block;height:100%;width:${achPct}%;background:linear-gradient(90deg,#38bdf8,#facc15);border-radius:999px;"></span></span>${badgeStr}</div>`;
       let earlyHookHtml = '';
       if (!st?.bossDefeated && rSec < 180) {
         const gapSec = Math.max(5, 180 - Math.round(rSec));
@@ -837,11 +904,14 @@
         const rKpm = ((Number(st && st.kills) || 0) / rSec) * 60;
         const _enRec = Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
         let recLabel = '特斯拉雷塔', recDesc = 'AOE连锁清屏 · 易合成超武', recTags = '🏷电弧·范围';
+        let isClosestFusion = false;
         if (rCombos === 0) {
-          recWeaponName = '特斯拉雷塔';
-          recLabel = _enRec ? 'Tesla Coil' : '特斯拉雷塔';
-          recDesc = _enRec ? 'Steady AOE clear · Fast first fusion' : 'AOE清屏稳健 · 冲刺首把超武';
-          recTags = _enRec ? '🏷Arc·AOE' : '🏷电弧·范围';
+          const cf = _resolveClosestFusionRecR445(st, _enRec);
+          recWeaponName = cf.zh;
+          recLabel = _enRec ? cf.en : cf.zh;
+          recDesc = _enRec ? cf.routeEn : cf.routeZh;
+          recTags = _enRec ? cf.tagsEn : cf.tagsZh;
+          isClosestFusion = true;
         } else if (rKpm < 90) {
           recWeaponName = '棱镜折射激光';
           recLabel = _enRec ? 'Prism Laser' : '棱镜折射激光';
@@ -857,8 +927,8 @@
         const isPicked = curPref === recWeaponName;
         const lblNext = _enRec ? 'Next Build' : '下局推荐';
         const lblPick = _enRec ? (isPicked ? '✓ Preset On' : 'One-Tap Preset') : (isPicked ? '✓ 已预选' : '一键预选');
-        nextBuildRecHtml = `<div id="svRecapNextBuildRecRow" class="sv-recap-nextbuild-row"><span>🧭 ${lblNext} <b style="color:#6ee7b7;">${recLabel}</b> <span id="svRecapNextBuildTags" style="padding:0 5px;border-radius:999px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.45);color:#7dd3fc;font-size:9.5px;white-space:nowrap;">${recTags}</span> · <span style="color:#a7f3d0;">${recDesc}</span></span><button id="svRecapPrefPickBtn" class="sv-recap-pref-btn" type="button">${lblPick}</button></div>`;
-      } catch (_) {}
+        nextBuildRecHtml = `<div id="svRecapNextBuildRecRow" class="sv-recap-nextbuild-row"${isClosestFusion ? ' data-sv-closest-fusion="1"' : ''}><span>🧭 ${lblNext} <b style="color:#6ee7b7;">${recLabel}</b> <span id="svRecapNextBuildTags" style="padding:0 5px;border-radius:999px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.45);color:#7dd3fc;font-size:9.5px;white-space:nowrap;">${recTags}</span> · <span style="color:#a7f3d0;">${recDesc}</span></span><button id="svRecapPrefPickBtn" class="sv-recap-pref-btn" type="button" style="min-height:44px;min-width:88px;">${lblPick}</button></div>`;
+      } catch (e) { _reportRecapErr('nextBuildRec', e); }
       const _enDet = Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
       metaBox.innerHTML = `${goalLine}<div style="color:#bae6fd;margin-top:2px;">${diagText}</div>${progressBarHtml}${nextBuildRecHtml}${metaGoalHtml}<details id="svRecapMoreDetails" style="margin-top:3px;"><summary style="cursor:pointer;font-size:11px;color:#94a3b8;user-select:none;">${_enDet ? 'Run Stats & Challenges' : '展开战绩与挑战明细'}</summary>${pbStripHtml}<div id="svRecapMetaBadgesGrid" class="sv-recap-meta-badges-grid">${dailyHtml}${streakHtml}${weeklyHtml}${titleHtml}</div>${metaNextHtml}${earlyHookHtml}</details>`;
       const prefBtn = metaBox.querySelector('#svRecapPrefPickBtn');
@@ -1255,7 +1325,7 @@
         return { rendered: true, readOnly: true, added: added, vaultTotal: vaultTotal };
       } catch (_) { return { rendered: false, readOnly: true, added: 0, vaultTotal: 0 }; }
     },
-    recapReplayReady: true, recapCombosListReady: true, bestKpmBadgeReady: true, bestGrazeOdBadgeReady: true, bestSecBadgeReady: true, bestDpsBadgeReady: true, replayDiffSyncReady: true, summaryTotalDmgReady: true, recapDiffBadgeReady: true, bestKillsBadgeReady: true, mvpWeaponBadge: true, mvpWeaponLocalized: true, summaryHasMvp: true, landscapeCompact: true, buildSummaryText, render: renderRecap, renderPause: renderPauseStats };
+    recapReplayReady: true, manualHighlightRecapReady: true, getManualHighlightStats: _buildManualHighlightStatsR451, recapCombosListReady: true, bestKpmBadgeReady: true, bestGrazeOdBadgeReady: true, bestSecBadgeReady: true, bestDpsBadgeReady: true, replayDiffSyncReady: true, summaryTotalDmgReady: true, recapDiffBadgeReady: true, bestKillsBadgeReady: true, mvpWeaponBadge: true, mvpWeaponLocalized: true, summaryHasMvp: true, landscapeCompact: true, buildSummaryText, render: renderRecap, renderPause: renderPauseStats };
   try {
     watchRecapOverlay('overOverlay', function () {
       if (window.__svPostRunRecap && window.__svPostRunRecap.renderRecapNewVaultGearBadge) {
@@ -1268,7 +1338,89 @@
 
   // M599: Post-run (#overOverlay) read-only DPS champion weapon & active set highlight summary row
   try {
-    window.__svPostRunRecap = window.__svPostRunRecap || {};
+    // R429 BP-R429-2 [蓝队·增值]: Hades Post-Run Milestones (MVP Weapon + Time-to-First-Fusion, 0 persistent combat DOM)
+  function _computeRunMilestonesR429(stOpt) {
+    try {
+      const st = stOpt || (typeof state !== 'undefined' && state) || window.state || {};
+      const _dmgCands = [st && st.dmgBreakdown, st && st.dmgBySource, st && st.weaponDmg, st && st.player && st.player.dmgBySource, st && st.player && st.player.weaponDmg];
+      let dmgMap = {};
+      for (let _di = 0; _di < _dmgCands.length; _di++) {
+        const _cand = _dmgCands[_di];
+        if (_cand && typeof _cand === 'object' && Object.keys(_cand).length > 0) { dmgMap = _cand; break; }
+      }
+      let mvpId = '', mvpDmg = 0, totalDmg = 0;
+      for (const k in dmgMap) {
+        if (!Object.prototype.hasOwnProperty.call(dmgMap, k)) continue;
+        const v = Number(dmgMap[k]) || 0;
+        if (v <= 0) continue;
+        totalDmg += v;
+        if (v > mvpDmg) { mvpDmg = v; mvpId = k; }
+      }
+      const mvpSharePct = totalDmg > 0 ? Math.max(1, Math.min(100, Math.round((mvpDmg * 100) / totalDmg))) : 0;
+      const gd = (typeof GAME_DATA !== 'undefined' ? GAME_DATA : window.GAME_DATA) || {};
+      let mvpNameZh = '';
+      if (mvpId) {
+        if (gd.WEAPONS && gd.WEAPONS[mvpId] && gd.WEAPONS[mvpId].name) {
+          mvpNameZh = gd.WEAPONS[mvpId].name;
+        } else if (Array.isArray(gd.COMBO_SKILLS)) {
+          const cb = gd.COMBO_SKILLS.find((c) => c && c.id === mvpId);
+          if (cb && cb.name) mvpNameZh = cb.name;
+        }
+        if (!mvpNameZh) mvpNameZh = mvpId;
+      }
+      let mvpNameEn = mvpNameZh;
+      if (mvpNameZh && window.__svI18n && typeof window.__svI18n.translateText === 'function') {
+        const tr = String(window.__svI18n.translateText(mvpNameZh) || '').trim();
+        if (tr && !/[\u4e00-\u9fff]/.test(tr)) mvpNameEn = tr;
+      }
+      if (!mvpNameEn || /[\u4e00-\u9fff]/.test(mvpNameEn)) {
+        mvpNameEn = mvpId ? mvpId.replace(/^combo_/, '').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : 'N/A';
+      }
+      const ac = Array.isArray(st.activeCombos) ? st.activeCombos : [];
+      let firstFusionSec = (typeof st._firstFusionSec === 'number' && st._firstFusionSec > 0) ? Math.round(st._firstFusionSec) : null;
+      if (firstFusionSec == null && ac.length > 0) {
+        const curSec = Math.max(1, Math.round(Number(st.time || 0)));
+        firstFusionSec = curSec;
+        try { st._firstFusionSec = curSec; } catch (_) {}
+      }
+      const fmtSec = (s) => {
+        const mm = Math.floor(s / 60);
+        const ss = s % 60;
+        return mm + ':' + (ss < 10 ? '0' : '') + ss;
+      };
+      const fusZh = firstFusionSec != null ? fmtSec(firstFusionSec) : '未达成';
+      const fusEn = firstFusionSec != null ? fmtSec(firstFusionSec) : 'None';
+      const textZh = mvpSharePct > 0
+        ? ('🏆 MVP 武器：' + mvpNameZh + '（' + mvpSharePct + '%） · ⚡ 首次融合：' + fusZh)
+        : ('🏆 MVP 武器：待统计 · ⚡ 首次融合：' + fusZh);
+      const textEn = mvpSharePct > 0
+        ? ('🏆 MVP Weapon: ' + mvpNameEn + ' (' + mvpSharePct + '%) · ⚡ First Fusion: ' + fusEn)
+        : ('🏆 MVP Weapon: N/A · ⚡ First Fusion: ' + fusEn);
+      return {
+        mvpId,
+        mvpNameZh: mvpNameZh || '待统计',
+        mvpNameEn,
+        mvpSharePct,
+        firstFusionSec,
+        textZh,
+        textEn,
+        zeroCombatDom: true,
+      };
+    } catch (_) {
+      return {
+        mvpId: '', mvpNameZh: '待统计', mvpNameEn: 'N/A', mvpSharePct: 0,
+        firstFusionSec: null,
+        textZh: '🏆 MVP 武器：待统计 · ⚡ 首次融合：未达成',
+        textEn: '🏆 MVP Weapon: N/A · ⚡ First Fusion: None',
+        zeroCombatDom: true,
+      };
+    }
+  }
+  window.__svPostRunRecap = window.__svPostRunRecap || {};
+  window.__svPostRunRecap.milestonesReady = true;
+  window.__svPostRunRecap.closestFusionRecapReady = true;
+  window.__svPostRunRecap.getClosestFusionRec = _resolveClosestFusionRecR445;
+  window.__svPostRunRecap.getRunMilestones = _computeRunMilestonesR429;
     window.__svPostRunRecap.overDpsChampionStripReady = true;
     window.__svPostRunRecap.renderOverDpsChampionStrip = function (mockData) {
       try {
@@ -1413,33 +1565,133 @@
     });
   } catch (_) {}
 
-  // R352 [蓝队·加法] BP-R352-2: Next Meta Milestone Gap Preview in #overOverlay & #metaOverlay (zero timers, zero start-screen bloat)
+  // R352/R439 [蓝队·标杆突破] BP-R438-BLUE-1: Next Meta Milestone Card + One-Click In-Place Upgrade in #overOverlay & #metaOverlay (0 combat HUD DOM, ZH/EN 0-leak)
   try {
+    const _reportRecapErr = function (tag, err) {
+      try {
+        window.__svLastModuleError = '[sv_postrun_recap:' + tag + '] ' + (err && err.message ? err.message : String(err));
+        window.__svLoopErrors = (Number(window.__svLoopErrors) || 0) + 1;
+      } catch (_) {}
+    };
+    const META_I18N = {
+      meta_fp:          { en: 'Firepower Overclock',   zhGain: '+4 火力/+2%',       enGain: '+4 FP/+2%' },
+      meta_ag:          { en: 'Agility Synapse',       zhGain: '+4 迅捷/+2%',       enGain: '+4 AGI/+2%' },
+      meta_en:          { en: 'Arcane Resonance',      zhGain: '+4 异能/+2%',       enGain: '+4 ARC/+2%' },
+      meta_hp:          { en: 'Gene Armor Matrix',     zhGain: '+35 生命/+3.5%',    enGain: '+35 HP/+3.5%' },
+      meta_dmg:         { en: 'Overdrive Core',        zhGain: '+5% 全局总伤',      enGain: '+5% Total DMG' },
+      meta_boss_slayer: { en: 'Boss Slayer Protocol',  zhGain: '+精英/Boss增伤',    enGain: '+Boss/Elite DMG' },
+      meta_artifact:    { en: 'Artifact Resonance',    zhGain: '+5% 融合神器伤',    enGain: '+5% Fusion DMG' },
+      meta_crit_cap:    { en: 'Supercrit Gene',        zhGain: '+3.5% 暴击/+10暴伤', enGain: '+3.5% Crit/+10 CD' },
+      meta_shield:      { en: 'Quantum Aegis Field',   zhGain: '+6% 护盾上限',      enGain: '+6% Max Shield' },
+      meta_res:         { en: 'Tri-Stat Resonance',    zhGain: '+6% 三维共鸣',      enGain: '+6% Tri-Res' },
+      meta_slots:       { en: 'Neural Passive Slot',   zhGain: '+1 额外被动槽',     enGain: '+1 Passive Slot' },
+      meta_start_lv:    { en: 'Pioneer Level Leap',    zhGain: '+1 开局跃迁等级',   enGain: '+1 Start Lv Leap' },
+      meta_gold:        { en: 'Market Credit Line',    zhGain: '+120 启动金/+5%',   enGain: '+120 Gold/+5%' },
+      meta_disc:        { en: 'Black Market VIP',      zhGain: '-2% 黑市折扣',      enGain: '-2% Shop Discount' },
+      meta_reroll:      { en: 'Fate Reroll Module',    zhGain: '+1 重随/+1 封印',   enGain: '+1 Reroll/+1 Ban' },
+      meta_mythic:      { en: 'Mythic Singularity',    zhGain: '+5% 暗金掉落率',    enGain: '+5% Mythic Drop' },
+      meta_shards:      { en: 'Gene Extractor Boost',  zhGain: '+15% 碎片获取',     enGain: '+15% Shard Gain' },
+      meta_infinity:    { en: 'Ω Infinite Overdrive',  zhGain: '+1.2% 全伤/+1%生命', enGain: '+1.2% DMG/+1% HP' }
+    };
     function computeNextMetaMilestone() {
-      const st = (typeof state !== 'undefined' && state) ? state : window.state;
-      const gd = (typeof GAME_DATA !== 'undefined' && GAME_DATA) ? GAME_DATA : window.GAME_DATA;
-      if (!st || !st.meta || !gd || !Array.isArray(gd.META_UPGRADES)) return null;
-      const shards = Math.max(0, Math.floor(Number(st.meta.shards) || 0));
-      const lvMap = (st.meta.lv && typeof st.meta.lv === 'object') ? st.meta.lv : {};
-      let best = null;
-      for (let i = 0; i < gd.META_UPGRADES.length; i++) {
-        const u = gd.META_UPGRADES[i];
-        if (!u || !u.id) continue;
-        const lv = Math.max(0, Math.floor(Number(lvMap[u.id]) || 0));
-        const maxLv = Number(u.max) || 1;
-        if (lv >= maxLv) continue;
-        let cost = 0;
-        if (typeof getMetaUpgradeCost === 'function') {
-          cost = Math.max(1, Math.floor(Number(getMetaUpgradeCost(u, lv)) || 0));
-        } else {
-          cost = Math.max(1, Math.floor((Number(u.baseCost) || 20) * Math.pow(Number(u.costScale) || 1.35, lv)));
+      try {
+        const st = (typeof state !== 'undefined' && state) ? state : window.state;
+        const gd = (typeof GAME_DATA !== 'undefined' && GAME_DATA) ? GAME_DATA : window.GAME_DATA;
+        if (!st || !st.meta || !gd || !Array.isArray(gd.META_UPGRADES)) return null;
+        const shards = Math.max(0, Math.floor(Number(st.meta.shards) || 0));
+        const lvMap = (st.meta.lv && typeof st.meta.lv === 'object') ? st.meta.lv : {};
+        let best = null;
+        for (let i = 0; i < gd.META_UPGRADES.length; i++) {
+          const u = gd.META_UPGRADES[i];
+          if (!u || !u.id) continue;
+          const lv = Math.max(0, Math.floor(Number(lvMap[u.id]) || 0));
+          const maxLv = Number(u.max) || 1;
+          if (lv >= maxLv) continue;
+          let cost = 0;
+          if (typeof getMetaUpgradeCost === 'function') {
+            cost = Math.max(1, Math.floor(Number(getMetaUpgradeCost(u, lv)) || 0));
+          } else {
+            cost = Math.max(1, Math.floor((Number(u.baseCost) || 20) * Math.pow(Number(u.growth || u.costScale) || 1.15, lv)));
+          }
+          const gap = Math.max(0, cost - shards);
+          const metaDict = META_I18N[u.id] || { en: String(u.id).replace(/^meta_/, '').toUpperCase(), zhGain: '+1 级强化', enGain: '+1 Lv Boost' };
+          if (!best || gap < best.gap || (gap === best.gap && cost < best.cost)) {
+            best = {
+              id: u.id,
+              name: String(u.name || u.id),
+              nameEn: metaDict.en,
+              zhGain: metaDict.zhGain,
+              enGain: metaDict.enGain,
+              lv: lv,
+              nextLv: lv + 1,
+              maxLv: maxLv,
+              cost: cost,
+              shards: shards,
+              gap: gap,
+              pct: cost > 0 ? Math.min(100, Math.round((shards / cost) * 100)) : 100
+            };
+          }
         }
-        const gap = Math.max(0, cost - shards);
-        if (!best || gap < best.gap || (gap === best.gap && cost < best.cost)) {
-          best = { id: u.id, name: String(u.name || u.id), lv: lv, nextLv: lv + 1, cost: cost, shards: shards, gap: gap };
-        }
+        return best;
+      } catch (err) {
+        _reportRecapErr('computeNextMetaMilestone', err);
+        return null;
       }
-      return best;
+    }
+    function quickBuyNextMeta(preferredId) {
+      try {
+        const st = (typeof state !== 'undefined' && state) ? state : window.state;
+        const gd = (typeof GAME_DATA !== 'undefined' && GAME_DATA) ? GAME_DATA : window.GAME_DATA;
+        if (!st || !st.meta || !gd || !Array.isArray(gd.META_UPGRADES)) return { ok: false, reason: 'no_state' };
+        st.meta.lv = st.meta.lv || {};
+        const info = computeNextMetaMilestone();
+        const targetId = preferredId || (info && info.id);
+        const u = gd.META_UPGRADES.find(function (x) { return x && x.id === targetId; });
+        if (!u) return { ok: false, reason: 'not_found' };
+        const lv = Math.max(0, Math.floor(Number(st.meta.lv[u.id]) || 0));
+        if (lv >= (Number(u.max) || 1)) return { ok: false, reason: 'maxed' };
+        const cost = (typeof getMetaUpgradeCost === 'function')
+          ? Math.max(1, Math.floor(Number(getMetaUpgradeCost(u, lv)) || 0))
+          : Math.max(1, Math.floor((Number(u.baseCost) || 20) * Math.pow(Number(u.growth || u.costScale) || 1.15, lv)));
+        if ((Number(st.meta.shards) || 0) < cost) return { ok: false, reason: 'insufficient_shards', cost: cost, shards: st.meta.shards };
+        st.meta.shards = Math.max(0, Math.floor(Number(st.meta.shards) || 0) - cost);
+        st.meta.lv[u.id] = lv + 1;
+        if (typeof saveMeta === 'function') saveMeta();
+        else {
+          try { localStorage.setItem('io_v3_meta', JSON.stringify(st.meta)); } catch (_) {}
+        }
+        try {
+          const sEl = _prGetEl('startShards');
+          if (sEl) sEl.textContent = (typeof fmtUiNum === 'function') ? fmtUiNum(st.meta.shards) : String(st.meta.shards);
+          const mEl = _prGetEl('metaShardTxt');
+          if (mEl) {
+            const isEnNow = Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
+            mEl.textContent = isEnNow ? ('◆ ' + st.meta.shards + ' Shards') : ('◆ ' + ((typeof fmtUiNum === 'function') ? fmtUiNum(st.meta.shards) : st.meta.shards) + ' 基因碎片');
+          }
+          const metaOv = _prGetEl('metaOverlay');
+          if (metaOv && metaOv.classList.contains('show') && typeof renderMetaModal === 'function') renderMetaModal();
+        } catch (err2) { _reportRecapErr('quickBuySyncDom', err2); }
+        try {
+          if (window.__svAudioBus && typeof window.__svAudioBus.playPhysicalSfx === 'function') {
+            window.__svAudioBus.playPhysicalSfx('climax');
+          } else if (typeof playSfx === 'function') {
+            playSfx('level');
+          }
+        } catch (_) {}
+        const _isEnToast = Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
+        const metaDict = META_I18N[u.id] || { en: u.id, zhGain: '+1 级', enGain: '+1 Lv' };
+        if (typeof toast === 'function') {
+          toast(_isEnToast
+            ? ('⚡ Upgraded ' + metaDict.en + ' → Lv.' + (lv + 1) + ' (' + metaDict.enGain + ')')
+            : ('⚡ 已就地升级「' + u.name + '」→ Lv.' + (lv + 1) + '（' + metaDict.zhGain + '）'), '#6ef3c5');
+        }
+        renderNextMetaMilestoneIn('overOverlay', '#overBody');
+        renderNextMetaMilestoneIn('metaOverlay', '#metaGrid');
+        return { ok: true, id: u.id, newLv: lv + 1, cost: cost, remainingShards: st.meta.shards };
+      } catch (err) {
+        _reportRecapErr('quickBuyNextMeta', err);
+        return { ok: false, reason: 'exception' };
+      }
     }
     function renderNextMetaMilestoneIn(overlayId, anchorSelector) {
       try {
@@ -1452,7 +1704,7 @@
         if (!bar) {
           bar = document.createElement('div');
           bar.id = barId;
-          bar.style.cssText = 'margin:6px 0 8px;padding:6px 11px;border-radius:10px;background:rgba(20,16,46,0.88);border:1px solid rgba(196,149,255,0.42);color:#e9d5ff;font:600 12px/1.4 system-ui,sans-serif;max-width:100%;box-sizing:border-box;word-break:break-word;text-align:left;';
+          bar.style.cssText = 'margin:6px 0 8px;padding:8px 12px;border-radius:11px;background:rgba(20,16,46,0.92);border:1px solid rgba(196,149,255,0.42);color:#e9d5ff;font:600 12px/1.4 system-ui,sans-serif;width:100%;max-width:100%;box-sizing:border-box;word-break:break-word;text-align:left;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;';
           const anchor = ov.querySelector(anchorSelector);
           if (anchor && anchor.parentNode) anchor.insertAdjacentElement('beforebegin', bar);
           else {
@@ -1461,21 +1713,52 @@
           }
         }
         const _isEnMs = Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
-        if (info.gap === 0) {
-          bar.style.borderColor = 'rgba(110,243,197,0.62)';
-          bar.style.color = '#a7f3d0';
-          bar.textContent = _isEnMs
-            ? ('🧬 Gene Lab Upgrade Ready: ' + info.name + ' Lv.' + info.lv + '→' + info.nextLv + ' (Cost ◆' + info.cost + ' · Have ◆' + info.shards + ')')
-            : ('🧬 基因库可立即升级：「' + info.name + '」Lv.' + info.lv + '→' + info.nextLv + '（消耗 ◆' + info.cost + ' · 当前 ◆' + info.shards + '）');
-        } else {
-          bar.style.borderColor = 'rgba(196,149,255,0.42)';
-          bar.style.color = '#e9d5ff';
-          bar.textContent = _isEnMs
-            ? ('🎯 Next Meta Goal: ' + info.name + ' Lv.' + info.lv + '→' + info.nextLv + ' — ◆' + info.gap + ' Shards needed (' + info.shards + '/' + info.cost + ')')
-            : ('🎯 下一局外目标：「' + info.name + '」Lv.' + info.lv + '→' + info.nextLv + '，还差 ◆' + info.gap + ' 基因碎片（' + info.shards + '/' + info.cost + '）');
+        const ready = info.gap === 0;
+        bar.style.borderColor = ready ? 'rgba(110,243,197,0.68)' : 'rgba(196,149,255,0.42)';
+        bar.style.color = ready ? '#a7f3d0' : '#e9d5ff';
+        const dispName = _isEnMs ? info.nameEn : ('「' + info.name + '」');
+        const dispGain = _isEnMs ? info.enGain : info.zhGain;
+        const titleLine = ready
+          ? (_isEnMs
+              ? ('🧬 Ready to Upgrade: ' + dispName + ' Lv.' + info.lv + '→' + info.nextLv + ' (' + dispGain + ')')
+              : ('🧬 可立即升级：' + dispName + ' Lv.' + info.lv + '→' + info.nextLv + '（' + dispGain + '）'))
+          : (_isEnMs
+              ? ('🎯 Next Meta Goal: ' + dispName + ' Lv.' + info.lv + '→' + info.nextLv + ' (' + dispGain + ')')
+              : ('🎯 下一局外质变：' + dispName + ' Lv.' + info.lv + '→' + info.nextLv + '（' + dispGain + '）'));
+        const subLine = ready
+          ? (_isEnMs ? ('Cost ◆' + info.cost + ' · Have ◆' + info.shards) : ('消耗 ◆' + info.cost + ' · 当前持有 ◆' + info.shards))
+          : (_isEnMs ? ('Need ◆' + info.gap + ' more (' + info.shards + '/' + info.cost + ')') : ('还差 ◆' + info.gap + ' 碎片（' + info.shards + '/' + info.cost + '）'));
+        const fillColor = ready ? 'linear-gradient(90deg,#34d399,#6ef3c5)' : 'linear-gradient(90deg,#a855f7,#60a5fa)';
+        const showQuickBtn = ready && overlayId === 'overOverlay';
+        const btnHtml = showQuickBtn
+          ? ('<button id="svOverMetaQuickBuyBtn" type="button" data-uid="' + info.id + '" style="flex:0 0 auto;min-height:44px;min-width:128px;padding:8px 14px;border-radius:10px;border:1px solid rgba(110,243,197,0.85);background:linear-gradient(135deg,#0f766e,#10b981);color:#ecfdf5;font:700 12.5px/1.2 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;white-space:nowrap;">'
+              + (_isEnMs ? ('⚡ +1 Upgrade · ◆' + info.cost) : ('⚡ +1 立即升级 · ◆' + info.cost)) + '</button>')
+          : '';
+        bar.innerHTML =
+          '<div style="flex:1 1 180px;min-width:0;">'
+          + '<div style="font-weight:700;line-height:1.35;">' + titleLine + '</div>'
+          + '<div style="display:flex;align-items:center;gap:8px;margin-top:4px;">'
+          + '<div style="flex:1;height:5px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;">'
+          + '<div style="width:' + info.pct + '%;height:100%;border-radius:999px;background:' + fillColor + ';"></div>'
+          + '</div>'
+          + '<span style="font-size:11px;opacity:0.92;white-space:nowrap;">' + subLine + '</span>'
+          + '</div>'
+          + '</div>'
+          + btnHtml;
+        if (showQuickBtn) {
+          const btn = bar.querySelector('#svOverMetaQuickBuyBtn');
+          if (btn) {
+            btn.onclick = function (e) {
+              if (e && e.stopPropagation) e.stopPropagation();
+              quickBuyNextMeta(info.id);
+            };
+          }
         }
         return info;
-      } catch (_) { return null; }
+      } catch (err) {
+        _reportRecapErr('renderNextMetaMilestoneIn', err);
+        return null;
+      }
     }
     window.SurvivorModules = window.SurvivorModules || {};
     window.SurvivorModules.postrunRecap = window.SurvivorModules.postrunRecap || {};
@@ -1485,6 +1768,8 @@
         meta: renderNextMetaMilestoneIn('metaOverlay', '#metaGrid')
       };
     };
+    window.SurvivorModules.postrunRecap.quickBuyNextMeta = quickBuyNextMeta;
+    window.SurvivorModules.postrunRecap.computeNextMetaMilestone = computeNextMetaMilestone;
     // R354 BP-R354-1 [红队·减法]: Route overOverlay/metaOverlay watch through shared window.__svObserveDom (-2 MO)
     ['overOverlay', 'metaOverlay'].forEach(function (oid) {
       const el = _prGetEl(oid);
@@ -1495,5 +1780,10 @@
         }
       });
     });
-  } catch (_) {}
+  } catch (err) {
+    try {
+      window.__svLastModuleError = '[sv_postrun_recap:initMetaMilestone] ' + (err && err.message ? err.message : String(err));
+      window.__svLoopErrors = (Number(window.__svLoopErrors) || 0) + 1;
+    } catch (_) {}
+  }
 })();

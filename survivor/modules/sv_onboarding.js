@@ -3,6 +3,45 @@
  * - Converts OnboardingGuide into a compact, non-blocking HUD pill with fast auto-advance (never blocks auto-idle)
  */
 (function () {
+  const _onbQsCache = Object.create(null);
+  function _onbQs(sel, bypassCache) {
+    if (!bypassCache) {
+      const c = _onbQsCache[sel];
+      if (c && c.isConnected) return c;
+    }
+    const el = document.querySelector(sel);
+    if (!bypassCache && el) _onbQsCache[sel] = el;
+    return el;
+  }
+  function _onbQsa(sel) { return document.querySelectorAll(sel); }
+
+  // R435 BP-R435-4 [红队·同步减法]: Connected-node DOM query cache for tutorial card & overlay checks
+  let _cachedTutCardEl = null;
+  function _getTutCardCached() {
+    if (_cachedTutCardEl && _cachedTutCardEl.isConnected) return _cachedTutCardEl;
+    _cachedTutCardEl = _onbQs('#tutCard, #svTutBox, #svTutCard, #svTutorialCard, #tutorialCard, .sv-tut-card, .tutorial-card');
+    return _cachedTutCardEl;
+  }
+  // R436 [红队·减法] BP-R436-1: Zero-querySelector connected-node overlay checker shared across combat modules
+  const _SV_KNOWN_OV_IDS = ['archiveOverlay', 'autoRulesOverlay', 'buildModal', 'buildOverlay', 'challengeOverlay', 'cloudSaveOverlay', 'curseOverlay', 'ecoOverlay', 'levelOverlay', 'lootModal', 'marketOverlay', 'metaOverlay', 'overOverlay', 'pauseOverlay', 'relicOverlay', 'startOverlay', 'svAutoRulesOverlay', 'svConfirmModal', 'svEcoOverlay', 'svFeedbackOverlay', 'svRestartConfirmModal'];
+  const _svOvElCache = Object.create(null);
+  function _hasShownOverlay(includeBuildModal) {
+    for (let i = 0; i < _SV_KNOWN_OV_IDS.length; i++) {
+      const id = _SV_KNOWN_OV_IDS[i];
+      if (!includeBuildModal && id === 'buildModal') continue;
+      let el = _svOvElCache[id];
+      if (!el || !el.isConnected) {
+        el = document.getElementById(id);
+        if (el && el.isConnected) _svOvElCache[id] = el;
+      }
+      if (el && el.classList && el.classList.contains('show')) return true;
+    }
+    return false;
+  }
+  if (typeof window !== 'undefined') {
+    window.__svHasAnyOverlayOpen = _hasShownOverlay;
+    window.__svGetTutCardCached = _getTutCardCached;
+  }
   // R424 [红队·减法] BP-R424-2: Delegate HUD rect reads to shared resize/visibility-invalidated window.__svHudRectCache
   function _onbGetRect(el) {
     if (!el) return null;
@@ -10,7 +49,7 @@
     return el.getBoundingClientRect();
   }
   let _onbHudBtnsCache = null;
-  function _onbGetHudBtns() { if (!_onbHudBtnsCache || !_onbHudBtnsCache.length || !_onbHudBtnsCache[0].isConnected) _onbHudBtnsCache = Array.from(document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild')); return _onbHudBtnsCache; }
+  function _onbGetHudBtns() { if (!_onbHudBtnsCache || !_onbHudBtnsCache.length || !_onbHudBtnsCache[0].isConnected) _onbHudBtnsCache = Array.from(_onbQsa('#btnPause, #btnFuseHud, #btnEco, #btnBuild')); return _onbHudBtnsCache; }
 
   if (typeof window === 'undefined' || window.__SV_ONBOARDING_INIT__) return;
   window.__SV_ONBOARDING_INIT__ = true;
@@ -339,8 +378,8 @@
         }
         const qsBtn = _obGetEl('svQuickStartBtn');
         if (qsBtn) {
-          const hasStartWeapon = Boolean(document.querySelector('#startWeaponGrid .selected, #startWeaponGrid .active'));
-          const hasRecMatch = Boolean(document.querySelector('#startWeaponGrid .sv-starter-match.selected, #startWeaponGrid .sv-starter-match.active, #svStarterStrip .sv-starter-pill.matched'));
+          const hasStartWeapon = Boolean(_onbQs('#startWeaponGrid .selected, #startWeaponGrid .active', true));
+          const hasRecMatch = Boolean(_onbQs('#startWeaponGrid .sv-starter-match.selected, #startWeaponGrid .sv-starter-match.active, #svStarterStrip .sv-starter-pill.matched', true));
           let isVeteranSave = false;
           try {
             const rawM = localStorage.getItem('overload_survivor_meta_v1');
@@ -355,7 +394,7 @@
           qsBtn.textContent = (window.innerWidth <= 480) ? (shortLabel ? ('⚡ 立即开爽 (' + shortLabel + ')') : '⚡ 立即开爽') : (shortLabel ? ('⚡ 立即开爽 (' + shortLabel + extraTag + ') · 启动超载') : '⚡ 立即开爽 · 启动超载');
         }
         try {
-          const sbBar = document.querySelector('#svStarterPresetBar, .sv-starter-bar');
+          const sbBar = _onbQs('#svStarterPresetBar, .sv-starter-bar');
           if (sbBar && shortLabel) {
             let sdPill = sbBar.querySelector('#svStarterDiffSyncPill');
             if (!sdPill) {
@@ -417,72 +456,77 @@
     injectDiffCollapse();
     injectN1Badge();
     enhanceOnboardingGuide();
+    // R453 [红队·减法]: Unified single delegated start-screen click listener (merged 2 document click listeners + EN/ZH localized)
     document.addEventListener('click', function (e) {
       try {
-        const pill = e.target && e.target.closest ? e.target.closest('#svStarterStrip button') : null;
-        if (!pill) return;
-        const stripEl = _obGetEl('svStarterStrip');
-        if (stripEl) {
-          const oldToast = stripEl.querySelector('.sv-preset-applied-toast');
-          if (oldToast) oldToast.remove();
-          const pToast = document.createElement('span');
-          pToast.className = 'sv-preset-applied-toast';
-          const selDiff = document.querySelector('#startDiffGrid .card.selected');
-          const isN1Sel = !selDiff || selDiff.getAttribute('data-did') === 'n1';
-          const didSel = selDiff ? String(selDiff.getAttribute('data-did') || '').toLowerCase() : 'n1';
-          const isHighDiffSel = /^n[4-6]$/.test(didSel);
-          pToast.textContent = isN1Sel ? '✓ 已应用流派 · ✓新手稳推' : (isHighDiffSel ? '✓ 已应用流派 · 🔥高难速通核' : '✓ 已应用流派');
-          stripEl.appendChild(pToast);
-          setTimeout(function () { try { pToast.remove(); } catch (_) {} }, 2000);
-        }
-        ['btnStartGame', 'svQuickStartBtn'].forEach(function (id) {
-          const b = _obGetEl(id);
-          if (b) b.classList.add('sv-start-ready-pulse');
-        });
-        setTimeout(function () {
-          const grid = _obGetEl('startWeaponGrid');
-          if (!grid) return;
-          grid.querySelectorAll('.sv-starter-match').forEach(function (card) {
-            if (!card.querySelector('.sv-preset-corner-tag')) {
-              const tag = document.createElement('span');
-              tag.className = 'sv-preset-corner-tag';
-              tag.textContent = '🎯流派起点';
-              card.appendChild(tag);
-            }
+        const tgt = e && e.target && e.target.closest ? e.target : null;
+        if (!tgt) return;
+        const isEn = _isEnOnb();
+        const pill = tgt.closest('#svStarterStrip button');
+        if (pill) {
+          const stripEl = _obGetEl('svStarterStrip');
+          if (stripEl) {
+            const oldToast = stripEl.querySelector('.sv-preset-applied-toast');
+            if (oldToast) oldToast.remove();
+            const pToast = document.createElement('span');
+            pToast.className = 'sv-preset-applied-toast';
+            const selDiff = _onbQs('#startDiffGrid .card.selected', true);
+            const didSel = selDiff ? String(selDiff.getAttribute('data-did') || '').toLowerCase() : 'n1';
+            const isN1Sel = !selDiff || didSel === 'n1';
+            const isHighDiffSel = /^n[4-6]$/.test(didSel);
+            pToast.textContent = isEn
+              ? (isN1Sel ? '✓ Build Ready · Beginner Pick' : (isHighDiffSel ? '✓ Build Ready · 🔥 High-Diff Core' : '✓ Build Applied'))
+              : (isN1Sel ? '✓ 已应用流派 · ✓新手稳推' : (isHighDiffSel ? '✓ 已应用流派 · 🔥高难速通核' : '✓ 已应用流派'));
+            stripEl.appendChild(pToast);
+            setTimeout(function () { try { pToast.remove(); } catch (_) {} }, 2000);
+          }
+          ['btnStartGame', 'svQuickStartBtn'].forEach(function (id) {
+            const b = _obGetEl(id);
+            if (b) b.classList.add('sv-start-ready-pulse');
           });
-          document.querySelectorAll('#svStarterStrip .sv-preset-full-crown').forEach(function (el) { el.remove(); });
-          const matchedLen = grid.querySelectorAll('.sv-starter-match').length;
-          const reqLen = Number(pill.getAttribute('data-req-len')) || 2;
-          if (matchedLen >= reqLen && !pill.querySelector('.sv-preset-full-crown')) {
-            const crown = document.createElement('span');
-            crown.className = 'sv-preset-full-crown';
-            crown.textContent = '★天胡开局';
-            pill.appendChild(crown);
-          }
-          const hits = grid.querySelectorAll('.sv-starter-match, .sv-starter-pick').length;
-          if (hits > 0) {
-            const qsb = _obGetEl('svQuickStartBtn');
-            if (qsb && !qsb.textContent.includes('✓流派就绪')) {
-              const prevTxt = qsb.textContent;
-              qsb.textContent = '⚡ ✓流派就绪 · 启动超载';
-              setTimeout(function () { try { if (qsb.textContent.includes('✓流派就绪')) qsb.textContent = prevTxt; } catch (_) {} }, 1800);
+          setTimeout(function () {
+            const grid = _obGetEl('startWeaponGrid');
+            if (!grid) return;
+            grid.querySelectorAll('.sv-starter-match').forEach(function (card) {
+              if (!card.querySelector('.sv-preset-corner-tag')) {
+                const tag = document.createElement('span');
+                tag.className = 'sv-preset-corner-tag';
+                tag.textContent = isEn ? '🎯Core' : '🎯流派起点';
+                card.appendChild(tag);
+              }
+            });
+            _onbQsa('#svStarterStrip .sv-preset-full-crown').forEach(function (el) { el.remove(); });
+            const matchedLen = grid.querySelectorAll('.sv-starter-match').length;
+            const reqLen = Number(pill.getAttribute('data-req-len')) || 2;
+            if (matchedLen >= reqLen && !pill.querySelector('.sv-preset-full-crown')) {
+              const crown = document.createElement('span');
+              crown.className = 'sv-preset-full-crown';
+              crown.textContent = isEn ? '★God Roll' : '★天胡开局';
+              pill.appendChild(crown);
             }
-            return;
-          }
-          const rerollBtn = document.querySelector('#btnRerollStart, #btnRefreshStartWeapons') ||
-            Array.from(document.querySelectorAll('#startOverlay button')).find((b) => (b.textContent || '').includes('换一批武器'));
-          if (rerollBtn) {
-            rerollBtn.classList.remove('sv-reroll-cue');
-            void rerollBtn.offsetWidth;
-            rerollBtn.classList.add('sv-reroll-cue');
-            setTimeout(function () { rerollBtn.classList.remove('sv-reroll-cue'); }, 900);
-          }
-        }, 40);
-      } catch (_) {}
-    }, { passive: true });
-    document.addEventListener('click', function (e) {
-      try {
-        const btn = e.target && e.target.closest ? e.target.closest('#btnRerollStart, #btnRefreshStartWeapons, #startOverlay button') : null;
+            const hits = grid.querySelectorAll('.sv-starter-match, .sv-starter-pick').length;
+            if (hits > 0) {
+              const qsb = _obGetEl('svQuickStartBtn');
+              const readyMark = isEn ? '✓Ready' : '✓流派就绪';
+              if (qsb && !qsb.textContent.includes(readyMark)) {
+                const prevTxt = qsb.textContent;
+                qsb.textContent = isEn ? '⚡ ✓Ready · Start Overload' : '⚡ ✓流派就绪 · 启动超载';
+                setTimeout(function () { try { if (qsb.textContent.includes(readyMark)) qsb.textContent = prevTxt; } catch (_) {} }, 1800);
+              }
+              return;
+            }
+            const rerollBtn = _onbQs('#btnRerollStart, #btnRefreshStartWeapons') ||
+              Array.from(_onbQsa('#startOverlay button')).find((b) => (b.textContent || '').includes('换一批武器'));
+            if (rerollBtn) {
+              rerollBtn.classList.remove('sv-reroll-cue');
+              void rerollBtn.offsetWidth;
+              rerollBtn.classList.add('sv-reroll-cue');
+              setTimeout(function () { rerollBtn.classList.remove('sv-reroll-cue'); }, 900);
+            }
+          }, 40);
+          return;
+        }
+        const btn = tgt.closest('#btnRerollStart, #btnRefreshStartWeapons, #startOverlay button');
         if (!btn || !((btn.id === 'btnRerollStart' || btn.id === 'btnRefreshStartWeapons') || (btn.textContent || '').includes('换一批武器'))) return;
         setTimeout(function () {
           const grid = _obGetEl('startWeaponGrid');
@@ -493,7 +537,9 @@
             if (old) old.remove();
             const chip = document.createElement('span');
             chip.className = 'sv-reroll-hit-chip';
-            chip.textContent = hits >= 2 ? '⚡双核齐聚 · 命中热门流派' : '✨命中热门流派';
+            chip.textContent = isEn
+              ? (hits >= 2 ? '⚡ Dual Core · Meta Match' : '✨ Meta Match')
+              : (hits >= 2 ? '⚡双核齐聚 · 命中热门流派' : '✨命中热门流派');
             btn.insertAdjacentElement('afterend', chip);
             setTimeout(function () { try { chip.remove(); } catch (_) {} }, 1600);
           }
@@ -506,6 +552,11 @@
   // R415 SUB-R415-1 [红队·减法]: Unified single-timer anti-oval show helper for #svOnbUnifiedToast
   function _showUnifiedTopToast(tip, text, topPx, durationMs, fadeOut) {
     if (!tip) return 0;
+    try {
+      tip.setAttribute('data-toast-slot', 'top-capsule');
+      const _gEl = _obGetEl('svFirstGrazeOdTip');
+      if (_gEl && _gEl !== tip) { _gEl.style.opacity = '0'; _gEl.style.display = 'none'; }
+    } catch (_) {}
     clearTimeout(window.__svOnbUnifiedTimer);
     clearTimeout(window.__svFirstGrazeTipTimer);
     clearTimeout(window.__svFirst90sFusionTimer);
@@ -582,7 +633,7 @@
     bar.id = 'svMicroGoalBar';
     bar.style.cssText = 'position:fixed;bottom:max(62px,calc(env(safe-area-inset-bottom,0px) + 58px));left:50%;transform:translateX(-50%);z-index:41;height:auto;max-height:38px;padding:4px 12px;border-radius:999px;background:rgba(12,18,40,0.88);border:1px solid rgba(110,243,197,0.55);color:#a7f3d0;font:700 11px/1.25 system-ui,-apple-system,sans-serif;pointer-events:none;white-space:nowrap;max-width:min(92vw,330px);overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;display:none;transition:opacity 0.25s ease;';
     document.body.appendChild(bar);
-    window.__svInjectCss('body:has(.overlay.show) #svMicroGoalBar,body:has(#tutCard.show) #svMicroGoalBar,body.sv-boss-active #svMicroGoalBar{display:none!important;}#svOnbUnifiedToast,#svMicroGoalBar,#svBottomOnbToast,#svFirstGrazeOdTip,[id^="svFirst"]{height:auto!important;max-height:44px!important;box-sizing:border-box!important;}#svMicroGoalBar{height:auto!important;max-height:40px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}@media(max-width:560px){#svMicroGoalBar{top:max(108px,calc(env(safe-area-inset-top,0px) + 104px))!important;bottom:auto!important;height:auto!important;max-height:40px!important;max-width:min(92vw,330px)!important;}}');
+    window.__svInjectCss('body:has(.overlay.show) #svMicroGoalBar,body:has(#tutCard.show) #svMicroGoalBar,body.sv-boss-active #svMicroGoalBar,body.sv-streak-banner-active #svMicroGoalBar{display:none!important;}#svOnbUnifiedToast,#svMicroGoalBar,#svBottomOnbToast,#svFirstGrazeOdTip,[id^="svFirst"]{height:auto!important;max-height:44px!important;box-sizing:border-box!important;}#svMicroGoalBar{height:auto!important;max-height:40px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}@media(max-width:560px){#svMicroGoalBar{top:max(108px,calc(env(safe-area-inset-top,0px) + 104px))!important;bottom:auto!important;height:auto!important;max-height:40px!important;max-width:min(92vw,330px)!important;}}');
 
     // M691 [红队·减法]: Folded microGoalBar 350ms poller into unified onboarding loop (-1 setInterval)
     window.__svMicroGoalTick = function () {
@@ -591,7 +642,7 @@
         const tutVisible = Boolean(_obGetEl('tutCard') && _obGetEl('tutCard').offsetWidth > 0);
         const _bbw = _obGetEl('bossBarWrap') || _obGetEl('bossBar');
         const bossBarVis = Boolean(_bbw && getComputedStyle(_bbw).display !== 'none' && _onbGetRect(_bbw).height > 8);
-        if (!st || st.mode !== 'play' || st.paused || st.ecoMode || (st.settings && st.settings.lightAutoMove) || document.querySelector('.overlay.show') || tutVisible || bossBarVis || microGoalState.done) {
+        if (!st || st.mode !== 'play' || st.paused || st.ecoMode || (st.settings && st.settings.lightAutoMove) || _hasShownOverlay() || tutVisible || bossBarVis || microGoalState.done) {
           if (st && (st.mode === 'start' || st.mode === 'menu')) { microGoalState.step = 1; microGoalState.done = false; microGoalState.lv2Celebrated = false; }
           bar.style.display = 'none';
           return;
@@ -613,6 +664,9 @@
           if (!microGoalState.lv2Celebrated && microGoalState.step === 1) {
             microGoalState.lv2Celebrated = true;
             triggerMicroGoalLv2Flash(bar);
+            if (sec <= 60 && window.__svCombatFeel && typeof window.__svCombatFeel.triggerFirst60sMicroGoalEdgeGlow === 'function') {
+              window.__svCombatFeel.triggerFirst60sMicroGoalEdgeGlow(620);
+            }
           }
           if (relics < 1 && sec < 45) {
           microGoalState.step = 2;
@@ -676,11 +730,8 @@
     init();
   }
 
-  // RT310-S1 (M646-P2) [红队·减法]: Consolidated 20 early/mid-run bottom tips & setInterval timers into 1 table-driven 1000ms loop + 1 shared bottom slot (preserves L3-asserted #svFirstGrazeOdTip)
-  const grazeOdTip = document.createElement('div');
-  grazeOdTip.id = 'svFirstGrazeOdTip';
-  grazeOdTip.style.cssText = 'position:fixed;bottom:max(98px,calc(env(safe-area-inset-bottom,0px) + 92px));left:50%;transform:translateX(-50%);z-index:116;display:none;pointer-events:none;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(34,211,238,0.88);color:#cffafe;font:700 11px/1.35 system-ui,sans-serif;max-width:min(300px,calc(100vw - 150px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
-  document.body.appendChild(grazeOdTip);
+  // R432 BP-R432-P2 (P2-3) [红队·减法]: Removed eager duplicate #svFirstGrazeOdTip node at boot; converged all onboarding tips onto single #svOnbUnifiedToast / #svBottomOnbToast mutex
+  const _getGrazeOdTip = function () { return _obGetEl('svFirstGrazeOdTip'); };
 
   let _bottomOnbTimer = null;
   const _bottomShown = {};
@@ -691,20 +742,47 @@
     try {
       const b = _obGetEl('svBottomOnbToast');
       if (b) b.style.display = 'none';
-      if (grazeOdTip && Date.now() >= Number((grazeOdTip.dataset && grazeOdTip.dataset.grazeActiveUntil) || 0)) grazeOdTip.style.display = 'none';
+      const _gTip = _getGrazeOdTip(); if (_gTip && Date.now() >= Number((_gTip.dataset && _gTip.dataset.grazeActiveUntil) || 0)) _gTip.style.display = 'none';
       const mk = _obGetEl('svFirstMarketTip');
       if (mk) mk.style.display = 'none';
     } catch (_) {}
     return true;
   }
 
+  function _isEnOnb() {
+    return Boolean((window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en') || window.__svLang === 'en' || (document.documentElement && document.documentElement.lang === 'en'));
+  }
+  const _OB_BOTTOM_EN = {
+    evoRoute: '✨ Weapon hit Lv.3! Max it with its paired passive to unlock Fusion',
+    graze: '⚡ Graze enemy bullets to charge Overdrive for burst DMG & Fire Rate!',
+    chestEvo: '🎁 Elite chest looted! Tap [Build] to track Fusion progress',
+    magnet: '🧲 Magnet Surge! Sweeping all XP to rush your first Fusion!',
+    eliteKill: '⚔️ First Elite slain! Grab the chest to accelerate your Fusion!',
+    fusionCel: '⚡ First Relic Fusion forged! Push hard toward the Stage Boss!',
+    lv5: '🎯 Lv.5 Spike: Complete a Fusion pair for your first big power jump!',
+    gearDrop: '🛡 First Gear dropped! Safely stored in your Vault!',
+    fusionPair: '✨ Fusion pair assembled! Level both weapons to forge a Relic!',
+    autoIdle: '🤖 Auto-Idle active: Swipe or press direction keys anytime to take over',
+    fullHp: '🛡 Survival tip: Save Life Cores & stack Shield for Boss bursts',
+    grazeOd: '⚡ Graze Overdrive! Burst ASPD & Move Speed with bonus graze yield',
+    fullSlot: '🔥 Weapon slots full (6/6)! Focus levels on core Fusion pairs',
+    essence: '💎 Essence Core looted! All stats amplified—hunt Elite drops',
+    setBonus: '✨ 2-Piece Set Bonus active! Collect matching gear for bigger spikes',
+    relic: '🏛 First Core Relic active! Build weapons & sets around its synergy',
+    autoIdle50: '🤖 Auto-Idle hit 50 kills! Take manual control anytime for ×1.35 ceiling',
+    stage2: '🚀 Stage 2! Higher-tier Elites & Set drops—rush your Relic Fusion',
+    bossDef: '🏆 Boss defeated! Sweep drops and prepare for the Market',
+    surv3m: '🔥 3-Minute milestone! Core weapons coming online for the Boss fight',
+    surv5m: '⚡ 5-Minute climax! Finish your Relic Fusion & 2-piece Set bonus',
+  };
   function _showBottomTip(key, text, border, color, durationMs, useGrazeSlot) {
+    if (_isEnOnb() && _OB_BOTTOM_EN[key]) text = _OB_BOTTOM_EN[key];
     const tut = _obGetEl('tutCard');
     if (tut && tut.offsetWidth > 0 && getComputedStyle(tut).display !== 'none') return false;
-    if (document.querySelector('.overlay.show')) return false;
+    if (_hasShownOverlay()) return false;
     _bottomShown[key] = true;
     clearMutexBottomTips();
-    let el = useGrazeSlot ? grazeOdTip : _obGetEl('svBottomOnbToast');
+    let el = _obGetEl('svBottomOnbToast');
     if (!el) {
       el = document.createElement('div');
       el.id = 'svBottomOnbToast';
@@ -899,7 +977,15 @@
         _prevLifeSlotsSum = curLs;
         _prevFullHpShield = curShd;
       }
-    } catch (_) {}
+    } catch (err) {
+      try {
+        const _k = 'onboarding|tick|' + (err && err.message ? err.message : String(err));
+        if (window.__svLastModuleError !== _k) {
+          window.__svLastModuleError = _k;
+          window.__svLoopErrors = (Number(window.__svLoopErrors) || 0) + 1;
+        }
+      } catch (_) {}
+    }
   };
 
   // M646 [红队·减法]: Consolidated 4 endgame milestone toasts & timers (M509/M512/M515/M518) into 1 table-driven timer + unified slot
@@ -916,7 +1002,7 @@
   function showFirstSurvive15mTip() { return _showEndgameMilestone(_endgameMilestones[3]); }
   function _showEndgameMilestone(m) {
     try {
-      if (document.querySelector('.overlay.show')) return false;
+      if (_hasShownOverlay()) return false;
       clearMutexBottomTips();
       if (window.__svOnboarding && window.__svOnboarding.hideOtherOnbToasts) window.__svOnboarding.hideOtherOnbToasts('svOnbUnifiedToast');
       let tip = _obGetEl('svOnbUnifiedToast');
@@ -961,7 +1047,7 @@
         }
         var safeTop = 128;
         try {
-          var tut = document.querySelector('#svTutBox, #svTutCard, #svTutorialCard, #tutorialCard, .sv-tut-card, .tutorial-card');
+          var tut = _getTutCardCached();
           if (tut) {
             var tcs = getComputedStyle(tut);
             var tr = _onbGetRect(tut);
@@ -1001,7 +1087,7 @@
         }
         var safeTop = 98;
         try {
-          var tut = document.querySelector('#svTutBox, #svTutCard, #svTutorialCard, #tutorialCard, .sv-tut-card, .tutorial-card');
+          var tut = _getTutCardCached();
           if (tut) {
             var tcs = getComputedStyle(tut);
             var tr = _onbGetRect(tut);
@@ -1023,7 +1109,7 @@
     triggerFirstGrazeOverdriveTip: function () {
       try {
         if (window.__svFirstGrazeTipShown) return { shown: false, reason: 'already_shown' };
-        const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard, #svTutorialCard, #tutorialCard, .sv-tut-card, .tutorial-card');
+        const tut = _getTutCardCached();
         if (tut) {
           const tcs = getComputedStyle(tut);
           const tr = _onbGetRect(tut);
@@ -1043,13 +1129,13 @@
         let safeTop = 56;
         try {
           if (window.innerWidth <= 520) {
-            document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild, #svClarityBtn, #svBuildBtn').forEach(function (b) {
+            _onbQsa('#btnPause, #btnFuseHud, #btnEco, #btnBuild, #svClarityBtn, #svBuildBtn').forEach(function (b) {
               const r = _onbGetRect(b);
               if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
             });
           }
         } catch (_) {}
-        const _isEnFg = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en');
+        const _isEnFg = _isEnOnb();
         const _fgTxt = _isEnFg ? '⚡ Graze Overdrive! Skim bullets to charge & boost DMG' : '⚡ 擦弹超载激活！贴近弹幕自动充能并触发增伤';
         const rectH = _showUnifiedTopToast(tip, _fgTxt, safeTop, 1800, true);
         return { shown: true, heightPx: rectH, durationMs: 1800, safeTop: safeTop, mutuallyExclusiveWithTutorial: true };
@@ -1062,7 +1148,7 @@
         const sec = (typeof elapsedSec === 'number') ? elapsedSec : Number(st && (st.time || st.elapsed || 0) || 0);
         if (sec > 90) return { shown: false, reason: 'after_90s' };
         if (window.__svFirst90sFusionShown) return { shown: false, reason: 'already_shown' };
-        const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard, #svTutorialCard, #tutorialCard, .sv-tut-card, .tutorial-card');
+        const tut = _getTutCardCached();
         if (tut) {
           const tcs = getComputedStyle(tut);
           const tr = _onbGetRect(tut);
@@ -1091,7 +1177,7 @@
             });
           }
         } catch (_) {}
-        const _isEn90 = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en');
+        const _isEn90 = _isEnOnb();
         const _wDisp90 = (_isEn90 && window.__svI18n && typeof window.__svI18n.translateText === 'function') ? window.__svI18n.translateText(String(weaponName || 'Main Weapon')) : String(weaponName || (_isEn90 ? 'Main Weapon' : '主武器'));
         const _fusTxt = _isEn90 ? ('⚡ ' + _wDisp90 + ' Maxed · Tap [★ Fusion] to Evolve!') : ('⚡ ' + _wDisp90 + ' 已满级 · 立即点【★融合神器】解锁质变');
         const rectH = _showUnifiedTopToast(el, _fusTxt, safeTop, 2800, true);
@@ -1102,7 +1188,7 @@
     triggerFirstEliteGearTip: function () {
       try {
         if (window.__svFirstEliteGearTipShown) return { shown: false, reason: 'already_shown' };
-        const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard');
+        const tut = _getTutCardCached();
         if (tut) {
           const tcs = getComputedStyle(tut);
           const tr = _onbGetRect(tut);
@@ -1141,7 +1227,7 @@
     triggerFirstDashInvulnDodgePill: function () {
       try {
         if (window.__svFirstDashDodgeShown) return { shown: false, reason: 'already_shown' };
-        const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard');
+        const tut = _getTutCardCached();
         if (tut) {
           const tcs = getComputedStyle(tut);
           const tr = _onbGetRect(tut);
@@ -1208,7 +1294,7 @@
     let unifiedTimer = null;
     function hideOtherOnbToasts(keepId) {
       try {
-        document.querySelectorAll('[id^="svFirst"], #svOnbUnifiedToast').forEach(function (node) {
+        _onbQsa('[id^="svFirst"], #svOnbUnifiedToast').forEach(function (node) {
           if (node && node.id !== keepId && node.style && node.style.display !== 'none') {
             node.style.opacity = '0';
             node.style.display = 'none';
@@ -1223,7 +1309,7 @@
         if (!forceTrigger && shownRuns[key] === runId) return { shown: false, reason: 'already_shown' };
         const tut = _obGetEl('tutCard');
         const tutVis = tut && _onbGetRect(tut).height > 0 && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
-        const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show, #buildOverlay.show');
+      const hasOv = _hasShownOverlay();
         if (tutVis || hasOv) return { shown: false, suppressed: true };
         shownRuns[key] = runId;
         hideOtherOnbToasts('svOnbUnifiedToast');
@@ -1253,22 +1339,24 @@
     }
     window.__svOnboarding = window.__svOnboarding || {};
     window.__svOnboarding.unifiedToastSlotReady = true;
+    window.__svOnboarding.toastContainerConverged = true;
+    window.__svOnboarding.moduleErrMonitorReady = true;
     window.__svOnboarding.hideOtherOnbToasts = hideOtherOnbToasts;
     window.__svOnboarding.firstDropEquipTipReady = true;
     window.__svOnboarding.triggerFirstDropEquipTip = function (f) {
-      return showUnifiedOnbToast('m607', '✨ 已获取首批战利品 · 稍后点顶部「配装」激活套装羁绊', 'rgba(15,23,42,0.92)', 'rgba(110,243,197,0.68)', '#d1fae5', 1800, f);
+      return showUnifiedOnbToast('m607', _isEnOnb() ? '✨ First loot acquired · Tap Gear at top to activate Set bonuses' : '✨ 已获取首批战利品 · 稍后点顶部「配装」激活套装羁绊', 'rgba(15,23,42,0.92)', 'rgba(110,243,197,0.68)', '#d1fae5', 1800, f);
     };
     window.__svOnboarding.firstEliteHarvestPillReady = true;
     window.__svOnboarding.triggerFirstEliteHarvestPill = function (f) {
-      return showUnifiedOnbToast('m618', '💎 首破精英丰收 · 拾取掉落加速武器成型！', 'rgba(30,27,75,0.92)', 'rgba(251,191,36,0.75)', '#fef08a', 1500, f);
+      return showUnifiedOnbToast('m618', _isEnOnb() ? '💎 First Elite harvest · Grab drops to power up faster!' : '💎 首破精英丰收 · 拾取掉落加速武器成型！', 'rgba(30,27,75,0.92)', 'rgba(251,191,36,0.75)', '#fef08a', 1500, f);
     };
     window.__svOnboarding.firstGrazeOverdrivePillReady = true;
     window.__svOnboarding.triggerFirstGrazeOverdrivePill = function (f) {
-      return showUnifiedOnbToast('m629', '⚡ 擦弹过载已激活 · 贴近弹幕擦身可快速充能清场！', 'rgba(12,74,110,0.92)', 'rgba(56,189,248,0.8)', '#e0f2fe', 1500, f);
+      return showUnifiedOnbToast('m629', _isEnOnb() ? '⚡ Graze Overdrive ready · Skim bullets to charge & clear waves!' : '⚡ 擦弹过载已激活 · 贴近弹幕擦身可快速充能清场！', 'rgba(12,74,110,0.92)', 'rgba(56,189,248,0.8)', '#e0f2fe', 1500, f);
     };
     window.__svOnboarding.firstBossDodgeHintReady = true;
     window.__svOnboarding.triggerFirstBossDodgeHint = function (f) {
-      return showUnifiedOnbToast('m641', '⚠ 首领降临 · 留意红线预警，留好冲刺无敌帧横向走位！', 'rgba(45,10,20,0.92)', 'rgba(251,191,36,0.8)', '#fef3c7', 1500, f);
+      return showUnifiedOnbToast('m641', _isEnOnb() ? '⚠ Boss incoming · Watch red telegraphs & save Dash i-frames!' : '⚠ 首领降临 · 留意红线预警，留好冲刺无敌帧横向走位！', 'rgba(45,10,20,0.92)', 'rgba(251,191,36,0.8)', '#fef3c7', 1500, f);
     };
   } catch (_) {}
 })();

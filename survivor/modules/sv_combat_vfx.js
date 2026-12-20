@@ -90,6 +90,526 @@
 
   // Shared preloaded 4x2 zone flipbooks mapped cleanly to matching skill semantics
   const ENEMY_BULLET_ORB_IMG = loadImg('../assets/survivor_vfx/enemy_bullet_orb.webp');
+  // R437 [宣传片级 16/16 最终无死角全量特效 v3]: 16 true-RGBA transparent PNG textures (async preload, silent fallback)
+  const TRAILER_TEX = {
+    shieldBubble: loadImg('../assets/survivor_vfx/vfx_shield_bubble.png?v=r455'),
+    rainbowBeam:  loadImg('../assets/survivor_vfx/vfx_rainbow_beam.png?v=r455'),
+    muzzleFlare:  loadImg('../assets/survivor_vfx/vfx_muzzle_flare.png?v=r455'),
+    shieldCrack:  loadImg('../assets/survivor_vfx/vfx_shield_crack.png?v=r455'),
+    slashArc:     loadImg('../assets/survivor_vfx/vfx_slash_arc.png?v=r455'),
+    novaBurst:    loadImg('../assets/survivor_vfx/vfx_nova_burst.png?v=r455'),
+    lightningArc: loadImg('../assets/survivor_vfx/vfx_lightning_arc.png?v=r455'),
+    frostShatter: loadImg('../assets/survivor_vfx/vfx_frost_shatter.png?v=r455'),
+    fireVortex:   loadImg('../assets/survivor_vfx/vfx_fire_vortex.png?v=r455'),
+    toxicCloud:   loadImg('../assets/survivor_vfx/vfx_toxic_cloud.png?v=r455'),
+    voidRift:     loadImg('../assets/survivor_vfx/vfx_void_rift.png?v=r455'),
+    magicCircle:  loadImg('../assets/survivor_vfx/vfx_magic_circle.png?v=r455'),
+    projEnergy:   loadImg('../assets/survivor_vfx/vfx_proj_energy.png?v=r455'),
+    critShatter:  loadImg('../assets/survivor_vfx/vfx_crit_shatter.png?v=r455'),
+    dashTrail:    loadImg('../assets/survivor_vfx/vfx_dash_trail.png?v=r455'),
+    enemyHazard:  loadImg('../assets/survivor_vfx/vfx_enemy_hazard.png?v=r455'),
+  };
+  const _trailerFullBursts = []; // bounded pool (max 16) for slash/nova/frost/fire/toxic/void/magicCircle/critShatter/enemyHazard
+  const _trailerBolts = [];      // bounded pool (max 10) for lightningArc chains
+  const _trailerDashTrails = []; // bounded pool (max 8) for dash/magnet energy trails
+  function _isTexReady(img) {
+    return Boolean(img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0);
+  }
+  const _trailerBeams = [];      // capped at 6 concurrent rainbow beams
+  const _trailerShieldHits = []; // capped at 12 concurrent boss/elite shield hit star-flares
+  let _trailerDrawCount = 0;
+
+  function _spawnTrailerBeam(wx, wy, ang, len, isOverdrive) {
+    const st = (typeof state !== 'undefined' && state) ? state : window.state;
+    if (!st || st.ecoMode || (st.settings && st.settings.powerSave)) {
+      return { triggered: false, ecoGated: true, zeroDom: true };
+    }
+    const now = performance.now();
+    if (_trailerBeams.length >= 6) _trailerBeams.shift();
+    _trailerBeams.push({
+      wx: Number.isFinite(wx) ? wx : (st.player ? st.player.x : 0),
+      wy: Number.isFinite(wy) ? wy : (st.player ? st.player.y : 0),
+      ang: Number.isFinite(ang) ? ang : 0,
+      len: Math.max(180, Math.min(920, Number(len) || 520)),
+      isOverdrive: Boolean(isOverdrive),
+      born: now,
+      dur: isOverdrive ? 520 : 380,
+    });
+    return { triggered: true, ecoGated: false, zeroDom: true, activeCount: _trailerBeams.length };
+  }
+
+  function _spawnTrailerShieldHit(wx, wy, r, shieldPct, isBreak) {
+    const st = (typeof state !== 'undefined' && state) ? state : window.state;
+    if (!st || st.ecoMode || (st.settings && st.settings.powerSave)) {
+      return { triggered: false, ecoGated: true, zeroDom: true };
+    }
+    const now = performance.now();
+    if (_trailerShieldHits.length >= 12) _trailerShieldHits.shift();
+    _trailerShieldHits.push({
+      wx: Number.isFinite(wx) ? wx : 0,
+      wy: Number.isFinite(wy) ? wy : 0,
+      r: Math.max(20, Number(r) || 38),
+      shieldPct: Math.max(0, Math.min(1, Number(shieldPct) || 0)),
+      isBreak: Boolean(isBreak),
+      rot: (now * 0.007) % (Math.PI * 2),
+      born: now,
+      dur: isBreak ? 340 : 180,
+    });
+    if (isBreak) {
+      const isManual = !(st.settings && st.settings.lightAutoMove);
+      if (isManual) st.hitstop = Math.max(Number(st.hitstop) || 0, 0.042);
+      if (window.__svCombatFeel && typeof window.__svCombatFeel.triggerClimaxRitual === 'function') {
+        window.__svCombatFeel.triggerClimaxRitual('shield_break');
+      }
+    }
+    return { triggered: true, ecoGated: false, isBreak: Boolean(isBreak), zeroDom: true, activeCount: _trailerShieldHits.length };
+  }
+
+  // R435 BP-R435-1 [蓝队·增值]: 8-family Fusion Birth Starburst using true-RGBA muzzleFlare PNG (0 DOM, 0 .arc, eco-gated)
+  const FUSION_STARBURST_PALETTE = {
+    heavy:     '#f59e0b',
+    blood:     '#f43f5e',
+    melee:     '#fb923c',
+    frost:     '#38bdf8',
+    lightning: '#fde047',
+    swarm:     '#4ade80',
+    void:      '#c084fc',
+    rapid:     '#22d3ee'
+  };
+  const _FUSION_FAM_ALIAS = { barrage: 'rapid', elemental: 'frost', tech: 'lightning' };
+  const _fusionStarbursts = [];
+
+  function _spawnFusionBirthStarburst(wx, wy, family) {
+    const st = (typeof state !== 'undefined' && state) ? state : window.state;
+    const eco = Boolean(!st || st.ecoMode || (st.settings && st.settings.powerSave));
+    const fam = FUSION_STARBURST_PALETTE[family] ? family : (_FUSION_FAM_ALIAS[family] || 'rapid');
+    const color = FUSION_STARBURST_PALETTE[fam];
+    if (eco) {
+      return { triggered: false, ecoGated: true, family: fam, color: color, zeroDom: true };
+    }
+    const now = performance.now();
+    if (_fusionStarbursts.length >= 6) _fusionStarbursts.shift();
+    _fusionStarbursts.push({
+      wx: Number.isFinite(wx) ? wx : (st.player ? st.player.x : 0),
+      wy: Number.isFinite(wy) ? wy : (st.player ? st.player.y : 0),
+      family: fam,
+      color: color,
+      rot: (now * 0.005) % (Math.PI * 2),
+      born: now,
+      dur: 560,
+    });
+    // Also trigger golden-cyan novaBurst + sacred magicCircle aura on fusion birth
+    _spawnTrailerBurst('novaBurst', wx, wy, 130, 0, 480);
+    _spawnTrailerBurst('magicCircle', wx, wy, 150, 0, 900);
+    return { triggered: true, ecoGated: false, family: fam, color: color, zeroDom: true, activeCount: _fusionStarbursts.length };
+  }
+
+  function _spawnTrailerBurst(texKey, wx, wy, radius, ang, durMs) {
+    const st = (typeof state !== 'undefined' && state) ? state : window.state;
+    if (!st || st.ecoMode || (st.settings && st.settings.powerSave)) {
+      return { triggered: false, ecoGated: true, texKey: texKey, zeroDom: true };
+    }
+    if (!TRAILER_TEX[texKey]) return { triggered: false, ecoGated: false, texKey: texKey, zeroDom: true };
+    const now = performance.now();
+    if (_trailerFullBursts.length >= 16) _trailerFullBursts.shift();
+    _trailerFullBursts.push({
+      texKey: texKey,
+      wx: Number.isFinite(wx) ? wx : (st.player ? st.player.x : 0),
+      wy: Number.isFinite(wy) ? wy : (st.player ? st.player.y : 0),
+      r: Math.max(28, Math.min(240, Number(radius) || 96)),
+      ang: Number.isFinite(ang) ? ang : ((now * 0.004) % (Math.PI * 2)),
+      born: now,
+      dur: Math.max(180, Math.min(1800, Number(durMs) || 420)),
+      spin: (texKey === 'fireVortex' || texKey === 'voidRift' || texKey === 'magicCircle') ? 1.4 : (texKey === 'slashArc' ? 0.55 : 0.35),
+    });
+    return { triggered: true, ecoGated: false, texKey: texKey, zeroDom: true, activeCount: _trailerFullBursts.length };
+  }
+
+  function _spawnTrailerLightning(x1, y1, x2, y2) {
+    const st = (typeof state !== 'undefined' && state) ? state : window.state;
+    if (!st || st.ecoMode || (st.settings && st.settings.powerSave)) {
+      return { triggered: false, ecoGated: true, zeroDom: true };
+    }
+    const now = performance.now();
+    const sx = Number.isFinite(x1) ? x1 : (st.player ? st.player.x : 0);
+    const sy = Number.isFinite(y1) ? y1 : (st.player ? st.player.y : 0);
+    const ex = Number.isFinite(x2) ? x2 : sx + 260;
+    const ey = Number.isFinite(y2) ? y2 : sy;
+    if (_trailerBolts.length >= 10) _trailerBolts.shift();
+    _trailerBolts.push({ x1: sx, y1: sy, x2: ex, y2: ey, born: now, dur: 240 });
+    return { triggered: true, ecoGated: false, zeroDom: true, activeCount: _trailerBolts.length };
+  }
+
+  function _spawnTrailerDashTrail(x1, y1, x2, y2) {
+    const st = (typeof state !== 'undefined' && state) ? state : window.state;
+    if (!st || st.ecoMode || (st.settings && st.settings.powerSave)) {
+      return { triggered: false, ecoGated: true, zeroDom: true };
+    }
+    const now = performance.now();
+    const sx = Number.isFinite(x1) ? x1 : (st.player ? st.player.x : 0);
+    const sy = Number.isFinite(y1) ? y1 : (st.player ? st.player.y : 0);
+    const ex = Number.isFinite(x2) ? x2 : sx + 180;
+    const ey = Number.isFinite(y2) ? y2 : sy;
+    if (_trailerDashTrails.length >= 8) _trailerDashTrails.shift();
+    _trailerDashTrails.push({ x1: sx, y1: sy, x2: ex, y2: ey, born: now, dur: 300 });
+    return { triggered: true, ecoGated: false, zeroDom: true, activeCount: _trailerDashTrails.length };
+  }
+
+  function _triggerTrailerArchetypeFx(arch, wx, wy, ang) {
+    const a = String(arch || 'rapid').toLowerCase();
+    if (a === 'blood' || a === 'melee') return _spawnTrailerBurst('slashArc', wx, wy, 108, ang || 0, 260);
+    if (a === 'frost') return _spawnTrailerBurst('frostShatter', wx, wy, 112, ang || 0, 380);
+    if (a === 'lightning') return _spawnTrailerLightning(wx, wy, wx + Math.cos(ang || 0) * 260, wy + Math.sin(ang || 0) * 260);
+    if (a === 'void') return _spawnTrailerBurst('voidRift', wx, wy, 118, ang || 0, 520);
+    if (a === 'swarm') return _spawnTrailerBurst('toxicCloud', wx, wy, 116, ang || 0, 540);
+    if (a === 'heavy') return _spawnTrailerBurst('novaBurst', wx, wy, 124, ang || 0, 380);
+    return _spawnTrailerBurst('fireVortex', wx, wy, 96, ang || 0, 400);
+  }
+
+  function renderTrailerVfxLayer(ctx, st, now) {
+    try {
+      if (!ctx || !st || st.mode !== 'play') return;
+      const eco = Boolean(st.ecoMode || (st.settings && st.settings.powerSave));
+      const W = ctx.canvas ? ctx.canvas.width : window.innerWidth;
+      const H = ctx.canvas ? ctx.canvas.height : window.innerHeight;
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      const vw = W / dpr, vh = H / dpr;
+      const cam = st.cam || { x: 0, y: 0 };
+      const zoom = Number(st.cam && st.cam.zoom) || Number(window.__svLiveZoom) || 0.86;
+      const clarityOn = Boolean(window.__svTacticalClarityOn);
+
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // 1) Player Shield Bubble (vfx_shield_bubble.png) — slow rotation + gentle breathing scale, center transparent
+      const p = st.player;
+      if (p && !p.dead && ((Number(p.shield) || 0) > 0 || (Number(p.invTimer) || 0) > 0) && !eco) {
+        const px = (p.x - cam.x) * zoom + vw * 0.5;
+        const py = (p.y - cam.y) * zoom + vh * 0.5;
+        const breathe = 1 + Math.sin(now * 0.0042) * 0.045;
+        const sz = Math.max(54, ((Number(p.r) || 18) * 3.9) * zoom * breathe);
+        const rot = (now * 0.00055) % (Math.PI * 2);
+        if (_isTexReady(TRAILER_TEX.shieldBubble)) {
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(rot);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = clarityOn ? 0.42 : 0.62;
+          ctx.drawImage(TRAILER_TEX.shieldBubble, -sz * 0.5, -sz * 0.5, sz, sz);
+          ctx.restore();
+          _trailerDrawCount++;
+        } else {
+          _drawSoftBloom(ctx, px, py, sz * 0.48, 'cyan', clarityOn ? 0.22 : 0.34, 0, 0);
+        }
+      }
+
+      // 1b) R435 8-Family Fusion Birth Starburst (vfx_muzzle_flare.png + family color-temp glow, lighter blend, 0 .arc)
+      if (!eco && _fusionStarbursts.length > 0) {
+        const mfTex = TRAILER_TEX.muzzleFlare;
+        const mfReady = _isTexReady(mfTex);
+        for (let i = _fusionStarbursts.length - 1; i >= 0; i--) {
+          const sb = _fusionStarbursts[i];
+          const age = now - sb.born;
+          if (age >= sb.dur || age < 0) { _fusionStarbursts.splice(i, 1); continue; }
+          const t = age / sb.dur;
+          const fade = Math.sin(t * Math.PI);
+          const sx = (sb.wx - cam.x) * zoom + vw * 0.5;
+          const sy = (sb.wy - cam.y) * zoom + vh * 0.5;
+          const sz = (120 + t * 140) * zoom;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.translate(sx, sy);
+          const grad = ctx.createRadialGradient(0, 0, sz * 0.06, 0, 0, sz * 0.58);
+          grad.addColorStop(0, sb.color);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.globalAlpha = (clarityOn ? 0.22 : 0.34) * fade;
+          ctx.fillStyle = grad;
+          ctx.fillRect(-sz * 0.6, -sz * 0.6, sz * 1.2, sz * 1.2);
+          if (mfReady) {
+            ctx.rotate(sb.rot + t * 1.15);
+            ctx.globalAlpha = (clarityOn ? 0.42 : 0.68) * fade;
+            ctx.drawImage(mfTex, -sz * 0.5, -sz * 0.5, sz, sz);
+            _trailerDrawCount++;
+          }
+          ctx.restore();
+        }
+      }
+
+      // 2) Elite / Boss Shield Crack Shell (vfx_shield_crack.png) + auto hit-detect star-flare
+      const enemies = st.enemies;
+      if (enemies && enemies.length && !eco) {
+        let bossEliteChecked = 0;
+        for (let i = 0; i < enemies.length; i++) {
+          const e = enemies[i];
+          if (!e || e.dead || (!e.isBoss && !e.isElite && !e.isNeutralZoneBoss)) continue;
+          const sh = Number(e.shield) || 0;
+          const maxSh = Number(e.maxShield) || 0;
+          if (typeof e._svPrevSh === 'number' && sh < e._svPrevSh && maxSh > 0) {
+            _spawnTrailerShieldHit(e.x, e.y, e.r || 36, sh / maxSh, sh <= 0 && e._svPrevSh > 0);
+          }
+          e._svPrevSh = sh;
+          if (sh > 0 && maxSh > 0) {
+            const pct = sh / maxSh;
+            if (pct <= 0.60) {
+              const ex = (e.x - cam.x) * zoom + vw * 0.5;
+              const ey = (e.y - cam.y) * zoom + vh * 0.5;
+              if (ex > -140 && ex < vw + 140 && ey > -140 && ey < vh + 140) {
+                const sz = Math.max(60, ((Number(e.r) || 34) * 2.55) * zoom);
+                const alpha = (pct <= 0.30 ? 0.78 : 0.44) * (clarityOn ? 0.72 : 1.0);
+                if (_isTexReady(TRAILER_TEX.shieldCrack)) {
+                  ctx.save();
+                  ctx.translate(ex, ey);
+                  ctx.rotate(((now * 0.00035) + i * 0.7) % (Math.PI * 2));
+                  ctx.globalCompositeOperation = 'lighter';
+                  ctx.globalAlpha = alpha;
+                  ctx.drawImage(TRAILER_TEX.shieldCrack, -sz * 0.5, -sz * 0.5, sz, sz);
+                  ctx.restore();
+                  _trailerDrawCount++;
+                }
+              }
+            }
+          }
+          if (++bossEliteChecked >= 8) break;
+        }
+      }
+
+      // 3) Boss / Elite Shield Hit Star-Flares (vfx_muzzle_flare.png)
+      if (_trailerShieldHits.length > 0 && !eco) {
+        for (let i = _trailerShieldHits.length - 1; i >= 0; i--) {
+          const sh = _trailerShieldHits[i];
+          const prog = (now - sh.born) / sh.dur;
+          if (prog >= 1) { _trailerShieldHits.splice(i, 1); continue; }
+          const sx = (sh.wx - cam.x) * zoom + vw * 0.5;
+          const sy = (sh.wy - cam.y) * zoom + vh * 0.5;
+          const scale = (sh.isBreak ? (1.25 + prog * 1.45) : (0.75 + prog * 0.65));
+          const sz = Math.max(44, sh.r * 2.4 * zoom * scale);
+          const alpha = Math.pow(1 - prog, 1.3) * (sh.isBreak ? 0.72 : 0.56) * (clarityOn ? 0.68 : 1.0);
+          if (_isTexReady(TRAILER_TEX.muzzleFlare)) {
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(sh.rot + prog * (sh.isBreak ? 1.8 : 0.9));
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = alpha;
+            ctx.drawImage(TRAILER_TEX.muzzleFlare, -sz * 0.5, -sz * 0.5, sz, sz);
+            ctx.restore();
+            _trailerDrawCount++;
+          } else {
+            _drawSoftBloom(ctx, sx, sy, sz * 0.42, 'star_gold', alpha * 0.8, 4, sh.rot);
+          }
+        }
+      }
+
+      // 4) Fusion / Rail / Laser / Overdrive Rainbow Beams (vfx_rainbow_beam.png + vfx_muzzle_flare.png)
+      if (_trailerBeams.length > 0 && !eco) {
+        // Brief localized 11% radial dim behind active rainbow beam to boost contrast while keeping overexposure < 15%
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = 'rgba(3, 6, 16, 0.11)';
+        ctx.fillRect(0, 0, vw, vh);
+        ctx.restore();
+        for (let i = _trailerBeams.length - 1; i >= 0; i--) {
+          const bm = _trailerBeams[i];
+          const prog = (now - bm.born) / bm.dur;
+          if (prog >= 1) { _trailerBeams.splice(i, 1); continue; }
+          const bx = (bm.wx - cam.x) * zoom + vw * 0.5;
+          const by = (bm.wy - cam.y) * zoom + vh * 0.5;
+          const fade = Math.sin(Math.min(1, prog * 3.5) * Math.PI * 0.5) * Math.pow(1 - prog, 1.15);
+          const beamAlpha = fade * (clarityOn ? 0.42 : 0.64);
+          const drawLen = bm.len * zoom;
+          const drawH = Math.max(48, (bm.isOverdrive ? 128 : 96) * zoom * (1 - prog * 0.25));
+          if (_isTexReady(TRAILER_TEX.rainbowBeam)) {
+            ctx.save();
+            ctx.translate(bx, by);
+            ctx.rotate(bm.ang);
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = beamAlpha;
+            ctx.drawImage(TRAILER_TEX.rainbowBeam, 0, -drawH * 0.5, drawLen, drawH);
+            ctx.restore();
+            _trailerDrawCount++;
+          } else {
+            _drawSoftBloom(ctx, bx + Math.cos(bm.ang) * drawLen * 0.4, by + Math.sin(bm.ang) * drawLen * 0.4, drawH * 0.6, 'cyan', beamAlpha * 0.6, 0, 0);
+          }
+          const flareSz = Math.max(54, (bm.isOverdrive ? 116 : 86) * zoom * (1 + prog * 0.35));
+          if (_isTexReady(TRAILER_TEX.muzzleFlare)) {
+            ctx.save();
+            ctx.translate(bx, by);
+            ctx.rotate(bm.ang + prog * 2.2);
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = fade * (clarityOn ? 0.38 : 0.58);
+            ctx.drawImage(TRAILER_TEX.muzzleFlare, -flareSz * 0.5, -flareSz * 0.5, flareSz, flareSz);
+            ctx.restore();
+            _trailerDrawCount++;
+          }
+        }
+      }
+
+      // 5) Persistent Ground Zones upgraded with true-RGBA Trailer PNGs (fireVortex, toxicCloud, voidRift, frostShatter, magicCircle)
+      const zList = st.zones || st.groundZones;
+      if (!eco && Array.isArray(zList) && zList.length > 0) {
+        let zDrawn = 0;
+        for (let i = 0; i < zList.length && zDrawn < 12; i++) {
+          const z = zList[i];
+          if (!z || z.dead) continue;
+          const zx = (z.x - cam.x) * zoom + vw * 0.5;
+          const zy = (z.y - cam.y) * zoom + vh * 0.5;
+          const zr = Math.max(28, (Number(z.r) || Number(z.radius) || 64) * zoom);
+          if (zx < -zr || zx > vw + zr || zy < -zr || zy > vh + zr) continue;
+          const kind = String(z.kind || z.type || z.id || '').toLowerCase();
+          let tKey = null;
+          if (/fire|flame|burn|molten|lava|inferno|solar/.test(kind)) tKey = 'fireVortex';
+          else if (/poison|venom|toxic|acid|plague|bio/.test(kind)) tKey = 'toxicCloud';
+          else if (/void|black|grav|shadow|rift|singul/.test(kind)) tKey = 'voidRift';
+          else if (/frost|ice|blizz|cryo|freez/.test(kind)) tKey = 'frostShatter';
+          else if (/summon|bounty|beacon|holy|sacred|aura/.test(kind)) tKey = 'magicCircle';
+          if (!tKey) continue;
+          const zTex = TRAILER_TEX[tKey];
+          if (_isTexReady(zTex)) {
+            ctx.save();
+            ctx.translate(zx, zy);
+            ctx.rotate(((now * (tKey === 'toxicCloud' ? 0.00035 : 0.00095)) + i * 0.8) % (Math.PI * 2));
+            ctx.globalCompositeOperation = tKey === 'toxicCloud' ? 'source-over' : 'lighter';
+            ctx.globalAlpha = (clarityOn ? 0.24 : 0.40);
+            ctx.drawImage(zTex, -zr, -zr, zr * 2, zr * 2);
+            ctx.restore();
+            _trailerDrawCount++;
+            zDrawn++;
+          }
+        }
+      }
+
+      // 6) Active 12-Pack Burst Pool (slashArc, novaBurst, frostShatter, fireVortex, toxicCloud, voidRift, magicCircle)
+      if (!eco && _trailerFullBursts.length > 0) {
+        // Softly cap alpha when multiple bursts overlap so 4-nova peak stays well under 15% overexposure
+        const crowdScale = _trailerFullBursts.length > 3 ? (3 / _trailerFullBursts.length) : 1.0;
+        for (let i = _trailerFullBursts.length - 1; i >= 0; i--) {
+          const b = _trailerFullBursts[i];
+          const prog = (now - b.born) / b.dur;
+          if (prog >= 1 || prog < 0) { _trailerFullBursts.splice(i, 1); continue; }
+          const tex = TRAILER_TEX[b.texKey];
+          if (!_isTexReady(tex)) continue;
+          const bx = (b.wx - cam.x) * zoom + vw * 0.5;
+          const by = (b.wy - cam.y) * zoom + vh * 0.5;
+          const scale = b.texKey === 'novaBurst' ? (0.55 + prog * 1.15) : (b.texKey === 'magicCircle' ? (0.85 + Math.sin(prog * Math.PI) * 0.2) : (0.75 + prog * 0.45));
+          const sz = Math.max(40, b.r * 2 * zoom * scale);
+          const fade = Math.sin(Math.min(1, prog * 3) * Math.PI * 0.5) * Math.pow(1 - prog, 1.15);
+          const baseAlpha = (b.texKey === 'novaBurst' ? 0.50 : (b.texKey === 'magicCircle' ? 0.44 : 0.56)) * crowdScale;
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(b.ang + prog * b.spin);
+          ctx.globalCompositeOperation = b.texKey === 'toxicCloud' ? 'source-over' : 'lighter';
+          ctx.globalAlpha = fade * baseAlpha * (clarityOn ? 0.65 : 1.0);
+          ctx.drawImage(tex, -sz * 0.5, -sz * 0.5, sz, sz);
+          ctx.restore();
+          _trailerDrawCount++;
+        }
+      }
+
+      // 7) Active Chain Lightning Bolts (vfx_lightning_arc.png, 512x288)
+      if (!eco && _trailerBolts.length > 0 && _isTexReady(TRAILER_TEX.lightningArc)) {
+        const lTex = TRAILER_TEX.lightningArc;
+        for (let i = _trailerBolts.length - 1; i >= 0; i--) {
+          const lt = _trailerBolts[i];
+          const prog = (now - lt.born) / lt.dur;
+          if (prog >= 1 || prog < 0) { _trailerBolts.splice(i, 1); continue; }
+          const sx = (lt.x1 - cam.x) * zoom + vw * 0.5;
+          const sy = (lt.y1 - cam.y) * zoom + vh * 0.5;
+          const ex = (lt.x2 - cam.x) * zoom + vw * 0.5;
+          const ey = (lt.y2 - cam.y) * zoom + vh * 0.5;
+          const dx = ex - sx, dy = ey - sy;
+          const dist = Math.max(40, Math.hypot(dx, dy));
+          const ang = Math.atan2(dy, dx);
+          const h = Math.max(36, Math.min(110, dist * 0.36));
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(ang);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = Math.pow(1 - prog, 1.2) * (clarityOn ? 0.42 : 0.62);
+          ctx.drawImage(lTex, 0, -h * 0.5, dist, h);
+          ctx.restore();
+          _trailerDrawCount++;
+        }
+      }
+
+      // 8) Player Energy Projectiles Core Glow (13: vfx_proj_energy.png, capped 24 onscreen, lighter, 0 .arc)
+      const pList = st.bullets || st.projectiles;
+      if (!eco && Array.isArray(pList) && pList.length > 0 && _isTexReady(TRAILER_TEX.projEnergy)) {
+        const pTex = TRAILER_TEX.projEnergy;
+        let pDrawn = 0;
+        const step = pList.length > 24 ? Math.ceil(pList.length / 24) : 1;
+        for (let i = 0; i < pList.length && pDrawn < 24; i += step) {
+          const b = pList[i];
+          if (!b || b.dead || b.fromEnemy) continue;
+          const bx = (b.x - cam.x) * zoom + vw * 0.5;
+          const by = (b.y - cam.y) * zoom + vh * 0.5;
+          if (bx < -40 || bx > vw + 40 || by < -40 || by > vh + 40) continue;
+          const sz = Math.max(18, Math.min(48, (Number(b.r) || 8) * 3.1 * zoom));
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(((now * 0.008) + i * 0.6) % (Math.PI * 2));
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = clarityOn ? 0.30 : 0.48;
+          ctx.drawImage(pTex, -sz * 0.5, -sz * 0.5, sz, sz);
+          ctx.restore();
+          _trailerDrawCount++;
+          pDrawn++;
+        }
+      }
+
+      // 9) High-Speed Dash & Magnet Energy Trails (15: vfx_dash_trail.png, 384x216)
+      if (!eco && _trailerDashTrails.length > 0 && _isTexReady(TRAILER_TEX.dashTrail)) {
+        const dTex = TRAILER_TEX.dashTrail;
+        for (let i = _trailerDashTrails.length - 1; i >= 0; i--) {
+          const dt = _trailerDashTrails[i];
+          const prog = (now - dt.born) / dt.dur;
+          if (prog >= 1 || prog < 0) { _trailerDashTrails.splice(i, 1); continue; }
+          const sx = (dt.x1 - cam.x) * zoom + vw * 0.5;
+          const sy = (dt.y1 - cam.y) * zoom + vh * 0.5;
+          const ex = (dt.x2 - cam.x) * zoom + vw * 0.5;
+          const ey = (dt.y2 - cam.y) * zoom + vh * 0.5;
+          const dx = ex - sx, dy = ey - sy;
+          const dist = Math.max(60, Math.hypot(dx, dy));
+          const ang = Math.atan2(dy, dx);
+          const h = Math.max(40, Math.min(110, dist * 0.42));
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(ang);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = Math.pow(1 - prog, 1.3) * (clarityOn ? 0.36 : 0.56);
+          ctx.drawImage(dTex, 0, -h * 0.5, dist, h);
+          ctx.restore();
+          _trailerDrawCount++;
+        }
+      }
+
+      // 10) Enemy Lethal Hazard / Bomb / Boss Telegraph Hot-Core (16: vfx_enemy_hazard.png, crimson-magenta hue isolated)
+      const hList = st.hazards || st.enemyBombs;
+      if (!eco && Array.isArray(hList) && hList.length > 0 && _isTexReady(TRAILER_TEX.enemyHazard)) {
+        const hTex = TRAILER_TEX.enemyHazard;
+        let hDrawn = 0;
+        for (let i = 0; i < hList.length && hDrawn < 10; i++) {
+          const hz = hList[i];
+          if (!hz || hz.dead) continue;
+          const hx = (hz.x - cam.x) * zoom + vw * 0.5;
+          const hy = (hz.y - cam.y) * zoom + vh * 0.5;
+          const hr = Math.max(26, (Number(hz.r) || Number(hz.radius) || 44) * zoom);
+          if (hx < -hr || hx > vw + hr || hy < -hr || hy > vh + hr) continue;
+          const pulse = 0.92 + Math.sin(now * 0.012 + i) * 0.1;
+          ctx.save();
+          ctx.translate(hx, hy);
+          ctx.rotate(((now * 0.002) + i) % (Math.PI * 2));
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = clarityOn ? 0.78 : 0.68;
+          ctx.drawImage(hTex, -hr * pulse, -hr * pulse, hr * 2 * pulse, hr * 2 * pulse);
+          ctx.restore();
+          _trailerDrawCount++;
+          hDrawn++;
+        }
+      }
+
+      ctx.restore();
+    } catch (err) { _reportVfxErr('renderTrailerVfxLayer', err); }
+  }
+
   window.__svEnemyOrbImg = ENEMY_BULLET_ORB_IMG;
 
   const ZONE_SHEETS = {
@@ -227,7 +747,10 @@
       amber: ['rgba(254,243,199,0.88)', 'rgba(245,158,11,0.44)', 'rgba(245,158,11,0)'],
       violet: ['rgba(243,232,255,0.82)', 'rgba(192,132,252,0.40)', 'rgba(168,85,247,0)'],
       crimson: ['rgba(255,228,230,0.80)', 'rgba(251,113,133,0.42)', 'rgba(244,63,94,0)'],
-      holy: ['rgba(255,255,255,0.92)', 'rgba(254,240,138,0.46)', 'rgba(250,204,21,0)']
+      holy: ['rgba(255,255,255,0.92)', 'rgba(254,240,138,0.46)', 'rgba(250,204,21,0)'],
+      // R432 BP-R432-BLUE [蓝队·85+推进]: Pre-baked feathered 4-point star-flare / impact-bloom sprites (zero arc stroke, <=12 cap)
+      star_gold: ['rgba(255,253,235,0.92)', 'rgba(250,204,21,0.48)', 'rgba(250,204,21,0)'],
+      star_cyan: ['rgba(235,250,255,0.92)', 'rgba(56,189,248,0.46)', 'rgba(56,189,248,0)']
     };
     return function (c, x, y, r, key, alpha, rayCount, raySpread) {
       if (!c || r <= 1 || alpha <= 0.01) return;
@@ -248,6 +771,27 @@
         gr.addColorStop(1, cols[2]);
         gctx.fillStyle = gr;
         gctx.fillRect(0, 0, 96, 96);
+        if (key === 'star_gold' || key === 'star_cyan') {
+          // 4-point feathered lens-flare cross baked once offscreen (zero arc stroke, zero per-frame alloc)
+          const spikes = [[48, 4, 48, 92, 43, 48, 53, 48], [4, 48, 92, 48, 48, 43, 48, 53]];
+          gctx.save();
+          gctx.globalCompositeOperation = 'lighter';
+          for (let si = 0; si < spikes.length; si++) {
+            const sp = spikes[si];
+            const lg = gctx.createLinearGradient(sp[0], sp[1], sp[2], sp[3]);
+            lg.addColorStop(0, cols[2]);
+            lg.addColorStop(0.5, cols[0]);
+            lg.addColorStop(1, cols[2]);
+            gctx.fillStyle = lg;
+            gctx.beginPath();
+            gctx.moveTo(sp[0], sp[1]);
+            gctx.quadraticCurveTo(sp[4], sp[5], sp[2], sp[3]);
+            gctx.quadraticCurveTo(sp[6], sp[7], sp[0], sp[1]);
+            gctx.closePath();
+            gctx.fill();
+          }
+          gctx.restore();
+        }
         spr = window.__svSoftBloomCache[key] = cv;
       }
       c.save();
@@ -1431,7 +1975,7 @@
         const ry = vh * 0.5 + (st.player.y - st.cam.y) * zoomR;
         const rp = 1 - Math.max(0, (revivePulseUntil - now) / 450);
         ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        _drawSoftBloom(ctx, rx, ry, (34 + rp * 135) * zoomR, 'holy', (clarityOn ? 0.34 : 0.60) * (1 - rp), 8, rp * 0.4);
+        _drawSoftBloom(ctx, rx, ry, (34 + rp * 135) * zoomR, 'star_gold', (clarityOn ? 0.34 : 0.60) * (1 - rp), 4, rp * 0.4);
         ctx.restore();
       }
 
@@ -1442,7 +1986,7 @@
         const by = vh * 0.5 + (bossShieldBreakRing.wy - st.cam.y) * zoomB;
         const bp = 1 - Math.max(0, (bossShieldBreakRing.until - now) / 350);
         ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        _drawSoftBloom(ctx, bx, by, (46 + bp * 118) * zoomB, bp < 0.5 ? 'cyan' : 'gold', (clarityOn ? 0.34 : 0.58) * (1 - bp), 8, bp * 0.7);
+        _drawSoftBloom(ctx, bx, by, (46 + bp * 118) * zoomB, bp < 0.5 ? 'star_cyan' : 'star_gold', (clarityOn ? 0.34 : 0.58) * (1 - bp), 6, bp * 0.7);
         ctx.restore();
       }
 
@@ -1471,6 +2015,7 @@
 
 
       renderEnemyHitFlashes(ctx, st, now);
+      renderTrailerVfxLayer(ctx, st, now);
     renderDarkRimAndAmbient(ctx, st, now);
       // R366 BP-R366-1 [蓝队·增值]: Boss <=25% Enrage pure-Canvas rotating segmented pulse telegraph arc (0-alloc, O(1) st.activeBoss, lighter blend in non-eco)
       const enrBoss = st.activeBoss || (st.bossSpawned && lastBossPos.valid ? null : null);
@@ -1883,6 +2428,9 @@
         : true;
       if (allowMsg && typeof toastFn === 'function') {
         toastFn(_isEnCounter ? `⚔ Elite Countered · +¥${goldBonus} · ${counterLabel}` : `⚔ 反制精英词缀 · +¥${goldBonus} · ${counterLabel}`, '#ffd56b');
+      }
+      if (window.__svCombatFeel && typeof window.__svCombatFeel.triggerEliteCounterRushGlow === 'function') {
+        window.__svCombatFeel.triggerEliteCounterRushGlow(560, affixCnt);
       }
       return { goldBonus, counterLabel, affixCnt, diffScale };
     } catch (_) {
@@ -2315,6 +2863,57 @@
   window.__svCombatVfx = {
     ready: true,
     flipbookEngineReady: true,
+    trailerVfxReady: true,
+    triggerTrailerBeam: _spawnTrailerBeam,
+    triggerTrailerBossShieldHit: _spawnTrailerShieldHit,
+    fusionStarburst8FamilyReady: true,
+    triggerFusionBirthStarburst: _spawnFusionBirthStarburst,
+    getFusionStarburstPalette: function () { return Object.assign({}, FUSION_STARBURST_PALETTE); },
+    getTrailerVfxStatus: function () {
+      const st = (typeof state !== 'undefined' && state) ? state : window.state;
+      const t = {
+        shieldBubble: { ready: _isTexReady(TRAILER_TEX.shieldBubble), w: TRAILER_TEX.shieldBubble ? TRAILER_TEX.shieldBubble.naturalWidth : 0, h: TRAILER_TEX.shieldBubble ? TRAILER_TEX.shieldBubble.naturalHeight : 0 },
+        rainbowBeam:  { ready: _isTexReady(TRAILER_TEX.rainbowBeam),  w: TRAILER_TEX.rainbowBeam  ? TRAILER_TEX.rainbowBeam.naturalWidth  : 0, h: TRAILER_TEX.rainbowBeam  ? TRAILER_TEX.rainbowBeam.naturalHeight  : 0 },
+        muzzleFlare:  { ready: _isTexReady(TRAILER_TEX.muzzleFlare),  w: TRAILER_TEX.muzzleFlare  ? TRAILER_TEX.muzzleFlare.naturalWidth  : 0, h: TRAILER_TEX.muzzleFlare  ? TRAILER_TEX.muzzleFlare.naturalHeight  : 0 },
+        shieldCrack:  { ready: _isTexReady(TRAILER_TEX.shieldCrack),  w: TRAILER_TEX.shieldCrack  ? TRAILER_TEX.shieldCrack.naturalWidth  : 0, h: TRAILER_TEX.shieldCrack  ? TRAILER_TEX.shieldCrack.naturalHeight  : 0 },
+      };
+      const loaded = Object.values(t).filter(x => x.ready).length;
+      return { ready: loaded === 4, loaded: loaded, total: 4, textures: t, ecoGated: Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave))), drawCalls: _trailerDrawCount };
+    },
+    trailerFullPack12Ready: true,
+    triggerTrailerBurst: _spawnTrailerBurst,
+    triggerTrailerLightning: _spawnTrailerLightning,
+    triggerTrailerArchetypeFx: _triggerTrailerArchetypeFx,
+    getTrailerFullPackStatus: function () {
+      const st = (typeof state !== 'undefined' && state) ? state : window.state;
+      const keys = ['shieldBubble', 'muzzleFlare', 'shieldCrack', 'rainbowBeam', 'slashArc', 'novaBurst', 'lightningArc', 'frostShatter', 'fireVortex', 'toxicCloud', 'voidRift', 'magicCircle'];
+      const textures = {};
+      let loaded = 0;
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        const img = TRAILER_TEX[k];
+        const ok = _isTexReady(img);
+        if (ok) loaded++;
+        textures[k] = { ready: ok, w: img ? img.naturalWidth : 0, h: img ? img.naturalHeight : 0 };
+      }
+      return { ready: loaded === 12, loaded: loaded, total: 12, textures: textures, ecoGated: Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave))), drawCalls: _trailerDrawCount };
+    },
+    trailerFullPack16Ready: true,
+    triggerTrailerDashTrail: _spawnTrailerDashTrail,
+    getTrailerFullPack16Status: function () {
+      const st = (typeof state !== 'undefined' && state) ? state : window.state;
+      const keys = ['shieldBubble', 'muzzleFlare', 'shieldCrack', 'rainbowBeam', 'slashArc', 'novaBurst', 'lightningArc', 'frostShatter', 'fireVortex', 'toxicCloud', 'voidRift', 'magicCircle', 'projEnergy', 'critShatter', 'dashTrail', 'enemyHazard'];
+      const textures = {};
+      let loaded = 0;
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        const img = TRAILER_TEX[k];
+        const ok = _isTexReady(img);
+        if (ok) loaded++;
+        textures[k] = { ready: ok, w: img ? img.naturalWidth : 0, h: img ? img.naturalHeight : 0 };
+      }
+      return { ready: loaded === 16, loaded: loaded, total: 16, textures: textures, ecoGated: Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave))), drawCalls: _trailerDrawCount };
+    },
     postRenderHooked: true,
     zoneFlipbooksReady: true,
     shieldBreakFlipbookReady: true,
@@ -2465,6 +3064,18 @@
       } catch (_) { return false; }
     },
     bossKillLootBeamReady: true,
+    starFlareBloomReady: true,
+    triggerStarFlarePreview(key) {
+      try {
+        const st = typeof getState === 'function' ? getState() : null;
+        if (st && st.ecoMode) return { rendered: false, ecoGated: true };
+        const cv = (_vfxCanvasEl && _vfxCanvasEl.isConnected) ? _vfxCanvasEl : (document.getElementById('gameCanvas') || document.getElementById('game'));
+        const c = cv && cv.getContext ? cv.getContext('2d') : null;
+        const k = (key === 'star_cyan') ? 'star_cyan' : 'star_gold';
+        if (c) _drawSoftBloom(c, (cv.width || 640) * 0.5, (cv.height || 400) * 0.5, 48, k, 0.48, 0, 0);
+        return { rendered: Boolean(c), key: k, cacheSize: Object.keys(window.__svSoftBloomCache || {}).length, cacheCap: 12 };
+      } catch (_) { return { rendered: false, ecoGated: false }; }
+    },
     vfxUpgrade6PillarsReady: true,
     vfxCohesionM710Ready: true,
     freqCapAndEntityVfxReady: true,

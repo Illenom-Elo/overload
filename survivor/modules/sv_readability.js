@@ -1,4 +1,5 @@
-/* Overload Survivor Mode — M4 High-Density Barrage Readability & Visual Layering Module
+/* Overload 
+  function _rdQs(sel) { return document.querySelector(sel); }Survivor Mode — M4 High-Density Barrage Readability & Visual Layering Module
  * - Provides 1-tap "弹幕清晰" HUD toggle controlling tacticalClarity (player projectile fade)
  * - Auto-activates high-contrast tactical fade when >= 60 player projectiles are on screen (without reducing enemy density!)
  * - Renders high-contrast white-core + neon-crimson warning halo over enemyBullets when clarity mode is active
@@ -57,6 +58,10 @@
     }
     return (_rdGlowCache[kind] = c);
   }
+  let _rdHudRightCache = null, _rdHudCenterCache = null;
+  function _rdGetHudRight() { if (_rdHudRightCache && _rdHudRightCache.isConnected) return _rdHudRightCache; _rdHudRightCache = _rdQs('.hud-right'); return _rdHudRightCache; }
+  function _rdGetHudCenter() { if (_rdHudCenterCache && _rdHudCenterCache.isConnected) return _rdHudCenterCache; _rdHudCenterCache = _rdQs('.hud-center'); return _rdHudCenterCache; }
+  function _rdHasOverlay() { return typeof window.__svHasAnyOverlayOpen === 'function' ? window.__svHasAnyOverlayOpen() : false; }
   function _rdGetEl(id) {
     const c = _rdElCache[id];
     if (c && c.isConnected) return c;
@@ -219,7 +224,7 @@
             const tr = _hudRectCache.get(tutCard);
             if (tr && tr.height > 0) safeBottom = Math.max(safeBottom, tr.bottom);
           }
-          const hr = document.querySelector('.hud-right');
+          const hr = _rdGetHudRight();
           if (hr) {
             const hrr = _hudRectCache.get(hr);
             if (hrr && hrr.height > 0) safeBottom = Math.max(safeBottom, hrr.bottom);
@@ -235,7 +240,7 @@
           if (window.innerHeight > 460) {
             const tutRootD = _rdGetEl('tutRoot');
             const tutCardD = _rdGetEl('tutCard');
-            const hcD = document.querySelector('.hud-center');
+            const hcD = _rdGetHudCenter();
             if (tutRootD && tutRootD.classList.contains('show') && tutCardD && hcD) {
               const hcr = _hudRectCache.get(hcD);
               if (hcr && hcr.height > 0 && hcr.bottom > 66) {
@@ -267,7 +272,7 @@
           if (window.innerWidth <= 560 && window.innerHeight > 460) {
             bBtn.style.top = '';
           } else {
-            const cr = btn.getBoundingClientRect();
+            const cr = (window.__svHudRectCache && window.__svHudRectCache.get(btn)) || { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 };
             if (cr.height > 0) bBtn.style.top = Math.round(cr.bottom + 8) + 'px';
           }
         }
@@ -297,7 +302,7 @@
           tip.style.cssText = 'position:fixed;z-index:43;padding:3px 8px;border-radius:999px;background:rgba(10,18,36,0.92);border:1px solid rgba(110,243,197,0.6);color:#6ef3c5;font:700 11px/1.2 system-ui,sans-serif;pointer-events:none;white-space:nowrap;transition:opacity 180ms ease;';
           document.body.appendChild(tip);
         }
-        const br = btn.getBoundingClientRect();
+        const br = (window.__svHudRectCache && window.__svHudRectCache.get(btn)) || { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 };
         tip.style.left = Math.round(br.right + 8) + 'px';
         tip.style.top = Math.round(br.top + 6) + 'px';
         tip.textContent = _rdIsEn() ? (state.settings.tacticalClarity ? '✓ Clarity ON' : 'Full VFX') : (state.settings.tacticalClarity ? '✓ 清晰已开' : '全亮模式');
@@ -804,7 +809,7 @@
         const tagS = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
         if (tagS === 'input' || tagS === 'textarea' || tagS === 'select') return;
         const stS = (typeof state !== 'undefined' && state) ? state : window.state;
-        if (!stS || stS.mode !== 'play' || document.querySelector('.overlay.show')) return;
+        if (!stS || stS.mode !== 'play' || _rdHasOverlay()) return;
         cycleAllyVfxOpacity();
         e.preventDefault();
         return;
@@ -813,7 +818,7 @@
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
       const st = (typeof state !== 'undefined' && state) ? state : window.state;
-      if (!st || st.mode !== 'play' || document.querySelector('.overlay.show')) return;
+      if (!st || st.mode !== 'play' || _rdHasOverlay()) return;
       const btn = _getClarityBtn();
       if (btn) {
         btn.click();
@@ -1110,7 +1115,7 @@
     function isTutOrOverlayVisibleM600() {
       const tut = _rdGetEl('tutCard');
       if (tut && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden') return true;
-      return !!document.querySelector('.overlay.show');
+      return _rdHasOverlay();
     }
     function triggerDenseBulletClarityHint(forceCount) {
       try {
@@ -1200,7 +1205,7 @@
           : (maxHpVal > 0 ? (Number(p.hp) / maxHpVal) : 1);
         const tut = _rdGetEl('tutCard');
         const tutVis = tut && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
-        const hasOv = !!document.querySelector('.overlay.show');
+        const hasOv = _rdHasOverlay();
         const active = ratio > 0 && ratio < 0.30 && !tutVis && !hasOv;
         if (!active) {
           if (lowHpVigEl && lowHpTestUntil <= Date.now()) lowHpVigEl.classList.remove('active');
@@ -1234,7 +1239,7 @@
           const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
           if (typeof window.__svSyncClarityTick === 'function') window.__svSyncClarityTick();
           if (lowHpVigEl) {
-            const ovOp = Boolean(document.querySelector('.overlay.show'));
+            const ovOp = _rdHasOverlay();
             const testOn = lowHpTestUntil > Date.now();
             const _mHpV = (st && st.player) ? Number((st.player.stats && st.player.stats.maxHp) || st.player.maxHp || 0) : 0;
             const isLowV = Boolean(st && st.mode === 'play' && _mHpV > 0 && (Number(st.player.hp) / _mHpV) < 0.30);
@@ -1262,7 +1267,7 @@
       try {
         const tut = _rdGetEl('tutCard');
         const tutVis = tut && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
-        const hasOv = !!document.querySelector('.overlay.show');
+        const hasOv = _rdHasOverlay();
         if (tutVis || hasOv) return { shown: false, suppressed: true };
         const btn = _getClarityBtn();
         const isOn = typeof enabledOverride === 'boolean'

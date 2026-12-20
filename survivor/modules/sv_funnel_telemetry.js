@@ -112,7 +112,7 @@
       if (localStorage.getItem(storageKey) === '1') return;
       localStorage.setItem(storageKey, '1');
       if (toastMsg && typeof toast === 'function') toast(toastMsg, '#6ef3c5');
-      if (typeof document === 'undefined' || document.querySelector('.overlay.show')) return;
+      if (typeof document === 'undefined' || (typeof window.__svHasAnyOverlayOpen === 'function' && window.__svHasAnyOverlayOpen(false))) return;
       clearMilestonePills();
       const mp = document.createElement('button');
       mp.type = 'button';
@@ -140,7 +140,7 @@
       const st = getGameState();
       if (!st) return;
 
-      const anyOverlayOpen = typeof document !== 'undefined' && Boolean(document.querySelector('.overlay.show'));
+      const anyOverlayOpen = typeof document !== 'undefined' && typeof window.__svHasAnyOverlayOpen === 'function' && window.__svHasAnyOverlayOpen(false);
       if (st.mode !== 'play' || anyOverlayOpen) clearMilestonePills();
       if (st.mode === 'play') {
         if (!session.runStarted) {

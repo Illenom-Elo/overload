@@ -9,6 +9,7 @@
  */
 (function () {
   'use strict';
+  let _applyReplayPrefRef = null, _getReplayPrefRouteRef = null;
   // R369 BP-R369-2 [红队·减法]: Connected-node DOM cache for starter build lookups
   const _sbElCache = Object.create(null);
   function _sbGetEl(id) {
@@ -384,33 +385,74 @@
     window.addEventListener('resize', syncScrollArrow, { passive: true });
     setTimeout(syncScrollArrow, 60);
 
+    // R443 BP-R442-BLUE-1 [蓝队·标杆突破]: Bilingual weapon-pref matching + Recommended Fusion Route preview (0 EN CJK leaks)
+    const _REPLAY_PREF_ROUTES = {
+      '特斯拉雷塔': { en: 'Tesla Coil', keys: ['特斯拉', '雷塔', 'tesla', 'coil'], routeZh: '⚡ 融合路线：+磁轨狙击 → 磁轨雷暴', routeEn: '⚡ Fusion Route: +Rail Sniper → Rail Storm' },
+      '棱镜折射激光': { en: 'Prism Laser', keys: ['棱镜', '激光', 'prism', 'laser'], routeZh: '⚡ 融合路线：+极寒冰枪 → 极光折射炮', routeEn: '⚡ Fusion Route: +Cryo Lance → Aurora Prism' },
+      '电磁狙击枪': { en: 'Rail Sniper', keys: ['电磁', '狙击', 'rail', 'sniper'], routeZh: '⚡ 融合路线：+链式电弧 → 磁轨雷暴', routeEn: '⚡ Fusion Route: +Chain Arc → Rail Storm' },
+      '环绕光刃': { en: 'Orbit Blade', keys: ['环绕', '光刃', 'orbit', 'blade'], routeZh: '⚡ 融合路线：+炽炎旋风 → 烈焰刃轮', routeEn: '⚡ Fusion Route: +Flame Vortex → Solar Saw' },
+      '脉冲连射炮': { en: 'Pulse Cannon', keys: ['脉冲', '连射', 'pulse', 'cannon'], routeZh: '⚡ 融合路线：+追踪蜂群 → 炽焰蜂巢', routeEn: '⚡ Fusion Route: +Homing Swarm → Molten Swarm' }
+    };
+    function _getReplayPrefRoute(pref) {
+      if (!pref) return null;
+      if (_REPLAY_PREF_ROUTES[pref]) return _REPLAY_PREF_ROUTES[pref];
+      const low = String(pref).toLowerCase();
+      for (const k in _REPLAY_PREF_ROUTES) {
+        const it = _REPLAY_PREF_ROUTES[k];
+        if (it.keys.some((kw) => low.includes(kw.toLowerCase()))) return it;
+      }
+      return null;
+    }
     function applyReplayPref() {
       try {
         const pref = (sessionStorage.getItem('sv_replay_weapon_pref') || '').trim();
         const prefSrc = (sessionStorage.getItem('sv_replay_weapon_pref_src') || '').trim();
         if (!pref || pref === '初始主武') return false;
+        const route = _getReplayPrefRoute(pref);
         const cards = Array.from(grid.children);
-        const match = cards.find((c) => (c.innerText || c.textContent || '').includes(pref));
+        const prefLow = pref.toLowerCase();
+        const match = cards.find((c) => {
+          const txt = (c.innerText || c.textContent || '');
+          const low = txt.toLowerCase();
+          if (txt.includes(pref) || low.includes(prefLow)) return true;
+          return Boolean(route && route.keys.some((kw) => txt.includes(kw) || low.includes(kw.toLowerCase())));
+        });
         if (match) {
-          cards.forEach((c) => c.classList.remove('sv-starter-match'));
-          match.classList.add('sv-starter-match');
-          try { if (typeof match.scrollIntoView === 'function') match.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (_) {}
           if (typeof match.click === 'function') match.click();
+          const postCards = Array.from(grid.children);
+          const finalMatch = match.isConnected ? match : postCards.find((c) => {
+            const txt = (c.innerText || c.textContent || '');
+            const low = txt.toLowerCase();
+            if (txt.includes(pref) || low.includes(prefLow)) return true;
+            return Boolean(route && route.keys.some((kw) => txt.includes(kw) || low.includes(kw.toLowerCase())));
+          });
+          postCards.forEach((c) => { c.classList.remove('sv-starter-match'); c.removeAttribute('data-sv-replay-pref-hit'); });
+          if (finalMatch) {
+            finalMatch.classList.add('sv-starter-match');
+            finalMatch.setAttribute('data-sv-replay-pref-hit', '1');
+            try { if (typeof finalMatch.scrollIntoView === 'function') finalMatch.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (_) {}
+          }
           if (hintEl) {
             hintEl.style.color = '#6ef3c5';
             const enR = _sbIsEn();
+            const dispName = enR ? (route ? route.en : pref.replace(/[\u4e00-\u9fff]+/g, '').trim() || 'Starter') : pref;
             const prefix = enR
               ? (prefSrc === 'rec' ? '🧭 Preselected "' : (prefSrc === 'starter' ? '⚡ Starter pick "' : '⚡ Kept last main "'))
               : (prefSrc === 'rec' ? '🧭 已预选推荐主力「' : (prefSrc === 'starter' ? '⚡ 已切换新手稳过主力「' : '⚡ 已沿用上局主力「'));
-            hintEl.textContent = prefix + pref + (enR ? '"' : '」');
+            const routeSuffix = route ? (' · ' + (enR ? route.routeEn : route.routeZh)) : '';
+            hintEl.textContent = prefix + dispName + (enR ? '"' : '」') + routeSuffix;
           }
           sessionStorage.removeItem('sv_replay_weapon_pref');
           sessionStorage.removeItem('sv_replay_weapon_pref_src');
           return true;
         }
-      } catch (_) {}
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_starter_builds:applyReplayPref:' + (e && e.message ? e.message : String(e)); } catch (_) {}
+      }
       return false;
     }
+    _applyReplayPrefRef = applyReplayPref;
+    _getReplayPrefRouteRef = _getReplayPrefRoute;
     function syncMatchedPresetPills() {
       try {
         const cards = Array.from(grid.children);
@@ -491,7 +533,7 @@
     mountStrip();
   }
 
-  window.__svStarterBuilds = { starterPillAriaReady: true, starterSelectedAttrReady: true, starterPresetCountAttrReady: true, starterMatchedWeaponsAttrReady: true, turboModeToggleReady: true, isTurboMode: function () { return Boolean(window.__svTurboApi && window.__svTurboApi.isTurboMode()); }, setTurboMode: function (v) { if (window.__svTurboApi) window.__svTurboApi.setTurboMode(v); },
+  window.__svStarterBuilds = { applyReplayPref: function () { return _applyReplayPrefRef ? _applyReplayPrefRef() : false; }, getReplayPrefRoute: function (pref) { return _getReplayPrefRouteRef ? _getReplayPrefRouteRef(pref) : null; }, replayPrefFusionRouteReady: true, starterPillAriaReady: true, starterSelectedAttrReady: true, starterPresetCountAttrReady: true, starterMatchedWeaponsAttrReady: true, turboModeToggleReady: true, isTurboMode: function () { return Boolean(window.__svTurboApi && window.__svTurboApi.isTurboMode()); }, setTurboMode: function (v) { if (window.__svTurboApi) window.__svTurboApi.setTurboMode(v); },
     portraitSwipeReady: true, landscapeTouchReady: true, replayPrefSyncReady: true, prefSourceLabelReady: true, matchedPillHighlightReady: true, portraitFadeMaskReady: true, scrollArrowHintReady: true, starterFusionTargetReady: true, starterMatchBadgeReady: true, starterPoolHitCountReady: true, starterMatchScrollCueReady: true, starterPickCenterCueReady: true, starterPresetMatchNameCueReady: true, mobileCompactPillReady: true, landscapeCompactPillReady: true, starterCoreAlignedBadgeReady: true, starterMultiPresetPoolTagReady: true, starterAllPresetJackpotTagReady: true, starterVeteranDualPresetTagReady: true, starterStripOverflowGuardReady: true, starterNewbieCopyPresetTagReady: true, starterTargetEvoNameReady: true, starterStripPortraitNoClipReady: true, ready: true, startPanelNoTopClipReady: true, starterTaglineReady: true,
     recommendedArchetypeHighlightReady: true,
     rt273StartOverlayAndM547Ready: true,

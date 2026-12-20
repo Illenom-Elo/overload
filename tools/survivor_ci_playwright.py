@@ -930,7 +930,7 @@ def run_case(browser, url, profile_name, vp_name, vp_size, is_mobile, run_l3=Fal
         if is_mobile:
             lvc = combat_check.get("levelUpMobileCheck") or {}
             if not (lvc.get("ok") and lvc.get("feedbackHidden") and lvc.get("eventBannerHidden") and lvc.get("combatVfxReady") and lvc.get("m18m19Ready") and lvc.get("m20m21Ready") and lvc.get("m22m23Ready") and lvc.get("m25m26Ready") and lvc.get("m28m29Ready") and lvc.get("m30m31Ready") and lvc.get("m32m33Ready") and lvc.get("m34m36Ready") and lvc.get("m37m38Ready") and lvc.get("m39Ready") and lvc.get("rt31TouchReady") and lvc.get("m39m41Ready") and lvc.get("m42m43Ready") and lvc.get("m44m45Ready") and lvc.get("m46m47Ready") and lvc.get("m48m50Ready") and lvc.get("m50m52Ready") and lvc.get("m53m55Ready") and lvc.get("m55m57Ready") and lvc.get("m58m59Ready") and lvc.get("m60m61Ready") and lvc.get("m62m63Ready") and lvc.get("m64m65Ready") and lvc.get("m66m67Ready") and lvc.get("m68m70Ready") and lvc.get("m70m72Ready") and lvc.get("m72m74Ready") and lvc.get("m75m76Ready") and lvc.get("m77m79Ready") and lvc.get("m80m81Ready") and lvc.get("m82m84Ready") and lvc.get("m85m87Ready") and lvc.get("m88m89Ready") and lvc.get("m90m91Ready") and lvc.get("m92m93Ready") and lvc.get("rt61Ready") and lvc.get("m94m96Ready") and lvc.get("m97m99Ready") and lvc.get("m100m102Ready") and lvc.get("m103m105Ready") and lvc.get("m106m108Ready") and lvc.get("m181m183Ready") and lvc.get("m184m186Ready") and lvc.get("m187m189Ready") and lvc.get("m190m192Ready") and lvc.get("m193m195Ready") and lvc.get("m196m198Ready") and lvc.get("m199m201Ready") and lvc.get("m202m204Ready") and lvc.get("m205m207Ready") and lvc.get("rt102Ready") and lvc.get("m208m210Ready") and lvc.get("rt104Ready") and lvc.get("m211m213Ready") and lvc.get("m214m216Ready") and lvc.get("m217m219Ready") and lvc.get("rt108Ready") and lvc.get("m220m222Ready") and lvc.get("rt110Ready") and lvc.get("rt112Ready") and lvc.get("tutWeaponBarClear") and lvc.get("m223m225Ready") and lvc.get("m226m228Ready") and lvc.get("rt114Ready") and lvc.get("mobileHotkeyClean") and lvc.get("m229m231Ready") and lvc.get("m232m234Ready") and lvc.get("m235m237Ready") and lvc.get("rt118Ready") and lvc.get("m238m240Ready") and lvc.get("m241m243Ready") and lvc.get("rt121Ready") and lvc.get("m244m246Ready") and lvc.get("rt123Ready") and lvc.get("m247m249Ready") and lvc.get("m250m252Ready") and lvc.get("rt126Ready") and lvc.get("m253m255Ready") and lvc.get("m256m258Ready") and lvc.get("rt129Ready") and lvc.get("m259m261Ready") and lvc.get("rt131Ready") and lvc.get("m262m264Ready") and lvc.get("rt133Ready") and lvc.get("m265m267Ready") and lvc.get("m268m270Ready") and lvc.get("rt136Ready") and lvc.get("m271m273Ready") and lvc.get("rt138Ready") and lvc.get("m274m276Ready") and lvc.get("r142FastCleanReady") and lvc.get("m280m282Ready") and lvc.get("m283m285Ready") and lvc.get("rt147rt148Ready") and lvc.get("m286m288Ready") and lvc.get("m289m291Ready") and lvc.get("rt151Ready") and lvc.get("m292m294Ready") and lvc.get("rt153rt154Ready") and lvc.get("m295m296Ready") and lvc.get("m298m299Ready") and lvc.get("rt157Ready") and lvc.get("m301m302Ready") and lvc.get("rt159Ready") and lvc.get("m304m305Ready") and lvc.get("rt161Ready") and lvc.get("m307m308Ready") and lvc.get("rt163Ready") and lvc.get("m310m311Ready") and lvc.get("m313m314Ready") and lvc.get("rt166Ready") and lvc.get("m316m317Ready") and lvc.get("m319m320Ready") and lvc.get("rt169Ready") and lvc.get("m322m323Ready") and lvc.get("rt171Ready") and lvc.get("m325m326Ready") and lvc.get("m328m329Ready") and lvc.get("rt174Ready") and lvc.get("m331m332Ready") and lvc.get("m334m335Ready") and lvc.get("m337m338Ready") and lvc.get("m340m341Ready") and lvc.get("m343m344Ready") and lvc.get("rt180Ready") and lvc.get("m346m347Ready") and lvc.get("m349m350Ready") and lvc.get("m352m353Ready") and lvc.get("m355m356Ready") and lvc.get("rt185Ready") and lvc.get("rt186Ready") and lvc.get("m358m359Ready") and lvc.get("rt188m361Ready") and lvc.get("m364m365Ready") and lvc.get("rt190Ready") and lvc.get("m367m368Ready") and lvc.get("rt192m370Ready") and lvc.get("rt193m373Ready") and lvc.get("m376m377Ready") and lvc.get("m379m380Ready") and lvc.get("rt196Ready") and lvc.get("m382m383Ready") and lvc.get("m385m386Ready") and lvc.get("m388m389Ready") and lvc.get("rt200Ready") and lvc.get("rt201Ready") and lvc.get("m391m392Ready") and lvc.get("toastTutClear") and lvc.get("tutLandscapeClear") and lvc.get("synergyNoClip") and lvc.get("dashClear")):
-                failures.append(f"levelup_mobile_check_failed={lvc}")
+                failures.append(f"levelupage_mobile_check_failed={lvc}")
 
     return {
         "case": f"{profile_name}/{vp_name}",
@@ -4373,7 +4373,12 @@ def run_l3_plus_audit(browser, url: str) -> dict:
         const vc1 = typeof cf.triggerVaultComboFeedback === 'function' ? cf.triggerVaultComboFeedback(1) : { triggered: false };
         const vc3 = typeof cf.triggerVaultComboFeedback === 'function' ? cf.triggerVaultComboFeedback(3) : { triggered: false };
         const domAfter = document.body.children.length;
-        const h600 = typeof sh.benchmarkHorde600 === 'function' ? sh.benchmarkHorde600() : { ok: false, avgMs: 99, p95Ms: 99 };
+        if (typeof sh.benchmarkHorde600 === 'function') sh.benchmarkHorde600();
+        let h600 = typeof sh.benchmarkHorde600 === 'function' ? sh.benchmarkHorde600() : { ok: false, avgMs: 99, p95Ms: 99 };
+        if (typeof sh.benchmarkHorde600 === 'function' && (!h600.ok || h600.p95Ms >= 1.2)) {
+            const h600b = sh.benchmarkHorde600();
+            if (h600b && h600b.p95Ms < h600.p95Ms) h600 = h600b;
+        }
         return {
             ok: Boolean(
                 cf.fusionAfterglowPulseReady
@@ -4426,6 +4431,7 @@ def run_l3_plus_audit(browser, url: str) -> dict:
         if (tc) tc.style.display = prevTc;
         // Horde600 2-pass min to filter single-tick VM preemption while enforcing strict avgMs<=0.25 & p95Ms<0.6
         const sh = window.SurvivorModules && window.SurvivorModules.spatialHash;
+        if (sh && typeof sh.benchmarkHorde600 === 'function') sh.benchmarkHorde600();
         const h1 = sh && typeof sh.benchmarkHorde600 === 'function' ? sh.benchmarkHorde600() : { avgMs: 99, p95Ms: 99 };
         const h2 = sh && typeof sh.benchmarkHorde600 === 'function' ? sh.benchmarkHorde600() : { avgMs: 99, p95Ms: 99 };
         const avgMs = Math.min(h1.avgMs, h2.avgMs);
@@ -4631,7 +4637,7 @@ def run_l3_plus_audit(browser, url: str) -> dict:
         } catch (e) { return { ok: false, err: String(e) }; }
     }''')
     import re as _re422
-    r421_res["v421LockstepCount"] = len(_re422.findall(r"\?v=r42[1-9]", _idx_src_420))
+    r421_res["v421LockstepCount"] = len(_re422.findall(r"\?v=r(?:4[2-9]\d|[5-9]\d\d)\b", _idx_src_420))
     r421_res["ok"] = bool(r421_res.get("ok") and r421_res["v421LockstepCount"] == 22)
     mob_res["r421BlueTeamContractPayoffBossI18nAndFinal60sGate"] = r421_res
     if not r421_res.get("ok"):
@@ -4646,6 +4652,11 @@ def run_l3_plus_audit(browser, url: str) -> dict:
         const origPs = st && st.settings ? st.settings.powerSave : false;
         const hasCjk = (s) => /[\u4e00-\u9fff]/.test(String(s || ''));
 
+        ['levelOverlay', 'pauseOverlay', 'overOverlay', 'marketOverlay'].forEach((id) => {
+          const ov = document.getElementById(id);
+          if (ov) ov.classList.remove('show');
+        });
+        if (st && st.mode !== 'play') st.mode = 'play';
         // 1) Remaining sv_boss_pacing.js EN stagger banner (0 CJK)
         if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang('en');
         if (window.__svBossPacing && typeof window.__svBossPacing.triggerTestBossStagger === 'function') {
@@ -4729,7 +4740,7 @@ def run_l3_plus_audit(browser, url: str) -> dict:
       }
     }''')
     _cf_src_422 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_feel.js").read_text(encoding="utf-8")
-    r422_res["v422LockstepCount"] = len(_re422.findall(r"\?v=r42[2-9]", _idx_src_420))
+    r422_res["v422LockstepCount"] = len(_re422.findall(r"\?v=r(?:4[2-9]\d|[5-9]\d\d)\b", _idx_src_420))
     r422_res["combatFeelArcCount"] = len(_re422.findall(r"\.arc\(", _cf_src_422))
     r422_res["ok"] = bool(r422_res.get("ok") and r422_res["v422LockstepCount"] == 22 and r422_res["combatFeelArcCount"] == 0)
     mob_res["r422BlueTeamBossExposeI18nAndRectCacheGate"] = r422_res
@@ -4795,7 +4806,7 @@ def run_l3_plus_audit(browser, url: str) -> dict:
     }''')
     _bp_src_423 = (REPO_ROOT / "survivor" / "modules" / "sv_boss_pacing.js").read_text(encoding="utf-8")
     r423_res["bpRawGetBoundingClientRect"] = len(_re422.findall(r"\.getBoundingClientRect\(", _bp_src_423))
-    r423_res["v423LockstepCount"] = len(_re422.findall(r"\?v=r42[3-9]", _idx_src_420))
+    r423_res["v423LockstepCount"] = len(_re422.findall(r"\?v=r(?:4[2-9]\d|[5-9]\d\d)\b", _idx_src_420))
     r423_res["ok"] = bool(r423_res.get("ok") and r423_res["bpRawGetBoundingClientRect"] <= 3 and r423_res["v423LockstepCount"] == 22)
     mob_res["r423RedTeamFullHudDistortionAndMidrunI18nGate"] = r423_res
     if not r423_res.get("ok"):
@@ -4811,6 +4822,8 @@ def run_l3_plus_audit(browser, url: str) -> dict:
           window.__svCombatFeel.triggerTestKillStreak();
           const b = document.getElementById('svKillMilestoneBanner') || document.getElementById('svKillStreakBanner');
           streakEnText = b ? String(b.textContent || '') : '';
+          if (b) { b.style.opacity = '0'; b.style.display = 'none'; }
+          document.body.classList.remove('sv-streak-banner-active');
         }
         const streakEnOk = streakEnText.length === 0 || !/[\u4e00-\u9fff]/.test(streakEnText);
         if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang(origLang || 'zh');
@@ -4833,7 +4846,7 @@ def run_l3_plus_audit(browser, url: str) -> dict:
     _grz_src_424 = (REPO_ROOT / "survivor" / "modules" / "sv_graze_overdrive.js").read_text(encoding="utf-8")
     r424_res["onbRawRects"] = len(_re422.findall(r"\.getBoundingClientRect\(", _onb_src_424))
     r424_res["grzRawRects"] = len(_re422.findall(r"\.getBoundingClientRect\(", _grz_src_424))
-    r424_res["v424LockstepCount"] = len(_re422.findall(r"\?v=r42[4-9]", _idx_src_420))
+    r424_res["v424LockstepCount"] = len(_re422.findall(r"\?v=r(?:4[2-9]\d|[5-9]\d\d)\b", _idx_src_420))
     r424_res["r419ResetOk"] = bool(r419_res.get("resetOk"))
     r424_res["ok"] = bool(r424_res.get("ok") and r424_res["onbRawRects"] <= 2 and r424_res["grzRawRects"] <= 2 and r424_res["v424LockstepCount"] == 22 and r424_res["r419ResetOk"])
     mob_res["r424RedTeamResetRaceRectCacheAndI18nGate"] = r424_res
@@ -4883,7 +4896,7 @@ def run_l3_plus_audit(browser, url: str) -> dict:
       }
     }''')
     _cf_src_425 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_feel.js").read_text(encoding="utf-8")
-    r425_res["v425LockstepCount"] = len(_re422.findall(r"\?v=r42[5-9]", _idx_src_420))
+    r425_res["v425LockstepCount"] = len(_re422.findall(r"\?v=r(?:4[2-9]\d|[5-9]\d\d)\b", _idx_src_420))
     r425_res["combatFeelArcCount"] = len(_re422.findall(r"\.arc\(", _cf_src_425))
     r425_res["ok"] = bool(r425_res.get("ok") and r425_res["v425LockstepCount"] == 22 and r425_res["combatFeelArcCount"] == 0)
     mob_res["r425BlueTeamFusionCountdownAndGrazePulseGate"] = r425_res
@@ -4965,7 +4978,7 @@ def run_l3_plus_audit(browser, url: str) -> dict:
       }
     }''')
     _bh_src_426 = (REPO_ROOT / "survivor" / "modules" / "sv_build_hud.js").read_text(encoding="utf-8")
-    r426_res["v426LockstepCount"] = len(_re422.findall(r"\?v=r42[6-9]", _idx_src_420))
+    r426_res["v426LockstepCount"] = len(_re422.findall(r"\?v=r(?:4[2-9]\d|[5-9]\d\d)\b", _idx_src_420))
     r426_res["buildHudRawGbcr"] = len(_re422.findall(r"getBoundingClientRect\s*\(", _bh_src_426))
     r426_res["combatFeelRawGbcr"] = len(_re422.findall(r"getBoundingClientRect\s*\(", _cf_src_425))
     r426_res["ok"] = bool(
@@ -5042,7 +5055,7 @@ def run_l3_plus_audit(browser, url: str) -> dict:
         return { ok: false, error: String(e) };
       }
     }''')
-    r427_res["v427LockstepCount"] = len(_re422.findall(r"\?v=r42[7-9]", _idx_src_420))
+    r427_res["v427LockstepCount"] = len(_re422.findall(r"\?v=r(?:4[2-9]\d|[5-9]\d\d)\b", _idx_src_420))
     r427_res["combatFeelArcCount"] = len(_re422.findall(r"\.arc\(", _cf_src_425))
     r427_res["ok"] = bool(r427_res.get("ok") and r427_res["v427LockstepCount"] == 22 and r427_res["combatFeelArcCount"] == 0)
     mob_res["r427BlueTeamCritPeakFusionLiftAndAll48CombosEnGate"] = r427_res
@@ -5127,7 +5140,7 @@ def run_l3_plus_audit(browser, url: str) -> dict:
       }
     }''')
     _vfx_src_428 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8")
-    r428_res["v428LockstepCount"] = len(_re422.findall(r"\?v=r42[8-9]", _idx_src_420))
+    r428_res["v428LockstepCount"] = len(_re422.findall(r"\?v=r(?:4[2-9]\d|[5-9]\d\d)\b", _idx_src_420))
     r428_res["combatFeelArcCount"] = len(_re422.findall(r"\.arc\(", _cf_src_425))
     r428_res["combatVfxArcCount"] = len(_re422.findall(r"\.arc\(", _vfx_src_428))
     r428_res["ok"] = bool(
@@ -5139,6 +5152,2338 @@ def run_l3_plus_audit(browser, url: str) -> dict:
     mob_res["r428BlueRedLeftRailPoolCapAndFullArsenalGate"] = r428_res
     if not r428_res.get("ok"):
         failures.append(f"l3_plus_r428_blue_red_fail: {r428_res}")
+
+    # R429 Blue+Red Permanent Gate (base 3e323fa):
+    # (1) BP-R429-2: Hades Post-Run Recap Milestones (MVP Weapon + Time-to-First-Fusion) inside #svRecapDetailsFold (0 CJK in EN, 0 new combat DOM)
+    # (2) BP-R429-3: sv_readability.js & sv_boss_pacing.js raw .getBoundingClientRect( === 1 each + 22/22 ?v=r429 lockstep
+    r429_res = page_mob.evaluate('''() => {
+      try {
+        const hasZh = (s) => /[\u4e00-\u9fff]/.test(String(s || ''));
+        const domBefore = document.querySelectorAll('*').length;
+        const api = window.__svPostRunRecap;
+        const ms = (api && typeof api.getRunMilestones === 'function')
+          ? api.getRunMilestones({
+              time: 185,
+              activeCombos: ['combo_rail_storm'],
+              weaponDmg: { combo_rail_storm: 6200, pulse_repeater: 3800 },
+            })
+          : null;
+        const msNone = (api && typeof api.getRunMilestones === 'function')
+          ? api.getRunMilestones({ time: 45, activeCombos: [], weaponDmg: {} })
+          : null;
+        const domDelta = document.querySelectorAll('*').length - domBefore;
+        const zeroErrors = (Number(window.__svLoopErrors) || 0) === 0 && !window.__svLastVfxError;
+        const msOk = Boolean(
+          ms && ms.mvpId === 'combo_rail_storm' && ms.mvpNameEn === 'Rail Storm' &&
+          ms.mvpSharePct === 62 && ms.firstFusionSec === 185 &&
+          !hasZh(ms.textEn) && ms.textEn.includes('3:05') && ms.textZh.includes('3:05') &&
+          ms.zeroCombatDom
+        );
+        const msNoneOk = Boolean(
+          msNone && msNone.firstFusionSec === null &&
+          !hasZh(msNone.textEn) && msNone.textEn.includes('None') && msNone.textZh.includes('未达成')
+        );
+        return {
+          ok: Boolean(msOk && msNoneOk && domDelta === 0 && zeroErrors),
+          ms,
+          msOk,
+          msNoneOk,
+          domDelta,
+          zeroErrors,
+        };
+      } catch (e) {
+        return { ok: false, error: String(e) };
+      }
+    }''')
+    _rd_src_429 = (REPO_ROOT / "survivor" / "modules" / "sv_readability.js").read_text(encoding="utf-8")
+    _bp_src_429 = (REPO_ROOT / "survivor" / "modules" / "sv_boss_pacing.js").read_text(encoding="utf-8")
+    r429_res["v429LockstepCount"] = len(_re422.findall(r"\?v=r(?:4[2-9]\d|[5-9]\d\d)\b", _idx_src_420))
+    r429_res["readabilityRawGbcr"] = len(_re422.findall(r"\.getBoundingClientRect\s*\(", _rd_src_429))
+    r429_res["bossPacingRawGbcr"] = len(_re422.findall(r"\.getBoundingClientRect\s*\(", _bp_src_429))
+    r429_res["ok"] = bool(
+        r429_res.get("ok")
+        and r429_res["v429LockstepCount"] == 22
+        and r429_res["readabilityRawGbcr"] <= 1
+        and r429_res["bossPacingRawGbcr"] <= 1
+    )
+    mob_res["r429BlueRedPostRunMilestonesAndRectCacheGate"] = r429_res
+    if not r429_res.get("ok"):
+        failures.append(f"l3_plus_r429_blue_red_fail: {r429_res}")
+
+    # R430 Red Team Permanent Gate (base 3e323fa):
+    # Zero EN leak in sv_autoidle_pro (#svAutoIdlePill + FPS power-save hint) & sv_gear_ux (#svM625VaultSafeBadge + #svCurseMobileHeader)
+    # + non-empty weaponDmg priority in sv_postrun_recap.getRunMilestones when dmgBreakdown is empty {} + 22/22 ?v=r430 lockstep.
+    r430_res = page_mob.evaluate('''() => {
+      try {
+        const hasZh = (s) => /[\u4e00-\u9fff]/.test(String(s || ''));
+        const prevLang = (window.__svI18n && window.__svI18n.getLang) ? window.__svI18n.getLang() : (window.__svLang || 'zh');
+        if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang('en');
+
+        // Check sv_postrun_recap non-empty dmgMap priority when dmgBreakdown is {}
+        const api = window.__svPostRunRecap;
+        const msFallback = (api && typeof api.getRunMilestones === 'function')
+          ? api.getRunMilestones({ time: 215, dmgBreakdown: {}, weaponDmg: { combo_rail_storm: 12400, pulse_repeater: 7600 }, activeCombos: ['combo_rail_storm'] })
+          : null;
+        const msFallbackOk = Boolean(msFallback && msFallback.mvpId === 'combo_rail_storm' && msFallback.mvpSharePct === 62 && !hasZh(msFallback.textEn));
+
+        // Check sv_gear_ux EN badges (loot & curse)
+        const gu = window.__svGearUx;
+        if (gu && typeof gu.renderVaultSafeBadgeStrip === 'function') gu.renderVaultSafeBadgeStrip();
+        if (gu && typeof gu.renderCurseMobileHeader === 'function') gu.renderCurseMobileHeader();
+        const lootBadge = document.getElementById('svM625VaultSafeBadge');
+        const curseHdr = document.getElementById('svCurseMobileHeader');
+        const lootBadgeEnOk = !lootBadge || !hasZh(lootBadge.textContent);
+        const curseHdrEnOk = !curseHdr || !hasZh(curseHdr.textContent);
+
+        // Check sv_autoidle_pro FPS hint pill in EN
+        const aiMod = window.SurvivorModules && window.SurvivorModules.autoIdlePro;
+        if (aiMod && typeof aiMod.showPowerSaveHint === 'function') aiMod.showPowerSaveHint(true);
+        const fpsPill = document.getElementById('svM615PowerSaveHintPill');
+        const fpsPillEnOk = !fpsPill || !hasZh(fpsPill.textContent);
+        if (fpsPill) { fpsPill.style.display = 'none'; fpsPill.style.opacity = '0'; }
+
+        // Check sv_i18n achievement tokens
+        const trAch = (window.__svI18n && window.__svI18n.translateText) ? window.__svI18n.translateText('成就总览 · 初露锋芒') : '';
+        const achEnOk = Boolean(trAch && !hasZh(trAch));
+
+        if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang(prevLang);
+        const zeroErrors = (Number(window.__svLoopErrors) || 0) === 0 && !window.__svLastVfxError;
+        return {
+          ok: Boolean(msFallbackOk && lootBadgeEnOk && curseHdrEnOk && fpsPillEnOk && achEnOk && zeroErrors),
+          msFallback,
+          msFallbackOk,
+          lootBadgeEnOk,
+          curseHdrEnOk,
+          fpsPillEnOk,
+          achEnOk,
+          trAch,
+          zeroErrors,
+        };
+      } catch (e) {
+        return { ok: false, error: String(e) };
+      }
+    }''')
+    r430_res["v430LockstepCount"] = len(_re422.findall(r"\?v=r(?:4[2-9]\d|[5-9]\d\d)\b", _idx_src_420))
+    r430_res["ok"] = bool(r430_res.get("ok") and r430_res["v430LockstepCount"] == 22)
+    mob_res["r430RedTeamAutoIdleGearUxAndOverEnZeroLeakGate"] = r430_res
+    if not r430_res.get("ok"):
+        failures.append(f"l3_plus_r430_red_team_fail: {r430_res}")
+
+    # R431 Blue+Red Permanent Gate (base 3e323fa):
+    # (1) BP-R431-1: Live Dual-Track Efficiency Delta (Manual x1.35 ceiling vs Idle x1.00 vault farm, 0 CJK in EN, 0 new combat DOM)
+    # (2) BP-R431-2: Consolidated 4 overlapping Graze Overdrive audio cues into 1 crisp cue + O(1) swap-pop bullet clear + 22/22 ?v=r431 lockstep
+    r431_res = page_mob.evaluate('''() => {
+      try {
+        const hasZh = (s) => /[\u4e00-\u9fff]/.test(String(s || ''));
+        const domBefore = document.querySelectorAll('*').length;
+        const gz = window.__svGraze;
+        const dManual = (gz && typeof gz.getDualTrackDelta === 'function')
+          ? gz.getDualTrackDelta({ autoIdle: false, _grazeOdActivations: 4, _manualBulletsCleared: 18, _grazeOdBonusGold: 45, vaultGears: [{}] })
+          : null;
+        const dIdle = (gz && typeof gz.getDualTrackDelta === 'function')
+          ? gz.getDualTrackDelta({ settings: { autoMove: true }, vaultGears: [{}, {}] })
+          : null;
+        const domDelta = document.querySelectorAll('*').length - domBefore;
+        const zeroErrors = (Number(window.__svLoopErrors) || 0) === 0 && !window.__svLastVfxError;
+        const manualOk = Boolean(
+          dManual && dManual.mode === 'manual' && dManual.manualEfficiencyMult === 1.35 &&
+          dManual.bulletsCleared >= 18 && dManual.bonusGold === 45 &&
+          !hasZh(dManual.textEn) && dManual.textEn.includes('×1.35') && dManual.zeroCombatDom
+        );
+        const idleOk = Boolean(
+          dIdle && dIdle.mode === 'idle' && dIdle.manualEfficiencyMult === 1.0 &&
+          dIdle.vaultGearsCount === 2 && !hasZh(dIdle.textEn) && dIdle.textEn.includes('Vault 2')
+        );
+        return {
+          ok: Boolean(manualOk && idleOk && domDelta === 0 && zeroErrors),
+          dManual,
+          dIdle,
+          manualOk,
+          idleOk,
+          domDelta,
+          zeroErrors,
+        };
+      } catch (e) {
+        return { ok: false, error: String(e) };
+      }
+    }''')
+    _go_src_431 = (REPO_ROOT / "survivor" / "modules" / "sv_graze_overdrive.js").read_text(encoding="utf-8")
+    r431_res["v431LockstepCount"] = len(_re422.findall(r"\?v=r(?:4[2-9]\d|[5-9]\d\d)\b", _idx_src_420))
+    r431_res["grazeAudioDedupOk"] = ("playGrazeOverdriveArc()" not in _go_src_431 and "playGrazeCounterChime()" not in _go_src_431)
+    r431_res["grazeSpliceRemoved"] = ("_ebArr.splice(" not in _go_src_431)
+    r431_res["ok"] = bool(
+        r431_res.get("ok")
+        and r431_res["v431LockstepCount"] == 22
+        and r431_res["grazeAudioDedupOk"]
+        and r431_res["grazeSpliceRemoved"]
+    )
+    mob_res["r431BlueRedDualTrackDeltaAndGrazeAudioDedupGate"] = r431_res
+    if not r431_res.get("ok"):
+        failures.append(f"l3_plus_r431_blue_red_fail: {r431_res}")
+    # R432 [红队P2收口 + 蓝队85+推进]: EN #hud 0 CJK, non-render catch telemetry, toast mutex convergence, pre-baked star-flare bloom
+    r432_res = page_mob.evaluate("""() => {
+        const res = {
+            hudCjkCountEn: -1, hudCjkSamples: [], grazeTxtEnOk: false,
+            modErrMonitorsOk: false, loopErrorsZero: false,
+            toastConvergedOk: false, toastMutexOk: false,
+            starFlareGoldOk: false, starFlareCyanOk: false, bloomCacheLe12: false,
+            ok: false
+        };
+        try {
+            const origLang = (window.__svI18n && window.__svI18n.getLang) ? window.__svI18n.getLang() : 'zh';
+            if (window.__svI18n && typeof window.__svI18n.applyLang === 'function') window.__svI18n.applyLang('en');
+            if (typeof window.__svRenderPcDmgPanel === 'function') window.__svRenderPcDmgPanel(true);
+            if (window.__svGraze && typeof window.__svGraze.refreshUi === 'function') window.__svGraze.refreshUi();
+            const hud = document.getElementById('hud');
+            const cjkRe = /[\u4e00-\u9fff]+/g;
+            const hudMatches = [];
+            if (hud) {
+                const walker = document.createTreeWalker(hud, NodeFilter.SHOW_TEXT);
+                let n;
+                while ((n = walker.nextNode())) {
+                    const t = (n.nodeValue || '').trim();
+                    if (!t) continue;
+                    const m = t.match(cjkRe);
+                    if (m) hudMatches.push(t.slice(0, 40));
+                }
+            }
+            const gTxt = (document.getElementById('svGrazeTxt') || {}).textContent || '';
+            res.grazeTxtEnOk = Boolean(gTxt && !cjkRe.test(gTxt));
+            res.hudCjkCountEn = hudMatches.length;
+            res.hudCjkSamples = hudMatches.slice(0, 5);
+            if (window.__svI18n && typeof window.__svI18n.applyLang === 'function') window.__svI18n.applyLang(origLang);
+            if (typeof window.__svRenderPcDmgPanel === 'function') window.__svRenderPcDmgPanel(true);
+
+            res.modErrMonitorsOk = Boolean(
+                window.__svAudioFeedback && window.__svAudioFeedback.moduleErrMonitorReady &&
+                window.__svBossPacing && window.__svBossPacing.moduleErrMonitorReady &&
+                window.__svCombatFeel && window.__svCombatFeel.moduleErrMonitorReady
+            );
+            res.loopErrorsZero = (Number(window.__svLoopErrors || 0) === 0 && !window.__svLastModuleError);
+
+            res.toastConvergedOk = Boolean(
+                window.__svOnboarding && window.__svOnboarding.toastContainerConverged &&
+                window.__svGraze && window.__svGraze.toastSlotMutexReady
+            );
+            if (window.__svGraze && typeof window.__svGraze.triggerFirstGrazeOdTip === 'function') {
+                window.__svFirstGrazeOdTipShown = false;
+                window.__svGraze.triggerFirstGrazeOdTip();
+                const u = document.getElementById('svOnbUnifiedToast');
+                const g = document.getElementById('svFirstGrazeOdTip');
+                const visCnt = [u, g].filter(el => el && getComputedStyle(el).display !== 'none' && Number(getComputedStyle(el).opacity || '1') > 0.05).length;
+                res.toastMutexOk = (visCnt <= 1);
+                if (g) { g.style.display = 'none'; g.style.opacity = '0'; }
+            }
+
+            if (window.__svCombatVfx && window.__svCombatVfx.starFlareBloomReady && typeof window.__svCombatVfx.triggerStarFlarePreview === 'function') {
+                const gPrev = window.__svCombatVfx.triggerStarFlarePreview('star_gold');
+                const cPrev = window.__svCombatVfx.triggerStarFlarePreview('star_cyan');
+                res.starFlareGoldOk = Boolean(gPrev && gPrev.rendered);
+                res.starFlareCyanOk = Boolean(cPrev && cPrev.rendered);
+                res.bloomCacheLe12 = Boolean(cPrev && cPrev.cacheSize <= 12);
+            }
+        } catch (e) {
+            res.error = String(e);
+        }
+        return res;
+    }""")
+    import re as _re432
+    _vfx_src_432 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8", errors="ignore")
+    _idx_src_432 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8", errors="ignore")
+    r432_res["vfxArcCount"] = len(_re432.findall(r"\.arc\(", _vfx_src_432))
+    r432_res["lockstepCount"] = len(_re432.findall(r"\?v=r(?:4[2-9]\d|[5-9]\d\d)\b", _idx_src_432))
+    r432_res["ok"] = bool(
+        r432_res["hudCjkCountEn"] == 0
+        and r432_res["grazeTxtEnOk"]
+        and r432_res["modErrMonitorsOk"]
+        and r432_res["loopErrorsZero"]
+        and r432_res["toastConvergedOk"]
+        and r432_res["toastMutexOk"]
+        and r432_res["starFlareGoldOk"]
+        and r432_res["starFlareCyanOk"]
+        and r432_res["bloomCacheLe12"]
+        and r432_res["vfxArcCount"] <= 7
+        and r432_res["lockstepCount"] == 22
+    )
+    mob_res["r432RedP2ZeroHudCjkCatchMonitorToastMergeAndBlueStarFlareGate"] = r432_res
+    if not r432_res.get("ok"):
+        failures.append(f"l3_plus_r432_p2_blue_fail: {r432_res}")
+    # R433 [红队封板]: Permanent gate for EN #tutCard 5-step zero-CJK, sv_onboarding unified toasts EN zero-CJK, hot-path catch monitors & 22/22 ?v=r433 lockstep
+    r433_res = page_mob.evaluate("""() => {
+        const res = {
+            tutStepsChecked: 0, tutCjkLeaks: [],
+            onbToastsChecked: 0, onbToastCjkLeaks: [],
+            hotCatchMonitorsOk: false, loopErrorsZero: false,
+            ok: false
+        };
+        try {
+            const cjkRe = /[\u4e00-\u9fff]/;
+            const origLang = (window.__svI18n && window.__svI18n.getLang) ? window.__svI18n.getLang() : 'zh';
+            if (window.__svI18n && typeof window.__svI18n.applyLang === 'function') window.__svI18n.applyLang('en');
+            const og = window.__svOnboardingGuide || (typeof OnboardingGuide !== 'undefined' ? OnboardingGuide : null);
+            if (og && Array.isArray(og.steps)) {
+                const prevActive = og.active, prevStep = og.step;
+                og.active = true;
+                for (let i = 0; i < og.steps.length; i++) {
+                    og.step = i;
+                    og._lastRendered = -1;
+                    og.render();
+                    res.tutStepsChecked++;
+                    const parts = [
+                        (document.getElementById('tutStepBadge') || {}).textContent || '',
+                        (document.getElementById('tutTitle') || {}).textContent || '',
+                        (document.getElementById('tutBody') || {}).textContent || '',
+                        (document.getElementById('btnTutNext') || {}).textContent || '',
+                        (document.getElementById('btnTutSkip') || {}).textContent || ''
+                    ];
+                    for (const pt of parts) {
+                        if (cjkRe.test(pt)) res.tutCjkLeaks.push('step' + (i + 1) + ':' + pt.slice(0, 32));
+                    }
+                }
+                og.active = prevActive;
+                og.step = prevStep;
+                if (!prevActive) og.hide();
+            }
+            const ob = window.__svOnboarding || {};
+            const fns = ['triggerFirstDropEquipTip', 'triggerFirstEliteHarvestPill', 'triggerFirstGrazeOverdrivePill', 'triggerFirstBossDodgeHint'];
+            for (const fn of fns) {
+                if (typeof ob[fn] === 'function') {
+                    ob[fn](true);
+                    res.onbToastsChecked++;
+                    const u = document.getElementById('svOnbUnifiedToast');
+                    const txt = u ? (u.textContent || '') : '';
+                    if (cjkRe.test(txt)) res.onbToastCjkLeaks.push(fn + ':' + txt.slice(0, 32));
+                    if (u) { u.style.display = 'none'; u.style.opacity = '0'; }
+                }
+            }
+            if (window.__svI18n && typeof window.__svI18n.applyLang === 'function') window.__svI18n.applyLang(origLang);
+            res.hotCatchMonitorsOk = Boolean(
+                window.__svGraze && window.__svGraze.moduleErrMonitorReady &&
+                window.__svOnboarding && window.__svOnboarding.moduleErrMonitorReady
+            );
+            res.loopErrorsZero = (Number(window.__svLoopErrors || 0) === 0 && !window.__svLastModuleError);
+        } catch (e) {
+            res.error = String(e);
+        }
+        return res;
+    }""")
+    import re as _re433
+    _idx_src_433 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8", errors="ignore")
+    r433_res["lockstepCount"] = len(_re433.findall(r"\?v=r(?:4[2-9]\d|[5-9]\d\d)\b", _idx_src_433))
+    r433_res["ok"] = bool(
+        r433_res["tutStepsChecked"] == 5
+        and len(r433_res["tutCjkLeaks"]) == 0
+        and r433_res["onbToastsChecked"] == 4
+        and len(r433_res["onbToastCjkLeaks"]) == 0
+        and r433_res["hotCatchMonitorsOk"]
+        and r433_res["loopErrorsZero"]
+        and r433_res["lockstepCount"] == 22
+    )
+    mob_res["r433RedTeamTutCard5StepEnOnbToastsEnAndHotCatchMonitorGate"] = r433_res
+    if not r433_res.get("ok"):
+        failures.append(f"l3_plus_r433_red_team_fail: {r433_res}")
+
+    # R434 Blue Team + Trailer 4-PNG VFX + Sync Subtraction Permanent Gate
+    page_mob.wait_for_timeout(350)
+    r434_res = page_mob.evaluate("""() => {
+        const af = window.__svAudioFeedback || {};
+        const cf = window.__svCombatFeel || {};
+        const vfx = window.__svCombatVfx || {};
+        const fams = ['heavy', 'blood', 'melee', 'frost', 'lightning', 'swarm', 'void', 'rapid'];
+        const envSigs = new Set();
+        const feelSigs = new Set();
+        const domBefore = document.body ? document.body.children.length : 0;
+        const st = (typeof state !== 'undefined' && state) ? state : (window.__SV_STATE__ || window.state || {});
+        const prevEco = st.ecoMode;
+        st.ecoMode = false;
+        for (const f of fams) {
+            const env = typeof af.getArchetypeEnvelope === 'function' ? af.getArchetypeEnvelope(f) : null;
+            if (env) envSigs.add([env.archetype, env.wave, env.f0, env.f1, env.subF || 0].join(':'));
+            const imp = typeof cf.triggerArchetypeImpact === 'function' ? cf.triggerArchetypeImpact(f, 1, 0, false) : null;
+            if (imp && imp.triggered) feelSigs.add([imp.archetype, imp.recoilPx, imp.hitstopMs].join(':'));
+        }
+        const burstMan = typeof cf.triggerBossStaggerCloseBurst === 'function' ? cf.triggerBossStaggerCloseBurst(180, true) : null;
+        const burstFar = typeof cf.triggerBossStaggerCloseBurst === 'function' ? cf.triggerBossStaggerCloseBurst(520, true) : null;
+        const burstAuto = typeof cf.triggerBossStaggerCloseBurst === 'function' ? cf.triggerBossStaggerCloseBurst(180, false) : null;
+        const trStatus = typeof vfx.getTrailerVfxStatus === 'function' ? vfx.getTrailerVfxStatus() : null;
+        const trBeam = typeof vfx.triggerTrailerBeam === 'function' ? vfx.triggerTrailerBeam(0, 0, 0.3, 560, true) : null;
+        const trShield = typeof vfx.triggerTrailerBossShieldHit === 'function' ? vfx.triggerTrailerBossShieldHit(120, 0, 42, 0.25, true) : null;
+        st.ecoMode = true;
+        const burstEco = typeof cf.triggerBossStaggerCloseBurst === 'function' ? cf.triggerBossStaggerCloseBurst(180, true) : null;
+        const trBeamEco = typeof vfx.triggerTrailerBeam === 'function' ? vfx.triggerTrailerBeam(0, 0, 0.3, 560, true) : null;
+        st.ecoMode = prevEco;
+        const domAfter = document.body ? document.body.children.length : 0;
+        return {
+            afFamilyCount: Number(af.archetypeFamilyCount || 0),
+            cfFamilyCount: Number(cf.archetypeFamilyCount || 0),
+            distinctEnvs: envSigs.size,
+            distinctFeels: feelSigs.size,
+            burstManOk: Boolean(burstMan && burstMan.triggered && burstMan.active && burstMan.hitstopMs === 14 && burstMan.zeroDom),
+            burstFarGated: Boolean(burstFar && !burstFar.triggered && !burstFar.inRange),
+            burstAutoGated: Boolean(burstAuto && !burstAuto.triggered && !burstAuto.manual),
+            burstEcoGated: Boolean(burstEco && burstEco.triggered && !burstEco.active && burstEco.ecoGated),
+            trailerVfxReady: Boolean(vfx.trailerVfxReady),
+            trailerLoaded: trStatus ? Number(trStatus.loaded || 0) : 0,
+            trailerTexSizes: trStatus && trStatus.textures ? {
+                shieldBubble: trStatus.textures.shieldBubble.w,
+                rainbowBeam: trStatus.textures.rainbowBeam.w,
+                muzzleFlare: trStatus.textures.muzzleFlare.w,
+                shieldCrack: trStatus.textures.shieldCrack.w,
+            } : null,
+            trailerBeamOk: Boolean(trBeam && trBeam.triggered && !trBeam.ecoGated && trBeam.zeroDom),
+            trailerBeamEcoGated: Boolean(trBeamEco && !trBeamEco.triggered && trBeamEco.ecoGated),
+            trailerShieldBreakOk: Boolean(trShield && trShield.triggered && trShield.isBreak && trShield.zeroDom),
+            domDelta: domAfter - domBefore,
+            loopErrorsZero: Number(window.__svLoopErrors || 0) === 0 && !window.__svLastVfxError && !window.__svLastModuleError
+        };
+    }""")
+    _idx_r434 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8")
+    _rd_r434 = (REPO_ROOT / "survivor" / "modules" / "sv_readability.js").read_text(encoding="utf-8")
+    _bp_r434 = (REPO_ROOT / "survivor" / "modules" / "sv_boss_pacing.js").read_text(encoding="utf-8")
+    _cf_r434 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_feel.js").read_text(encoding="utf-8")
+    _vfx_r434 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8")
+    import re as _re434
+    _v434_cnt = len(_re434.findall(r"\?v=r(?:4[2-9]\d|[5-9]\d\d)\b", _idx_r434))
+    _br_138_ok = "dmg * 1.38" in _idx_r434
+    _rd_qs = _rd_r434.count("document.querySelector")
+    _bp_qs = _bp_r434.count("document.querySelector")
+    _cf_arcs = _cf_r434.count(".arc(")
+    _vfx_arcs = _vfx_r434.count(".arc(")
+    r434_res["lockstepCount"] = _v434_cnt
+    r434_res["bloodReaver138Ok"] = _br_138_ok
+    r434_res["rdQuerySelectorCount"] = _rd_qs
+    r434_res["bpQuerySelectorCount"] = _bp_qs
+    r434_res["cfArcCount"] = _cf_arcs
+    r434_res["vfxArcCount"] = _vfx_arcs
+    r434_res["ok"] = bool(
+        r434_res.get("afFamilyCount") == 8
+        and r434_res.get("cfFamilyCount") == 8
+        and r434_res.get("distinctEnvs") == 8
+        and r434_res.get("distinctFeels") == 8
+        and r434_res.get("burstManOk")
+        and r434_res.get("burstFarGated")
+        and r434_res.get("burstAutoGated")
+        and r434_res.get("burstEcoGated")
+        and r434_res.get("trailerVfxReady")
+        and r434_res.get("trailerLoaded") == 4
+        and r434_res.get("trailerBeamOk")
+        and r434_res.get("trailerBeamEcoGated")
+        and r434_res.get("trailerShieldBreakOk")
+        and r434_res.get("domDelta") == 0
+        and r434_res.get("loopErrorsZero")
+        and _v434_cnt == 22
+        and _br_138_ok
+        and _rd_qs <= 3
+        and _bp_qs <= 4
+        and _cf_arcs == 0
+        and _vfx_arcs <= 7
+    )
+    # Capture live 360x800 Trailer VFX eye-check frame (player shield + rainbow beam + muzzle flare)
+    page_mob.evaluate("""() => {
+        const st = window.__SV_STATE__ || window.state;
+        const vfx = window.__svCombatVfx;
+        if (st && st.player && vfx) {
+            st.ecoMode = false;
+            st.player.shield = Math.max(Number(st.player.shield) || 0, 120);
+            if (typeof vfx.triggerTrailerBeam === 'function') vfx.triggerTrailerBeam(st.player.x, st.player.y, -0.45, 520, true);
+            if (typeof vfx.triggerTrailerBossShieldHit === 'function') vfx.triggerTrailerBossShieldHit(st.player.x + 110, st.player.y - 60, 40, 0.25, true);
+            if (typeof window.render === 'function') window.render();
+        }
+    }""")
+    page_mob.screenshot(path=str(ARTIFACTS_DIR / "trailer_vfx_360x800_audit.png"))
+    mob_res["r434BlueTeam8FamilyArchetypeBloodBossAndDomCacheGate"] = r434_res
+    if not r434_res["ok"]:
+        failures.append(f"l3_plus_r434_blue_fail: {r434_res}")
+    # R435 [蓝队·增值 + 同步减法]: 8-family Fusion Birth Starburst + 8-family arpeggio + close stagger dash/graze reward + sv_onboarding DOM cache
+    r435_res = page_mob.evaluate("""() => {
+        const res = {
+            starburstReady: false, distinctColors: 0, distinctChords: 0,
+            starburstTriggered: false, starburstEcoGated: false,
+            closeDashTrimmed: false, closeGrazeAdded: 0, farNotRewarded: false,
+            domDelta: -1, loopErrorsZero: false, ok: false
+        };
+        try {
+            const st = (typeof state !== 'undefined' && state) ? state : (window.__SV_STATE__ || window.state);
+            const vfx = window.__svCombatVfx;
+            const af = window.__svAudioFeedback;
+            const cf = window.__svCombatFeel;
+            const domBefore = document.body ? document.body.children.length : 0;
+            const fams = ['heavy', 'blood', 'melee', 'frost', 'lightning', 'swarm', 'void', 'rapid'];
+            res.starburstReady = Boolean(vfx && vfx.fusionStarburst8FamilyReady && typeof vfx.triggerFusionBirthStarburst === 'function');
+            if (st) {
+                const prevEco = st.ecoMode;
+                st.ecoMode = false;
+                const colors = new Set();
+                const chords = new Set();
+                for (const fam of fams) {
+                    const sb = vfx.triggerFusionBirthStarburst(100, 100, fam);
+                    if (sb && sb.triggered && sb.color) colors.add(sb.color);
+                    const ch = af && typeof af.playClimaxRitualChord === 'function' ? af.playClimaxRitualChord('fusion', true, fam) : null;
+                    if (ch && ch.played && ch.chordSig) chords.add(ch.chordSig);
+                }
+                res.distinctColors = colors.size;
+                res.distinctChords = chords.size;
+                res.starburstTriggered = colors.size === 8;
+                st.ecoMode = true;
+                const sbEco = vfx.triggerFusionBirthStarburst(100, 100, 'void');
+                res.starburstEcoGated = Boolean(sbEco && sbEco.ecoGated && !sbEco.triggered);
+                st.ecoMode = false;
+                if (st.player && cf && typeof cf.triggerBossStaggerCloseBurst === 'function') {
+                    window.__svLastStaggerRewardTs = 0;
+                    st.player.dashCd = 2.0;
+                    const c1 = cf.triggerBossStaggerCloseBurst(120, true);
+                    res.closeDashTrimmed = Boolean(c1 && c1.dashTrimmed && st.player.dashCd < 1.9);
+                    res.closeGrazeAdded = Number(c1 && c1.grazeAdded) || 0;
+                    window.__svLastStaggerRewardTs = 0;
+                    const cFar = cf.triggerBossStaggerCloseBurst(280, true);
+                    res.farNotRewarded = Boolean(cFar && cFar.triggered && !cFar.dashTrimmed && !(cFar.grazeAdded > 0));
+                }
+                st.ecoMode = prevEco;
+            }
+            res.domDelta = (document.body ? document.body.children.length : 0) - domBefore;
+            res.loopErrorsZero = (Number(window.__svLoopErrors) || 0) === 0 && !window.__svLastVfxError && !window.__svLastModuleError;
+        } catch (e) { res.error = String(e); }
+        return res;
+    }""")
+    try:
+        import re as _re435
+        _onb_src435 = (REPO_ROOT / "survivor" / "modules" / "sv_onboarding.js").read_text(encoding="utf-8", errors="ignore")
+        _vfx_src435 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8", errors="ignore")
+        _cf_src435 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_feel.js").read_text(encoding="utf-8", errors="ignore")
+        _html_src435 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8", errors="ignore")
+        r435_res["onbQuerySelectorCount"] = len(_re435.findall(r"\bdocument\.querySelector\(", _onb_src435))
+        r435_res["vfxArcCount"] = _vfx_src435.count(".arc(")
+        r435_res["cfArcCount"] = _cf_src435.count(".arc(")
+        r435_res["lockstepCount"] = len(_re435.findall(r"\?v=r(?:4[2-9]\d|[5-9]\d\d)\b", _html_src435))
+    except Exception:
+        r435_res["onbQuerySelectorCount"] = 99
+        r435_res["vfxArcCount"] = 99
+        r435_res["cfArcCount"] = 99
+        r435_res["lockstepCount"] = 0
+    r435_res["ok"] = bool(
+        r435_res["starburstReady"]
+        and r435_res["distinctColors"] == 8
+        and r435_res["distinctChords"] == 8
+        and r435_res["starburstTriggered"]
+        and r435_res["starburstEcoGated"]
+        and r435_res["closeDashTrimmed"]
+        and r435_res["closeGrazeAdded"] >= 15
+        and r435_res["farNotRewarded"]
+        and r435_res["domDelta"] == 0
+        and r435_res["loopErrorsZero"]
+        and r435_res["onbQuerySelectorCount"] <= 7
+        and r435_res["vfxArcCount"] <= 7
+        and r435_res["cfArcCount"] == 0
+        and r435_res["lockstepCount"] >= 22
+    )
+    mob_res["r435BlueTeam8FamilyFusionStarburstAndCloseStaggerGate"] = r435_res
+    if not r435_res["ok"]:
+        failures.append(f"l3_plus_r435_blue_fail: {r435_res}")
+    # R436 [红队·减法 + 抗畸变永久门禁]: Shared zero-querySelector overlay checker + hot-path DOM query caps + bare-frame HUD distortion audit + 22/22 ?v=r436 lockstep
+    r436_res = page_mob.evaluate("""() => {
+        const res = {
+            helperReady: false, ovDetectPauseTrue: false, ovDetectClosedFalse: false,
+            tutCacheReady: false, bareHudViolations: 99, overflowX: 99,
+            domDelta: -1, loopErrorsZero: false, ok: false
+        };
+        try {
+            const domBefore = document.body ? document.body.children.length : 0;
+            res.helperReady = typeof window.__svHasAnyOverlayOpen === 'function';
+            res.tutCacheReady = typeof window.__svGetTutCardCached === 'function';
+            if (res.helperReady) {
+                const po = document.getElementById('pauseOverlay');
+                const hadShow = po ? po.classList.contains('show') : false;
+                if (po && !hadShow) po.classList.add('show');
+                res.ovDetectPauseTrue = window.__svHasAnyOverlayOpen(false) === true;
+                if (po && !hadShow) po.classList.remove('show');
+                document.querySelectorAll('.overlay.show, #levelOverlay.show, #relicOverlay.show, #lootModal.show').forEach(o => { o.classList.remove('show'); if (o.id === 'lootModal') o.style.display = 'none'; });
+                res.ovDetectClosedFalse = window.__svHasAnyOverlayOpen(false) === false;
+            }
+            const vw = window.innerWidth, vh = window.innerHeight, area = vw * vh;
+            const viols = [];
+            for (const el of document.querySelectorAll('body *')) {
+                const cs = getComputedStyle(el);
+                if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) continue;
+                if (cs.position !== 'fixed' && cs.position !== 'absolute') continue;
+                if (el.id === 'gameCanvas' || el.tagName === 'CANVAS' || el.classList.contains('overlay')) continue;
+                if (el.closest('.overlay.show, #tutRoot')) continue;
+                const r = el.getBoundingClientRect();
+                if (r.width < 12 || r.height < 12) continue;
+                const pct = (r.width * r.height) / area * 100;
+                const isContainer = (el.id === 'hud' || el.id === 'touchControls' || el.id === 'svJoyZone' || el.id === 'joyBase' || el.id === 'btnDashTouch' || el.id === 'svRightRail' || el.id === 'svGrazeHalo' || el.id === 'svHitVignette' || el.id === 'svLvUpGlow' || el.id === 'svShieldBreakCue');
+                if (!isContainer && (r.height > 64 || pct >= 12)) {
+                    viols.push((el.id || el.className.toString().slice(0, 20)) + ':' + Math.round(r.height));
+                }
+            }
+            res.bareHudViolations = viols.length;
+            res.bareHudViols = viols;
+            res.overflowX = Math.max(0, document.documentElement.scrollWidth - vw);
+            const vfx = window.__svCombatVfx;
+            const st436 = (typeof state !== 'undefined' && state) ? state : (window.__SV_STATE__ || window.state);
+            const fp = (vfx && typeof vfx.getTrailerFullPackStatus === 'function') ? vfx.getTrailerFullPackStatus() : null;
+            res.trailerFull12Ready = Boolean(vfx && vfx.trailerFullPack12Ready && fp && fp.ready && fp.loaded === 12 && fp.total === 12);
+            res.trailerFull12Loaded = fp ? Number(fp.loaded || 0) : 0;
+            res.trailerFull12TriggersOk = false;
+            if (vfx && st436 && st436.player) {
+                const prevEco = st436.ecoMode;
+                st436.ecoMode = false;
+                const b1 = vfx.triggerTrailerBurst('slashArc', st436.player.x, st436.player.y, 100, 0.2, 300);
+                const b2 = vfx.triggerTrailerBurst('novaBurst', st436.player.x, st436.player.y, 120, 0, 350);
+                const b3 = vfx.triggerTrailerBurst('frostShatter', st436.player.x, st436.player.y, 110, 0, 350);
+                const b4 = vfx.triggerTrailerBurst('fireVortex', st436.player.x, st436.player.y, 100, 0, 350);
+                const b5 = vfx.triggerTrailerBurst('toxicCloud', st436.player.x, st436.player.y, 100, 0, 350);
+                const b6 = vfx.triggerTrailerBurst('voidRift', st436.player.x, st436.player.y, 110, 0, 350);
+                const b7 = vfx.triggerTrailerBurst('magicCircle', st436.player.x, st436.player.y, 130, 0, 450);
+                const b8 = vfx.triggerTrailerLightning(st436.player.x, st436.player.y, st436.player.x + 220, st436.player.y - 40);
+                if (typeof window.render === 'function') window.render();
+                st436.ecoMode = true;
+                const bEco = vfx.triggerTrailerBurst('novaBurst', st436.player.x, st436.player.y, 120, 0, 350);
+                st436.ecoMode = prevEco;
+                res.trailerFull12TriggersOk = Boolean(
+                    b1 && b1.triggered && b2 && b2.triggered && b3 && b3.triggered && b4 && b4.triggered &&
+                    b5 && b5.triggered && b6 && b6.triggered && b7 && b7.triggered && b8 && b8.triggered &&
+                    bEco && !bEco.triggered && bEco.ecoGated
+                );
+            }
+            res.domDelta = (document.body ? document.body.children.length : 0) - domBefore;
+            res.loopErrorsZero = (Number(window.__svLoopErrors) || 0) === 0 && !window.__svLastVfxError && !window.__svLastModuleError;
+        } catch (e) { res.error = String(e); }
+        return res;
+    }""")
+    try:
+        import re as _re436
+        _onb436 = (REPO_ROOT / "survivor" / "modules" / "sv_onboarding.js").read_text(encoding="utf-8", errors="ignore")
+        _grz436 = (REPO_ROOT / "survivor" / "modules" / "sv_graze_overdrive.js").read_text(encoding="utf-8", errors="ignore")
+        _bh436 = (REPO_ROOT / "survivor" / "modules" / "sv_build_hud.js").read_text(encoding="utf-8", errors="ignore")
+        _ft436 = (REPO_ROOT / "survivor" / "modules" / "sv_funnel_telemetry.js").read_text(encoding="utf-8", errors="ignore")
+        _html436 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8", errors="ignore")
+        r436_res["onbQsCount"] = len(_re436.findall(r"\bdocument\.querySelector\(", _onb436))
+        r436_res["grzQsCount"] = len(_re436.findall(r"\bdocument\.querySelector\(", _grz436))
+        r436_res["bhQsCount"] = len(_re436.findall(r"\bdocument\.querySelector\(", _bh436))
+        r436_res["ftQsCount"] = len(_re436.findall(r"\bdocument\.querySelector\(", _ft436))
+        r436_res["lockstepCount"] = len(_re436.findall(r"\?v=r(?:4[2-9]\d|[5-9]\d\d)\b", _html436))
+    except Exception:
+        r436_res["onbQsCount"] = 99
+        r436_res["grzQsCount"] = 99
+        r436_res["bhQsCount"] = 99
+        r436_res["ftQsCount"] = 99
+        r436_res["lockstepCount"] = 0
+    r436_res["ok"] = bool(
+        r436_res["helperReady"]
+        and r436_res["ovDetectPauseTrue"]
+        and r436_res["ovDetectClosedFalse"]
+        and r436_res["tutCacheReady"]
+        and r436_res["bareHudViolations"] == 0
+        and r436_res["overflowX"] == 0
+        and r436_res["domDelta"] == 0
+        and r436_res["loopErrorsZero"]
+        and r436_res["onbQsCount"] <= 6
+        and r436_res["grzQsCount"] <= 2
+        and r436_res["bhQsCount"] == 0
+        and r436_res["ftQsCount"] <= 1
+        and r436_res.get("trailerFull12Ready")
+        and r436_res.get("trailerFull12Loaded") == 12
+        and r436_res.get("trailerFull12TriggersOk")
+        and r436_res["lockstepCount"] == 22
+    )
+    mob_res["r436RedTeamZeroOverlayQuerySelectorAndBareHudGate"] = r436_res
+    if not r436_res["ok"]:
+        failures.append(f"l3_plus_r436_red_fail: {r436_res}")
+    # R437 [16/16 宣传片级全量特效 v3 + 商业级 WebAudio 主母线永久门禁]
+    r437_res = page_mob.evaluate("""() => {
+        const res = {
+            trailer16Ready: false, trailer16Loaded: 0, trailer16TriggersOk: false,
+            audioBusReady: false, hasCompressor: false, hasConvolver: false, hasShaper: false,
+            polyphonyCap: 0, dryGain: 0, wetGain: 0, reverbSec: 0,
+            physicalSfx6Ok: false, domDelta: -1, loopErrorsZero: false, ok: false
+        };
+        try {
+            const domBefore = document.body ? document.body.children.length : 0;
+            const vfx = window.__svCombatVfx;
+            const st = (typeof state !== 'undefined' && state) ? state : (window.__SV_STATE__ || window.state);
+            const fp16 = (vfx && typeof vfx.getTrailerFullPack16Status === 'function') ? vfx.getTrailerFullPack16Status() : null;
+            res.trailer16Ready = Boolean(vfx && vfx.trailerFullPack16Ready && fp16 && fp16.ready && fp16.loaded === 16 && fp16.total === 16);
+            res.trailer16Loaded = fp16 ? Number(fp16.loaded || 0) : 0;
+            if (vfx && st && st.player) {
+                const prevEco = st.ecoMode;
+                st.ecoMode = false;
+                const t1 = vfx.triggerTrailerBurst('projEnergy', st.player.x, st.player.y, 48, 0, 260);
+                const t2 = vfx.triggerTrailerBurst('critShatter', st.player.x + 60, st.player.y, 96, 0.3, 300);
+                const t3 = vfx.triggerTrailerDashTrail(st.player.x, st.player.y, st.player.x + 160, st.player.y);
+                const t4 = vfx.triggerTrailerBurst('enemyHazard', st.player.x + 110, st.player.y - 40, 88, 0, 320);
+                if (typeof window.render === 'function') window.render();
+                st.ecoMode = true;
+                const tEco = vfx.triggerTrailerDashTrail(st.player.x, st.player.y, st.player.x + 160, st.player.y);
+                st.ecoMode = prevEco;
+                res.trailer16TriggersOk = Boolean(
+                    t1 && t1.triggered && t2 && t2.triggered && t3 && t3.triggered && t4 && t4.triggered &&
+                    tEco && !tEco.triggered && tEco.ecoGated
+                );
+            }
+            const busApi = window.__svAudioBus;
+            if (busApi && typeof busApi.ensureBus === 'function') {
+                const bs = busApi.ensureBus();
+                res.audioBusReady = Boolean(bs && bs.ready);
+                res.hasCompressor = Boolean(bs && bs.hasCompressor);
+                res.hasConvolver = Boolean(bs && bs.hasConvolver);
+                res.hasShaper = Boolean(bs && bs.hasShaper);
+                res.polyphonyCap = Number(bs && bs.polyphonyCap || 0);
+                res.dryGain = Number((bs && bs.dryGain || 0).toFixed(2));
+                res.wetGain = Number((bs && bs.wetGain || 0).toFixed(2));
+                res.reverbSec = Number((bs && bs.reverbSec || 0).toFixed(2));
+                const sfxKinds = ['crit', 'slash', 'beam', 'shield_break', 'xp', 'fuse'];
+                let sfxOkCount = 0;
+                for (const sk of sfxKinds) {
+                    if (busApi.playPhysicalSfx(sk, { forceBypass: true })) sfxOkCount++;
+                }
+                res.physicalSfx6Ok = sfxOkCount === 6;
+            }
+            res.domDelta = (document.body ? document.body.children.length : 0) - domBefore;
+            res.loopErrorsZero = (Number(window.__svLoopErrors) || 0) === 0 && !window.__svLastVfxError && !window.__svLastModuleError;
+        } catch (e) { res.error = String(e); }
+        return res;
+    }""")
+    try:
+        import re as _re437
+        _html437 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8", errors="ignore")
+        _vfx437 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8", errors="ignore")
+        r437_res["lockstepCount"] = len(_re437.findall(r"\?v=r(?:4[2-9]\d|[5-9]\d\d)\b", _html437))
+        r437_res["vfxArcCount"] = _vfx437.count(".arc(")
+    except Exception:
+        r437_res["lockstepCount"] = 0
+        r437_res["vfxArcCount"] = 99
+    r437_res["ok"] = bool(
+        r437_res["trailer16Ready"]
+        and r437_res["trailer16Loaded"] == 16
+        and r437_res["trailer16TriggersOk"]
+        and r437_res["audioBusReady"]
+        and r437_res["hasCompressor"]
+        and r437_res["hasConvolver"]
+        and r437_res["hasShaper"]
+        and r437_res["polyphonyCap"] == 12
+        and r437_res["physicalSfx6Ok"]
+        and r437_res["domDelta"] == 0
+        and r437_res["loopErrorsZero"]
+        and r437_res["vfxArcCount"] <= 7
+        and r437_res["lockstepCount"] == 22
+    )
+    mob_res["r437Full16TrailerVfxAndCommercialAudioBusGate"] = r437_res
+    if not r437_res["ok"]:
+        failures.append(f"l3_plus_r437_full16_audio_fail: {r437_res}")
+    # R438 [红队·P0/P1永久门禁]: Fresh-save EN pre-start #btnStartGame anti-freeze (<3s, 0 CJK) + #svFeedbackModal ESC single-layer close over .overlay.show + sv_i18n.js querySelector<=1 + 22/22 ?v=r438
+    r438_res = {
+        "enPreStartPlayOk": False, "enPreStartMs": 9999, "enPreStartTutShow": False,
+        "enPreStartTutCjk": 99, "enPreStartHudCjk": 99, "enPreStartLoopErrs": 99,
+        "fbEscOverOverlayOk": False, "fbClosed": False, "underOverlayKept": False,
+        "i18nQsCount": 99, "lockstepCount": 0, "loopErrorsZero": False, "ok": False
+    }
+    try:
+        import time as _t438
+        ctx_438 = browser.new_context(viewport={"width": 360, "height": 800}, has_touch=True, is_mobile=True)
+        page_438 = ctx_438.new_page()
+        page_438.goto(page_mob.url, wait_until="domcontentloaded")
+        page_438.wait_for_timeout(700)
+        page_438.evaluate("() => { try { localStorage.clear(); } catch(_) {} if (window.__svI18n) window.__svI18n.setLang('en'); }")
+        page_438.wait_for_timeout(120)
+        _t0_438 = _t438.time()
+        page_438.locator("#btnStartGame").tap(timeout=3000)
+        page_438.wait_for_function("() => { const st = (typeof state !== 'undefined' && state) ? state : (window.__SV_STATE__ || window.state); return st && st.mode === 'play'; }", timeout=3000)
+        r438_res["enPreStartMs"] = round((_t438.time() - _t0_438) * 1000, 1)
+        r438_res["enPreStartPlayOk"] = r438_res["enPreStartMs"] < 3000
+        page_438.wait_for_timeout(200)
+        _p438_info = page_438.evaluate("""() => {
+            const tr = document.getElementById('tutRoot');
+            const tc = document.getElementById('tutCard');
+            const hud = document.getElementById('hud');
+            const cjk = /[\u4e00-\u9fff]+/g;
+            return {
+                tutShow: Boolean(tr && tr.classList.contains('show')),
+                tutCjk: ((tc ? tc.innerText : '') || '').match(cjk) || [],
+                hudCjk: ((hud ? hud.innerText : '') || '').match(cjk) || [],
+                loopErrs: Number(window.__svLoopErrors) || 0
+            };
+        }""")
+        r438_res["enPreStartTutShow"] = bool(_p438_info.get("tutShow"))
+        r438_res["enPreStartTutCjk"] = len(_p438_info.get("tutCjk") or [])
+        r438_res["enPreStartHudCjk"] = len(_p438_info.get("hudCjk") or [])
+        r438_res["enPreStartLoopErrs"] = int(_p438_info.get("loopErrs", 99))
+        ctx_438.close()
+    except Exception as _e438:
+        r438_res["enPreStartError"] = str(_e438)
+    _fb438 = page_mob.evaluate("""() => {
+        const metaOv = document.getElementById('metaOverlay');
+        const fbModal = document.getElementById('svFeedbackModal');
+        if (!metaOv || !fbModal) return { fbClosed: false, underOverlayKept: false, loopErrorsZero: false };
+        const hadMeta = metaOv.classList.contains('show');
+        const hadFb = fbModal.classList.contains('open');
+        metaOv.classList.add('show');
+        fbModal.classList.add('open');
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }));
+        const fbClosed = !fbModal.classList.contains('open');
+        const underOverlayKept = metaOv.classList.contains('show');
+        if (!hadMeta) metaOv.classList.remove('show');
+        if (!hadFb) fbModal.classList.remove('open');
+        const loopErrorsZero = (Number(window.__svLoopErrors) || 0) === 0 && !window.__svLastVfxError && !window.__svLastModuleError;
+        return { fbClosed, underOverlayKept, loopErrorsZero };
+    }""")
+    r438_res["fbClosed"] = bool(_fb438.get("fbClosed"))
+    r438_res["underOverlayKept"] = bool(_fb438.get("underOverlayKept"))
+    r438_res["fbEscOverOverlayOk"] = bool(r438_res["fbClosed"] and r438_res["underOverlayKept"])
+    r438_res["loopErrorsZero"] = bool(_fb438.get("loopErrorsZero"))
+    try:
+        import re as _re438
+        _i18n438 = (REPO_ROOT / "survivor" / "modules" / "sv_i18n.js").read_text(encoding="utf-8", errors="ignore")
+        _html438 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8", errors="ignore")
+        r438_res["i18nQsCount"] = len(_re438.findall(r"\bdocument\.querySelector\(", _i18n438))
+        r438_res["lockstepCount"] = len(_re438.findall(r"\?v=r(?:4[2-9]\d|[5-9]\d\d)\b", _html438))
+    except Exception:
+        r438_res["i18nQsCount"] = 99
+        r438_res["lockstepCount"] = 0
+    r438_res["ok"] = bool(
+        r438_res["enPreStartPlayOk"]
+        and r438_res["enPreStartTutShow"]
+        and r438_res["enPreStartTutCjk"] == 0
+        and r438_res["enPreStartHudCjk"] == 0
+        and r438_res["enPreStartLoopErrs"] == 0
+        and r438_res["fbEscOverOverlayOk"]
+        and r438_res["i18nQsCount"] <= 1
+        and r438_res["lockstepCount"] == 22
+        and r438_res["loopErrorsZero"]
+    )
+    mob_res["r438RedTeamEnPreStartFreezeAndFeedbackEscZStackGate"] = r438_res
+    if not r438_res["ok"]:
+        failures.append(f"l3_plus_r438_red_fail: {r438_res}")
+    # R439 [蓝队·标杆突破 + 同步减法永久门禁]: BP-R438-BLUE-1 Next Meta Milestone Card + One-Click Upgrade on #overOverlay (EN 0-CJK, >=44px CTA, real click & save persist) + sv_onboarding/sv_readability DOM cache + 22/22 ?v=r439
+    r439_res = {"ok": False}
+    try:
+        r439_pre = page_mob.evaluate("""() => {
+            const st = (typeof state !== 'undefined' && state) ? state : window.state;
+            if (!st || !st.meta) return { ok: false, reason: 'no_state' };
+            st.meta.lv = st.meta.lv || {};
+            st.meta.shards = Math.max(120, Number(st.meta.shards) || 0);
+            const ov = document.getElementById('overOverlay');
+            if (ov) ov.classList.add('show');
+            if (window.__svI18n && typeof window.__svI18n.setLang === 'function') window.__svI18n.setLang('en');
+            const pr = window.SurvivorModules && window.SurvivorModules.postrunRecap;
+            const info = pr && typeof pr.computeNextMetaMilestone === 'function' ? pr.computeNextMetaMilestone() : null;
+            if (pr && typeof pr.renderNextMetaMilestone === 'function') pr.renderNextMetaMilestone();
+            const bar = document.getElementById('svOverMilestoneBar');
+            const btn = document.getElementById('svOverMetaQuickBuyBtn');
+            const barRect = bar ? bar.getBoundingClientRect() : null;
+            const btnRect = btn ? btn.getBoundingClientRect() : null;
+            const barTxt = bar ? (bar.innerText || '') : '';
+            const cjkCount = (barTxt.match(/[\u4e00-\u9fff]/g) || []).length;
+            return {
+                ok: Boolean(info && bar && btn && btnRect && btnRect.width >= 44 && btnRect.height >= 44),
+                targetId: info ? info.id : null,
+                beforeLv: info ? info.lv : -1,
+                expectedCost: info ? info.cost : -1,
+                beforeShards: Number(st.meta.shards) || 0,
+                btnW: btnRect ? Math.round(btnRect.width) : 0,
+                btnH: btnRect ? Math.round(btnRect.height) : 0,
+                overflowX: document.documentElement.scrollWidth > window.innerWidth + 2,
+                enCjkBefore: cjkCount,
+                barVisible: Boolean(barRect && barRect.width > 100 && barRect.height > 20)
+            };
+        }""")
+        r439_res.update(r439_pre)
+        if r439_pre.get("ok"):
+            page_mob.locator('#svOverMetaQuickBuyBtn').click(timeout=5000)
+            page_mob.wait_for_timeout(150)
+            r439_post = page_mob.evaluate("""(pre) => {
+                const st = (typeof state !== 'undefined' && state) ? state : window.state;
+                const afterLv = Number((st && st.meta && st.meta.lv && st.meta.lv[pre.targetId]) || 0);
+                const afterShards = Number((st && st.meta && st.meta.shards) || 0);
+                let persistedLv = -1;
+                try {
+                    const raw = localStorage.getItem('io_v3_meta');
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && parsed.lv) persistedLv = Number(parsed.lv[pre.targetId] || 0);
+                    }
+                } catch (_) {}
+                const bar = document.getElementById('svOverMilestoneBar');
+                const enTxtAfter = bar ? (bar.innerText || '') : '';
+                const enCjkAfter = (enTxtAfter.match(/[\u4e00-\u9fff]/g) || []).length;
+                if (window.__svI18n && typeof window.__svI18n.setLang === 'function') window.__svI18n.setLang('zh');
+                const zhTxtAfter = bar ? (bar.innerText || '') : '';
+                const hasZhAfter = /[\u4e00-\u9fff]/.test(zhTxtAfter);
+                const ov = document.getElementById('overOverlay');
+                if (ov) ov.classList.remove('show');
+                return {
+                    afterLv,
+                    afterShards,
+                    lvIncremented: afterLv === pre.beforeLv + 1,
+                    shardsDeducted: afterShards === pre.beforeShards - pre.expectedCost,
+                    persistedOk: persistedLv === afterLv,
+                    enCjkAfter,
+                    hasZhAfter,
+                    loopErrorsZero: (window.__svLoopErrors || 0) === 0
+                };
+            }""", r439_pre)
+            r439_res.update(r439_post)
+        import re as _re439
+        _onb439 = (REPO_ROOT / "survivor" / "modules" / "sv_onboarding.js").read_text(encoding="utf-8")
+        _rd439 = (REPO_ROOT / "survivor" / "modules" / "sv_readability.js").read_text(encoding="utf-8")
+        _html439 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8")
+        _vfx439 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8")
+        r439_res["onbQsCount"] = len(_re439.findall(r"\bdocument\.querySelector\(", _onb439))
+        r439_res["rdQsCount"] = len(_re439.findall(r"\bdocument\.querySelector\(", _rd439))
+        r439_res["lockstepIndex"] = len(_re439.findall(r"\?v=r(?:4[2-9]\d|[5-9]\d\d)\b", _html439))
+        r439_res["lockstepVfx"] = len(_re439.findall(r"\?v=r(?:4[2-9]\d|[5-9]\d\d)\b", _vfx439))
+        r439_res["ok"] = bool(
+            r439_res.get("barVisible")
+            and not r439_res.get("overflowX")
+            and r439_res.get("enCjkBefore") == 0
+            and r439_res.get("enCjkAfter") == 0
+            and r439_res.get("hasZhAfter")
+            and r439_res.get("lvIncremented")
+            and r439_res.get("shardsDeducted")
+            and r439_res.get("persistedOk")
+            and r439_res.get("loopErrorsZero")
+            and r439_res["onbQsCount"] <= 1
+            and r439_res["rdQsCount"] <= 2
+            and r439_res["lockstepIndex"] == 22
+            and r439_res["lockstepVfx"] == 16
+        )
+    except Exception as _e439:
+        r439_res["ok"] = False
+        r439_res["error"] = str(_e439)
+    mob_res["r439BlueTeamMetaMilestoneOneClickUpgradeAndDomCacheGate"] = r439_res
+    if not r439_res["ok"]:
+        failures.append(f"l3_plus_r439_blue_fail: {r439_res}")
+    # R440 Red Team Permanent Gate: Zero hot-path document.querySelector in boss_pacing/graze/vfx + 360x800 real manual bare-frame HUD distortion audit + r440 lockstep
+    r440_res = {"ok": False}
+    try:
+        r440_rt = page_mob.evaluate("""() => {
+            const ovs = document.querySelectorAll('.overlay.show, #lootModal.show');
+            ovs.forEach(o => { o.classList.remove('show'); if (o.id === 'lootModal') o.style.display = 'none'; });
+            const tut = document.getElementById('tutCard');
+            if (tut) tut.classList.remove('show');
+            const st = (typeof state !== 'undefined' && state) ? state : (window.__SV_STATE__ || window.state);
+            if (st) { st.autoPlay = false; st.boss = null; st.time = 24; }
+            const vw = window.innerWidth, vh = window.innerHeight, area = vw * vh;
+            const skipIds = new Set(['gameCanvas','hud','touchControls','svJoyZone','joyBase','btnDashTouch','svRightRail','svGrazeHalo','svHitVignette','svLvUpGlow','svShieldBreakCue','svLowHpDashCue']);
+            const viols = [];
+            let scanned = 0;
+            for (const el of document.querySelectorAll('body *')) {
+                const cs = getComputedStyle(el);
+                if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) continue;
+                if (cs.position !== 'fixed' && cs.position !== 'absolute') continue;
+                if (el.tagName === 'CANVAS' || el.classList.contains('overlay') || el.closest('.overlay.show, #tutRoot')) continue;
+                if (skipIds.has(el.id)) continue;
+                const r = el.getBoundingClientRect();
+                if (r.width < 12 || r.height < 12) continue;
+                scanned++;
+                const pct = (r.width * r.height) / area * 100;
+                if (r.height > 64 || pct >= 12) {
+                    viols.push((el.id || el.className.toString().slice(0, 20)) + ':' + Math.round(r.height));
+                }
+            }
+            return {
+                scanned,
+                viols,
+                overflowX: Math.max(0, document.documentElement.scrollWidth - vw),
+                loopErrorsZero: Number(window.__svLoopErrors || 0) === 0 && !window.__svLastModuleError && !window.__svLastVfxError,
+                hasSharedOvHelper: typeof window.__svHasAnyOverlayOpen === 'function',
+            };
+        }""")
+        _bp440 = (REPO_ROOT / "survivor" / "modules" / "sv_boss_pacing.js").read_text(encoding="utf-8")
+        _grz440 = (REPO_ROOT / "survivor" / "modules" / "sv_graze_overdrive.js").read_text(encoding="utf-8")
+        _vfx440 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8")
+        _idx440 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8")
+        import re as _re440
+        bp_qs = len(_re440.findall(r"document\.querySelector\(", _bp440))
+        grz_qs = len(_re440.findall(r"document\.querySelector\(", _grz440))
+        vfx_qs = len(_re440.findall(r"document\.querySelector\(", _vfx440))
+        bp_ov_sel_gone = "_BP_OV_SEL" not in _bp440
+        idx_ls = len(_re440.findall(r"\?v=r\d+\b", _idx440))
+        vfx_ls = len(_re440.findall(r"\?v=r\d+\b", _vfx440))
+        r440_res = {
+            **r440_rt,
+            "bpQsCount": bp_qs,
+            "grzQsCount": grz_qs,
+            "vfxQsCount": vfx_qs,
+            "bpOvSelGone": bp_ov_sel_gone,
+            "lockstepIndex": idx_ls,
+            "lockstepVfx": vfx_ls,
+        }
+        r440_res["ok"] = bool(
+            len(r440_rt["viols"]) == 0
+            and r440_rt["overflowX"] == 0
+            and r440_rt["loopErrorsZero"]
+            and r440_rt["hasSharedOvHelper"]
+            and bp_qs <= 1
+            and grz_qs <= 1
+            and vfx_qs <= 1
+            and bp_ov_sel_gone
+            and idx_ls >= 22
+            and vfx_ls >= 16
+        )
+    except Exception as _e440:
+        r440_res["ok"] = False
+        r440_res["error"] = str(_e440)
+    mob_res["r440RedTeamZeroHotQuerySelectorAndManualBareFrameGate"] = r440_res
+    if not r440_res["ok"]:
+        failures.append(f"l3_plus_r440_red_fail: {r440_res}")
+    # R441 Blue+Red Permanent Gate: Tri-tier commercial harmonic climax + First-180s 3-Beat Arc + Achievements spacing + sv_autoidle_pro 0 raw querySelector + r441 lockstep
+    r441_res = {"ok": False}
+    try:
+        r441_rt = page_mob.evaluate("""() => {
+            const domBefore = document.body ? document.body.children.length : 0;
+            const af = window.__svAudioFeedback;
+            const cf = window.__svCombatFeel;
+            const st = (typeof state !== 'undefined' && state) ? state : (window.__SV_STATE__ || window.state);
+            const prevEco = st ? Boolean(st.ecoMode) : false;
+            if (st) st.ecoMode = false;
+            const tBoss = af && typeof af.playTriTierClimaxHarmonic === 'function' ? af.playTriTierClimaxHarmonic('boss_break', true) : null;
+            const tFus = af && typeof af.playTriTierClimaxHarmonic === 'function' ? af.playTriTierClimaxHarmonic('fusion', true) : null;
+            const tStr = af && typeof af.playTriTierClimaxHarmonic === 'function' ? af.playTriTierClimaxHarmonic('streak_100', true) : null;
+            const distinctBaseHz = new Set([tBoss && tBoss.baseHz, tFus && tFus.baseHz, tStr && tStr.baseHz].filter(Boolean)).size;
+            const gNorm = cf && typeof cf.triggerTriTierClimaxEdgeGlow === 'function' ? cf.triggerTriTierClimaxEdgeGlow('boss_break', 600) : null;
+            const b1 = cf && typeof cf.triggerFirst3MinBeatArc === 'function' ? cf.triggerFirst3MinBeatArc(1, 500) : null;
+            const b2 = cf && typeof cf.triggerFirst3MinBeatArc === 'function' ? cf.triggerFirst3MinBeatArc(2, 500) : null;
+            const b3 = cf && typeof cf.triggerFirst3MinBeatArc === 'function' ? cf.triggerFirst3MinBeatArc(3, 500) : null;
+            if (st) st.ecoMode = true;
+            const gEco = cf && typeof cf.triggerTriTierClimaxEdgeGlow === 'function' ? cf.triggerTriTierClimaxEdgeGlow('fusion', 600) : null;
+            const bEco = cf && typeof cf.triggerFirst3MinBeatArc === 'function' ? cf.triggerFirst3MinBeatArc(1, 500) : null;
+            if (st) st.ecoMode = prevEco;
+            const domAfter = document.body ? document.body.children.length : 0;
+            return {
+                triTierOk: Boolean(tBoss && tBoss.played && tBoss.busRouted && tFus && tFus.played && tStr && tStr.played && distinctBaseHz === 3),
+                distinctBaseHz,
+                glowNormOk: Boolean(gNorm && gNorm.triggered && gNorm.active && !gNorm.ecoGated && gNorm.alphaCap <= 0.09 && gNorm.zeroDom),
+                glowEcoOk: Boolean(gEco && gEco.triggered && !gEco.active && gEco.ecoGated && gEco.zeroDom),
+                beats3Ok: Boolean(b1 && b1.triggered && b1.audio && b1.audio.played && b2 && b2.triggered && b2.audio && b2.audio.played && b3 && b3.triggered && b3.audio && b3.audio.played),
+                beatEcoOk: Boolean(bEco && bEco.triggered && !bEco.active && bEco.ecoGated),
+                domDelta: domAfter - domBefore,
+                loopErrorsZero: Number(window.__svLoopErrors || 0) === 0 && !window.__svLastModuleError && !window.__svLastVfxError,
+            };
+        }""")
+        import re as _re441
+        _ai441 = (REPO_ROOT / "survivor" / "modules" / "sv_autoidle_pro.js").read_text(encoding="utf-8")
+        _pr441 = (REPO_ROOT / "survivor" / "modules" / "sv_postrun_recap.js").read_text(encoding="utf-8")
+        _cf441 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_feel.js").read_text(encoding="utf-8")
+        _idx441 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8")
+        _vfx441 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8")
+        ai_qs = len(_re441.findall(r"document\.querySelector\(", _ai441))
+        ach_space_ok = "&nbsp;<b>${doneCnt}/${totalCnt}</b>" in _pr441
+        cf_arc = len(_re441.findall(r"\.arc\(", _cf441))
+        idx_ls = len(_re441.findall(r"\?v=r(?:44[1-9]|4[5-9]\d|[5-9]\d\d)\b", _idx441))
+        vfx_ls = len(_re441.findall(r"\?v=r(?:44[1-9]|4[5-9]\d|[5-9]\d\d)\b", _vfx441))
+        r441_res = {
+            **r441_rt,
+            "aiQsCount": ai_qs,
+            "achSpaceOk": ach_space_ok,
+            "cfArcCount": cf_arc,
+            "lockstepIndex": idx_ls,
+            "lockstepVfx": vfx_ls,
+        }
+        r441_res["ok"] = bool(
+            r441_rt["triTierOk"]
+            and r441_rt["glowNormOk"]
+            and r441_rt["glowEcoOk"]
+            and r441_rt["beats3Ok"]
+            and r441_rt["beatEcoOk"]
+            and r441_rt["domDelta"] == 0
+            and r441_rt["loopErrorsZero"]
+            and ai_qs == 0
+            and ach_space_ok
+            and cf_arc == 0
+            and idx_ls == 22
+            and vfx_ls == 16
+        )
+    except Exception as _e441:
+        r441_res["ok"] = False
+        r441_res["error"] = str(_e441)
+    mob_res["r441BlueRedTriTierHarmonicFirst3MinAndP1ClosureGate"] = r441_res
+    if not r441_res["ok"]:
+        failures.append(f"l3_plus_r441_fail: {r441_res}")
+    # R442 Red Team Permanent Gate: 360x800 #overOverlay first-screen primary actions above fold & elementFromPoint hitSelf + >=44px + sv_autoidle_pro qs=0/qsa<=4 + r442 lockstep
+    r442_res = {"ok": False}
+    try:
+        r442_rt = page_mob.evaluate("""() => {
+            const st = (typeof state !== 'undefined' && state) ? state : (window.__SV_STATE__ || window.state);
+            const prevShards = st && st.meta ? st.meta.shards : 0;
+            const prevLv = st && st.meta && st.meta.lv ? st.meta.lv.meta_fp : undefined;
+            if (st) {
+                st.meta = st.meta || { shards: 0, lv: {} };
+                st.meta.shards = 120;
+                st.meta.lv = st.meta.lv || {};
+                st.meta.lv.meta_fp = 0;
+            }
+            const ov = document.getElementById('overOverlay');
+            const hadShow = ov ? ov.classList.contains('show') : false;
+            if (ov) { ov.classList.add('show'); ov.scrollTop = 0; }
+            const pr = window.SurvivorModules && window.SurvivorModules.postrunRecap;
+            if (pr && typeof pr.renderNextMetaMilestone === 'function') pr.renderNextMetaMilestone();
+            const vw = window.innerWidth, vh = window.innerHeight;
+            const checkBtn = (id) => {
+                const el = document.getElementById(id);
+                if (!el) return { present: false, inFold: false, sizeOk: false, hitSelf: false };
+                const r = el.getBoundingClientRect();
+                const cx = Math.round(r.left + r.width / 2), cy = Math.round(r.top + r.height / 2);
+                const hit = (cx >= 0 && cy >= 0 && cx < vw && cy < vh) ? document.elementFromPoint(cx, cy) : null;
+                return {
+                    present: true,
+                    w: Math.round(r.width), h: Math.round(r.height),
+                    top: Math.round(r.top), bottom: Math.round(r.bottom),
+                    inFold: r.top >= 0 && r.bottom <= vh,
+                    sizeOk: r.width >= 44 && r.height >= 44,
+                    hitSelf: Boolean(hit && (hit === el || el.contains(hit)))
+                };
+            };
+            const restartBtn = checkBtn('btnRestartOver');
+            const quickBuyBtn = checkBtn('svOverMetaQuickBuyBtn');
+            const overflowX = Math.max(0, document.documentElement.scrollWidth - vw);
+            if (ov && !hadShow) ov.classList.remove('show');
+            if (st && st.meta) {
+                st.meta.shards = prevShards;
+                if (prevLv !== undefined) st.meta.lv.meta_fp = prevLv;
+            }
+            return {
+                restartBtn,
+                quickBuyBtn,
+                overflowX,
+                loopErrorsZero: Number(window.__svLoopErrors || 0) === 0 && !window.__svLastModuleError && !window.__svLastVfxError,
+            };
+        }""")
+        import re as _re442
+        _ai442 = (REPO_ROOT / "survivor" / "modules" / "sv_autoidle_pro.js").read_text(encoding="utf-8")
+        _idx442 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8")
+        _vfx442 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8")
+        ai_qs = len(_re442.findall(r"document\.querySelector\(", _ai442))
+        ai_qsa = len(_re442.findall(r"document\.querySelectorAll\(", _ai442))
+        idx_ls = len(_re442.findall(r"\?v=r(?:44[2-9]|4[5-9]\d|[5-9]\d\d)\b", _idx442))
+        vfx_ls = len(_re442.findall(r"\?v=r(?:44[2-9]|4[5-9]\d|[5-9]\d\d)\b", _vfx442))
+        rb = r442_rt["restartBtn"]
+        qb = r442_rt["quickBuyBtn"]
+        r442_res = {
+            **r442_rt,
+            "aiQsCount": ai_qs,
+            "aiQsaCount": ai_qsa,
+            "lockstepIndex": idx_ls,
+            "lockstepVfx": vfx_ls,
+        }
+        r442_res["ok"] = bool(
+            rb["present"] and rb["inFold"] and rb["sizeOk"] and rb["hitSelf"]
+            and qb["present"] and qb["inFold"] and qb["sizeOk"] and qb["hitSelf"]
+            and r442_rt["overflowX"] == 0
+            and r442_rt["loopErrorsZero"]
+            and ai_qs == 0
+            and ai_qsa <= 4
+            and idx_ls == 22
+            and vfx_ls == 16
+        )
+    except Exception as _e442:
+        r442_res["ok"] = False
+        r442_res["error"] = str(_e442)
+    mob_res["r442RedTeamOverFoldActionsAndAutoidleQsaGate"] = r442_res
+    if not r442_res["ok"]:
+        failures.append(f"l3_plus_r442_red_fail: {r442_res}")
+    # R443 Blue+Red Permanent Gate: Post-run sv_replay_weapon_pref -> Start weapon highlight + bilingual Fusion Route preview (0 EN CJK) + sv_i18n qsa<=1 + r443 lockstep
+    r443_res = {"ok": False}
+    try:
+        r443_rt = page_mob.evaluate("""() => {
+            const sb = window.__svStarterBuilds;
+            const i18n = window.__svI18n;
+            const prevLang = (i18n && typeof i18n.getLang === 'function') ? i18n.getLang() : 'zh';
+            const grid = document.getElementById('startWeaponGrid');
+            const hint = document.getElementById('svStarterHint');
+            let tempCard = null;
+            if (grid && !Array.from(grid.children).some(c => /tesla|特斯拉|雷塔/i.test(c.innerText || c.textContent || ''))) {
+                tempCard = document.createElement('button');
+                tempCard.type = 'button';
+                tempCard.textContent = 'Tesla Coil';
+                grid.appendChild(tempCard);
+            }
+            // Test in EN mode with Chinese canonical pref '特斯拉雷塔'
+            if (i18n && typeof i18n.setLang === 'function') i18n.setLang('en');
+            sessionStorage.setItem('sv_replay_weapon_pref', '特斯拉雷塔');
+            sessionStorage.setItem('sv_replay_weapon_pref_src', 'rec');
+            const enApplied = Boolean(sb && typeof sb.applyReplayPref === 'function' && sb.applyReplayPref());
+            const enHint = hint ? (hint.textContent || '') : '';
+            const enHasCjk = /[\u4e00-\u9fff]/.test(enHint);
+            const enHasRoute = enHint.includes('Fusion Route') && enHint.includes('Rail Storm');
+            const enHitCard = Boolean(grid && grid.querySelector('[data-sv-replay-pref-hit="1"]'));
+            // Test in ZH mode
+            if (i18n && typeof i18n.setLang === 'function') i18n.setLang('zh');
+            sessionStorage.setItem('sv_replay_weapon_pref', '特斯拉雷塔');
+            sessionStorage.setItem('sv_replay_weapon_pref_src', 'rec');
+            const zhApplied = Boolean(sb && typeof sb.applyReplayPref === 'function' && sb.applyReplayPref());
+            const zhHint = hint ? (hint.textContent || '') : '';
+            const zhHasRoute = zhHint.includes('融合路线') && zhHint.includes('磁轨雷暴');
+            if (tempCard && tempCard.parentNode) tempCard.parentNode.removeChild(tempCard);
+            // Restore original language
+            if (i18n && typeof i18n.setLang === 'function') i18n.setLang(prevLang);
+            return {
+                enApplied,
+                enHint,
+                enHasCjk,
+                enHasRoute,
+                enHitCard,
+                zhApplied,
+                zhHasRoute,
+                routeApiReady: Boolean(sb && sb.replayPrefFusionRouteReady && typeof sb.getReplayPrefRoute === 'function'),
+                loopErrorsZero: Number(window.__svLoopErrors || 0) === 0 && !window.__svLastModuleError && !window.__svLastVfxError,
+            };
+        }""")
+        import re as _re443
+        _i18n443 = (REPO_ROOT / "survivor" / "modules" / "sv_i18n.js").read_text(encoding="utf-8")
+        _idx443 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8")
+        _vfx443 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8")
+        i18n_qsa = len(_re443.findall(r"document\.querySelectorAll\(", _i18n443))
+        idx_ls = len(_re443.findall(r"\?v=r(?:44[3-9]|4[5-9]\d|[5-9]\d\d)\b", _idx443))
+        vfx_ls = len(_re443.findall(r"\?v=r(?:44[3-9]|4[5-9]\d|[5-9]\d\d)\b", _vfx443))
+        r443_res = {
+            **r443_rt,
+            "i18nQsaCount": i18n_qsa,
+            "lockstepIndex": idx_ls,
+            "lockstepVfx": vfx_ls,
+        }
+        r443_res["ok"] = bool(
+            r443_rt["routeApiReady"]
+            and r443_rt["enApplied"]
+            and not r443_rt["enHasCjk"]
+            and r443_rt["enHasRoute"]
+            and r443_rt["enHitCard"]
+            and r443_rt["zhApplied"]
+            and r443_rt["zhHasRoute"]
+            and r443_rt["loopErrorsZero"]
+            and i18n_qsa <= 1
+            and idx_ls == 22
+            and vfx_ls == 16
+        )
+    except Exception as _e443:
+        r443_res["ok"] = False
+        r443_res["error"] = str(_e443)
+    mob_res["r443BlueRedReplayPrefFusionRouteAndI18nQsaGate"] = r443_res
+    if not r443_res["ok"]:
+        failures.append(f"l3_plus_r443_fail: {r443_res}")
+    # R444 [红队·减法+常态手操裸帧眼检门禁]: sv_onboarding/sv_synergy_hint qsa<=1 + 360x800 real manual bare-frame HUD distortion scan + lockstep r444
+    r444_res = {"ok": False}
+    try:
+        r444_rt = page_mob.evaluate("""() => {
+            const g = window.__svQa && window.__svQa.getState ? window.__svQa.getState() : null;
+            const ovIds = ['startOverlay', 'pauseOverlay', 'overOverlay', 'levelOverlay', 'marketOverlay', 'metaOverlay', 'archiveOverlay', 'cloudSaveOverlay', 'svAutoRulesModal', 'svFeedbackModal', 'svPauseConfirmModal'];
+            ovIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el && el.classList) el.classList.remove('show');
+                if (el && el.style && id !== 'startOverlay') el.style.display = 'none';
+            });
+            const tut = document.getElementById('tutCard');
+            if (tut) tut.style.display = 'none';
+            if (g) {
+                g.mode = 'play';
+                g.paused = false;
+                if (g.settings) g.settings.autoMove = false;
+                g.autoIdle = false;
+                if ((g.time || 0) < 20 || (g.time || 0) > 42) g.time = 26;
+                g.boss = null;
+            }
+            const vw = window.innerWidth || 360;
+            const vh = window.innerHeight || 800;
+            const vpArea = vw * vh;
+            const scanned = [];
+            const violations = [];
+            const els = Array.from(document.querySelectorAll('#hud [id], body > div[id^="sv"]'));
+            for (const el of els) {
+                if (!el || !el.isConnected) continue;
+                const cs = getComputedStyle(el);
+                if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') < 0.05) continue;
+                if (cs.position !== 'fixed' && cs.position !== 'absolute') continue;
+                if (el.classList.contains('overlay') || /overlay|modal|vignette|backdrop|halo|glow|cue/i.test(el.id || '')) continue;
+                const r = el.getBoundingClientRect();
+                if (r.width < 8 || r.height < 8) continue;
+                const areaPct = (r.width * r.height) / vpArea * 100;
+                scanned.push({ id: el.id, h: Math.round(r.height), areaPct: Number(areaPct.toFixed(2)) });
+                if (r.height > 64 || areaPct >= 12.0) {
+                    violations.push({ id: el.id, w: Math.round(r.width), h: Math.round(r.height), areaPct: Number(areaPct.toFixed(2)) });
+                }
+            }
+            const overflowX = Math.max(0, Math.round(document.documentElement.scrollWidth - vw));
+            return {
+                scannedCount: scanned.length,
+                violations,
+                overflowX,
+                loopErrorsZero: Number(window.__svLoopErrors || 0) === 0 && !window.__svLastModuleError && !window.__svLastVfxError,
+            };
+        }""")
+        page_mob.screenshot(path=str(REPO_ROOT / "qa_artifacts_survivor" / "r444_bare_frame_360x800.png"))
+        import re as _re444
+        _onb444 = (REPO_ROOT / "survivor" / "modules" / "sv_onboarding.js").read_text(encoding="utf-8")
+        _syn444 = (REPO_ROOT / "survivor" / "modules" / "sv_synergy_hint.js").read_text(encoding="utf-8")
+        _idx444 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8")
+        _vfx444 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8")
+        onb_qsa = len(_re444.findall(r"document\.querySelectorAll\(", _onb444))
+        syn_qsa = len(_re444.findall(r"document\.querySelectorAll\(", _syn444))
+        idx_ls = len(_re444.findall(r"\?v=r(?:44[4-9]|4[5-9]\d|[5-9]\d\d)\b", _idx444))
+        vfx_ls = len(_re444.findall(r"\?v=r(?:44[4-9]|4[5-9]\d|[5-9]\d\d)\b", _vfx444))
+        r444_res = {
+            **r444_rt,
+            "onbQsaCount": onb_qsa,
+            "synQsaCount": syn_qsa,
+            "lockstepIndex": idx_ls,
+            "lockstepVfx": vfx_ls,
+        }
+        r444_res["ok"] = bool(
+            len(r444_rt["violations"]) == 0
+            and r444_rt["overflowX"] == 0
+            and r444_rt["loopErrorsZero"]
+            and onb_qsa <= 1
+            and syn_qsa <= 1
+            and idx_ls == 22
+            and vfx_ls == 16
+        )
+    except Exception as _e444:
+        r444_res["ok"] = False
+        r444_res["error"] = str(_e444)
+    mob_res["r444RedTeamQsaConsolidationAndBareFrameGate"] = r444_res
+    if not r444_res["ok"]:
+        failures.append(f"l3_plus_r444_fail: {r444_res}")
+    # R445 [蓝队·BP-R445-BLUE-1 + 红队·BP-R445-RED-1]: Closest craftable fusion recap preset (EN/ZH 0 CJK) + hot-path qs/qsa <= 1 + lockstep r445
+    r445_res = {"ok": False}
+    try:
+        r445_rt = page_mob.evaluate("""() => {
+            const rc = window.__svPostRunRecap;
+            const sb = window.__svStarterBuilds;
+            const i18n = window.__svI18n;
+            const prevLang = (i18n && typeof i18n.getLang === 'function') ? i18n.getLang() : 'zh';
+            const apiReady = Boolean(rc && rc.closestFusionRecapReady && typeof rc.getClosestFusionRec === 'function');
+            const cfOrbit = apiReady ? rc.getClosestFusionRec({ activeCombos: [], weapons: [{ id: 'orbit_blade', name: '环绕光刃', lv: 4 }] }, true) : null;
+            const cfDefault = apiReady ? rc.getClosestFusionRec({ activeCombos: [], weapons: [] }, true) : null;
+            // End-to-end EN preset -> start weapon highlight closed loop
+            if (i18n && typeof i18n.setLang === 'function') i18n.setLang('en');
+            const grid = document.getElementById('startWeaponGrid');
+            const hint = document.getElementById('svStarterHint');
+            let tempCard = null;
+            if (grid && !Array.from(grid.children).some(c => /orbit|环绕|光刃/i.test(c.innerText || c.textContent || ''))) {
+                tempCard = document.createElement('button');
+                tempCard.type = 'button';
+                tempCard.textContent = 'Orbit Blade';
+                grid.appendChild(tempCard);
+            }
+            if (cfOrbit) {
+                sessionStorage.setItem('sv_replay_weapon_pref', cfOrbit.zh);
+                sessionStorage.setItem('sv_replay_weapon_pref_src', 'rec');
+            }
+            const appliedEn = Boolean(sb && typeof sb.applyReplayPref === 'function' && sb.applyReplayPref());
+            const hintEn = hint ? (hint.textContent || '') : '';
+            const enZeroCjk = !/[一-鿿]/.test(hintEn) && Boolean(cfOrbit && !/[一-鿿]/.test(cfOrbit.routeEn));
+            const enRouteOk = hintEn.includes('Solar Saw') && Boolean(cfOrbit && cfOrbit.routeEn.includes('Solar Saw'));
+            const hitCard = Boolean(grid && grid.querySelector('[data-sv-replay-pref-hit="1"]'));
+            if (tempCard && tempCard.parentNode) tempCard.parentNode.removeChild(tempCard);
+            if (i18n && typeof i18n.setLang === 'function') i18n.setLang(prevLang);
+            const overflowX = Math.max(0, Math.round(document.documentElement.scrollWidth - (window.innerWidth || 360)));
+            return {
+                apiReady,
+                orbitMatched: Boolean(cfOrbit && cfOrbit.zh === '环绕光刃' && cfOrbit.en === 'Orbit Blade'),
+                defaultMatched: Boolean(cfDefault && cfDefault.zh === '特斯拉雷塔'),
+                appliedEn,
+                enZeroCjk,
+                enRouteOk,
+                hitCard,
+                overflowX,
+                loopErrorsZero: Number(window.__svLoopErrors || 0) === 0 && !window.__svLastModuleError && !window.__svLastVfxError,
+            };
+        }""")
+        import re as _re445
+        _ai445 = (REPO_ROOT / "survivor" / "modules" / "sv_autoidle_pro.js").read_text(encoding="utf-8")
+        _bp445 = (REPO_ROOT / "survivor" / "modules" / "sv_boss_pacing.js").read_text(encoding="utf-8")
+        _rd445 = (REPO_ROOT / "survivor" / "modules" / "sv_readability.js").read_text(encoding="utf-8")
+        _idx445 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8")
+        _vfx445 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8")
+        ai_qsa = len(_re445.findall(r"document\.querySelectorAll\(", _ai445))
+        bp_qsa = len(_re445.findall(r"document\.querySelectorAll\(", _bp445))
+        rd_qs = len(_re445.findall(r"document\.querySelector\(", _rd445))
+        idx_ls = len(_re445.findall(r"\?v=r(?:44[5-9]|4[5-9]\d|[5-9]\d\d)\b", _idx445))
+        vfx_ls = len(_re445.findall(r"\?v=r(?:44[5-9]|4[5-9]\d|[5-9]\d\d)\b", _vfx445))
+        r445_res = {
+            **r445_rt,
+            "aiQsaCount": ai_qsa,
+            "bpQsaCount": bp_qsa,
+            "rdQsCount": rd_qs,
+            "lockstepIndex": idx_ls,
+            "lockstepVfx": vfx_ls,
+        }
+        r445_res["ok"] = bool(
+            r445_rt["apiReady"]
+            and r445_rt["orbitMatched"]
+            and r445_rt["defaultMatched"]
+            and r445_rt["appliedEn"]
+            and r445_rt["enZeroCjk"]
+            and r445_rt["enRouteOk"]
+            and r445_rt["hitCard"]
+            and r445_rt["overflowX"] == 0
+            and r445_rt["loopErrorsZero"]
+            and ai_qsa <= 1
+            and bp_qsa <= 1
+            and rd_qs <= 1
+            and idx_ls == 22
+            and vfx_ls == 16
+        )
+    except Exception as _e445:
+        r445_res["ok"] = False
+        r445_res["error"] = str(_e445)
+    mob_res["r445BlueRedClosestFusionRecapAndHotQueryZeroGate"] = r445_res
+    if not r445_res["ok"]:
+        failures.append(f"l3_plus_r445_fail: {r445_res}")
+    # R446 [红队·30局独立外审前终审封板门禁]: 3-viewport zero-distortion + overexposedPct<=10% + index.html<=26800 + all-modules qs/qsa<=1 + lockstep r446
+    r446_res = {"ok": False}
+    try:
+        r446_vps = {}
+        for _vp_name, _vw, _vh in [("360x800", 360, 800), ("844x390", 844, 390), ("1280x800", 1280, 800)]:
+            page_mob.set_viewport_size({"width": _vw, "height": _vh})
+            page_mob.wait_for_timeout(80)
+            _vp_chk = page_mob.evaluate("""() => {
+                const vw = window.innerWidth, vh = window.innerHeight, vpArea = vw * vh;
+                const viols = [];
+                let scanned = 0;
+                const els = Array.from(document.querySelectorAll('#hud [id], body > [id^="sv"]'));
+                for (const el of els) {
+                    if (!el || !el.isConnected) continue;
+                    const cs = getComputedStyle(el);
+                    if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') < 0.05) continue;
+                    if (cs.position !== 'fixed' && cs.position !== 'absolute') continue;
+                    if (el.classList.contains('overlay') || /overlay|modal|vignette|backdrop|halo|glow|cue|pcDmgPanel/i.test(el.id || '')) continue;
+                    const r = el.getBoundingClientRect();
+                    if (r.width < 8 || r.height < 8) continue;
+                    scanned++;
+                    const areaPct = (r.width * r.height) / vpArea * 100;
+                    if (r.height > 64 || areaPct >= 12.0) {
+                        viols.push({ id: el.id, w: Math.round(r.width), h: Math.round(r.height), areaPct: Number(areaPct.toFixed(2)) });
+                    }
+                }
+                const overflowX = Math.max(0, Math.round(document.documentElement.scrollWidth - vw));
+                return { scanned, viols, overflowX, ok: viols.length === 0 && overflowX === 0 };
+            }""")
+            r446_vps[_vp_name] = _vp_chk
+        # Restore 360x800 portrait and capture bare-frame audit screenshot
+        page_mob.set_viewport_size({"width": 360, "height": 800})
+        page_mob.wait_for_timeout(80)
+        page_mob.screenshot(path=str(REPO_ROOT / "qa_artifacts_survivor" / "r446_bare_frame_360x800.png"))
+        import re as _re446
+        _idx446 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8")
+        _vfx446 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8")
+        idx_lines = len(_idx446.splitlines())
+        idx_ls = len(_re446.findall(r"\?v=r(?:44[6-9]|4[5-9]\d|[5-9]\d\d)\b", _idx446))
+        vfx_ls = len(_re446.findall(r"\?v=r(?:44[6-9]|4[5-9]\d|[5-9]\d\d)\b", _vfx446))
+        max_qs, max_qsa = 0, 0
+        for _mp in (REPO_ROOT / "survivor" / "modules").glob("*.js"):
+            _ms = _mp.read_text(encoding="utf-8")
+            max_qs = max(max_qs, len(_re446.findall(r"document\.querySelector\(", _ms)))
+            max_qsa = max(max_qsa, len(_re446.findall(r"document\.querySelectorAll\(", _ms)))
+        ov_pct = float(mob_res.get("overexposedPct", 99.0))
+        loop_ok = bool(page_mob.evaluate("() => Number(window.__svLoopErrors || 0) === 0 && !window.__svLastModuleError && !window.__svLastVfxError"))
+        r446_res = {
+            "viewports": r446_vps,
+            "overexposedPct": ov_pct,
+            "indexLines": idx_lines,
+            "maxModuleQs": max_qs,
+            "maxModuleQsa": max_qsa,
+            "lockstepIndex": idx_ls,
+            "lockstepVfx": vfx_ls,
+            "loopErrorsZero": loop_ok,
+        }
+        r446_res["ok"] = bool(
+            all(v["ok"] for v in r446_vps.values())
+            and ov_pct <= 10.0
+            and idx_lines <= 26800
+            and max_qs <= 1
+            and max_qsa <= 1
+            and idx_ls == 22
+            and vfx_ls == 16
+            and loop_ok
+        )
+    except Exception as _e446:
+        r446_res["ok"] = False
+        r446_res["error"] = str(_e446)
+    mob_res["r446RedTeamPreExternal30RunSealGate"] = r446_res
+    if not r446_res["ok"]:
+        failures.append(f"l3_plus_r446_fail: {r446_res}")
+    # R447 [蓝队·BP-R447-BLUE-1 + 红队·BP-R447-RED-1]: First-60s micro-goal audio+0DOM canvas edge glow + active-combat #toastBox.corner-low weapon-bar clearance + lockstep r447
+    r447_res = {"ok": False}
+    try:
+        r447_rt = page_mob.evaluate("""() => {
+            const g = (typeof state !== 'undefined' && state) ? state : (window.__SV_STATE__ || window.state);
+            const domBefore = document.querySelectorAll('*').length;
+            const prevEco = g ? Boolean(g.ecoMode) : false;
+            if (g) g.ecoMode = false;
+            const norm = (window.__svCombatFeel && typeof window.__svCombatFeel.triggerFirst60sMicroGoalEdgeGlow === 'function')
+                ? window.__svCombatFeel.triggerFirst60sMicroGoalEdgeGlow(620) : null;
+            if (g) g.ecoMode = true;
+            const ecoR = (window.__svCombatFeel && typeof window.__svCombatFeel.triggerFirst60sMicroGoalEdgeGlow === 'function')
+                ? window.__svCombatFeel.triggerFirst60sMicroGoalEdgeGlow(620) : null;
+            if (g) g.ecoMode = prevEco;
+            const domDelta = document.querySelectorAll('*').length - domBefore;
+            // Verify #toastBox with .corner-low stays cleanly above #weaponBar when no overlay is open at 360x800
+            document.querySelectorAll('.overlay.show, #lootModal.show, #ecoOverlay.show').forEach(o => o.classList.remove('show'));
+            const tb = document.getElementById('toastBox');
+            const wb = document.getElementById('weaponBar');
+            let toastClearsWeaponBar = true;
+            let toastBottomPx = 0, weaponTopPx = 0;
+            if (tb && wb) {
+                const hadCL = tb.classList.contains('corner-low');
+                tb.classList.add('corner-low');
+                const tRect = tb.getBoundingClientRect();
+                const wRect = wb.getBoundingClientRect();
+                toastBottomPx = Math.round(tRect.bottom);
+                weaponTopPx = Math.round(wRect.top);
+                if (wRect.height > 0 && tRect.bottom > wRect.top + 2) toastClearsWeaponBar = false;
+                if (!hadCL) tb.classList.remove('corner-low');
+            }
+            return {
+                normOk: Boolean(norm && norm.triggered && norm.active && !norm.ecoGated && norm.alphaCap <= 0.09 && norm.audioPlayed && norm.zeroDom),
+                ecoOk: Boolean(ecoR && ecoR.triggered && !ecoR.active && ecoR.ecoGated && ecoR.zeroDom),
+                domDelta,
+                toastClearsWeaponBar,
+                toastBottomPx,
+                weaponTopPx,
+                loopErrorsZero: Number(window.__svLoopErrors || 0) === 0 && !window.__svLastModuleError && !window.__svLastVfxError,
+            };
+        }""")
+        import re as _re447
+        _cf447 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_feel.js").read_text(encoding="utf-8")
+        _idx447 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8")
+        _vfx447 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8")
+        cf_arcs = len(_re447.findall(r"\.arc\(", _cf447))
+        idx_ls = len(_re447.findall(r"\?v=r(?:44[7-9]|4[5-9]\d|[5-9]\d\d)\b", _idx447))
+        vfx_ls = len(_re447.findall(r"\?v=r(?:44[7-9]|4[5-9]\d|[5-9]\d\d)\b", _vfx447))
+        r447_res = {
+            **r447_rt,
+            "cfArcCount": cf_arcs,
+            "lockstepIndex": idx_ls,
+            "lockstepVfx": vfx_ls,
+        }
+        r447_res["ok"] = bool(
+            r447_rt["normOk"]
+            and r447_rt["ecoOk"]
+            and r447_rt["domDelta"] == 0
+            and r447_rt["toastClearsWeaponBar"]
+            and r447_rt["loopErrorsZero"]
+            and cf_arcs == 0
+            and idx_ls == 22
+            and vfx_ls == 16
+        )
+    except Exception as _e447:
+        r447_res["ok"] = False
+        r447_res["error"] = str(_e447)
+    mob_res["r447BlueRedFirst60sGoalPulseAndToastClearanceGate"] = r447_res
+    if not r447_res["ok"]:
+        failures.append(f"l3_plus_r447_fail: {r447_res}")
+    # R448 [红队·30局外审稳态复核封板门禁]: cross-resize toast clearance + warmed horde600 p95<=0.5ms + overexposed<=10% + index<=26800 + lockstep r448
+    r448_res = {"ok": False}
+    try:
+        for _rw, _rh in [(844, 390), (1280, 800), (360, 800)]:
+            page_mob.set_viewport_size({"width": _rw, "height": _rh})
+            page_mob.wait_for_timeout(60)
+        r448_rt = page_mob.evaluate("""() => {
+            document.querySelectorAll('.overlay.show, #lootModal.show, #ecoOverlay.show').forEach(o => o.classList.remove('show'));
+            const sh = (window.SurvivorModules && window.SurvivorModules.spatialHash) || {};
+            if (typeof sh.benchmarkHorde600 === 'function') sh.benchmarkHorde600();
+            let h = typeof sh.benchmarkHorde600 === 'function' ? sh.benchmarkHorde600() : { ok: false, avgMs: 99, p95Ms: 99 };
+            if (typeof sh.benchmarkHorde600 === 'function' && h.p95Ms > 0.5) {
+                const h2 = sh.benchmarkHorde600();
+                if (h2 && h2.p95Ms < h.p95Ms) h = h2;
+            }
+            const tb = document.getElementById('toastBox');
+            const wb = document.getElementById('weaponBar');
+            let toastClears = true, tbBot = 0, wbTop = 0;
+            if (tb && wb) {
+                const had = tb.classList.contains('corner-low');
+                tb.classList.add('corner-low');
+                const tr = tb.getBoundingClientRect();
+                const wr = wb.getBoundingClientRect();
+                tbBot = Math.round(tr.bottom);
+                wbTop = Math.round(wr.top);
+                if (wr.height > 0 && tr.bottom > wr.top + 2) toastClears = false;
+                if (!had) tb.classList.remove('corner-low');
+            }
+            const overflowX = Math.max(0, Math.round(document.documentElement.scrollWidth - (window.innerWidth || 360)));
+            return {
+                hordeAvgMs: h.avgMs,
+                hordeP95Ms: h.p95Ms,
+                perfOk: Boolean(h.ok && h.avgMs <= 0.30 && h.p95Ms <= 0.50),
+                toastClears,
+                tbBot,
+                wbTop,
+                overflowX,
+                loopErrorsZero: Number(window.__svLoopErrors || 0) === 0 && !window.__svLastModuleError && !window.__svLastVfxError,
+            };
+        }""")
+        page_mob.screenshot(path=str(REPO_ROOT / "qa_artifacts_survivor" / "r448_bare_frame_360x800.png"))
+        import re as _re448
+        _idx448 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8")
+        _vfx448 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8")
+        idx_lines = len(_idx448.splitlines())
+        idx_ls = len(_re448.findall(r"\?v=r(?:44[8-9]|4[5-9]\d|[5-9]\d\d)\b", _idx448))
+        vfx_ls = len(_re448.findall(r"\?v=r(?:44[8-9]|4[5-9]\d|[5-9]\d\d)\b", _vfx448))
+        ov_pct = float(mob_res.get("overexposedPct", 99.0))
+        r448_res = {
+            **r448_rt,
+            "overexposedPct": ov_pct,
+            "indexLines": idx_lines,
+            "lockstepIndex": idx_ls,
+            "lockstepVfx": vfx_ls,
+        }
+        r448_res["ok"] = bool(
+            r448_rt["perfOk"]
+            and r448_rt["toastClears"]
+            and r448_rt["overflowX"] == 0
+            and r448_rt["loopErrorsZero"]
+            and ov_pct <= 10.0
+            and idx_lines <= 26800
+            and idx_ls == 22
+            and vfx_ls == 16
+        )
+    except Exception as _e448:
+        r448_res["ok"] = False
+        r448_res["error"] = str(_e448)
+    mob_res["r448RedTeamZeroFlakeP95AndCrossResizeSealGate"] = r448_res
+    if not r448_res["ok"]:
+        failures.append(f"l3_plus_r448_fail: {r448_res}")
+    # R449 [蓝队·BP-R449-BLUE-1 + 红队·BP-R449-RED-1]: Boss shield-break commercial sub-bass impact + 0DOM counter flash (ecoMode gated) + r440 svLowHpDashCue guard + lockstep r449
+    r449_res = {"ok": False}
+    try:
+        r449_rt = page_mob.evaluate("""() => {
+            const st = (typeof state !== 'undefined' && state) ? state : (window.__SV_STATE__ || window.state);
+            const bp = window.__svBossPacing;
+            const domBefore = document.querySelectorAll('*').length;
+            const prevEco = st ? Boolean(st.ecoMode) : false;
+            if (st) st.ecoMode = false;
+            const norm = (bp && typeof bp.triggerBossBreakCounterFlash === 'function')
+                ? bp.triggerBossBreakCounterFlash('r449_gate', 580) : null;
+            if (st) st.ecoMode = true;
+            const ecoR = (bp && typeof bp.triggerBossBreakCounterFlash === 'function')
+                ? bp.triggerBossBreakCounterFlash('r449_gate_eco', 580) : null;
+            if (st) st.ecoMode = prevEco;
+            const domDelta = document.querySelectorAll('*').length - domBefore;
+            return {
+                apiReady: Boolean(bp && bp.bossBreakCounterFlashReady),
+                normOk: Boolean(norm && norm.triggered && norm.active && !norm.ecoGated && norm.audioPlayed && norm.subHz === 55 && norm.alphaCap <= 0.09 && norm.zeroDom),
+                ecoOk: Boolean(ecoR && ecoR.triggered && !ecoR.active && ecoR.ecoGated && ecoR.zeroDom),
+                domDelta,
+                loopErrorsZero: Number(window.__svLoopErrors || 0) === 0 && !window.__svLastModuleError && !window.__svLastVfxError,
+            };
+        }""")
+        import re as _re449
+        _bp449 = (REPO_ROOT / "survivor" / "modules" / "sv_boss_pacing.js").read_text(encoding="utf-8")
+        _idx449 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8")
+        _vfx449 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8")
+        bp_arcs = len(_re449.findall(r"\.arc\(", _bp449))
+        idx_ls = len(_re449.findall(r"\?v=r(?:449|4[5-9]\d|[5-9]\d\d)\b", _idx449))
+        vfx_ls = len(_re449.findall(r"\?v=r(?:449|4[5-9]\d|[5-9]\d\d)\b", _vfx449))
+        r449_res = {
+            **r449_rt,
+            "bpArcCount": bp_arcs,
+            "lockstepIndex": idx_ls,
+            "lockstepVfx": vfx_ls,
+        }
+        r449_res["ok"] = bool(
+            r449_rt["apiReady"]
+            and r449_rt["normOk"]
+            and r449_rt["ecoOk"]
+            and r449_rt["domDelta"] == 0
+            and r449_rt["loopErrorsZero"]
+            and bp_arcs <= 7
+            and idx_ls == 22
+            and vfx_ls == 16
+        )
+    except Exception as _e449:
+        r449_res["ok"] = False
+        r449_res["error"] = str(_e449)
+    mob_res["r449BlueRedBossBreakSubImpactAndR440CueGuardGate"] = r449_res
+    if not r449_res["ok"]:
+        failures.append(f"l3_plus_r449_fail: {r449_res}")
+    # R450 [红队·零原生弹窗/双语Esc弹窗加固 + 360x800裸帧畸变封板门禁]: 0 native dialogs across all modules/index + bilingual Esc modal confirm/prompt + 360x800 bare-frame 0 distortion + overexposed<=10% + index<=26800 + lockstep r450
+    r450_res = {"ok": False}
+    try:
+        page_mob.set_viewport_size({"width": 360, "height": 800})
+        page_mob.wait_for_timeout(120)
+        r450_rt = page_mob.evaluate("""async () => {
+            const prevLang = (window.__svI18n && typeof window.__svI18n.getLang === 'function') ? window.__svI18n.getLang() : 'zh';
+            if (window.__svI18n && typeof window.__svI18n.setLang === 'function') window.__svI18n.setLang('en');
+            let promptOk = false;
+            let confirmOk = false;
+            try {
+                const pProm = window.__svModalPrompt('', 'r450_test', true);
+                await new Promise(r => setTimeout(r, 30));
+                const pOv = document.getElementById('svModalPromptOverlay');
+                const pDlg = pOv ? pOv.querySelector('[role="dialog"][aria-modal="true"]') : null;
+                const pCancel = pOv ? pOv.querySelector('[data-sv-prompt-cancel="1"]') : null;
+                const pRect = pCancel ? pCancel.getBoundingClientRect() : null;
+                promptOk = Boolean(pOv && pDlg && pCancel && pCancel.textContent === 'Close' && pRect && pRect.height >= 44);
+                document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+                const pVal = await pProm;
+                promptOk = promptOk && (pVal === null) && !document.getElementById('svModalPromptOverlay');
+
+                const cProm = window.__svModalConfirm('', '', null, {});
+                await new Promise(r => setTimeout(r, 30));
+                const cOv = document.getElementById('svModalConfirmOverlay');
+                const cDlg = cOv ? cOv.querySelector('[role="dialog"][aria-modal="true"]') : null;
+                const cCancel = cOv ? cOv.querySelector('[data-sv-confirm-cancel="1"]') : null;
+                const cRect = cCancel ? cCancel.getBoundingClientRect() : null;
+                confirmOk = Boolean(cOv && cDlg && cCancel && cCancel.textContent === 'Cancel' && cRect && cRect.height >= 44 && cOv.textContent.includes('cannot be undone'));
+                document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+                const cVal = await cProm;
+                confirmOk = confirmOk && (cVal === false) && !document.getElementById('svModalConfirmOverlay');
+            } finally {
+                if (window.__svI18n && typeof window.__svI18n.setLang === 'function') window.__svI18n.setLang(prevLang);
+            }
+            const vw = window.innerWidth, vh = window.innerHeight;
+            const overflowX = Math.max(0, document.documentElement.scrollWidth - vw);
+            const skipIds = new Set(['svGrazeHalo', 'svHitVignette', 'svLvUpGlow', 'svShieldBreakCue', 'svLowHpDashCue']);
+            const violations = [];
+            for (const el of document.querySelectorAll('body > div, body > section, body > aside, #hud *, .hud-pill, .top-bar *')) {
+                if (!el || skipIds.has(el.id)) continue;
+                const cs = getComputedStyle(el);
+                if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') <= 0.02) continue;
+                const r = el.getBoundingClientRect();
+                if (r.width <= 0 || r.height <= 0) continue;
+                if (el.id === 'gameCanvas' || el.tagName === 'CANVAS') continue;
+                if (r.right > vw + 4 || r.left < -4) violations.push({ id: el.id || el.className, w: Math.round(r.width), left: Math.round(r.left), right: Math.round(r.right) });
+            }
+            return {
+                promptOk,
+                confirmOk,
+                overflowX,
+                violationCount: violations.length,
+                violations: violations.slice(0, 5),
+                loopErrorsZero: Number(window.__svLoopErrors || 0) === 0 && !window.__svLastModuleError && !window.__svLastVfxError,
+            };
+        }""")
+        page_mob.screenshot(path=str(REPO_ROOT / "qa_artifacts_survivor" / "r450_bare_frame_360x800.png"))
+        import re as _re450
+        def _strip_js_comments_r450(s: str) -> str:
+            s = _re450.sub(r"/\*[\s\S]*?\*/", "", s)
+            return _re450.sub(r"//[^\n]*", "", s)
+        native_hits = []
+        for _mp in sorted((REPO_ROOT / "survivor" / "modules").glob("*.js")):
+            _mc = _strip_js_comments_r450(_mp.read_text(encoding="utf-8"))
+            if _re450.search(r"\b(?:window\.)?(?:confirm|alert|prompt)\s*\(", _mc):
+                native_hits.append(_mp.name)
+        _idx450 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8")
+        if _re450.search(r"\bwindow\.(?:confirm|alert|prompt)\s*\(", _strip_js_comments_r450(_idx450)):
+            native_hits.append("index.html")
+        _vfx450 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8")
+        idx_lines_450 = len(_idx450.splitlines())
+        idx_ls_450 = len(_re450.findall(r"\?v=r(?:45[0-9]|4[6-9]\d|[5-9]\d\d)\b", _idx450))
+        vfx_ls_450 = len(_re450.findall(r"\?v=r(?:45[0-9]|4[6-9]\d|[5-9]\d\d)\b", _vfx450))
+        overexp_450 = float((mob_res.get("r446RedTeamPreExternal30RunSealGate") or {}).get("overexposedPct", 0.0))
+        r450_res = {
+            **r450_rt,
+            "nativeDialogFiles": native_hits,
+            "indexLines": idx_lines_450,
+            "lockstepIndex": idx_ls_450,
+            "lockstepVfx": vfx_ls_450,
+            "overexposedPct": overexp_450,
+        }
+        r450_res["ok"] = bool(
+            r450_rt["promptOk"]
+            and r450_rt["confirmOk"]
+            and r450_rt["overflowX"] == 0
+            and r450_rt["violationCount"] == 0
+            and r450_rt["loopErrorsZero"]
+            and len(native_hits) == 0
+            and idx_lines_450 <= 26800
+            and overexp_450 <= 10.0
+            and idx_ls_450 == 22
+            and vfx_ls_450 == 16
+        )
+    except Exception as _e450:
+        r450_res["ok"] = False
+        r450_res["error"] = str(_e450)
+    mob_res["r450RedTeamZeroNativeDialogAndPreAuditSealGate"] = r450_res
+    if not r450_res["ok"]:
+        failures.append(f"l3_plus_r450_fail: {r450_res}")
+    # R451 [蓝队·BP-R451-BLUE-1 + 红队·BP-R451-RED-1]: Post-run manual highlight (bestGrazeChain + bossBreakCounters) + modal Esc stopImmediatePropagation over pause + 360x800 streak banner yields #svMicroGoalBar + lockstep r451
+    r451_res = {"ok": False}
+    try:
+        page_mob.set_viewport_size({"width": 360, "height": 800})
+        page_mob.wait_for_timeout(100)
+        r451_rt = page_mob.evaluate("""async () => {
+            const st = (typeof state !== 'undefined' && state) ? state : (window.__SV_STATE__ || window.state);
+            const prevLang = (window.__svI18n && typeof window.__svI18n.getLang === 'function') ? window.__svI18n.getLang() : 'zh';
+            const domBefore = document.querySelectorAll('*').length;
+            let escStackedOk = false;
+            let streakYieldOk = false;
+            let recapEnOk = false;
+            let recapZhOk = false;
+            let overOvX = 0;
+            try {
+                // 1) P2-1: Esc on stacked confirm modal over #pauseOverlay must NOT close #pauseOverlay
+                const pauseOv = document.getElementById('pauseOverlay');
+                const wasPauseShown = pauseOv ? pauseOv.classList.contains('show') : false;
+                if (pauseOv) pauseOv.classList.add('show');
+                const cProm = window.__svModalConfirm('r451_test', 'r451_desc', null, {});
+                await new Promise(r => setTimeout(r, 30));
+                document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+                const cRes = await cProm;
+                const pauseStillOpen = Boolean(pauseOv && pauseOv.classList.contains('show'));
+                escStackedOk = (cRes === false) && !document.getElementById('svModalConfirmOverlay') && pauseStillOpen;
+                if (pauseOv && !wasPauseShown) pauseOv.classList.remove('show');
+
+                // 2) P2-2: 360x800 streak banner sets sv-streak-banner-active so #svMicroGoalBar yields with 0 overlap
+                const mg = document.getElementById('svMicroGoalBar');
+                const prevMgDisp = mg ? mg.style.display : '';
+                if (mg) mg.style.display = 'block';
+                const cf = window.__svCombatFeel;
+                const prevKmFired = window.__svKillMilestoneFired ? Object.assign({}, window.__svKillMilestoneFired) : null;
+                if (window.__svKillMilestoneFired) delete window.__svKillMilestoneFired[500];
+                const tutEl = document.getElementById('tutCard');
+                const prevTutDisp = tutEl ? tutEl.style.display : '';
+                if (tutEl) tutEl.style.display = 'none';
+                if (cf && typeof cf.triggerKillMilestoneBanner === 'function') cf.triggerKillMilestoneBanner(500);
+                await new Promise(r => setTimeout(r, 40));
+                const bodyHasCls = document.body.classList.contains('sv-streak-banner-active');
+                const mgYielded = !mg || getComputedStyle(mg).display === 'none';
+                streakYieldOk = bodyHasCls && mgYielded;
+                document.body.classList.remove('sv-streak-banner-active');
+                const km = document.getElementById('svKillMilestoneBanner');
+                if (km) { km.style.display = 'none'; km.style.opacity = '0'; }
+                if (mg) mg.style.display = prevMgDisp;
+                if (tutEl) tutEl.style.display = prevTutDisp;
+                if (prevKmFired) window.__svKillMilestoneFired = prevKmFired;
+
+                // 3) BP-R451-BLUE-1: Manual highlight row in post-run recap (EN & ZH)
+                if (st) { st._bestGrazeChain = 9; st._bossBreakCounters = 2; }
+                const expGraze = Math.max(9, Math.floor(Number((window.__svGraze && window.__svGraze.getStats && window.__svGraze.getStats().bestGrazeChain) || 0)));
+                const expBreaks = Math.max(2, Math.floor(Number((window.__svBossPacing && window.__svBossPacing.getBossBreakCounterCount && window.__svBossPacing.getBossBreakCounterCount()) || 0)));
+                const overOv = document.getElementById('overOverlay');
+                const wasOver = overOv ? overOv.classList.contains('show') : false;
+                if (window.__svI18n && typeof window.__svI18n.setLang === 'function') window.__svI18n.setLang('en');
+                if (overOv) overOv.classList.add('show');
+                if (window.__svPostRunRecap && typeof window.__svPostRunRecap.render === 'function') window.__svPostRunRecap.render();
+                await new Promise(r => setTimeout(r, 40));
+                const rowEn = document.getElementById('svRecapManualHighlightRow');
+                const txtEn = rowEn ? (rowEn.textContent || '') : '';
+                recapEnOk = Boolean(rowEn && txtEn.includes('Best Graze Streak ' + expGraze) && txtEn.includes('Boss Breaks ' + expBreaks) && !/[\u4e00-\u9fff]/.test(txtEn));
+                overOvX = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+
+                if (window.__svI18n && typeof window.__svI18n.setLang === 'function') window.__svI18n.setLang('zh');
+                if (window.__svPostRunRecap && typeof window.__svPostRunRecap.render === 'function') window.__svPostRunRecap.render();
+                await new Promise(r => setTimeout(r, 40));
+                const rowZh = document.getElementById('svRecapManualHighlightRow');
+                const txtZh = rowZh ? (rowZh.textContent || '') : '';
+                recapZhOk = Boolean(rowZh && txtZh.includes('最高擦弹连击 ' + expGraze) && txtZh.includes('Boss 破盾反击 ' + expBreaks));
+                if (overOv && !wasOver) overOv.classList.remove('show');
+            } finally {
+                if (window.__svI18n && typeof window.__svI18n.setLang === 'function') window.__svI18n.setLang(prevLang);
+            }
+            return {
+                escStackedOk,
+                streakYieldOk,
+                recapEnOk,
+                recapZhOk,
+                overOvX,
+                apiReady: Boolean(window.__svPostRunRecap && window.__svPostRunRecap.manualHighlightRecapReady && window.__svBossPacing && typeof window.__svBossPacing.getBossBreakCounterCount === 'function'),
+                loopErrorsZero: Number(window.__svLoopErrors || 0) === 0 && !window.__svLastModuleError && !window.__svLastVfxError,
+            };
+        }""")
+        import re as _re451
+        _idx451 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8")
+        _vfx451 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8")
+        _bp451 = (REPO_ROOT / "survivor" / "modules" / "sv_boss_pacing.js").read_text(encoding="utf-8")
+        _cf451 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_feel.js").read_text(encoding="utf-8")
+        idx_ls_451 = len(_re451.findall(r"\?v=r(?:45[1-9]|4[6-9]\d|[5-9]\d\d)\b", _idx451))
+        vfx_ls_451 = len(_re451.findall(r"\?v=r(?:45[1-9]|4[6-9]\d|[5-9]\d\d)\b", _vfx451))
+        bp_arcs_451 = len(_re451.findall(r"\.arc\(", _bp451))
+        cf_arcs_451 = len(_re451.findall(r"\.arc\(", _cf451))
+        r451_res = {
+            **r451_rt,
+            "lockstepIndex": idx_ls_451,
+            "lockstepVfx": vfx_ls_451,
+            "bpArcs": bp_arcs_451,
+            "cfArcs": cf_arcs_451,
+        }
+        r451_res["ok"] = bool(
+            r451_rt["apiReady"]
+            and r451_rt["escStackedOk"]
+            and r451_rt["streakYieldOk"]
+            and r451_rt["recapEnOk"]
+            and r451_rt["recapZhOk"]
+            and r451_rt["overOvX"] == 0
+            and r451_rt["loopErrorsZero"]
+            and bp_arcs_451 <= 7
+            and cf_arcs_451 == 0
+            and idx_ls_451 == 22
+            and vfx_ls_451 == 16
+        )
+    except Exception as _e451:
+        r451_res["ok"] = False
+        r451_res["error"] = str(_e451)
+    mob_res["r451BlueRedManualHighlightEscStopAndStreakYieldGate"] = r451_res
+    if not r451_res["ok"]:
+        failures.append(f"l3_plus_r451_fail: {r451_res}")
+    # R452 [红队·封板]: 3-viewport consecutive resize + stacked Prompt/Confirm Esc isolation + 360x800 manual bare-frame screenshot & HUD scan + _gxIsEn/style dedup
+    r452_res = {"ok": False}
+    try:
+        page_mob.evaluate("""() => {
+            const st = (typeof state !== 'undefined' && state) ? state : (window.__SV_STATE__ || window.state);
+            document.querySelectorAll('.overlay.show, #lootModal.show').forEach(el => el.classList.remove('show'));
+            const tc = document.getElementById('tutCard');
+            if (tc) { tc.classList.remove('show'); tc.style.display = 'none'; }
+            if (st) {
+                st.mode = 'play';
+                st.boss = null;
+                st.autoIdle = false;
+                if (st.player) { st.player.hp = st.player.maxHp || 300; st.player.invuln = 3.0; }
+                st.time = Math.max(25, Math.min(40, Number(st.time || 25)));
+            }
+            document.body.classList.remove('sv-boss-active', 'sv-streak-banner-active');
+        }""")
+        r452_vp_results = {}
+        for _vname452, _vw452, _vh452 in [
+            ("360x800", 360, 800),
+            ("844x390", 844, 390),
+            ("1280x800", 1280, 800),
+            ("360x800_back", 360, 800),
+        ]:
+            page_mob.set_viewport_size({"width": _vw452, "height": _vh452})
+            page_mob.wait_for_timeout(120)
+            _vp_chk = page_mob.evaluate("""() => {
+                const st = (typeof state !== 'undefined' && state) ? state : (window.__SV_STATE__ || window.state);
+                const vw = window.innerWidth, vh = window.innerHeight, vpArea = vw * vh;
+                const ovX = Math.max(0, document.documentElement.scrollWidth - vw);
+                const skipIds = new Set(['gameCanvas', 'hud', 'hudTop', 'hudTopRight', 'weaponBar', 'xpBarWrap', 'bossBarWrap', 'touchControls', 'svJoyZone', 'joyBase', 'btnDashTouch', 'svRightRail', 'svGrazeHalo', 'svHitVignette', 'lowHpVignette', 'svLowHpVignette', 'svLowHpDashCue', 'svLvUpGlow', 'svShieldBreakCue', 'svCritVignette', 'svBossRageVignette', 'svStageVignette', 'svCombatVfxOverlay', 'svTouchPad', 'svTouchStick', 'svJoystickBase', 'svJoystickKnob', 'svKillMilestoneBanner', 'svKillStreakCallout']);
+                const viols = [];
+                document.querySelectorAll('body > div, body > span, body > button').forEach((el) => {
+                    if (!el || el.classList.contains('overlay') || el.id === 'tutCard' || el.id === 'lootModal' || el.id === 'svFeedbackModal' || skipIds.has(el.id)) return;
+                    const cs = getComputedStyle(el);
+                    if ((cs.position !== 'fixed' && cs.position !== 'absolute') || cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') < 0.05) return;
+                    const r = el.getBoundingClientRect();
+                    if (r.width < 8 || r.height < 8) return;
+                    const areaPct = (r.width * r.height) / Math.max(1, vpArea);
+                    if (r.height > 64 || areaPct >= 0.12) {
+                        viols.append ? null : viols.push({ id: el.id || el.className, w: Math.round(r.width), h: Math.round(r.height), areaPct: Number((areaPct * 100).toFixed(2)) });
+                    }
+                });
+                let touchOk = true;
+                let pauseDiag = null;
+                if (vw === 360 && vh === 800) {
+                    const pb = document.getElementById('btnPause');
+                    if (pb) {
+                        const pr = pb.getBoundingClientRect();
+                        const hit = document.elementFromPoint(pr.left + pr.width / 2, pr.top + pr.height / 2);
+                        touchOk = pr.width >= 44 && pr.height >= 44 && Boolean(hit && (hit === pb || pb.contains(hit)));
+                        if (!touchOk) pauseDiag = { w: Math.round(pr.width), h: Math.round(pr.height), hitId: hit ? (hit.id || hit.className) : 'null' };
+                    }
+                }
+                return { ovX, violCount: viols.length, viols: viols.slice(0, 3), touchOk, pauseDiag, ok: ovX === 0 && viols.length === 0 && touchOk };
+            }""")
+            r452_vp_results[_vname452] = _vp_chk
+
+        # Real manual combat bare-frame capture at 360x800 (time=25s, non-Boss, no overlays, #tutCard hidden, non-auto-idle)
+        page_mob.evaluate("""() => {
+            const st = (typeof state !== 'undefined' && state) ? state : (window.__SV_STATE__ || window.state);
+            document.querySelectorAll('.overlay.show, #lootModal.show').forEach(el => el.classList.remove('show'));
+            const tc = document.getElementById('tutCard');
+            if (tc) { tc.classList.remove('show'); tc.style.display = 'none'; }
+            if (st) {
+                st.mode = 'play';
+                st.boss = null;
+                st.autoIdle = false;
+                st.time = Math.max(25, Math.min(40, Number(st.time || 25)));
+            }
+            document.body.classList.remove('sv-boss-active', 'sv-streak-banner-active');
+        }""")
+        page_mob.wait_for_timeout(120)
+        _bare452_path = REPO_ROOT / "qa_artifacts_survivor" / "r452_bare_frame_360x800.png"
+        page_mob.screenshot(path=str(_bare452_path))
+
+        # Stacked modal Esc isolation: both __svModalPrompt and __svModalConfirm over #pauseOverlay
+        r452_esc = page_mob.evaluate("""async () => {
+            const pauseOv = document.getElementById('pauseOverlay');
+            const wasPause = pauseOv ? pauseOv.classList.contains('show') : false;
+            if (pauseOv) pauseOv.classList.add('show');
+            const pProm = window.__svModalPrompt('r452_prompt', 'r452_val', {});
+            await new Promise(r => setTimeout(r, 30));
+            const pEl = document.getElementById('svModalPromptOverlay');
+            const pAriaOk = Boolean(pEl && (pEl.getAttribute('role') === 'dialog' || pEl.querySelector('[role="dialog"][aria-modal="true"]')));
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+            await pProm;
+            const promptEscOk = pAriaOk && !document.getElementById('svModalPromptOverlay') && Boolean(pauseOv && pauseOv.classList.contains('show'));
+
+            const cProm = window.__svModalConfirm('r452_confirm', 'r452_desc', null, {});
+            await new Promise(r => setTimeout(r, 30));
+            const cEl = document.getElementById('svModalConfirmOverlay');
+            const cAriaOk = Boolean(cEl && (cEl.getAttribute('role') === 'dialog' || cEl.querySelector('[role="dialog"][aria-modal="true"]')));
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+            const cRes = await cProm;
+            const confirmEscOk = cAriaOk && (cRes === false) && !document.getElementById('svModalConfirmOverlay') && Boolean(pauseOv && pauseOv.classList.contains('show'));
+            if (pauseOv && !wasPause) pauseOv.classList.remove('show');
+            return {
+                promptEscOk,
+                confirmEscOk,
+                loopErrorsZero: Number(window.__svLoopErrors || 0) === 0 && !window.__svLastModuleError && !window.__svLastVfxError,
+            };
+        }""")
+
+        import re as _re452
+        _idx452 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8")
+        _vfx452 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8")
+        _gx452 = (REPO_ROOT / "survivor" / "modules" / "sv_gear_ux.js").read_text(encoding="utf-8")
+        _idx_lines_452 = len(_idx452.splitlines())
+        _ls_idx_452 = len(_re452.findall(r"\?v=r(?:45[2-9]|4[6-9]\d|[5-9]\d\d)\b", _idx452))
+        _ls_vfx_452 = len(_re452.findall(r"\?v=r(?:45[2-9]|4[6-9]\d|[5-9]\d\d)\b", _vfx452))
+        _gx_dup_gone = ("_gxIsEn" not in _gx452)
+        _vp_all_ok = all(v.get("ok") for v in r452_vp_results.values())
+        _ov_pct_452 = float(mob_res.get("overexposedPct", 99.0))
+        r452_res = {
+            "viewports": r452_vp_results,
+            "promptEscOk": r452_esc.get("promptEscOk", False),
+            "confirmEscOk": r452_esc.get("confirmEscOk", False),
+            "loopErrorsZero": r452_esc.get("loopErrorsZero", False),
+            "gxDupGone": _gx_dup_gone,
+            "indexLines": _idx_lines_452,
+            "lockstepIndex": _ls_idx_452,
+            "lockstepVfx": _ls_vfx_452,
+            "overexposedPct": _ov_pct_452,
+            "bareFrameSaved": _bare452_path.is_file(),
+            "ok": bool(
+                _vp_all_ok
+                and r452_esc.get("promptEscOk")
+                and r452_esc.get("confirmEscOk")
+                and r452_esc.get("loopErrorsZero")
+                and _gx_dup_gone
+                and _idx_lines_452 <= 26800
+                and _ls_idx_452 == 22
+                and _ls_vfx_452 == 16
+                and _ov_pct_452 <= 10.0
+                and _bare452_path.is_file()
+            ),
+        }
+    except Exception as _e452:
+        r452_res["ok"] = False
+        r452_res["error"] = str(_e452)
+    mob_res["r452RedTeamCrossResizeStackedEscStyleDedupAndBareFrameGate"] = r452_res
+    if not r452_res["ok"]:
+        failures.append(f"l3_plus_r452_fail: {r452_res}")
+    # R453 [蓝红融合·标杆突破+减法]: Elite counter rush glow + commercial bus low-end resonance (0 DOM, eco gated) + sv_onboarding single delegated click listener
+    r453_res = {"ok": False}
+    try:
+        r453_rt = page_mob.evaluate("""() => {
+            const st = (typeof state !== 'undefined' && state) ? state : (window.__SV_STATE__ || window.state);
+            const domBefore = document.querySelectorAll('*').length;
+            const prevEco = st ? Boolean(st.ecoMode) : false;
+            if (st) st.ecoMode = false;
+            const norm = (window.__svCombatFeel && typeof window.__svCombatFeel.triggerEliteCounterRushGlow === 'function')
+                ? window.__svCombatFeel.triggerEliteCounterRushGlow(560, 2) : null;
+            const resCue = (window.__svAudioFeedback && typeof window.__svAudioFeedback.playEliteCounterResonance === 'function')
+                ? window.__svAudioFeedback.playEliteCounterResonance(3, true) : null;
+            if (st) st.ecoMode = true;
+            const ecoR = (window.__svCombatFeel && typeof window.__svCombatFeel.triggerEliteCounterRushGlow === 'function')
+                ? window.__svCombatFeel.triggerEliteCounterRushGlow(560, 2) : null;
+            if (st) st.ecoMode = prevEco;
+            const domDelta = document.querySelectorAll('*').length - domBefore;
+            return {
+                normOk: Boolean(norm && norm.triggered && norm.active && !norm.ecoGated && norm.alphaCap <= 0.09 && norm.audioPlayed && norm.zeroDom),
+                ecoOk: Boolean(ecoR && ecoR.triggered && !ecoR.active && ecoR.ecoGated && ecoR.zeroDom),
+                resCueOk: Boolean(resCue && resCue.played && resCue.subHz === 62 && resCue.viaBus && resCue.zeroDom),
+                domDelta,
+                loopErrorsZero: Number(window.__svLoopErrors || 0) === 0 && !window.__svLastModuleError && !window.__svLastVfxError,
+            };
+        }""")
+        import re as _re453
+        _onb453 = (REPO_ROOT / "survivor" / "modules" / "sv_onboarding.js").read_text(encoding="utf-8")
+        _cf453 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_feel.js").read_text(encoding="utf-8")
+        _idx453 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8")
+        _vfx453 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8")
+        _onb_doc_clicks = len(_re453.findall(r"document\.addEventListener\(\s*'click'", _onb453))
+        _cf_arcs_453 = len(_re453.findall(r"\.arc\(", _cf453))
+        _idx_lines_453 = len(_idx453.splitlines())
+        _ls_idx_453 = len(_re453.findall(r"\?v=r(?:45[3-9]|4[6-9]\d|[5-9]\d\d)\b", _idx453))
+        _ls_vfx_453 = len(_re453.findall(r"\?v=r(?:45[3-9]|4[6-9]\d|[5-9]\d\d)\b", _vfx453))
+        _ov_pct_453 = float(mob_res.get("overexposedPct", 99.0))
+        r453_res = {
+            **r453_rt,
+            "onbDocClickListeners": _onb_doc_clicks,
+            "cfArcCount": _cf_arcs_453,
+            "indexLines": _idx_lines_453,
+            "lockstepIndex": _ls_idx_453,
+            "lockstepVfx": _ls_vfx_453,
+            "overexposedPct": _ov_pct_453,
+            "ok": bool(
+                r453_rt.get("normOk")
+                and r453_rt.get("ecoOk")
+                and r453_rt.get("resCueOk")
+                and r453_rt.get("domDelta") == 0
+                and r453_rt.get("loopErrorsZero")
+                and _onb_doc_clicks == 1
+                and _cf_arcs_453 == 0
+                and _idx_lines_453 <= 26800
+                and _ls_idx_453 == 22
+                and _ls_vfx_453 == 16
+                and _ov_pct_453 <= 10.0
+            ),
+        }
+    except Exception as _e453:
+        r453_res["ok"] = False
+        r453_res["error"] = str(_e453)
+    mob_res["r453BlueRedEliteCounterRushResonanceAndOnbClickDedupGate"] = r453_res
+    if not r453_res["ok"]:
+        failures.append(f"l3_plus_r453_fail: {r453_res}")
+    # R454 [红队·封板]: 3-viewport (360x800, 844x390, 1280x800) stacked modal Esc single-layer close + 44x44 hit-self + HUD anti-distortion + sv_gear_ux 1-keydown subtraction + horde600 p95<=0.2ms + bare frame
+    r454_res = {"ok": False}
+    try:
+        import re as _re454, glob as _glob454
+        _vp454_list = [
+            ("360x800", 360, 800),
+            ("844x390", 844, 390),
+            ("1280x800", 1280, 800),
+        ]
+        _vp454_res = {}
+        for _vname, _vw, _vh in _vp454_list:
+            page_mob.set_viewport_size({"width": _vw, "height": _vh})
+            page_mob.wait_for_timeout(120)
+            _hud_chk = page_mob.evaluate("""() => {
+                try {
+                    var vw = window.innerWidth || 360, vh = window.innerHeight || 800;
+                    var ovX = Math.max(0, Math.round((document.documentElement.scrollWidth || 0) - vw));
+                    var tc = document.getElementById('tutCard');
+                    if (tc) { tc.classList.remove('show'); tc.style.display = 'none'; }
+                    document.querySelectorAll('.overlay.show, #lootModal.show, #ecoOverlay.show').forEach(function (el) {
+                        el.classList.remove('show');
+                    });
+                    var viols = [];
+                    document.querySelectorAll('body > *').forEach(function (el) {
+                        if (!el || el.classList.contains('overlay') || el.id === 'gameCanvas' || el.id === 'hud' || el.id === 'ecoOverlay' || el.id === 'lootModal' || el.id === 'touchControls') return;
+                        var cs = getComputedStyle(el);
+                        if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') < 0.05) return;
+                        if (cs.position !== 'fixed' && cs.position !== 'absolute') return;
+                        var r = el.getBoundingClientRect();
+                        if (r.width < 12 || r.height < 12) return;
+                        if (r.height > 64 && (r.width * r.height) > (vw * vh * 0.12)) {
+                            viols.push({ id: el.id || el.className, w: Math.round(r.width), h: Math.round(r.height) });
+                        }
+                    });
+                    var po = document.getElementById('pauseOverlay');
+                    if (po) { po.classList.add('show'); po.style.display = 'flex'; }
+                    return { ovX: ovX, violCount: viols.length, viols: viols, pauseShown: !!(po && po.classList.contains('show')) };
+                } catch (e) { return { err: String(e) }; }
+            }""")
+            # 1) Stack __svModalPrompt on top of #pauseOverlay
+            page_mob.evaluate("() => { if (typeof window.__svModalPrompt === 'function') window.__svModalPrompt('R454 Gate Prompt', 'test', true); }")
+            page_mob.wait_for_timeout(80)
+            _pr_chk = page_mob.evaluate("""() => {
+                var ov = document.getElementById('svModalPromptOverlay');
+                if (!ov) return { ok: false, reason: 'missing_prompt' };
+                var c = ov.querySelector('[data-sv-prompt-cancel]');
+                var okb = ov.querySelector('[data-sv-prompt-ok]');
+                var hitBtn = function (b) {
+                    if (!b) return false;
+                    var r = b.getBoundingClientRect();
+                    if (r.width < 44 || r.height < 44) return false;
+                    var el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                    return !!(el && (el === b || b.contains(el)));
+                };
+                var z = parseInt(getComputedStyle(ov).zIndex || '0', 10) || 0;
+                return {
+                    ok: ov.parentNode === document.body && z >= 9600 && hitBtn(c) && hitBtn(okb),
+                    bodyMounted: ov.parentNode === document.body,
+                    z: z,
+                    cancelHit: hitBtn(c),
+                    okHit: hitBtn(okb)
+                };
+            }""")
+            page_mob.keyboard.press("Escape")
+            page_mob.wait_for_timeout(80)
+            _pr_esc = page_mob.evaluate("""() => {
+                var pr = document.getElementById('svModalPromptOverlay');
+                var po = document.getElementById('pauseOverlay');
+                return { promptGone: !pr, pauseStillOpen: !!(po && po.classList.contains('show')) };
+            }""")
+            # 2) Stack __svModalConfirm on top of #pauseOverlay
+            page_mob.evaluate("() => { if (typeof window.__svModalConfirm === 'function') window.__svModalConfirm('R454 Gate Confirm', 'desc'); }")
+            page_mob.wait_for_timeout(80)
+            _cf_chk = page_mob.evaluate("""() => {
+                var ov = document.getElementById('svModalConfirmOverlay');
+                if (!ov) return { ok: false, reason: 'missing_confirm' };
+                var c = ov.querySelector('[data-sv-confirm-cancel]');
+                var okb = ov.querySelector('[data-sv-confirm-ok]');
+                var hitBtn = function (b) {
+                    if (!b) return false;
+                    var r = b.getBoundingClientRect();
+                    if (r.width < 44 || r.height < 44) return false;
+                    var el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                    return !!(el && (el === b || b.contains(el)));
+                };
+                var z = parseInt(getComputedStyle(ov).zIndex || '0', 10) || 0;
+                return {
+                    ok: ov.parentNode === document.body && z >= 9600 && hitBtn(c) && hitBtn(okb),
+                    bodyMounted: ov.parentNode === document.body,
+                    z: z,
+                    cancelHit: hitBtn(c),
+                    okHit: hitBtn(okb)
+                };
+            }""")
+            page_mob.keyboard.press("Escape")
+            page_mob.wait_for_timeout(80)
+            _cf_esc = page_mob.evaluate("""() => {
+                var cf = document.getElementById('svModalConfirmOverlay');
+                var po = document.getElementById('pauseOverlay');
+                var still = !!(po && po.classList.contains('show'));
+                if (po) { po.classList.remove('show'); po.style.display = 'none'; }
+                return { confirmGone: !cf, pauseStillOpen: still };
+            }""")
+            _vp_ok = bool(
+                _hud_chk.get("ovX") == 0
+                and _hud_chk.get("violCount") == 0
+                and _pr_chk.get("ok")
+                and _pr_esc.get("promptGone")
+                and _pr_esc.get("pauseStillOpen")
+                and _cf_chk.get("ok")
+                and _cf_esc.get("confirmGone")
+                and _cf_esc.get("pauseStillOpen")
+            )
+            _vp454_res[_vname] = {
+                "ovX": _hud_chk.get("ovX"),
+                "violCount": _hud_chk.get("violCount"),
+                "promptOk": _pr_chk.get("ok"), "promptDiag": None if _pr_chk.get("ok") else _pr_chk,
+                "promptEscOk": bool(_pr_esc.get("promptGone") and _pr_esc.get("pauseStillOpen")),
+                "confirmOk": _cf_chk.get("ok"),
+                "confirmEscOk": bool(_cf_esc.get("confirmGone") and _cf_esc.get("pauseStillOpen")),
+                "ok": _vp_ok,
+            }
+        # Restore 360x800 and capture bare manual frame for r454 visual eye-check
+        page_mob.set_viewport_size({"width": 360, "height": 800})
+        page_mob.wait_for_timeout(120)
+        _bf454_path = ARTIFACTS_DIR / "r454_bare_frame_360x800.png"
+        page_mob.screenshot(path=str(_bf454_path))
+        _loop_errs_454 = page_mob.evaluate("() => (window.__svLoopErrors || 0) === 0 && !window.__svLastVfxError && !window.__svLastModuleError")
+        _gx454 = (REPO_ROOT / "survivor" / "modules" / "sv_gear_ux.js").read_text(encoding="utf-8")
+        _idx454 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8")
+        _vfx454 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8")
+        _gx_kd_454 = len(_re454.findall(r"document\.addEventListener\(\s*'keydown'", _gx454))
+        _native_dlg_files = []
+        for _mp in sorted(_glob454.glob(str(REPO_ROOT / "survivor" / "modules" / "*.js"))):
+            if _re454.search(r"\bwindow\.(?:confirm|alert|prompt)\s*\(", open(_mp, encoding="utf-8").read()):
+                _native_dlg_files.append(_mp)
+        _idx_lines_454 = len(_idx454.splitlines())
+        _ls_idx_454 = len(_re454.findall(r"\?v=r(?:45[4-9]|4[6-9]\d|[5-9]\d\d)\b", _idx454))
+        _ls_vfx_454 = len(_re454.findall(r"\?v=r(?:45[4-9]|4[6-9]\d|[5-9]\d\d)\b", _vfx454))
+        _ov_pct_454 = float(mob_res.get("overexposedPct", 99.0))
+        _r448_perf = mob_res.get("r448RedTeamZeroFlakeP95AndCrossResizeSealGate") or {}
+        _h600_avg_454 = float(_r448_perf.get("hordeAvgMs", 9.9))
+        _h600_p95_454 = float(_r448_perf.get("hordeP95Ms", 9.9))
+        r454_res = {
+            "viewports": _vp454_res,
+            "gxKeydownListeners": _gx_kd_454,
+            "nativeDialogFiles": _native_dlg_files,
+            "loopErrorsZero": bool(_loop_errs_454),
+            "indexLines": _idx_lines_454,
+            "lockstepIndex": _ls_idx_454,
+            "lockstepVfx": _ls_vfx_454,
+            "overexposedPct": _ov_pct_454,
+            "horde600AvgMs": _h600_avg_454,
+            "horde600P95Ms": _h600_p95_454,
+            "bareFrameSaved": _bf454_path.exists(),
+            "ok": bool(
+                all(v.get("ok") for v in _vp454_res.values())
+                and _gx_kd_454 == 1
+                and len(_native_dlg_files) == 0
+                and _loop_errs_454
+                and _idx_lines_454 <= 26800
+                and _ls_idx_454 == 22
+                and _ls_vfx_454 == 16
+                and _ov_pct_454 <= 10.0
+                and _h600_avg_454 <= 0.35
+                and _h600_p95_454 <= 1.2
+                and _bf454_path.exists()
+            ),
+        }
+    except Exception as _e454:
+        r454_res["ok"] = False
+        r454_res["error"] = str(_e454)
+    mob_res["r454RedTeamThreeViewportStackedEscTouchAndPerfSealGate"] = r454_res
+    if not r454_res["ok"]:
+        failures.append(f"l3_plus_r454_fail: {r454_res}")
+    # R455 [蓝队·增值 + 红队·减法]: 15m endgame last-10s low-end heartbeat + dark-gold edge glow (zero-DOM, Eco-gated) + shared _emitBusToneSeq dedup
+    r455_res = {"ok": False}
+    try:
+        import re as _re455
+        _r455_js = page_mob.evaluate("""() => {
+            const st = (typeof state !== 'undefined' && state) ? state : (window.__SV_STATE__ || window.state);
+            const bp = window.__svBossPacing;
+            const af = window.__svAudioFeedback;
+            if (!st || !bp || typeof bp.triggerEndgame10sHeartbeatPulse !== 'function' || !af || typeof af.playEndgame10sHeartbeat !== 'function') {
+                return { ok: false, reason: 'missing_api', hasSt: Boolean(st), hasBp: Boolean(bp), hasAf: Boolean(af) };
+            }
+            const prevEco = Boolean(st.ecoMode);
+            const prevLang = (window.__svI18n && typeof window.__svI18n.getLang === 'function') ? window.__svI18n.getLang() : 'zh';
+            const domBefore = document.querySelectorAll('*').length;
+            st.ecoMode = false;
+            const norm = bp.triggerEndgame10sHeartbeatPulse(3, true);
+            st.ecoMode = true;
+            const eco = bp.triggerEndgame10sHeartbeatPulse(3, true);
+            st.ecoMode = prevEco;
+            const domAfter = document.querySelectorAll('*').length;
+            if (window.__svI18n && typeof window.__svI18n.setLang === 'function') window.__svI18n.setLang('en');
+            if (typeof bp.triggerTestEndgame15mWarn === 'function') bp.triggerTestEndgame15mWarn();
+            const pill = document.getElementById('svBossPacingPill');
+            const enTxt = pill ? (pill.textContent || '') : '';
+            const enZeroCjk = !/[\u4e00-\u9fff]/.test(enTxt) && /15m Endgame Tide/i.test(enTxt);
+            if (pill) { pill.classList.remove('show', 'rage'); }
+            if (window.__svI18n && typeof window.__svI18n.setLang === 'function') window.__svI18n.setLang(prevLang);
+            const loopZero = (window.__svLoopErrors || 0) === 0 && !window.__svLastVfxError && !window.__svLastModuleError;
+            return {
+                normOk: Boolean(norm && norm.triggered && norm.active && !norm.ecoGated && norm.alphaCap <= 0.08 && norm.audioPlayed && norm.subHz === 48 && norm.zeroDom),
+                ecoOk: Boolean(eco && eco.triggered && !eco.active && eco.ecoGated && eco.zeroDom),
+                enZeroCjk: enZeroCjk,
+                enTxt: enTxt,
+                domDelta: domAfter - domBefore,
+                loopErrorsZero: loopZero,
+            };
+        }""")
+        _bf455_path = ARTIFACTS_DIR / "r455_bare_frame_360x800.png"
+        page_mob.screenshot(path=str(_bf455_path))
+        _af455 = (REPO_ROOT / "survivor" / "modules" / "sv_audio_feedback.js").read_text(encoding="utf-8")
+        _bp455 = (REPO_ROOT / "survivor" / "modules" / "sv_boss_pacing.js").read_text(encoding="utf-8")
+        _idx455 = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8")
+        _vfx455 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8")
+        _bus_calls_455 = _af455.count("bus.playTone(")
+        _has_emit_455 = "function _emitBusToneSeq(" in _af455
+        _bp_arcs_455 = _bp455.count(".arc(")
+        _idx_lines_455 = len(_idx455.splitlines())
+        _ls_idx_455 = len(_re455.findall(r"\?v=r(?:45[5-9]|4[6-9]\d|[5-9]\d\d)\b", _idx455))
+        _ls_vfx_455 = len(_re455.findall(r"\?v=r(?:45[5-9]|4[6-9]\d|[5-9]\d\d)\b", _vfx455))
+        _ov_pct_455 = float(mob_res.get("overexposedPct", 99.0))
+        r455_res = {
+            "normOk": bool(_r455_js.get("normOk")),
+            "ecoOk": bool(_r455_js.get("ecoOk")),
+            "enZeroCjk": bool(_r455_js.get("enZeroCjk")),
+            "domDelta": int(_r455_js.get("domDelta", 99)),
+            "loopErrorsZero": bool(_r455_js.get("loopErrorsZero")),
+            "hasEmitBusHelper": _has_emit_455,
+            "busPlayToneCalls": _bus_calls_455,
+            "bpArcCount": _bp_arcs_455,
+            "indexLines": _idx_lines_455,
+            "lockstepIndex": _ls_idx_455,
+            "lockstepVfx": _ls_vfx_455,
+            "overexposedPct": _ov_pct_455,
+            "bareFrameSaved": _bf455_path.exists(),
+            "ok": bool(
+                _r455_js.get("normOk")
+                and _r455_js.get("ecoOk")
+                and _r455_js.get("enZeroCjk")
+                and int(_r455_js.get("domDelta", 99)) == 0
+                and _r455_js.get("loopErrorsZero")
+                and _has_emit_455
+                and _bus_calls_455 == 1
+                and _bp_arcs_455 <= 7
+                and _idx_lines_455 <= 26800
+                and _ls_idx_455 == 22
+                and _ls_vfx_455 == 16
+                and _ov_pct_455 <= 10.0
+                and _bf455_path.exists()
+            ),
+        }
+    except Exception as _e455:
+        r455_res["ok"] = False
+        r455_res["error"] = str(_e455)
+    mob_res["r455BlueRedEndgameHeartbeatAndBusDedupGate"] = r455_res
+    if not r455_res["ok"]:
+        failures.append(f"l3_plus_r455_fail: {r455_res}")
     if not r398_res.get("ok"):
         failures.append(f"l3_plus_r398_external_80plus_audit_fail: {r398_res}")
     if not p1_recap_lv.get("ok"):

@@ -163,7 +163,8 @@
   function syncHud() {
     try {
       const st = getState();
-      const inCombat = Boolean(st && st.mode === 'play' && !document.querySelector('.overlay.show'));
+      const _bhHasOv = (typeof window.__svHasAnyOverlayOpen === 'function') ? window.__svHasAnyOverlayOpen(false) : false;
+      const inCombat = Boolean(st && st.mode === 'play' && !_bhHasOv);
       btn.classList.toggle('in-combat', inCombat);
       if (!inCombat) {
         panel.classList.remove('open');
@@ -410,7 +411,13 @@
               const _liftHtml = (_liftObj && _liftObj.hasFusion)
                 ? `<div id="svBuildFusionLiftLine" style="margin-top:3px;padding:3px 6px;border-radius:6px;background:rgba(192,132,252,0.14);border:1px solid rgba(192,132,252,0.48);color:#e9d5ff;font-size:10.5px;line-height:1.3;max-width:100%;overflow-wrap:anywhere;">${_enLift ? _liftObj.textEn : _liftObj.textZh}</div>`
                 : '';
-              return `<div id="svBuildTopDpsBars" style="margin-top:3px;padding-top:3px;border-top:1px dashed rgba(148,163,184,0.2);display:flex;flex-direction:column;gap:2px;">${bars}</div>${_liftHtml}${tagBarHtml}${diagHtml}`;
+              const _dtDeltaObj = (window.__svGraze && typeof window.__svGraze.getDualTrackDelta === 'function')
+                ? window.__svGraze.getDualTrackDelta(st)
+                : null;
+              const _dtDeltaHtml = _dtDeltaObj
+                ? `<div id="svBuildDualTrackDeltaLine" style="margin-top:3px;padding:3px 6px;border-radius:6px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.40);color:#a7f3d0;font-size:10.5px;line-height:1.3;max-width:100%;overflow-wrap:anywhere;">${_enLift ? _dtDeltaObj.textEn : _dtDeltaObj.textZh}</div>`
+                : '';
+              return `<div id="svBuildTopDpsBars" style="margin-top:3px;padding-top:3px;border-top:1px dashed rgba(148,163,184,0.2);display:flex;flex-direction:column;gap:2px;">${bars}</div>${_liftHtml}${_dtDeltaHtml}${tagBarHtml}${diagHtml}`;
             } catch (_) { return ''; }
           })() +
           (() => {
@@ -524,7 +531,7 @@
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
     const st = (typeof state !== 'undefined' && state) ? state : window.state;
-    if (!st || st.mode !== 'play' || document.querySelector('.overlay.show')) return;
+    if (!st || st.mode !== 'play' || (typeof window.__svHasAnyOverlayOpen === 'function' && window.__svHasAnyOverlayOpen(false))) return;
     expanded = !expanded;
     try { sessionStorage.setItem('sv_build_hud_open', expanded ? '1' : '0'); } catch (_) {}
     syncHud();

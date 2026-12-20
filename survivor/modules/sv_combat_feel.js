@@ -8,6 +8,18 @@
 (function () {
   function _cfIsEn() { return Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en'); }
   'use strict';
+  // R432 BP-R432-P2 (P2-2): Non-render key catch telemetry (eliminates silent-catch fake-green blind spots)
+  function _reportModErr(mod, tag, err) {
+    try {
+      const msg = (err && err.message) ? err.message : String(err);
+      const key = mod + '|' + tag + '|' + msg;
+      if (window.__svLastModuleError !== key) {
+        window.__svLastModuleError = key;
+        window.__svLoopErrors = (Number(window.__svLoopErrors) || 0) + 1;
+      }
+    } catch (_) {}
+  }
+
   // R394 [蓝队·同步减法] BP-R393-3: Unified connected-node DOM cache eliminating 15 raw getElementById calls
   const _cfElC = Object.create(null);
   // R405 [红队·减法] BP-R405-2: Pre-baked 128x128 offscreen feathered radial bloom cache (replaces all 13 flat rings)
@@ -869,7 +881,7 @@
     climaxRitual.dur = dur;
     climaxRitual.activeUntil = now + dur;
     climaxRitual.kind = k;
-    const validArch = { barrage: 1, heavy: 1, melee: 1, elemental: 1 };
+    const validArch = { barrage: 1, heavy: 1, blood: 1, melee: 1, frost: 1, lightning: 1, swarm: 1, void: 1, rapid: 1, elemental: 1, tech: 1 };
     const detArch = (archetype && validArch[archetype]) ? archetype : (typeof _pickEarlyArchetype === 'function' ? (_pickEarlyArchetype(st) || 'barrage') : 'barrage');
     climaxRitual.archetype = detArch;
     climaxRitual.x = Number.isFinite(sx) ? sx : (cvs ? cvs.width * 0.5 : 400);
@@ -881,7 +893,14 @@
       hitstopApplied = k === 'boss_kill' ? 0.062 : (k === 'fusion' ? 0.055 : (k === 'shield_break' ? 0.048 : (k === 'graze_overdrive' ? 0.045 : 0.042)));
       st.hitstop = Math.max(Number(st.hitstop) || 0, hitstopApplied);
     }
-    if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playClimaxRitualChord === 'function') {
+    if ((k === 'fusion' || k === 'graze_overdrive' || k === 'boss_break') && window.__svCombatVfx && typeof window.__svCombatVfx.triggerTrailerBeam === 'function' && st.player) {
+      const aimA = Number.isFinite(st.player.aimAng) ? st.player.aimAng : (Number.isFinite(st.player.lastMoveAng) ? st.player.lastMoveAng : 0);
+      window.__svCombatVfx.triggerTrailerBeam(st.player.x, st.player.y, aimA, k === 'fusion' ? 640 : 520, k === 'graze_overdrive' || k === 'fusion');
+      if (k === 'fusion' && typeof window.__svCombatVfx.triggerFusionBirthStarburst === 'function') {
+        window.__svCombatVfx.triggerFusionBirthStarburst(st.player.x, st.player.y, climaxRitual.archetype);
+      }
+    }
+        if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playClimaxRitualChord === 'function') {
       window.__svAudioFeedback.playClimaxRitualChord(k, false, climaxRitual.archetype);
     }
     return { triggered: true, zeroDom: true, kind: k, archetype: climaxRitual.archetype, dur: dur, hitstop: hitstopApplied, count: climaxRitual.count };
@@ -1453,10 +1472,17 @@
     streakEl.style.color = color || '#e0f2fe';
     streakEl.style.opacity = '1';
     streakEl.style.transform = 'translateX(-50%) scale(1)';
+    try { document.body.classList.add('sv-streak-banner-active'); } catch (_) {}
     clearTimeout(streakToastTimer);
     streakToastTimer = setTimeout(function () {
       streakEl.style.opacity = '0';
       streakEl.style.transform = 'translateX(-50%) scale(0.92)';
+      try {
+        const km = _cfGetEl('svKillMilestoneBanner');
+        if (!km || km.style.display === 'none' || km.style.opacity === '0') {
+          document.body.classList.remove('sv-streak-banner-active');
+        }
+      } catch (_) {}
     }, 1350);
   }
   // M672: killStreak watcher folded into unified 300ms loop
@@ -1506,7 +1532,7 @@
       };
       wrapped.__svEvoRippleWrapped = true;
       window.render = wrapped;
-    } catch (_) {}
+    } catch (err) { _reportModErr('combatFeel', 'patchRender', err); }
   }
   setTimeout(patchRenderForEvoRipple, 420);
 
@@ -1905,23 +1931,78 @@
   };
 
   window.__svCombatFeel = {
+    moduleErrMonitorReady: true,
     climaxRitualReady: true,
-    // R408 [蓝队·增值] BP-R408-2: First-180s weapon archetype tactile impulse & audio link (0 DOM, 0 .arc)
+    // R434 [蓝队·增值] BP-R434-1: 8-family starter weapon archetype tactile impulse, micro-hitstop & audio link (0 DOM, 0 .arc)
     archetypeImpactReady: true,
+    archetypeFamilyCount: 8,
     triggerArchetypeImpact: function (kind, dirX, dirY, isCrit) {
       try {
         const st = getState();
         const k = String(kind || 'rapid').toLowerCase();
-        const arch = (k === 'heavy' || k === 'rail' || k === 'beam') ? 'heavy'
-          : ((k === 'melee' || k === 'blade' || k === 'scythe') ? 'melee'
-          : ((k === 'elemental' || k === 'frost' || k === 'nova' || k === 'toxic') ? 'elemental' : 'rapid'));
+        const arch = (k === 'heavy' || k === 'rail' || k === 'beam' || k === 'cannon' || k === 'orbital' || k === 'sniper') ? 'heavy'
+          : ((k === 'blood' || k === 'blood_reaver' || k === 'crimson' || k === 'reaper') ? 'blood'
+          : ((k === 'melee' || k === 'blade' || k === 'scythe' || k === 'chakram') ? 'melee'
+          : ((k === 'frost' || k === 'cryo' || k === 'ice' || k === 'shatter' || k === 'elemental') ? 'frost'
+          : ((k === 'lightning' || k === 'chain_arc' || k === 'arc' || k === 'thunder' || k === 'tesla' || k === 'volt') ? 'lightning'
+          : ((k === 'swarm' || k === 'drone' || k === 'summon' || k === 'turret' || k === 'minion' || k === 'homing') ? 'swarm'
+          : ((k === 'void' || k === 'gravity' || k === 'vortex' || k === 'singularity' || k === 'toxic' || k === 'zone' || k === 'nova') ? 'void' : 'rapid'))))));
         const eco = Boolean(st && st.ecoMode);
         if (!eco && window.__svAudioFeedback && typeof window.__svAudioFeedback.playWeaponArchetypeImpact === 'function') {
           window.__svAudioFeedback.playWeaponArchetypeImpact(arch, Boolean(isCrit));
         }
-        const recoilPx = eco ? 0 : (arch === 'heavy' ? 2.4 : (arch === 'melee' ? 1.8 : (arch === 'elemental' ? 1.2 : 0.9)));
-        return { triggered: true, archetype: arch, recoilPx: recoilPx, ecoGated: eco, zeroDom: true };
-      } catch (_) { return { triggered: false, archetype: 'rapid', recoilPx: 0, ecoGated: true, zeroDom: true }; }
+        const _recMap = { heavy: 2.4, blood: 2.1, melee: 1.8, void: 1.6, lightning: 1.3, frost: 1.2, rapid: 0.9, swarm: 0.7 };
+        const _hsMap = { heavy: 16, blood: 15, melee: 12, void: 11, lightning: 9, frost: 8, rapid: 5, swarm: 0 };
+        const recoilPx = eco ? 0 : (_recMap[arch] != null ? _recMap[arch] : 0.9);
+        const hitstopMs = eco ? 0 : (_hsMap[arch] != null ? _hsMap[arch] : 5);
+        return { triggered: true, archetype: arch, recoilPx: recoilPx, hitstopMs: hitstopMs, ecoGated: eco, zeroDom: true };
+      } catch (e) { _reportModErr('triggerArchetypeImpact', e); return { triggered: false, archetype: 'rapid', recoilPx: 0, hitstopMs: 0, ecoGated: true, zeroDom: true }; }
+    },
+    // R434 [蓝队·增值] BP-R434-2: Boss 3.0s stagger manual close-range burst pulse (0 DOM, 0 .arc, eco-gated)
+    bossStaggerCloseBurstReady: true,
+    triggerBossStaggerCloseBurst: function (distPx, isManual) {
+      try {
+        const st = getState();
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        const manual = (typeof isManual === 'boolean') ? isManual : !(st && st.autoPlay);
+        const d = Number(distPx);
+        const inRange = Number.isFinite(d) && d >= 0 && d <= 320;
+        if (!manual || !inRange) {
+          return { triggered: false, active: false, ecoGated: eco, inRange: inRange, manual: manual, zeroDom: true };
+        }
+        const now = performance.now();
+        if (!eco) {
+          bossExposeAmberFocus.born = now;
+          bossExposeAmberFocus.dur = Math.max(bossExposeAmberFocus.dur || 0, 1200);
+          bossExposeAmberFocus.activeUntil = Math.max(bossExposeAmberFocus.activeUntil || 0, now + 1200);
+          if (now - (window.__svLastStaggerCloseSfxTs || 0) >= 420) {
+            window.__svLastStaggerCloseSfxTs = now;
+            if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playWeaponArchetypeImpact === 'function') {
+              window.__svAudioFeedback.playWeaponArchetypeImpact('blood', true);
+            }
+          }
+        }
+        // R435 BP-R435-2 [蓝队·增值]: Close-range manual Boss stagger risk-reward loop (dash CD -35% + graze +15%, 2.5s cooldown, 0 DOM)
+        let dashTrimmed = false, grazeAdded = 0;
+        if (!eco && d <= 190 && st && st.player && (now - (window.__svLastStaggerRewardTs || 0) >= 2500)) {
+          window.__svLastStaggerRewardTs = now;
+          if (Number(st.player.dashCd) > 0) {
+            st.player.dashCd = Math.max(0, Number(st.player.dashCd) * 0.65);
+            dashTrimmed = true;
+          }
+          if (window.__svGraze && typeof window.__svGraze.addCharge === 'function') {
+            window.__svGraze.addCharge(15);
+            grazeAdded = 15;
+          } else if (typeof st.grazeCharge === 'number') {
+            st.grazeCharge = Math.min(100, st.grazeCharge + 15);
+            grazeAdded = 15;
+          } else {
+            st.grazeCharge = 15;
+            grazeAdded = 15;
+          }
+        }
+        return { triggered: true, active: !eco, ecoGated: eco, inRange: true, manual: true, hitstopMs: eco ? 0 : 14, alphaCap: 0.09, dashTrimmed: dashTrimmed, grazeAdded: grazeAdded, zeroDom: true };
+      } catch (e) { _reportModErr('triggerBossStaggerCloseBurst', e); return { triggered: false, active: false, ecoGated: true, zeroDom: true }; }
     },
     triggerClimaxRitual: triggerClimaxRitual,
     fusionAfterglowPulseReady: true,
@@ -2036,6 +2117,105 @@
         }
         return { triggered: true, active: !eco, ecoGated: eco, alphaCap: 0.08, dur: dur, triggers: fullArsenalEdgePulse.triggers, audio: audioRes, zeroDom: true };
       } catch (_) { return { triggered: false, active: false, ecoGated: true, alphaCap: 0.08, zeroDom: true }; }
+    },
+    // R441 BP-R441-BLUE-1 [蓝队·标杆突破]: Tri-tier climax edge glow & First-180s 3-Beat Arc (0 DOM, alphaCap <= 0.09, ecoGated)
+    triggerTriTierClimaxEdgeGlow: function (tier, durationMs) {
+      try {
+        const k = (tier === 'boss_break' || tier === 'fusion' || tier === 'streak_100') ? tier : 'fusion';
+        const st = getState();
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        const dur = Math.max(360, Math.min(1150, Number(durationMs) || (k === 'fusion' ? 880 : 680)));
+        const now = performance.now();
+        if (!eco) {
+          fullArsenalEdgePulse.born = now;
+          fullArsenalEdgePulse.dur = dur;
+          fullArsenalEdgePulse.activeUntil = Math.max(fullArsenalEdgePulse.activeUntil, now + dur);
+          if (k === 'boss_break' && typeof triggerClimaxRitual === 'function') triggerClimaxRitual('boss_break');
+          else if (k === 'fusion' && typeof triggerClimaxRitual === 'function') triggerClimaxRitual('fusion');
+        }
+        let audioRes = { played: false, zeroDom: true };
+        if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playTriTierClimaxHarmonic === 'function') {
+          audioRes = window.__svAudioFeedback.playTriTierClimaxHarmonic(k, true);
+        }
+        return { triggered: true, tier: k, active: !eco, ecoGated: eco, alphaCap: 0.09, dur: dur, hitstopMs: eco ? 0 : (k === 'boss_break' ? 48 : 36), audio: audioRes, zeroDom: true };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_combat_feel:triTier:' + (e && e.message ? e.message : String(e)); } catch (_) {}
+        return { triggered: false, active: false, ecoGated: true, alphaCap: 0.09, zeroDom: true };
+      }
+    },
+    triggerEliteCounterRushGlow: function (durationMs, streakCount) {
+      try {
+        const st = getState();
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        const dur = Math.max(420, Math.min(880, Number(durationMs) || 560));
+        const sc = Math.max(1, Math.min(8, Number(streakCount) || 1));
+        const now = performance.now();
+        if (!eco) {
+          grazeOverdriveEdgePulse.born = now;
+          grazeOverdriveEdgePulse.dur = dur;
+          grazeOverdriveEdgePulse.activeUntil = Math.max(grazeOverdriveEdgePulse.activeUntil, now + dur);
+        }
+        let audioRes = { played: false, zeroDom: true };
+        if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playEliteCounterResonance === 'function') {
+          audioRes = window.__svAudioFeedback.playEliteCounterResonance(sc, true);
+        }
+        return {
+          triggered: true,
+          active: !eco,
+          ecoGated: eco,
+          alphaCap: 0.085,
+          dur: dur,
+          streak: sc,
+          audioPlayed: Boolean(audioRes && audioRes.played),
+          zeroDom: true
+        };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_combat_feel:triggerEliteCounterRushGlow:' + (e && e.message ? e.message : String(e)); } catch (_) {}
+        return { triggered: false, active: false, ecoGated: true, alphaCap: 0.085, zeroDom: true };
+      }
+    },
+    triggerFirst60sMicroGoalEdgeGlow: function (durationMs) {
+      try {
+        const st = getState();
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        const dur = Math.max(360, Math.min(820, Number(durationMs) || 620));
+        const now = performance.now();
+        if (!eco) {
+          grazeOverdriveEdgePulse.born = now;
+          grazeOverdriveEdgePulse.dur = dur;
+          grazeOverdriveEdgePulse.activeUntil = Math.max(grazeOverdriveEdgePulse.activeUntil, now + dur);
+        }
+        let audioRes = { played: false, zeroDom: true };
+        if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playFirst60sMicroGoalPulse === 'function') {
+          audioRes = window.__svAudioFeedback.playFirst60sMicroGoalPulse(true);
+        }
+        return { triggered: true, active: !eco, ecoGated: eco, alphaCap: 0.08, dur: dur, audioPlayed: Boolean(audioRes && audioRes.played), zeroDom: true };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_combat_feel:triggerFirst60sMicroGoalEdgeGlow:' + (e && e.message ? e.message : String(e)); } catch (_) {}
+        return { triggered: false, active: false, ecoGated: true, alphaCap: 0.08, zeroDom: true };
+      }
+    },
+    triggerFirst3MinBeatArc: function (beat, durationMs) {
+      try {
+        const b = (beat === 1 || beat === 2 || beat === 3) ? beat : 1;
+        const st = getState();
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        const dur = Math.max(320, Math.min(900, Number(durationMs) || 600));
+        const now = performance.now();
+        if (!eco) {
+          grazeOverdriveEdgePulse.born = now;
+          grazeOverdriveEdgePulse.dur = dur;
+          grazeOverdriveEdgePulse.activeUntil = Math.max(grazeOverdriveEdgePulse.activeUntil, now + dur);
+        }
+        let audioRes = { played: false, zeroDom: true };
+        if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playFirst3MinBeat === 'function') {
+          audioRes = window.__svAudioFeedback.playFirst3MinBeat(b, true);
+        }
+        return { triggered: true, beat: b, active: !eco, ecoGated: eco, alphaCap: 0.09, dur: dur, audio: audioRes, zeroDom: true };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_combat_feel:first3min:' + (e && e.message ? e.message : String(e)); } catch (_) {}
+        return { triggered: false, active: false, ecoGated: true, alphaCap: 0.09, zeroDom: true };
+      }
     },
     getFullArsenalState: function () {
       const now = performance.now();
@@ -2259,10 +2439,17 @@
         el.textContent = isEnKm ? ('🔥 ' + tier + ' Kill Streak! Unstoppable') : ('🔥 达成 ' + tier + ' 连斩！火力势不可挡');
         el.style.display = 'block';
         el.style.opacity = '1';
+        try { document.body.classList.add('sv-streak-banner-active'); } catch (_) {}
         const hPx = Math.round(_cfGetRect(el).height || 28);
         clearTimeout(window.__svKillMilestoneTimer);
         window.__svKillMilestoneTimer = setTimeout(function () {
-          try { el.style.opacity = '0'; el.style.display = 'none'; } catch (_) {}
+          try {
+            el.style.opacity = '0';
+            el.style.display = 'none';
+            if (!streakEl || streakEl.style.opacity === '0') {
+              document.body.classList.remove('sv-streak-banner-active');
+            }
+          } catch (_) {}
         }, 2000);
         return { shown: true, tier: tier, heightPx: hPx, mutuallyExclusiveWithTutorial: true };
       } catch (_) { return { shown: false, reason: 'error' }; }

@@ -19,6 +19,18 @@
   let lastLowHpAudioTs = 0;
   let lastShieldAudioVal = null;
   const MIN_PING_GAP_MS = 250; // <= 4 pings/sec throttle
+  // R432 BP-R432-P2 (P2-2): Non-render key catch telemetry (eliminates silent-catch fake-green blind spots)
+  function _reportModErr(mod, tag, err) {
+    try {
+      const msg = (err && err.message) ? err.message : String(err);
+      const key = mod + '|' + tag + '|' + msg;
+      if (window.__svLastModuleError !== key) {
+        window.__svLastModuleError = key;
+        window.__svLoopErrors = (Number(window.__svLoopErrors) || 0) + 1;
+      }
+    } catch (_) {}
+  }
+
 
   function getState() {
     try {
@@ -27,16 +39,359 @@
     return window.state || null;
   }
 
+  // R437 [商业级 WebAudio 母线换血]: DynamicsCompressor + 0.35s Cyber-Space Convolver (85/15 Dry/Wet) + Soft-Clip WaveShaper + Polyphony Cap 12 + +-6% Pitch Jitter
+  let _masterBus = null;
+  let _sharedNoiseBuf = null;
+  const MASTER_POLYPHONY_CAP = 12;
+  const MASTER_REVERB_SEC = 0.35;
+  const MASTER_DRY_LEVEL = 0.85;
+  const MASTER_WET_LEVEL = 0.15;
+  let _masterActiveVoices = 0;
+
+  function _makeSoftClipCurve() {
+    const n = 256;
+    const curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = (i * 2) / (n - 1) - 1;
+      curve[i] = Math.tanh(x * 1.45);
+    }
+    return curve;
+  }
+
+  function _makeCyberImpulse(ac, durSec) {
+    const sr = ac.sampleRate || 44100;
+    const len = Math.max(1024, Math.floor(sr * durSec));
+    const buf = ac.createBuffer(2, len, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const t = i / len;
+        const env = Math.pow(1 - t, 2.8) * (i < 96 ? (i / 96) : 1);
+        const white = (Math.random() * 2 - 1);
+        lp = lp * 0.62 + white * 0.38;
+        data[i] = lp * env * 0.42;
+      }
+    }
+    return buf;
+  }
+
+  function _getMasterNoiseBuf(ac) {
+    if (_sharedNoiseBuf && _sharedNoiseBuf.sampleRate === ac.sampleRate) return _sharedNoiseBuf;
+    const len = Math.max(2048, Math.floor((ac.sampleRate || 44100) * 0.35));
+    const buf = ac.createBuffer(1, len, ac.sampleRate || 44100);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    _sharedNoiseBuf = buf;
+    return buf;
+  }
+
+  function ensureMasterBus(ac) {
+    if (!ac) return null;
+    if (_masterBus && _masterBus.ac === ac) return _masterBus;
+    try {
+      const input = ac.createGain();
+      input.gain.value = 0.92;
+      const shaper = ac.createWaveShaper();
+      shaper.curve = _makeSoftClipCurve();
+      shaper.oversample = '2x';
+      const dryGain = ac.createGain();
+      dryGain.gain.value = MASTER_DRY_LEVEL;
+      const wetGain = ac.createGain();
+      wetGain.gain.value = MASTER_WET_LEVEL;
+      const convolver = ac.createConvolver();
+      convolver.buffer = _makeCyberImpulse(ac, MASTER_REVERB_SEC);
+      const compressor = ac.createDynamicsCompressor();
+      compressor.threshold.value = -14;
+      compressor.knee.value = 18;
+      compressor.ratio.value = 6;
+      compressor.attack.value = 0.003;
+      compressor.release.value = 0.14;
+      const masterOut = ac.createGain();
+      masterOut.gain.value = 0.95;
+
+      input.connect(shaper);
+      shaper.connect(dryGain);
+      shaper.connect(convolver);
+      convolver.connect(wetGain);
+      dryGain.connect(compressor);
+      wetGain.connect(compressor);
+      compressor.connect(masterOut);
+      masterOut.connect(ac.destination);
+
+      _masterBus = { ac, input, shaper, convolver, dryGain, wetGain, compressor, masterOut };
+      return _masterBus;
+    } catch (err) {
+      _reportModErr('sv_audio_feedback', 'ensureMasterBus', err);
+      return null;
+    }
+  }
+
+  function _acquireMasterVoice(durSec) {
+    if (_masterActiveVoices >= MASTER_POLYPHONY_CAP) return false;
+    _masterActiveVoices++;
+    setTimeout(function () { _masterActiveVoices = Math.max(0, _masterActiveVoices - 1); }, Math.max(40, Math.round((durSec + 0.06) * 1000)));
+    return true;
+  }
+
+  function _jitter6() { return 0.94 + Math.random() * 0.12; }
+
+  // 6 Core Multi-Layer Physical SFX Synthesizer routed through Master Bus
+  function playPhysicalSfx(kind, opts) {
+    const st = getState();
+    const forceBypass = Boolean(opts && opts.forceBypass);
+    if (!forceBypass && (!st || (st.settings && st.settings.sfxOn === false))) return false;
+    const ac = ensureAudioCtx();
+    if (!ac) return false;
+    const bus = ensureMasterBus(ac);
+    const dest = bus ? bus.input : ac.destination;
+    if (ac.state === 'suspended' && !forceBypass) return true; // handled silently until gesture unlock
+    const k = String(kind || 'hit').toLowerCase();
+    const now = ac.currentTime;
+    const j = _jitter6();
+    const duck = _masterActiveVoices >= 8 ? 0.72 : 1.0;
+
+    try {
+      // 1) Hit / Crit / Multicrit / Kill: 45-60ms bandpass metallic transient noise + 90Hz->38Hz sub-bass punch
+      if (k === 'hit' || k === 'crit' || k === 'multicrit' || k === 'kill') {
+        if (!_acquireMasterVoice(0.14)) return true;
+        const isCrit = (k === 'crit' || k === 'multicrit');
+        // Layer A: Sub-bass punch 90Hz -> 38Hz
+        const sub = ac.createOscillator();
+        const subG = ac.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(90 * j, now);
+        sub.frequency.exponentialRampToValueAtTime(38, now + 0.085);
+        subG.gain.setValueAtTime(0.0001, now);
+        subG.gain.linearRampToValueAtTime((isCrit ? 0.16 : 0.11) * duck, now + 0.005);
+        subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+        sub.connect(subG); subG.connect(dest);
+        sub.start(now); sub.stop(now + 0.10);
+        // Layer B: Metallic transient noise burst (50ms)
+        const ns = ac.createBufferSource();
+        ns.buffer = _getMasterNoiseBuf(ac);
+        const bp = ac.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime((isCrit ? 3400 : 2100) * j, now);
+        bp.Q.value = isCrit ? 3.2 : 2.0;
+        const nsG = ac.createGain();
+        nsG.gain.setValueAtTime((isCrit ? 0.11 : 0.07) * duck, now);
+        nsG.gain.exponentialRampToValueAtTime(0.0001, now + (isCrit ? 0.058 : 0.045));
+        ns.connect(bp); bp.connect(nsG); nsG.connect(dest);
+        ns.start(now); ns.stop(now + 0.062);
+        // Layer C: Crit crystalline harmonic ping
+        if (isCrit) {
+          const cr = ac.createOscillator();
+          const crG = ac.createGain();
+          cr.type = 'triangle';
+          cr.frequency.setValueAtTime((k === 'multicrit' ? 1480 : 1180) * j, now);
+          cr.frequency.exponentialRampToValueAtTime((k === 'multicrit' ? 2220 : 1680) * j, now + 0.055);
+          crG.gain.setValueAtTime(0.055 * duck, now);
+          crG.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+          cr.connect(crG); crG.connect(dest);
+          cr.start(now); cr.stop(now + 0.07);
+        }
+        return true;
+      }
+
+      // 2) Blood / Melee Slash / Dash: Bandpass wind-blade sweep + steel ring
+      if (k === 'slash' || k === 'dash' || k === 'melee') {
+        if (!_acquireMasterVoice(0.16)) return true;
+        const ns = ac.createBufferSource();
+        ns.buffer = _getMasterNoiseBuf(ac);
+        const bp = ac.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(k === 'dash' ? 950 * j : 2400 * j, now);
+        bp.frequency.exponentialRampToValueAtTime(k === 'dash' ? 320 * j : 620 * j, now + 0.13);
+        bp.Q.value = 2.4;
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.12 * duck, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+        ns.connect(bp); bp.connect(g); g.connect(dest);
+        ns.start(now); ns.stop(now + 0.145);
+        if (k !== 'dash') {
+          const stOsc = ac.createOscillator();
+          const stG = ac.createGain();
+          stOsc.type = 'sine';
+          stOsc.frequency.setValueAtTime(2850 * j, now);
+          stOsc.frequency.exponentialRampToValueAtTime(1920 * j, now + 0.08);
+          stG.gain.setValueAtTime(0.032 * duck, now);
+          stG.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+          stOsc.connect(stG); stG.connect(dest);
+          stOsc.start(now); stOsc.stop(now + 0.09);
+        }
+        return true;
+      }
+
+      // 3) Rail / Rainbow Super-Beam: Detuned Supersaw roar + highpass electric arc crackle + muzzle sub-thump
+      if (k === 'beam' || k === 'rail') {
+        if (!_acquireMasterVoice(0.32)) return true;
+        [-7, 7].forEach(function (det) {
+          const saw = ac.createOscillator();
+          const lp = ac.createBiquadFilter();
+          const g = ac.createGain();
+          saw.type = 'sawtooth';
+          saw.frequency.setValueAtTime(132 * j, now);
+          saw.frequency.exponentialRampToValueAtTime(64 * j, now + 0.28);
+          saw.detune.value = det;
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(1400, now);
+          lp.frequency.exponentialRampToValueAtTime(360, now + 0.28);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.065 * duck, now + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.29);
+          saw.connect(lp); lp.connect(g); g.connect(dest);
+          saw.start(now); saw.stop(now + 0.30);
+        });
+        const ns = ac.createBufferSource();
+        ns.buffer = _getMasterNoiseBuf(ac);
+        const hp = ac.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 3600;
+        const ng = ac.createGain();
+        ng.gain.setValueAtTime(0.06 * duck, now);
+        ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+        ns.connect(hp); hp.connect(ng); ng.connect(dest);
+        ns.start(now); ns.stop(now + 0.23);
+        return true;
+      }
+
+      // 4) Shield Break / Frost Shatter: Multi-grain high-bandpass glass/crystal grains + transient low-end crack
+      if (k === 'shield_break' || k === 'frost') {
+        if (!_acquireMasterVoice(0.26)) return true;
+        const sub = ac.createOscillator();
+        const subG = ac.createGain();
+        sub.type = 'triangle';
+        sub.frequency.setValueAtTime(115 * j, now);
+        sub.frequency.exponentialRampToValueAtTime(36, now + 0.16);
+        subG.gain.setValueAtTime(0.14 * duck, now);
+        subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
+        sub.connect(subG); subG.connect(dest);
+        sub.start(now); sub.stop(now + 0.18);
+        [0, 0.028, 0.062].forEach(function (off, idx) {
+          const ns = ac.createBufferSource();
+          ns.buffer = _getMasterNoiseBuf(ac);
+          const bp = ac.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = (2800 + idx * 1250) * j;
+          bp.Q.value = 6.5;
+          const g = ac.createGain();
+          g.gain.setValueAtTime(0.075 * duck, now + off);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + off + 0.075);
+          ns.connect(bp); bp.connect(g); g.connect(dest);
+          ns.start(now + off); ns.stop(now + off + 0.08);
+        });
+        return true;
+      }
+
+      // 5) XP / Coin / Buy: Warm lowpass marimba/crystal pluck + smooth pentatonic climb
+      if (k === 'xp' || k === 'coin' || k === 'buy') {
+        if (!_acquireMasterVoice(0.14)) return true;
+        const noteHz = k === 'buy' ? 880 : PENTATONIC_XP[xpStreakStep % PENTATONIC_XP.length];
+        if (k === 'xp' || k === 'coin') xpStreakStep = (xpStreakStep + 1) % PENTATONIC_XP.length;
+        const osc = ac.createOscillator();
+        const lp = ac.createBiquadFilter();
+        const g = ac.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(noteHz * (0.98 + Math.random() * 0.04), now);
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(2600, now);
+        lp.frequency.exponentialRampToValueAtTime(900, now + 0.11);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.075 * duck, now + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+        osc.connect(lp); lp.connect(g); g.connect(dest);
+        osc.start(now); osc.stop(now + 0.125);
+        return true;
+      }
+
+      // 6) Fusion / LevelUp / Boss / BossWarn / Mythic Drop: Sub-bass impact + wide chord pad + spatial reverb tail
+      if (k === 'fuse' || k === 'levelup' || k === 'boss' || k === 'boss_warn' || k === 'mythic_drop') {
+        if (!_acquireMasterVoice(0.42)) return true;
+        const sub = ac.createOscillator();
+        const subG = ac.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(k === 'boss' ? 85 : 105, now);
+        sub.frequency.exponentialRampToValueAtTime(40, now + 0.28);
+        subG.gain.setValueAtTime(0.14 * duck, now);
+        subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.30);
+        sub.connect(subG); subG.connect(dest);
+        sub.start(now); sub.stop(now + 0.31);
+        const chord = k === 'boss' || k === 'boss_warn' ? [196, 233.08, 293.66] : (k === 'mythic_drop' ? [587.33, 880, 1174.66] : [523.25, 659.25, 783.99, 1046.5]);
+        chord.forEach(function (hz, idx) {
+          const o = ac.createOscillator();
+          const lp = ac.createBiquadFilter();
+          const g = ac.createGain();
+          o.type = (k === 'boss' || k === 'boss_warn') ? 'sawtooth' : 'triangle';
+          o.frequency.setValueAtTime(hz, now + idx * 0.032);
+          lp.type = 'lowpass';
+          lp.frequency.value = (k === 'boss' || k === 'boss_warn') ? 950 : 2800;
+          g.gain.setValueAtTime(0.0001, now + idx * 0.032);
+          g.gain.linearRampToValueAtTime(0.052 * duck, now + idx * 0.032 + 0.018);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.032 + 0.34);
+          o.connect(lp); lp.connect(g); g.connect(dest);
+          o.start(now + idx * 0.032); o.stop(now + idx * 0.032 + 0.35);
+        });
+        return true;
+      }
+    } catch (err) {
+      _reportModErr('sv_audio_feedback', 'playPhysicalSfx', err);
+    }
+    return false;
+  }
+
   function ensureAudioCtx() {
-    if (ctx) return ctx;
+    if (ctx) { ensureMasterBus(ctx); return ctx; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     try {
       ctx = new AC();
+      ensureMasterBus(ctx);
     } catch (_) {
       ctx = null;
     }
     return ctx;
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__svAudioBus = {
+      ready: true,
+      polyphonyCap: MASTER_POLYPHONY_CAP,
+      reverbSec: MASTER_REVERB_SEC,
+      dryWetRatio: { dry: MASTER_DRY_LEVEL, wet: MASTER_WET_LEVEL },
+      pitchJitterPct: 6,
+      ensureBus: function () {
+        const ac = ensureAudioCtx();
+        const b = ensureMasterBus(ac);
+        return {
+          ready: Boolean(b),
+          hasCompressor: Boolean(b && b.compressor),
+          hasConvolver: Boolean(b && b.convolver && b.convolver.buffer),
+          hasShaper: Boolean(b && b.shaper && b.shaper.curve),
+          polyphonyCap: MASTER_POLYPHONY_CAP,
+          activeVoices: _masterActiveVoices,
+          dryGain: b ? b.dryGain.gain.value : 0,
+          wetGain: b ? b.wetGain.gain.value : 0,
+          reverbSec: MASTER_REVERB_SEC,
+        };
+      },
+      getStatus: function () {
+        const b = _masterBus || ensureMasterBus(ensureAudioCtx());
+        return {
+          ready: Boolean(b),
+          hasCompressor: Boolean(b && b.compressor),
+          hasConvolver: Boolean(b && b.convolver && b.convolver.buffer),
+          hasShaper: Boolean(b && b.shaper && b.shaper.curve),
+          polyphonyCap: MASTER_POLYPHONY_CAP,
+          activeVoices: _masterActiveVoices,
+          dryGain: b ? b.dryGain.gain.value : 0,
+          wetGain: b ? b.wetGain.gain.value : 0,
+          reverbSec: MASTER_REVERB_SEC,
+        };
+      },
+      playPhysicalSfx: playPhysicalSfx,
+    };
   }
 
   // M355-C1: Layered WebAudio concurrency-capped bus (max 6 global / max 3 per category, +-8% organic pitch jitter)
@@ -68,7 +423,7 @@
     }
     try {
       const now = ac.currentTime;
-      const jitter = o.noJitter ? 1 : (0.92 + Math.random() * 0.16);
+      const jitter = o.noJitter ? 1 : (0.94 + Math.random() * 0.12);
       const osc = ac.createOscillator();
       const gain = ac.createGain();
       osc.type = o.wave || 'triangle';
@@ -78,7 +433,7 @@
       gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
       osc.connect(gain);
-      gain.connect(ac.destination);
+      const _mb = ensureMasterBus(ac); gain.connect(_mb ? _mb.input : ac.destination);
       activeVoiceMap.global++;
       activeVoiceMap[cat] = (activeVoiceMap[cat] || 0) + 1;
       let released = false;
@@ -535,7 +890,7 @@
       g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
       src.connect(flt);
       flt.connect(g);
-      g.connect(ac.destination);
+      const _mbN = ensureMasterBus(ac); g.connect(_mbN ? _mbN.input : ac.destination);
       activeVoiceMap.global++;
       let rel = false;
       function done() { if (!rel) { rel = true; activeVoiceMap.global = Math.max(0, activeVoiceMap.global - 1); } }
@@ -593,7 +948,7 @@
       if (lowHpTension && !bossStagger && (stepCur % 8 === 0 || stepCur % 8 === 1)) {
         playTone(stepCur % 8 === 0 ? 84 : 72, 48, 0.085, 0.018 * percScale, { category: 'warn', wave: 'sine', noJitter: true });
       }
-    } catch (_) {}
+    } catch (err) { _reportModErr('audio', 'bgmTick', err); }
   }
   function startBgm() {
     bgmEnabled = true;
@@ -646,6 +1001,7 @@
   } catch (_) {}
 
   window.__svAudioFeedback = {
+    moduleErrMonitorReady: true,
     ready: true,
     bossHeartbeatReady: true,
     overdriveHarmonicReady: true,
@@ -672,14 +1028,19 @@
       return true;
     },
     boss50PhaseAudioReady: true,
-    // R408 [蓝队·增值] BP-R408-2: First-180s starter weapon archetype impact audio envelopes (ecoMode/mute gated, >=75ms throttle)
+    // R434 [蓝队·增值] BP-R434-1: 8-family starter weapon archetype audio envelopes (ecoMode/mute gated, >=75ms throttle)
     weaponArchetypeAudioReady: true,
+    archetypeFamilyCount: 8,
     getArchetypeEnvelope: function (kind) {
       const k = String(kind || 'rapid').toLowerCase();
-      if (k === 'heavy' || k === 'rail' || k === 'beam') return { archetype: 'heavy', wave: 'triangle', f0: 142, f1: 52, dur: 0.085, gain: 0.042 };
-      if (k === 'melee' || k === 'blade' || k === 'scythe') return { archetype: 'melee', wave: 'sawtooth', f0: 540, f1: 185, dur: 0.048, gain: 0.032 };
-      if (k === 'elemental' || k === 'frost' || k === 'nova' || k === 'toxic') return { archetype: 'elemental', wave: 'sine', f0: 960, f1: 1340, dur: 0.056, gain: 0.028 };
-      return { archetype: 'rapid', wave: 'square', f0: 760, f1: 410, dur: 0.032, gain: 0.024 };
+      if (k === 'heavy' || k === 'rail' || k === 'beam' || k === 'cannon' || k === 'orbital' || k === 'sniper') return { archetype: 'heavy', wave: 'triangle', f0: 142, f1: 52, dur: 0.085, gain: 0.042, subF: 68 };
+      if (k === 'blood' || k === 'blood_reaver' || k === 'crimson' || k === 'reaper') return { archetype: 'blood', wave: 'sawtooth', f0: 380, f1: 96, dur: 0.068, gain: 0.038, subF: 82 };
+      if (k === 'melee' || k === 'blade' || k === 'scythe' || k === 'chakram') return { archetype: 'melee', wave: 'sawtooth', f0: 540, f1: 185, dur: 0.048, gain: 0.032, subF: 0 };
+      if (k === 'frost' || k === 'cryo' || k === 'ice' || k === 'shatter' || k === 'elemental') return { archetype: 'frost', wave: 'sine', f0: 960, f1: 1340, dur: 0.056, gain: 0.028, subF: 0 };
+      if (k === 'lightning' || k === 'chain_arc' || k === 'arc' || k === 'thunder' || k === 'tesla' || k === 'volt') return { archetype: 'lightning', wave: 'sawtooth', f0: 1180, f1: 520, dur: 0.036, gain: 0.030, subF: 0 };
+      if (k === 'swarm' || k === 'drone' || k === 'summon' || k === 'turret' || k === 'minion' || k === 'homing') return { archetype: 'swarm', wave: 'triangle', f0: 680, f1: 920, dur: 0.034, gain: 0.022, subF: 0 };
+      if (k === 'void' || k === 'gravity' || k === 'vortex' || k === 'singularity' || k === 'toxic' || k === 'zone' || k === 'nova') return { archetype: 'void', wave: 'sine', f0: 260, f1: 118, dur: 0.072, gain: 0.034, subF: 64 };
+      return { archetype: 'rapid', wave: 'square', f0: 760, f1: 410, dur: 0.032, gain: 0.024, subF: 0 };
     },
     playWeaponArchetypeImpact: function (kind, isCrit) {
       const st = getState();
@@ -690,6 +1051,7 @@
       const env = window.__svAudioFeedback.getArchetypeEnvelope(kind);
       const gain = isCrit ? Math.min(0.055, env.gain * 1.25) : env.gain;
       playTone(env.f0, env.f1, env.dur, gain, { type: env.wave });
+      if (env.subF > 0) playTone(env.subF, Math.max(40, env.subF * 0.65), Math.min(0.09, env.dur + 0.015), Math.min(0.036, gain * 0.72), { type: 'sine' });
       return true;
     },
     // M687 [蓝队·加法]: Elite execution sub-bass punch, horde cleave impact, and fusion climax harmonic swell
@@ -1730,8 +2092,20 @@
         // Sub-bass anchor drop for Hades/VS weight
         playTone(isBoss ? 110 : 130.81, isBoss ? 48 : 65.41, isBoss ? 0.28 : 0.18, vol * 1.05, { category: 'fanfare', wave: 'triangle', noJitter: true });
         // Ascending heroic 4-note arpeggio (D major for boss kill, C major for fusion)
-        const _fusionArchNotes = { barrage: [523.25, 659.25, 783.99, 1046.5], heavy: [392.0, 493.88, 587.33, 783.99], melee: [587.33, 739.99, 987.77, 1174.66], elemental: [523.25, 587.33, 783.99, 1174.66] };
-        const notes = isBoss ? [587.33, 739.99, 880.0, 1174.66] : (kind === 'graze_overdrive' ? [659.25, 987.77, 1318.51] : (kind === 'relic_drop' ? [523.25, 659.25, 783.99, 1318.51] : ((isBreak || kind === 'shield_break') ? [440.0, 554.37, 659.25] : (_fusionArchNotes[archetype] || _fusionArchNotes.barrage))));
+        // R435 BP-R435-1 [蓝队·增值]: 8 distinct fusion family arpeggio chords (with legacy aliases)
+        const _fusionArchNotes = {
+          heavy:     [392.0,  493.88, 587.33, 783.99],
+          blood:     [440.0,  523.25, 659.25, 880.0],
+          melee:     [587.33, 739.99, 987.77, 1174.66],
+          frost:     [523.25, 622.25, 783.99, 1046.5],
+          lightning: [659.25, 830.61, 987.77, 1318.51],
+          swarm:     [554.37, 698.46, 830.61, 1108.73],
+          void:      [349.23, 466.16, 622.25, 932.33],
+          rapid:     [523.25, 659.25, 783.99, 1046.5]
+        };
+        const _famAlias = { barrage: 'rapid', elemental: 'frost', tech: 'lightning' };
+        const _famKey = _fusionArchNotes[archetype] ? archetype : (_famAlias[archetype] || 'rapid');
+        const notes = isBoss ? [587.33, 739.99, 880.0, 1174.66] : (kind === 'graze_overdrive' ? [659.25, 987.77, 1318.51] : (kind === 'relic_drop' ? [523.25, 659.25, 783.99, 1318.51] : ((isBreak || kind === 'shield_break') ? [440.0, 554.37, 659.25] : _fusionArchNotes[_famKey])));
         for (let i = 0; i < notes.length; i++) {
           const hz = notes[i];
           const delay = 45 + i * 75;
@@ -1751,7 +2125,7 @@
             } catch (_) {}
           }, 220);
         }
-        return { played: true, kind: kind || 'fusion', archetype: archetype || 'barrage', notes: notes.length, harmonicSwell: (kind || 'fusion') === 'fusion', muted: false, zeroDom: true };
+        return { played: true, kind: kind || 'fusion', archetype: archetype || 'barrage', family: _famKey, notes: notes.length, chordSig: notes.join(','), harmonicSwell: (kind || 'fusion') === 'fusion', muted: false, zeroDom: true };
       } catch (_) { return { played: false, zeroDom: true }; }
     };
     // R414 BP-R415-1 [蓝队·增值]: Lightweight crystalline WebAudio reward chime for vaulted loot payoff in Post-Run Recap (zero DOM)
@@ -1908,6 +2282,170 @@
         }
         return { played: true, muted: false, notes: notes.length, zeroDom: true };
       } catch (_) { return { played: false, zeroDom: true }; }
+    };
+    // R441 BP-R441-BLUE-1 [蓝队·标杆突破]: Three-tier commercial harmonic climax envelopes + First-180s 3-Beat Arc (0 DOM, commercial bus routed)
+    let _lastTriTierAt = 0;
+    let _lastFirst3MinAt = 0;
+    const _TRI_TIER_PROFILES = {
+      boss_break: { notes: [110.0, 164.81, 220.0, 329.63], stepMs: 34, dur: 0.24, vol: 0.044, glide: 1.012 },
+      fusion:     { notes: [523.25, 659.25, 783.99, 987.77, 1174.66], stepMs: 42, dur: 0.26, vol: 0.040, glide: 1.022 },
+      streak_100: { notes: [587.33, 880.0, 1174.66, 1760.0], stepMs: 30, dur: 0.19, vol: 0.036, glide: 1.018 }
+    };
+    const _FIRST3MIN_BEATS = {
+      1: { key: 'graze_30s',   notes: [440.0, 587.33, 880.0], stepMs: 36, dur: 0.18, vol: 0.034 },
+      2: { key: 'elite_90s',   notes: [130.81, 261.63, 523.25], stepMs: 32, dur: 0.22, vol: 0.042 },
+      3: { key: 'fusion_150s', notes: [392.0, 493.88, 587.33, 783.99], stepMs: 38, dur: 0.22, vol: 0.036 }
+    };
+    apiX.triTierClimaxHarmonicReady = true;
+    apiX.playTriTierClimaxHarmonic = function (tier, forceBypass) {
+      try {
+        const k = (tier === 'boss_break' || tier === 'fusion' || tier === 'streak_100') ? tier : 'fusion';
+        const prof = _TRI_TIER_PROFILES[k];
+        const now = Date.now();
+        if (!forceBypass && (now - _lastTriTierAt) < 420) return { played: false, throttled: true, tier: k, notes: prof.notes.length, zeroDom: true };
+        _lastTriTierAt = now;
+        const st = getState();
+        if (st && st.settings && st.settings.sfxOn === false) return { played: true, muted: true, tier: k, notes: prof.notes.length, zeroDom: true };
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        const vol = eco ? prof.vol * 0.45 : prof.vol;
+        for (let i = 0; i < prof.notes.length; i++) {
+          const hz = prof.notes[i];
+          const isLast = i === prof.notes.length - 1;
+          _scheduleAudioCueR428(function () {
+            playTone(hz, hz * prof.glide, isLast ? prof.dur : prof.dur * 0.52, vol * (isLast ? 1.08 : 0.85), _OPT_FANFARE_SINE);
+          }, i * prof.stepMs);
+        }
+        return { played: true, muted: false, tier: k, notes: prof.notes.length, baseHz: prof.notes[0], peakHz: prof.notes[prof.notes.length - 1], busRouted: true, zeroDom: true };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_audio_feedback:triTier:' + (e && e.message ? e.message : String(e)); } catch (_) {}
+        return { played: false, tier: String(tier || ''), zeroDom: true };
+      }
+    };
+    // R455 [红队·减法]: Shared commercial master-bus tone sequence emitter (replaces 3 duplicate bus/fallback loops)
+    function _emitBusToneSeq(seq) {
+      const bus = window.__svAudioBus;
+      const useBus = Boolean(bus && typeof bus.playTone === 'function');
+      for (let i = 0; i < seq.length; i++) {
+        const t = seq[i];
+        if (useBus) bus.playTone(t[0], t[1], t[2], t[3], t[4]);
+        else if (typeof playTone === 'function') playTone(t[0], t[1], t[2], t[3], t[4]);
+      }
+      return Boolean(bus);
+    }
+    let _lastFirst60sGoalAt = 0;
+    let _lastBossBreakSubAt = 0;
+    let _lastEndgame10sHbAt = 0;
+    apiX.playBossBreakSubImpact = function (reason, forceBypass) {
+      try {
+        const now = Date.now();
+        if (!forceBypass && (now - _lastBossBreakSubAt) < 450) return { played: false, throttled: true, subHz: 55, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        _lastBossBreakSubAt = now;
+        const st = getState();
+        if (st && st.settings && st.settings.sfxOn === false) return { played: true, muted: true, subHz: 55, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        const vol = eco ? 0.065 : 0.14;
+        const viaBus = _emitBusToneSeq([
+          [110.0, 0.09, vol, 'sawtooth', 0],
+          [55.0, 0.24, vol * 1.15, 'sine', 0.03],
+          [220.0, 0.14, vol * 0.72, 'triangle', 0.055]
+        ]);
+        return { played: true, muted: false, ecoAttenuated: eco, subHz: 55, reason: String(reason || 'boss_break'), viaBus: viaBus, zeroDom: true };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_audio_feedback:playBossBreakSubImpact:' + (e && e.message ? e.message : String(e)); } catch (_) {}
+        return { played: false, subHz: 55, viaBus: false, zeroDom: true };
+      }
+    };
+    let _lastEliteCounterResAt = 0;
+    apiX.playEliteCounterResonance = function (streakCount, forceBypass) {
+      try {
+        const now = Date.now();
+        const sc = Math.max(1, Math.min(8, Number(streakCount) || 1));
+        if (!forceBypass && (now - _lastEliteCounterResAt) < 320) return { played: false, throttled: true, subHz: 62, streak: sc, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        _lastEliteCounterResAt = now;
+        const st = getState();
+        if (st && st.settings && st.settings.sfxOn === false) return { played: true, muted: true, subHz: 62, streak: sc, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        const pitch = 1 + Math.min(0.14, (sc - 1) * 0.035);
+        const subVol = eco ? 0.05 : 0.13;
+        const shimVol = eco ? 0.03 : 0.075;
+        const viaBus = _emitBusToneSeq([
+          [62 * pitch, 0.24, subVol, 'triangle', 0],
+          [186 * pitch, 0.13, shimVol, 'sine', 0.04],
+          [279 * pitch, 0.16, shimVol * 0.85, 'triangle', 0.09]
+        ]);
+        return { played: true, muted: false, ecoAttenuated: eco, subHz: 62, streak: sc, viaBus: viaBus, zeroDom: true };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_audio_feedback:playEliteCounterResonance:' + (e && e.message ? e.message : String(e)); } catch (_) {}
+        return { played: false, subHz: 62, streak: 1, viaBus: false, zeroDom: true };
+      }
+    };
+    apiX.playFirst60sMicroGoalPulse = function (forceBypass) {
+      try {
+        const now = Date.now();
+        if (!forceBypass && (now - _lastFirst60sGoalAt) < 420) return { played: false, throttled: true, notes: 3, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        _lastFirst60sGoalAt = now;
+        const st = getState();
+        if (st && st.settings && st.settings.sfxOn === false) return { played: true, muted: true, notes: 3, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        const vol = eco ? 0.045 : 0.095;
+        const viaBus = _emitBusToneSeq([
+          [587.33, 0.11, vol, 'triangle', 0],
+          [739.99, 0.135, vol, 'triangle', 0.055],
+          [880.0, 0.16, vol, 'triangle', 0.11]
+        ]);
+        return { played: true, muted: false, ecoAttenuated: eco, notes: 3, viaBus: viaBus, zeroDom: true };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_audio_feedback:playFirst60sMicroGoalPulse:' + (e && e.message ? e.message : String(e)); } catch (_) {}
+        return { played: false, notes: 0, viaBus: false, zeroDom: true };
+      }
+    };
+    // R455 [蓝队·增值] BP-R454-BLUE-1: 15m endgame tide last-10s low-end heartbeat double-thump (bus-routed, Eco-attenuated)
+    apiX.playEndgame10sHeartbeat = function (secLeft, forceBypass) {
+      try {
+        const now = Date.now();
+        const s = Math.max(1, Math.min(10, Math.round(Number(secLeft) || 10)));
+        if (!forceBypass && (now - _lastEndgame10sHbAt) < 350) return { played: false, throttled: true, secLeft: s, subHz: 48, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        _lastEndgame10sHbAt = now;
+        const st = getState();
+        if (st && st.settings && st.settings.sfxOn === false) return { played: true, muted: true, secLeft: s, subHz: 48, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        const pitch = 1 + (10 - s) * 0.025;
+        const subVol = eco ? 0.048 : 0.125;
+        const seq = [
+          [64 * pitch, 0.13, subVol, 'sine', 0],
+          [48 * pitch, 0.17, subVol * 1.12, 'sine', 0.14]
+        ];
+        if (s <= 3) seq.push([523.25 * pitch, 0.12, eco ? 0.028 : 0.068, 'triangle', 0.18]);
+        const viaBus = _emitBusToneSeq(seq);
+        return { played: true, muted: false, ecoAttenuated: eco, secLeft: s, subHz: 48, notes: seq.length, viaBus: viaBus, zeroDom: true };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_audio_feedback:playEndgame10sHeartbeat:' + (e && e.message ? e.message : String(e)); } catch (_) {}
+        return { played: false, secLeft: 10, subHz: 48, viaBus: false, zeroDom: true };
+      }
+    };
+    apiX.playFirst3MinBeat = function (beat, forceBypass) {
+      try {
+        const b = (beat === 1 || beat === 2 || beat === 3) ? beat : 1;
+        const prof = _FIRST3MIN_BEATS[b];
+        const now = Date.now();
+        if (!forceBypass && (now - _lastFirst3MinAt) < 420) return { played: false, throttled: true, beat: b, key: prof.key, notes: prof.notes.length, zeroDom: true };
+        _lastFirst3MinAt = now;
+        const st = getState();
+        if (st && st.settings && st.settings.sfxOn === false) return { played: true, muted: true, beat: b, key: prof.key, notes: prof.notes.length, zeroDom: true };
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        const vol = eco ? prof.vol * 0.45 : prof.vol;
+        for (let i = 0; i < prof.notes.length; i++) {
+          const hz = prof.notes[i];
+          const isLast = i === prof.notes.length - 1;
+          _scheduleAudioCueR428(function () {
+            playTone(hz, hz * 1.016, isLast ? prof.dur : prof.dur * 0.55, vol * (isLast ? 1.05 : 0.84), _OPT_FANFARE_SINE);
+          }, i * prof.stepMs);
+        }
+        return { played: true, muted: false, beat: b, key: prof.key, notes: prof.notes.length, busRouted: true, zeroDom: true };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_audio_feedback:first3min:' + (e && e.message ? e.message : String(e)); } catch (_) {}
+        return { played: false, beat: Number(beat) || 0, zeroDom: true };
+      }
     };
     window.__svAudioFeedback = apiX;
   } catch (_) {}

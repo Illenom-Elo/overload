@@ -6,16 +6,17 @@
  * - Strictly read-only on vaultGears (NEVER auto-equips or overwrites equipped/vault gear)
  */
 (function () {
-  function _gxIsEn() { return !!(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en'); }
-  function _gxVaultBadge(n) { return (_gxIsEn() ? '🔒 Vault · ' : '🔒 神装保护 · ') + n; }
-  // M713 [红队·减法]: Fold module dynamic <style> tags into shared window.__svInjectCss
+  function _guIsEn() { return Boolean((window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en') || window.__svLang === 'en'); }
+  function _gxVaultBadge(n) { return (_guIsEn() ? '🔒 Vault · ' : '🔒 神装保护 · ') + n; }
+  // R452 [红队·减法]: Fold module dynamic <style> tags into shared window.__svInjectCss / #svSharedModuleCss
   function _svCss(css) {
     if (typeof window.__svInjectCss === 'function') { window.__svInjectCss(css); return; }
-    const s = document.createElement('style'); s.textContent = css; (document.head || document.documentElement).appendChild(s);
+    let s = document.getElementById('svSharedModuleCss');
+    if (!s) { s = document.createElement('style'); s.id = 'svSharedModuleCss'; (document.head || document.documentElement).appendChild(s); }
+    s.appendChild(document.createTextNode('\n' + css));
   }
   if (typeof window === 'undefined' || window.__SV_GEAR_UX_INIT__) return;
   window.__SV_GEAR_UX_INIT__ = true;
-
   // R367 BP-R367-2 [红队·减法]: Connected-node DOM cache for gear/modal enhancers
   const _gxElCache = Object.create(null);
   function _gxGetEl(id) {
@@ -153,7 +154,7 @@
         if (title.parentNode) title.parentNode.insertBefore(guardPill, title.nextSibling);
       }
       guardPill.className = 'sv-vault-zero-pill';
-      guardPill.textContent = '🎒 仓库 ' + vaultCount + ' 件 / 已装 ' + eqCount + ' 件';
+      guardPill.textContent = _guIsEn() ? ('🎒 Vault ' + vaultCount + ' / Equipped ' + eqCount) : ('🎒 仓库 ' + vaultCount + ' 件 / 已装 ' + eqCount + ' 件');
       let b = title.querySelector('.sv-vault-badge');
       if (!b) {
         b = document.createElement('span');
@@ -267,7 +268,7 @@
             if (head && head.nextSibling) panel.insertBefore(pill, head.nextSibling);
             else panel.appendChild(pill);
           }
-          pill.textContent = '🛡 仓库容量预警 ' + used + '/' + cap + '（' + Math.round(ratio * 100) + '%）· 绝不自动清理，请手动整理';
+          pill.textContent = _guIsEn() ? ('🛡 Vault Near Full ' + used + '/' + cap + ' (' + Math.round(ratio * 100) + '%) · Never auto-deleted') : ('🛡 仓库容量预警 ' + used + '/' + cap + '（' + Math.round(ratio * 100) + '%）· 绝不自动清理，请手动整理');
           pill.style.display = warn ? 'block' : 'none';
         }
         return { warn: warn, used: used, capacity: cap, ratio: Number(ratio.toFixed(2)), readOnly: true, autoCleanDisabled: true };
@@ -293,7 +294,7 @@
           backBtn.id = cfg.backBtnId;
           backBtn.type = 'button';
           backBtn.style.cssText = 'min-height:44px!important;min-width:64px!important;flex-shrink:0;padding:8px 14px!important;border-radius:999px;border:1px solid rgba(110,243,197,0.72);background:rgba(16,185,129,0.2);color:#a7f3d0;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer;box-sizing:border-box;';
-          backBtn.textContent = '← 返回';
+          backBtn.textContent = _guIsEn() ? '← Back' : '← 返回';
           backBtn.addEventListener('click', function () {
             try {
               const closeBtn = ov.querySelector(cfg.closeSel + ', .close-btn, [data-close]');
@@ -317,7 +318,7 @@
       try {
         const meta = _readMetaSafe();
         const vaultCnt = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
-        const ok = Boolean(this._ensureMobileOverlayHeader({ overlayId: 'autoRulesOverlay', headerId: 'svAutoRulesMobileHeader', textClass: 'sv-autorules-summary-txt', backBtnId: 'svAutoRulesOneHandBackBtn', closeSel: '#btnCloseAutoRules', border: 'rgba(56,189,248,0.48)', color: '#bae6fd', text: (_gxIsEn() ? '🤖 Auto Rules · ' : '🤖 挂机规则 · ') + _gxVaultBadge(vaultCnt) }));
+        const ok = Boolean(this._ensureMobileOverlayHeader({ overlayId: 'autoRulesOverlay', headerId: 'svAutoRulesMobileHeader', textClass: 'sv-autorules-summary-txt', backBtnId: 'svAutoRulesOneHandBackBtn', closeSel: '#btnCloseAutoRules', border: 'rgba(56,189,248,0.48)', color: '#bae6fd', text: (_guIsEn() ? '🤖 Auto Rules · ' : '🤖 挂机规则 · ') + _gxVaultBadge(vaultCnt) }));
         return { rendered: ok, readOnly: true, vaultCnt: vaultCnt };
       } catch (_) { return { rendered: false, readOnly: true }; }
     },
@@ -328,7 +329,7 @@
         const activeCnt = Array.isArray(st.activeChallenges) ? st.activeChallenges.length : 0;
         const meta = _readMetaSafe();
         const vaultCnt = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
-        const ok = Boolean(this._ensureMobileOverlayHeader({ overlayId: 'challengeOverlay', headerId: 'svChallengeMobileHeader', textClass: 'sv-challenge-summary-txt', backBtnId: 'svChallengeOneHandBackBtn', closeSel: '#btnCloseChallenge', border: 'rgba(168,85,247,0.52)', color: '#f3e8ff', text: (_gxIsEn() ? ('🏆 Trials ' + activeCnt + ' · ') : ('🏆 试炼 ' + activeCnt + ' · ')) + _gxVaultBadge(vaultCnt) }));
+        const ok = Boolean(this._ensureMobileOverlayHeader({ overlayId: 'challengeOverlay', headerId: 'svChallengeMobileHeader', textClass: 'sv-challenge-summary-txt', backBtnId: 'svChallengeOneHandBackBtn', closeSel: '#btnCloseChallenge', border: 'rgba(168,85,247,0.52)', color: '#f3e8ff', text: (_guIsEn() ? ('🏆 Trials ' + activeCnt + ' · ') : ('🏆 试炼 ' + activeCnt + ' · ')) + _gxVaultBadge(vaultCnt) }));
         return { rendered: ok, readOnly: true, activeCnt: activeCnt, vaultCnt: vaultCnt };
       } catch (_) { return { rendered: false, readOnly: true }; }
     },
@@ -338,7 +339,7 @@
         const meta = _readMetaSafe();
         const shards = Number(meta.shards || meta.geneShards || 0);
         const vaultCnt = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
-        const ok = Boolean(this._ensureMobileOverlayHeader({ overlayId: 'metaOverlay', headerId: 'svMetaMobileHeader', textClass: 'sv-meta-summary-txt', backBtnId: 'svMetaOneHandBackBtn', closeSel: '#btnCloseMeta', border: 'rgba(192,132,252,0.45)', color: '#e9d5ff', text: (_gxIsEn() ? ('🧬 Shards ' + shards + ' · ') : ('🧬 碎片 ' + shards + ' · ')) + _gxVaultBadge(vaultCnt) }));
+        const ok = Boolean(this._ensureMobileOverlayHeader({ overlayId: 'metaOverlay', headerId: 'svMetaMobileHeader', textClass: 'sv-meta-summary-txt', backBtnId: 'svMetaOneHandBackBtn', closeSel: '#btnCloseMeta', border: 'rgba(192,132,252,0.45)', color: '#e9d5ff', text: (_guIsEn() ? ('🧬 Shards ' + shards + ' · ') : ('🧬 碎片 ' + shards + ' · ')) + _gxVaultBadge(vaultCnt) }));
         return { rendered: ok, readOnly: true, shards: shards, vaultCnt: vaultCnt };
       } catch (_) { return { rendered: false, readOnly: true }; }
     },
@@ -357,7 +358,7 @@
         const meta = _readMetaSafe();
         const unlocked = Array.isArray(meta.unlockedWeapons) ? meta.unlockedWeapons.length : (Array.isArray(meta.archiveWeapons) ? meta.archiveWeapons.length : 0);
         const vaultCnt = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
-        const ok = Boolean(this._ensureMobileOverlayHeader({ overlayId: 'archiveOverlay', headerId: 'svArchiveMobileHeader', textClass: 'sv-archive-summary-txt', backBtnId: 'svArchiveOneHandBackBtn', closeSel: '#btnCloseArchive', border: 'rgba(147,197,253,0.42)', color: '#dbeafe', text: (_gxIsEn() ? ('📚 Codex ' + unlocked + ' · ') : ('📚 图鉴 ' + unlocked + ' · ')) + _gxVaultBadge(vaultCnt) }));
+        const ok = Boolean(this._ensureMobileOverlayHeader({ overlayId: 'archiveOverlay', headerId: 'svArchiveMobileHeader', textClass: 'sv-archive-summary-txt', backBtnId: 'svArchiveOneHandBackBtn', closeSel: '#btnCloseArchive', border: 'rgba(147,197,253,0.42)', color: '#dbeafe', text: (_guIsEn() ? ('📚 Codex ' + unlocked + ' · ') : ('📚 图鉴 ' + unlocked + ' · ')) + _gxVaultBadge(vaultCnt) }));
         return { rendered: ok, readOnly: true, unlocked: unlocked, vaultCnt: vaultCnt };
       } catch (_) { return { rendered: false, readOnly: true }; }
     },
@@ -463,7 +464,7 @@
         backBtn.type = 'button';
         backBtn.setAttribute('data-sv-mobile-back', '1');
         backBtn.style.cssText = 'min-height:44px!important;min-width:64px!important;padding:0 12px;border-radius:10px;border:1px solid ' + cfg.btnBorder + ';background:rgba(30,41,59,0.92);color:' + cfg.btnColor + ';font:700 12.5px/1 system-ui,sans-serif;cursor:pointer;flex-shrink:0;touch-action:manipulation;';
-        backBtn.textContent = cfg.backText || '← 返回';
+        backBtn.textContent = cfg.backText || (_guIsEn() ? '← Back' : '← 返回');
         backBtn.addEventListener('click', function () {
           try {
             const closeBtn = cfg.closeFn ? cfg.closeFn(ov) : ov.querySelector(cfg.closeSel);
@@ -507,7 +508,7 @@
           const pCur = Number((cur && (cur.power || cur.score)) || 0);
           if (pNew > 0 || pCur > 0) deltaVal = Math.round(pNew - pCur);
         }
-        const deltaTxt = (deltaVal !== null) ? ((_gxIsEn() ? 'Power ' : '战力 ') + (deltaVal >= 0 ? ('+' + deltaVal) : String(deltaVal))) : (_gxIsEn() ? 'Compare' : '对比');
+        const deltaTxt = (deltaVal !== null) ? ((_guIsEn() ? 'Power ' : '战力 ') + (deltaVal >= 0 ? ('+' + deltaVal) : String(deltaVal))) : (_guIsEn() ? 'Compare' : '对比');
         const ok = _ensureCompactBar({ overlayId: 'lootModal', panelSel: '.panel, .modal-card, .card', fallbackSelf: true, prependOnly: true, margin: '4px 0 8px', barId: 'svLootModalMobileHeader', infoId: 'svLootModalMobileInfo', backBtnId: 'svLootModalMobileBackBtn', border: 'rgba(110,243,197,0.42)', color: '#d1fae5', btnBorder: 'rgba(110,243,197,0.68)', btnColor: '#a7f3d0', closeSel: '#btnLootCancel, #btnCloseLoot, .btn-cancel, .btn-close', text: '⚖ ' + deltaTxt + ' · ' + _gxVaultBadge(vaultCount) });
         return { rendered: ok, readOnly: true, delta: deltaVal, vaultCount: vaultCount };
       } catch (_) { return { rendered: false, readOnly: true }; }
@@ -518,7 +519,7 @@
         const meta = _readMetaSafe();
         const shards = Math.floor(Number(meta.shards || 0));
         const vaultCount = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
-        const ok = _ensureCompactBar({ overlayId: 'ecoOverlay', barId: 'svEcoMobileSummaryBar', infoId: 'svEcoMobileSummaryInfo', backBtnId: 'svEcoMobileBackBtn', border: 'rgba(56,189,248,0.45)', color: '#e0f2fe', btnBorder: 'rgba(56,189,248,0.68)', btnColor: '#bae6fd', closeSel: '#btnCloseEco, .btn-close', text: (_gxIsEn() ? ('💎 Shards ' + shards + ' · ') : ('💎 碎片 ' + shards + ' · ')) + _gxVaultBadge(vaultCount) });
+        const ok = _ensureCompactBar({ overlayId: 'ecoOverlay', barId: 'svEcoMobileSummaryBar', infoId: 'svEcoMobileSummaryInfo', backBtnId: 'svEcoMobileBackBtn', border: 'rgba(56,189,248,0.45)', color: '#e0f2fe', btnBorder: 'rgba(56,189,248,0.68)', btnColor: '#bae6fd', closeSel: '#btnCloseEco, .btn-close', text: (_guIsEn() ? ('💎 Shards ' + shards + ' · ') : ('💎 碎片 ' + shards + ' · ')) + _gxVaultBadge(vaultCount) });
         return { rendered: ok, readOnly: true, shards: shards, vaultCount: vaultCount };
       } catch (_) { return { rendered: false, readOnly: true }; }
     };
@@ -527,9 +528,9 @@
       try {
         const meta = _readMetaSafe();
         const vaultCount = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
-        let lastSync = _gxIsEn() ? 'Local Ready' : '本地就绪';
+        let lastSync = _guIsEn() ? 'Local Ready' : '本地就绪';
         try { const ts = localStorage.getItem('survivor_cloud_last_sync'); if (ts) lastSync = ts; } catch (_) {}
-        const ok = _ensureCompactBar({ overlayId: 'cloudSaveOverlay', barId: 'svCloudSaveMobileHeader', infoId: 'svCloudSaveMobileInfo', backBtnId: 'svCloudSaveMobileBackBtn', border: 'rgba(125,211,252,0.45)', color: '#e0f2fe', btnBorder: 'rgba(125,211,252,0.7)', btnColor: '#bae6fd', closeFn: () => document.getElementById('btnCloseCloudSave'), text: (_gxIsEn() ? ('☁ Sync: ' + lastSync + ' · ') : ('☁ 同步：' + lastSync + ' · ')) + _gxVaultBadge(vaultCount) });
+        const ok = _ensureCompactBar({ overlayId: 'cloudSaveOverlay', barId: 'svCloudSaveMobileHeader', infoId: 'svCloudSaveMobileInfo', backBtnId: 'svCloudSaveMobileBackBtn', border: 'rgba(125,211,252,0.45)', color: '#e0f2fe', btnBorder: 'rgba(125,211,252,0.7)', btnColor: '#bae6fd', closeFn: () => document.getElementById('btnCloseCloudSave'), text: (_guIsEn() ? ('☁ Sync: ' + lastSync + ' · ') : ('☁ 同步：' + lastSync + ' · ')) + _gxVaultBadge(vaultCount) });
         return { rendered: ok, readOnly: true, vaultCount: vaultCount, lastSync: lastSync };
       } catch (_) { return { rendered: false, readOnly: true }; }
     };
@@ -559,7 +560,7 @@
         const _mSafe = _readMetaSafe(); const vaultCount = Array.isArray(_mSafe.vaultGears) ? _mSafe.vaultGears.length : 0;
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
         const curseCnt = (st && Array.isArray(st.activeCurses)) ? st.activeCurses.length : 0;
-        bar.textContent = '⚠ 已激活诅咒 ' + curseCnt + ' 项 · 🛡 仓库已锁 ' + vaultCount + ' 件';
+        bar.textContent = _guIsEn() ? ('⚠ Active Curses: ' + curseCnt + ' · 🛡 Vault Locked: ' + vaultCount) : ('⚠ 已激活诅咒 ' + curseCnt + ' 项 · 🛡 仓库已锁 ' + vaultCount + ' 件');
         ['btnAutoAllCurses', 'btnCurseSelectAll', 'btnCurseConfirm'].forEach(function (id) {
           const b = _guGetEl(id);
           if (b) {
@@ -593,7 +594,7 @@
           tag.style.cssText = 'margin:6px 0 0;padding:4px 9px;border-radius:8px;background:rgba(6,78,59,0.28);border:1px solid rgba(52,211,153,0.4);color:#a7f3d0;font:600 11.5px/1.35 system-ui,sans-serif;max-width:100%;box-sizing:border-box;';
           panel.appendChild(tag);
         }
-        tag.textContent = '🛡 保险库保护中：已锁 ' + vaultCount + ' 件珍稀装备（绝不误拆或覆盖）';
+        tag.textContent = _guIsEn() ? ('🛡 Vault Protected: ' + vaultCount + ' rare items locked (never overwritten)') : ('🛡 保险库保护中：已锁 ' + vaultCount + ' 件珍稀装备（绝不误拆或覆盖）');
         return { rendered: true, readOnly: true, vaultCount: vaultCount };
       } catch (_) { return { rendered: false, readOnly: true, vaultCount: 0 }; }
     }
@@ -664,23 +665,50 @@
   } catch (_) {}
 
 
-  // R351 [红队·减法]: Unified body-mounted modal prompt/copy dialog (z-index 9600, replaces all native window.prompt calls)
+  // R351+R450+R454 [红队·减法]: Single shared body-mounted modal shell + Esc capture (1 keydown listener, landscape-safe 92vh, zero native dialogs)
+  function _createModalShell(id, maxW, borderCol, onDismiss) {
+    var old = document.getElementById(id);
+    if (old) old.remove();
+    var ov = document.createElement('div');
+    ov.id = id;
+    ov.className = 'overlay show';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9600!important;display:flex;align-items:center;justify-content:center;background:rgba(4,8,20,0.8);backdrop-filter:blur(4px);padding:12px;box-sizing:border-box;';
+    var box = document.createElement('div');
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.style.cssText = 'width:min(' + maxW + 'px,94vw);max-height:92vh;overflow-y:auto;box-sizing:border-box;background:rgba(14,20,42,0.98);border:1px solid ' + borderCol + ';border-radius:14px;padding:16px;color:#e2e8f0;box-shadow:0 18px 44px rgba(0,0,0,0.65);display:flex;flex-direction:column;gap:10px;';
+    var closed = false;
+    var onKey = function (ev) {
+      if (ev && ev.key === 'Escape') {
+        ev.preventDefault();
+        if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+        ev.stopPropagation();
+        close(onDismiss);
+      }
+    };
+    var close = function (cb) {
+      if (closed) return;
+      closed = true;
+      try { document.removeEventListener('keydown', onKey, true); } catch (_) {}
+      try { ov.remove(); } catch (_) {}
+      if (typeof cb === 'function') cb();
+    };
+    document.addEventListener('keydown', onKey, true);
+    ov.addEventListener('click', function (ev) { if (ev.target === ov) close(onDismiss); });
+    ov.appendChild(box);
+    return { ov: ov, box: box, close: close };
+  }
+
   window.__svModalPrompt = function (title, defaultVal, readonly) {
     return new Promise(function (resolve) {
       try {
-        var old = document.getElementById('svModalPromptOverlay');
-        if (old) old.remove();
-        var ov = document.createElement('div');
-        ov.id = 'svModalPromptOverlay';
-        ov.className = 'overlay show';
-        ov.style.cssText = 'position:fixed;inset:0;z-index:9600;display:flex;align-items:center;justify-content:center;background:rgba(4,8,20,0.78);backdrop-filter:blur(4px);padding:14px;';
-        var box = document.createElement('div');
-        box.style.cssText = 'width:min(460px,94vw);background:rgba(14,20,42,0.98);border:1px solid rgba(110,243,197,0.42);border-radius:14px;padding:16px;color:#e2e8f0;box-shadow:0 16px 40px rgba(0,0,0,0.6);display:flex;flex-direction:column;gap:10px;';
+        var isEn = _guIsEn();
+        var sh = _createModalShell('svModalPromptOverlay', 460, 'rgba(110,243,197,0.42)', function () { resolve(null); });
         var h = document.createElement('div');
         h.style.cssText = 'font:700 14px/1.4 system-ui,sans-serif;color:#6ef3c5;';
-        h.textContent = String(title || '请输入内容');
+        h.textContent = String(title || (isEn ? 'Enter Value' : '请输入内容'));
         var ta = document.createElement('textarea');
-        ta.rows = 4;
+        ta.rows = 3;
         ta.value = defaultVal != null ? String(defaultVal) : '';
         if (readonly) ta.readOnly = true;
         ta.style.cssText = 'width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(148,163,184,0.35);background:rgba(8,12,26,0.9);color:#f8fafc;padding:9px 10px;font:500 12px/1.4 monospace;resize:vertical;';
@@ -690,55 +718,45 @@
         btnCancel.type = 'button';
         btnCancel.setAttribute('data-sv-prompt-cancel', '1');
         btnCancel.className = 'btn';
-        btnCancel.style.cssText = 'min-width:44px;min-height:44px;padding:0 14px;';
-        btnCancel.textContent = readonly ? '关闭' : '取消';
+        btnCancel.style.cssText = 'min-width:72px;min-height:44px;padding:0 16px;';
+        btnCancel.textContent = readonly ? (isEn ? 'Close' : '关闭') : (isEn ? 'Cancel' : '取消');
         var btnOk = document.createElement('button');
         btnOk.type = 'button';
+        btnOk.setAttribute('data-sv-prompt-ok', '1');
         btnOk.className = 'btn btn-primary';
-        btnOk.style.cssText = 'min-width:44px;min-height:44px;padding:0 16px;';
-        btnOk.textContent = readonly ? '全选复制' : '确认';
-        var done = function (val) { try { ov.remove(); } catch (_) {} resolve(val); };
-        btnCancel.onclick = function () { done(null); };
+        btnOk.style.cssText = 'min-width:88px;min-height:44px;padding:0 16px;';
+        btnOk.textContent = readonly ? (isEn ? 'Select & Copy' : '全选复制') : (isEn ? 'Confirm' : '确认');
+        btnCancel.onclick = function () { sh.close(function () { resolve(null); }); };
         btnOk.onclick = function () {
           if (readonly) {
             try { ta.select(); ta.setSelectionRange(0, ta.value.length); document.execCommand('copy'); } catch (_) {}
-            if (typeof toast === 'function') toast('已复制到剪贴板', '#6ef3c5');
-            done(ta.value);
-          } else {
-            done(ta.value);
+            if (typeof toast === 'function') toast(isEn ? 'Copied to clipboard' : '已复制到剪贴板', '#6ef3c5');
           }
+          var val = ta.value;
+          sh.close(function () { resolve(val); });
         };
-        ov.addEventListener('click', function (ev) { if (ev.target === ov) done(null); });
         row.appendChild(btnCancel);
         row.appendChild(btnOk);
-        box.appendChild(h);
-        box.appendChild(ta);
-        box.appendChild(row);
-        ov.appendChild(box);
-        document.body.appendChild(ov);
+        sh.box.appendChild(h);
+        sh.box.appendChild(ta);
+        sh.box.appendChild(row);
+        document.body.appendChild(sh.ov);
         setTimeout(function () { try { ta.focus(); if (readonly) ta.select(); } catch (_) {} }, 30);
       } catch (_) { resolve(null); }
     });
   };
 
-  // R354 BP-R354-2 [红队·减法]: Unified body-mounted destructive action confirm modal (z-index 9600, >=44x44px, zero window.confirm)
   window.__svModalConfirm = function (title, desc, onOk, opts) {
     return new Promise(function (resolve) {
       try {
-        var old = document.getElementById('svModalConfirmOverlay');
-        if (old) old.remove();
-        var ov = document.createElement('div');
-        ov.id = 'svModalConfirmOverlay';
-        ov.className = 'overlay show';
-        ov.style.cssText = 'position:fixed;inset:0;z-index:9600;display:flex;align-items:center;justify-content:center;background:rgba(4,8,20,0.8);backdrop-filter:blur(4px);padding:14px;';
-        var box = document.createElement('div');
-        box.style.cssText = 'width:min(420px,92vw);background:rgba(14,20,42,0.98);border:1px solid rgba(251,113,133,0.48);border-radius:14px;padding:18px;color:#e2e8f0;box-shadow:0 18px 44px rgba(0,0,0,0.65);display:flex;flex-direction:column;gap:12px;';
+        var isEn = _guIsEn();
+        var sh = _createModalShell('svModalConfirmOverlay', 420, 'rgba(251,113,133,0.48)', function () { resolve(false); });
         var h = document.createElement('div');
         h.style.cssText = 'font:700 15px/1.4 system-ui,sans-serif;color:#fda4af;';
-        h.textContent = String(title || '确认执行此操作？');
+        h.textContent = String(title || (isEn ? 'Confirm this action?' : '确认执行此操作？'));
         var body = document.createElement('div');
         body.style.cssText = 'font:500 13px/1.55 system-ui,sans-serif;color:#cbd5e1;';
-        body.textContent = String(desc || '此操作将立即生效且无法撤销。');
+        body.textContent = String(desc || (isEn ? 'This action takes effect immediately and cannot be undone.' : '此操作将立即生效且无法撤销。'));
         var row = document.createElement('div');
         row.style.cssText = 'display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:4px;';
         var btnCancel = document.createElement('button');
@@ -746,7 +764,6 @@
         btnCancel.setAttribute('data-sv-confirm-cancel', '1');
         btnCancel.className = 'btn';
         btnCancel.style.cssText = 'min-width:88px;min-height:44px;padding:0 16px;';
-        var isEn = Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
         if (isEn && title === '确认放弃当前对局？') h.textContent = 'Abandon Current Run?';
         if (isEn && desc && desc.indexOf('当前波次') >= 0) body.textContent = 'Current wave and run build progress will be reset.';
         btnCancel.textContent = (opts && opts.cancelText) || (isEn ? 'Cancel' : '取消');
@@ -756,21 +773,19 @@
         btnOk.className = 'btn btn-primary';
         btnOk.style.cssText = 'min-width:96px;min-height:44px;padding:0 16px;background:linear-gradient(135deg,#f43f5e,#e11d48);border-color:rgba(251,113,133,0.7);color:#fff;';
         btnOk.textContent = (opts && opts.okText) || (isEn ? 'Abandon Run' : '确认放弃');
-        var done = function (ok) {
-          try { ov.remove(); } catch (_) {}
-          if (ok && typeof onOk === 'function') { try { onOk(); } catch (_) {} }
-          resolve(Boolean(ok));
+        btnCancel.onclick = function () { sh.close(function () { resolve(false); }); };
+        btnOk.onclick = function () {
+          sh.close(function () {
+            if (typeof onOk === 'function') { try { onOk(); } catch (_) {} }
+            resolve(true);
+          });
         };
-        btnCancel.onclick = function () { done(false); };
-        btnOk.onclick = function () { done(true); };
-        ov.addEventListener('click', function (ev) { if (ev.target === ov) done(false); });
         row.appendChild(btnCancel);
         row.appendChild(btnOk);
-        box.appendChild(h);
-        box.appendChild(body);
-        box.appendChild(row);
-        ov.appendChild(box);
-        document.body.appendChild(ov);
+        sh.box.appendChild(h);
+        sh.box.appendChild(body);
+        sh.box.appendChild(row);
+        document.body.appendChild(sh.ov);
         setTimeout(function () { try { btnCancel.focus(); } catch (_) {} }, 24);
       } catch (_) { resolve(false); }
     });

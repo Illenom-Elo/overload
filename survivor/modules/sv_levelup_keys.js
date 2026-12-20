@@ -664,8 +664,8 @@
     zStyle.textContent = [
       '.overlay:not(#startOverlay), #lootModal { z-index: 9000 !important; }',
       '.overlay#autoRulesOverlay, #autoRulesOverlay { z-index: 9200 !important; }',
-      '.overlay#overOverlay, .overlay#svModalPromptOverlay, #overOverlay, #svModalPromptOverlay { z-index: 9500 !important; }',
-      '.overlay#svModalConfirmOverlay, #svModalConfirmOverlay { z-index: 9600 !important; }',
+      '.overlay#overOverlay, #overOverlay { z-index: 9500 !important; }',
+      '.overlay#svModalConfirmOverlay, #svModalConfirmOverlay, .overlay#svModalPromptOverlay, #svModalPromptOverlay { z-index: 9600 !important; }',
       '@media (max-width: 960px) { #hud #btnPause, #pauseOverlay #btnResume, #overOverlay.show #btnRestartOver, #overOverlay #btnRestartOver, #btnCloseMeta, #btnCloseMarket, #btnCloseBuild, #btnCloseAutoRules, #btnCloseCloudSave, #btnCloseCodex, #btnCloseArchive { min-width: 44px !important; min-height: 44px !important; max-height: none !important; height: auto !important; padding: 10px 16px !important; line-height: 1.2 !important; box-sizing: border-box !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; } }',
       '@media (max-height: 440px) and (orientation: landscape) { #bossBarWrap { padding: 3px 10px !important; gap: 2px !important; max-height: 56px !important; overflow: hidden !important; } #bossBarWrap .boss-foot-row, #bossBarWrap #svBossSkillDrawer, #bossBarWrap .boss-skill-drawer, #bossBarWrap #svBossPhaseStrip { display: none !important; } }'
     ].join('\n');
@@ -699,6 +699,13 @@
         if (promptOv && promptOv.classList.contains('show')) {
           const cancelBtn = promptOv.querySelector('[data-sv-prompt-cancel]');
           if (cancelBtn) cancelBtn.click(); else promptOv.remove();
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          return;
+        }
+        const fbModal = _lkGetEl('svFeedbackModal');
+        if (fbModal && fbModal.classList.contains('open')) {
+          fbModal.classList.remove('open');
           e.preventDefault();
           e.stopImmediatePropagation();
           return;

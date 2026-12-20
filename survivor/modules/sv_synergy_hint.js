@@ -6,6 +6,7 @@
  */
 (function () {
   'use strict';
+  function _synQsa(sel) { return document.querySelectorAll(sel); }
   const _isEn = () => Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
   function _enName(zhName, enProp, fallback) {
     if (enProp && !/[\u4e00-\u9fff]/.test(enProp)) return enProp;
@@ -694,7 +695,7 @@
     }
     // M362-C1: Compact Tactical Role Trade-off Pill on each upgrade card (清杂 / 破甲 / 续航 / 超武)
     try {
-      const choiceCards = document.querySelectorAll('#lvChoices > button, #lvChoices > div, #lvChoices .card, #lvChoices .choice');
+      const choiceCards = _synQsa('#lvChoices > button, #lvChoices > div, #lvChoices .card, #lvChoices .choice');
       choiceCards.forEach((card) => {
         if (!card || card.querySelector('.sv-role-pill, .sv-dps-dir-pill')) return;
         const txt = (card.innerText || card.textContent || '');
@@ -911,12 +912,12 @@
     rt275StrictFusionCardMatchReady: true,
     annotateOneAwayFusionCards: function (ownedIds) {
       try {
-        document.querySelectorAll('#levelOverlay .sv-lvl-one-away-tag').forEach((el) => el.remove());
+        _synQsa('#levelOverlay .sv-lvl-one-away-tag').forEach((el) => el.remove());
         const hint = window.__svBuildHud && window.__svBuildHud.getOneAwayFusionHint
           ? window.__svBuildHud.getOneAwayFusionHint(ownedIds)
           : null;
         if (!hint || !hint.missing) return { annotated: 0, hint: null };
-        const cards = document.querySelectorAll('#levelOverlay .choice-card, #levelOverlay .card, #levelOverlay [data-choice-id], #levelOverlay [data-weapon]');
+        const cards = _synQsa('#levelOverlay .choice-card, #levelOverlay .card, #levelOverlay [data-choice-id], #levelOverlay [data-weapon]');
         let annotated = 0;
         const needLow = String(hint.missing).toLowerCase();
         const aliasMap = {
@@ -1213,7 +1214,7 @@
       if (cs.display !== 'none' && cs.visibility !== 'hidden' && window.SurvivorModules && window.SurvivorModules.synergyHint) {
         window.SurvivorModules.synergyHint.annotateLevelOneAwayFusion();
         try {
-          document.querySelectorAll('#lvChoices .card').forEach(function (card) {
+          _synQsa('#lvChoices .card').forEach(function (card) {
             const hasOneAway = !!card.querySelector('.sv-m613-oneaway-badge, .sv-synergy-chip');
             card.classList.toggle('sv-m648-fusion-ready', hasOneAway);
             const txt = (card.textContent || '');

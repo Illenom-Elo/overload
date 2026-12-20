@@ -282,7 +282,7 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
 .dmg-fill { height: 100%; border-radius: 4px; }
 /* Toast (compact bottom-right corner notifications) */
 #toastBox { position: fixed; top: auto; left: auto; right: 12px; bottom: 96px; transform: none; z-index: 50; display: flex; flex-direction: column; gap: 4px; pointer-events: none; align-items: flex-end; max-width: min(340px, 38vw); }
-#toastBox.corner-low { bottom: 12px !important; }
+@media (min-width: 561px) { body:has(.overlay.show, #lootModal.show, #ecoOverlay.show) #toastBox.corner-low { bottom: 12px !important; } }
 .toast { background: rgba(10, 15, 30, 0.86); border: 1px solid rgba(var(--cyan-rgb), 0.55); color: var(--text); padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: 600; line-height: 1.35; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36); animation: fadeUp 0.18s ease; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes achUnlockPop {
@@ -5312,6 +5312,7 @@ function playSfx(kind) {
     const minGap = kind === 'crit' ? 65 : (kind === 'kill' ? 75 : (kind === 'hit' ? 120 : 40));
     if (now - (_lastSfxTs[kind] || 0) < minGap) return;
     _lastSfxTs[kind] = now;
+    if (window.__svAudioBus && typeof window.__svAudioBus.playPhysicalSfx === 'function' && window.__svAudioBus.playPhysicalSfx(kind)) return;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     if (!_audioCtx) _audioCtx = new AC();
@@ -7676,7 +7677,8 @@ function _getPcDmgDom() {
   listEl.textContent = '';
   const emptyEl = document.createElement('div');
   emptyEl.style.cssText = 'color:#6c84a3;text-align:center;padding:4px 0;';
-  emptyEl.textContent = '等待造成伤害...';
+  const _isEnDom = (window.__svLang === 'en' || document.documentElement.lang === 'en' || (window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en'));
+  emptyEl.textContent = _isEnDom ? 'Waiting for damage...' : '等待造成伤害...';
   listEl.appendChild(emptyEl);
   const pool = [];
   for (let i = 0; i < 6; i++) {
@@ -7721,8 +7723,9 @@ function renderPcDmgPanel(force = false) {
   if (!force && Math.abs(now - (state._dmgPanelLastT || -99)) < 0.25) return;
   state._dmgPanelLastT = now;
 
+  const _isEn = (window.__svLang === 'en' || document.documentElement.lang === 'en' || (window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en'));
   const isTaken = state._dmgPanelTab === 'taken';
-  const titleTxt = isTaken ? '🛡 承伤看板' : '📊 伤害看板';
+  const titleTxt = _isEn ? (isTaken ? '🛡 Taken Meter' : '📊 DPS Meter') : (isTaken ? '🛡 承伤看板' : '📊 伤害看板');
   if (dom.titleEl && dom.lastTitle !== titleTxt) { dom.lastTitle = titleTxt; dom.titleEl.textContent = titleTxt; }
   const isCum = state._dmgPanelMode === 'cum';
   const curSec = now | 0;
@@ -7748,9 +7751,9 @@ function renderPcDmgPanel(force = false) {
     let tCumTotal = 0;
     for (const k in tBd) tCumTotal += tBd[k];
 
-    const totTxt = isCum ? `总承伤 ${fmtCompactDmg(tCumTotal)}` : `承伤 ${fmtCompactDmg(curDtps)}/s`;
+    const totTxt = _isEn ? (isCum ? `Taken ${fmtCompactDmg(tCumTotal)}` : `DTPS ${fmtCompactDmg(curDtps)}/s`) : (isCum ? `总承伤 ${fmtCompactDmg(tCumTotal)}` : `承伤 ${fmtCompactDmg(curDtps)}/s`);
     if (dom.totalEl && dom.lastTotal !== totTxt) { dom.lastTotal = totTxt; dom.totalEl.textContent = totTxt; }
-    const eTxt = `峰值单击 ${fmtCompactDmg(ts.maxHit || 0)}`;
+    const eTxt = _isEn ? `Max Hit ${fmtCompactDmg(ts.maxHit || 0)}` : `峰值单击 ${fmtCompactDmg(ts.maxHit || 0)}`;
     if (dom.etaEl) {
       if (dom.lastEta !== eTxt) { dom.lastEta = eTxt; dom.etaEl.textContent = eTxt; }
       if (dom.lastEtaCls !== 'dmg-p-eta') { dom.lastEtaCls = 'dmg-p-eta'; dom.etaEl.className = 'dmg-p-eta'; }
@@ -7766,7 +7769,7 @@ function renderPcDmgPanel(force = false) {
     }
     const rows = Object.entries(srcMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
     const sumRef = isCum ? (tCumTotal || 1) : (tWinTotal || 1);
-    const emptyTxt = '尚无承伤记录...';
+    const emptyTxt = _isEn ? 'No damage taken yet...' : '尚无承伤记录...';
     if (dom.lastEmptyTxt !== emptyTxt) { dom.lastEmptyTxt = emptyTxt; dom.emptyEl.textContent = emptyTxt; }
     if (!rows.length) {
       if (!dom.emptyVis) { dom.emptyVis = true; dom.emptyEl.style.display = ''; }
@@ -7781,20 +7784,20 @@ function renderPcDmgPanel(force = false) {
           const valTxt = `${isCum ? fmtCompactDmg(val) : `${fmtCompactDmg(val / denom)}/s`} (${pct.toFixed(0)}%)`;
           const sc = Math.round(pct * 10) / 1000;
           if (!sl.vis) { sl.vis = true; sl.item.style.display = ''; }
-          if (sl.lastName !== name) { sl.lastName = name; sl.nameEl.textContent = name; sl.nameEl.title = name; }
+          const _dispName = (_isEn && window.__svI18n && typeof window.__svI18n.translateText === 'function') ? window.__svI18n.translateText(name) : name; if (sl.lastName !== _dispName) { sl.lastName = _dispName; sl.nameEl.textContent = _dispName; sl.nameEl.title = _dispName; }
           if (sl.lastVal !== valTxt) { sl.lastVal = valTxt; sl.valEl.textContent = valTxt; }
           if (sl.lastSc !== sc) { sl.lastSc = sc; sl.fill.style.transform = `scaleX(${sc})`; }
         } else if (sl.vis) { sl.vis = false; sl.item.style.display = 'none'; }
       }
     }
     const drPct = Math.round(((state.player?.stats?.damageReduction) || 0) * 100);
-    const fLTxt = `盾吸 ${fmtCompactDmg(ts.shieldAbsorbed || 0)} · 闪避 ${ts.dodgedCount || 0}次`;
-    const fRTxt = `受击 ${ts.hitCount || 0}次 · 减伤 ${drPct}%`;
+    const fLTxt = _isEn ? `Shield ${fmtCompactDmg(ts.shieldAbsorbed || 0)} · Dodge ${ts.dodgedCount || 0}` : `盾吸 ${fmtCompactDmg(ts.shieldAbsorbed || 0)} · 闪避 ${ts.dodgedCount || 0}次`;
+    const fRTxt = _isEn ? `Hits ${ts.hitCount || 0} · DR ${drPct}%` : `受击 ${ts.hitCount || 0}次 · 减伤 ${drPct}%`;
     if (dom.lastFL !== fLTxt) { dom.lastFL = fLTxt; dom.fL.textContent = fLTxt; }
     if (dom.lastFR !== fRTxt) { dom.lastFR = fRTxt; dom.fR.textContent = fRTxt; }
     return;
   }
-  const outEmptyTxt = '等待造成伤害...';
+  const outEmptyTxt = _isEn ? 'Waiting for damage...' : '等待造成伤害...';
   if (dom.lastEmptyTxt !== outEmptyTxt) { dom.lastEmptyTxt = outEmptyTxt; dom.emptyEl.textContent = outEmptyTxt; }
 
   const win = state.dmgWindow || {};
@@ -7815,7 +7818,7 @@ function renderPcDmgPanel(force = false) {
   const bd = state.dmgBreakdown || {};
   for (const k in bd) cumTotal += bd[k];
 
-  const totTxt = isCum ? `总伤 ${fmtCompactDmg(cumTotal)}` : `DPS ${fmtCompactDmg(curDps)}/s`;
+  const totTxt = _isEn ? (isCum ? `Total ${fmtCompactDmg(cumTotal)}` : `DPS ${fmtCompactDmg(curDps)}/s`) : (isCum ? `总伤 ${fmtCompactDmg(cumTotal)}` : `DPS ${fmtCompactDmg(curDps)}/s`);
   if (dom.totalEl && dom.lastTotal !== totTxt) { dom.lastTotal = totTxt; dom.totalEl.textContent = totTxt; }
 
   const boss = (state.activeBoss && !state.activeBoss.dead) ? state.activeBoss : null;
@@ -7827,10 +7830,10 @@ function renderPcDmgPanel(force = false) {
       if (curDps > 0) {
         const eta = remHp / curDps;
         const etaStr = eta >= 999 ? '999s+' : `${Math.ceil(eta)}s`;
-        eTxt = eta > bossRemT ? `⚠ 预计 ${etaStr}` : `Boss ≈ ${etaStr}`;
+        eTxt = _isEn ? (eta > bossRemT ? `⚠ Est ${etaStr}` : `Boss ≈ ${etaStr}`) : (eta > bossRemT ? `⚠ 预计 ${etaStr}` : `Boss ≈ ${etaStr}`);
         if (eta > bossRemT) eCls = 'dmg-p-eta danger';
-      } else eTxt = 'Boss 估算中';
-    } else eTxt = `峰值 ${fmtCompactDmg(state.peakDps || 0)}/s`;
+      } else eTxt = _isEn ? 'Boss Estimating' : 'Boss 估算中';
+    } else eTxt = _isEn ? `Peak ${fmtCompactDmg(state.peakDps || 0)}/s` : `峰值 ${fmtCompactDmg(state.peakDps || 0)}/s`;
     if (dom.lastEta !== eTxt) { dom.lastEta = eTxt; dom.etaEl.textContent = eTxt; }
     if (dom.lastEtaCls !== eCls) { dom.lastEtaCls = eCls; dom.etaEl.className = eCls; }
   }
@@ -7862,7 +7865,7 @@ function renderPcDmgPanel(force = false) {
         const valTxt = `${isCum ? fmtCompactDmg(val) : `${fmtCompactDmg(val / denom)}/s`} (${pct.toFixed(0)}%)`;
         const sc = Math.round(pct * 10) / 1000;
         if (!sl.vis) { sl.vis = true; sl.item.style.display = ''; }
-        if (sl.lastName !== name) { sl.lastName = name; sl.nameEl.textContent = name; sl.nameEl.title = name; }
+        const _dispName = (_isEn && window.__svI18n && typeof window.__svI18n.translateText === 'function') ? window.__svI18n.translateText(name) : name; if (sl.lastName !== _dispName) { sl.lastName = _dispName; sl.nameEl.textContent = _dispName; sl.nameEl.title = _dispName; }
         if (sl.lastVal !== valTxt) { sl.lastVal = valTxt; sl.valEl.textContent = valTxt; }
         if (sl.lastSc !== sc) { sl.lastSc = sc; sl.fill.style.transform = `scaleX(${sc})`; }
       } else if (sl.vis) { sl.vis = false; sl.item.style.display = 'none'; }
@@ -7874,14 +7877,15 @@ function renderPcDmgPanel(force = false) {
     const drPct = Math.round((st.damageReduction || 0) * 100);
     const dgPct = Math.round(st.dodge || 0);
     const crPct = Math.round(st.critRate || 0);
-    const triTxt = (st.triResMult || 1) > 1.01 ? ` · 共鸣x${fmtMult(st.triResMult)}` : '';
+    const triTxt = (st.triResMult || 1) > 1.01 ? (_isEn ? ` · Res x${fmtMult(st.triResMult)}` : ` · 共鸣x${fmtMult(st.triResMult)}`) : '';
     const mPct = Math.round(getMetaUnlockRatio() * 100);
-    const flTxt = `减${drPct}% 闪${dgPct}% · 基因${mPct}%`;
-    const frTxt = `暴${crPct}% 穿${Math.round((st.armorPen || 0) * 100)}%${triTxt}`;
+    const flTxt = _isEn ? `DR ${drPct}% Dodge ${dgPct}% · Gene ${mPct}%` : `减${drPct}% 闪${dgPct}% · 基因${mPct}%`;
+    const frTxt = _isEn ? `Crit ${crPct}% Pen ${Math.round((st.armorPen || 0) * 100)}%${triTxt}` : `暴${crPct}% 穿${Math.round((st.armorPen || 0) * 100)}%${triTxt}`;
     if (dom.lastFL !== flTxt) { dom.lastFL = flTxt; dom.fL.textContent = flTxt; }
     if (dom.lastFR !== frTxt) { dom.lastFR = frTxt; dom.fR.textContent = frTxt; }
   }
 }
+window.__svRenderPcDmgPanel = renderPcDmgPanel;
 
 const STATUS_ALIAS = { wet: 'freeze', oil: 'burn', decay: 'curse' };
 const CORE_STATUS_KEYS = ['burn', 'shock', 'freeze', 'sunder', 'poison', 'bleed', 'void', 'curse'];
@@ -9810,7 +9814,7 @@ function updateWeapons(dt) {
       for (const e of state.enemies) {
         if (e.dead || e.isNeutral || dist(p.x, p.y, e.x, e.y) > rad + e.r) continue;
         const prevDead = e.dead;
-        dealDamage(e, (e.isBoss || e.isElite || e.isNeutralZoneBoss) ? dmg * 1.28 : dmg, cfg.name, { color: cfg.color, ignoreFront: true, forceCrit: hasWBr(w, 'evo3', 'crimson_pact'), weaponLeech: cfg.leechPct });
+        dealDamage(e, (e.isBoss || e.isElite || e.isNeutralZoneBoss) ? dmg * 1.38 : dmg, cfg.name, { color: cfg.color, ignoreFront: true, forceCrit: hasWBr(w, 'evo3', 'crimson_pact'), weaponLeech: cfg.leechPct });
         applyStatus(e, 'sunder', 1);
         if (hasWBr(w, 'evo6', 'sanguine_aegis')) applyStatus(e, 'shock', 2);
         if (hasWBr(w, 'evo6', 'crimson_nova') && (e.status.burn || e.status.shock)) dealDamage(e, ((e.status.burn || 0) * 18 + (e.status.shock || 0) * 22) * s.statusMult, cfg.name, { color: '#ff9666', ignoreFront: true, isStatus: true });
@@ -19488,11 +19492,11 @@ const OnboardingGuide = {
   _bound: false,
   _lastRendered: -1,
   steps: [
-    { title: '移动、自动开火与冲刺', target: '#btnDash', body: '用 <b>WASD / 方向键</b>（手机拖动左下摇杆）走位，武器会<b>自动开火</b>；按 <b>空格 / 右下冲刺键</b> 触发短无敌闪避弹幕。<i>（移动一段距离或冲刺自动进入下一步）</i>' },
-    { title: '升级三选一与神器融合', target: null, body: '升级弹窗可直接看 <b>3 秒武器效果预览</b>。留意带 <b>⚡优先 / ★可融合</b> 标识的武器，配对双武器达 Lv.8 后可融合为终极<b>神器</b>。' },
-    { title: '穿戴装备与激活套装', target: '#btnBuild', body: '击杀精英掉落装备，点击顶部 <b>「配装」</b> 穿戴并凑齐同套装 <b>2/4/6 件</b> 触发质变特效。' },
-    { title: 'Boss 红色预警与躲避', target: '#btnDash', body: '每关进度满后 Boss 登场，留意地面 <b>红色预警圈</b> 及时冲刺出圈；击杀 Boss 后进入黑市补给。' },
-    { title: '黑市补给、倍速与挂机', target: '#btnSpeed', body: '恭喜掌握核心玩法！随时点 <b>1x–4x</b> 调速，或在暂停页展开 <b>自动化开关</b> 开启半自动/挂机刷层。' }
+    { title: '移动、自动开火与冲刺', titleEn: 'Move, Auto-Fire & Dash', target: '#btnDash', body: '用 <b>WASD / 方向键</b>（手机拖动左下摇杆）走位，武器会<b>自动开火</b>；按 <b>空格 / 右下冲刺键</b> 触发短无敌闪避弹幕。<i>（移动一段距离或冲刺自动进入下一步）</i>', bodyEn: 'Move with <b>WASD / Arrows</b> (or left joystick on mobile). Weapons <b>auto-fire</b>; press <b>Space / Dash</b> for brief i-frames through bullets. <i>(Move or dash to continue)</i>' },
+    { title: '升级三选一与神器融合', titleEn: 'Level-Up Picks & Fusion', target: null, body: '升级弹窗可直接看 <b>3 秒武器效果预览</b>。留意带 <b>⚡优先 / ★可融合</b> 标识的武器，配对双武器达 Lv.8 后可融合为终极<b>神器</b>。', bodyEn: 'Pick 1 of 3 upgrades with live <b>weapon previews</b>. Watch for <b>⚡Priority / ★Fusion</b> tags—pair two Lv.8 weapons to forge an ultimate <b>Relic Fusion</b>.' },
+    { title: '穿戴装备与激活套装', titleEn: 'Equip Gear & Set Bonuses', target: '#btnBuild', body: '击杀精英掉落装备，点击顶部 <b>「配装」</b> 穿戴并凑齐同套装 <b>2/4/6 件</b> 触发质变特效。', bodyEn: 'Elites drop gear—tap <b>Gear</b> at the top to equip and unlock <b>2/4/6-piece</b> set bonuses.' },
+    { title: 'Boss 红色预警与躲避', titleEn: 'Boss Telegraphs & Dodge', target: '#btnDash', body: '每关进度满后 Boss 登场，留意地面 <b>红色预警圈</b> 及时冲刺出圈；击杀 Boss 后进入黑市补给。', bodyEn: 'When stage progress fills, the Boss arrives. Dash out of <b>red telegraph zones</b> and clear the Boss to enter the Market.' },
+    { title: '黑市补给、倍速与挂机', titleEn: 'Market, Speed & Auto-Idle', target: '#btnSpeed', body: '恭喜掌握核心玩法！随时点 <b>1x–4x</b> 调速，或在暂停页展开 <b>自动化开关</b> 开启半自动/挂机刷层。', bodyEn: 'You have mastered the basics! Toggle <b>1x–4x</b> speed anytime, or open Pause to enable <b>Auto-Idle</b> farming.' }
   ],
   loadState() {
     try {
@@ -19545,6 +19549,7 @@ const OnboardingGuide = {
     toast('🎓 已重播新手教程！', '#6ef3c5');
   },
   onStart(isResuming) {
+    window.__svOnboardingGuide = this;
     this.bind();
     const saved = this.loadState();
     if (saved && saved.done) { this.active = false; this.hide(); return; }
@@ -19596,19 +19601,23 @@ const OnboardingGuide = {
       this.hide();
       return;
     }
-    root.classList.add('show');
+    if (!root.classList.contains('show')) root.classList.add('show');
     const cur = this.steps[this.step] || this.steps[0];
-    if (this._lastRendered !== this.step) {
-      this._lastRendered = this.step;
+    const _isEnTut = (window.__svLang === 'en' || document.documentElement.lang === 'en' || (window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en'));
+    const _tutKey = this.step + (_isEnTut ? '_en' : '_zh');
+    if (this._lastRendered !== _tutKey) {
+      this._lastRendered = _tutKey;
       const bEl = document.getElementById('tutStepBadge');
       const tEl = document.getElementById('tutTitle');
       const dEl = document.getElementById('tutBody');
       const nEl = document.getElementById('btnTutNext');
+      const sEl = document.getElementById('btnTutSkip');
       const pEl = document.getElementById('tutProg');
-      if (bEl) bEl.textContent = `教程 ${this.step + 1}/${this.steps.length}`;
-      if (tEl) tEl.textContent = cur.title;
-      if (dEl) dEl.innerHTML = cur.body;
-      if (nEl) nEl.textContent = this.step + 1 >= this.steps.length ? '完成教程' : '下一步';
+      if (bEl) bEl.textContent = _isEnTut ? `Step ${this.step + 1}/${this.steps.length}` : `教程 ${this.step + 1}/${this.steps.length}`;
+      if (tEl) tEl.textContent = (_isEnTut && cur.titleEn) ? cur.titleEn : cur.title;
+      if (dEl) dEl.innerHTML = (_isEnTut && cur.bodyEn) ? cur.bodyEn : cur.body;
+      if (nEl) nEl.textContent = _isEnTut ? (this.step + 1 >= this.steps.length ? 'Finish' : 'Next') : (this.step + 1 >= this.steps.length ? '完成教程' : '下一步');
+      if (sEl) sEl.textContent = _isEnTut ? 'Skip' : '跳过教程';
       if (pEl) pEl.innerHTML = this.steps.map((_, i) => `<span class="tut-dot ${i < this.step ? 'done' : (i === this.step ? 'cur' : '')}"></span>`).join('');
     }
     const _card = document.getElementById('tutCard');
@@ -26363,27 +26372,27 @@ document.getElementById('btnOpenArchive')?.addEventListener('click', openArchive
 document.getElementById('btnPauseArchive')?.addEventListener('click', openArchiveModal);
 document.getElementById('btnCloseArchive')?.addEventListener('click', () => { document.getElementById('archiveOverlay').classList.remove('show'); });
 </script>
-<script src="./modules/sv_feedback.js?v=r428"></script>
-<script src="./modules/sv_qa_hook.js?v=r428"></script>
-<script src="./modules/sv_onboarding.js?v=r428"></script>
-<script src="./modules/sv_copy_guard.js?v=r428"></script>
-<script src="./modules/sv_readability.js?v=r428"></script>
-<script src="./modules/sv_gear_ux.js?v=r428"></script>
-<script src="./modules/sv_spatial_hash.js?v=r428"></script>
-<script src="./modules/sv_autoidle_pro.js?v=r428"></script>
-  <script src="./modules/sv_graze_overdrive.js?v=r428"></script>
-  <script src="./modules/sv_funnel_telemetry.js?v=r428"></script>
-  <script src="./modules/sv_synergy_hint.js?v=r428"></script>
-  <script src="./modules/sv_combat_vfx.js?v=r428"></script>
-  <script src="./modules/sv_build_hud.js?v=r428"></script>
-  <script src="./modules/sv_postrun_recap.js?v=r428"></script>
-  <script src="./modules/sv_audio_feedback.js?v=r428"></script>
-  <script src="./modules/sv_combat_feel.js?v=r428"></script>
-  <script src="./modules/sv_boss_xp_opt.js?v=r428"></script>
-  <script src="./modules/sv_starter_builds.js?v=r428"></script>
-  <script src="./modules/sv_damage_text_opt.js?v=r428"></script>
-  <script src="./modules/sv_levelup_keys.js?v=r428"></script>
-  <script src="./modules/sv_boss_pacing.js?v=r428"></script>
-  <script src="./modules/sv_i18n.js?v=r428"></script>
+<script src="./modules/sv_feedback.js?v=r455"></script>
+<script src="./modules/sv_qa_hook.js?v=r455"></script>
+<script src="./modules/sv_onboarding.js?v=r455"></script>
+<script src="./modules/sv_copy_guard.js?v=r455"></script>
+<script src="./modules/sv_readability.js?v=r455"></script>
+<script src="./modules/sv_gear_ux.js?v=r455"></script>
+<script src="./modules/sv_spatial_hash.js?v=r455"></script>
+<script src="./modules/sv_autoidle_pro.js?v=r455"></script>
+  <script src="./modules/sv_graze_overdrive.js?v=r455"></script>
+  <script src="./modules/sv_funnel_telemetry.js?v=r455"></script>
+  <script src="./modules/sv_synergy_hint.js?v=r455"></script>
+  <script src="./modules/sv_combat_vfx.js?v=r455"></script>
+  <script src="./modules/sv_build_hud.js?v=r455"></script>
+  <script src="./modules/sv_postrun_recap.js?v=r455"></script>
+  <script src="./modules/sv_audio_feedback.js?v=r455"></script>
+  <script src="./modules/sv_combat_feel.js?v=r455"></script>
+  <script src="./modules/sv_boss_xp_opt.js?v=r455"></script>
+  <script src="./modules/sv_starter_builds.js?v=r455"></script>
+  <script src="./modules/sv_damage_text_opt.js?v=r455"></script>
+  <script src="./modules/sv_levelup_keys.js?v=r455"></script>
+  <script src="./modules/sv_boss_pacing.js?v=r455"></script>
+  <script src="./modules/sv_i18n.js?v=r455"></script>
 </body>
 </html>
