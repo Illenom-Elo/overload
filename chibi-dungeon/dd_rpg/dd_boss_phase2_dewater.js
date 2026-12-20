@@ -158,8 +158,10 @@
     const secFinalIdx = (secIdx + attempt) % SECONDARY_EFFECTS.length;
     candidate.name = name;
     candidate.en = '[Phase 2] ' + bossEnTitle + ': ' + enSuf + (nTry > TACTICAL_SUFFIXES.length ? (' #' + nTry) : '');
+    candidate.en_name = candidate.en;
     candidate.desc = '半血转阶段专属技：' + sp.label + '，附加' + pri.zh + '并触发' + sec.zh + '（CD ' + candidate.cooldown + ' 回合）。';
     candidate.enDesc = 'Phase-2 signature: ' + (EN_SCOPE_MAP[sp.key] || sp.key) + ', inflicts ' + (EN_PRI_LIST[priIdx] || 'ailment') + ' & ' + (EN_SEC_LIST[secFinalIdx] || 'effect') + ' (CD ' + candidate.cooldown + 'T).';
+    candidate.en_desc = candidate.enDesc;
     return candidate;
   }
 

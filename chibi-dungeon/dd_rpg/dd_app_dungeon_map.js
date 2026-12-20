@@ -470,6 +470,7 @@
   }
 
   function showHamlet(subTab) {
+    if (window.DDAudioSfx && typeof window.DDAudioSfx.setBgmMode === 'function') window.DDAudioSfx.setBgmMode('explore', 1.4);
     clearStageCalloutLayer();
     try {
       const mth = document.getElementById('ddMechToastHost'); if (mth) mth.innerHTML = '';
@@ -607,6 +608,7 @@
         const cost = Math.round((150 + (h.skillLv - 1) * 90) * gDisc);
         if (G.gold < cost) return;
         G.gold -= cost; h.skillLv++;
+        try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('buff', { gainScale: 0.88 }); } catch (_) {}
         persist(); updateHamletHud(); renderGuild();
       };
     });
@@ -619,6 +621,7 @@
         if (!h) return;
         const res = DDMechUiBridge.selectHeroEvoBranch(h, branchKey);
         if (!res || !res.ok) return;
+        try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('virtue_chime', { gainScale: 0.90 }); } catch (_) {}
         showBanner(isEn() ? `✨ [${h.en_name || h.zh_name || h.id}] switched evolution branch to [${res.evo.en_name || res.evo.name}]!` : `✨ 【${h.zh_name || h.id}】已切换机制进化分支：【${res.evo.name}】！`);
         persist(); updateHamletHud(); renderGuild();
       };
@@ -653,6 +656,7 @@
         const kit = DDSkillEvolution.resolveHeroKit(h);
         if (kit && kit.skills && kit.skills.length) h.skills = kit.skills;
         h.hp = Math.min(getHeroMaxHp(h), h.hp);
+        try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx(nextStage >= 2 ? 'stage2_awaken' : 'virtue_chime', { gainScale: 0.96 }); } catch (_) {}
         showBanner(isEn() ? `👑 [${h.en_name || h.zh_name}] completed ${nextStage === 1 ? 'Tier-1' : 'Tier-2 Ultimate'} promotion! Unlocked [${kit.spec.en || kit.spec.zh}] & passive [${kit.passive.en || kit.passive.zh}]!` : `👑 【${h.zh_name}】在冒险者工会完成${nextStage === 1 ? '一阶' : '二阶终极'}进阶！习得【${kit.spec.zh}】与流派被动「${kit.passive.zh}」，全部5个技能风格已重构！`);
         persist(); updateHamletHud(); renderGuild();
       };
@@ -704,6 +708,7 @@
         const h = G.roster.find(x => x.uid === b.dataset.tavDrink);
         if (!h || (h.stress || 0) <= 0 || h._drankWeek === G.week || G.gold < cDrink) return;
         G.gold -= cDrink; h.stress = Math.max(0, (h.stress || 0) - 35); if (h.stress <= 0 && h.resolveState && h.resolveState.type === 'affliction') h.resolveState = null; h._drankWeek = G.week;
+        try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('heal', { gainScale: 0.80 }); } catch (_) {}
         showBanner(isEn() ? `🍺 ${h.en_name || h.zh_name} had a quick ale (-35 Stress; 1/week).` : `🍺 ${h.zh_name} 应急小酌，压力 -35（每周限 1 次，深度清压请驻留周目休养）。`);
         persist(); updateHamletHud(); renderTavern();
       };
@@ -718,6 +723,7 @@
         G.gold -= cPray;
         G.restingUids.push(h.uid);
         G.partyUids = G.partyUids.filter(u => u !== h.uid);
+        try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('camp_rest', { gainScale: 0.78 }); } catch (_) {}
         showBanner(isEn() ? `⛪ ${h.en_name || h.zh_name} is resting at the Abbey (full HP, -80 Stress & cured next week). Rotate another hero in!` : `⛪ ${h.zh_name} 已驻留修道院（下周自动满血、压力 -80 并痊愈），请轮换其他英雄出征！`);
         persist(); updateHamletHud(); renderTavern();
       };
@@ -768,18 +774,29 @@
     return tpl.innerHTML;
   }
   window.__DD_SANITIZE_CONFIRM_HTML__ = sanitizeConfirmModalHtml;
+  let _confirmPrevFocus = null;
   function openConfirmModal(title, bodyHtml, onConfirm) {
     const modal = document.getElementById('confirmActionModal');
     if (!modal) { if (onConfirm) onConfirm(); return; }
+    _confirmPrevFocus = (typeof document !== 'undefined' && document.activeElement && typeof document.activeElement.focus === 'function') ? document.activeElement : null;
     document.getElementById('confirmActionTitle').textContent = title || (isEn() ? '⚠️ Confirm Action' : '⚠️ 确认操作');
     document.getElementById('confirmActionBody').innerHTML = sanitizeConfirmModalHtml(bodyHtml);
     _confirmCb = onConfirm || null;
     modal.classList.remove('hidden');
+    const cCancel = document.getElementById('btnConfirmCancel');
+    if (cCancel && typeof cCancel.focus === 'function') {
+      try { cCancel.focus(); } catch (_) {}
+    }
   }
   function closeConfirmModal() {
     const modal = document.getElementById('confirmActionModal');
     if (modal) modal.classList.add('hidden');
     _confirmCb = null;
+    const prev = _confirmPrevFocus;
+    _confirmPrevFocus = null;
+    if (prev && prev.isConnected && prev.offsetParent !== null && typeof prev.focus === 'function') {
+      try { prev.focus(); } catch (_) {}
+    }
   }
   window.openConfirmModal = openConfirmModal;
   window.closeConfirmModal = closeConfirmModal;
@@ -845,7 +862,7 @@
     const curHp = unit.hp != null ? unit.hp : maxHp;
     const prefStr = Array.isArray(unit.prefRanks) && unit.prefRanks.length ? unit.prefRanks.map(r => 'R' + r).join(' / ') : (isEn() ? 'Any' : '任意');
     const fpObj = (DD_HERO_BY_ID[unit.id] && DD_HERO_BY_ID[unit.id].fixedPassive) || unit.fixedPassive || null;
-    const passiveText = fpObj ? `${fpObj.name ? fpObj.name + '：' : ''}${fpObj.desc || ''}` : (unit.passiveZh || (DD_HERO_BY_ID[unit.id] && DD_HERO_BY_ID[unit.id].passiveZh) || '');
+    const passiveText = fpObj ? (isEn() ? `${(fpObj.en_name || fpObj.en || fpObj.name) ? (fpObj.en_name || fpObj.en || fpObj.name) + ': ' : ''}${fpObj.en_desc || fpObj.descEn || fpObj.desc || ''}` : `${fpObj.name ? fpObj.name + '：' : ''}${fpObj.desc || ''}`) : (isEn() ? (unit.passiveEn || (DD_HERO_BY_ID[unit.id] && DD_HERO_BY_ID[unit.id].passiveEn) || unit.passiveZh || (DD_HERO_BY_ID[unit.id] && DD_HERO_BY_ID[unit.id].passiveZh) || '') : (unit.passiveZh || (DD_HERO_BY_ID[unit.id] && DD_HERO_BY_ID[unit.id].passiveZh) || ''));
     const resObj = unit.res || st.res || {};
     const resHtml = Object.keys(resObj).length ? `
       <div class="detail-badge-row" style="margin-bottom:10px;">
@@ -907,7 +924,7 @@
     } else if (Array.isArray(unit.affixes) && unit.affixes.length && window.DDCombat && DDCombat.DD_ENEMY_AFFIXES) {
       const afItems = unit.affixes.map(aid => {
         const af = DDCombat.DD_ENEMY_AFFIXES[aid];
-        return af ? `<div style="font-size:11.5px;color:#fde68a;">${af.icon} <b>${escapeHtml(isEn() ? af.en : af.zh)}</b>：${escapeHtml(af.desc)}</div>` : '';
+        return af ? `<div style="font-size:11.5px;color:#fde68a;">${af.icon} <b>${escapeHtml(isEn() ? af.en : af.zh)}</b>${isEn() ? ': ' : '：'}${escapeHtml(isEn() ? (af.descEn || af.desc) : af.desc)}</div>` : '';
       }).filter(Boolean).join('');
       if (afItems) {
         modalTraitsHtml = `<div class="trait-inline-box" style="margin-bottom:10px;border-color:rgba(251,191,36,0.45);">${afItems}</div>`;
@@ -924,10 +941,10 @@
       return `
         <div class="detail-skill-card ${isFocus ? 'highlight' : ''}">
           <div class="detail-skill-head">
-            <strong style="font-size:13.5px;color:#ffe799;display:inline-flex;align-items:center;">${(!isEnemy && window.DDSkillIcons && typeof window.DDSkillIcons.renderSkillIcon === 'function') ? window.DDSkillIcons.renderSkillIcon(sk, unit, sk.icon, 24) : ''}${escapeHtml(isEn() ? (sk.en_name || sk.name) : sk.name)}</strong>
+            <strong style="font-size:13.5px;color:#ffe799;display:inline-flex;align-items:center;">${(!isEnemy && window.DDSkillIcons && typeof window.DDSkillIcons.renderSkillIcon === 'function') ? window.DDSkillIcons.renderSkillIcon(sk, unit, sk.icon, 24) : ''}${escapeHtml(isEn() ? (sk.en_name || sk.en || sk.nameEn || sk.name) : sk.name)}</strong>
             <span style="font-size:11px;color:#b8a9de;">${isEn() ? `Pos ${formatRanksText(sk.fromRanks)} → Target ${formatRanksText(sk.targetRanks)}` : `站位 ${formatRanksText(sk.fromRanks)} → 目标 ${formatRanksText(sk.targetRanks)}`}</span>
           </div>
-          <div style="font-size:12.5px;color:#ede7ff;line-height:1.48;">${window.DDFormatSkillDescHtml ? window.DDFormatSkillDescHtml(sk.desc || (isEn() ? 'No additional description' : '无额外描述')) : escapeHtml(sk.desc || (isEn() ? 'No additional description' : '无额外描述'))}</div>
+          <div style="font-size:12.5px;color:#ede7ff;line-height:1.48;">${(() => { const _sd = isEn() ? (sk.en_desc || sk.descEn || sk.enDesc || sk.desc || 'No additional description') : (sk.desc || '无额外描述'); return window.DDFormatSkillDescHtml ? window.DDFormatSkillDescHtml(_sd) : escapeHtml(_sd); })()}</div>
           <div class="detail-badge-row">${pills}</div>
         </div>`;
     }).join('');
@@ -1194,6 +1211,7 @@
         const offNote = off.offsetGold > 0
           ? (isEn() ? ` (surplus materials offset ${off.offsetGold}🪙)` : `（盈余材料自动抵扣 ${off.offsetGold}🪙）`)
           : '';
+        try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('virtue_chime', { gainScale: 0.90 }); } catch (_) {}
         showBanner(isEn() ? `🏰 [${f.en || f.zh}] upgraded to Lv.${lv + 1}!${offNote}` : `🏰 【${f.zh}】已升级至 Lv.${lv + 1}！${offNote}`);
         persist(); updateHamletHud(); renderStagecoach();
       };
@@ -1301,6 +1319,7 @@
         hired.hp = getHeroMaxHp(hired); hired.stress = 0;
         G.roster.push(hired);
         if (G.partyUids.length < 4) G.partyUids.push(hired.uid);
+        try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx(hired.isDegraded ? 'trap_snap' : 'virtue_chime', { gainScale: 0.86 }); } catch (_) {}
         if (hired.isDegraded) {
           showBanner(isEn() ? `⚠️ [Swapped!] ${hired.en_name || hired.zh_name} turned out to be a Work-Uniform Stand-in (+25% Gold)! Awaken at Sanitarium for 400G.` : `⚠️ 【入营露馅】${hired.zh_name} 招募入营后竟变成了【DS 穿工作服顶包】（金币 +25%）！可在疗养院 400G 觉醒恢复完整体！`, true);
         } else {
@@ -1345,6 +1364,7 @@
         hired.hp = getHeroMaxHp(hired); hired.stress = 0;
         G.roster.push(hired);
         if (G.partyUids.length < 4) G.partyUids.push(hired.uid);
+        try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('virtue_chime', { gainScale: 0.92 }); } catch (_) {}
         showBanner(isEn()
           ? `🎖️ Veteran ${hired.en_name || hired.zh_name} (Lv.${hired.level}) recruited for ${res.heirloomsSpent}🏺 (0 Gold)!`
           : `🎖️ 消耗 ${res.heirloomsSpent}🏺 征召老兵【${hired.zh_name}】(Lv.${hired.level} · 满血零压入营)！`);
@@ -1523,6 +1543,7 @@
           G.restPaidGold[uid] = restCost;
           G.restingUids.push(uid);
           G.partyUids = G.partyUids.filter(u => u !== uid);
+          try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('camp_rest', { gainScale: 0.78 }); } catch (_) {}
           showBanner(isEn() ? `🍺 Scheduled weekly rest for ${restCost}G (full HP, -80 Stress & cures after next expedition)!` : `🍺 已花费 ${restCost}G 安排周目休养（下一次远征结束自动满血、减压80并治愈重伤与疾病）！`);
         }
         persist(); updateHamletHud(); renderStagecoach();
@@ -1542,6 +1563,7 @@
         const q = (h.posQuirks || []).find(x => x.id === qid);
         if (!q || q.locked) return;
         G.gold -= lockCost; q.locked = true;
+        try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('buff', { gainScale: 0.82 }); } catch (_) {}
         showBanner(isEn() ? `🔒 Locked positive quirk (${lockedCnt + 1}/3)!` : `🔒 已锁定正面怪癖（${lockedCnt + 1}/3）！`);
         persist(); updateHamletHud(); renderStagecoach();
       };
@@ -1565,6 +1587,7 @@
         if (!h || G.gold < remCost) { showBanner(isEn() ? `⚠️ Removing a negative quirk requires ${remCost} Gold!` : `⚠️ 移除负面怪癖需要 ${remCost} 金币！`, true); return; }
         G.gold -= remCost;
         h.negQuirks = (h.negQuirks || []).filter(x => (typeof x === 'string' ? x : x.id) !== qid);
+        try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('heal', { gainScale: 0.82 }); } catch (_) {}
         showBanner(isEn() ? '✨ Negative quirk removed!' : `✨ 负面怪癖已成功移除！`);
         persist(); updateHamletHud(); renderStagecoach();
       };
@@ -1576,6 +1599,7 @@
         if (!h || G.gold < cureCost) { showBanner(isEn() ? `⚠️ Curing disease requires ${cureCost} Gold!` : `⚠️ 治愈疾病需要 ${cureCost} 金币！`, true); return; }
         G.gold -= cureCost;
         h.diseases = (h.diseases || []).filter(x => (typeof x === 'string' ? x : x.id) !== did);
+        try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('heal', { gainScale: 0.85 }); } catch (_) {}
         showBanner(isEn() ? '💊 Disease cured!' : `💊 疾病已治愈！`);
         persist(); updateHamletHud(); renderStagecoach();
       };
@@ -1590,6 +1614,7 @@
         const pick = avail[Math.floor(Math.random() * avail.length)];
         G.gold -= 150;
         h.memories.push(pick.id);
+        try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('virtue_chime', { gainScale: 0.92 }); } catch (_) {}
         showBanner(isEn() ? `🧠 ${h.en_name || h.zh_name} engraved permanent memory [${pick.en || pick.zh}] (${pick.descEn || pick.desc})! Lost upon death.` : `🧠 ${h.zh_name} 铭刻永久记忆【${pick.zh}】(${pick.desc})！阵亡后将清零。`);
         persist(); updateHamletHud(); renderStagecoach();
       };
@@ -1820,6 +1845,7 @@
         revived.stress = 45;
         G.roster.push(revived);
         G.pendingResurrection = null;
+        try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('virtue_chime', { gainScale: 0.95 }); } catch (_) {}
         showBanner(isEn() ? `🕯️ Beyond Echo! [${revived.en_name || revived.zh_name}] returned to Hamlet (Resolve Lv.${revived.level} kept)!` : `🕯️ 彼岸回响！【${revived.zh_name}】冲破冥雾重返营地（保留决心 Lv.${revived.level}）！`);
         persist(); updateHamletHud(); renderStagecoach();
       };
@@ -2097,6 +2123,7 @@
           if (_ci === -1) G.craftedItems.push(outIt); else G.craftedItems[_ci] = outIt;
           clampHeroHp(hero);
           persist(); updateHamletHud(); renderBlacksmith();
+          try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('relic_drop', { gainScale: 0.94 }); } catch (_) {}
           showBanner(_enRf ? `✨ Transferred Boss Aspect [${res.aspectEn}] onto [${outIt.en_name || outIt.name}]!` : `✨ 成功将独特机制【${res.aspectZh}】转移至【${outIt.name}】！`);
         };
       };
@@ -2128,6 +2155,7 @@
           if (_ci === -1) G.craftedItems.push(outIt); else G.craftedItems[_ci] = outIt;
           clampHeroHp(hero);
           persist(); updateHamletHud(); renderBlacksmith();
+          try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('equip', { gainScale: 0.88 }); } catch (_) {}
           const stNm = _statDictRf[res.statKey] || res.statKey;
           showBanner(res.kind === 'mitigate_neg'
             ? (_enRf ? `🎲 Drawback softened! ${stNm}: ${res.beforeVal} → ${res.afterVal}` : `🎲 负面词条已缓解！${stNm}：${res.beforeVal} → ${res.afterVal}`)
@@ -2174,6 +2202,7 @@
           if (_ciIdx !== -1) G.craftedItems[_ciIdx] = selIt;
           clampHeroHp(hero);
           persist(); updateHamletHud(); renderBlacksmith();
+          try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('equip', { gainScale: 0.88 }); } catch (_) {}
           showBanner(isEn() ? `🎲 Reforge complete! ${lockKey ? `Locked [${_statDict[lockKey] || lockKey}]` : 'Affixes rerolled'}` : `🎲 重铸完成！${lockKey ? `已锁定【${STAT_ZH[lockKey] || lockKey}】` : '词条已刷新'}`);
         };
         _bindTransferAspect();
@@ -2211,6 +2240,7 @@
         const _ci = G.craftedItems.findIndex(x => x && x.id === targetIt.id);
         if (_ci === -1) G.craftedItems.push(targetIt); else G.craftedItems[_ci] = targetIt;
         persist(); updateHamletHud(); renderBlacksmith();
+        try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('relic_drop', { gainScale: 0.94 }); } catch (_) {}
         showBanner(isEn() ? `🔮 Soul Infusion succeeded! [${targetIt.en_name || targetIt.name}] infused with [${targetIt.infusedSetEn || targetIt.infusedSetZh}] set soul!` : `🔮 秘法注魂成功！【${targetIt.name}】已注入【${targetIt.infusedSetZh}】套装灵魂！`);
       };
     }
@@ -2221,6 +2251,7 @@
         onSalvaged: (res) => {
           if (res && res.count > 0) {
             persist(); updateHamletHud(); renderBlacksmith();
+            try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('chest_coin', { gainScale: 0.88 }); } catch (_) {}
             showBanner(isEn() ? `♻️ Batch salvage complete! Salvaged ${res.count} spare item(s) for +${res.goldGain}G · +${res.oreGain} Ore!` : `♻️ 批量分解完成！共分解 ${res.count} 件闲置装备，获得 +${res.goldGain}G · +${res.oreGain} 精铁！`);
           }
         },
@@ -2339,6 +2370,7 @@
     persist();
     updateHamletHud();
     renderProvisionShop();
+    try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('chest_coin', { gainScale: delta > 0 ? 0.80 : 0.62 }); } catch (_) {}
     return true;
   }
 
@@ -2406,6 +2438,7 @@
     if (boughtItems === 0) {
       showBanner(isEn() ? '🪙 Low Gold — you can still embark with 0 supplies!' : '🪙 金币不足，未能购入补给（仍可零补给轻装出征）！', true);
     } else {
+      try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('chest_coin', { gainScale: 0.92 }); } catch (_) {}
       showBanner(isEn() ? `🎒 ${label} packed (${boughtItems} items · -${spent}G)` : `🎒 已一键购齐【${label}】（共 ${boughtItems} 件 · 花费 ${spent}G）`);
     }
   }
@@ -2571,6 +2604,12 @@
     persist();
     updateHamletHud();
     showDungeon();
+    try {
+      if (window.DDAudioSfx) {
+        if (typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('door_open', { gainScale: 0.92 });
+        if (typeof window.DDAudioSfx.setBgmMode === 'function') window.DDAudioSfx.setBgmMode('explore', 1.2);
+      }
+    } catch (_) {}
     showBanner(_barebones
       ? (isEn() ? `🎒 Barebones run (0 supplies) — entered ${reg.en_name || reg.zh_name} F1/${totalFloors}!` : `🎒 零补给轻装踏入【${reg.zh_name}】第 1/${totalFloors} 层！`)
       : (isEn() ? `Entered ${reg.en_name || reg.zh_name} · Floor 1/${totalFloors} (${_boughtCount} supplies packed)!` : `踏入【${reg.zh_name}】第 1/${totalFloors} 层（携带 ${_boughtCount} 件补给）！`));

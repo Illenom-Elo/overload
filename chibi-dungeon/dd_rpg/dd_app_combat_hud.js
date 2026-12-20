@@ -856,7 +856,7 @@
       if (isHeavyMoment) cam.classList.add('clash-heavy');
       applyClashFocusClasses(true);
       if (usedSkill) {
-        spawnCastTag(actor.uid, `${usedSkill.name}`, actor.side === 'enemy');
+        spawnCastTag(actor.uid, isEn() ? (usedSkill.en_name || usedSkill.en || usedSkill.nameEn || usedSkill.name) : usedSkill.name, actor.side === 'enemy');
       }
       if (vfxSpec.motion === 'rush' || vfxSpec.motion === 'flurry' || vfxSpec.motion === 'execute') {
         const _atkGhostEl = document.querySelector(`[data-unit-uid="${actor.uid}"]`);
@@ -1174,7 +1174,7 @@
         // Pause cleanly at Peddler / Staircase so player can shop or descend deliberately
         if (room && (room.type === 'peddler' || room.type === 'stairs') && !room._autoPaused) {
           room._autoPaused = true;
-          autoMode = false; { const _ab = document.getElementById('btnAutoToggle'); if (_ab) { _ab.classList.remove('active'); _ab.textContent = I18N[G.lang || 'zh'].autoOff; } }
+          autoMode = false; { const _ab = document.getElementById('btnAutoToggle'); if (_ab) { _ab.classList.remove('active'); _ab.setAttribute('aria-pressed', 'false'); _ab.textContent = I18N[G.lang || 'zh'].autoOff; } }
           document.getElementById('btnAutoToggle').textContent = T().autoOff;
           showBanner(isEn() ? (room.type === 'peddler' ? '🛒 Reached Dungeon Peddler — Auto paused for shopping!' : '⬇️ Reached Deep Stairs — Auto paused to prepare for descent!') : (room.type === 'peddler' ? '🛒 抵达地牢游商，托管已暂停供您选购！' : '⬇️ 抵达深层阶梯，托管已暂停供您整备下层！'));
           return;
@@ -1230,7 +1230,7 @@
         } else {
           autoMode = false;
           const _ab = document.getElementById('btnAutoToggle');
-          if (_ab) { _ab.classList.remove('active'); _ab.textContent = T().autoOff; }
+          if (_ab) { _ab.classList.remove('active'); _ab.setAttribute('aria-pressed', 'false'); _ab.textContent = T().autoOff; }
           showBanner(isEn() ? '🧭 Floor fully explored! Auto-explore paused.' : '🧭 本层房间已全部探索完毕，托管已暂停！');
         }
       } else {
@@ -1590,7 +1590,7 @@
           fallenNames: _hs.filter(h => h && h.dead).map(h => (isEn() ? (h.en_name || h.zh_name) : h.zh_name) || h.id)
         };
       } catch (_) {}
-      autoMode = false; { const _ab = document.getElementById('btnAutoToggle'); if (_ab) { _ab.classList.remove('active'); _ab.textContent = I18N[G.lang || 'zh'].autoOff; } }
+      autoMode = false; { const _ab = document.getElementById('btnAutoToggle'); if (_ab) { _ab.classList.remove('active'); _ab.setAttribute('aria-pressed', 'false'); _ab.textContent = I18N[G.lang || 'zh'].autoOff; } }
       const _abTxt = document.getElementById('btnAutoToggle'); if (_abTxt) _abTxt.textContent = T().autoOff;
       const _pendingBeforeDefeat = G.exp ? (G.exp.pendingGold || 0) : 0;
       const _salvagedGold = Math.round(_pendingBeforeDefeat * 0.55);
@@ -1831,6 +1831,7 @@
     if (!room.visited && room.type !== 'start') exp.roomsExplored = (exp.roomsExplored || 0) + 1;
     room.visited = true;
     { const _td2 = getModSettings().torchDrainMul; if (_td2 > 0) exp.torch = Math.max(0, exp.torch - Math.max(1, Math.round(4 * _td2))); }
+    if (room.type !== 'start') { try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('door_open', { gainScale: 0.72 }); } catch (_) {} }
     persist(); renderDungeonAll();
     if (!room.cleared && (room.type === 'normal' || room.type === 'elite' || room.type === 'boss')) {
       window._pendingCombatStart = true;
@@ -1900,6 +1901,12 @@
       showBanner(isEn() ? '⛏️ No collapsed rubble ahead to clear right now.' : '⛏️ 当前前方没有需要清理的瓦砾障碍。', true);
       return;
     } else { return; }
+    if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') {
+      var _supCue = supId === 'torch' ? 'torch_ignite'
+        : (supId === 'firewood' ? 'camp_rest'
+        : ((supId === 'holywater' || supId === 'herbs') ? 'virtue_chime' : 'heal'));
+      window.DDAudioSfx.playSfx(_supCue, { gainScale: 0.90 });
+    }
     exp.hasUsedSupplyOrCamp = true;
     persist(); renderDungeonAll();
   }
@@ -2225,6 +2232,13 @@
         const isAlTarget = Boolean(inOngoing && isSupSel && isHeroSide && !u.dead && (selSkill.targetScope !== 'self' || (activeActor && u.uid === activeActor.uid)));
         el.classList.toggle('targetable', isEnTarget);
         el.classList.toggle('ally-targetable', isAlTarget);
+        if (isEnTarget || isAlTarget) {
+          el.setAttribute('role', 'button');
+          el.setAttribute('tabindex', '0');
+        } else {
+          el.removeAttribute('role');
+          el.removeAttribute('tabindex');
+        }
         const existingArrow = el.querySelector('.target-arrow');
         if (isEnTarget || isAlTarget) {
           const arrowCls = isEnTarget ? 'target-arrow enemy' : 'target-arrow ally';
@@ -2517,7 +2531,7 @@
         if (combat && combat.status === 'ongoing' && activeActor && selSkill && !animBusy) {
           const msg = isEn() ? 'Invalid target — select a highlighted target first' : '该目标不在射程内，请先选上方高亮合法目标';
           const descEl = document.getElementById('hudSkillDesc');
-          if (descEl) descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${escapeHtml(selSkill.name)}</b>：${window.DDFormatSkillDescHtml ? window.DDFormatSkillDescHtml(selSkill.desc) : escapeHtml(selSkill.desc || '')}</span><span style="color:#ff99ac;white-space:nowrap">⚠️ ${msg}</span>`;
+          if (descEl) { const _skN = isEn() ? (selSkill.en_name || selSkill.en || selSkill.nameEn || selSkill.name) : selSkill.name; const _skD = isEn() ? (selSkill.en_desc || selSkill.descEn || selSkill.enDesc || selSkill.desc || '') : (selSkill.desc || ''); descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${escapeHtml(_skN)}</b>${isEn() ? ': ' : '：'}${window.DDFormatSkillDescHtml ? window.DDFormatSkillDescHtml(_skD) : escapeHtml(_skD)}</span><span style="color:#ff99ac;white-space:nowrap">⚠️ ${msg}</span>`; }
           showBanner(`⚠️ ${msg}`, true);
           return;
         }
@@ -2672,10 +2686,11 @@
             if (!room._bought) room._bought = {};
             const _cap = (k === 'firewood' || k === 'key') ? 1 : 3;
             if ((room._bought[k] || 0) >= _cap) { b.disabled = true; b.dataset.soldOut = '1'; b.classList.add('is-sold-out'); return; }
-            if (G.gold < Number(cost)) { showBanner(isEn() ? '🪙 Not enough gold!' : '🪙 金币不足！', true); return; }
+            if (G.gold < Number(cost)) { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.72, gainScale: 0.6 }); showBanner(isEn() ? '🪙 Not enough gold!' : '🪙 金币不足！', true); return; }
             G.gold -= Number(cost);
             exp.supplies[k] = (exp.supplies[k] || 0) + Number(qty);
             room._bought[k] = (room._bought[k] || 0) + 1;
+            if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('bounty_complete', { gainScale: 0.72 });
             showBanner(isEn() ? '🛒 Supply purchased!' : '🛒 购入补给成功！');
             persist(); updateHamletHud(); renderDungeonAll();
           };
@@ -2714,6 +2729,7 @@
           exp.supplies.torch = (exp.supplies.torch || 0) + 3;
           exp.supplies.shovel = (exp.supplies.shovel || 0) + 2;
           addExpLog(isEn() ? `[Depths] Descended to Floor ${nextFl}/${exp.totalFloors || 3}! Stairway crate: +4🍖 +3🔥 +2⛏️.${exp.map.affix ? ' Affix: ' + (exp.map.affix.en || exp.map.affix.zh) : ''}` : `[深层] 深入第 ${nextFl}/${exp.totalFloors || 3} 层！阶梯补给箱：+4🍖 +3🔥 +2⛏️。${exp.map.affix ? '突变词缀：' + exp.map.affix.zh : ''}`);
+          if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('door_open', { gainScale: 0.90 });
           showBanner(isEn() ? `⬇️ Descended to Floor ${nextFl} (+4🍖 +3🔥 +2⛏️)!${exp.map.affix ? ' ' + (exp.map.affix.en || exp.map.affix.zh) : ''}` : `⬇️ 深入第 ${nextFl} 层（补给 +4🍖 +3🔥 +2⛏️）！${exp.map.affix ? exp.map.affix.zh : ''}`);
           persist(); renderDungeonAll();
         };
@@ -2735,6 +2751,7 @@
               const maxHp = getHeroMaxHp(hero);
               const gain = Math.max(4, Math.round(maxHp * 0.25));
               hero.hp = Math.min(maxHp, (hero.hp || 0) + gain);
+              try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('heal', { gainScale: 0.78 }); } catch (_) {}
               showBanner(isEn() ? `🍖 ${hero.en_name || hero.zh_name} ate rations at the stairs (+${gain} HP)!` : `🍖 ${hero.zh_name} 阶梯补粮恢复 +${gain} HP！`);
               persist(); renderDungeonAll();
             }
@@ -2760,6 +2777,7 @@
           addPendingLoot(shGold, shOre, drop ? drop.id : null);
           exp.pendingHeirlooms = (exp.pendingHeirlooms || 0) + 1;
           awardPartyExp(70);
+          if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('virtue_chime', { gainScale: 0.85 });
           showBanner(isEn() ? `✨ Altar Blessing! Party +70 EXP, Loot Bag +${shGold}G / +${shOre}⚒️ / +1🏺${drop ? ' / ' + (drop.nameEn || drop.name) : ''}` : `✨ 祭坛赐福！全队 +70 EXP、战利品袋 +${shGold}G / +${shOre}⚒️ / +1🏺${drop ? ' / ' + drop.name : ''}`);
           persist(); renderDungeonAll();
         };
@@ -2779,6 +2797,7 @@
           const chOre = drop ? 2 : 4, chGold = drop ? 65 : 105;
           addPendingLoot(chGold, chOre, drop ? drop.id : null);
           exp.pendingHeirlooms = (exp.pendingHeirlooms || 0) + 1;
+          if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('relic_drop', { gainScale: 0.9 });
           showBanner(isEn() ? `🎁 Treasure +${chGold}G +${chOre} Ore +1🏺 added to Loot Bag!` : `🎁 战利品袋收入${drop ? '【' + drop.name + '】+ ' : '锻造精铁秘宝 '}+${chGold}G +${chOre}⚒️ +1🏺！`);
           persist(); renderDungeonAll();
         };
@@ -2794,6 +2813,7 @@
         document.getElementById('btnRoomCamp').onclick = () => { if (exp.activeCamp) return;
           room.cleared = true; room.camped = true; exp.hasUsedSupplyOrCamp = true;
           exp.activeCamp = { points: 12, used: [], guarded: false, roomId: room.id };
+          if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('camp_rest', { gainScale: 0.85 });
           persist(); renderDungeonAll();
         };
         return;
@@ -2852,7 +2872,7 @@
           tile.resolved = true;
           if (!G.curioMemory || typeof G.curioMemory !== 'object') G.curioMemory = {};
           const res = DDSystems.resolveCurioSupplyOutcome
-            ? DDSystems.resolveCurioSupplyOutcome(tile.curio, ikey, G.curioMemory)
+            ? DDSystems.resolveCurioSupplyOutcome(tile.curio, ikey, G.curioMemory, isEn())
             : DDSystems.DD_CURIO_SUPPLY_INTERACTIONS[ikey].apply({});
           if (res.torchDelta) exp.torch = Math.max(0, Math.min(100, (exp.torch || 0) + res.torchDelta));
           if (res.hpPct && res.hpPct < 0) G.partyUids.forEach(uid => { const h = G.roster.find(x => x.uid === uid); if (h) h.hp = Math.max(1, h.hp + Math.round(getHeroMaxHp(h) * res.hpPct)); });
@@ -2890,8 +2910,10 @@
               addExpLog(isEn() ? `✨ Sacred flame purged negative quirk [${qDef ? (qDef.en || qDef.zh) : qId}] from ${h.en_name || h.zh_name}!` : `✨ 圣火净化了 ${h.zh_name} 的负面怪癖【${qDef ? qDef.zh : qId}】！`);
             }
           }
-          showBanner(res.msg + (drop ? (isEn() ? ` Obtained [${drop.en_name || drop.name}]!` : ` 获得【${drop.name}】！`) : ''));
-          addExpLog(res.msg);
+          if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx(res.backlash ? 'affliction_toll' : (drop ? 'relic_drop' : 'virtue_chime'), { gainScale: 0.85 });
+          const _curioResMsg = isEn() ? (res.msgEn || res.msg) : (res.msgZh || res.msg);
+          showBanner(_curioResMsg + (drop ? (isEn() ? ` Obtained [${drop.en_name || drop.name}]!` : ` 获得【${drop.name}】！`) : ''));
+          addExpLog(_curioResMsg);
           persist(); renderDungeonAll();
         };
       });
@@ -2931,9 +2953,11 @@
           const cGold = eff.gold || (eff.loot ? (drop ? 30 : 48) : 0);
           const cOre = (eff.loot === 'elite' && !drop) ? 1 : 0;
           if (cGold || cOre || drop) addPendingLoot(cGold, cOre, drop ? drop.id : null);
-          addExpLog(isEn() ? `🗿 [Curio · ${tile.curio ? (tile.curio.en_name || tile.curio.zh_name) : 'Unknown'}] ${txtOut}${drop ? ' · Got ' + (drop.en_name || drop.name) : ''}` : `🗿 [奇物·${tile.curio ? tile.curio.zh_name : '未知'}] ${txtOut}${drop ? ' · 获 ' + drop.name : ''}`);
+          const txtOutEn = (eff && eff.en) ? eff.en : txtOut;
+          addExpLog(isEn() ? `🗿 [Curio · ${tile.curio ? (tile.curio.en_name || tile.curio.zh_name) : 'Unknown'}] ${txtOutEn}${drop ? ' · Got ' + (drop.en_name || drop.name) : ''}` : `🗿 [奇物·${tile.curio ? tile.curio.zh_name : '未知'}] ${txtOut}${drop ? ' · 获 ' + drop.name : ''}`);
           const isBad = Boolean(eff.ambush || eff.hpPct < 0 || eff.stress > 0 || eff.torch < 0 || eff.torchSet === 0);
-          showBanner(isEn() ? `${isBad ? '😱' : '✨'} Curio [${txtOut}]${drop ? ' · Got ' + (drop.en_name || drop.name) : ''}!` : `${isBad ? '😱' : '✨'} 奇物触发【${txtOut}】${drop ? ' · 获 ' + drop.name : ''}！`, isBad);
+          if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx(isBad ? 'affliction_toll' : (drop ? 'relic_drop' : 'bounty_complete'), { gainScale: 0.82 });
+          showBanner(isEn() ? `${isBad ? '😱' : '✨'} Curio [${txtOutEn}]${drop ? ' · Got ' + (drop.en_name || drop.name) : ''}!` : `${isBad ? '😱' : '✨'} 奇物触发【${txtOut}】${drop ? ' · 获 ' + drop.name : ''}！`, isBad);
           persist();
           if (eff.ambush) {
             startStageCombat(eff.ambush === 'elite' ? 'elite' : 'normal', () => {}, { forceAmbush: true });
@@ -2944,7 +2968,9 @@
         }
         const drop = Math.random() < 0.35 ? rollLootDrop(exp.regionId, 'normal', null) : null;
         addPendingLoot(drop ? 28 : 45, 0, drop ? drop.id : null);
-        showBanner(isEn() ? `🎁 Curio reward (${txtOut})${drop ? ' & ' + (drop.en_name || drop.name) : ''}!` : `🎁 奇物收获（${txtOut}）${drop ? ' & ' + drop.name : ''}！`);
+        const txtOutEn2 = (eff && eff.en) ? eff.en : txtOut;
+        try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx(drop ? 'relic_drop' : 'chest_coin', { gainScale: 0.84 }); } catch (_) {}
+        showBanner(isEn() ? `🎁 Curio reward (${txtOutEn2})${drop ? ' & ' + (drop.en_name || drop.name) : ''}!` : `🎁 奇物收获（${txtOut}）${drop ? ' & ' + drop.name : ''}！`);
         persist(); renderDungeonAll();
       };
       document.getElementById('btnCurioSkip').onclick = () => { if (tile.resolved) return; tile.resolved = true; persist(); renderDungeonAll(); };
@@ -2982,7 +3008,7 @@
       document.getElementById('btnDisarmTrap').onclick = () => {
         tile.resolved = true;
         const h = G.roster.find(x => x.uid === G.partyUids[0]);
-        if (Math.random() < 0.7) { G.partyUids.forEach(uid => { const m = G.roster.find(x => x.uid === uid); if (m) { m.stress = Math.max(0, (m.stress || 0) - 10); if (m.stress <= 0 && m.resolveState && m.resolveState.type === 'affliction') m.resolveState = null; } }); showBanner(isEn() ? '🔧 Disarmed! Party -10 Stress' : '🔧 拆除成功！全队士气振奋，压力 -10'); }
+        if (Math.random() < 0.7) { G.partyUids.forEach(uid => { const m = G.roster.find(x => x.uid === uid); if (m) { m.stress = Math.max(0, (m.stress || 0) - 10); if (m.stress <= 0 && m.resolveState && m.resolveState.type === 'affliction') m.resolveState = null; } }); if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('dodge', { pitchMul: 1.15, gainScale: 0.8 }); showBanner(isEn() ? '🔧 Disarmed! Party -10 Stress' : '🔧 拆除成功！全队士气振奋，压力 -10'); }
         else {
           let disMsg = '';
           let disMsgEn = '';
@@ -2999,6 +3025,7 @@
               }
             }
           }
+          if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('trap_snap', { gainScale: 0.92 });
           showBanner(isEn() ? `💥 Trap Sprung! Hurt & +12 Stress${disMsgEn}` : `💥 踩中毒刺陷阱！负伤且压力 +12${disMsg}`, true);
         }
         persist(); renderDungeonAll();
@@ -4043,6 +4070,7 @@
     if (!hero) return;
     const rScore = { mythic: 50, legendary: 40, epic: 30, rare: 20, uncommon: 10, common: 5 };
     const scoreIt = (it) => it ? ((it.isClassRelic ? 260 : 0) + (it.isCrafted ? 120 : 0) + ((it.enhanceLv || 0) * 18) + (rScore[it.rarity] || 0)) : -1;
+    let _bsAutoWorn = 0;
     DD_EQUIP_SLOTS.forEach(sl => {
       const curId = hero.equipment[sl.id];
       let bestIdx = -1, bestVal = scoreIt(curId ? DD_EQUIP_BY_ID[curId] : null);
@@ -4056,8 +4084,10 @@
         const eqId = G.vault.splice(bestIdx, 1)[0];
         if (curId) G.vault.push(curId);
         hero.equipment[sl.id] = eqId;
+        _bsAutoWorn++;
       }
     });
+    if (_bsAutoWorn > 0 && window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('equip');
     window._bsLockStatKey = null;
     clampHeroHp(hero);
     persist(); updateHamletHud(); renderBlacksmith();
@@ -4089,11 +4119,13 @@
     if (window.DDCombatUxSpeedLog && typeof window.DDCombatUxSpeedLog.saveSpeed === 'function') window.DDCombatUxSpeedLog.saveSpeed(speedMult);
     document.documentElement.style.setProperty('--anim-speed', String(speedMult));
     const sb = document.getElementById('btnSpeedToggle'); sb.textContent = `⏩ ${speedMult}×`; sb.classList.toggle('active', speedMult > 1); sb.setAttribute('aria-pressed', String(speedMult > 1)); sb.dataset.speed = String(speedMult); sb.classList.remove('speed-flash'); void sb.offsetWidth; sb.classList.add('speed-flash'); clearTimeout(sb._flashTimer); sb._flashTimer = setTimeout(() => sb.classList.remove('speed-flash'), 400);
+    if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('ui_click', { gainScale: 0.72 });
     persist(false);
   };
   document.getElementById('btnAutoToggle').onclick = () => {
     autoMode = !autoMode;
-    const _atb = document.getElementById('btnAutoToggle'); _atb.textContent = autoMode ? T().autoOn : T().autoOff; _atb.classList.toggle('active', autoMode);
+    const _atb = document.getElementById('btnAutoToggle'); _atb.textContent = autoMode ? T().autoOn : T().autoOff; _atb.classList.toggle('active', autoMode); _atb.setAttribute('aria-pressed', String(autoMode));
+    if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('ui_click', { gainScale: 0.72 });
     if (autoMode) {
       selectedSkillId = null; armedAoeSkillId = null; if (combat && combat.status === 'ongoing') { if (animBusy) scheduleAutoExploreStep(); else runUntilHeroTurnAnimated(); }
       else scheduleAutoExploreStep();
@@ -4108,7 +4140,7 @@
       autoMode = false;
       if (autoExploreTimer) { clearTimeout(autoExploreTimer); autoExploreTimer = null; }
       const _ab = document.getElementById('btnAutoToggle');
-      if (_ab) { _ab.classList.remove('active'); _ab.textContent = T().autoOff; }
+      if (_ab) { _ab.classList.remove('active'); _ab.setAttribute('aria-pressed', 'false'); _ab.textContent = T().autoOff; }
     }
     const calcSafe = () => Boolean(G.exp && G.exp.map && G.exp.map.inRoom && (G.exp.map.rooms[G.exp.map.roomId]?.type === 'start' || G.exp.map.rooms[G.exp.map.roomId]?.type === 'stairs') && !combat && !G.exp.activeCamp);
     const calcZero = (safe) => Boolean(safe && G.exp && (G.exp.floor || 1) === 1 && !(G.exp.battlesWon > 0) && !(G.exp.roomsExplored > 0) && !G.exp.hasLeftEntry && !G.exp.hasUsedSupplyOrCamp && !G.exp.activeCamp);
@@ -4205,10 +4237,10 @@
 
   function setCenterTab(tab) {
     ['cPaneSupplies', 'cPaneLoot', 'cPaneLog', 'ddLogFilterBar'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); });
-    ['cTabSupplies', 'cTabLoot', 'cTabLog'].forEach(id => document.getElementById(id).classList.remove('active'));
-    if (tab === 'supplies') { document.getElementById('cPaneSupplies').classList.remove('hidden'); document.getElementById('cTabSupplies').classList.add('active'); }
-    if (tab === 'loot') { document.getElementById('cPaneLoot').classList.remove('hidden'); document.getElementById('cTabLoot').classList.add('active'); }
-    if (tab === 'log') { const lg = document.getElementById('cPaneLog'); const fb = document.getElementById('ddLogFilterBar'); lg.classList.remove('hidden'); if (fb) fb.classList.remove('hidden'); document.getElementById('cTabLog').classList.add('active'); if (window.DDCombatUxSpeedLog && typeof window.DDCombatUxSpeedLog.enhanceLogPane === 'function') window.DDCombatUxSpeedLog.enhanceLogPane(lg); lg.scrollTop = lg.scrollHeight; }
+    ['cTabSupplies', 'cTabLoot', 'cTabLog'].forEach(id => { const el = document.getElementById(id); if (el) { el.classList.remove('active'); el.setAttribute('aria-selected', 'false'); } });
+    if (tab === 'supplies') { document.getElementById('cPaneSupplies').classList.remove('hidden'); const el = document.getElementById('cTabSupplies'); el.classList.add('active'); el.setAttribute('aria-selected', 'true'); }
+    if (tab === 'loot') { document.getElementById('cPaneLoot').classList.remove('hidden'); const el = document.getElementById('cTabLoot'); el.classList.add('active'); el.setAttribute('aria-selected', 'true'); }
+    if (tab === 'log') { const lg = document.getElementById('cPaneLog'); const fb = document.getElementById('ddLogFilterBar'); lg.classList.remove('hidden'); if (fb) fb.classList.remove('hidden'); const el = document.getElementById('cTabLog'); el.classList.add('active'); el.setAttribute('aria-selected', 'true'); if (window.DDCombatUxSpeedLog && typeof window.DDCombatUxSpeedLog.enhanceLogPane === 'function') window.DDCombatUxSpeedLog.enhanceLogPane(lg); lg.scrollTop = lg.scrollHeight; }
   }
   document.getElementById('cTabSupplies').onclick = () => setCenterTab('supplies');
   document.getElementById('cTabLoot').onclick = () => setCenterTab('loot');
@@ -4273,7 +4305,7 @@
 
   window.addEventListener('keydown', e => {
     const _isEditEl = (el) => Boolean(el && (el.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/i.test(el.tagName || '') || (el.closest && el.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]'))));
-    if (e.isComposing || _isEditEl(e.target) || _isEditEl(document.activeElement)) return;
+    if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || _isEditEl(e.target) || _isEditEl(document.activeElement)) return;
     if (e.key === 'Escape') {
       const _stopEsc = () => { e.preventDefault(); e.stopImmediatePropagation(); };
       const cModal = document.getElementById('confirmActionModal');
@@ -4310,13 +4342,50 @@
     }
     if (combat && combat.status === 'ongoing') {
       if (e.key >= '1' && e.key <= '5') {
+        if (e.defaultPrevented) return;
         const btns = document.querySelectorAll('#hudSkillRow [data-sk]');
         const idx = Number(e.key) - 1;
         if (btns[idx] && btns[idx].dataset.usable === '1') btns[idx].click();
       } else if (e.key === 'e' || e.key === 'E') {
         const mf = document.getElementById('btnHudMoveFwd'); if (mf && !mf.disabled) mf.click();
       } else if (e.key === 'q' || e.key === 'Q') {
-        const mb = document.getElementById('btnHudMoveBack'); if (mb && !mb.disabled) mb.click(); } else if (e.key === 'p' || e.key === 'P') { const ps = document.getElementById('btnHudPass'); if (ps && !ps.disabled) ps.click();
+        const mb = document.getElementById('btnHudMoveBack'); if (mb && !mb.disabled) mb.click();
+      } else if (e.key === 'p' || e.key === 'P') {
+        const ps = document.getElementById('btnHudPass'); if (ps && !ps.disabled) ps.click();
+      } else if (e.key === 't' || e.key === 'T') {
+        if (e.defaultPrevented) return;
+        useSupply('torch');
+      } else if (selectedSkillId && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'a' || e.key === 'A' || e.key === 'd' || e.key === 'D' || e.key === 'Tab')) {
+        const targets = Array.from(document.querySelectorAll('.dd-unit.targetable, .dd-unit.ally-targetable'))
+          .sort((u1, u2) => u1.getBoundingClientRect().left - u2.getBoundingClientRect().left);
+        if (targets.length > 0) {
+          e.preventDefault();
+          const step = (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' || (e.key === 'Tab' && e.shiftKey)) ? -1 : 1;
+          const curIdx = targets.indexOf(document.activeElement);
+          const nextIdx = curIdx === -1 ? (step > 0 ? 0 : targets.length - 1) : (curIdx + step + targets.length) % targets.length;
+          const nextEl = targets[nextIdx];
+          nextEl.focus();
+          if (typeof nextEl.scrollIntoView === 'function') nextEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          try { nextEl.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false })); } catch (_e) {}
+          if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('ui_click', { gainScale: 0.55 });
+        }
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        if (armedAoeSkillId) {
+          e.preventDefault();
+          const aBtn = document.querySelector(`#hudSkillRow [data-sk="${armedAoeSkillId}"]`);
+          if (aBtn && aBtn.dataset.usable === '1') aBtn.click();
+        } else if (selectedSkillId) {
+          e.preventDefault();
+          const act = document.activeElement;
+          let tgt = (act && act.classList && (act.classList.contains('targetable') || act.classList.contains('ally-targetable'))) ? act : null;
+          if (!tgt) {
+            const enTargets = Array.from(document.querySelectorAll('#enemyFormation .dd-unit.targetable'));
+            tgt = enTargets.find(n => n.querySelector('.dd-hp-preview-tag.is-break-ready, .dd-hp-preview-tag.is-lethal'))
+              || enTargets[0]
+              || document.querySelector('#heroFormation .dd-unit.ally-targetable');
+          }
+          if (tgt) tgt.click();
+        }
       }
       return;
     }
@@ -4324,7 +4393,7 @@
       const goFwd = (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight');
       if (!window._ddWalkRaf) window._ddWalkRaf = requestAnimationFrame(() => { window._ddWalkRaf = 0; goFwd ? walkForward() : walkBackward(); });
     }
-    else if (e.key === 't' || e.key === 'T') useSupply('torch');
+    else if (e.key === 't' || e.key === 'T') { if (!e.defaultPrevented) useSupply('torch'); }
     else if (e.key === ' ') {
       e.preventDefault();
       const b = document.getElementById('btnInteractTile'); if (b) b.click();

@@ -237,7 +237,7 @@
       noHeartAttack: typeof src.noHeartAttack === 'boolean' ? src.noHeartAttack : DEFAULT_MOD_SETTINGS.noHeartAttack,
       weekScalingEnabled: typeof src.weekScalingEnabled === 'boolean' ? src.weekScalingEnabled : DEFAULT_MOD_SETTINGS.weekScalingEnabled,
       realtimeWeeklyEnabled: typeof src.realtimeWeeklyEnabled === 'boolean' ? src.realtimeWeeklyEnabled : DEFAULT_MOD_SETTINGS.realtimeWeeklyEnabled,
-      sfxMuted: typeof src.sfxMuted === 'boolean' ? src.sfxMuted : DEFAULT_MOD_SETTINGS.sfxMuted,
+      sfxMuted: (window.DDAudioSfx && typeof window.DDAudioSfx.isMuted === 'function') ? window.DDAudioSfx.isMuted() : (typeof src.sfxMuted === 'boolean' ? src.sfxMuted : DEFAULT_MOD_SETTINGS.sfxMuted),
     };
   }
   const HWM_KEY = 'overload_dd_hwm_v1';
@@ -540,7 +540,15 @@
           <div>${isEn ? '💓 Disable Heart Attack' : '💓 关闭 200 压力心脏骤停'}<small>${isEn ? 'Cap stress at 199 instead of instant collapse' : '压力上限锁在 199，防止满压触发心脏骤停'}</small></div>
           <input type="checkbox" id="setNoHeartAttack" ${ms.noHeartAttack ? 'checked' : ''}>
         </label>
-        <label class="setting-toggle-row"><div>${isEn ? '🔇 Mute Sound Effects' : '🔇 静音提示音效'}<small>${isEn ? 'Silence task & victory completion chime' : '开启后关闭任务/胜利完成短促提示音'}</small></div><input type="checkbox" id="setSfxMuted" ${ms.sfxMuted ? 'checked' : ''}></label>
+        <label class="setting-toggle-row"><div>${isEn ? '🔇 Mute All Audio (SFX & BGM)' : '🔇 静音全部音频（音效与原声音乐）'}<small>${isEn ? 'Silence combat foley SFX and Gothic dungeon BGM' : '开启后同步静音战斗拟音音效与哥特地牢原声音乐'}</small></div><input type="checkbox" id="setSfxMuted" ${(window.DDAudioSfx && typeof window.DDAudioSfx.isMuted === 'function' ? window.DDAudioSfx.isMuted() : ms.sfxMuted) ? 'checked' : ''}></label>
+        <div class="setting-toggle-row">
+          <div>${isEn ? '🔊 SFX Foley Volume' : '🔊 拟音音效音量'} <b id="valSfxVolume">${Math.round(((window.DDAudioSfx && typeof window.DDAudioSfx.getVolume === 'function') ? window.DDAudioSfx.getVolume() : 1) * 100)}%</b><small>${isEn ? 'Combat impacts, spells, traps & stone-crypt reverb' : '战斗打击、元素法术、机关陷阱与石室混响'}</small></div>
+          <input type="range" id="setSfxVolume" min="0" max="1" step="0.05" value="${(window.DDAudioSfx && typeof window.DDAudioSfx.getVolume === 'function') ? window.DDAudioSfx.getVolume() : 1}" style="width:118px;accent-color:var(--gold-hi);">
+        </div>
+        <div class="setting-toggle-row">
+          <div>${isEn ? '🎵 Gothic BGM Volume' : '🎵 哥特原声音乐音量'} <b id="valBgmVolume">${Math.round(((window.DDAudioSfx && typeof window.DDAudioSfx.getBgmVolume === 'function') ? window.DDAudioSfx.getBgmVolume() : 1) * 100)}%</b><small>${isEn ? 'Dynamic explore ↔ combat orchestral crossfade' : '探索走廊与战斗曲目平滑交叉淡化'}</small></div>
+          <input type="range" id="setBgmVolume" min="0" max="1" step="0.05" value="${(window.DDAudioSfx && typeof window.DDAudioSfx.getBgmVolume === 'function') ? window.DDAudioSfx.getBgmVolume() : 1}" style="width:118px;accent-color:var(--gold-hi);">
+        </div>
         <div class="setting-toggle-row">
           <div>${isEn ? '⏩ Default Combat Speed' : '⏩ 默认战斗倍速'}<small>${isEn ? 'Animation & auto-battle pacing' : '全局战斗演出与托管速度'}</small></div>
           <div style="display:flex;gap:4px;">
@@ -613,6 +621,42 @@
     bindToggle('setNoHeartAttack', 'noHeartAttack');
     bindToggle('setWeekScalingEnabled', 'weekScalingEnabled');
     bindToggle('setRealtimeWeeklyEnabled', 'realtimeWeeklyEnabled'); bindToggle('setSfxMuted', 'sfxMuted');
+    const sfxMuteEl = document.getElementById('setSfxMuted');
+    if (sfxMuteEl) {
+      const prevMuteChange = sfxMuteEl.onchange;
+      sfxMuteEl.onchange = () => {
+        if (window.DDAudioSfx && typeof window.DDAudioSfx.setMuted === 'function') window.DDAudioSfx.setMuted(!!sfxMuteEl.checked);
+        if (typeof prevMuteChange === 'function') prevMuteChange();
+      };
+    }
+    if (window.DDEvents && typeof window.DDEvents.on === 'function') {
+      window.DDEvents.on('audio:mute_changed', (ev) => {
+        const m = !!(ev && ev.muted);
+        if (sfxMuteEl && sfxMuteEl.checked !== m) sfxMuteEl.checked = m;
+        if (state && state.settings) state.settings.sfxMuted = m;
+      });
+    }
+    const sfxVolEl = document.getElementById('setSfxVolume');
+    if (sfxVolEl) {
+      sfxVolEl.oninput = () => {
+        const v = Number(sfxVolEl.value);
+        const valEl = document.getElementById('valSfxVolume');
+        if (valEl) valEl.textContent = Math.round(v * 100) + '%';
+        if (window.DDAudioSfx && typeof window.DDAudioSfx.setVolume === 'function') window.DDAudioSfx.setVolume(v);
+      };
+      sfxVolEl.onchange = () => {
+        if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('equip');
+      };
+    }
+    const bgmVolEl = document.getElementById('setBgmVolume');
+    if (bgmVolEl) {
+      bgmVolEl.oninput = () => {
+        const v = Number(bgmVolEl.value);
+        const valEl = document.getElementById('valBgmVolume');
+        if (valEl) valEl.textContent = Math.round(v * 100) + '%';
+        if (window.DDAudioSfx && typeof window.DDAudioSfx.setBgmVolume === 'function') window.DDAudioSfx.setBgmVolume(v);
+      };
+    }
     body.querySelectorAll('[data-speed]').forEach(btn => {
       btn.onclick = () => {
         G.settings = Object.assign(getModSettings(), { combatSpeed: Number(btn.getAttribute('data-speed')) || 1 });
@@ -743,6 +787,8 @@
     if (_fullMapBtn) _fullMapBtn.textContent = isEn() ? '🔍 Full Map' : '🔍 大图';
     const _facSum = document.querySelector('#ddMobFacFold > summary');
     if (_facSum) _facSum.textContent = isEn() ? '🏰 Town Upgrades & Filters (Tap to expand)' : '🏰 城镇设施升级与招募筛选（点击展开）';
+    const _rtSum = document.querySelector('#ddMobRosterToolsFold > summary');
+    if (_rtSum) _rtSum.textContent = isEn() ? '⚙️ Party Presets & Roster Filters (Tap to expand)' : '⚙️ 编队预设与花名册筛选（点击展开）';
     const _curLang = isEn() ? 'en' : 'zh';
     if (document.documentElement) document.documentElement.lang = _curLang === 'en' ? 'en' : 'zh-CN';
     window.DD_LANG = _curLang;
@@ -1196,6 +1242,7 @@
     hero.equipment[targetSlotId] = eqId; if ((it.enhanceLv || 0) > (hero.enhanceMap[eqId] || 0)) hero.enhanceMap[eqId] = it.enhanceLv; else if ((hero.enhanceMap[eqId] || 0) > (it.enhanceLv || 0)) it.enhanceLv = hero.enhanceMap[eqId];
     clampHeroHp(hero);
     eqSelectedSlotId = targetSlotId;
+    try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('equip', { gainScale: 0.85 }); } catch (_) {}
     persist();
     renderEquipScreen();
   }
@@ -1212,6 +1259,7 @@
     if ((it.isCrafted || it.isInstance) && Array.isArray(G.craftedItems)) G.craftedItems = G.craftedItems.filter(c => c && c.id !== eqId);
     G.forgeOre = (G.forgeOre || 0) + ore;
     G.gold += gold;
+    try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('chest_coin', { gainScale: 0.78 }); } catch (_) {}
     persist();
     renderEquipScreen();
   }
@@ -1298,6 +1346,7 @@
       if (ci) ci.enhanceLv = curLv + 1;
     }
     hero.hp = Math.min(getHeroMaxHp(hero), hero.hp + 4);
+    try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx((curLv + 1) >= 5 ? 'virtue_chime' : 'equip', { gainScale: 0.94 }); } catch (_) {}
     showBanner(isEn() ? `🔨 Enhanced [${eqIt.en_name || eqIt.name}] to +${curLv + 1} (cost ${goldCost}G${totalOreNeed > 0 ? ` + ${totalOreNeed}⚒️` : ''}${sacIt ? ` + fodder [${sacIt.en_name || sacIt.name}]` : ' (Ore substitute)'})` : `🔨 强化成功！【${eqIt.name}】升至 +${curLv + 1}（消耗 ${goldCost}G${totalOreNeed > 0 ? ` + ${totalOreNeed}⚒️` : ''}${sacIt ? ` + 素材「${sacIt.name}」` : '（精铁替代素材）'}）`);
     persist();
     if (!document.getElementById('equipScreenView').classList.contains('hidden')) renderEquipScreen();
@@ -1337,9 +1386,10 @@
       G.vault.unshift(crafted.id);
     }
     eqCatFilter = DD_SLOT_BY_ID[slotId].category;
+    try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('equip', { gainScale: 0.96 }); } catch (_) {}
     showBanner(_autoEquipped
-      ? `⚒️ 打造并直接穿戴成功！【${crafted.name}】已装备至【${DD_SLOT_BY_ID[slotId].zh}】！`
-      : `⚒️ 区域套装锻造成功！【${crafted.name}】已入库（部位特色词条+套装共鸣）！`);
+      ? (isEn() ? `⚒️ Forged & equipped [${crafted.en_name || crafted.name}] into [${DD_SLOT_BY_ID[slotId].en || DD_SLOT_BY_ID[slotId].zh}]!` : `⚒️ 打造并直接穿戴成功！【${crafted.name}】已装备至【${DD_SLOT_BY_ID[slotId].zh}】！`)
+      : (isEn() ? `⚒️ Region Set Gear forged! [${crafted.en_name || crafted.name}] added to Vault!` : `⚒️ 区域套装锻造成功！【${crafted.name}】已入库（部位特色词条+套装共鸣）！`));
     persist();
     if (!document.getElementById('equipScreenView').classList.contains('hidden')) renderEquipScreen();
   }
@@ -1389,6 +1439,7 @@
     G.craftedItems.push(crafted);
     G.vault.unshift(crafted.id);
     eqCatFilter = 'all';
+    try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('relic_drop', { gainScale: 0.95 }); } catch (_) {}
     showBanner(isEn() ? `👑 Ancestral Class Relic forged: [${crafted.en_name || crafted.name}] (${cs.en || cs.zh} 2pc set) added to Vault!` : `👑 先祖职业圣物锻造成功！【${crafted.name}】（${cs.zh} 2件套组件）已入库！`);
     persist();
     if (!document.getElementById('equipScreenView').classList.contains('hidden')) renderEquipScreen();
@@ -1689,7 +1740,7 @@
       btn.onclick = (e) => {
         e.stopPropagation();
         const sid = btn.dataset.pdUnequip;
-        if (hero.equipment[sid]) { G.vault.push(hero.equipment[sid]); hero.equipment[sid] = null; clampHeroHp(hero); }
+        if (hero.equipment[sid]) { G.vault.push(hero.equipment[sid]); hero.equipment[sid] = null; clampHeroHp(hero); if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('ui_click'); }
         persist(); renderEquipScreen();
       };
     });
@@ -2051,6 +2102,7 @@
     const rScore = { mythic: 50, legendary: 40, epic: 30, rare: 20, uncommon: 10, common: 5 };
     const wornSets = {};
     Object.values(hero.equipment).forEach(id => { const it = DD_EQUIP_BY_ID[id]; if (it && it.setId) wornSets[it.setId] = (wornSets[it.setId] || 0) + 1; });
+    let _autoWorn = 0;
     DD_EQUIP_SLOTS.forEach(sl => {
       const curId = hero.equipment[sl.id];
       const curIt = curId ? DD_EQUIP_BY_ID[curId] : null;
@@ -2069,10 +2121,12 @@
           if (curIt && curIt.isCrafted && curIt.setId) wornSets[curIt.setId] = Math.max(0, (wornSets[curIt.setId] || 1) - 1);
         }
         hero.equipment[sl.id] = picked;
+        _autoWorn++;
         const pit = DD_EQUIP_BY_ID[picked];
         if (pit && pit.isCrafted && pit.setId) wornSets[pit.setId] = (wornSets[pit.setId] || 0) + 1;
       }
     });
+    if (_autoWorn > 0 && window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('equip');
     clampHeroHp(hero);
     persist(); renderEquipScreen();
   };
@@ -2080,9 +2134,11 @@
     const hero = G.roster.find(h => h.uid === eqSelectedHeroUid);
     if (!hero) return;
     ensureHeroRpgFields(hero);
+    let _removed = 0;
     DD_EQUIP_SLOTS.forEach(sl => {
-      if (hero.equipment[sl.id]) { G.vault.push(hero.equipment[sl.id]); hero.equipment[sl.id] = null; }
+      if (hero.equipment[sl.id]) { G.vault.push(hero.equipment[sl.id]); hero.equipment[sl.id] = null; _removed++; }
     });
+    if (_removed > 0 && window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('ui_click');
     clampHeroHp(hero);
     persist(); renderEquipScreen();
   };

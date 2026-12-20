@@ -39,44 +39,32 @@
     return false;
   }
 
-  function ensureAudioCtx() {
-    if (_ctx) return _ctx;
-    const AC = global.AudioContext || global.webkitAudioContext;
-    if (!AC) return null;
-    try {
-      _ctx = new AC();
-      return _ctx;
-    } catch (_) {
-      return null;
-    }
-  }
+  const TIER_TO_SFX_KEY = {
+    hit: 'hit',
+    crit: 'crit',
+    reaction: 'reaction',
+    boss_phase: 'boss_phase2',
+    victory: 'victory',
+    heal: 'heal',
+    guard: 'shield_block',
+    dodge: 'dodge',
+    ui: 'ui_click'
+  };
 
   function playCombatCue(tier) {
-    const spec = CUE_SPECS[tier] || CUE_SPECS.hit;
     if (isMuted()) return { played: false, reason: 'muted_or_hidden', tier: tier };
     _cueCount += 1;
-    const ctx = ensureAudioCtx();
-    if (!ctx) return { played: true, simulated: true, tier: tier, cueCount: _cueCount };
-    try {
-      if (ctx.state === 'suspended' && typeof ctx.resume === 'function') ctx.resume();
-      const now = ctx.currentTime;
-      spec.freqs.forEach(function (freq, idx) {
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = spec.type;
-        osc.frequency.setValueAtTime(freq, now + idx * 0.04);
-        g.gain.setValueAtTime(0.0001, now + idx * 0.04);
-        g.gain.exponentialRampToValueAtTime(spec.gain, now + idx * 0.04 + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.04 + spec.dur);
-        osc.connect(g);
-        g.connect(ctx.destination);
-        osc.start(now + idx * 0.04);
-        osc.stop(now + idx * 0.04 + spec.dur + 0.02);
-      });
-      return { played: true, simulated: false, tier: tier, cueCount: _cueCount };
-    } catch (_) {
-      return { played: false, reason: 'audio_err', tier: tier };
+    const sfxKey = TIER_TO_SFX_KEY[tier] || 'hit';
+    const engine = global && (global.DDAudioSfx || global.DDAudioSFX);
+    if (engine && typeof engine.playSfx === 'function') {
+      try {
+        const ok = engine.playSfx(sfxKey);
+        return { played: true, simulated: !ok, routed: true, sfxKey: sfxKey, tier: tier, cueCount: _cueCount };
+      } catch (_) {
+        return { played: false, reason: 'audio_err', tier: tier };
+      }
     }
+    return { played: true, simulated: true, routed: false, sfxKey: sfxKey, tier: tier, cueCount: _cueCount };
   }
 
   function isEditableTarget(el) {
@@ -108,7 +96,20 @@
       }
       return true;
     }
+    const shareM = document.getElementById('ddShareCardModal');
+    if (shareM && !shareM.classList.contains('hidden') && shareM.style.display !== 'none') {
+      shareM.classList.add('hidden');
+      shareM.style.display = 'none';
+      return true;
+    }
+    const fbM = document.getElementById('ddFeedbackModal');
+    if (fbM && fbM.classList.contains('open')) {
+      fbM.classList.remove('open');
+      return true;
+    }
     const closeMap = [
+      ['unitDetailModal', 'btnCloseUnitDetail'],
+      ['glossaryModal', 'btnCloseGlossary'],
       ['settingsModal', 'btnCloseSettings'],
       ['fullMapModal', 'btnCloseFullMap'],
       ['equipScreenView', 'btnCloseEquipScreen'],
@@ -127,10 +128,12 @@
 
   function hasAnyOpenModal() {
     if (typeof document === 'undefined') return false;
-    const ids = ['confirmActionModal', 'ddHotkeyOverlay', 'ddChangelogFunnelModal', 'ddShareCardModal', 'settingsModal', 'fullMapModal', 'equipScreenView'];
+    const ids = ['confirmActionModal', 'ddHotkeyOverlay', 'ddChangelogFunnelModal', 'ddShareCardModal', 'ddFeedbackModal', 'unitDetailModal', 'glossaryModal', 'settingsModal', 'fullMapModal', 'equipScreenView', 'battleReportModal'];
     return ids.some(function (id) {
       const el = document.getElementById(id);
-      return Boolean(el && !el.classList.contains('hidden'));
+      if (!el) return false;
+      if (id === 'ddFeedbackModal') return el.classList.contains('open');
+      return !el.classList.contains('hidden') && el.style.display !== 'none';
     });
   }
 
@@ -140,9 +143,9 @@
     if (!dungeon || dungeon.classList.contains('hidden')) return false;
     const row = document.getElementById('hudSkillRow');
     if (!row) return false;
-    const btns = Array.from(row.querySelectorAll('button:not([disabled])'));
+    const btns = Array.from(row.querySelectorAll('[data-sk]'));
     const target = btns[slotIndex];
-    if (!target) return false;
+    if (!target || target.disabled || target.dataset.usable === '0') return false;
     target.click();
     return true;
   }
@@ -172,12 +175,17 @@
         '<div style="width:min(440px,94vw);border-radius:16px;background:linear-gradient(160deg,#1a1233 0%,#100b22 100%);border:1.5px solid rgba(250,204,21,0.52);color:#f8fafc;overflow:hidden;">' +
           '<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid rgba(255,255,255,0.12);">' +
             '<strong style="font-size:15px;color:#fde68a;">' + (en ? '⌨️ Hotkeys & Layered WebAudio Guide' : '⌨️ 键鼠快捷键与音频分层说明') + '</strong>' +
-            '<button type="button" id="btnCloseHotkeyOverlay" class="q-btn q-btn-coral" style="min-height:44px;min-width:44px;padding:0 12px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' +
+            '<button type="button" id="btnCloseHotkeyOverlay" class="q-btn q-btn-coral" aria-label="Close" style="min-height:44px;min-width:44px;padding:0 12px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' +
           '</div>' +
           '<div style="padding:12px 14px;font-size:12.5px;line-height:1.65;">' +
-            '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span><kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">1</kbd> – <kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">5</kbd></span><span>' + (en ? 'Quick-select combat skills 1–5' : '战斗中快速选中第 1–5 号技能') + '</span></div>' +
-            '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span><kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">Esc</kbd></span><span>' + (en ? 'Close active top modal / panel' : '关闭当前最顶层弹窗 / 面板') + '</span></div>' +
-            '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span><kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">Shift + ?</kbd></span><span>' + (en ? 'Toggle this hotkey cheat sheet' : '打开 / 关闭本快捷键速查表') + '</span></div>' +
+            '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span><kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">1</kbd> – <kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">5</kbd></span><span>' + (en ? 'Quick-select combat skills 1–5' : '战斗中快速选中第 1–5 号技能') + '</span></div>' +
+            '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span><kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">← / →</kbd> <kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">Tab</kbd></span><span>' + (en ? 'Cycle valid targets (or walk in corridor)' : '切换战斗目标（走廊中左右行进）') + '</span></div>' +
+            '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span><kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">Enter</kbd> / <kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">Space</kbd></span><span>' + (en ? 'Confirm focused target / armed AoE' : '确认焦点目标或已蓄力群攻') + '</span></div>' +
+            '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span><kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">E</kbd> / <kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">Q</kbd> / <kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">P</kbd></span><span>' + (en ? 'Move Fwd / Move Back / Pass turn' : '前进换位 / 后撤换位 / 跳过回合') + '</span></div>' +
+            '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span><kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">T</kbd></span><span>' + (en ? 'Light torch (corridor & combat)' : '点亮火把（走廊与战斗通用）') + '</span></div>' +
+            '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span><kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">C</kbd> / <kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">M</kbd></span><span>' + (en ? 'Toggle Codex & Glossary / Toggle audio mute' : '开关图鉴与词条百科 / 一键静音切换') + '</span></div>' +
+            '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span><kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">Esc</kbd></span><span>' + (en ? 'Cancel skill / close top modal' : '取消选技 / 关闭最顶层弹窗') + '</span></div>' +
+            '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span><kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">Shift + ?</kbd></span><span>' + (en ? 'Toggle this hotkey cheat sheet' : '打开 / 关闭本快捷键速查表') + '</span></div>' +
             '<div style="margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(168,85,247,0.16);border:1px solid rgba(168,85,247,0.35);font-size:12px;color:#e9d5ff;">' + (en ? '🔊 Zero-external WebAudio layering active: distinct voices for Hit / Crit / Reaction / Boss Phase / Victory; auto-mutes in background tabs.' : '🔊 已启用零外链 WebAudio 分层音效：普攻/暴击/元素反应/首领转阶段/胜利各自独立声部，切后台自动静音。') + '</div>' +
           '</div>' +
         '</div>';
@@ -206,7 +214,7 @@
   }
 
   function handleKeydown(ev) {
-    if (!ev || isEditableTarget(ev.target)) return { handled: false };
+    if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || isEditableTarget(ev.target)) return { handled: false };
     if (ev.key === 'Escape') {
       if (ev.defaultPrevented) return { handled: false };
       const closed = closeTopModal();
@@ -218,8 +226,10 @@
       return { handled: true, action: opened ? 'open_hotkeys' : 'close_hotkeys' };
     }
     if (!hasAnyOpenModal() && /^[1-5]$/.test(ev.key)) {
+      if (ev.defaultPrevented) return { handled: false };
       const idx = Number(ev.key) - 1;
       const fired = triggerSkillBySlot(idx);
+      if (fired && typeof ev.preventDefault === 'function') ev.preventDefault();
       return { handled: fired, action: 'skill_slot_' + (idx + 1) };
     }
     return { handled: false };
@@ -229,7 +239,7 @@
     if (typeof document === 'undefined' || document.getElementById('ddM5R44FocusStyle')) return;
     const st = document.createElement('style');
     st.id = 'ddM5R44FocusStyle';
-    st.textContent = 'button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #fde047;outline-offset:2px;}';
+    st.textContent = 'button:focus-visible,select:focus-visible,input:focus-visible,[role="button"]:focus-visible,.dd-unit[tabindex="0"]:focus-visible{outline:2px solid #fde047;outline-offset:2px;box-shadow:0 0 0 3px rgba(250,204,21,0.28);}';
     document.head.appendChild(st);
   }
 

@@ -169,7 +169,7 @@
           '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
             '<button type="button" class="q-btn" data-preset-save="' + i + '" style="min-height:44px;min-width:66px;font-size:12px;">' + (en ? '💾 Save' : '💾 存入') + '</button>' +
             '<button type="button" class="q-btn ' + (s ? 'q-btn-gold' : '') + '" data-preset-apply="' + i + '" style="min-height:44px;min-width:86px;font-size:12px;"' + (s ? '' : ' disabled') + '>' + (en ? '⚔️ Deploy' : '⚔️ 一键上阵') + '</button>' +
-            (s ? '<button type="button" class="q-btn q-btn-coral" data-preset-clear="' + i + '" style="min-height:44px;min-width:56px;font-size:12px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' : '') +
+            (s ? '<button type="button" class="q-btn q-btn-coral" data-preset-clear="' + i + '" aria-label="' + (en ? ('Clear preset #' + (i + 1)) : ('清空预设 #' + (i + 1))) + '" title="' + (en ? ('Clear preset #' + (i + 1)) : ('清空预设 #' + (i + 1))) + '" style="min-height:44px;min-width:56px;font-size:12px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' : '') +
           '</div>' +
         '</div>'
       );
@@ -185,7 +185,11 @@
       btn.addEventListener('click', function () {
         const idx = Number(btn.getAttribute('data-preset-save'));
         const curSlots = loadPresets();
-        const doSave = function () { saveCurrentToSlot(idx); renderPresetBar(); };
+        const doSave = function () {
+          const res = saveCurrentToSlot(idx);
+          if (res && res.ok) { try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.72 }); } catch (_) {} }
+          renderPresetBar();
+        };
         if (curSlots[idx] && typeof global.openConfirmModal === 'function') {
           global.openConfirmModal(
             en ? '💾 Overwrite Party Preset?' : '💾 确认覆盖已有阵容预设？',
@@ -199,14 +203,19 @@
     });
     card.querySelectorAll('[data-preset-apply]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        applySlotToParty(Number(btn.getAttribute('data-preset-apply')));
+        const res = applySlotToParty(Number(btn.getAttribute('data-preset-apply')));
+        if (res && res.ok) { try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('equip', { gainScale: 0.78 }); } catch (_) {} }
         renderPresetBar();
       });
     });
     card.querySelectorAll('[data-preset-clear]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const idx = Number(btn.getAttribute('data-preset-clear'));
-        const doClear = function () { clearSlot(idx); renderPresetBar(); };
+        const doClear = function () {
+          const res = clearSlot(idx);
+          if (res && res.ok) { try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.85, gainScale: 0.65 }); } catch (_) {} }
+          renderPresetBar();
+        };
         if (typeof global.openConfirmModal === 'function') {
           global.openConfirmModal(
             en ? '🗑️ Clear Party Preset?' : '🗑️ 确认清空该阵容预设？',

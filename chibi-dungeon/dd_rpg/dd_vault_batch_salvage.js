@@ -120,7 +120,7 @@
         '<div class="dd-vs-sub">🔒 ' + (isEn ? 'Auto-protected: Legendary/Mythic, Class Relics, Infused & Enhanced gear' : '自动锁定保护：传说/神话、专属遗物、注灵与已强化装备（绝不误拆）') + '</div>' +
       '</div>' +
       '<div class="dd-vs-ctrl">' +
-        '<select id="ddSalvageTierSel" aria-label="Salvage Tier">' +
+        '<select id="ddSalvageTierSel" aria-label="' + (isEn ? 'Salvage Tier' : '分解品质档位') + '">' +
           '<option value="common"' + (tier === 'common' ? ' selected' : '') + '>' + (isEn ? 'Common only' : '仅分解普通装') + '</option>' +
           '<option value="rare"' + (tier === 'rare' ? ' selected' : '') + '>' + (isEn ? 'Rare & below' : '稀有及以下') + '</option>' +
           '<option value="epic"' + (tier === 'epic' ? ' selected' : '') + '>' + (isEn ? 'Epic & below' : '史诗及以下') + '</option>' +
@@ -134,6 +134,7 @@
     if (sel) {
       sel.onchange = function () {
         global._ddSalvageMaxTier = sel.value;
+        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.65 }); } catch (_) {}
         renderVaultSalvageBar(G, o);
       };
     }
@@ -142,12 +143,15 @@
       btn.onclick = function () {
         var runSalvage = function () {
           var res = executeBatchSalvage(G, eqById, global._ddSalvageMaxTier || 'rare');
+          if (res && res.count > 0) {
+            try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('chest_coin', { gainScale: 0.82 }); } catch (_) {}
+          }
           if (typeof o.onSalvaged === 'function') o.onSalvaged(res);
         };
         if (typeof global.openConfirmModal === 'function') {
           global.openConfirmModal(
             isEn ? '♻️ Confirm Batch Vault Salvage?' : '♻️ 确认批量分解仓库低阶装备？',
-            isEn ? ('Salvage ' + prev.count + ' unprotected low-tier items for +' + prev.gold + 'G and +' + prev.ore + ' Ore?') : ('即将批量分解 ' + prev.count + ' 件未保护装备，预计获得 +' + prev.gold + '🪙 与 +' + prev.ore + ' 精铁，确认执行？'),
+            isEn ? ('Salvage ' + prev.count + ' unprotected low-tier items for +' + prev.goldGain + 'G and +' + prev.oreGain + ' Ore?') : ('即将批量分解 ' + prev.count + ' 件未保护装备，预计获得 +' + prev.goldGain + '🪙 与 +' + prev.oreGain + ' 精铁，确认执行？'),
             runSalvage
           );
         } else {

@@ -302,10 +302,10 @@
   }
 
   const DD_ENEMY_AFFIXES = {
-    resilient:    { id: 'resilient',    zh: '韧皮',     en: 'Resilient',    icon: '🦏', desc: '受暴击伤害倍率 -40%（最低 1.05×）' },
-    plated:       { id: 'plated',       zh: '硬化甲壳', en: 'Plated',       icon: '🛡️', desc: '每回合获得 2 层护壳（破甲穿透 <35% 的直伤减免 40%）' },
-    hex_feedback: { id: 'hex_feedback', zh: '咒印反噬', en: 'Hex Feedback', icon: '🔮', desc: '受元素反应或连击时自身伤害+8%/速度+1，并反噬攻击者 +4 压力' },
-    true_sight:   { id: 'true_sight',   zh: '真视猎杀', en: 'True Sight',   icon: '👁️', desc: '攻击无视 30% 闪避，命中闪避 ≥45 目标附加 +6 压力' },
+    resilient:    { id: 'resilient',    zh: '韧皮',     en: 'Resilient',    icon: '🦏', desc: '受暴击伤害倍率 -40%（最低 1.05×）', descEn: '-40% critical damage multiplier taken (min 1.05x)' },
+    plated:       { id: 'plated',       zh: '硬化甲壳', en: 'Plated',       icon: '🛡️', desc: '每回合获得 2 层护壳（破甲穿透 <35% 的直伤减免 40%）', descEn: 'Gains 2 Shell stacks/round (-40% direct dmg if Armor Pierce <35%)' },
+    hex_feedback: { id: 'hex_feedback', zh: '咒印反噬', en: 'Hex Feedback', icon: '🔮', desc: '受元素反应或连击时自身伤害+8%/速度+1，并反噬攻击者 +4 压力', descEn: 'On Reaction/Combo hit: +8% DMG, +1 SPD, and reflects +4 Stress to attacker' },
+    true_sight:   { id: 'true_sight',   zh: '真视猎杀', en: 'True Sight',   icon: '👁️', desc: '攻击无视 30% 闪避，命中闪避 ≥45 目标附加 +6 压力', descEn: 'Ignores 30% Dodge; hitting >=45 Dodge targets inflicts +6 Stress' },
   };
   const DD_ENEMY_AFFIX_IDS = Object.keys(DD_ENEMY_AFFIXES);
 
@@ -667,6 +667,7 @@
     const dailyHealMul = (state && state.dailySeed && state.dailySeed.mutator && state.dailySeed.mutator.id === 'blood_pact') ? 1.20 : 1;
     const _isEliteHealFatigue = Boolean(state && (state._encType === 'elite' || (Array.isArray(state.enemies) && state.enemies.some(u => u && !u.dead && u.tier === 'elite'))));
     const _healFatStart = _isEliteHealFatigue ? 8 : 12;
+    if (state && state.round >= 18) return 0;
     const fatigueHealMul = (state && state.round >= _healFatStart) ? Math.max(0.15, 1 - (state.round - (_healFatStart - 1)) * (_isEliteHealFatigue ? 0.16 : 0.15)) : 1;
     const amt = Math.max(1, Math.round(rawAmt * grievMul * dailyHealMul * fatigueHealMul));
     const maxHp = Math.max(1, Number(unit.maxHp) || 40);
@@ -745,7 +746,7 @@
       const _evoFired = DDHeroEvoMatrix.dispatchHeroEvolution(state, hook, ctx);
       if (_evoFired && typeof DDMechFeedbackBridge !== 'undefined' && typeof DDMechFeedbackBridge.emitMechTrigger === 'function') {
         const _ebKey = unit.evoBranch || 'branchA';
-        DDMechFeedbackBridge.emitMechTrigger(state, { category: 'evo_branch', mechId: 'evo_' + (unit.id || 'hero') + '_' + _ebKey, name: (_evoFired.name || unit.zh_name || unit.name || unit.id || '英雄'), hook, actorUid: unit.uid });
+        DDMechFeedbackBridge.emitMechTrigger(state, { category: 'evo_branch', mechId: 'evo_' + (unit.id || 'hero') + '_' + _ebKey, name: (_evoFired.name || unit.zh_name || unit.name || unit.id || '英雄'), nameEn: ((DDHeroEvoMatrix && DDHeroEvoMatrix.EVO_EN_MAP && _evoFired.evoId && DDHeroEvoMatrix.EVO_EN_MAP[_evoFired.evoId] && DDHeroEvoMatrix.EVO_EN_MAP[_evoFired.evoId].nameEn) || _evoFired.nameEn || unit.en_name || unit.name || unit.id || 'Hero'), hook, actorUid: unit.uid });
       }
     }
     if (typeof DDMechFeedbackBridge !== 'undefined' && typeof DDMechFeedbackBridge.emitMechTrigger === 'function' && res.dmgMul !== 1) {
@@ -2032,11 +2033,22 @@
       }
       if (e.tier === 'boss' && e.faction === 'sumerian' && e.phase === 2 && e.dots.length > 0) e.dots.shift();
       if (e.tier === 'boss' && state.round >= 10) {
-        const _ramp = Math.min(140, (state.round - 9) * 35);
+        const _ramp = Math.min(180, (state.round - 9) * 35);
         e.mods.push({ stat: 'dmgPct', val: _ramp, dur: 1, label: '决死共鸣' });
-        e.mods.push({ stat: 'prot', val: -Math.min(60, (state.round - 9) * 20), dur: 1, label: '护甲崩解' });
-        e.mods.push({ stat: 'dodge', val: -Math.min(45, (state.round - 9) * 15), dur: 1, label: '破绽暴露' });
-        for (let _sh = 0; _sh < aliveHeroes.length; _sh++) aliveHeroes[_sh].mods.push({ stat: 'dmgPct', val: _ramp + 20, dur: 1, label: '决死共鸣' });
+        e.mods.push({ stat: 'prot', val: -Math.min(75, (state.round - 9) * 20), dur: 1, label: '护甲崩解' });
+        e.mods.push({ stat: 'dodge', val: -Math.min(60, (state.round - 9) * 15), dur: 1, label: '破绽暴露' });
+        if (state.round >= 12) {
+          if ((e.shield || 0) > 0) e.shield = Math.floor(e.shield * 0.5);
+          if ((e.tempShield || 0) > 0) e.tempShield = Math.floor(e.tempShield * 0.5);
+        }
+        for (let _sh = 0; _sh < aliveHeroes.length; _sh++) {
+          aliveHeroes[_sh].mods.push({ stat: 'dmgPct', val: _ramp + 20, dur: 1, label: '决死共鸣' });
+          if (state.round >= 12) {
+            aliveHeroes[_sh].mods.push({ stat: 'acc', val: Math.min(50, (state.round - 11) * 12), dur: 1, label: '破局专注' });
+            if ((aliveHeroes[_sh].shield || 0) > 0) aliveHeroes[_sh].shield = Math.floor(aliveHeroes[_sh].shield * 0.5);
+            if ((aliveHeroes[_sh].tempShield || 0) > 0) aliveHeroes[_sh].tempShield = Math.floor(aliveHeroes[_sh].tempShield * 0.35);
+          }
+        }
       } else if (e.tier !== 'boss' && state.round >= ((state._encType === 'elite' || aliveEnemies.some(u => u && u.tier === 'elite')) ? 8 : 12)) {
         const _isEliteClose = state._encType === 'elite' || aliveEnemies.some(u => u && u.tier === 'elite');
         const _fatStart = _isEliteClose ? 8 : 12;
@@ -2062,6 +2074,24 @@
             if (_heroCloseCrit > 0) aliveHeroes[_sh].mods.push({ stat: 'crit', val: _heroCloseCrit, dur: 1, label: '收官破绽' });
             if (state.round >= 12 && (aliveHeroes[_sh].shield || 0) > 0) aliveHeroes[_sh].shield = Math.floor(aliveHeroes[_sh].shield * 0.5);
             if (state.round >= 10 && (aliveHeroes[_sh].tempShield || 0) > 0) aliveHeroes[_sh].tempShield = Math.floor(aliveHeroes[_sh].tempShield * 0.35);
+          }
+        }
+      }
+      if (state.round >= 16 && !e.dead && !e.isCorpse) {
+        const _sdStep = state.round - 15;
+        const _sdDmg = Math.min(500, _sdStep * 65);
+        e.mods.push({ stat: 'dmgPct', val: _sdDmg, dur: 1, label: '超载坍缩' });
+        e.mods.push({ stat: 'acc', val: 45, dur: 1, label: '超载必中' });
+        e.mods.push({ stat: 'prot', val: -90, dur: 1, label: '超载碎甲' });
+        e.mods.push({ stat: 'dodge', val: -90, dur: 1, label: '超载失衡' });
+        if (state.round >= 18) { e.shield = 0; e.tempShield = 0; e.stunned = 0; }
+        else { if ((e.shield || 0) > 0) e.shield = Math.floor(e.shield * 0.35); if ((e.tempShield || 0) > 0) e.tempShield = Math.floor(e.tempShield * 0.35); }
+        if (e.hp > 1) e.hp = Math.max(1, e.hp - Math.max(8, Math.round((e.maxHp || 100) * Math.min(0.22, 0.08 + _sdStep * 0.03))));
+        if (i === 0) {
+          for (let _sh = 0; _sh < aliveHeroes.length; _sh++) {
+            aliveHeroes[_sh].mods.push({ stat: 'dmgPct', val: _sdDmg, dur: 1, label: '超载坍缩' });
+            aliveHeroes[_sh].mods.push({ stat: 'acc', val: 45, dur: 1, label: '超载必中' });
+            if (state.round >= 18) { aliveHeroes[_sh].shield = 0; aliveHeroes[_sh].tempShield = 0; }
           }
         }
       }

@@ -187,13 +187,19 @@
   function playPrimitiveSynth(cueKey, audioCtxOverride) {
     const spec = PRIMITIVE_SFX_SPECS[cueKey];
     if (!spec) return false;
-    const ctx = audioCtxOverride || (global && global.DDAudioSfx && global.DDAudioSfx._ctx) || null;
+    // Unified production path: route directly into DDAudioSfx 3-layer dark-crypt acoustic engine
+    if (!audioCtxOverride && global && global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') {
+      global.DDAudioSfx.playSfx(cueKey);
+      return true;
+    }
+    const ctx = audioCtxOverride || null;
     if (!ctx || typeof ctx.createOscillator !== 'function' || typeof ctx.createGain !== 'function') {
       if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
         global.DDEvents.emit('audio:play', { cue: `primitive_${cueKey}`, tier: spec.tier });
       }
       return true;
     }
+    // Explicit mock audioCtxOverride path preserved for unit tests
     const now = ctx.currentTime || 0;
     for (let i = 0; i < spec.tones.length; i++) {
       const t = spec.tones[i];

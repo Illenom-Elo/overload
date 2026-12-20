@@ -2342,6 +2342,171 @@ def run_viewport_audit(browser, url, vp_name, width, height, is_mobile=False):
         finally:
             ctx19.close()
 
+        # --- LIVE GATE 20 (93+ Hard Gate): EN In-Dungeon Dynamic Zero-CJK + EN 390x844 4-Col Log Zero Right-Paren Clip ---
+        ctx20 = browser.new_context(viewport={"width": width, "height": height}, is_mobile=is_mobile)
+        p20 = ctx20.new_page()
+        try:
+            p20.goto(url, wait_until="networkidle", timeout=25000)
+            p20.wait_for_timeout(350)
+            p20.evaluate("""() => {
+                const btn = document.getElementById('btnLangHamlet');
+                if (btn && (!window.G || window.G.lang !== 'en')) btn.click();
+            }""")
+            p20.wait_for_timeout(300)
+            _launch_expedition_ui(p20, "northern_frost")
+
+            # 20A-1: Seed corridor curio at tileIdx=1, reload in EN, open curio card & assert 0 CJK
+            p20.evaluate("""() => {
+                const key = 'overload_dd_rpg_save_v1';
+                const raw = localStorage.getItem(key);
+                if (!raw) return;
+                const st = JSON.parse(raw);
+                if (!st.exp || !st.exp.map || !Array.isArray(st.exp.map.corridors) || !st.exp.map.corridors.length) return;
+                const corr = st.exp.map.corridors[0];
+                const reg = (window.DD_REGIONS || []).find(r => r && r.id === st.exp.regionId) || (window.DD_REGIONS || [])[0];
+                const cur = reg && Array.isArray(reg.curios) && reg.curios[0] ? reg.curios[0] : null;
+                if (!cur || !corr.tiles || corr.tiles.length < 2) return;
+                st.exp.map.inRoom = false;
+                st.exp.map.corridorId = corr.id;
+                st.exp.map.originRoomId = corr.from;
+                st.exp.map.destRoomId = corr.to;
+                st.exp.map.dir = 1;
+                st.exp.map.tileIdx = 1;
+                corr.tiles[1] = { type: 'curio', curioId: cur.id, curio: cur, resolved: false };
+                st.lang = 'en';
+                delete st._integrity;
+                st.saveSeq = (Number(st.saveSeq) || 0) + 10;
+                localStorage.setItem(key, JSON.stringify(st));
+                localStorage.setItem('overload_dd_lang_v1', 'en');
+            }""")
+            p20.reload(wait_until="networkidle", timeout=25000)
+            p20.wait_for_timeout(420)
+            p20.evaluate("""() => {
+                if (!document.querySelector('#enemyFormation .corridor-prop-box .prop-card')) {
+                    const b = document.getElementById('btnInteractTile');
+                    if (b) b.click();
+                }
+            }""")
+            p20.wait_for_timeout(280)
+            curio_en = p20.evaluate("""() => {
+                const cjkRe = /[\u4e00-\u9fff]+/g;
+                const card = document.querySelector('#enemyFormation .corridor-prop-box .prop-card');
+                if (!card) return { foundTextLen: 0, optBtns: 0, hits: [], sample: '' };
+                const txt = (card.innerText || card.textContent || '').trim();
+                const m = txt.match(cjkRe);
+                return {
+                    foundTextLen: txt.length,
+                    optBtns: card.querySelectorAll('button').length,
+                    hits: m ? Array.from(new Set(m)).slice(0, 10) : [],
+                    sample: txt.slice(0, 120),
+                };
+            }""")
+
+            # Enter real combat in EN mode
+            _enter_real_mobile_combat(p20, want_boss=False)
+            p20.wait_for_timeout(400)
+
+            # 20A-2: Enemy detail modal EN zero-CJK
+            enemy_modal_en = p20.evaluate("""() => {
+                const cjkRe = /[\u4e00-\u9fff]+/g;
+                const activeSk = document.querySelector('.dd-skill-btn.active, .dd-skill-btn.selected');
+                if (activeSk) activeSk.click();
+                const infoBtn = document.querySelector('#enemyFormation .unit-info-btn, #enemyFormation .dd-unit-info-btn');
+                if (infoBtn) infoBtn.click();
+                else {
+                    const enemyUnit = document.querySelector('#enemyFormation .dd-unit:not(.dead):not(.corpse), #enemyFormation .dd-unit');
+                    if (enemyUnit) enemyUnit.click();
+                }
+                const modal = document.getElementById('unitDetailModal');
+                const content = document.getElementById('unitDetailContent');
+                const visible = Boolean(modal && !modal.classList.contains('hidden') && content && (content.innerText || '').trim().length > 0);
+                const txt = visible ? (content.innerText || content.textContent || '') : '';
+                const hits = visible ? Array.from(new Set(txt.match(cjkRe) || [])).slice(0, 10) : [];
+                if (visible) modal.classList.add('hidden');
+                return { visible, hits, sample: txt.slice(0, 120) };
+            }""")
+
+            # 20A-3: Cast a skill and scan banner, tactical strip, evolution hint, and action hints for EN zero-CJK
+            p20.evaluate("""() => {
+                const sk = document.querySelector('#hudSkillRow [data-sk][data-usable="1"]');
+                if (sk) sk.click();
+                const tgt = document.querySelector('#enemyFormation .dd-unit.targetable') || document.querySelector('#heroFormation .dd-unit.ally-targetable');
+                if (tgt) tgt.click();
+            }""")
+            p20.wait_for_timeout(350)
+            combat_dyn_en = p20.evaluate("""() => {
+                const cjkRe = /[\u4e00-\u9fff]+/g;
+                const sels = [
+                    '#bannerMsg', '.dd-banner', '#ddTurnTacticalStrip', '#hudTacticalStrip',
+                    '#ddEvoHint', '#guildEvoNextHint', '#hudActionHint', '#ddCombatFormulaBar',
+                    '#ddMechToastHost', '#ddLogFilterBar', '#hudHeroTitle', '#hudHeroPassives'
+                ];
+                const hits = [];
+                for (const s of sels) {
+                    const el = document.querySelector(s);
+                    if (!el) continue;
+                    const st = getComputedStyle(el);
+                    if (st.display === 'none' || st.visibility === 'hidden') continue;
+                    const txt = (el.innerText || el.textContent || '').trim();
+                    const m = txt.match(cjkRe);
+                    if (m) hits.push({ sel: s, cjk: Array.from(new Set(m)).slice(0, 8), sample: txt.slice(0, 100) });
+                }
+                return { hits };
+            }""")
+
+            # 20B: EN 390x844 4-Col Combat Log Filter Zero Right-Paren Clip (visible width > 40px)
+            log_en_clip = None
+            if is_mobile:
+                p20.evaluate("() => { const mBag = document.getElementById('mTabBag'); if (mBag) mBag.click(); }")
+                p20.wait_for_timeout(180)
+                p20.evaluate("() => { const ct = document.getElementById('cTabLog'); if (ct) ct.click(); }")
+                p20.wait_for_timeout(280)
+                log_en_clip = p20.evaluate("""() => {
+                    const bar = document.getElementById('ddLogFilterBar');
+                    if (!bar) return { ok: false, reason: 'no_bar' };
+                    const btns = Array.from(bar.querySelectorAll('button'));
+                    const rows = btns.map(b => {
+                        const txt = (b.innerText || b.textContent || '').trim();
+                        return {
+                            text: txt,
+                            scrollW: Math.round(b.scrollWidth),
+                            clientW: Math.round(b.clientWidth),
+                            clipped: b.clientWidth < 40 || b.scrollWidth > b.clientWidth + 1,
+                            hasCloseParen: /\(\d+\)\s*$/.test(txt),
+                            hasCjk: /[\u4e00-\u9fff]/.test(txt),
+                        };
+                    });
+                    const ok = rows.length === 4 && rows.every(r => !r.clipped && r.hasCloseParen && !r.hasCjk);
+                    return { ok, btnCount: rows.length, rows };
+                }""")
+
+            g20_dyn_ok = (
+                curio_en["foundTextLen"] > 15
+                and curio_en["optBtns"] >= 1
+                and len(curio_en["hits"]) == 0
+                and enemy_modal_en["visible"]
+                and len(enemy_modal_en["hits"]) == 0
+                and len(combat_dyn_en["hits"]) == 0
+            )
+            metrics["p1_93plus_en_in_dungeon_dynamic_zero_cjk"] = {
+                "curio": curio_en,
+                "enemyModal": enemy_modal_en,
+                "combatDynamic": combat_dyn_en,
+            }
+            if not g20_dyn_ok:
+                failures.append(f"{vp_name}:p1_93plus_en_in_dungeon_dynamic_zero_cjk_failed({metrics['p1_93plus_en_in_dungeon_dynamic_zero_cjk']})")
+            else:
+                checks_ok.append(f"{vp_name}:p1_93plus_en_in_dungeon_dynamic_zero_cjk_ok(curio=0,enemy=0,dyn=0)")
+
+            if is_mobile:
+                metrics["p1_93plus_en_390x844_4col_log_zero_paren_clip"] = log_en_clip
+                if not (log_en_clip and log_en_clip.get("ok")):
+                    failures.append(f"{vp_name}:p1_93plus_en_390x844_4col_log_zero_paren_clip_failed({log_en_clip})")
+                else:
+                    checks_ok.append(f"{vp_name}:p1_93plus_en_390x844_4col_log_zero_paren_clip_ok(btns=4,clipped=0,closeParen=4/4)")
+        finally:
+            ctx20.close()
+
     finally:
         ctx.close()
 
@@ -2381,7 +2546,7 @@ def main():
 
     passed = all(r["passed"] for r in results)
     report = {"passed": passed, "strict": strict, "results": results}
-    print(json.dumps(report, ensure_ascii=False, indent=2))
+    print(json.dumps(report, ensure_ascii=False, indent=2).encode("utf-8", "replace").decode("utf-8"))
     if strict and not passed:
         sys.exit(1)
 

@@ -219,15 +219,15 @@
       },
       branchB: {
         evoId: 'evo_claude_flame_b', name: '辉阳致盲', hook: 'on_hit',
-        desc: '火把 >=50 命中时驱散潜行，施加2回合辉阳致盲（命中 -22 · 伤害 -14%）并附灼烧 5×2回合',
+        desc: '火把 >=50 命中时驱散潜行，施加2回合辉阳致盲（命中 -14 · 伤害 -8%）并附灼烧 3×2回合',
         apply(state, ctx) {
           const { target } = ctx;
           if (!target || target.dead || (state.torch == null ? 60 : state.torch) < 50) return null;
           target.stealth = 0;
-          pushMod(target, 'acc', -22, 2, '辉阳致盲', 'evo_cla_b:acc');
-          pushMod(target, 'dmgPct', -14, 2, '辉阳致盲', 'evo_cla_b:dmg');
-          if (Array.isArray(target.dots)) target.dots.push({ type: 'burn', dmg: 5, dur: 2 });
-          logMech(state, '☀️ [进化·辉阳致盲] 破除潜行并致盲灼烧目标（命 -22 / 伤 -14% / 灼烧5×2）！');
+          pushMod(target, 'acc', -14, 2, '辉阳致盲', 'evo_cla_b:acc');
+          pushMod(target, 'dmgPct', -8, 2, '辉阳致盲', 'evo_cla_b:dmg');
+          if (Array.isArray(target.dots)) target.dots.push({ type: 'burn', dmg: 3, dur: 2 });
+          logMech(state, '☀️ [进化·辉阳致盲] 破除潜行并致盲灼烧目标（命 -14 / 伤 -8% / 灼烧3×2）！');
           return { triggered: true };
         }
       }

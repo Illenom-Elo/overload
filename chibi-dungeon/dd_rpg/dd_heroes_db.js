@@ -1686,7 +1686,7 @@
     ],
     "stats": {
       "maxHp": 45,
-      "dodge": 20,
+      "dodge": 23,
       "prot": 6,
       "spd": 8,
       "deathblowResist": 67
@@ -1988,7 +1988,7 @@
     ],
     "stats": {
       "maxHp": 44,
-      "dodge": 26,
+      "dodge": 28,
       "prot": 7,
       "spd": 10,
       "deathblowResist": 67

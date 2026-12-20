@@ -245,8 +245,6 @@
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
-
 /* === MODULE: dd_rpg/dd_battlefield_primitives.js === */
 /* ============================================================================
  * dd_battlefield_primitives.js — M4_R77 4 Visible Battlefield Interaction Primitives
@@ -805,8 +803,6 @@
   if (global) global.DDBattlefieldPrimitives = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
-
 /* === MODULE: dd_rpg/dd_b1_rework_whale_dragon.js === */
 /* ============================================================================
  * dd_b1_rework_whale_dragon.js — M4_R78 B1 Hero Bar-Clone Demolition (Part 1)
@@ -1018,8 +1014,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDB1ReworkWhaleDragon = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-;
 
 /* === MODULE: dd_rpg/dd_b1_rework_flame_vamp.js === */
 /* ============================================================================
@@ -1258,8 +1252,6 @@
   if (global) global.DDB1ReworkFlameVamp = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
-
 /* === MODULE: dd_rpg/dd_b2_primitives_cat_wenxin.js === */
 /* ============================================================================
  * dd_b2_primitives_cat_wenxin.js — M4_R80 B2/B3 Deep Battlefield Primitive Wiring
@@ -1383,8 +1375,6 @@
   if (global) global.DDB2PrimitivesCatWenxin = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
-
 /* === MODULE: dd_rpg/dd_b3_tile_traps_trio.js === */
 /* ============================================================================
  * dd_b3_tile_traps_trio.js — M4_R81 Tile-Trap & Zone Control Trio Wiring
@@ -1485,8 +1475,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDB3TileTrapsTrio = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-;
 
 /* === MODULE: dd_rpg/dd_b4_primitives_final6.js === */
 /* ============================================================================
@@ -1728,8 +1716,6 @@
   if (global) global.DDB4PrimitivesFinal6 = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
-
 /* === MODULE: dd_rpg/dd_r86_primitives_sfx_sweep.js === */
 (function (global) {
   'use strict';
@@ -1920,13 +1906,19 @@
   function playPrimitiveSynth(cueKey, audioCtxOverride) {
     const spec = PRIMITIVE_SFX_SPECS[cueKey];
     if (!spec) return false;
-    const ctx = audioCtxOverride || (global && global.DDAudioSfx && global.DDAudioSfx._ctx) || null;
+    // Unified production path: route directly into DDAudioSfx 3-layer dark-crypt acoustic engine
+    if (!audioCtxOverride && global && global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') {
+      global.DDAudioSfx.playSfx(cueKey);
+      return true;
+    }
+    const ctx = audioCtxOverride || null;
     if (!ctx || typeof ctx.createOscillator !== 'function' || typeof ctx.createGain !== 'function') {
       if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
         global.DDEvents.emit('audio:play', { cue: `primitive_${cueKey}`, tier: spec.tier });
       }
       return true;
     }
+    // Explicit mock audioCtxOverride path preserved for unit tests
     const now = ctx.currentTime || 0;
     for (let i = 0; i < spec.tones.length; i++) {
       const t = spec.tones[i];
@@ -2008,8 +2000,6 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
-;
 
 /* === MODULE: dd_rpg/dd_boss_unique_mechs_p1.js === */
 (function (global) {
@@ -2623,8 +2613,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
-
 /* === MODULE: dd_rpg/dd_boss_unique_mechs_p2.js === */
 (function (global) {
   'use strict';
@@ -3236,8 +3224,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
-
 /* === MODULE: dd_rpg/dd_mob_primitives_declone.js === */
 (function (global) {
   'use strict';
@@ -3431,8 +3417,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
-
 /* === MODULE: dd_rpg/dd_hero_motion_vfx_overhaul.js === */
 (function (global) {
   'use strict';
@@ -3594,8 +3578,6 @@
   global.DDHeroMotionVfxOverhaul = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-;
 
 /* === MODULE: dd_rpg/dd_m5_combat_feel_polish.js === */
 (function (global) {
@@ -3775,8 +3757,6 @@
   global.DDM5CombatFeelPolish = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-;
 
 /* === MODULE: dd_rpg/dd_m5_primitive_vfx_spawner.js === */
 /* =========================================================================
@@ -3959,8 +3939,6 @@
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-;
 
 /* === MODULE: dd_rpg/dd_m5_r03_real_settlement.js === */
 (function (global) {
@@ -4194,8 +4172,6 @@
   global.DDM5R03RealSettlement = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-;
 
 /* === MODULE: dd_rpg/dd_evo_stage2_runtime.js === */
 (function (global) {
@@ -4575,8 +4551,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
-
 /* === MODULE: dd_rpg/dd_m5_r05_boss_stance_settlement.js === */
 (function (global) {
   'use strict';
@@ -4713,8 +4687,6 @@
   global.DDM5R05BossStanceSettlement = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-;
 
 /* === MODULE: dd_rpg/dd_m5_r08_primitives_hud_audio.js === */
 /* ============================================================================
@@ -5168,8 +5140,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
-
 /* === MODULE: dd_rpg/dd_m5_r11_tooltip_highlight_polish.js === */
 /* ============================================================================
  * M5_R11 — Storefront Polish: Tooltip Copy Condensation, Semantic Keyword
@@ -5316,8 +5286,6 @@
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-;
 
 /* === MODULE: dd_rpg/dd_m5_r12_stage2_event_triggers.js === */
 /* ============================================================================
@@ -5629,8 +5597,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
-
 /* === MODULE: dd_rpg/dd_m5_r13_apex_boss_subrules.js === */
 /* ============================================================================
  * M5_R13 — Phase 2 Deepening: 7 Regional Final (Apex) Boss Independent Sub-Rules
@@ -5931,8 +5897,6 @@
   if (global) global.DDM5ApexBossSubrules = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-;
 
 /* === MODULE: dd_rpg/dd_combat_engine.js === */
 // Darkest Dungeon-Style 4v4 Turn-Based Combat Engine for Overload Standalone DD Mode
@@ -6239,10 +6203,10 @@
   }
 
   const DD_ENEMY_AFFIXES = {
-    resilient:    { id: 'resilient',    zh: '韧皮',     en: 'Resilient',    icon: '🦏', desc: '受暴击伤害倍率 -40%（最低 1.05×）' },
-    plated:       { id: 'plated',       zh: '硬化甲壳', en: 'Plated',       icon: '🛡️', desc: '每回合获得 2 层护壳（破甲穿透 <35% 的直伤减免 40%）' },
-    hex_feedback: { id: 'hex_feedback', zh: '咒印反噬', en: 'Hex Feedback', icon: '🔮', desc: '受元素反应或连击时自身伤害+8%/速度+1，并反噬攻击者 +4 压力' },
-    true_sight:   { id: 'true_sight',   zh: '真视猎杀', en: 'True Sight',   icon: '👁️', desc: '攻击无视 30% 闪避，命中闪避 ≥45 目标附加 +6 压力' },
+    resilient:    { id: 'resilient',    zh: '韧皮',     en: 'Resilient',    icon: '🦏', desc: '受暴击伤害倍率 -40%（最低 1.05×）', descEn: '-40% critical damage multiplier taken (min 1.05x)' },
+    plated:       { id: 'plated',       zh: '硬化甲壳', en: 'Plated',       icon: '🛡️', desc: '每回合获得 2 层护壳（破甲穿透 <35% 的直伤减免 40%）', descEn: 'Gains 2 Shell stacks/round (-40% direct dmg if Armor Pierce <35%)' },
+    hex_feedback: { id: 'hex_feedback', zh: '咒印反噬', en: 'Hex Feedback', icon: '🔮', desc: '受元素反应或连击时自身伤害+8%/速度+1，并反噬攻击者 +4 压力', descEn: 'On Reaction/Combo hit: +8% DMG, +1 SPD, and reflects +4 Stress to attacker' },
+    true_sight:   { id: 'true_sight',   zh: '真视猎杀', en: 'True Sight',   icon: '👁️', desc: '攻击无视 30% 闪避，命中闪避 ≥45 目标附加 +6 压力', descEn: 'Ignores 30% Dodge; hitting >=45 Dodge targets inflicts +6 Stress' },
   };
   const DD_ENEMY_AFFIX_IDS = Object.keys(DD_ENEMY_AFFIXES);
 
@@ -6604,6 +6568,7 @@
     const dailyHealMul = (state && state.dailySeed && state.dailySeed.mutator && state.dailySeed.mutator.id === 'blood_pact') ? 1.20 : 1;
     const _isEliteHealFatigue = Boolean(state && (state._encType === 'elite' || (Array.isArray(state.enemies) && state.enemies.some(u => u && !u.dead && u.tier === 'elite'))));
     const _healFatStart = _isEliteHealFatigue ? 8 : 12;
+    if (state && state.round >= 18) return 0;
     const fatigueHealMul = (state && state.round >= _healFatStart) ? Math.max(0.15, 1 - (state.round - (_healFatStart - 1)) * (_isEliteHealFatigue ? 0.16 : 0.15)) : 1;
     const amt = Math.max(1, Math.round(rawAmt * grievMul * dailyHealMul * fatigueHealMul));
     const maxHp = Math.max(1, Number(unit.maxHp) || 40);
@@ -6682,7 +6647,7 @@
       const _evoFired = DDHeroEvoMatrix.dispatchHeroEvolution(state, hook, ctx);
       if (_evoFired && typeof DDMechFeedbackBridge !== 'undefined' && typeof DDMechFeedbackBridge.emitMechTrigger === 'function') {
         const _ebKey = unit.evoBranch || 'branchA';
-        DDMechFeedbackBridge.emitMechTrigger(state, { category: 'evo_branch', mechId: 'evo_' + (unit.id || 'hero') + '_' + _ebKey, name: (_evoFired.name || unit.zh_name || unit.name || unit.id || '英雄'), hook, actorUid: unit.uid });
+        DDMechFeedbackBridge.emitMechTrigger(state, { category: 'evo_branch', mechId: 'evo_' + (unit.id || 'hero') + '_' + _ebKey, name: (_evoFired.name || unit.zh_name || unit.name || unit.id || '英雄'), nameEn: ((DDHeroEvoMatrix && DDHeroEvoMatrix.EVO_EN_MAP && _evoFired.evoId && DDHeroEvoMatrix.EVO_EN_MAP[_evoFired.evoId] && DDHeroEvoMatrix.EVO_EN_MAP[_evoFired.evoId].nameEn) || _evoFired.nameEn || unit.en_name || unit.name || unit.id || 'Hero'), hook, actorUid: unit.uid });
       }
     }
     if (typeof DDMechFeedbackBridge !== 'undefined' && typeof DDMechFeedbackBridge.emitMechTrigger === 'function' && res.dmgMul !== 1) {
@@ -7969,11 +7934,22 @@
       }
       if (e.tier === 'boss' && e.faction === 'sumerian' && e.phase === 2 && e.dots.length > 0) e.dots.shift();
       if (e.tier === 'boss' && state.round >= 10) {
-        const _ramp = Math.min(140, (state.round - 9) * 35);
+        const _ramp = Math.min(180, (state.round - 9) * 35);
         e.mods.push({ stat: 'dmgPct', val: _ramp, dur: 1, label: '决死共鸣' });
-        e.mods.push({ stat: 'prot', val: -Math.min(60, (state.round - 9) * 20), dur: 1, label: '护甲崩解' });
-        e.mods.push({ stat: 'dodge', val: -Math.min(45, (state.round - 9) * 15), dur: 1, label: '破绽暴露' });
-        for (let _sh = 0; _sh < aliveHeroes.length; _sh++) aliveHeroes[_sh].mods.push({ stat: 'dmgPct', val: _ramp + 20, dur: 1, label: '决死共鸣' });
+        e.mods.push({ stat: 'prot', val: -Math.min(75, (state.round - 9) * 20), dur: 1, label: '护甲崩解' });
+        e.mods.push({ stat: 'dodge', val: -Math.min(60, (state.round - 9) * 15), dur: 1, label: '破绽暴露' });
+        if (state.round >= 12) {
+          if ((e.shield || 0) > 0) e.shield = Math.floor(e.shield * 0.5);
+          if ((e.tempShield || 0) > 0) e.tempShield = Math.floor(e.tempShield * 0.5);
+        }
+        for (let _sh = 0; _sh < aliveHeroes.length; _sh++) {
+          aliveHeroes[_sh].mods.push({ stat: 'dmgPct', val: _ramp + 20, dur: 1, label: '决死共鸣' });
+          if (state.round >= 12) {
+            aliveHeroes[_sh].mods.push({ stat: 'acc', val: Math.min(50, (state.round - 11) * 12), dur: 1, label: '破局专注' });
+            if ((aliveHeroes[_sh].shield || 0) > 0) aliveHeroes[_sh].shield = Math.floor(aliveHeroes[_sh].shield * 0.5);
+            if ((aliveHeroes[_sh].tempShield || 0) > 0) aliveHeroes[_sh].tempShield = Math.floor(aliveHeroes[_sh].tempShield * 0.35);
+          }
+        }
       } else if (e.tier !== 'boss' && state.round >= ((state._encType === 'elite' || aliveEnemies.some(u => u && u.tier === 'elite')) ? 8 : 12)) {
         const _isEliteClose = state._encType === 'elite' || aliveEnemies.some(u => u && u.tier === 'elite');
         const _fatStart = _isEliteClose ? 8 : 12;
@@ -7999,6 +7975,24 @@
             if (_heroCloseCrit > 0) aliveHeroes[_sh].mods.push({ stat: 'crit', val: _heroCloseCrit, dur: 1, label: '收官破绽' });
             if (state.round >= 12 && (aliveHeroes[_sh].shield || 0) > 0) aliveHeroes[_sh].shield = Math.floor(aliveHeroes[_sh].shield * 0.5);
             if (state.round >= 10 && (aliveHeroes[_sh].tempShield || 0) > 0) aliveHeroes[_sh].tempShield = Math.floor(aliveHeroes[_sh].tempShield * 0.35);
+          }
+        }
+      }
+      if (state.round >= 16 && !e.dead && !e.isCorpse) {
+        const _sdStep = state.round - 15;
+        const _sdDmg = Math.min(500, _sdStep * 65);
+        e.mods.push({ stat: 'dmgPct', val: _sdDmg, dur: 1, label: '超载坍缩' });
+        e.mods.push({ stat: 'acc', val: 45, dur: 1, label: '超载必中' });
+        e.mods.push({ stat: 'prot', val: -90, dur: 1, label: '超载碎甲' });
+        e.mods.push({ stat: 'dodge', val: -90, dur: 1, label: '超载失衡' });
+        if (state.round >= 18) { e.shield = 0; e.tempShield = 0; e.stunned = 0; }
+        else { if ((e.shield || 0) > 0) e.shield = Math.floor(e.shield * 0.35); if ((e.tempShield || 0) > 0) e.tempShield = Math.floor(e.tempShield * 0.35); }
+        if (e.hp > 1) e.hp = Math.max(1, e.hp - Math.max(8, Math.round((e.maxHp || 100) * Math.min(0.22, 0.08 + _sdStep * 0.03))));
+        if (i === 0) {
+          for (let _sh = 0; _sh < aliveHeroes.length; _sh++) {
+            aliveHeroes[_sh].mods.push({ stat: 'dmgPct', val: _sdDmg, dur: 1, label: '超载坍缩' });
+            aliveHeroes[_sh].mods.push({ stat: 'acc', val: 45, dur: 1, label: '超载必中' });
+            if (state.round >= 18) { aliveHeroes[_sh].shield = 0; aliveHeroes[_sh].tempShield = 0; }
           }
         }
       }
@@ -12546,8 +12540,6 @@
   if (global) global.DDCombat = DDCombat;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
-
 /* === MODULE: dd_rpg/dd_chibi_svg.js === */
 /* ============================================================================
  * dd_chibi_svg.js — 4K Q-Chibi Layered 2D Puppet Rig (15 Heroes, Per-Hero Calibrated)
@@ -12638,20 +12630,6 @@
     return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  function renderClaudeGrimoireSvg() {
-    return '<svg class="chibi4k-prop-grimoire" viewBox="0 0 64 64" aria-hidden="true">'
-      + '<defs><radialGradient id="ddClaudeBookAura" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fde047" stop-opacity="0.72"/><stop offset="60%" stop-color="#f97316" stop-opacity="0.28"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></radialGradient>'
-      + '<linearGradient id="ddClaudeCover" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#9a3412"/><stop offset="100%" stop-color="#451a03"/></linearGradient>'
-      + '<linearGradient id="ddClaudePage" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fffbeb"/><stop offset="100%" stop-color="#fde68a"/></linearGradient></defs>'
-      + '<circle cx="32" cy="34" r="28" fill="url(#ddClaudeBookAura)"/><g class="grimoire-body">'
-      + '<path d="M10 22 Q22 17 32 23 Q42 17 54 22 L51 48 Q41 44 32 49 Q23 44 13 48 Z" fill="url(#ddClaudeCover)" stroke="#fbbf24" stroke-width="2.2" stroke-linejoin="round"/>'
-      + '<path d="M14 23 Q23 19 32 24 L32 45 Q23 41 16 44 Z" fill="url(#ddClaudePage)" stroke="#f59e0b" stroke-width="1"/>'
-      + '<path d="M50 23 Q41 19 32 24 L32 45 Q41 41 48 44 Z" fill="url(#ddClaudePage)" stroke="#f59e0b" stroke-width="1"/>'
-      + '<path class="grimoire-page-flip" d="M32 24 Q40 16 47 21 L45 41 Q39 38 32 45 Z" fill="#fffef5" fill-opacity="0.92" stroke="#fbbf24" stroke-width="1"/>'
-      + '<path d="M18 29 L28 30 M18 34 L27 35 M19 39 L26 40" stroke="#ea580c" stroke-width="1.3" stroke-linecap="round" opacity="0.72"/>'
-      + '<g class="grimoire-sunflower" transform="translate(32,35)"><g fill="#facc15" stroke="#b45309" stroke-width="0.6"><ellipse cx="0" cy="-7" rx="2.1" ry="3.4"/><ellipse cx="0" cy="7" rx="2.1" ry="3.4"/><ellipse cx="-7" cy="0" rx="3.4" ry="2.1"/><ellipse cx="7" cy="0" rx="3.4" ry="2.1"/><ellipse cx="-5" cy="-5" rx="2.2" ry="3.1" transform="rotate(-45 -5 -5)"/><ellipse cx="5" cy="-5" rx="2.2" ry="3.1" transform="rotate(45 5 -5)"/><ellipse cx="-5" cy="5" rx="2.2" ry="3.1" transform="rotate(45 -5 5)"/><ellipse cx="5" cy="5" rx="2.2" ry="3.1" transform="rotate(-45 5 5)"/></g><circle cx="0" cy="0" r="4.2" fill="#ea580c" stroke="#fef08a" stroke-width="1.2"/><circle cx="0" cy="0" r="1.8" fill="#fef08a"/></g>'
-      + '<circle class="grimoire-spark" cx="22" cy="14" r="1.8" fill="#fde047"/><circle class="grimoire-spark" cx="44" cy="12" r="1.5" fill="#fb923c"/></g></svg>';
-  }
 
   function renderHeroSvg(heroOrId) {
     const hero = (heroOrId && typeof heroOrId === 'object') ? heroOrId : { id: heroOrId || 'gpt_dragon' };
@@ -12687,7 +12665,7 @@
 <div class="unit-sprite chibi4k-puppet" data-hero-id="${escapeAttr(id)}" data-rig-mode="${prof.mode}" style="--hero-slash:${acc.slash};--hero-glow:${acc.glow};--hero-ring:${acc.ring};">
   <div class="chibi4k-shadow"></div>
   <div class="chibi4k-rig">${rigInner}
-  </div>${(id === 'claude_flame' && !hero.isDegraded) ? renderClaudeGrimoireSvg() : ''}
+  </div>
   <svg class="chibi4k-fx-overlay" viewBox="0 0 200 220" style="filter:drop-shadow(0 0 7px ${acc.glow});" aria-hidden="true">
     <g class="chibi-dust" opacity="0">
       <circle cx="52" cy="196" r="6" fill="${acc.ring}" fill-opacity="0.62"/>
@@ -12737,8 +12715,6 @@
     HERO_RIG_PROFILES,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
-;
 
 /* === MODULE: dd_rpg/dd_save_guard.js === */
 /* Overload Chibi-Dungeon — M02/W3-0 Idempotent v1-v4 Save Schema Migration & Corrupt-Save Auto-Repair Guard
@@ -14173,8 +14149,6 @@
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
-
 /* === MODULE: dd_rpg/dd_retention_mechanics.js === */
 /* Overload Chibi-Dungeon — M13/W3-2 Competitor-Benchmarked High-Retention Mechanics
  * 1. Overload Resonance Chain (超载共振链): Elemental reaction & boss-counter combo cascade with anti-snowball cap.
@@ -15242,8 +15216,6 @@
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
-
 /* === MODULE: dd_rpg/dd_object_pools.js === */
 /* M5_R41 Pre-allocated Object Pools:
  * 1) 24-node pre-allocated DOM float-callout pool (zero per-hit createElement/remove churn)
@@ -15460,5 +15432,3 @@
   global.DDObjectPools = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-;

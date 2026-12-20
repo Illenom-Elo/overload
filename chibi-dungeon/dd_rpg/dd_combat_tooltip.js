@@ -1514,7 +1514,7 @@
       var healSk = skills.find(function (s) { return _hasEff(s, ['heal', 'healAll', 'hot', 'guard']); });
       if (healSk) {
         var an = _unitName(urgentAlly, _isEnTip() ? 'Ally' : '队友');
-        var sn = isEn ? (healSk.en || healSk.name || healSk.id) : (healSk.zh || healSk.name || healSk.id);
+        var sn = isEn ? (healSk.en_name || healSk.nameEn || healSk.en || healSk.name || healSk.id) : (healSk.zh || healSk.name || healSk.id);
         return {
           priority: 'rescue',
           skillId: healSk.id,
@@ -1537,7 +1537,7 @@
       var calmSk = skills.find(function (s) { return _hasEff(s, ['stressHeal', 'sot']); });
       if (calmSk) {
         var cn = _unitName(stressedAlly, _isEnTip() ? 'Ally' : '队友');
-        var csn = isEn ? (calmSk.en || calmSk.name || calmSk.id) : (calmSk.zh || calmSk.name || calmSk.id);
+        var csn = isEn ? (calmSk.en_name || calmSk.nameEn || calmSk.en || calmSk.name || calmSk.id) : (calmSk.zh || calmSk.name || calmSk.id);
         return {
           priority: 'stress_relief',
           skillId: calmSk.id,
@@ -1557,7 +1557,7 @@
       var cntSk = skills.find(function (s) { return _hasEff(s, ['stun', 'pull', 'push', 'guard', 'blind', 'mark', 'sunder']); });
       if (cntSk) {
         var fn = _unitName(teleFoe, _isEnTip() ? 'Enemy' : '强敌');
-        var fsn = isEn ? (cntSk.en || cntSk.name || cntSk.id) : (cntSk.zh || cntSk.name || cntSk.id);
+        var fsn = isEn ? (cntSk.en_name || cntSk.nameEn || cntSk.en || cntSk.name || cntSk.id) : (cntSk.zh || cntSk.name || cntSk.id);
         return {
           priority: 'counter_telegraph',
           skillId: cntSk.id,
@@ -1575,7 +1575,7 @@
     if (opts && typeof opts.torch === 'number' && opts.torch <= 25) {
       var torchSk = skills.find(function (s) { return _hasEff(s, ['torchDelta']); });
       if (torchSk) {
-        var tsn = isEn ? (torchSk.en || torchSk.name || torchSk.id) : (torchSk.zh || torchSk.name || torchSk.id);
+        var tsn = isEn ? (torchSk.en_name || torchSk.nameEn || torchSk.en || torchSk.name || torchSk.id) : (torchSk.zh || torchSk.name || torchSk.id);
         return {
           priority: 'torch_relight',
           skillId: torchSk.id,
@@ -1603,7 +1603,7 @@
       }
     }
     if (bestRx) {
-      var rsn = isEn ? (bestRx.skill.en || bestRx.skill.name || bestRx.skill.id) : (bestRx.skill.zh || bestRx.skill.name || bestRx.skill.id);
+      var rsn = isEn ? (bestRx.skill.en_name || bestRx.skill.nameEn || bestRx.skill.en || bestRx.skill.name || bestRx.skill.id) : (bestRx.skill.zh || bestRx.skill.name || bestRx.skill.id);
       var rxName = bestRx.rx.name || bestRx.rx.id || 'Reaction';
       var rxNameEn = bestRx.rx.nameEn || bestRx.rx.en || rxName;
       var tierTagZh = bestRx.rx.tier === 'triple' ? '三元素终极' : '双元素';
@@ -1627,7 +1627,7 @@
     if (aliveFoes.length) {
       var atkSk = skills.find(function (s) { return s.type !== 'heal' && s.type !== 'buff' && s.type !== 'guard'; }) || skills[0];
       var lowFoe = aliveFoes.slice().sort(function (a, b) { return (Number(a.hp) || 0) - (Number(b.hp) || 0); })[0];
-      var asn = isEn ? (atkSk.en || atkSk.name || atkSk.id) : (atkSk.zh || atkSk.name || atkSk.id);
+      var asn = isEn ? (atkSk.en_name || atkSk.nameEn || atkSk.en || atkSk.name || atkSk.id) : (atkSk.zh || atkSk.name || atkSk.id);
       var lfn = _unitName(lowFoe, _isEnTip() ? 'Target' : '目标');
       return {
         priority: 'focus_fire',

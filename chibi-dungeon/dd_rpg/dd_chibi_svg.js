@@ -87,20 +87,6 @@
     return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  function renderClaudeGrimoireSvg() {
-    return '<svg class="chibi4k-prop-grimoire" viewBox="0 0 64 64" aria-hidden="true">'
-      + '<defs><radialGradient id="ddClaudeBookAura" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fde047" stop-opacity="0.72"/><stop offset="60%" stop-color="#f97316" stop-opacity="0.28"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></radialGradient>'
-      + '<linearGradient id="ddClaudeCover" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#9a3412"/><stop offset="100%" stop-color="#451a03"/></linearGradient>'
-      + '<linearGradient id="ddClaudePage" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fffbeb"/><stop offset="100%" stop-color="#fde68a"/></linearGradient></defs>'
-      + '<circle cx="32" cy="34" r="28" fill="url(#ddClaudeBookAura)"/><g class="grimoire-body">'
-      + '<path d="M10 22 Q22 17 32 23 Q42 17 54 22 L51 48 Q41 44 32 49 Q23 44 13 48 Z" fill="url(#ddClaudeCover)" stroke="#fbbf24" stroke-width="2.2" stroke-linejoin="round"/>'
-      + '<path d="M14 23 Q23 19 32 24 L32 45 Q23 41 16 44 Z" fill="url(#ddClaudePage)" stroke="#f59e0b" stroke-width="1"/>'
-      + '<path d="M50 23 Q41 19 32 24 L32 45 Q41 41 48 44 Z" fill="url(#ddClaudePage)" stroke="#f59e0b" stroke-width="1"/>'
-      + '<path class="grimoire-page-flip" d="M32 24 Q40 16 47 21 L45 41 Q39 38 32 45 Z" fill="#fffef5" fill-opacity="0.92" stroke="#fbbf24" stroke-width="1"/>'
-      + '<path d="M18 29 L28 30 M18 34 L27 35 M19 39 L26 40" stroke="#ea580c" stroke-width="1.3" stroke-linecap="round" opacity="0.72"/>'
-      + '<g class="grimoire-sunflower" transform="translate(32,35)"><g fill="#facc15" stroke="#b45309" stroke-width="0.6"><ellipse cx="0" cy="-7" rx="2.1" ry="3.4"/><ellipse cx="0" cy="7" rx="2.1" ry="3.4"/><ellipse cx="-7" cy="0" rx="3.4" ry="2.1"/><ellipse cx="7" cy="0" rx="3.4" ry="2.1"/><ellipse cx="-5" cy="-5" rx="2.2" ry="3.1" transform="rotate(-45 -5 -5)"/><ellipse cx="5" cy="-5" rx="2.2" ry="3.1" transform="rotate(45 5 -5)"/><ellipse cx="-5" cy="5" rx="2.2" ry="3.1" transform="rotate(45 -5 5)"/><ellipse cx="5" cy="5" rx="2.2" ry="3.1" transform="rotate(-45 5 5)"/></g><circle cx="0" cy="0" r="4.2" fill="#ea580c" stroke="#fef08a" stroke-width="1.2"/><circle cx="0" cy="0" r="1.8" fill="#fef08a"/></g>'
-      + '<circle class="grimoire-spark" cx="22" cy="14" r="1.8" fill="#fde047"/><circle class="grimoire-spark" cx="44" cy="12" r="1.5" fill="#fb923c"/></g></svg>';
-  }
 
   function renderHeroSvg(heroOrId) {
     const hero = (heroOrId && typeof heroOrId === 'object') ? heroOrId : { id: heroOrId || 'gpt_dragon' };
@@ -136,7 +122,7 @@
 <div class="unit-sprite chibi4k-puppet" data-hero-id="${escapeAttr(id)}" data-rig-mode="${prof.mode}" style="--hero-slash:${acc.slash};--hero-glow:${acc.glow};--hero-ring:${acc.ring};">
   <div class="chibi4k-shadow"></div>
   <div class="chibi4k-rig">${rigInner}
-  </div>${(id === 'claude_flame' && !hero.isDegraded) ? renderClaudeGrimoireSvg() : ''}
+  </div>
   <svg class="chibi4k-fx-overlay" viewBox="0 0 200 220" style="filter:drop-shadow(0 0 7px ${acc.glow});" aria-hidden="true">
     <g class="chibi-dust" opacity="0">
       <circle cx="52" cy="196" r="6" fill="${acc.ring}" fill-opacity="0.62"/>

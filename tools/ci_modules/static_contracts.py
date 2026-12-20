@@ -557,11 +557,12 @@ const hPoses = ctx.DDRigEngine && ctx.DDRigEngine.VERIFIED_HURT_POSES ? Object.k
 if (hPoses.length === 12) out.ok.push('verified_hurt_poses=15/15');
 else out.failures.push('verified_hurt_poses_mismatch:' + hPoses.length);
 
-const cPoses = ctx.DDRigEngine && ctx.DDRigEngine.VERIFIED_CHARGE_POSES ? Object.keys(ctx.DDRigEngine.VERIFIED_CHARGE_POSES) : [];
-const _bannedCharge5 = ['grok_vamp', 'glm_fox', 'qwen_summon', 'llama_alpaca', 'mimo_jester'];
-const _bannedChargeHits = _bannedCharge5.filter(h => cPoses.includes(h));
-if (cPoses.length === 7 && _bannedChargeHits.length === 0) out.ok.push('verified_charge_poses=7_clean_5legacy_banned');
-else out.failures.push('verified_charge_poses_mismatch:' + cPoses.length + ':banned=' + _bannedChargeHits.join(','));
+const cPoseMap = (ctx.DDRigEngine && ctx.DDRigEngine.VERIFIED_CHARGE_POSES) || {};
+const cPoses = Object.keys(cPoseMap);
+const _redrawnCharge5 = ['grok_vamp', 'glm_fox', 'qwen_summon', 'llama_alpaca', 'mimo_jester'];
+const _badCharge4k = _redrawnCharge5.filter(h => cPoseMap[h] !== '../assets/dd_heroes/rig_parts/pose_' + h + '_charge.webp');
+if (cPoses.length === 12 && _badCharge4k.length === 0) out.ok.push('verified_charge_poses=12_clean_5redrawn_rig_aligned');
+else out.failures.push('verified_charge_poses_mismatch:' + cPoses.length + ':bad4k=' + _badCharge4k.join(','));
 
 const c7Torch = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.getTorchTensionSpec ? ctx.DDSanctuaryUX.getTorchTensionSpec(20, 80, false) : null;
 const c7Curio = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.getCurioRiskHint ? ctx.DDSanctuaryUX.getCurioRiskHint({ preferredSupplies: ['holy_water'] }, { holywater: 1 }, false) : null;
@@ -1200,16 +1201,20 @@ try {
   vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_dd_rig_engine.js'), 'utf8'), _rigCtx79);
   const _rigAssets79 = (_rigCtx79.DDRigEngine && _rigCtx79.DDRigEngine.RIG_ASSETS) || {};
   const _heroIds15 = Object.keys(ctx.DD_HERO_BY_ID || {});
-  const _verifiedCharge7 = ['gpt_dragon', 'claude_flame', 'gemini_cat', 'kimi_moon', 'minimax_conch', 'mistral_baguette', 'ds_whale'];
-  const _bannedLegacy5 = ['grok_vamp', 'glm_fox', 'qwen_summon', 'llama_alpaca', 'mimo_jester'];
+  const _verifiedChargeRig5 = ['gpt_dragon', 'gemini_cat', 'kimi_moon', 'minimax_conch', 'mistral_baguette'];
+  const _redrawnCharge7 = ['claude_flame', 'ds_whale', 'grok_vamp', 'glm_fox', 'qwen_summon', 'llama_alpaca', 'mimo_jester'];
   let _chargeOk = 0;
-  for (const hid of _verifiedCharge7) {
+  for (const hid of _verifiedChargeRig5) {
     const fpath = path.join(_r5Root, 'assets/dd_heroes/rig_parts/pose_' + hid + '_charge.webp');
-    if (_rigAssets79['pose_' + hid + '_charge'] && fs.existsSync(fpath) && fs.statSync(fpath).size > 5000) _chargeOk++;
+    if (_rigAssets79['pose_' + hid + '_charge'] === '../assets/dd_heroes/rig_parts/pose_' + hid + '_charge.webp' && fs.existsSync(fpath) && fs.statSync(fpath).size > 5000) _chargeOk++;
   }
-  const _bannedMapped = _bannedLegacy5.filter(hid => Boolean(_rigAssets79['pose_' + hid + '_charge']));
-  if (_heroIds15.length === 12 && _chargeOk === 7 && _bannedMapped.length === 0) out.ok.push('h8_c4_charge_poses_7verified_5legacy_banned_ok');
-  else out.failures.push('h8_c4_charge_poses_failed:ok=' + _chargeOk + '/7,banned=' + _bannedMapped.join(','));
+  const _bad4kMapped = _redrawnCharge7.filter((hid) => {
+    const exp = '../assets/dd_heroes/rig_parts/pose_' + hid + '_charge.webp';
+    const fpath = path.join(_r5Root, 'assets/dd_heroes/rig_parts/pose_' + hid + '_charge.webp');
+    return _rigAssets79['pose_' + hid + '_charge'] !== exp || !fs.existsSync(fpath) || fs.statSync(fpath).size <= 5000;
+  });
+  if (_heroIds15.length === 12 && _chargeOk === 5 && _bad4kMapped.length === 0) out.ok.push('h8_c4_charge_poses_12_rig_aligned_ok');
+  else out.failures.push('h8_c4_charge_poses_failed:rigOk=' + _chargeOk + '/5,bad4k=' + _bad4kMapped.join(','));
 } catch (_e) { out.failures.push('h8_c4_charge_poses_15_of_15_exception:' + _e.message); }
 
 try {

@@ -1114,6 +1114,34 @@
 @media (max-width: 960px) and (max-height: 500px) {
   #dungeonView .stage-topbar {
     padding: 2px 8px !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  #dungeonView .stage-topbar .region-plate {
+    min-width: 0 !important;
+    max-width: 185px !important;
+    overflow: hidden !important;
+    padding: 3px 8px !important;
+  }
+  #dungeonView .stage-topbar .region-plate .r-name,
+  #dungeonView .stage-topbar .region-plate .r-mech {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  #dungeonView .stage-topbar .torch-pill {
+    flex-shrink: 0 !important;
+    padding: 2px 6px !important;
+  }
+  #dungeonView .stage-topbar .stage-tools {
+    flex-wrap: nowrap !important;
+    gap: 3px !important;
+    flex-shrink: 0 !important;
+  }
+  #dungeonView .stage-topbar .stage-tools .q-btn {
+    padding: 2px 6px !important;
+    white-space: nowrap !important;
   }
   #dungeonView #stageFloor {
     top: 48px !important;

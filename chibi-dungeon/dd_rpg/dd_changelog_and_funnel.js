@@ -455,10 +455,17 @@
     recordEvent('session_start');
     if (typeof document !== 'undefined') {
       mountSettingsEntryButton();
-      const langBtn = document.getElementById('btnLangHamlet');
-      if (langBtn) {
-        langBtn.addEventListener('click', function () {
-          if (typeof setTimeout === 'function') setTimeout(updateBadgeVisual, 60);
+      ['btnLangHamlet', 'btnLangStage', 'btnLangEquip'].forEach(function (id) {
+        const langBtn = document.getElementById(id);
+        if (langBtn) {
+          langBtn.addEventListener('click', function () {
+            if (typeof setTimeout === 'function') setTimeout(updateBadgeVisual, 60);
+          });
+        }
+      });
+      if (global.DDEvents && typeof global.DDEvents.on === 'function') {
+        global.DDEvents.on('sanctuary:lang_change', function () {
+          updateBadgeVisual();
         });
       }
     }

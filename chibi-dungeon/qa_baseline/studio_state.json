@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "engine": "overload-auto-studio",
-  "remote_baseline": "cfe8c6b",
+  "remote_baseline": "915951f",
   "active_milestone": "M6",
   "completed_milestones": [
     "Baseline(1c76904)",
@@ -128,11 +128,11 @@
     "M6_B25_R173_60SKILLS_EN_AND_MECH_TOAST_LANDSCAPE": "SEALED on origin/main f7b45ffd: surgically merged Blue M6_B42_R205 (60 hero skills & 12 fixedPassives EN + in-combat HUD EN wiring while preserving 8 sd_work Redline #2 & VFX/settlement) + M6_B43_R206 (844x390 landscape centered .dd-mech-toast-host & settlement hide + dd_mech_feedback_bridge isEnLocale); synced sw.js/index.html -> m6r173.",
     "M6_B64_R212_SPRINT92_FULL_BOUTIQUE_SEAL": "SEALED (Merged Blue M6_B124_R287 superset of M6_B117-B123 onto cfe8c6b: 7-region Boss Unique Drops 20-item modal + 21 clickable Set Pills; regional set true drops 45%/80%/100% + 2/4/6 tier restructure + 21/21 2pc soul micro-mechanics + combat:set_proc glow; Enemy nextIntent compact pill + Elite/Boss Break Shield 0/2/3 stun/+25% vuln/recovery; Equip ▲/▼ stat compare delta + Blacksmith Sub-Affix Reforge & Boss Aspect Transfer using Gold+Ore only; EN secondary panels 0 undefined/0 CJK including #ddCoachReopen lang sync, enemy detail modal 0 tofu, corridor card art non-empty; PRNG-isolated assignEnemyIntent + champion-only _bossHpScale=0.92 + veteran stressMul=2.88; 21/21 CI + 31/31 M5 + 10/10 Boutique Static + 32/32 Boutique Playwright [21 mobile + 11 PC] + 16/16 180w + 6/6 RedTeam + 65/65 DeadWiring; ?v=m6r212)"
   },
-  "last_round": "M6_B71_R219_SPRINT92_B140_A11Y_EN_SEAL",
-  "cumulative_zip": "overload_chibi_m6_b71_r219_sprint92_b140_a11y_en_seal_274contracts_cfe8c6b.zip",
-  "updated_at_utc": "2026-12-19T09:21:12Z",
-  "base_commit": "cfe8c6b",
-  "latest_zip": "overload_chibi_m6_b71_r219_sprint92_b140_a11y_en_seal_274contracts_cfe8c6b.zip",
+  "last_round": "M6_B92_R240_B171_ART_10_POSES_AND_VAULT_FOLEY_SEAL",
+  "cumulative_zip": "overload_chibi_m6_b92_r240_b171_art_10_poses_and_vault_foley_seal_274contracts_915951f.zip",
+  "updated_at_utc": "2026-12-20T16:45:17Z",
+  "base_commit": "915951f",
+  "latest_zip": "overload_chibi_m6_b92_r240_b171_art_10_poses_and_vault_foley_seal_274contracts_915951f.zip",
   "latest_ci": {
     "passed": true,
     "strict_passed": true,
@@ -466,7 +466,7 @@
           "3": 100,
           "4": 95
         },
-        "deathsDoorTriggered": 29,
+        "deathsDoorTriggered": 28,
         "deathsDoorRecovered": 11,
         "formLe2Pct": 45,
         "formEq4Pct": 6.7
@@ -592,22 +592,22 @@
       "dead_count": 0
     },
     "timestamp": "2026-12-17T04:05:04Z",
-    "round": "M6_B71_R219_SPRINT92_B140_A11Y_EN_SEAL",
+    "round": "M6_B92_R240_B171_ART_10_POSES_AND_VAULT_FOLEY_SEAL",
     "rig_pixels_ok": 87,
-    "zip": "overload_chibi_m6_b71_r219_sprint92_b140_a11y_en_seal_274contracts_cfe8c6b.zip",
+    "zip": "overload_chibi_m6_b92_r240_b171_art_10_poses_and_vault_foley_seal_274contracts_915951f.zip",
     "static_contracts_passed": true,
     "static_contracts_count": 238,
-    "latest_zip": "overload_chibi_m6_b71_r219_sprint92_b140_a11y_en_seal_274contracts_cfe8c6b.zip",
-    "base_commit": "ef3cabf",
+    "latest_zip": "overload_chibi_m6_b92_r240_b171_art_10_poses_and_vault_foley_seal_274contracts_915951f.zip",
+    "base_commit": "915951f",
     "runtime_checks_count": 36,
     "contracts_breakdown": "238 static + 36 runtime",
-    "zip_file": "overload_chibi_m5_b07aw_r138_en_battlefield_primitives_and_75_stage2_274contracts_ef3cabf.zip",
+    "zip_file": "overload_chibi_m6_b92_r240_b171_art_10_poses_and_vault_foley_seal_274contracts_915951f.zip",
     "runtime_contracts_count": 36,
     "static_contracts": 238,
     "runtime_contracts": 36,
-    "updated_at": "2026-12-19T14:39:22Z",
-    "updated_at_utc": "2026-12-19T09:21:12Z",
-    "last_round": "M6_B02_R150_COMBAT_TOOLTIP_AND_PARTY_EN_CLOSURE",
+    "updated_at": "2026-12-20T16:45:17Z",
+    "updated_at_utc": "2026-12-20T16:45:17Z",
+    "last_round": "M6_B92_R240_B171_ART_10_POSES_AND_VAULT_FOLEY_SEAL",
     "contracts_passed": 274,
     "playwright_passed": 21,
     "playwright_total": 21,
@@ -894,7 +894,7 @@
     "M5_B07AW_R138_EN_BATTLEFIELD_PRIMITIVES_AND_75_STAGE2"
   ],
   "rig_pixels_ok": 87,
-  "index_html_lines": 442,
+  "index_html_lines": 444,
   "dd_chibi_svg_lines": 179,
   "last_audit_5dim": {
     "passed": true,
@@ -1216,7 +1216,7 @@
         "3": 100,
         "4": 95
       },
-      "deathsDoorTriggered": 29,
+      "deathsDoorTriggered": 28,
       "deathsDoorRecovered": 11,
       "formLe2Pct": 45,
       "formEq4Pct": 6.7
@@ -1670,7 +1670,7 @@
       "playwright_strict": "21/21"
     }
   ],
-  "latest_round": "M6_B71_R219_SPRINT92_B140_A11Y_EN_SEAL",
+  "latest_round": "M6_B92_R240_B171_ART_10_POSES_AND_VAULT_FOLEY_SEAL",
   "redteam_defects": [],
   "open_defects": [],
   "r23_summary": {
@@ -1921,10 +1921,10 @@
       "m960": 4.0,
       "m480": 4.0
     },
-    "effective_foot_px": 75.8,
-    "floor_band_px": 80.4,
+    "effective_foot_px": 70.8,
+    "floor_band_px": 78.0,
     "checks_ok": [
-      "pixel_geometry_mobile_grounding_ok(foot=75.8px<=band=80.4px,pad=3.91%)"
+      "pixel_geometry_mobile_grounding_ok(foot=70.8px<=band=78.0px,pad=3.91%)"
     ],
     "failures": []
   },
@@ -2349,7 +2349,7 @@
     }
   },
   "updated_at": "2026-12-19T14:39:22Z",
-  "last_zip": "overload_chibi_m6_b71_r219_sprint92_b140_a11y_en_seal_274contracts_cfe8c6b.zip",
+  "last_zip": "overload_chibi_m6_b92_r240_b171_art_10_poses_and_vault_foley_seal_274contracts_915951f.zip",
   "m4_r53_summary": {
     "slice": "M4_R53_B2_QWEN_WENXIN",
     "heroes_rebuilt": [
@@ -2369,7 +2369,7 @@
       "chibi-dungeon/qa_baseline/studio_state.json"
     ]
   },
-  "current_round": "M6_B71_R219_SPRINT92_B140_A11Y_EN_SEAL",
+  "current_round": "M6_B92_R240_B171_ART_10_POSES_AND_VAULT_FOLEY_SEAL",
   "latest_summary": "Absorbed Pipeline A R145 + R146 (zero home-screen additions, zero balance changes, zero new exports): localized all 11 battlefield tile zones, 12 unit stances, delayed fuse fallback, and 3 unit-link tether labels in dd_battlefield_primitives.js, and localized all 15 Heroes x 5 Stage-2 Ultimate Awakenings (75/75) in dd_skill_evolution.js getStage2QualitativeBranch using 5-source #btnLangHamlet detection while keeping static catalogs and ZH mode intact. Rebuilt dd_core_data.bundle.js (27 mods) & dd_combat_systems.bundle.js (26 mods), bumped index.html (?v=m5r138, 441 lines). Full Playwright --strict 21/21 + 31/31 balance + 274/274 contracts green.",
   "last_completed_task": "M5_B07AW_R138_EN_BATTLEFIELD_PRIMITIVES_AND_75_STAGE2",
   "m5_r21_primitive_callout_and_save_zh": {
@@ -2719,7 +2719,7 @@
     "vfx_wave_2b"
   ],
   "last_summary": "M6_B25_R173 sealed on origin/main f7b45ffd: surgically merged Blue M6_B42_R205 (60 hero skills & 12 passives EN HUD) + M6_B43_R206 (mech-toast landscape/settlement fix & EN bridge) while preserving all 4 permanent redlines + sw.js Network-First & ?v=m6r173.",
-  "last_updated_utc": "2026-12-20T01:35:51Z",
+  "last_updated_utc": "2026-12-20T16:45:17Z",
   "sw_cache_version": "m6r208",
   "summary": "M6_B60_R208_UNIQUE_GEAR_140_AND_CLASS_RELIC_12_EN_PARITY sealed on origin/main 9cb1fd0: 3-way merged Blue M6_B95_R258 (MED+AC 40 unique gear EN parity), M6_B96_R259 (Yomi+ME+R'lyeh 60 unique gear EN parity, completing 140/140 unique gear EN closure with 0 CJK leak and 0 placeholders), and M6_B97_R260 (12/12 class relic mechanics EN accuracy & numeric parity in dd_relic_mechs.js), rebuilt dd_core_data.bundle.js locally from disk, and synced sw.js/index.html -> m6r208.",
   "round_id": "M6_B63_R211",

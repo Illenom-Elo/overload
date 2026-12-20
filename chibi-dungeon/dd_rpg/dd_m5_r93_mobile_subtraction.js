@@ -61,6 +61,13 @@
   function applyMobileSubtraction() {
     syncQuickstartFooterClass();
     if (!isMobileViewport()) return;
+    const _isEnMob = !!(window.DD_LANG === 'en' || window.__DD_LANG__ === 'en' || (document.documentElement && /^en/i.test(document.documentElement.lang || '')) || (document.getElementById('btnLangHamlet') && /中文/.test(document.getElementById('btnLangHamlet').textContent || '')));
+    const _sFac = document.querySelector('#ddMobFacFold > summary');
+    if (_sFac) _sFac.textContent = _isEnMob ? '🏰 Town Upgrades & Filters (Tap to expand)' : '🏰 城镇设施升级与招募筛选（点击展开）';
+    const _sRt = document.querySelector('#ddMobRosterToolsFold > summary');
+    if (_sRt) _sRt.textContent = _isEnMob ? '⚙️ Party Presets & Roster Filters (Tap to expand)' : '⚙️ 编队预设与花名册筛选（点击展开）';
+    const _sExp = document.querySelector('#ddMobExpTelemetryFold > summary');
+    if (_sExp) _sExp.textContent = _isEnMob ? '📊 Power Rating, Achievements & Guide (Tap to expand)' : '📊 战力评估、成就与新手进度（点击展开）';
 
     // 1. Stagecoach (#secStagecoach): fold Town Facilities + Party Presets/Roster Toolbar
     const secSc = document.getElementById('secStagecoach');
@@ -155,7 +162,7 @@
     window.addEventListener('resize', scheduleApply, { passive: true });
     document.addEventListener('click', (ev) => {
       const target = ev.target && ev.target.closest
-        ? ev.target.closest('#btnExpandHamlet, #btnQuickStart, .nav-pill, .nav-tab, .q-btn, #tabStagecoach, #tabExpedition, #tabPrepHub, #tabBlacksmith, #tabTavern, #tabSanitarium, #tabCodex, #btnStartExpedition, .dd-supply-preset-btn, #btnQuickLaunch')
+        ? ev.target.closest('#btnLangHamlet, #btnLangDungeon, #btnExpandHamlet, #btnQuickStart, .nav-pill, .nav-tab, .q-btn, #tabStagecoach, #tabExpedition, #tabPrepHub, #tabBlacksmith, #tabTavern, #tabSanitarium, #tabCodex, #btnStartExpedition, .dd-supply-preset-btn, #btnQuickLaunch')
         : null;
       if (target) {
         syncQuickstartFooterClass();

@@ -288,6 +288,56 @@ function main() {
     cla5NetPositive,
   };
 
+  // 7) 93+ Hard Gate: Break-Shield + 21 Regional 2pc Sets High-Defense Stall Zero-Timeout Matrix
+  const allSets = Array.isArray(ctx.DD_SETS) ? ctx.DD_SETS : Object.values(ctx.DD_SET_BY_ID || {});
+  const eqDbAll = (ctx.DD_EQUIPMENT || (ctx.DDEquip && ctx.DDEquip.DD_EQUIPMENT) || []);
+  const stallSquads = [
+    ['ds_whale', 'gpt_dragon', 'minimax_conch', 'llama_alpaca'],
+    ['ds_whale', 'gpt_dragon', 'claude_flame', 'kimi_moon'],
+  ];
+  let stallBattles = 0;
+  let stallTimeouts = 0;
+  const stallTimeoutSamples = [];
+  const stallDiffIds = ['veteran', 'champion', 'darkest'];
+  for (let si = 0; si < allSets.length; si++) {
+    const setObj = allSets[si];
+    const reg = regions.find((r) => r.id === setObj.region) || regions[si % regions.length];
+    const setItems = eqDbAll.filter((e) => e && e.setId === setObj.id);
+    for (let qi = 0; qi < stallSquads.length; qi++) {
+      const diffId = stallDiffIds[(si + qi) % stallDiffIds.length];
+      const tier = (qi === 0) ? 'boss' : 'elite';
+      const party = buildParty(ctx, stallSquads[qi], {
+        heroLv: diffId === 'darkest' ? 6 : (diffId === 'champion' ? 5 : 4),
+        slotCount: 6,
+        enhLv: diffId === 'darkest' ? 5 : 3,
+        rarity: diffId === 'darkest' ? 'mythic' : 'epic',
+        bsLv: diffId === 'darkest' ? 5 : 3,
+      });
+      if (setItems.length >= 2) {
+        for (const h of party) {
+          for (let k = 0; k < 2; k++) {
+            const it = setItems[k];
+            h.equipment[it.slot] = Object.assign({}, it, { enhLv: 4, enhanceLv: 4 });
+            h.enhanceMap[it.slot] = 4;
+          }
+        }
+      }
+      const rStall = runBattle(ctx, reg, diffById[diffId], party, pickEncounter(reg.id, tier), 31000 + si * 37 + qi * 13);
+      stallBattles++;
+      if (rStall.outcome === 'timeout') {
+        stallTimeouts++;
+        timeouts++;
+        stallTimeoutSamples.push({ setId: setObj.id, region: reg.id, diffId, tier, round: rStall.round, steps: rStall.steps });
+      }
+    }
+  }
+  const stallBreak2pcRegression = {
+    setsCovered: allSets.length,
+    battles: stallBattles,
+    timeouts: stallTimeouts,
+    samples: stallTimeoutSamples.slice(0, 5),
+  };
+
   const report = {
     listenersStart,
     listenersEnd,
@@ -298,6 +348,7 @@ function main() {
     diffSummary,
     bossSummary,
     mutualKillRegression,
+    stallBreak2pcRegression,
     numericArchAudit,
     timeouts,
   };
@@ -311,6 +362,7 @@ function main() {
   if (report.diffSummary.veteran.eliteWinPct < 30.0) failures.push(`veteran.elite=${report.diffSummary.veteran.eliteWinPct} < 30`);
   if (report.timeouts !== 0) failures.push(`timeouts=${report.timeouts}`);
   if (!report.mutualKillRegression.zeroTimeouts) failures.push('mutualKillRegression_timeout');
+  if (report.stallBreak2pcRegression.timeouts !== 0) failures.push(`stallBreak2pcRegression_timeouts=${report.stallBreak2pcRegression.timeouts}`);
   if (report.bossSummary.veteran.bossWinPct <= 0) failures.push('veteran_boss_0pct_wall');
   if (report.bossSummary.champion.bossWinPct <= 0) failures.push('champion_boss_0pct_wall');
   if (report.bossSummary.darkest.bossWinPct <= 0) failures.push('darkest_boss_0pct_wall');

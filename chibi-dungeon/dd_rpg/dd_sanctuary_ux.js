@@ -2172,15 +2172,37 @@
         altKey: Boolean(ev && ev.altKey)
       });
       if (!act) return;
+      var _hasOpenModal = function (excludeId) {
+        var mids = ['confirmActionModal', 'ddHotkeyOverlay', 'ddChangelogFunnelModal', 'ddShareCardModal', 'ddFeedbackModal', 'unitDetailModal', 'glossaryModal', 'settingsModal', 'fullMapModal', 'equipScreenView', 'battleReportModal'];
+        for (var i = 0; i < mids.length; i++) {
+          if (excludeId && mids[i] === excludeId) continue;
+          var el = document.getElementById(mids[i]);
+          if (!el || !el.classList) continue;
+          if (mids[i] === 'ddFeedbackModal') { if (el.classList.contains('open')) return true; }
+          else if (!el.classList.contains('hidden') && el.style.display !== 'none') return true;
+        }
+        return false;
+      };
       if (act.action === 'light_torch') {
+        if ((ev && ev.defaultPrevented) || _hasOpenModal()) return;
         var tb = document.getElementById('btnStageTorch');
-        if (tb && tb.offsetParent !== null) tb.click();
+        if (tb && tb.offsetParent !== null) { tb.click(); if (ev && typeof ev.preventDefault === 'function') ev.preventDefault(); }
       } else if (act.action === 'toggle_rx_codex') {
-        var btn = document.getElementById('btnGlossaryStage') || document.getElementById('btnGlossaryHamlet');
-        if (btn && btn.offsetParent !== null) btn.click();
+        var gm = document.getElementById('glossaryModal');
+        if (gm && !gm.classList.contains('hidden')) {
+          gm.classList.add('hidden');
+          if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+        } else if (!_hasOpenModal('glossaryModal')) {
+          var _gStage = document.getElementById('btnGlossaryStage');
+          var _gHamlet = document.getElementById('btnGlossaryHamlet');
+          var btn = (_gStage && _gStage.offsetParent !== null) ? _gStage : (_gHamlet && _gHamlet.offsetParent !== null ? _gHamlet : null);
+          if (btn) { btn.click(); if (ev && typeof ev.preventDefault === 'function') ev.preventDefault(); }
+        }
       } else if (act.action === 'skill_slot') {
-        var skBtns = document.querySelectorAll('#hudSkillRow [data-sk]:not([disabled])');
-        if (skBtns && skBtns[act.index]) skBtns[act.index].click();
+        if ((ev && ev.defaultPrevented) || _hasOpenModal()) return;
+        var skBtns = document.querySelectorAll('#hudSkillRow [data-sk]');
+        var skBtn = skBtns && skBtns[act.index];
+        if (skBtn && !skBtn.disabled && skBtn.dataset.usable !== '0') { skBtn.click(); if (ev && typeof ev.preventDefault === 'function') ev.preventDefault(); }
       } else if (act.action === 'close_modal') {
         if (ev && ev.defaultPrevented) return;
         var _cm = document.getElementById('confirmActionModal');

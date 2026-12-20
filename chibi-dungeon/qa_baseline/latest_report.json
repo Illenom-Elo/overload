@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-20T01:54:18Z",
+  "generated_at_utc": "2026-12-20T17:27:18Z",
   "passed": true,
   "total_cases": 21,
   "cases": [
@@ -153,19 +153,19 @@
   ],
   "screenshots": {
     "edge_pc_town.webp": {
-      "kb": 42.7,
+      "kb": 43.6,
       "src": "new_player_pc_1440x900.png"
     },
     "edge_pc_combat.webp": {
-      "kb": 63.9,
+      "kb": 58.4,
       "src": "e2e_frame2_clash.png"
     },
     "edge_mobile_town.webp": {
-      "kb": 35.0,
+      "kb": 35.9,
       "src": "qa_mobile_hamlet.png"
     },
     "edge_mobile_combat.webp": {
-      "kb": 39.0,
+      "kb": 38.7,
       "src": "qa_mobile_combat_375x812.png"
     },
     "edge_mobile_equip.webp": {
@@ -173,7 +173,7 @@
       "src": "qa_mobile_equip.png"
     },
     "edge_mobile_landscape.webp": {
-      "kb": 59.2,
+      "kb": 60.0,
       "src": "qa_mobile_landscape_844x390.png"
     }
   },
@@ -497,7 +497,7 @@
         "3": 100,
         "4": 95
       },
-      "deathsDoorTriggered": 29,
+      "deathsDoorTriggered": 28,
       "deathsDoorRecovered": 11,
       "formLe2Pct": 45,
       "formEq4Pct": 6.7

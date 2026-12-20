@@ -7,7 +7,7 @@
   const VALID_SPEEDS = [1, 2, 4];
   const LOG_CATS = [
     { id: 'all', labelZh: '全部', labelEn: 'All' },
-    { id: 'damage', labelZh: '⚔️ 伤害', labelEn: '⚔️ Damage' },
+    { id: 'damage', labelZh: '⚔️ 伤害', labelEn: '⚔️ Dmg' },
     { id: 'reaction', labelZh: '⚡ 反应', labelEn: '⚡ React' },
     { id: 'boss', labelZh: '👑 首领', labelEn: '👑 Boss' },
   ];
@@ -119,7 +119,7 @@
     bar.innerHTML = LOG_CATS.map(function (c) {
       const active = _activeCat === c.id;
       return (
-        '<button type="button" class="q-btn dd-log-cat-btn ' + (active ? 'q-btn-gold' : '') + '" data-log-cat="' + c.id + '">' +
+        '<button type="button" class="q-btn dd-log-cat-btn ' + (active ? 'q-btn-gold' : '') + '" data-log-cat="' + c.id + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
         (_isEn() ? c.labelEn : c.labelZh) + ' (' + counts[c.id] + ')</button>'
       );
     }).join('');
@@ -160,7 +160,19 @@
         var lg = document.getElementById('cPaneLog');
         if (lg && !lg.classList.contains('hidden')) enhanceLogPane(lg);
       });
+      global.DDEvents.on('sanctuary:lang_change', function () {
+        var lg = document.getElementById('cPaneLog');
+        if (lg && !lg.classList.contains('hidden')) enhanceLogPane(lg);
+      });
     }
+    document.addEventListener('click', function (ev) {
+      var t = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangStage, #btnLangHamlet, #btnLangEquip') : null;
+      if (!t) return;
+      setTimeout(function () {
+        var lg = document.getElementById('cPaneLog');
+        if (lg && !lg.classList.contains('hidden')) enhanceLogPane(lg);
+      }, 30);
+    }, true);
   }
 
   const api = {

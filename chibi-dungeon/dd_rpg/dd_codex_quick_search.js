@@ -173,6 +173,19 @@
         applyFilter();
       });
 
+      input.addEventListener('keydown', function (ev) {
+        if (!ev || ev.key !== 'Escape') return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (input.value) {
+          clearQuery();
+        } else {
+          input.blur();
+          var gm = document.getElementById('glossaryModal');
+          if (gm && !gm.classList.contains('hidden')) gm.classList.add('hidden');
+        }
+      });
+
       clearBtn.addEventListener('click', function () {
         clearQuery();
       });
@@ -283,6 +296,21 @@
         setTimeout(sync, 180);
       }
     }, true);
+    document.addEventListener('keydown', function (ev) {
+      if (!ev || ev.isComposing || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.key !== '/' || ev.shiftKey) return;
+      var gm = document.getElementById('glossaryModal');
+      if (!gm || gm.classList.contains('hidden')) return;
+      var tgt = ev.target;
+      var tag = tgt && tgt.tagName ? tgt.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
+      var inp = document.getElementById(INPUT_ID);
+      if (inp && inp.offsetParent !== null) {
+        ev.preventDefault();
+        inp.focus();
+        if (typeof inp.select === 'function') inp.select();
+      }
+    });
     var runInit = function () {
       sync();
       setTimeout(sync, 150);
