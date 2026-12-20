@@ -141,6 +141,10 @@
     const toEn = target === 'en';
     currentLang = target;
     try { document.documentElement.lang = toEn ? 'en' : 'zh-CN'; } catch (_) {}
+    try { window.__svLang = target; } catch (_) {}
+    try { if (typeof window.__svRefreshStarterBuildsI18n === 'function') window.__svRefreshStarterBuildsI18n(); } catch (_) {}
+    try { if (typeof window.__svRefreshFeedbackI18n === 'function') window.__svRefreshFeedbackI18n(); } catch (_) {}
+    try { if (typeof window.__svRefreshFunnelI18n === 'function') window.__svRefreshFunnelI18n(); } catch (_) {}
     try { document.documentElement.dataset.svLang = target; } catch (_) {}
 
     Object.keys(ID_TEXT_EN).forEach(function (id) {
@@ -176,6 +180,15 @@
     if (fb) {
       const sp = fb.querySelector('span:last-child') || fb;
       swapTextNode(sp, 'Feedback', toEn);
+    }
+    const bn = _i18nGetEl('bossName');
+    if (bn && bn.textContent) {
+      if (toEn) {
+        if (/[\u4e00-\u9fff]/.test(bn.textContent)) bn.dataset.svI18nZh = bn.textContent;
+        bn.textContent = _translateOverlayText(bn.dataset.svI18nZh || bn.textContent);
+      } else if (bn.dataset.svI18nZh) {
+        bn.textContent = bn.dataset.svI18nZh;
+      }
     }
 
     // Dynamic HUD toggle buttons (View / Aim / Auto-Pause)
@@ -833,6 +846,9 @@
       .replace(/超载/g, 'Overload')
       .replace(/终末/g, 'Apocalypse')
       .replace(/白龙娘/g, 'White Dragon')
+      .replace(/克劳德/g, 'Claude')
+      .replace(/吸血鬼/g, 'Vampire')
+      .replace(/哈基米/g, 'Hakimi')
       .replace(/绯红女皇/g, 'Crimson Queen')
       .replace(/虚空主宰/g, 'Void Overlord')
       .replace(/星穹女武神/g, 'Astral Valkyrie')
@@ -874,9 +890,93 @@
 
   const _ALL_OVERLAY_IDS = [
     'startOverlay', 'pauseOverlay', 'overOverlay', 'metaOverlay', 'buildOverlay',
-    'marketOverlay', 'cloudSaveOverlay', 'levelOverlay', 'archiveOverlay', 'ecoOverlay', 'autoRulesOverlay'
+    'marketOverlay', 'cloudSaveOverlay', 'levelOverlay', 'archiveOverlay', 'ecoOverlay', 'autoRulesOverlay', 'lootModal'
   ];
   const _EN_DICT_PAIRS = [
+    // R412 [红队·减法]: 48 Fusion/Combo weapon EN titles (prevents generic fallback clobber)
+    ['齐射火力网', 'Salvo Firegrid'],
+    ['剑气弹幕环', 'Blade Barrage Ring'],
+    ['雷刃超频斩', 'Volt Blade Overdrive'],
+    ['特斯拉炮阵', 'Tesla Turret Array'],
+    ['熔火蜂刃风暴', 'Molten Swarm Storm'],
+    ['嗜血自爆蜂潮', 'Bloodlust Bomb Swarm'],
+    ['虚空蜂巢爆', 'Void Hive Nova'],
+    ['猩红引力锯', 'Crimson Gravity Saw'],
+    ['绝对零度奇点', 'Absolute Zero Singularity'],
+    ['棱镜浮游合击', 'Prism Drone Volley'],
+    ['聚变棱镜星爆', 'Fusion Prism Starburst'],
+    ['圣盾腐酸反震', 'Aegis Acid Counter'],
+    ['极寒瘟疫爆', 'Cryo Plague Nova'],
+    ['冰火超新星', 'Frostfire Supernova'],
+    ['磁轨雷暴', 'Rail Storm'],
+    ['极寒穿星矛', 'Cryo Starlance'],
+    ['天基长矛轰炸', 'Orbital Lance Barrage'],
+    ['超远程电磁狙击弹，专点射程内高血精英与Boss，必带高额破甲与暴伤', 'Ultra-long-range railgun sniper targeting high-HP Elites & Bosses with high armor-pierce & crit DMG'],
+    ['双超高速穿透射线交叉锁定Boss弱点，极致单体爆发', 'Dual hyper-velocity piercing beams cross-lock Boss weakpoints for peak single-target burst'],
+    ['中近程重型破甲霰弹叠加远程电磁狙击点杀', 'Close-range armor-breaking shotgun stacked with long-range railgun snipes'],
+    ['电磁狙击标记弱点后瞬间降下天基离子光柱灭杀', 'Railgun marks weakpoints then drops an orbital ion pillar for an instant finisher'],
+    ['电磁狙击锁定高血弱点并令环绕光刃迸发穿透剑气收割', 'Railgun locks high-HP targets and unleashes piercing sword waves from Orbit Blades'],
+    ['⛔ 互斥武器：', '⛔ Exclusive Pair: '], ['（拥有后不再刷出）', ' (Locked once owned)'],
+    ['★可激活', '★ Ready'], ['★可立即融合', '★ Fusion Ready'], ['🎯预选', '🎯 Planned'],
+    ['组合超频·递减', 'Combo Overclock'], ['双武器羁绊', 'Dual-Weapon Synergy'], ['组合技', 'Combo'],
+    ['✨ 适配当前主武', '✨ Fits Main Build'], ['🎯 补齐短板·清杂', '🎯 Fill Gap · AoE'], ['🎯 补齐短板·破甲', '🎯 Fill Gap · Boss'],
+    ['⚡ 直通超武', '⚡ Evo Path'], ['✨ 补齐融合', '✨ Completes Fusion'], ['⚡ 满槽冲融合', '⚡ Sprint Fusion'],
+    ['🌟 下级满级·可融合', '🌟 Next Lv Fusion Ready'], ['👑首把超武', '👑 1st Fusion'], ['✦契合主武', '✦ Core Match'],
+    ['⚡可进化', '⚡ Evo Ready'], ['💰 经济增伤', '💰 Gold DMG'], ['💰经济增伤', '💰 Gold DMG'],
+    ['🛡生存续航', '🛡 Sustain'], ['🔥高风险高回报', '🔥 High Risk/Reward'], ['⚖稳健收益', '⚖ Steady Gain'],
+    ['🔥临近满级融合', '⚡ 1 Lv to Fusion!'], ['⚡流派共鸣', '⚡ Build Match'],
+    ['新武器', 'New Weapon'], ['武器升级', 'Weapon Upgrade'],
+    ['爆破', 'Blast'], ['冰霜', 'Frost'], ['引力', 'Gravity'], ['配 ', 'With '],
+    ['量子双轨狙杀', 'Quantum Dual-Rail Snipe'],
+    ['聚变天基核爆', 'Orbital Fusion Nuke'],
+    ['焦土炼狱轰击', 'Scorched Inferno Strike'],
+    ['剧毒相位星轮', 'Venom Phase Chakram'],
+    ['裂变弹幕星环', 'Fission Barrage Halo'],
+    ['虚空月牙星阵', 'Void Crescent Array'],
+    ['龙息聚变风暴', 'Dragonbreath Fusion Storm'],
+    ['重装破甲齐射', 'Heavy Armor-Break Volley'],
+    ['天基离子裁决', 'Orbital Ion Judgment'],
+    ['生化焚化毒雾', 'Bio-Incinerator Miasma'],
+    ['圣盾永冬壁垒', 'Aegis Permafrost Bastion'],
+    ['雷神死神斩', 'Stormreaper Slash'],
+    ['磁暴离子天罚', 'Magstorm Ion Smite'],
+    ['永冬收割之镰', 'Permafrost Harvest Scythe'],
+    ['冰封灰蛊瘟疫', 'Cryo Grey-Goo Plague'],
+    ['灰蛊奇点湮灭', 'Nanite Singularity Annihilation'],
+    ['血雷链刃', 'Bloodvolt Chainblade'],
+    ['永冬死神镰', 'Permafrost Reaper Scythe'],
+    ['雷毒高压阵', 'Volt-Venom Surge Grid'],
+    ['冰核聚变星', 'Cryocore Fusion Star'],
+    ['灰蛊棱镜阵', 'Nanite Prism Array'],
+    ['天基焚天炮', 'Orbital Skyburn Cannon'],
+    ['超频脉冲矛', 'Overclock Pulse Lance'],
+    ['电磁斩星刃', 'EM Starcleaver Blade'],
+    ['炮台霰弹风暴', 'Turret Scatterstorm'],
+    ['引力回旋星轮', 'Gravity Boomerang Chakram'],
+    ['天基蜂群轰炸', 'Orbital Swarm Bombard'],
+    ['血盾反震爆', 'Blood Aegis Shockwave'],
+    ['雷盾反击阵', 'Volt Aegis Countergrid'],
+    ['双奇点裂变', 'Twin Singularity Rift'],
+    ['天基虚空炮', 'Orbital Void Cannon'],
+    // R410 P1: Loot Modal (#lootModal) & Gear Card EN localization
+    ['内置战力评分对比 · 支持一键开启自动分解低战力/低品质装备', 'Power score comparison · Toggle auto-salvage below'],
+    ['发现战利品装备', 'Loot Gear Found'], ['当前暂无套装件数', 'No active set pieces yet'],
+    ['已激活套装:', 'Active Sets:'], ['装备目标槽位:', 'Target Slot:'],
+    ['该槽位当前为空', 'Slot Currently Empty'], ['暗金以下全分', 'Below Mythic'],
+    ['全部分解', 'Salvage All'], ['低战力', 'Lower Power'], ['自动分解:', 'Auto-Salvage:'],
+    ['分解换金币', 'Salvage for Gold'], ['存入保险箱', 'Store in Vault'],
+    ['献祭入图鉴(永久光环)', 'Sacrifice (Perm Aura)'], ['重复献祭(+碎片)', 'Dup Sacrifice (+Shards)'],
+    ['献祭入图鉴', 'Sacrifice'], ['装入扩展槽', 'Equip Extra Slot'], ['一键装备', 'Equip Now'],
+    ['唯一特效重复(换上将失效)', 'Dup Unique (Will Not Stack)'], ['唯一特效重复(失效)', 'Dup Unique (Inactive)'],
+    ['未收录暗金', 'Uncollected Mythic'], ['预设词条', 'Preset Affix'],
+    ['新掉落装备', 'New Drop'], ['当前装备', 'Equipped'], ['主属性：', 'Main Stat: '],
+    ['武器核心', 'Weapon Core'], ['战术芯片', 'Tactical Chip'], ['驱动引擎', 'Drive Engine'],
+    ['护甲模块', 'Armor Module'], ['扩展槽', 'Extra Slot'], ['全能槽', 'Flex Slot'],
+    ['白装', 'Common'], ['蓝装', 'Rare'], ['紫装', 'Epic'], ['金装', 'Legendary'], ['暗金', 'Mythic'],
+    ['精锐', 'Elite'], ['曲率推进', 'Warp Drive'], ['量子', 'Quantum'], ['纳米', 'Nano'],
+    ['超导', 'Supercond'], ['脉冲', 'Pulse'], ['极光', 'Aurora'], ['星核', 'Starcore'],
+    ['战力', 'Power'], ['分解', 'Salvage'], ['装入', 'Equip '], ['件待处理', 'Pending'],
+    ['队列还剩', 'Queue: '], ['件', 'pcs'], ['（空）', '(Empty)'], ['(空)', '(Empty)'],
     // Card Prefixes & Upgrade Banners (must match before generic nouns)
     ['被动组合超频：', 'Passive Combo+: '], ['组合技超频：', 'Fusion+: '],
     ['新武器：', 'New Weapon: '], ['升级：', 'Upgrade: '], ['被动：', 'Passive: '],
@@ -982,8 +1082,25 @@
     ['毒', 'Poison'], ['冻', 'Frost'], ['燃', 'Burn'], ['灼', 'Burn'], ['电', 'Shock'], ['减', 'DR'], ['闪', 'Dodge']
   ];
   let _allOvSyncing = false;
+  function _sanitizeEnCopy(str) {
+    if (!str) return str;
+    return String(str)
+      .replace(/\[\s*\]/g, '')
+      .replace(/runs:\s*·\s*runs\b/gi, 'Run Goal:')
+      .replace(/,\s*runs\./gi, '.')
+      .replace(/,\.\./g, '...')
+      .replace(/Achievements(\d)/g, 'Achievements $1')
+      .replace(/FPShield/g, 'FP Shield')
+      .replace(/Shield\+(\d+%)/g, 'Shield +$1')
+      .replace(/(\d+(?:px|%|s|m))([A-Z])/g, '$1 $2')
+      .replace(/([a-z]{2,})([A-Z][a-z])/g, '$1 $2')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
   function _translateOverlayText(s) {
-    if (!s || !/[\u4e00-\u9fff]/.test(s)) return s;
+    if (!s) return s;
+    if (String(s).trim() === '关') return 'Off';
+    if (!/[\u4e00-\u9fff]/.test(s)) return _sanitizeEnCopy(s);
     let out = _translateEcoText(s);
     if (!/[\u4e00-\u9fff]/.test(out)) return out;
     for (let i = 0; i < _EN_DICT_PAIRS.length; i++) {
@@ -1005,14 +1122,9 @@
         out = 'Combat Upgrade · Enhances weapon power & synergy';
       }
     }
-    // R392 [红队·减法] ISS-R390-2: strip empty brackets and restore space between units/terms
-    out = out
-      .replace(/\[\s*\]/g, '')
-      .replace(/(\d+(?:px|%|s|m))([A-Z])/g, '$1 $2')
-      .replace(/([a-z]{2,})([A-Z][a-z])/g, '$1 $2')
-      .replace(/\s{2,}/g, ' ')
-      .trim();
-    return out;
+    // R392 + R408 [红队·减法]: strip empty brackets & broken EN copy glue
+    if (out.trim() === '关') out = 'Off';
+    return _sanitizeEnCopy(out);
   }
   function _syncAllOverlaysEn(toEn) {
     if (_allOvSyncing) return;
@@ -1052,13 +1164,16 @@
 
   function _syncArtBadgeLang() {
     try { if (typeof window.__svUpdateArtBadge === 'function') window.__svUpdateArtBadge(); } catch (_) {}
+    try { if (typeof window.__svRefreshStarterBuildsI18n === 'function') window.__svRefreshStarterBuildsI18n(); } catch (_) {}
+    try { if (typeof window.__svRefreshFeedbackI18n === 'function') window.__svRefreshFeedbackI18n(); } catch (_) {}
+    try { if (typeof window.__svRefreshFunnelI18n === 'function') window.__svRefreshFunnelI18n(); } catch (_) {}
   }
   function setLang(lang) {
     const next = lang === 'en' ? 'en' : 'zh';
     try { localStorage.setItem(STORAGE_KEY, next); } catch (_) {}
     window.__svHudForceRefresh = true;
     const r = applyLang(next); _syncArtBadgeLang();
-    try { if (typeof window.__svUpdateHud === 'function') window.__svUpdateHud(); else if (typeof updateHud === 'function') updateHud(); } catch (_) {}
+    try { if (typeof window.__svUpdateHud === 'function') window.__svUpdateHud(); if (window.__svGraze && typeof window.__svGraze.refreshUi === 'function') window.__svGraze.refreshUi(); else if (typeof updateHud === 'function') updateHud(); } catch (_) {}
     return r;
   }
 
@@ -1132,13 +1247,13 @@
         if (currentLang === 'en') _syncAllOverlaysEn(true);
       });
     }
-    ['pauseOverlay', 'overOverlay', 'metaOverlay', 'buildOverlay', 'marketOverlay', 'cloudSaveOverlay', 'tutRoot', 'levelOverlay', 'curseOverlay', 'relicOverlay', 'challengeOverlay', 'archiveOverlay', 'ecoOverlay', 'autoRulesOverlay'].forEach(function (oid) {
+    ['pauseOverlay', 'overOverlay', 'metaOverlay', 'buildOverlay', 'marketOverlay', 'cloudSaveOverlay', 'tutRoot', 'levelOverlay', 'curseOverlay', 'relicOverlay', 'challengeOverlay', 'archiveOverlay', 'ecoOverlay', 'autoRulesOverlay', 'lootModal'].forEach(function (oid) {
       const el = _i18nGetEl(oid);
       if (!el) return;
       window.__svObserveDom(el, { attributes: true, attributeFilter: ['class'] }, function () {
         if (currentLang === 'en' && el.classList.contains('show')) {
           applyLang('en');
-          if (oid === 'levelOverlay') {
+          if (oid === 'levelOverlay' || oid === 'lootModal') {
             setTimeout(function () { if (currentLang === 'en' && el.classList.contains('show')) _syncAllOverlaysEn(true); }, 60);
           }
         }
@@ -1157,7 +1272,27 @@
     boot();
   }
 
+  // R408 [红队·减法] BP-R407-1: Canvas elite affix nameplate EN mapper (0 CJK on canvas in EN mode)
+  const _ELITE_AFFIX_EN = {
+    '能量护盾': 'Aegis', '狂暴加速': 'Frenzy', '吸血': 'Vampiric', '死亡分裂': 'Split',
+    '反伤光环': 'Thorns', '突进锁定': 'Dash Lock', '脉冲力场': 'Pulse Field', '重甲狂化': 'Iron Berserk',
+    '精英': 'Elite', '首领': 'Boss', '重甲盾卫': 'Shield Guard', '分裂母体': 'Splitter'
+  };
+  window.__svFormatEliteAffix = function (raw) {
+    if (!raw) return raw;
+    if (currentLang !== 'en') return raw;
+    let s = String(raw);
+    if (!/[\u4e00-\u9fff]/.test(s)) return s;
+    const keys = Object.keys(_ELITE_AFFIX_EN);
+    for (let i = 0; i < keys.length; i++) {
+      if (s.indexOf(keys[i]) !== -1) s = s.split(keys[i]).join(_ELITE_AFFIX_EN[keys[i]]);
+    }
+    if (/[\u4e00-\u9fff]/.test(s)) s = _translateOverlayText(s);
+    return s;
+  };
+
   window.__svI18n = {
+    translateDynamicText: _translateOverlayText,
     translateText: _translateOverlayText,
     ready: true,
     getLang: function () { return currentLang; },

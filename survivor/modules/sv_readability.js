@@ -6,6 +6,57 @@
 (function () {
   // R392 [红队·减法] BP-R391-2: Connected-node DOM cache eliminating 27 raw getElementById lookups
   const _rdElCache = Object.create(null);
+  // R422 [红队·减法] BP-R422-2: Shared resize/visibility-invalidated HUD rect cache (eliminates per-tick forced synchronous layout)
+  const _hudRectCache = (function () {
+    if (window.__svHudRectCache && typeof window.__svHudRectCache.get === 'function') return window.__svHudRectCache;
+    let epoch = 1;
+    const map = new WeakMap();
+    const stats = { hits: 0, misses: 0, invalidations: 0 };
+    const TTL_MS = 600;
+    const api = {
+      get: function (el, forceFresh) {
+        if (!el || typeof el.getBoundingClientRect !== 'function') return null;
+        const now = performance.now();
+        if (!forceFresh) {
+          const rec = map.get(el);
+          if (rec && rec.epoch === epoch && (now - rec.ts) < TTL_MS) {
+            stats.hits++;
+            return rec.rect;
+          }
+        }
+        stats.misses++;
+        const rect = el.getBoundingClientRect();
+        map.set(el, { epoch: epoch, ts: now, rect: rect });
+        return rect;
+      },
+      invalidate: function () {
+        epoch++;
+        stats.invalidations++;
+      },
+      getStats: function () {
+        return { epoch: epoch, hits: stats.hits, misses: stats.misses, invalidations: stats.invalidations, ttlMs: TTL_MS };
+      }
+    };
+    window.addEventListener('resize', api.invalidate, { passive: true });
+    window.addEventListener('orientationchange', api.invalidate, { passive: true });
+    window.__svHudRectCache = api;
+    return api;
+  })();
+  // R406 [红队·减法]: Cached 96x96 offscreen feathered radial glow replacing flat plastic pickup/foot/elite rings
+  const _rdGlowCache = Object.create(null);
+  function _getRdGlowTex(kind) {
+    if (_rdGlowCache[kind]) return _rdGlowCache[kind];
+    if (typeof document === 'undefined') return null;
+    const c = document.createElement('canvas'); c.width = 96; c.height = 96;
+    const g = c.getContext('2d');
+    if (g) {
+      const p = kind === 'mint' ? ['rgba(167,243,208,0.65)','rgba(110,243,197,0.28)'] : kind === 'crimson' ? ['rgba(253,164,175,0.65)','rgba(244,63,94,0.26)'] : kind === 'cyan' ? ['rgba(186,230,253,0.72)','rgba(56,189,248,0.30)'] : ['rgba(254,240,138,0.72)','rgba(251,191,36,0.28)'];
+      const rg = g.createRadialGradient(48, 48, 4, 48, 48, 46);
+      rg.addColorStop(0, p[0]); rg.addColorStop(0.52, p[1]); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = rg; g.fillRect(0, 0, 96, 96);
+    }
+    return (_rdGlowCache[kind] = c);
+  }
   function _rdGetEl(id) {
     const c = _rdElCache[id];
     if (c && c.isConnected) return c;
@@ -69,7 +120,7 @@
       + '#svGrazePill{left:8px!important;top:auto!important;bottom:max(326px,calc(env(safe-area-inset-bottom,0px) + 322px))!important;transform:none!important;font-size:9.5px!important;padding:2px 7px!important;}#hud #btnSpeed,#hud #btnEco,#btnSpeed,#btnEco{min-width:44px!important;min-height:44px!important;width:auto!important;max-width:none!important;flex-shrink:0!important;box-sizing:border-box!important;}'
       + '#hud .mobile-actions{margin-bottom:38px!important;}'
       + '#hudFps{display:none!important;}#svFeedbackBtn{right:6px!important;bottom:6px!important;min-width:44px!important;min-height:44px!important;max-width:calc(100vw - 12px)!important;padding:0 10px!important;font-size:10.5px!important;opacity:0.65;box-sizing:border-box!important;}'
-      + '#toastBox{left:84px!important;right:108px!important;bottom:max(118px,calc(env(safe-area-inset-bottom,0px) + 114px))!important;max-width:calc(100vw - 192px)!important;}'
+      + '#toastBox{left:12px!important;right:12px!important;bottom:max(142px,calc(env(safe-area-inset-bottom,0px) + 140px))!important;max-width:calc(100vw - 24px)!important;}'
       + '}'
       + '@media (max-height:460px){'
       + '#svGrazePill{left:10px!important;top:64px!important;transform:none!important;font-size:9.5px!important;padding:2px 7px!important;}'
@@ -158,25 +209,25 @@
         } else if (window.innerWidth <= 640) {
           let safeBottom = 76;
           const bwR = _rdGetEl('bossBarWrap');
-          if (bwR && getComputedStyle(bwR).display !== 'none') {
-            const bwr = bwR.getBoundingClientRect();
-            if (bwr.height > 0) safeBottom = Math.max(safeBottom, bwr.bottom);
+          if (bwR && bwR.style.display !== 'none' && bwR.offsetHeight > 0) {
+            const bwr = _hudRectCache.get(bwR);
+            if (bwr && bwr.height > 0) safeBottom = Math.max(safeBottom, bwr.bottom);
           }
           const tutRoot = _rdGetEl('tutRoot');
           const tutCard = _rdGetEl('tutCard');
           if (tutRoot && tutRoot.classList.contains('show') && tutCard) {
-            const tr = tutCard.getBoundingClientRect();
-            if (tr.height > 0) safeBottom = Math.max(safeBottom, tr.bottom);
+            const tr = _hudRectCache.get(tutCard);
+            if (tr && tr.height > 0) safeBottom = Math.max(safeBottom, tr.bottom);
           }
           const hr = document.querySelector('.hud-right');
           if (hr) {
-            const hrr = hr.getBoundingClientRect();
-            if (hrr.height > 0) safeBottom = Math.max(safeBottom, hrr.bottom);
+            const hrr = _hudRectCache.get(hr);
+            if (hrr && hrr.height > 0) safeBottom = Math.max(safeBottom, hrr.bottom);
           }
           const em = _rdGetEl('enemyModPill');
-          if (em && getComputedStyle(em).display !== 'none') {
-            const emr = em.getBoundingClientRect();
-            if (emr.height > 0) safeBottom = Math.max(safeBottom, emr.bottom);
+          if (em && em.style.display !== 'none' && em.offsetHeight > 0) {
+            const emr = _hudRectCache.get(em);
+            if (emr && emr.height > 0) safeBottom = Math.max(safeBottom, emr.bottom);
           }
           btn.style.top = (Math.ceil(safeBottom) + 8) + 'px';
         } else {
@@ -186,8 +237,8 @@
             const tutCardD = _rdGetEl('tutCard');
             const hcD = document.querySelector('.hud-center');
             if (tutRootD && tutRootD.classList.contains('show') && tutCardD && hcD) {
-              const hcr = hcD.getBoundingClientRect();
-              if (hcr.height > 0 && hcr.bottom > 66) {
+              const hcr = _hudRectCache.get(hcD);
+              if (hcr && hcr.height > 0 && hcr.bottom > 66) {
                 tutCardD.style.top = (Math.ceil(hcr.bottom) + 8) + 'px';
               }
             }
@@ -198,8 +249,8 @@
           if (portraitBossDocked) {
             bBtnSync.style.top = '';
           } else {
-            const crNow = btn.getBoundingClientRect();
-            if (crNow.height > 0) bBtnSync.style.top = Math.round(crNow.bottom + 8) + 'px';
+            const crNow = _hudRectCache.get(btn);
+            if (crNow && crNow.height > 0) bBtnSync.style.top = Math.round(crNow.bottom + 8) + 'px';
           }
         }
         if (window.__svBossPacing && typeof window.__svBossPacing.updatePill === 'function') window.__svBossPacing.updatePill();
@@ -222,6 +273,7 @@
         }
       }
       hudMoreBtn.addEventListener('click', function () {
+        _hudRectCache.invalidate();
         requestAnimationFrame(function () {
           syncClarityAndBuild();
           requestAnimationFrame(syncClarityAndBuild);
@@ -248,7 +300,7 @@
         const br = btn.getBoundingClientRect();
         tip.style.left = Math.round(br.right + 8) + 'px';
         tip.style.top = Math.round(br.top + 6) + 'px';
-        tip.textContent = state.settings.tacticalClarity ? '✓ 清晰已开' : '全亮模式';
+        tip.textContent = _rdIsEn() ? (state.settings.tacticalClarity ? '✓ Clarity ON' : 'Full VFX') : (state.settings.tacticalClarity ? '✓ 清晰已开' : '全亮模式');
         tip.style.opacity = '1';
         clearTimeout(tip._t);
         tip._t = setTimeout(function () { tip.style.opacity = '0'; }, 1500);
@@ -391,11 +443,8 @@
               grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
               ctx.fillStyle = grad;
               ctx.fillRect(pk.x - 7, pk.y - 86, 14, 86);
-              ctx.strokeStyle = `rgba(253, 224, 71, ${0.85 * pulse})`;
-              ctx.lineWidth = 2;
-              ctx.beginPath();
-              ctx.arc(pk.x, pk.y, 14 + pulse * 4, 0, Math.PI * 2);
-              ctx.stroke();
+              const _pkTex = _getRdGlowTex('gold');
+              if (_pkTex) { const _pr = 20 + pulse * 5; ctx.globalAlpha = 0.72 * pulse; ctx.drawImage(_pkTex, pk.x - _pr, pk.y - _pr, _pr * 2, _pr * 2); ctx.globalAlpha = 1; }
               ctx.fillStyle = '#fef08a';
               ctx.beginPath();
               ctx.moveTo(pk.x, pk.y - 92);
@@ -452,16 +501,8 @@
                   if (ebCount >= 20 || clarityNow || bossOutlineTestUntil > nowMs) {
                     drewBossOutline = true;
                     const br = (Math.max(36, e.r || 42) + 7) * pulseR;
-                    ctx.beginPath();
-                    ctx.arc(e.x, e.y, br + 1.8, 0, Math.PI * 2);
-                    ctx.strokeStyle = 'rgba(2, 6, 23, 0.85)';
-                    ctx.lineWidth = ringW + 2.4;
-                    ctx.stroke();
-                    ctx.beginPath();
-                    ctx.arc(e.x, e.y, br, 0, Math.PI * 2);
-                    ctx.strokeStyle = clarityNow ? '#fde047' : '#fb7185';
-                    ctx.lineWidth = ringW;
-                    ctx.stroke();
+                    const bTex = _getRdGlowTex(clarityNow ? '253,224,71' : '251,113,133', 0.42);
+                    if (bTex) ctx.drawImage(bTex, e.x - br * 1.18, e.y - br * 1.18, br * 2.36, br * 2.36);
                   }
                 }
                 if (e.telegraph && (e.isBoss || e.isElite)) {
@@ -469,16 +510,8 @@
                   const frac = tg.maxT > 0 ? Math.max(0, Math.min(1, 1 - (tg.t || 0) / tg.maxT)) : 0.5;
                   const drawRimCircle = function (cx, cy, rad) {
                     if (!(rad > 12)) return;
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, rad + 1.8, 0, Math.PI * 2);
-                    ctx.strokeStyle = 'rgba(2, 6, 23, 0.86)';
-                    ctx.lineWidth = 4.2;
-                    ctx.stroke();
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-                    ctx.strokeStyle = frac > 0.72 ? '#ff2a5f' : '#fde047';
-                    ctx.lineWidth = 2.2;
-                    ctx.stroke();
+                    const rTex = _getRdGlowTex(frac > 0.72 ? '255,42,95' : '253,224,71', frac > 0.72 ? 0.48 : 0.36);
+                    if (rTex) ctx.drawImage(rTex, cx - rad * 1.12, cy - rad * 1.12, rad * 2.24, rad * 2.24);
                   };
                   if (Array.isArray(tg.spots)) {
                     for (let si = 0; si < tg.spots.length; si++) {
@@ -494,16 +527,8 @@
                 const tx = state.player.x + 120;
                 const ty = state.player.y - 60;
                 const br = 48 * pulseR;
-                ctx.beginPath();
-                ctx.arc(tx, ty, br + 1.8, 0, Math.PI * 2);
-                ctx.strokeStyle = 'rgba(2, 6, 23, 0.85)';
-                ctx.lineWidth = ringW + 2.4;
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(tx, ty, br, 0, Math.PI * 2);
-                ctx.strokeStyle = clarityNow ? '#fde047' : '#fb7185';
-                ctx.lineWidth = ringW;
-                ctx.stroke();
+                const tTex = _getRdGlowTex(clarityNow ? '253,224,71' : '251,113,133', 0.42);
+                if (tTex) ctx.drawImage(tTex, tx - br * 1.18, ty - br * 1.18, br * 2.36, br * 2.36);
               }
             }
             // M422-C1: High-contrast dashed perimeter outline for ground persistent hazard AoE zones in clarity mode (zero-alloc, capped 24)
@@ -521,10 +546,10 @@
                   if (!hz || hz.dead) continue;
                   const hr = Math.max(16, Number(hz.r || hz.radius || 38));
                   drawnHz++;
-                  ctx.beginPath(); ctx.arc(hz.x, hz.y, hr, 0, Math.PI * 2); ctx.stroke();
+                  const hTex = _getRdGlowTex('251,146,60', 0.34); if (hTex) ctx.drawImage(hTex, hz.x - hr * 1.1, hz.y - hr * 1.1, hr * 2.2, hr * 2.2);
                 }
               } else if (hzTestOn && state.player) {
-                ctx.beginPath(); ctx.arc(state.player.x + 80, state.player.y, 44, 0, Math.PI * 2); ctx.stroke();
+                const hTexT = _getRdGlowTex('251,146,60', 0.34); if (hTexT) ctx.drawImage(hTexT, state.player.x + 80 - 48, state.player.y - 48, 96, 96);
               }
               ctx.setLineDash([]);
             }
@@ -584,24 +609,24 @@
               const pyCenter = state.player.y;
               const py = pyCenter + (state.player.r || 15) * 2.85;
               _ensureWorld();
-              ctx.beginPath(); ctx.arc(px, pyCenter, 13.5, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(4, 8, 20, 0.92)'; ctx.lineWidth = 4.2; ctx.stroke();
-              ctx.beginPath(); ctx.arc(px, pyCenter, 10.2, 0, Math.PI * 2); ctx.strokeStyle = clarityNow ? '#ffd56b' : '#7dd3fc'; ctx.lineWidth = 2.0; ctx.stroke();
+              // R412 [红队·减法]: Feathered offscreen halo behind razor-sharp hitbox core dot
+              const _cGlow = _getRdGlowTex(clarityNow ? 'gold' : 'cyan');
+              if (_cGlow) { ctx.save(); ctx.globalAlpha = 0.78; ctx.drawImage(_cGlow, px - 16, pyCenter - 16, 32, 32); ctx.restore(); }
               ctx.beginPath(); ctx.arc(px, pyCenter, 3.4, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
-              ctx.save();
-              ctx.translate(px, py); ctx.scale(1, 0.44);
-              ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, Math.PI * 2); ctx.fillStyle = 'rgba(5, 9, 22, 0.78)'; ctx.fill();
-              ctx.beginPath(); ctx.arc(0, 0, 5.8, 0, Math.PI * 2); ctx.fillStyle = clarityNow ? '#ffd56b' : '#38bdf8'; ctx.fill();
-              ctx.beginPath(); ctx.arc(0, 0, 2.6, 0, Math.PI * 2); ctx.fillStyle = '#e0f7ff'; ctx.fill();
-              ctx.restore();
+              if (_cGlow) {
+                ctx.save();
+                ctx.translate(px, py); ctx.scale(1, 0.44);
+                ctx.globalAlpha = 0.72; ctx.drawImage(_cGlow, -13, -13, 26, 26);
+                ctx.restore();
+              }
             }
             if (hasAliveBoss && state.settings && state.settings.tacticalClarity && state.player) {
               const pPulse = 28 + Math.sin(nowMs * 0.01) * 3;
               _ensureWorld();
               ctx.save();
               ctx.translate(state.player.x, state.player.y + (state.player.r || 15) * 2.85); ctx.scale(1, 0.44);
-              ctx.strokeStyle = 'rgba(110, 243, 197, 0.54)';
-              ctx.lineWidth = 2.0;
-              ctx.beginPath(); ctx.arc(0, 0, pPulse, 0, Math.PI * 2); ctx.stroke();
+              const _mtTex = _getRdGlowTex('mint');
+              if (_mtTex) { const _mr = pPulse * 1.25; ctx.globalAlpha = 0.62; ctx.drawImage(_mtTex, -_mr, -_mr, _mr * 2, _mr * 2); ctx.globalAlpha = 1; }
               ctx.restore();
             }
             if (_worldOpen) ctx.restore();
@@ -699,11 +724,8 @@
                   ctx.save();
                   ctx.translate(pxP, footY);
                   ctx.scale(1, 0.44);
-                  ctx.beginPath();
-                  ctx.arc(0, 0, footRad, 0, Math.PI * 2);
-                  ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
-                  ctx.lineWidth = 2.8;
-                  ctx.stroke();
+                  const _fGlow = _getRdGlowTex(odLeft > 0 ? 'gold' : 'cyan');
+                  if (_fGlow) { const _fr = footRad * 1.15; ctx.globalAlpha = 0.26; ctx.drawImage(_fGlow, -_fr, -_fr, _fr * 2, _fr * 2); ctx.globalAlpha = 1; }
                   ctx.beginPath();
                   ctx.arc(0, 0, footRad, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * pct);
                   ctx.strokeStyle = odLeft > 0 ? 'rgba(250, 204, 21, 0.92)' : (charge >= 85 ? 'rgba(251, 191, 36, 0.88)' : 'rgba(56, 189, 248, 0.82)');
@@ -726,18 +748,15 @@
                   if (dxE * dxE + dyE * dyE <= 19600) {
                     if (drawnElites === 0) {
                       _ensurePostWorld();
-                      ctx.strokeStyle = `rgba(244, 63, 94, ${(0.82 * pulseE).toFixed(3)})`;
-                      ctx.lineWidth = 2.4;
-                      ctx.setLineDash([5, 4]);
-                      ctx.beginPath();
+                      ctx.globalAlpha = 0.62 * pulseE;
                     }
-                    const radE = Math.max(16, (Number(e.r) || 14) + 6 + pulseE * 3);
-                    ctx.moveTo(e.x + radE, e.y);
-                    ctx.arc(e.x, e.y, radE, 0, Math.PI * 2);
+                    const _elTex = _getRdGlowTex('crimson');
+                    const radE = Math.max(20, (Number(e.r) || 14) + 10 + pulseE * 4);
+                    if (_elTex) ctx.drawImage(_elTex, e.x - radE, e.y - radE, radE * 2, radE * 2);
                     drawnElites++;
                   }
                 }
-                if (drawnElites > 0) { ctx.stroke(); ctx.setLineDash([]); }
+                if (drawnElites > 0) { ctx.globalAlpha = 1; }
               }
               // M6-C2: Non-blocking level-up overdrive shockwave ring burst
               if (nowPost < _lvFlashUntil) {
@@ -975,8 +994,16 @@
         }
       }
       if (!merged) {
-        const safeSy = (minSy > 0 && item.sy < minSy) ? minSy : item.sy;
+        let safeSy = (minSy > 0 && item.sy < minSy) ? minSy : item.sy;
         const safeSx = (H <= 440 && W > H && item.sx < 136 && safeSy > 56 && safeSy < 204) ? 136 : item.sx;
+        // R428 BP-R428-1 [红队·减法]: Portrait left-rail exclusion zone around #svBuildHudBtn & #svClarityBtn (prevents clipped 'Gear'/'Elite' text peeking behind Build button)
+        if (W <= 560 && H > W && safeSx < 136) {
+          const dockTopGuard = H - 344;
+          const dockBotGuard = H - 198;
+          if (safeSy >= dockTopGuard && safeSy <= dockBotGuard) {
+            safeSy = (safeSy < H - 270) ? Math.max(minSy + 12, dockTopGuard - 8) : Math.min(H - 170, dockBotGuard + 8);
+          }
+        }
         out.push({ x: item.x, y: item.y, sx: safeSx, sy: safeSy, color: item.color, label: item.label, prio: item.prio, _baseLabel: item.label, _ang: ang, _cnt: 1 });
       }
     }
@@ -1020,7 +1047,7 @@
         el.style.borderColor = boost ? 'rgba(110,243,197,0.98)' : 'rgba(52,211,153,0.75)';
         el.style.boxShadow = boost ? '0 0 14px rgba(52,211,153,0.55)' : '0 0 8px rgba(52,211,153,0.28)';
         el.dataset.clarityBoost = boost ? '1' : '0';
-        el.textContent = '🧲 场上有磁铁/补给';
+        el.textContent = (window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en') ? '🧲 Magnet / Supply Ready' : '🧲 场上有磁铁/补给';
         el.style.opacity = '1';
         return { active: true, clarityBoost: boost, pointerEvents: 'none' };
       } catch (_) { return { active: false, pointerEvents: 'none' }; }

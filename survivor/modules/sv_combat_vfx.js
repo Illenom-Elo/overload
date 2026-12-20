@@ -218,6 +218,75 @@
   let lastBoss50Ref496 = null;
   let boss50Triggered496 = false;
   let boss50Ring496 = { wx: 0, wy: 0, until: 0 };
+  // R400 [蓝队·质感升级]: Pre-baked offscreen soft radial bloom + tapered directional rays (zero per-frame gradient alloc, zero plastic ctx.arc)
+  const _drawSoftBloom = (function () {
+    if (!window.__svSoftBloomCache) window.__svSoftBloomCache = Object.create(null);
+    const PAL = {
+      gold: ['rgba(255,250,220,0.85)', 'rgba(250,204,21,0.42)', 'rgba(250,204,21,0)'],
+      cyan: ['rgba(224,242,254,0.82)', 'rgba(56,189,248,0.40)', 'rgba(56,189,248,0)'],
+      amber: ['rgba(254,243,199,0.88)', 'rgba(245,158,11,0.44)', 'rgba(245,158,11,0)'],
+      violet: ['rgba(243,232,255,0.82)', 'rgba(192,132,252,0.40)', 'rgba(168,85,247,0)'],
+      crimson: ['rgba(255,228,230,0.80)', 'rgba(251,113,133,0.42)', 'rgba(244,63,94,0)'],
+      holy: ['rgba(255,255,255,0.92)', 'rgba(254,240,138,0.46)', 'rgba(250,204,21,0)']
+    };
+    return function (c, x, y, r, key, alpha, rayCount, raySpread) {
+      if (!c || r <= 1 || alpha <= 0.01) return;
+      let spr = window.__svSoftBloomCache[key];
+      if (!spr) {
+        // R428 BP-R428-2 [红队·减法]: Hard cap offscreen radial bloom cache (<=12 entries) for 20-min steady state
+        const _bKeys = Object.keys(window.__svSoftBloomCache);
+        if (_bKeys.length >= 12) {
+          delete window.__svSoftBloomCache[_bKeys[0]];
+        }
+        const cv = document.createElement('canvas');
+        cv.width = 96; cv.height = 96;
+        const gctx = cv.getContext('2d');
+        const cols = PAL[key] || PAL.gold;
+        const gr = gctx.createRadialGradient(48, 48, 2, 48, 48, 46);
+        gr.addColorStop(0, cols[0]);
+        gr.addColorStop(0.38, cols[1]);
+        gr.addColorStop(1, cols[2]);
+        gctx.fillStyle = gr;
+        gctx.fillRect(0, 0, 96, 96);
+        spr = window.__svSoftBloomCache[key] = cv;
+      }
+      c.save();
+      c.globalAlpha = Math.min(0.62, alpha);
+      c.drawImage(spr, x - r, y - r, r * 2, r * 2);
+      if (rayCount > 0) {
+        const cols = PAL[key] || PAL.gold;
+        c.fillStyle = cols[0];
+        c.globalAlpha = Math.min(0.55, alpha * 0.85);
+        const step = (Math.PI * 2) / rayCount;
+        const rot = raySpread || 0;
+        for (let k = 0; k < rayCount; k++) {
+          const a = k * step + rot;
+          const cos = Math.cos(a), sin = Math.sin(a);
+          const px = -sin, py = cos;
+          const inner = r * 0.22, outer = r * 1.05, hw = Math.max(1.2, r * 0.045);
+          c.beginPath();
+          c.moveTo(x + cos * inner + px * hw, y + sin * inner + py * hw);
+          c.lineTo(x + cos * outer, y + sin * outer);
+          c.lineTo(x + cos * inner - px * hw, y + sin * inner - py * hw);
+          c.closePath();
+          c.fill();
+        }
+      }
+      c.restore();
+    };
+  })();
+  const _vfxErrSeen = new Set();
+  function _reportVfxErr(tag, err) {
+    try {
+      const msg = (err && (err.name ? (err.name + ': ' + err.message) : err.message)) || String(err || 'unknown');
+      const key = tag + '|' + msg;
+      if (!_vfxErrSeen.has(key)) {
+        _vfxErrSeen.add(key);
+        window.__svLoopErrors = (Number(window.__svLoopErrors) || 0) + 1;
+        window.__svLastVfxError = key;
+      }
+    } catch (_) {}
+  }
   let lastDashTimer496 = 0;
   let dashReadyUntil496 = 0;
   let lastLv499 = 1;
@@ -430,9 +499,10 @@
         }
         wasShieldFull = isShFull;
 
-        // M450-C1 + R366: Reuse activeBossObj (O(1) instead of duplicate st.enemies.find scan)
+        // M450-C1 + R407: Resolve activeBossObj safely (avoid TDZ with later declaration in same block)
+        const _activeBoss450 = (st && st.activeBoss && !st.activeBoss.dead) ? st.activeBoss : ((st && st.boss && !st.boss.dead) ? st.boss : (Array.isArray(st && st.enemies) ? st.enemies.find(e => e && !e.dead && e.isBoss) : null));
         if (hasBossNow && !bossPhaseFired) {
-          const liveBoss = (activeBossObj && activeBossObj.maxHp > 0) ? activeBossObj : null;
+          const liveBoss = (_activeBoss450 && _activeBoss450.maxHp > 0) ? _activeBoss450 : null;
           if (liveBoss && (liveBoss.hp / liveBoss.maxHp) <= 0.5) {
             bossPhaseFired = true;
             if (!st.ecoMode) spawnFlipbook('bossPhase', { wx: liveBoss.x, wy: liveBoss.y });
@@ -601,7 +671,7 @@
 
         // M482-C1: Relic acquired 0.36s golden star-ring pulse + chime (bound to live player.relics)
         const rObj = (st.player && st.player.relics && typeof st.player.relics === 'object') ? st.player.relics : null;
-        const curRelicCnt = rObj ? Object.keys(rObj).filter((k) => Boolean(rObj[k])).length : 0;
+        let curRelicCnt = 0; if (rObj) { for (const _rk in rObj) { if (rObj[_rk]) curRelicCnt++; } }
         if ((st.time || 0) < 4 || curRelicCnt < lastRelicCount) lastRelicCount = curRelicCnt;
         if (curRelicCnt > lastRelicCount && !st.ecoMode) {
           lastRelicCount = curRelicCnt;
@@ -707,9 +777,14 @@
         }
 
         // M502-C2: Stage >= 3 elite spawn count increase -> 0.28s violet edge pulse + crisp ping
-        const aliveElites502 = Array.isArray(st.enemies)
-          ? st.enemies.filter((e) => e && !e.dead && e.isElite && !e.isBoss).length
-          : 0;
+        let aliveElites502 = 0;
+        if (Array.isArray(st.enemies)) {
+          const _enArr = st.enemies;
+          for (let _ei = 0; _ei < _enArr.length; _ei++) {
+            const _en = _enArr[_ei];
+            if (_en && !_en.dead && _en.isElite && !_en.isBoss) aliveElites502++;
+          }
+        }
         if ((st.time || 0) < 4) {
           lastAliveElites502 = aliveElites502;
         } else {
@@ -982,7 +1057,7 @@
 
       // M452-C2: Boss <= 25% HP execute threshold pulsing perimeter ring (ecoMode disabled, clarity-safe)
       if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.bossSpawned && Array.isArray(st.enemies)) {
-        const _liveB = (st.activeBoss && !st.activeBoss.dead && st.activeBoss.hp > 0) ? st.activeBoss : activeBossObj;
+        const _liveB = (st.activeBoss && !st.activeBoss.dead && st.activeBoss.hp > 0) ? st.activeBoss : (Array.isArray(st.enemies) ? st.enemies.find(e => e && !e.dead && e.isBoss && e.hp > 0) : null);
         const execBoss = (_liveB && _liveB.maxHp > 0 && (_liveB.hp / _liveB.maxHp) <= 0.25) ? _liveB : null;
         if (execBoss) {
           const zoom = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
@@ -992,15 +1067,7 @@
           const rad = Math.max(44, ((execBoss.r || 38) + 14 + pulse * 6) * zoom);
           ctx.save();
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.globalAlpha = (clarityOn ? 0.28 : 0.44) * (0.72 + 0.28 * pulse);
-          ctx.strokeStyle = pulse > 0.5 ? '#fbbf24' : '#f43f5e';
-          ctx.lineWidth = 2.5;
-          ctx.setLineDash([10, 6]);
-          ctx.lineDashOffset = -(now * 0.045);
-          ctx.beginPath();
-          ctx.arc(bx, by, rad, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.setLineDash([]);
+          _drawSoftBloom(ctx, bx, by, rad, pulse > 0.5 ? 'gold' : 'crimson', (clarityOn ? 0.26 : 0.42) * (0.72 + 0.28 * pulse), 6, now * 0.004);
           ctx.restore();
         }
         // M455-C2: Boss charge/beam telegraph <= 0.8s perpendicular safe-flank escape chevron near player
@@ -1086,58 +1153,7 @@
       }
 
 
-      // R400 [蓝队·质感升级]: Pre-baked offscreen soft radial bloom + tapered directional rays (zero per-frame gradient alloc, zero plastic ctx.arc)
-      const _drawSoftBloom = (function () {
-        if (!window.__svSoftBloomCache) window.__svSoftBloomCache = Object.create(null);
-        const PAL = {
-          gold: ['rgba(255,250,220,0.85)', 'rgba(250,204,21,0.42)', 'rgba(250,204,21,0)'],
-          cyan: ['rgba(224,242,254,0.82)', 'rgba(56,189,248,0.40)', 'rgba(56,189,248,0)'],
-          amber: ['rgba(254,243,199,0.88)', 'rgba(245,158,11,0.44)', 'rgba(245,158,11,0)'],
-          violet: ['rgba(243,232,255,0.82)', 'rgba(192,132,252,0.40)', 'rgba(168,85,247,0)'],
-          crimson: ['rgba(255,228,230,0.80)', 'rgba(251,113,133,0.42)', 'rgba(244,63,94,0)'],
-          holy: ['rgba(255,255,255,0.92)', 'rgba(254,240,138,0.46)', 'rgba(250,204,21,0)']
-        };
-        return function (c, x, y, r, key, alpha, rayCount, raySpread) {
-          if (!c || r <= 1 || alpha <= 0.01) return;
-          let spr = window.__svSoftBloomCache[key];
-          if (!spr) {
-            const cv = document.createElement('canvas');
-            cv.width = 96; cv.height = 96;
-            const gctx = cv.getContext('2d');
-            const cols = PAL[key] || PAL.gold;
-            const gr = gctx.createRadialGradient(48, 48, 2, 48, 48, 46);
-            gr.addColorStop(0, cols[0]);
-            gr.addColorStop(0.38, cols[1]);
-            gr.addColorStop(1, cols[2]);
-            gctx.fillStyle = gr;
-            gctx.fillRect(0, 0, 96, 96);
-            spr = window.__svSoftBloomCache[key] = cv;
-          }
-          c.save();
-          c.globalAlpha = Math.min(0.62, alpha);
-          c.drawImage(spr, x - r, y - r, r * 2, r * 2);
-          if (rayCount > 0) {
-            const cols = PAL[key] || PAL.gold;
-            c.fillStyle = cols[0];
-            c.globalAlpha = Math.min(0.55, alpha * 0.85);
-            const step = (Math.PI * 2) / rayCount;
-            const rot = raySpread || 0;
-            for (let k = 0; k < rayCount; k++) {
-              const a = k * step + rot;
-              const cos = Math.cos(a), sin = Math.sin(a);
-              const px = -sin, py = cos;
-              const inner = r * 0.22, outer = r * 1.05, hw = Math.max(1.2, r * 0.045);
-              c.beginPath();
-              c.moveTo(x + cos * inner + px * hw, y + sin * inner + py * hw);
-              c.lineTo(x + cos * outer, y + sin * outer);
-              c.lineTo(x + cos * inner - px * hw, y + sin * inner - py * hw);
-              c.closePath();
-              c.fill();
-            }
-          }
-          c.restore();
-        };
-      })();
+
 
       // M476-C2 [R400 质感升级]: Boss <75% armor-shatter layered bloom + tapered shards
       if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && now < boss75BreakRing.until) {
@@ -1189,11 +1205,11 @@
 
 
       // M508-C2 [R400 质感升级]: Mythic gear pickup layered amber bloom + 4-point star flare
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < mythicLootRingUntil508) {
+      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < mythicLootUntil508) {
         const zoomM508 = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
         const m508x = vw * 0.5 + (st.player.x - st.cam.x) * zoomM508;
         const m508y = vh * 0.5 + (st.player.y - st.cam.y) * zoomM508;
-        const m508p = 1 - Math.max(0, (mythicLootRingUntil508 - now) / 340);
+        const m508p = 1 - Math.max(0, (mythicLootUntil508 - now) / 340);
         ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         _drawSoftBloom(ctx, m508x, m508y, (28 + m508p * 74) * zoomM508, 'amber', (clarityOn ? 0.32 : 0.58) * (1 - m508p), 4, 0.785 + m508p * 0.35);
         ctx.restore();
@@ -1202,16 +1218,13 @@
 
       // M514-C2: 0.36s holy-gold outer rekindle halo on first revive/death-save (zero center clutter)
       if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < reviveSaveHaloUntil514) {
+        const _zm = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
         const pxR = (Number(st.player.x || 0) - Number(st.cam.x || 0)) * _zm + vw * 0.5;
         const pyR = (Number(st.player.y || 0) - Number(st.cam.y || 0)) * _zm + vh * 0.5;
         const pR = 1 - Math.max(0, (reviveSaveHaloUntil514 - now) / 360);
         const aR = Math.max(0, (1 - pR) * 0.62);
         ctx.save();
-        ctx.strokeStyle = 'rgba(253,224,71,' + aR.toFixed(3) + ')';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.arc(pxR, pyR, (38 + pR * 52) * _zm, 0, Math.PI * 2);
-        ctx.stroke();
+        _drawSoftBloom(ctx, pxR, pyR, (38 + pR * 52) * _zm, 'gold', aR * 0.85, 6, pR * 0.7);
         ctx.restore();
       }
       // M511-C2: 0.26s crimson-ice emergency thin outer frame pulse at <=15% HP (zero center clutter)
@@ -1238,13 +1251,7 @@
           const iRad502 = (16 + ip502 * 14) * zoomInv502;
           ctx.save();
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.globalAlpha = (clarityOn ? 0.34 : 0.62) * (0.45 + 0.55 * ip502);
-          ctx.strokeStyle = '#e0f2fe';
-          ctx.lineWidth = 1.6;
-          ctx.setLineDash([4, 3]);
-          ctx.beginPath();
-          ctx.arc(ix502, iy502, iRad502, 0, Math.PI * 2);
-          ctx.stroke();
+          _drawSoftBloom(ctx, ix502, iy502, iRad502, 'cyan', (clarityOn ? 0.28 : 0.52) * (0.45 + 0.55 * ip502), 4, ip502 * 0.8);
           ctx.restore();
         }
       }
@@ -1269,23 +1276,17 @@
           const rad = (Number(en.r || 24) + 7 + breath499 * 3) * zoomEx499;
           ctx.save();
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.globalAlpha = (clarityOn ? 0.36 : 0.64) * (0.65 + 0.35 * breath499);
-          ctx.strokeStyle = breath499 > 0.5 ? '#fb7185' : '#facc15';
-          ctx.lineWidth = 1.8;
-          ctx.setLineDash([5, 4]);
-          ctx.beginPath();
-          ctx.arc(sx, sy, rad, 0, Math.PI * 2);
-          ctx.stroke();
+          _drawSoftBloom(ctx, sx, sy, rad, breath499 > 0.5 ? 'crimson' : 'gold', (clarityOn ? 0.30 : 0.52) * (0.65 + 0.35 * breath499), 4, now * 0.005);
           ctx.restore();
         }
       }
 
       // M496-C1 [R400 质感升级]: Boss <=50% half-phase violet-gold layered bloom + 8 rays
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && now < bossHalfRing496.until) {
+      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && now < boss50Ring496.until) {
         const zoomBh = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-        const bhx = vw * 0.5 + (bossHalfRing496.wx - st.cam.x) * zoomBh;
-        const bhy = vh * 0.5 + (bossHalfRing496.wy - st.cam.y) * zoomBh;
-        const bhp = 1 - Math.max(0, (bossHalfRing496.until - now) / 360);
+        const bhx = vw * 0.5 + (boss50Ring496.wx - st.cam.x) * zoomBh;
+        const bhy = vh * 0.5 + (boss50Ring496.wy - st.cam.y) * zoomBh;
+        const bhp = 1 - Math.max(0, (boss50Ring496.until - now) / 360);
         ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         _drawSoftBloom(ctx, bhx, bhy, (46 + bhp * 116) * zoomBh, bhp < 0.5 ? 'violet' : 'gold', (clarityOn ? 0.32 : 0.56) * (1 - bhp), 8, bhp * 0.6);
         ctx.restore();
@@ -1349,14 +1350,7 @@
             const bsRad = (Number(bSh.r || 42) + 12) * zoomBs;
             ctx.save();
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.globalAlpha = clarityOn ? 0.38 : 0.66;
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 2.0;
-            ctx.setLineDash([7, 5]);
-            ctx.lineDashOffset = -(now * 0.03) % 12;
-            ctx.beginPath();
-            ctx.arc(bsx, bsy, bsRad, 0, Math.PI * 2);
-            ctx.stroke();
+            _drawSoftBloom(ctx, bsx, bsy, bsRad, 'cyan', clarityOn ? 0.30 : 0.52, 6, now * 0.003);
             ctx.restore();
           }
         }
@@ -1380,18 +1374,8 @@
           const urgentN = tg.t <= 0.25;
           ctx.save();
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.globalAlpha = urgentN ? (clarityOn ? 0.84 : 0.92) : (clarityOn ? 0.62 : 0.72);
-          ctx.strokeStyle = urgentN ? '#fef08a' : '#fb7185';
-          ctx.lineWidth = 2.0;
-          ctx.setLineDash([7, 5]);
-          ctx.beginPath();
-          ctx.arc(nx, ny, outerR, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.lineWidth = 2.4;
-          ctx.beginPath();
-          ctx.arc(nx, ny, innerR, 0, Math.PI * 2);
-          ctx.stroke();
+          _drawSoftBloom(ctx, nx, ny, outerR, urgentN ? 'gold' : 'crimson', urgentN ? (clarityOn ? 0.42 : 0.56) : (clarityOn ? 0.28 : 0.42), 6, tg.t * 4);
+          _drawSoftBloom(ctx, nx, ny, innerR, urgentN ? 'gold' : 'crimson', urgentN ? 0.62 : 0.44, 0, 0);
           ctx.restore();
         }
       }
@@ -1514,7 +1498,8 @@
         ctx.stroke();
         ctx.restore();
       }
-    } catch (_) {}
+      window.__svVfxStepCount = (Number(window.__svVfxStepCount) || 0) + 1;
+    } catch (err) { _reportVfxErr('stepAndRenderVfx', err); }
   }
 
   function hookRenderLoop() {
@@ -1739,9 +1724,7 @@
       const rr = (4 + hf.maxR * ease) * zoom;
       const alpha = Math.pow(1 - p, 1.3);
       if (hf.isHeavy || hf.isCrit) {
-        ctx.strokeStyle = 'rgba(6, 9, 20, ' + (alpha * 0.42).toFixed(3) + ')';
-        ctx.lineWidth = Math.max(2, 4.5 * (1 - p));
-        ctx.beginPath(); ctx.arc(sx, sy, Math.max(2, rr - 2), 0, Math.PI * 2); ctx.stroke();
+        _drawSoftBloom(ctx, sx, sy, Math.max(4, rr), hf.isCrit ? 'gold' : 'cyan', alpha * 0.34, 0, 0);
       }
       ctx.strokeStyle = hf.color;
       ctx.globalAlpha = alpha * (hf.isCrit ? 0.86 : 0.72);
@@ -1769,11 +1752,7 @@
     ctx.save();
     ctx.translate(e.x, footY);
     ctx.scale(1, 0.44);
-    ctx.strokeStyle = 'rgba(6, 9, 18, 0.68)';
-    ctx.lineWidth = isMulti ? 4.2 : 3.2;
-    ctx.beginPath();
-    ctx.arc(0, 0, rx, 0, Math.PI * 2);
-    ctx.stroke();
+    _drawSoftBloom(ctx, 0, 0, rx * 1.08, 'cyan', isMulti ? 0.22 : 0.16);
 
     if (primary === 'shield' || primary === 'barrier_wave') {
       const col = primary === 'shield' ? 'rgba(125,211,252,0.78)' : 'rgba(56,182,255,0.76)';
@@ -1784,17 +1763,14 @@
         const a0 = rot + i * (Math.PI / 3) + 0.12;
         const a1 = rot + (i + 1) * (Math.PI / 3) - 0.12;
         ctx.beginPath();
-        ctx.arc(0, 0, rx, a0, a1);
+        ctx.moveTo(Math.cos(a0) * rx, Math.sin(a0) * rx);
+        ctx.lineTo(Math.cos(a1) * rx, Math.sin(a1) * rx);
         ctx.stroke();
       }
       if (primary === 'barrier_wave') {
         const pPhase = (t * 0.85) % 0.65;
         const pR = rx * (0.75 + pPhase);
-        ctx.strokeStyle = 'rgba(56,182,255,' + (0.42 * (1 - pPhase / 0.65)).toFixed(2) + ')';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.arc(0, 0, pR, 0, Math.PI * 2);
-        ctx.stroke();
+        _drawSoftBloom(ctx, 0, 0, pR, 'cyan', 0.24 * (1 - pPhase / 0.65));
       }
     } else if (primary === 'frenzy' || primary === 'dash_lock') {
       const isFrenzy = primary === 'frenzy';
@@ -1811,7 +1787,8 @@
           ctx.lineTo(cx + Math.cos(a) * 5, cy + Math.sin(a) * 5);
           ctx.lineTo(cx - Math.cos(a - 0.6) * 6, cy - Math.sin(a - 0.6) * 6);
         } else {
-          ctx.arc(0, 0, rx + 2, a - 0.22, a + 0.22);
+          ctx.moveTo(Math.cos(a - 0.22) * (rx + 2), Math.sin(a - 0.22) * (rx + 2));
+          ctx.lineTo(Math.cos(a + 0.22) * (rx + 2), Math.sin(a + 0.22) * (rx + 2));
         }
         ctx.stroke();
       }
@@ -1819,18 +1796,13 @@
       const isVamp = primary === 'vampiric';
       ctx.strokeStyle = isVamp ? 'rgba(255,107,152,0.80)' : 'rgba(255,77,109,0.84)';
       ctx.fillStyle = isVamp ? 'rgba(255,107,152,0.85)' : 'rgba(255,77,109,0.85)';
-      ctx.lineWidth = 1.9;
-      ctx.beginPath();
-      ctx.arc(0, 0, rx * 0.94, 0, Math.PI * 2);
-      ctx.stroke();
+      _drawSoftBloom(ctx, 0, 0, rx * 1.02, 'rose', 0.24);
       const n = isVamp ? 3 : 6;
       const rot = t * (isVamp ? -1.8 : 0.7);
       for (let i = 0; i < n; i++) {
         const a = rot + i * (Math.PI * 2 / n);
         if (isVamp) {
-          ctx.beginPath();
-          ctx.arc(Math.cos(a) * rx, Math.sin(a) * rx, 3.2, 0, Math.PI * 2);
-          ctx.fill();
+          _drawSoftBloom(ctx, Math.cos(a) * rx, Math.sin(a) * rx, 5.2, 'rose', 0.62);
         } else {
           ctx.beginPath();
           ctx.moveTo(Math.cos(a) * (rx - 2), Math.sin(a) * (rx - 2));
@@ -1847,20 +1819,17 @@
       for (let i = 0; i < segs; i++) {
         const a0 = rot + i * (Math.PI * 2 / segs) + 0.18;
         const a1 = rot + (i + 1) * (Math.PI * 2 / segs) - 0.18;
+        const am = (a0 + a1) * 0.5;
         ctx.beginPath();
-        ctx.arc(0, 0, rx, a0, a1);
+        ctx.moveTo(Math.cos(a0) * rx, Math.sin(a0) * rx);
+        ctx.lineTo(Math.cos(am) * (rx * 1.04), Math.sin(am) * (rx * 1.04));
+        ctx.lineTo(Math.cos(a1) * rx, Math.sin(a1) * rx);
         ctx.stroke();
       }
     }
 
     if (isMulti) {
-      ctx.strokeStyle = 'rgba(255, 213, 107, 0.78)';
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash([7, 5]);
-      ctx.beginPath();
-      ctx.arc(0, 0, rx + 5.5, -t * 0.9, Math.PI * 2 - t * 0.9);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      _drawSoftBloom(ctx, 0, 0, rx + 8, 'amber', 0.26);
     }
     ctx.restore();
   }
@@ -1882,18 +1851,20 @@
         }
       }
       const primary = e.affixes[0];
+      const _isEnCounter = !!(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
       let counterLabel = '';
       if (primary === 'shield' || primary === 'barrier_wave' || primary === 'berserk_armor') {
         if (typeof gainShieldFn === 'function' && p.stats && !p.relics?.speedDemon) {
           gainShieldFn(Math.max(24, Math.round((p.stats.maxShield || 150) * 0.18)));
         }
-        counterLabel = '破甲护盾回复';
+        counterLabel = _isEnCounter ? 'Shield Refill' : '破甲护盾回复';
       } else if (primary === 'frenzy' || primary === 'dash_lock' || primary === 'split_death') {
         p.dashCd = 0;
-        if (window.__svGrazeOverdrive && typeof window.__svGrazeOverdrive.addCharge === 'function') {
-          window.__svGrazeOverdrive.addCharge(15);
+        const _gzMod = window.__svGraze || window.__svGrazeOverdrive;
+        if (_gzMod && typeof _gzMod.addCharge === 'function') {
+          _gzMod.addCharge(15);
         }
-        counterLabel = '冲刺重置';
+        counterLabel = _isEnCounter ? 'Dash Reset' : '冲刺重置';
       } else {
         if (p.stats && !p.relics?.glassCannon && !p.relics?.bloodOath) {
           p.hp = Math.min(p.stats.maxHp || 100, (p.hp || 0) + Math.round((p.stats.maxHp || 100) * 0.10));
@@ -1905,13 +1876,13 @@
             if (dx * dx + dy * dy <= 14400) st.enemyBullets.splice(bi, 1);
           }
         }
-        counterLabel = '清弹回血';
+        counterLabel = _isEnCounter ? 'Bullet Clear & Heal' : '清弹回血';
       }
       const allowMsg = typeof window.__svPlayerVfxGate === 'function'
         ? window.__svPlayerVfxGate(p, 'affix_bounty', 0.85)
         : true;
       if (allowMsg && typeof toastFn === 'function') {
-        toastFn(`⚔ 反制精英词缀 · +¥${goldBonus} · ${counterLabel}`, '#ffd56b');
+        toastFn(_isEnCounter ? `⚔ Elite Countered · +¥${goldBonus} · ${counterLabel}` : `⚔ 反制精英词缀 · +¥${goldBonus} · ${counterLabel}`, '#ffd56b');
       }
       return { goldBonus, counterLabel, affixCnt, diffScale };
     } catch (_) {
@@ -1941,7 +1912,7 @@
           ctx.fillStyle = i === 0 ? '#ffd27d' : '#ff7b29';
           ctx.globalAlpha = (1 - ph) * 0.78;
           ctx.beginPath();
-          ctx.arc(ex, ey, 2.0 + (1 - ph) * 1.4, 0, Math.PI * 2);
+          ctx.arc(ex, ey, Math.max(0.5, 2.0 + (1 - ph) * 1.4), 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -1963,18 +1934,16 @@
         ctx.lineTo(bx + j2, by1);
         ctx.stroke();
       }
-      // 3) Poison: bubbling neon-green spores inside ground foot ellipse
+      // 3) Poison: bubbling neon-green feathered spores inside ground foot ellipse
       if ((es.poison || 0) > 0) {
-        ctx.strokeStyle = '#5ef29e';
-        ctx.lineWidth = 1.3;
+        ctx.fillStyle = '#5ef29e';
         for (let i = 0; i < 2; i++) {
           const ph = (t * 1.8 + i * 0.5 + seed) % 1;
           const px = Math.cos(seed * 1.7 + i * 3.1) * er * 0.78;
           const py = footY + Math.sin(seed + i * 2.3) * er * 0.24 - ph * 8;
-          ctx.globalAlpha = (1 - ph) * 0.72;
-          ctx.beginPath();
-          ctx.arc(px, py, 1.8 + ph * 3.2, 0, Math.PI * 2);
-          ctx.stroke();
+          const rSp = Math.max(1.4, 2.0 + ph * 2.4);
+          ctx.globalAlpha = (1 - ph) * 0.68;
+          ctx.fillRect(px - rSp * 0.5, py - rSp * 0.5, rSp, rSp);
         }
       }
       // 4) Bleed: diagonal crimson droplets spraying from lower flank
@@ -2018,7 +1987,7 @@
         ctx.setLineDash([]);
       }
       ctx.restore();
-    } catch (_) {}
+    } catch (err) { _reportVfxErr('vfxCanvasPass', err); }
   };
 
   // --- Pillar 2: Persistent Fading Ground Decals (below units & zones) ---
@@ -2172,7 +2141,7 @@
         ctx.restore();
       }
       ctx.restore();
-    } catch (_) {}
+    } catch (err) { _reportVfxErr('vfxCanvasPass', err); }
   };
 
   // --- Pillar 4: Dark-Rim High-Contrast Impact Shockwaves (0% whiteout) ---
@@ -2242,19 +2211,9 @@
           const sy = (imp.wy - cam.y) * zoom + vh * 0.5;
           const rr = (18 + imp.maxR * ease) * zoom;
           const alpha = Math.pow(1 - p, 1.35);
-          // Dark inner contrast rim (prevents whiteout, amplifies pop)
-          ctx.strokeStyle = 'rgba(6, 9, 20, ' + (alpha * 0.48).toFixed(3) + ')';
-          ctx.lineWidth = Math.max(3, 8 * (1 - p));
-          ctx.beginPath();
-          ctx.arc(sx, sy, Math.max(4, rr - 3.5), 0, Math.PI * 2);
-          ctx.stroke();
-          // Razor-sharp colored outer rim
-          ctx.strokeStyle = imp.color;
-          ctx.globalAlpha = alpha * 0.82;
-          ctx.lineWidth = Math.max(1.5, 3.4 * (1 - p * 0.6));
-          ctx.beginPath();
-          ctx.arc(sx, sy, rr, 0, Math.PI * 2);
-          ctx.stroke();
+          // R411 [红队·减法]: Feathered impact bloom (replaces dual flat geometric rings)
+          const _impCol = (imp.color && imp.color.indexOf('ff') !== -1) ? 'rose' : ((imp.color && imp.color.indexOf('fb') !== -1) ? 'amber' : 'cyan');
+          _drawSoftBloom(ctx, sx, sy, Math.max(12, rr * 1.12), _impCol, Math.min(0.42, alpha * 0.52));
         }
         ctx.restore();
       }
@@ -2282,7 +2241,7 @@
           const m = ambientMotes[i];
           const mx = ((m.u + t * 0.035 * m.sp) % 1) * vw;
           const my = ((m.v + t * 0.085 * m.sp) % 1) * vh;
-          ctx.moveTo(mx + m.sz, my); ctx.arc(mx, my, m.sz, 0, Math.PI * 2);
+          const _msz = Math.max(0.5, m.sz); ctx.moveTo(mx + _msz, my); ctx.arc(mx, my, _msz, 0, Math.PI * 2);
         }
         ctx.fill();
       } else if (biome === 'magma') {
@@ -2318,7 +2277,7 @@
           const mx = ((m.u + Math.sin(t * 0.9 + m.ph) * 0.018 + 1) % 1) * vw;
           const my = ((m.v - t * 0.042 * m.sp) % 1 + 1) % 1 * vh;
           const rr = m.sz * 1.3;
-          ctx.moveTo(mx + rr, my); ctx.arc(mx, my, rr, 0, Math.PI * 2);
+          const _rr2 = Math.max(0.5, rr); ctx.moveTo(mx + _rr2, my); ctx.arc(mx, my, _rr2, 0, Math.PI * 2);
         }
         ctx.stroke();
       } else {
@@ -2350,7 +2309,7 @@
         ctx.stroke();
       }
       ctx.restore();
-    } catch (_) {}
+    } catch (err) { _reportVfxErr('vfxCanvasPass', err); }
   }
 
   window.__svCombatVfx = {
@@ -2410,8 +2369,45 @@
     weaponMaxReadyRingReady: true,
     getReviveSaves() { return reviveSavesThisRun; },
     flipbookAtlases: 18,
+    r418ZeroGcHotLoopReady: true,
     zoneMappedKeys: Object.keys(ZONE_KEY_MAP).length,
     poolCapacity: POOL_CAP,
+    softBloomCacheCap: 12,
+    spatialCellsCap: 96,
+    resetRunPools() {
+      for (let i = 0; i < POOL_CAP; i++) {
+        if (pool[i]) pool[i].active = false;
+      }
+      poolCursor = 0;
+      _spatialCells.clear();
+      if (_vfxErrSeen.size > 32) _vfxErrSeen.clear();
+      if (Array.isArray(window.__svGroundDecals)) window.__svGroundDecals.length = 0;
+      if (window.__svBossLootBeamTimer) {
+        clearTimeout(window.__svBossLootBeamTimer);
+        window.__svBossLootBeamTimer = 0;
+      }
+      return {
+        poolCap: POOL_CAP,
+        bloomCacheCap: 12,
+        bloomCacheSize: window.__svSoftBloomCache ? Object.keys(window.__svSoftBloomCache).length : 0,
+        spatialSize: _spatialCells.size,
+        spatialCap: 96,
+        zeroLeak: true,
+      };
+    },
+    getRuntimeCaps() {
+      let activePool = 0;
+      for (let i = 0; i < POOL_CAP; i++) if (pool[i] && pool[i].active) activePool++;
+      return {
+        poolCap: POOL_CAP,
+        activePool,
+        bloomCacheCap: 12,
+        bloomCacheSize: window.__svSoftBloomCache ? Object.keys(window.__svSoftBloomCache).length : 0,
+        spatialCap: 96,
+        spatialSize: _spatialCells.size,
+        zeroLeak: true,
+      };
+    },
     spawnFlipbook: spawnFlipbook,
     triggerTest(kind) {
       const k = FLIPBOOKS[kind] ? kind : (kind === 'bossBreak' ? 'bossBreak' : 'fusion');

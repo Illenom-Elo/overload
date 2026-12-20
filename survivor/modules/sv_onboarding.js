@@ -3,6 +3,12 @@
  * - Converts OnboardingGuide into a compact, non-blocking HUD pill with fast auto-advance (never blocks auto-idle)
  */
 (function () {
+  // R424 [红队·减法] BP-R424-2: Delegate HUD rect reads to shared resize/visibility-invalidated window.__svHudRectCache
+  function _onbGetRect(el) {
+    if (!el) return null;
+    if (window.__svHudRectCache && typeof window.__svHudRectCache.get === 'function') return window.__svHudRectCache.get(el);
+    return el.getBoundingClientRect();
+  }
   let _onbHudBtnsCache = null;
   function _onbGetHudBtns() { if (!_onbHudBtnsCache || !_onbHudBtnsCache.length || !_onbHudBtnsCache[0].isConnected) _onbHudBtnsCache = Array.from(document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild')); return _onbHudBtnsCache; }
 
@@ -109,7 +115,7 @@
       '#tutCard{pointer-events:auto;max-width:min(360px,calc(100vw - 24px))!important;padding:10px 12px!important;border-radius:12px!important;backdrop-filter:blur(8px);opacity:0.94;}' +
       '#tutCard .tut-body{font-size:12px!important;line-height:1.45!important;}' +
       '#svDiffCollapseBtn{margin-left:8px;padding:3px 10px;border-radius:999px;border:1px solid rgba(125,211,252,0.4);background:#172042;color:#bae6fd;font:600 11px/1.3 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;}@media (pointer:coarse),(max-width:900px){#svDiffCollapseBtn{min-height:36px;padding:6px 12px;font-size:12px;}}' +
-      '@media (max-width:480px){html body #startOverlay #svDiffCollapseBtn{display:none!important;}#startOverlay .panel{padding:10px 10px 78px!important;gap:4px!important;}#startHeroBanner{padding:8px 10px!important;margin-bottom:4px!important;gap:6px!important;}#startHeroBanner .start-hero-sub{font-size:11px!important;}#startDiffGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;margin:2px 0!important;}#startDiffGrid .card,#startDiffGrid .diff-card{padding:5px 6px!important;min-height:0!important;}#startDiffGrid .card>div:first-child,#startDiffGrid .diff-card>div:first-child{flex-direction:column!important;align-items:flex-start!important;gap:2px!important;}#startDiffGrid .card b,#startDiffGrid .card strong,#startDiffGrid .diff-card b{white-space:nowrap!important;font-size:12px!important;}#startDiffGrid .card .tag,#startDiffGrid .diff-card .tag,#startDiffGrid .badge{font-size:9.5px!important;padding:1px 4px!important;}#startDiffGrid #btnShowMoreDiffs{grid-column:1/-1!important;margin:2px 0 0!important;}.sv-starter-wrap{gap:4px!important;margin:2px 0 4px!important;}.sv-starter-wrap .sv-starter-pill{padding:4px 7px!important;font-size:10.5px!important;}#svCareerProgressPill,#svModeStrip,.sv-starter-wrap [id*="Career"],.sv-starter-wrap [class*="career"]{max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:10px!important;}}' +
+      '@media (max-width:480px){html body #startOverlay #svDiffCollapseBtn{display:none!important;}#startOverlay .panel{padding:10px 10px 78px!important;gap:4px!important;}#startHeroBanner{padding:8px 10px!important;margin-bottom:4px!important;gap:6px!important;}#startHeroBanner .start-hero-sub{font-size:11px!important;}#startDiffGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;margin:2px 0!important;}#startDiffGrid .card,#startDiffGrid .diff-card{padding:5px 6px!important;min-height:0!important;}#startDiffGrid .card>div:first-child,#startDiffGrid .diff-card>div:first-child{flex-direction:column!important;align-items:flex-start!important;gap:2px!important;}#startDiffGrid .card b,#startDiffGrid .card strong,#startDiffGrid .diff-card b{white-space:nowrap!important;font-size:12px!important;}#startDiffGrid .card .tag,#startDiffGrid .diff-card .tag,#startDiffGrid .badge{font-size:9.5px!important;padding:1px 4px!important;}#startDiffGrid #btnShowMoreDiffs{grid-column:1/-1!important;margin:2px 0 0!important;}.sv-starter-wrap{gap:4px!important;margin:2px 0 4px!important;}.sv-starter-wrap .sv-starter-pill{padding:4px 7px!important;font-size:10.5px!important;}.sv-starter-wrap [id*="Career"],.sv-starter-wrap [class*="career"]{max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:10px!important;}}' +
       '#startDiffGrid.sv-diff-compact .diff-desc-txt,#startDiffGrid.sv-diff-compact .diff-desc,#startDiffGrid.sv-diff-compact p,#startDiffGrid.sv-diff-compact small{display:none!important;}' +
       '#startDiffGrid.sv-diff-compact .card,#startDiffGrid.sv-diff-compact .diff-card{padding-top:6px!important;padding-bottom:6px!important;}' + '@keyframes svRerollCuePulse{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,0.1);}50%{box-shadow:0 0 0 3px rgba(250,204,21,0.75),0 0 14px rgba(250,204,21,0.5);}}' + '.sv-reroll-cue{animation:svRerollCuePulse 0.85s ease-in-out 1;}' + '.sv-starter-match{position:relative;}' + '@keyframes svDiffActiveGlow{0%,100%{box-shadow:0 0 0 1px rgba(110,243,197,0.45),0 0 10px rgba(110,243,197,0.2);}50%{box-shadow:0 0 0 1.5px rgba(110,243,197,0.85),0 0 16px rgba(110,243,197,0.42);}}' + '#startDiffGrid .diff-card.active,#startDiffGrid .card.active{animation:svDiffActiveGlow 2.4s ease-in-out infinite;}' + '.sv-preset-corner-tag{position:absolute;top:4px;right:6px;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.65);color:#6ee7b7;font-size:10px;line-height:1.2;pointer-events:none;z-index:2;}.sv-preset-full-crown{display:inline-flex;align-items:center;margin-left:4px;padding:0 5px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.72);color:#fef08a;font-size:9.5px;font-weight:800;line-height:1.3;white-space:nowrap;}.sv-reroll-hit-chip{display:inline-flex;align-items:center;margin-left:6px;padding:2px 7px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.7);color:#6ee7b7;font:700 10.5px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none;}.sv-preset-applied-toast{display:inline-flex;align-items:center;margin-left:6px;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.72);color:#6ee7b7;font:700 10.5px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none;}@keyframes svStartReadyPulse{0%,100%{box-shadow:0 4px 14px rgba(56,189,248,0.38);}50%{box-shadow:0 0 0 3px rgba(110,243,197,0.45),0 0 20px rgba(56,189,248,0.65);}}.sv-start-ready-pulse{animation:svStartReadyPulse 2s ease-in-out infinite;}' +
       '@media (max-width: 540px){[id^="svFirst"],#svOnbUnifiedToast{top:max(114px,calc(env(safe-area-inset-top,0px) + 110px))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:calc(100vw - 24px)!important;width:max-content!important;white-space:normal!important;text-align:center!important;height:auto!important;max-height:48px!important;line-height:1.3!important;padding:5px 12px!important;font-size:11px!important;box-sizing:border-box!important;}}' +
@@ -152,7 +158,7 @@
       if (isStartVisible) {
         const nativeBtn = _obGetEl('btnStartGame');
         if (nativeBtn) {
-          const r = nativeBtn.getBoundingClientRect();
+          const r = _onbGetRect(nativeBtn);
           nativeBtnInView = r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= window.innerHeight - 2;
         }
       } else {
@@ -497,6 +503,34 @@
   }
 
   // M359-C2: First-90s Dynamic 3-Step Micro-Goal Pill (Lv.2 -> First Relic -> First Graze, auto-fades, zero HUD overlap)
+  // R415 SUB-R415-1 [红队·减法]: Unified single-timer anti-oval show helper for #svOnbUnifiedToast
+  function _showUnifiedTopToast(tip, text, topPx, durationMs, fadeOut) {
+    if (!tip) return 0;
+    clearTimeout(window.__svOnbUnifiedTimer);
+    clearTimeout(window.__svFirstGrazeTipTimer);
+    clearTimeout(window.__svFirst90sFusionTimer);
+    tip.style.setProperty('bottom', 'auto', 'important');
+    tip.style.setProperty('top', Math.max(40, Math.round(Number(topPx) || 56)) + 'px', 'important');
+    tip.style.setProperty('height', 'auto', 'important');
+    tip.style.setProperty('max-height', '44px', 'important');
+    tip.style.visibility = 'visible';
+    tip.style.opacity = '1';
+    if (tip.dataset) tip.dataset.unifiedActiveUntil = String(Date.now() + Math.max(800, Number(durationMs) || 1800));
+    tip.style.setProperty('display', 'block', 'important');
+    tip.textContent = String(text || '');
+    const h = Math.round(_onbGetRect(tip).height || 34);
+    window.__svOnbUnifiedTimer = setTimeout(function () {
+      try {
+        if (fadeOut) {
+          tip.style.opacity = '0';
+          window.__svOnbUnifiedTimer = setTimeout(function () { try { tip.style.display = 'none'; } catch (_) {} }, 220);
+        } else {
+          tip.style.display = 'none';
+        }
+      } catch (_) {}
+    }, Math.max(800, Number(durationMs) || 1800));
+    return h;
+  }
   const microGoalState = { step: 1, done: false, lv2Celebrated: false };
   function triggerMicroGoalLv2Flash(barEl) {
     try {
@@ -520,12 +554,25 @@
       if (!tip) {
         tip = document.createElement('div');
         tip.id = 'svOnbUnifiedToast'; // M725 [红队·减法]: consolidated svLv2GoalCongratsTip
-        tip.style.cssText = 'position:fixed;bottom:max(94px,calc(env(safe-area-inset-bottom,0px) + 90px));left:50%;transform:translateX(-50%);z-index:42;padding:4px 12px;border-radius:999px;background:rgba(24,20,6,0.92);border:1px solid rgba(250,204,21,0.82);color:#fef08a;font:700 11px/1.25 system-ui,-apple-system,sans-serif;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 120px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(250,204,21,0.28);display:none;';
+        tip.style.cssText = 'position:fixed;top:64px;bottom:auto;height:auto;max-height:40px;left:50%;transform:translateX(-50%);z-index:42;padding:4px 12px;border-radius:999px;background:rgba(24,20,6,0.92);border:1px solid rgba(250,204,21,0.82);color:#fef08a;font:700 11px/1.25 system-ui,-apple-system,sans-serif;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 120px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(250,204,21,0.28);display:none;';
         document.body.appendChild(tip);
       }
-      tip.textContent = (window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en') ? '✨ First Goal Clear! Harvest XP for Your 1st Fusion' : '✨ 首目标达成！收割经验直冲首把超武';
-      tip.style.display = 'block';
-      setTimeout(function () { try { tip.style.display = 'none'; } catch (_) {} }, 2500);
+      let lv2Top = window.innerWidth <= 560 ? 108 : 64;
+      try {
+        if (window.innerWidth <= 560) {
+          ['btnPause', 'btnSpeed', 'btnEco', 'bossBarWrap'].forEach(function (tid) {
+            const tel = _obGetEl(tid);
+            if (tel && getComputedStyle(tel).display !== 'none') {
+              const tr = _onbGetRect(tel);
+              if (tr.height > 4 && tr.bottom > lv2Top && tr.bottom < 200) lv2Top = Math.ceil(tr.bottom + 8);
+            }
+          });
+        }
+        const mgEl = _obGetEl('svMicroGoalBar');
+        if (mgEl) mgEl.style.display = 'none';
+      } catch (_) {}
+      const _lv2Txt = (window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en') ? '✨ First Goal Clear! Harvest XP for Your 1st Fusion' : '✨ 首目标达成！收割经验直冲首把超武';
+      _showUnifiedTopToast(tip, _lv2Txt, lv2Top, 2500, false);
       return true;
     } catch (_) { return false; }
   }
@@ -535,14 +582,16 @@
     bar.id = 'svMicroGoalBar';
     bar.style.cssText = 'position:fixed;bottom:max(62px,calc(env(safe-area-inset-bottom,0px) + 58px));left:50%;transform:translateX(-50%);z-index:41;height:auto;max-height:38px;padding:4px 12px;border-radius:999px;background:rgba(12,18,40,0.88);border:1px solid rgba(110,243,197,0.55);color:#a7f3d0;font:700 11px/1.25 system-ui,-apple-system,sans-serif;pointer-events:none;white-space:nowrap;max-width:min(92vw,330px);overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;display:none;transition:opacity 0.25s ease;';
     document.body.appendChild(bar);
-    window.__svInjectCss('body:has(.overlay.show) #svMicroGoalBar,body:has(#tutCard.show) #svMicroGoalBar,body.sv-boss-active #svMicroGoalBar{display:none!important;}#svMicroGoalBar{height:auto!important;max-height:40px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}@media(max-width:560px){#svMicroGoalBar{top:max(108px,calc(env(safe-area-inset-top,0px) + 104px))!important;bottom:auto!important;height:auto!important;max-height:40px!important;max-width:min(92vw,330px)!important;}}');
+    window.__svInjectCss('body:has(.overlay.show) #svMicroGoalBar,body:has(#tutCard.show) #svMicroGoalBar,body.sv-boss-active #svMicroGoalBar{display:none!important;}#svOnbUnifiedToast,#svMicroGoalBar,#svBottomOnbToast,#svFirstGrazeOdTip,[id^="svFirst"]{height:auto!important;max-height:44px!important;box-sizing:border-box!important;}#svMicroGoalBar{height:auto!important;max-height:40px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}@media(max-width:560px){#svMicroGoalBar{top:max(108px,calc(env(safe-area-inset-top,0px) + 104px))!important;bottom:auto!important;height:auto!important;max-height:40px!important;max-width:min(92vw,330px)!important;}}');
 
     // M691 [红队·减法]: Folded microGoalBar 350ms poller into unified onboarding loop (-1 setInterval)
     window.__svMicroGoalTick = function () {
       try {
         const st = (typeof state !== 'undefined' && state) ? state : window.state;
         const tutVisible = Boolean(_obGetEl('tutCard') && _obGetEl('tutCard').offsetWidth > 0);
-        if (!st || st.mode !== 'play' || st.paused || st.ecoMode || (st.settings && st.settings.lightAutoMove) || document.querySelector('.overlay.show') || tutVisible || microGoalState.done) {
+        const _bbw = _obGetEl('bossBarWrap') || _obGetEl('bossBar');
+        const bossBarVis = Boolean(_bbw && getComputedStyle(_bbw).display !== 'none' && _onbGetRect(_bbw).height > 8);
+        if (!st || st.mode !== 'play' || st.paused || st.ecoMode || (st.settings && st.settings.lightAutoMove) || document.querySelector('.overlay.show') || tutVisible || bossBarVis || microGoalState.done) {
           if (st && (st.mode === 'start' || st.mode === 'menu')) { microGoalState.step = 1; microGoalState.done = false; microGoalState.lv2Celebrated = false; }
           bar.style.display = 'none';
           return;
@@ -594,7 +643,7 @@
         let toastCleared = '0';
         const tb = _obGetEl('toastBox');
         if (tb && getComputedStyle(tb).display !== 'none') {
-          const tr = tb.getBoundingClientRect();
+          const tr = _onbGetRect(tb);
           if (tr.width > 0 && tr.height > 6 && tr.top > window.innerHeight * 0.55) {
             const centerX = window.innerWidth * 0.5;
             if (tr.left < centerX + 110 && tr.right > centerX - 110) {
@@ -642,7 +691,7 @@
     try {
       const b = _obGetEl('svBottomOnbToast');
       if (b) b.style.display = 'none';
-      if (grazeOdTip) grazeOdTip.style.display = 'none';
+      if (grazeOdTip && Date.now() >= Number((grazeOdTip.dataset && grazeOdTip.dataset.grazeActiveUntil) || 0)) grazeOdTip.style.display = 'none';
       const mk = _obGetEl('svFirstMarketTip');
       if (mk) mk.style.display = 'none';
     } catch (_) {}
@@ -665,24 +714,34 @@
     }
     // R398 P1-4: Mutually exclusive bottom toast slot & anti-overlap offset against #toastBox/#hudLifeInvuln/#svAutoIdlePill
     const _uniTip = _obGetEl('svOnbUnifiedToast');
-    if (_uniTip && _uniTip !== el) _uniTip.style.display = 'none';
+    if (_uniTip && _uniTip !== el) { if (Date.now() < Number((_uniTip.dataset && _uniTip.dataset.unifiedActiveUntil) || 0)) return false; _uniTip.style.display = 'none'; }
+    // RED-R409-1: Portrait single-slot bottom warning mutex — yield when #toastBox already displays an active toast
+    if (window.innerWidth <= 640) {
+      const tbM = _obGetEl('toastBox');
+      if (tbM && tbM.querySelector && tbM.querySelector('.toast')) {
+        el.style.display = 'none';
+        return false;
+      }
+    }
     let safeBot = 98;
     ['svMicroGoalBar', 'svAutoIdlePill', 'toastBox', 'hudLifeInvuln'].forEach(function (bid) {
       const elB = _obGetEl(bid);
       if (elB && getComputedStyle(elB).display !== 'none') {
-        const r = elB.getBoundingClientRect();
+        const r = _onbGetRect(elB);
         if (r.height > 4 && r.width > 4 && r.top > window.innerHeight * 0.42) {
           safeBot = Math.max(safeBot, Math.ceil(window.innerHeight - r.top) + 10);
         }
       }
     });
     safeBot = Math.min(safeBot, Math.max(120, Math.floor(window.innerHeight * 0.44)));
-    el.style.bottom = safeBot + 'px';
+    el.style.setProperty('top', 'auto', 'important');
+    el.style.setProperty('bottom', safeBot + 'px', 'important');
+    el.style.setProperty('height', 'auto', 'important');
     if (window.innerWidth <= 640) {
       let leftSafe = 144;
       const clBtn = _obGetEl('svClarityBtn');
       if (clBtn && getComputedStyle(clBtn).display !== 'none') {
-        const cr = clBtn.getBoundingClientRect();
+        const cr = _onbGetRect(clBtn);
         if (cr.width > 0) leftSafe = Math.max(leftSafe, Math.ceil(cr.right) + 8);
       }
       el.style.left = leftSafe + 'px';
@@ -845,10 +904,10 @@
 
   // M646 [红队·减法]: Consolidated 4 endgame milestone toasts & timers (M509/M512/M515/M518) into 1 table-driven timer + unified slot
   const _endgameMilestones = [
-    { key: 'stage3', test: (st) => Number(st.stage || 1) >= 3, text: '🔥 踏入第 3 阶段 · 优先补齐套装与防御词条抗高压！', border: 'rgba(251,146,60,0.62)', color: '#fed7aa' },
-    { key: 'surv10m', test: (st) => Number(st.time || 0) >= 600, text: '🏁 存活满 10 分钟 · 步入终局冲刺，拉满超武与防御冲破关底！', border: 'rgba(250,204,21,0.65)', color: '#fef08a' },
-    { key: 'stage4', test: (st) => Number(st.stage || 1) >= 4, text: '🔥 进入第4阶段：终局高压弹幕来袭，留好冲刺躲Boss红圈！', border: 'rgba(244,114,182,0.68)', color: '#fbcfe8' },
-    { key: 'surv15m', test: (st) => Number(st.time || 0) >= 900, text: '⏱ 存活满 15 分钟！最后 5 分钟决战冲刺，稳住走位拿下通关！', border: 'rgba(56,189,248,0.68)', color: '#bae6fd' },
+    { key: 'stage3', test: (st) => Number(st.stage || 1) >= 3, text: '🔥 踏入第 3 阶段 · 优先补齐套装与防御词条抗高压！', textEn: '🔥 Stage 3 · Stack set bonuses & defense for high pressure!', border: 'rgba(251,146,60,0.62)', color: '#fed7aa' },
+    { key: 'surv10m', test: (st) => Number(st.time || 0) >= 600, text: '🏁 存活满 10 分钟 · 步入终局冲刺，拉满超武与防御冲破关底！', textEn: '🏁 10m Survived · Endgame push — max fusions & defense!', border: 'rgba(250,204,21,0.65)', color: '#fef08a' },
+    { key: 'stage4', test: (st) => Number(st.stage || 1) >= 4, text: '🔥 进入第4阶段：终局高压弹幕来袭，留好冲刺躲Boss红圈！', textEn: '🔥 Stage 4 · Endgame bullet hell — save Dash for Boss rings!', border: 'rgba(244,114,182,0.68)', color: '#fbcfe8' },
+    { key: 'surv15m', test: (st) => Number(st.time || 0) >= 900, text: '⏱ 存活满 15 分钟！最后 5 分钟决战冲刺，稳住走位拿下通关！', textEn: '⏱ 15m Survived! Final 5m sprint — hold your line to clear!', border: 'rgba(56,189,248,0.68)', color: '#bae6fd' },
   ];
   const _endgameShown = {};
   function showFirstStage3Tip() { return _showEndgameMilestone(_endgameMilestones[0]); }
@@ -865,18 +924,15 @@
         tip = document.createElement('div');
         tip.id = 'svOnbUnifiedToast';
         tip.setAttribute('data-readonly', 'true');
-        tip.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8459;padding:5px 12px;border-radius:999px;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(2,6,23,0.45);transition:opacity 0.2s ease;';
+        tip.style.cssText = 'position:fixed;top:64px;bottom:auto;height:auto;max-height:40px;left:50%;transform:translateX(-50%);z-index:8459;padding:5px 12px;border-radius:999px;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(2,6,23,0.45);transition:opacity 0.2s ease;';
         document.body.appendChild(tip);
       }
       tip.style.background = 'rgba(15,23,42,0.92)';
       tip.style.border = '1px solid ' + m.border;
       tip.style.color = m.color;
-      tip.textContent = m.text;
-      tip.style.display = 'block';
-      tip.style.opacity = '1';
+      const isEn = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en');
+      _showUnifiedTopToast(tip, isEn ? (m.textEn || m.text) : m.text, 64, 2200, true);
       _endgameShown[m.key] = true;
-      clearTimeout(window.__svEndgameTipTimer);
-      window.__svEndgameTipTimer = setTimeout(() => { try { if (tip) { tip.style.opacity = '0'; tip.style.display = 'none'; } } catch (_) {} }, 2200);
       return true;
     } catch (_) { return false; }
   }
@@ -908,7 +964,7 @@
           var tut = document.querySelector('#svTutBox, #svTutCard, #svTutorialCard, #tutorialCard, .sv-tut-card, .tutorial-card');
           if (tut) {
             var tcs = getComputedStyle(tut);
-            var tr = tut.getBoundingClientRect();
+            var tr = _onbGetRect(tut);
             if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && tr.height > 0 && tr.bottom > 100) {
               safeTop = Math.min(window.innerHeight - 130, Math.ceil(tr.bottom + 10));
             }
@@ -916,7 +972,9 @@
         } catch (_) {}
         el.style.setProperty('bottom', 'auto', 'important');
         el.style.setProperty('height', 'auto', 'important');
-        el.style.top = safeTop + 'px';
+        el.style.setProperty('bottom', 'auto', 'important');
+        el.style.setProperty('top', safeTop + 'px', 'important');
+        el.style.setProperty('height', 'auto', 'important');
         el.textContent = '★ 首次超武进化 · ' + (fusionName || '神器觉醒！');
         el.style.display = 'block';
         el.style.opacity = '1';
@@ -946,7 +1004,7 @@
           var tut = document.querySelector('#svTutBox, #svTutCard, #svTutorialCard, #tutorialCard, .sv-tut-card, .tutorial-card');
           if (tut) {
             var tcs = getComputedStyle(tut);
-            var tr = tut.getBoundingClientRect();
+            var tr = _onbGetRect(tut);
             if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && tr.height > 0 && tr.bottom > 80) {
               safeTop = Math.min(window.innerHeight - 120, Math.ceil(tr.bottom + 10));
             }
@@ -960,6 +1018,7 @@
         return true;
       } catch (_) { return false; }
     },
+    triggerMicroGoalLv2Flash: triggerMicroGoalLv2Flash,
     firstGrazeOverdriveTipReady: true,
     triggerFirstGrazeOverdriveTip: function () {
       try {
@@ -967,7 +1026,7 @@
         const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard, #svTutorialCard, #tutorialCard, .sv-tut-card, .tutorial-card');
         if (tut) {
           const tcs = getComputedStyle(tut);
-          const tr = tut.getBoundingClientRect();
+          const tr = _onbGetRect(tut);
           if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && Number(tcs.opacity || 1) > 0.05 && tr.height > 10) {
             return { shown: false, reason: 'tutorial_active', mutuallyExclusiveWithTutorial: true };
           }
@@ -985,20 +1044,14 @@
         try {
           if (window.innerWidth <= 520) {
             document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild, #svClarityBtn, #svBuildBtn').forEach(function (b) {
-              const r = b.getBoundingClientRect();
+              const r = _onbGetRect(b);
               if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
             });
           }
         } catch (_) {}
-        tip.style.top = safeTop + 'px';
-        tip.textContent = '⚡ 擦弹超载激活！贴近弹幕自动充能并触发增伤';
-        tip.style.display = 'block';
-        tip.style.opacity = '1';
-        const rectH = Math.round(tip.getBoundingClientRect().height || 34);
-        clearTimeout(window.__svFirstGrazeTipTimer);
-        window.__svFirstGrazeTipTimer = setTimeout(function () {
-          try { tip.style.opacity = '0'; setTimeout(function () { tip.style.display = 'none'; }, 220); } catch (_) {}
-        }, 1800);
+        const _isEnFg = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en');
+        const _fgTxt = _isEnFg ? '⚡ Graze Overdrive! Skim bullets to charge & boost DMG' : '⚡ 擦弹超载激活！贴近弹幕自动充能并触发增伤';
+        const rectH = _showUnifiedTopToast(tip, _fgTxt, safeTop, 1800, true);
         return { shown: true, heightPx: rectH, durationMs: 1800, safeTop: safeTop, mutuallyExclusiveWithTutorial: true };
       } catch (_) { return { shown: false, reason: 'error' }; }
     },
@@ -1012,7 +1065,7 @@
         const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard, #svTutorialCard, #tutorialCard, .sv-tut-card, .tutorial-card');
         if (tut) {
           const tcs = getComputedStyle(tut);
-          const tr = tut.getBoundingClientRect();
+          const tr = _onbGetRect(tut);
           if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && Number(tcs.opacity || 1) > 0.05 && tr.height > 10) {
             return { shown: false, reason: 'tutorial_active', mutuallyExclusiveWithTutorial: true };
           }
@@ -1031,22 +1084,17 @@
           if (window.innerWidth <= 520) {
             const hudBtns = _onbGetHudBtns();
             hudBtns.forEach(function (b) {
-              const r = b.getBoundingClientRect();
+              const r = _onbGetRect(b);
               if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) {
                 safeTop = Math.ceil(r.bottom + 8);
               }
             });
           }
         } catch (_) {}
-        el.style.top = safeTop + 'px';
-        el.textContent = '⚡ ' + String(weaponName || '主武器') + ' 已满级 · 立即点【★融合神器】解锁质变';
-        el.style.display = 'block';
-        el.style.opacity = '1';
-        const rectH = Math.round(el.getBoundingClientRect().height || 34);
-        clearTimeout(window.__svFirst90sFusionTimer);
-        window.__svFirst90sFusionTimer = setTimeout(function () {
-          try { el.style.opacity = '0'; setTimeout(function () { el.style.display = 'none'; }, 240); } catch (_) {}
-        }, 2800);
+        const _isEn90 = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en');
+        const _wDisp90 = (_isEn90 && window.__svI18n && typeof window.__svI18n.translateText === 'function') ? window.__svI18n.translateText(String(weaponName || 'Main Weapon')) : String(weaponName || (_isEn90 ? 'Main Weapon' : '主武器'));
+        const _fusTxt = _isEn90 ? ('⚡ ' + _wDisp90 + ' Maxed · Tap [★ Fusion] to Evolve!') : ('⚡ ' + _wDisp90 + ' 已满级 · 立即点【★融合神器】解锁质变');
+        const rectH = _showUnifiedTopToast(el, _fusTxt, safeTop, 2800, true);
         return { shown: true, heightPx: rectH, mutuallyExclusiveWithTutorial: true };
       } catch (_) { return { shown: false, reason: 'error' }; }
     },
@@ -1057,38 +1105,35 @@
         const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard');
         if (tut) {
           const tcs = getComputedStyle(tut);
-          const tr = tut.getBoundingClientRect();
+          const tr = _onbGetRect(tut);
           if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && Number(tcs.opacity || 1) > 0.05 && tr.height > 10) {
             return { shown: false, reason: 'tutorial_active', mutuallyExclusiveWithTutorial: true };
           }
         }
         window.__svFirstEliteGearTipShown = true;
-        let el = _obGetEl('svFirstEliteGearTip');
+        let el = _obGetEl('svOnbUnifiedToast');
         if (!el) {
           el = document.createElement('div');
-          el.id = 'svFirstEliteGearTip';
+          el.id = 'svOnbUnifiedToast';
           el.setAttribute('data-readonly', 'true');
-          el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);height:30px;max-height:34px;line-height:30px;padding:0 14px;border-radius:999px;pointer-events:none;z-index:33;background:linear-gradient(90deg,rgba(15,23,42,0.92),rgba(6,95,70,0.9));border:1px solid rgba(52,211,153,0.85);color:#d1fae5;font:700 11.5px/30px system-ui,sans-serif;white-space:nowrap;max-width:min(90vw,340px);overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity 0.18s ease;';
+          el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:58px;bottom:auto;height:auto;max-height:40px;line-height:1.35;padding:5px 14px;border-radius:999px;pointer-events:none;z-index:33;font:700 11.5px/1.35 system-ui,sans-serif;white-space:nowrap;max-width:min(90vw,340px);overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity 0.18s ease;';
           document.body.appendChild(el);
         }
         let safeTop = window.innerHeight < 480 ? 52 : 58;
         try {
           if (window.innerWidth <= 520) {
             _onbGetHudBtns().forEach(function (b) {
-              const r = b.getBoundingClientRect();
+              const r = _onbGetRect(b);
               if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
             });
           }
         } catch (_) {}
-        el.style.top = safeTop + 'px';
-        el.textContent = '🎁 首个精英击破！点顶部【配装】穿戴掉落装备';
-        el.style.display = 'block';
-        el.style.opacity = '1';
-        const hPx = Math.round(el.getBoundingClientRect().height || 30);
-        clearTimeout(window.__svFirstEliteGearTipTimer);
-        window.__svFirstEliteGearTipTimer = setTimeout(function () {
-          try { el.style.opacity = '0'; setTimeout(function () { el.style.display = 'none'; }, 200); } catch (_) {}
-        }, 1800);
+        el.style.background = 'linear-gradient(90deg,rgba(15,23,42,0.92),rgba(6,95,70,0.9))';
+        el.style.border = '1px solid rgba(52,211,153,0.85)';
+        el.style.color = '#d1fae5';
+        const isEn = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en');
+        const txt = isEn ? '🎁 First Elite Down! Tap [Gear] above to equip loot' : '🎁 首个精英击破！点顶部【配装】穿戴掉落装备';
+        const hPx = _showUnifiedTopToast(el, txt, safeTop, 1800, true);
         return { shown: true, durationMs: 1800, heightPx: hPx, mutuallyExclusiveWithTutorial: true };
       } catch (_) { return { shown: false, reason: 'error' }; }
     },
@@ -1099,38 +1144,35 @@
         const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard');
         if (tut) {
           const tcs = getComputedStyle(tut);
-          const tr = tut.getBoundingClientRect();
+          const tr = _onbGetRect(tut);
           if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && Number(tcs.opacity || 1) > 0.05 && tr.height > 10) {
             return { shown: false, reason: 'tutorial_active', mutuallyExclusiveWithTutorial: true };
           }
         }
         window.__svFirstDashDodgeShown = true;
-        let el = _obGetEl('svFirstDashDodgePill');
+        let el = _obGetEl('svOnbUnifiedToast');
         if (!el) {
           el = document.createElement('div');
-          el.id = 'svFirstDashDodgePill';
+          el.id = 'svOnbUnifiedToast';
           el.setAttribute('data-readonly', 'true');
-          el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);height:30px;max-height:34px;line-height:30px;padding:0 14px;border-radius:999px;pointer-events:none;z-index:33;background:linear-gradient(90deg,rgba(15,23,42,0.92),rgba(14,116,144,0.9));border:1px solid rgba(56,189,248,0.85);color:#e0f2fe;font:700 11.5px/30px system-ui,sans-serif;white-space:nowrap;max-width:min(90vw,340px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(14,165,233,0.32);opacity:0;transition:opacity 0.18s ease;';
+          el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:58px;bottom:auto;height:auto;max-height:40px;line-height:1.35;padding:5px 14px;border-radius:999px;pointer-events:none;z-index:33;font:700 11.5px/1.35 system-ui,sans-serif;white-space:nowrap;max-width:min(90vw,340px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(14,165,233,0.32);opacity:0;transition:opacity 0.18s ease;';
           document.body.appendChild(el);
         }
         let safeTop = window.innerHeight < 480 ? 52 : 58;
         try {
           if (window.innerWidth <= 520) {
             _onbGetHudBtns().forEach(function (b) {
-              const r = b.getBoundingClientRect();
+              const r = _onbGetRect(b);
               if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
             });
           }
         } catch (_) {}
-        el.style.top = safeTop + 'px';
-        el.textContent = '✨ 完美无敌闪避！冲刺可安全穿越高密弹幕';
-        el.style.display = 'block';
-        el.style.opacity = '1';
-        const hPx = Math.round(el.getBoundingClientRect().height || 30);
-        clearTimeout(window.__svFirstDashDodgeTimer);
-        window.__svFirstDashDodgeTimer = setTimeout(function () {
-          try { el.style.opacity = '0'; setTimeout(function () { el.style.display = 'none'; }, 200); } catch (_) {}
-        }, 1600);
+        el.style.background = 'linear-gradient(90deg,rgba(15,23,42,0.92),rgba(14,116,144,0.9))';
+        el.style.border = '1px solid rgba(56,189,248,0.85)';
+        el.style.color = '#e0f2fe';
+        const isEn = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en');
+        const txt = isEn ? '✨ Perfect Invuln Dodge! Dash cleanly through dense bullets' : '✨ 完美无敌闪避！冲刺可安全穿越高密弹幕';
+        const hPx = _showUnifiedTopToast(el, txt, safeTop, 1600, true);
         return { shown: true, durationMs: 1600, heightPx: hPx, mutuallyExclusiveWithTutorial: true };
       } catch (_) { return { shown: false, reason: 'error' }; }
     },
@@ -1180,7 +1222,7 @@
         const runId = Number(st.runId || st.startTime || 1);
         if (!forceTrigger && shownRuns[key] === runId) return { shown: false, reason: 'already_shown' };
         const tut = _obGetEl('tutCard');
-        const tutVis = tut && tut.getBoundingClientRect().height > 0 && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
+        const tutVis = tut && _onbGetRect(tut).height > 0 && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
         const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show, #buildOverlay.show');
         if (tutVis || hasOv) return { shown: false, suppressed: true };
         shownRuns[key] = runId;
@@ -1190,9 +1232,12 @@
           pill = document.createElement('div');
           pill.id = 'svOnbUnifiedToast';
           pill.setAttribute('data-readonly', 'true');
-          pill.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8459;padding:5px 12px;border-radius:999px;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(2,6,23,0.45);transition:opacity 0.2s ease;';
+          pill.style.cssText = 'position:fixed;top:64px;bottom:auto;height:auto;max-height:40px;left:50%;transform:translateX(-50%);z-index:8459;padding:5px 12px;border-radius:999px;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(2,6,23,0.45);transition:opacity 0.2s ease;';
           document.body.appendChild(pill);
         }
+        pill.style.setProperty('bottom', 'auto', 'important');
+        pill.style.setProperty('top', '64px', 'important');
+        pill.style.setProperty('height', 'auto', 'important');
         pill.style.background = bg;
         pill.style.border = '1px solid ' + border;
         pill.style.color = color;

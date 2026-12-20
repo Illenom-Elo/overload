@@ -168,22 +168,23 @@
           kills: Number(st.kills) || 0,
           autoIdle: Boolean(st.settings && (st.settings.lightAutoMove || st.ecoMode)),
         };
+        const _enMs = (window.__svLang === 'en' || document.documentElement.lang === 'en' || (function(){ try { return localStorage.getItem('survivor_lang_v1') === 'en'; } catch(_) { return false; } })());
         if (runSec >= 180 && !session.stepsSent.survive_3min) {
           session.survived3Min = true;
           emitStep('survive_3min', _msPayload);
-          if (!st.ecoMode) showMilestonePill('svMilestone3mPill', 'sv_3min_milestone_seen', 'background:rgba(12,34,28,0.92);border:1px solid rgba(110,243,197,0.75);color:#6ef3c5;', '🎉 前 3 分钟达成 · 轻点收起', 4500, '🎉 达成前 3 分钟生存里程碑！火力已逐步成型');
+          if (!st.ecoMode) showMilestonePill('svMilestone3mPill', 'sv_3min_milestone_seen', 'background:rgba(12,34,28,0.92);border:1px solid rgba(110,243,197,0.75);color:#6ef3c5;', _enMs ? '🎉 3m Survived · Tap to hide' : '🎉 前 3 分钟达成 · 轻点收起', 4500, _enMs ? '🎉 3-Min Milestone! Build coming online' : '🎉 达成前 3 分钟生存里程碑！火力已逐步成型');
         }
         if (runSec >= 300 && !session.stepsSent.survive_5min) {
           emitStep('survive_5min', _msPayload);
-          if (!st.ecoMode) showMilestonePill('svMilestone5mPill', 'sv_5min_milestone_seen', 'background:rgba(30,20,56,0.94);border:1px solid rgba(192,132,252,0.75);color:#e9d5ff;', '🔥 达成 5 分钟潮汐突破 · 轻点收起', 4500);
+          if (!st.ecoMode) showMilestonePill('svMilestone5mPill', 'sv_5min_milestone_seen', 'background:rgba(30,20,56,0.94);border:1px solid rgba(192,132,252,0.75);color:#e9d5ff;', _enMs ? '🔥 5m Surge Cleared · Tap to hide' : '🔥 达成 5 分钟潮汐突破 · 轻点收起', 4500);
         }
         if (runSec >= 600 && !session.stepsSent.survive_10min) {
           emitStep('survive_10min', _msPayload);
-          if (!st.ecoMode) showMilestonePill('svMilestone10mPill', 'sv_10min_milestone_seen', 'background:rgba(46,24,10,0.94);border:1px solid rgba(251,191,36,0.8);color:#fde68a;', '👑 达成 10 分钟持久战突破 · 轻点收起', 4500);
+          if (!st.ecoMode) showMilestonePill('svMilestone10mPill', 'sv_10min_milestone_seen', 'background:rgba(46,24,10,0.94);border:1px solid rgba(251,191,36,0.8);color:#fde68a;', _enMs ? '👑 10m Endurance Cleared · Tap to hide' : '👑 达成 10 分钟持久战突破 · 轻点收起', 4500);
         }
         if (runSec >= 1200 && !session.stepsSent.survive_20min) {
           emitStep('survive_20min', _msPayload);
-          if (!st.ecoMode) showMilestonePill('svMilestone20mPill', 'sv_20min_milestone_seen', 'background:rgba(42,16,38,0.95);border:1px solid rgba(250,204,21,0.9);color:#fef08a;box-shadow:0 4px 18px rgba(250,204,21,0.35);', '🏆 达成 20 分钟终局持久战 · 轻点收起', 5000);
+          if (!st.ecoMode) showMilestonePill('svMilestone20mPill', 'sv_20min_milestone_seen', 'background:rgba(42,16,38,0.95);border:1px solid rgba(250,204,21,0.9);color:#fef08a;box-shadow:0 4px 18px rgba(250,204,21,0.35);', _enMs ? '🏆 20m Endgame Reached · Tap to hide' : '🏆 达成 20 分钟终局持久战 · 轻点收起', 5000);
         }
       } else if ((st.mode === 'start' || st.mode === 'menu') && session.runStarted) {
         clearMilestonePills();
@@ -267,13 +268,20 @@
         if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(bar, anchor);
         else return;
       }
+      const _enCk = (window.__svLang === 'en' || document.documentElement.lang === 'en' || (function(){ try { return localStorage.getItem('survivor_lang_v1') === 'en'; } catch(_) { return false; } })());
       const mm = Math.floor(snap.time / 60);
       const ss = String(snap.time % 60).padStart(2, '0');
+      const titleTxt = _enCk
+        ? `🔄 Interrupted Run: Stage ${snap.stage} · ${mm}:${ss} · Lv.${snap.lv}`
+        : `🔄 上局中断进度：第 ${snap.stage} 关 · ${mm}:${ss} · Lv.${snap.lv}`;
+      const resumeLbl = _enCk ? 'Resume' : '一键续战';
+      const discardLbl = _enCk ? 'Discard' : '放弃';
+      // R426 [红队·门禁1]: Upgrade checkpoint action buttons to >=44x44px touch targets + EN i18n
       bar.innerHTML =
-        `<span>🔄 上局中断进度：第 ${snap.stage} 关 · ${mm}:${ss} · Lv.${snap.lv}</span>` +
-        `<span style="display:inline-flex;gap:6px;">` +
-        `<button type="button" id="svBtnResumeCkpt" style="min-height:32px;padding:4px 10px;border-radius:8px;border:none;background:linear-gradient(90deg,#facc15,#38bdf8);color:#061224;font:800 11.5px/1 system-ui,sans-serif;cursor:pointer;">一键续战</button>` +
-        `<button type="button" id="svBtnDiscardCkpt" style="min-height:32px;padding:4px 9px;border-radius:8px;border:1px solid rgba(148,163,184,0.45);background:transparent;color:#cbd5e1;font:600 11.5px/1 system-ui,sans-serif;cursor:pointer;">放弃</button>` +
+        `<span>${titleTxt}</span>` +
+        `<span style="display:inline-flex;gap:8px;align-items:center;">` +
+        `<button type="button" id="svBtnResumeCkpt" style="min-height:44px;min-width:44px;padding:6px 12px;border-radius:8px;border:none;background:linear-gradient(90deg,#facc15,#38bdf8);color:#061224;font:800 12px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;">${resumeLbl}</button>` +
+        `<button type="button" id="svBtnDiscardCkpt" style="min-height:44px;min-width:44px;padding:6px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.45);background:transparent;color:#cbd5e1;font:600 12px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;">${discardLbl}</button>` +
         `</span>`;
       const btnRes = bar.querySelector('#svBtnResumeCkpt');
       const btnDis = bar.querySelector('#svBtnDiscardCkpt');
@@ -292,7 +300,7 @@
                   st.time = Math.max(Number(st.time) || 0, s.time);
                   st.stage = Math.max(Number(st.stage) || 1, s.stage);
                   st.gold = (Number(st.gold) || 0) + s.gold;
-                  if (typeof showToast === 'function') showToast(`🔄 已恢复至第 ${s.stage} 关 (${mm}:${ss})`);
+                  if (typeof showToast === 'function') showToast(_enCk ? `🔄 Resumed Stage ${s.stage} (${mm}:${ss})` : `🔄 已恢复至第 ${s.stage} 关 (${mm}:${ss})`);
                 }
               } catch (_) {}
             }, 180);
@@ -305,6 +313,7 @@
 
   // M680 [红队·减法]: Merged duplicate 1500ms checkpoint/resume setInterval into primary 1000ms loop (-1 setInterval)
 
+  window.__svRefreshFunnelI18n = renderResumeBanner;
   window.__svFunnel = {
     milestonePillHudClearReady: true,
     milestone3MinToastReady: true,

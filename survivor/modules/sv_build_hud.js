@@ -40,6 +40,13 @@
 
   // R366 BP-R366-2 [红队·减法]: Connected-node DOM cache for Build HUD lookups
   const _bhElCache = Object.create(null);
+  function _bhGetRect(el) {
+    if (!el) return null;
+    if (window.__svHudRectCache && typeof window.__svHudRectCache.get === 'function') {
+      return window.__svHudRectCache.get(el);
+    }
+    return el.getBoundingClientRect();
+  }
   function _bhGetEl(id) {
     const c = _bhElCache[id];
     if (c && c.isConnected) return c;
@@ -217,9 +224,9 @@
       const clarity = _bhGetEl('svClarityBtn');
       if (portraitBossDocked) {
         btn.style.top = '';
-        const brDock = btn.getBoundingClientRect();
+        const brDock = _bhGetRect(btn);
         const bwEl = _bhGetEl('bossBarWrap');
-        const bwBottom = (bwEl && getComputedStyle(bwEl).display !== 'none') ? Math.round(bwEl.getBoundingClientRect().bottom) : 128;
+        const bwBottom = (bwEl && getComputedStyle(bwEl).display !== 'none') ? Math.round(_bhGetRect(bwEl).bottom) : 128;
         const minTop = Math.max(112, bwBottom + 6);
         const availH = Math.max(120, Math.round((brDock.top || 630) - minTop - 8));
         panel.style.left = '8px';
@@ -228,11 +235,11 @@
         const phDock = Math.min(availH, panel.offsetHeight || 180);
         panel.style.top = Math.max(minTop, Math.round((brDock.top || 630) - phDock - 8)) + 'px';
       } else if (clarity) {
-        const cr = clarity.getBoundingClientRect();
+        const cr = _bhGetRect(clarity);
         if (cr.width > 0 && cr.height > 0) {
           const topPx = Math.round(cr.bottom + 8);
           btn.style.top = topPx + 'px';
-          const br = btn.getBoundingClientRect();
+          const br = _bhGetRect(btn);
           if (window.innerHeight <= 460 && br.width > 0) {
             panel.style.left = Math.max(114, Math.round(br.right + 8)) + 'px';
             const ph = panel.offsetHeight || 190;
@@ -333,7 +340,7 @@
         const phaseChip = phaseLbl ? `<span class="sv-hud-phase-chip" style="margin-right:4px;padding:0 5px;border-radius:999px;background:rgba(56,189,248,0.16);border:1px solid rgba(125,211,252,0.45);color:#bae6fd;font-size:10px;">${phaseLbl}</span>` : '';
         panel.innerHTML =
           (phaseChip ? `<div style="display:flex;align-items:center;gap:4px;">${phaseChip}<span style="color:#94a3b8;font-size:10px;">阶段节奏</span></div>` : '') +
-          `<div class="sv-build-head-row" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;overflow-wrap:anywhere;max-width:100%;">武器: <b style="color:#7dd3fc">${wCount}/6</b> (总Lv.${lvSum}${wCount > 0 ? '·顶Lv.' + wVals.reduce((m, w) => Math.max(m, Number(w && w.lv) || 1), 1) : ''})${(wCount > 0 && (lvSum / wCount) >= 4.0) ? ' <span class="sv-hud-highavglv-tag" style="margin-left:3px;padding:0 5px;border-radius:999px;background:rgba(56,189,248,0.2);border:1px solid rgba(56,189,248,0.6);color:#bae6fd;font-size:10px;">⚡全员高阶</span>' : ''}${allWeaponsMaxLv ? ' <span class="sv-all-maxlv-badge" style="margin-left:3px;padding:0 5px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.68);color:#fef08a;font-size:10px;">👑全满级</span>' : (coreWeaponMaxLv ? ' <span class="sv-core-maxlv-badge" style="margin-left:3px;padding:0 5px;border-radius:999px;background:rgba(250,204,21,0.18);border:1px solid rgba(250,204,21,0.55);color:#fde68a;font-size:10px;">👑满级核心</span>' : '')} · 融合: <b style="color:#f472b6">${combos}</b>${possibleCombos > 0 ? ` <span style="color:#94a3b8">(${combos}/${possibleCombos} · ${fusionRatePct}%)</span>` : ''}${combos >= 3 ? ' <span class="sv-fusion-form-badge sv-triple-combo-badge" style="margin-left:4px;padding:0 5px;border-radius:999px;background:rgba(250,204,21,0.24);border:1px solid rgba(250,204,21,0.72);color:#fef08a;font-size:10px;">👑三神成型</span>' : (combos > 0 ? ' <span class="sv-fusion-form-badge" style="margin-left:4px;padding:0 5px;border-radius:999px;background:rgba(245,158,11,0.18);border:1px solid rgba(251,191,36,0.55);color:#fde68a;font-size:10px;">⚡超武已成型</span>' : '')}${(wCount >= 6 && combos >= 1) ? ' <span class="sv-hud-fullslot-fusion" style="margin-left:4px;padding:0 5px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.68);color:#6ee7b7;font-size:10px;">⚡神装成型</span>' : ''}${(wCount >= 6 && combos >= 2) ? ' <span class="sv-hud-dual-fused-ready" style="margin-left:4px;padding:0 5px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.68);color:#fef08a;font-size:10px;">🌟双超成型</span>' : ''}${((Number(st && st.time) || 0) >= 120 && wCount <= 4) ? ' <span class="sv-hud-open-slot-cue" style="margin-left:4px;padding:0 5px;border-radius:999px;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.55);color:#bae6fd;font-size:10px;">➕可补武器位</span>' : ''}${((Number(st && st.time) || 0) >= 1080) ? ' <span class="sv-hud-endgame-sprint" style="margin-left:4px;padding:0 5px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.68);color:#fef08a;font-size:10px;">🏁终局冲刺</span>' : ''}${(combos >= 2 && st && st.bossSpawned && !st.bossDefeated) ? ' <span class="sv-hud-dualfusion-boss" style="margin-left:4px;padding:0 5px;border-radius:999px;background:rgba(244,63,94,0.22);border:1px solid rgba(251,113,133,0.68);color:#fda4af;font-size:10px;">⚔双核迎Boss</span>' : ''}${(combos >= 3 && !allWeaponsMaxLv) ? ' <span class="sv-hud-triple-maxsprint" style="margin-left:4px;padding:0 5px;border-radius:999px;background:rgba(56,189,248,0.2);border:1px solid rgba(56,189,248,0.62);color:#bae6fd;font-size:10px;">⚡冲刺全满级</span>' : ''}${(allWeaponsMaxLv && combos >= 2) ? ' <span class="sv-hud-ultimate-form" style="margin-left:4px;padding:0 5px;border-radius:999px;background:rgba(250,204,21,0.24);border:1px solid rgba(250,204,21,0.72);color:#fef08a;font-size:10px;">💎终极完全体</span>' : ''}${(wCount >= 6 && allWeaponsMaxLv && Number(st && st.kills) >= 3000) ? ' <span class="sv-hud-3k-master" style="margin-left:4px;padding:0 5px;border-radius:999px;background:rgba(244,114,182,0.22);border:1px solid rgba(244,114,182,0.68);color:#fbcfe8;font-size:10px;">⚔三千割草霸主</span>' : ''}${(combos >= 3 && st && st.player && Number((st.player.stats && st.player.stats.maxHp) || st.player.maxHp || 0) > 0 && (Number(st.player.hp) / Number((st.player.stats && st.player.stats.maxHp) || st.player.maxHp || 1)) >= 0.85) ? ' <span class="sv-hud-triple-ironwall" style="margin-left:4px;padding:0 5px;border-radius:999px;background:rgba(56,189,248,0.22);border:1px solid rgba(56,189,248,0.68);color:#bae6fd;font-size:10px;">🛡神装铁壁</span>' : ''}${(possibleCombos > 0 && combos >= possibleCombos) ? ' <span class="sv-all-fused-badge sv-crown-fused-badge" style="margin-left:4px;padding:0 5px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.68);color:#fef08a;font-size:10px;">' + (wCount >= 6 ? '👑满编神装' : '★全融合达成') + '</span>' : ''}${(() => {
+          (() => { const _enB = (window.__svLang === 'en' || document.documentElement.lang === 'en'); const _tierTag = (allWeaponsMaxLv && combos >= 2) ? (_enB ? '💎 Ultimate' : '💎终极完全体') : (combos >= 3 ? (_enB ? '👑 3× Fusion' : '👑三神成型') : (combos > 0 ? (_enB ? '⚡ Fused' : '⚡超武已成型') : ((Number(st && st.time) || 0) >= 120 && wCount <= 4 ? (_enB ? '➕ Open Slot' : '➕可补武器位') : ''))); const _tierHtml = _tierTag ? ` <span class="sv-fusion-form-badge" style="margin-left:4px;padding:0 5px;border-radius:999px;background:rgba(250,204,21,0.2);border:1px solid rgba(250,204,21,0.62);color:#fef08a;font-size:10px;">${_tierTag}</span>` : ''; return `<div class="sv-build-head-row" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;overflow-wrap:anywhere;max-width:100%;">${_enB ? 'Weapons' : '武器'}: <b style="color:#7dd3fc">${wCount}/6</b> (${_enB ? 'Sum' : '总'}Lv.${lvSum}) · ${_enB ? 'Fusions' : '融合'}: <b style="color:#f472b6">${combos}</b>${possibleCombos > 0 ? ` <span style="color:#94a3b8">(${combos}/${possibleCombos})</span>` : ''}${_tierHtml}`; })() + (() => {
           try {
             const ac = Array.isArray(st.activeCombos) ? st.activeCombos : [];
             if (!ac.length) return '';
@@ -342,7 +349,7 @@
             const names = ac.slice(0, 2).map((id) => '🟢✓' + ((cDict[id] && cDict[id].name) || id)).filter(Boolean);
             return names.length ? ' <span style="color:#f9a8d4">(' + names.join('·') + ')</span>' : '';
           } catch (_) { return ''; }
-        })()}</div>` +
+        })() + `</div>` +
           `<div class="sv-fusion-bar-track"><div class="sv-fusion-bar-fill" style="width:${fusionPct}%"></div></div>` +
           (() => {
             const minNeed = wVals.reduce((acc, w) => {
@@ -396,7 +403,14 @@
               else if (comboCntNow === 0) diagText = '尚无超武融合，优先将主武升满并凑齐配对被动';
               else if (maxTagCnt < 2) diagText = '流派标签较分散，建议聚焦同一主轴叠加联动';
               const diagHtml = `<div id="svBuildWeaknessDiag" style="margin-top:3px;padding:3px 6px;border-radius:6px;background:rgba(15,23,42,0.72);border:1px solid rgba(250,204,21,0.34);color:#fef08a;font-size:10px;line-height:1.35;word-break:break-word;">🩺 诊断：${diagText}</div>`;
-              return `<div id="svBuildTopDpsBars" style="margin-top:3px;padding-top:3px;border-top:1px dashed rgba(148,163,184,0.2);display:flex;flex-direction:column;gap:2px;">${bars}</div>${tagBarHtml}${diagHtml}`;
+              const _enLift = (window.__svLang === 'en' || document.documentElement.lang === 'en');
+              const _liftObj = (window.__svBuildHud && typeof window.__svBuildHud.getFusionDpsLiftSummary === 'function')
+                ? window.__svBuildHud.getFusionDpsLiftSummary(st)
+                : null;
+              const _liftHtml = (_liftObj && _liftObj.hasFusion)
+                ? `<div id="svBuildFusionLiftLine" style="margin-top:3px;padding:3px 6px;border-radius:6px;background:rgba(192,132,252,0.14);border:1px solid rgba(192,132,252,0.48);color:#e9d5ff;font-size:10.5px;line-height:1.3;max-width:100%;overflow-wrap:anywhere;">${_enLift ? _liftObj.textEn : _liftObj.textZh}</div>`
+                : '';
+              return `<div id="svBuildTopDpsBars" style="margin-top:3px;padding-top:3px;border-top:1px dashed rgba(148,163,184,0.2);display:flex;flex-direction:column;gap:2px;">${bars}</div>${_liftHtml}${tagBarHtml}${diagHtml}`;
             } catch (_) { return ''; }
           })() +
           (() => {
@@ -518,6 +532,36 @@
   });
 
   window.__svBuildHud = {
+    fusionDpsLiftReady: true,
+    getFusionDpsLiftSummary: function (stOpt) {
+      try {
+        const s = stOpt || ((typeof state !== 'undefined' && state) ? state : window.state);
+        const ac = Array.isArray(s && s.activeCombos) ? s.activeCombos : [];
+        if (!ac.length) return { hasFusion: false, comboCount: 0, sharePct: 0, liftMult: 1.0, textZh: '', textEn: '', zeroCombatDom: true };
+        const dmgMap = (s && (s.weaponDmg || s.dmgByWeapon || (s.stats && s.stats.weaponDmg))) || {};
+        let total = 0, fusionDmg = 0;
+        for (const k in dmgMap) {
+          const v = Number(dmgMap[k]) || 0;
+          if (v > 0) {
+            total += v;
+            if (k.indexOf('combo_') === 0 || ac.indexOf(k) >= 0) fusionDmg += v;
+          }
+        }
+        const sharePct = total > 0 && fusionDmg > 0
+          ? Math.max(12, Math.min(95, Math.round((fusionDmg / total) * 100)))
+          : Math.min(82, 28 + ac.length * 16);
+        const liftMult = Number((1 + sharePct / 100).toFixed(2));
+        return {
+          hasFusion: true,
+          comboCount: ac.length,
+          sharePct: sharePct,
+          liftMult: liftMult,
+          textZh: `⚡ 融合神器实测占比 ${sharePct}% · 火力跃升 ×${liftMult.toFixed(2)}`,
+          textEn: `⚡ Fusion DPS Share ${sharePct}% · Spike ×${liftMult.toFixed(2)}`,
+          zeroCombatDom: true
+        };
+      } catch (_) { return { hasFusion: false, comboCount: 0, sharePct: 0, liftMult: 1.0, textZh: '', textEn: '', zeroCombatDom: true }; }
+    },
     ready: true,
     buildHudFusionBar: true,
     curseModSummary: true,

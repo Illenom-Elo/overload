@@ -181,12 +181,12 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   #hudLifeInvuln, #hudLifeRevive { font-size: 9px !important; padding: 1px 5px !important; opacity: 0.88; }
   /* 移动端战斗提示精简：单条轻量居中于小地图与冲刺键之间，绝不遮挡小地图与武器栏 */
   #toastBox {
-    top: auto !important; bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
-    left: 74px !important; right: 72px !important; transform: none !important;
+    top: auto !important; bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 12px !important; right: 12px !important; transform: none !important;
     max-width: none !important; width: auto !important; gap: 2px; align-items: center;
   }
-  #toastBox .toast { font-size: 9.5px !important; padding: 2px 7px !important; max-width: 100% !important; opacity: 0.82 !important; }
-  #toastBox.mob-modal-open { left: 10px !important; right: 10px !important; bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important; }
+  #toastBox .toast { font-size: 10px !important; padding: 3px 9px !important; max-width: 100% !important; opacity: 0.90 !important; }
+  body:has(.overlay.show, #lootModal.show, #ecoOverlay.show) #toastBox.mob-modal-open { left: 10px !important; right: 10px !important; bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important; }
   .mobile-actions { flex-direction: column; align-items: flex-end; gap: 3px; }
   .pb-stat-grid { grid-template-columns: 1fr !important; }
 }
@@ -248,14 +248,6 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
 .lv-synergy-item { font-size: 11px; line-height: 1.42; color: #9fb8dc; padding: 2px 4px; border-radius: 4px; }
 .lv-synergy-item.active { color: #d4ffe8; background: rgba(110,243,197,0.08); }
 .lv-synergy-item.planned { background: rgba(255,142,198,0.07); }
-#n1GuideBanner { position: fixed; left: 50%; transform: translateX(-50%); top: 108px; z-index: 15; display: none; align-items: center; gap: 10px; max-width: min(640px, 92vw); padding: 8px 12px; border-radius: 12px; background: linear-gradient(135deg, rgba(12,24,44,0.92), rgba(18,32,58,0.90)); border: 1px solid rgba(110,243,197,0.52); box-shadow: 0 8px 24px rgba(0,0,0,0.42); backdrop-filter: blur(8px); pointer-events: auto; }
-#n1GuideBanner .g-step { font-size: 10px; font-weight: 800; color: #0b1628; background: #6ef3c5; padding: 2px 7px; border-radius: 99px; white-space: nowrap; flex-shrink: 0; }
-#n1GuideBanner .g-body { font-size: 12px; color: #e6f2ff; line-height: 1.4; min-width: 0; }
-#n1GuideBanner .g-body b { color: #ffd56b; }
-#n1GuideBanner .g-acts { display: flex; gap: 6px; flex-shrink: 0; }
-#n1GuideBanner .g-btn { font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(125,211,252,0.4); background: rgba(125,211,252,0.14); color: #d8f2ff; cursor: pointer; white-space: nowrap; }
-#n1GuideBanner .g-btn.skip { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #9ab0cc; }
-@media (max-width: 780px) { #n1GuideBanner { top: 132px; padding: 6px 9px; gap: 7px; flex-wrap: wrap; } #n1GuideBanner .g-body { font-size: 11px; } }
 .tag-amber { background: rgba(var(--amber-rgb),0.16); color: var(--amber); border-color: rgba(var(--amber-rgb),0.4); }
 .tag-pink { background: rgba(var(--pink-rgb),0.16); color: #ff7ab6; border-color: rgba(var(--pink-rgb),0.4); }
 .tag-green { background: rgba(var(--green-rgb),0.14); color: var(--green); border-color: rgba(var(--green-rgb),0.35); }
@@ -990,6 +982,7 @@ body.ui-compact .combo-prev-full{display:none !important;}
   </div>
 </div>
 
+<style id="sv-r410-loot-touch">#lootModal .btn,#lootModal .pill-opt{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;max-width:100%;}#lootModal .panel{max-width:min(96vw,680px);overflow-x:hidden;box-sizing:border-box;}@media(max-width:560px){#lootModal .grid-2{grid-template-columns:1fr!important;}#lootModal .panel{padding:12px!important;}}</style>
 <!-- Loot Comparison Modal -->
 <div id="lootModal">
   <div class="panel panel-sm">
@@ -1002,7 +995,7 @@ body.ui-compact .combo-prev-full{display:none !important;}
     </div>
     <div id="lootCompareBody" class="grid-2"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap;">
-      <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);">
+      <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);flex-wrap:wrap;max-width:100%;">
         <span>自动分解:</span>
         <button class="pill-opt auto-salv-btn" data-mode="off">关</button>
         <button class="pill-opt auto-salv-btn" data-mode="all">全部分解</button>
@@ -14445,7 +14438,7 @@ function updateSpawner(dt) {
     }
     state.lastPerimeterTide = { zone: cz.id, name: cz.name, x: cx, y: cy, t: state.time };
     const _enTide = Boolean((window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en') || (typeof localStorage !== 'undefined' && localStorage.getItem('overload_lang') === 'en'));
-    toast(_enTide ? `⚠ [${cz.nameEn || cz.name}] High-threat long-range elite wave (${tideCnt})!` : `⚠ 【${cz.name}】爆发高危超远程精英潮（${tideCnt}只）！`, '#ff5c8a');
+    toast(_enTide ? `⚠ ${cz.nameEn || cz.name}: Elite Wave ×${tideCnt}` : `⚠ ${cz.name}：高危精英潮 ×${tideCnt}`, '#ff5c8a');
   }
   if (_sq.length > 0) {
     let _budget = state._lowPerf ? 2 : 3;
@@ -16789,7 +16782,7 @@ function render() {
         }
         lbl = e._nbLblCache;
       } else {
-        lbl = e._affixLabel || (e._affixLabel = (e.isChallenge ? `★${e.name}` : `★${e.affixes.length ? e.affixes.map(a => GAME_DATA.ELITE_AFFIXES[a].name).join('·') : '精英'}`));
+        lbl = e._affixLabel || (e._affixLabel = (e.isChallenge ? `★${e.name}` : `★${e.affixes.length ? e.affixes.map(a => GAME_DATA.ELITE_AFFIXES[a].name).join('·') : '精英'}`)); if (window.__svFormatEliteAffix) lbl = window.__svFormatEliteAffix(lbl);
       }
       if (lbl) {
         if (state.enemies.length <= 24 || e.isNeutralZoneBoss) {
@@ -18928,6 +18921,7 @@ function updateHUD() {
   _hudWidth('xpW', D.xpFill, _isMaxLv ? 100 : clamp(p.xp / Math.max(1, p.xpNext) * 100, 0, 100));
   if (D.xpWrap && _hudVal.xpMax !== _isMaxLv) { _hudVal.xpMax = _isMaxLv; D.xpWrap.classList.toggle('maxed', _isMaxLv); if (D.xpTxt) D.xpTxt.textContent = _isMaxLv ? 'MAX' : ''; }
   if (!window.__svUpdateHud) window.__svUpdateHud = updateHUD;
+  if (!window.updateHud) window.updateHud = updateHUD;
   const _isEnHud = !!(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en');
   if (window.__svHudForceRefresh) { window.__svHudForceRefresh = false; Object.keys(_hudVal).forEach(k => delete _hudVal[k]); }
   const fmtHud = n => fmtNum(n);
@@ -18943,7 +18937,7 @@ function updateHUD() {
   _hudText('stgT', D.stageTxt, _isEnHud ? (eTier > 0 ? `Stage ${state.stage} · Endless E${eTier}` : `Stage ${state.stage}`) : (eTier > 0 ? `第 ${state.stage} 关 · 无尽E${eTier}` : `第 ${state.stage} 关`));
   const _diffRaw = getDiff().name.split(' ')[0];
   _hudText('diffT', D.diffBadge, _isEnHud && window.__svI18n && window.__svI18n.translateText ? window.__svI18n.translateText(_diffRaw) : _diffRaw);
-  _hudText('waveT', D.waveTxt, _isEnHud ? (state.bossDefeated ? 'Boss Cleared' : (state.bossSpawned ? 'BOSS FIGHT' : `Progress ${Math.min(100, Math.floor(state.stageProgress / state.stageGoal * 100))}%`)) : (state.bossDefeated ? 'Boss已清除' : (state.bossSpawned ? 'BOSS战' : `进度 ${Math.min(100, Math.floor(state.stageProgress / state.stageGoal * 100))}%`)));
+  const _ocPct = Number(state.marketContractEliteBonus || 0) > 0 ? Math.round(state.marketContractEliteBonus * 100) : 0; const _ocTag = _ocPct > 0 ? (_isEnHud ? ` · ⚡+${_ocPct}%` : ` · ⚡契约+${_ocPct}%`) : ''; _hudText('waveT', D.waveTxt, (_isEnHud ? (state.bossDefeated ? 'Boss Cleared' : (state.bossSpawned ? 'BOSS FIGHT' : `Progress ${Math.min(100, Math.floor(state.stageProgress / state.stageGoal * 100))}%`)) : (state.bossDefeated ? 'Boss已清除' : (state.bossSpawned ? 'BOSS战' : `进度 ${Math.min(100, Math.floor(state.stageProgress / state.stageGoal * 100))}%`))) + _ocTag);
   _hudText('killT', D.killTxt, _isEnHud ? `Kills ${fmtNum(state.kills)}` : `击杀 ${fmtNum(state.kills)}`);
   if (D.hudFps) {
     const _fpsNow = performance.now();
@@ -18994,10 +18988,10 @@ function updateHUD() {
   if (hudBoss) {
     const _bShow = hudBoss;
     if (_hudVal.bAct !== 1) { _hudVal.bAct = 1; D.bWrap?.classList.add('active'); }
-    _hudText('bName', D.bossName, _bShow.name);
+    _hudText('bName', D.bossName, (_isEnHud && window.__svI18n && window.__svI18n.translateDynamicText) ? window.__svI18n.translateDynamicText(_bShow.name) : _bShow.name);
     if (D.bossTimer) {
       if (_bShow.isNeutralZoneBoss) {
-        const wTag = `⚔ ${_bShow.weaponTag || '区域武器'}`;
+        const wTag = `⚔ ${_bShow.weaponTag || (_isEnHud ? 'Zone Weapon' : '区域武器')}`;
         if (_hudVal.bSec !== wTag) {
           _hudVal.bSec = wTag;
           D.bossTimer.textContent = wTag;
@@ -19009,7 +19003,7 @@ function updateHUD() {
           _hudVal.bSec = remSec;
           const mm = String(Math.floor(remSec / 60)).padStart(2, '0');
           const ss = String(remSec % 60).padStart(2, '0');
-          D.bossTimer.textContent = remSec <= 60 ? `⏱ ${mm}:${ss} · 狂暴` : `⏱ ${mm}:${ss}`;
+          D.bossTimer.textContent = remSec <= 60 ? `⏱ ${mm}:${ss} · ${_isEnHud ? 'Enrage' : '狂暴'}` : `⏱ ${mm}:${ss}`;
           _hudCls('bTCls', D.bossTimer, 'boss-timer' + (remSec <= 15 ? ' crit' : (remSec <= 60 ? ' warn' : '')));
         }
       }
@@ -19981,7 +19975,7 @@ function startGame(isResuming = false, opts = {}) {
   }
   if (state.rafId) cancelAnimationFrame(state.rafId);
   state.mode = 'play';
-  state.time = 0; state.stageStartTime = 0; state.stage = 1; state.stageProgress = 0; state.stageGoal = 520;
+  state.time = 0; state.stageStartTime = 0; state.stage = 1; state.stageProgress = 0; state.stageGoal = 520; state.marketContractEliteBonus = 0; state.marketContractsSigned = 0;
   if (!isResuming) {
     Telemetry.newRun();
     Telemetry.send('run_start', { diff: state.selectedDiffId, startWeapon: state.selectedStartWeapon, metaTotalLv: Object.values(state.meta.lv || {}).reduce((a, b) => a + (Number(b) || 0), 0), bannedWeapons: state.settings.bannedWeapons || [], bannedPassives: state.settings.bannedPassives || [], bannedRelics: state.settings.bannedRelics || [] });
@@ -21185,6 +21179,7 @@ function prepareNextStageMarketHooks() {
   const nextSt = state.stage + 1;
   state.nextWaveTrait = (nextSt >= 3 && nextSt % 2 === 1) ? pick(GAME_DATA.WAVE_TRAITS) : null;
   state.marketContractEliteBonus = 0;
+  window.__svHudForceRefresh = true;
   if (state.market) state.market.contractSigned = false;
   if (state.player && state.player.stats && state.player.stats.uniques.has('u_alch_chip')) {
     const st = pick(['fp', 'ag', 'en']);
@@ -21897,11 +21892,11 @@ function renderMarket() {
       if (state.market.contractSigned) return { ok: false, reason: 'already_signed' };
       const _en = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en');
       state.market.contractSigned = true;
-      state.marketContractEliteBonus = 0.15;
+      state.marketContractEliteBonus = 0.15; state.marketContractsSigned = (state.marketContractsSigned || 0) + 1;
       recalcStageMods();
       refreshMarketItems(true, false, true);
       if (typeof playSfx === 'function') playSfx('buy');
-      toast(_en ? '⚡ Overclock Contract signed: +15% next-stage elites, fusion piece surfaced!' : '⚡ 已签超载定向契约：下关精英密度 +15%，首栏已定向刷出准融合拼图！', '#fb7185');
+      toast(_en ? '⚡ Contract Active: +15% Elites · Fusion Piece Ready' : '⚡ 超载契约生效：下关精英+15%，首栏刷融合件', '#fb7185');
       return { ok: true, eliteMult: state.stageMods.eliteMult, firstItem: state.market.skills && state.market.skills[0] ? state.market.skills[0].id : null };
     };
     window.__svSignOverclockContract = _signContract;
@@ -26368,27 +26363,27 @@ document.getElementById('btnOpenArchive')?.addEventListener('click', openArchive
 document.getElementById('btnPauseArchive')?.addEventListener('click', openArchiveModal);
 document.getElementById('btnCloseArchive')?.addEventListener('click', () => { document.getElementById('archiveOverlay').classList.remove('show'); });
 </script>
-<script src="./modules/sv_feedback.js?v=r405"></script>
-<script src="./modules/sv_qa_hook.js?v=r405"></script>
-<script src="./modules/sv_onboarding.js?v=r405"></script>
-<script src="./modules/sv_copy_guard.js?v=r405"></script>
-<script src="./modules/sv_readability.js?v=r405"></script>
-<script src="./modules/sv_gear_ux.js?v=r405"></script>
-<script src="./modules/sv_spatial_hash.js?v=r405"></script>
-<script src="./modules/sv_autoidle_pro.js?v=r405"></script>
-  <script src="./modules/sv_graze_overdrive.js?v=r405"></script>
-  <script src="./modules/sv_funnel_telemetry.js?v=r405"></script>
-  <script src="./modules/sv_synergy_hint.js?v=r405"></script>
-  <script src="./modules/sv_combat_vfx.js?v=r405"></script>
-  <script src="./modules/sv_build_hud.js?v=r405"></script>
-  <script src="./modules/sv_postrun_recap.js?v=r405"></script>
-  <script src="./modules/sv_audio_feedback.js?v=r405"></script>
-  <script src="./modules/sv_combat_feel.js?v=r405"></script>
-  <script src="./modules/sv_boss_xp_opt.js?v=r405"></script>
-  <script src="./modules/sv_starter_builds.js?v=r405"></script>
-  <script src="./modules/sv_damage_text_opt.js?v=r405"></script>
-  <script src="./modules/sv_levelup_keys.js?v=r405"></script>
-  <script src="./modules/sv_boss_pacing.js?v=r405"></script>
-  <script src="./modules/sv_i18n.js?v=r405"></script>
+<script src="./modules/sv_feedback.js?v=r428"></script>
+<script src="./modules/sv_qa_hook.js?v=r428"></script>
+<script src="./modules/sv_onboarding.js?v=r428"></script>
+<script src="./modules/sv_copy_guard.js?v=r428"></script>
+<script src="./modules/sv_readability.js?v=r428"></script>
+<script src="./modules/sv_gear_ux.js?v=r428"></script>
+<script src="./modules/sv_spatial_hash.js?v=r428"></script>
+<script src="./modules/sv_autoidle_pro.js?v=r428"></script>
+  <script src="./modules/sv_graze_overdrive.js?v=r428"></script>
+  <script src="./modules/sv_funnel_telemetry.js?v=r428"></script>
+  <script src="./modules/sv_synergy_hint.js?v=r428"></script>
+  <script src="./modules/sv_combat_vfx.js?v=r428"></script>
+  <script src="./modules/sv_build_hud.js?v=r428"></script>
+  <script src="./modules/sv_postrun_recap.js?v=r428"></script>
+  <script src="./modules/sv_audio_feedback.js?v=r428"></script>
+  <script src="./modules/sv_combat_feel.js?v=r428"></script>
+  <script src="./modules/sv_boss_xp_opt.js?v=r428"></script>
+  <script src="./modules/sv_starter_builds.js?v=r428"></script>
+  <script src="./modules/sv_damage_text_opt.js?v=r428"></script>
+  <script src="./modules/sv_levelup_keys.js?v=r428"></script>
+  <script src="./modules/sv_boss_pacing.js?v=r428"></script>
+  <script src="./modules/sv_i18n.js?v=r428"></script>
 </body>
 </html>

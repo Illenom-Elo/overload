@@ -11,7 +11,7 @@
     if (enProp && !/[\u4e00-\u9fff]/.test(enProp)) return enProp;
     if (window.__svI18n && typeof window.__svI18n.translateText === 'function' && zhName) {
       const tr = window.__svI18n.translateText(String(zhName));
-      if (tr && !/[\u4e00-\u9fff]/.test(tr)) return tr;
+      if (tr && !/[\u4e00-\u9fff]/.test(tr) && tr.indexOf('Combat Upgrade') === -1) return tr;
     }
     return fallback || 'Artifact';
   }
@@ -574,32 +574,49 @@
       const sp = ov.querySelector('#svSlotSummaryPill');
       if (sp) {
         sp.setAttribute('data-evo-ready-count', String(readyCount || 0));
-        if (freeSlots === 1 && annotated > 0 && !sp.textContent.includes('最后1槽留给融合')) {
-          sp.textContent += ' · ⚡最后1槽留给融合';
-        }
-        if ((annotated >= 3 || prioCount >= 3) && !sp.textContent.includes('全优金池')) {
-          sp.textContent += ' · 🌟全优金池';
-        } else if ((annotated >= 2 || prioCount >= 2) && !sp.textContent.includes('双高优任选') && !sp.textContent.includes('全优金池')) {
-          sp.textContent += ' · ✨双高优任选';
-        }
-        if (ownedIds.size >= 6 && cards.length > 0 && ownedUpgradeCardCount === cards.length && !sp.textContent.includes('全员直升')) {
-          sp.textContent += ' · ⬆全员直升';
-        }
-        if (ownedIds.size < 6 && weaponCardCount > ownedUpgradeCardCount && !sp.textContent.includes('可扩编')) {
-          sp.textContent += ' · ✨可扩编';
-        }
-        if (ownedIds.size < 6 && (prioCount >= 2 || annotated >= 2) && !sp.textContent.includes('双核机遇')) {
-          sp.textContent += ' · ✦双核机遇';
-        }
-        if (ownedIds.size >= 6 && maxSprintCount >= 2 && !sp.textContent.includes('双线冲刺')) {
-          sp.textContent += ' · 🔥双线冲刺';
-        }
-        if (instantFuseCount >= 2 && !sp.textContent.includes('双神齐发')) {
-          sp.textContent += ' · ⚡双神齐发';
-        }
-        const activeCombosLen = Array.isArray(st.activeCombos) ? st.activeCombos.length : 0;
-        if (activeCombosLen >= 3 && (readyCount > 0 || maxSprintCount > 0) && !sp.textContent.includes('神装锦上添花')) {
-          sp.textContent += ' · 👑神装锦上添花';
+        sp.style.maxWidth = '100%';
+        sp.style.overflowWrap = 'anywhere';
+        const _enSp = _isEn();
+        // R425 BP-R425-1 [蓝队·增值]: Closest Core Fusion Countdown inside existing #svSlotSummaryPill (0 new persistent combat DOM)
+        try {
+          const _pwMap = (st && st.player && st.player.weapons) || {};
+          const _actSet = new Set(Array.isArray(st.activeCombos) ? st.activeCombos : []);
+          let _bestCd = null;
+          for (let ci = 0; ci < combos.length; ci++) {
+            const cb = combos[ci];
+            if (!cb || _actSet.has(cb.id) || !Array.isArray(cb.req) || cb.req.length < 2) continue;
+            const [a, b] = cb.req;
+            const hasA = ownedIds.has(a), hasB = ownedIds.has(b);
+            if (!hasA && !hasB) continue;
+            const lvA = hasA ? Math.max(1, Number((_pwMap[a] && _pwMap[a].lv) || 1)) : 0;
+            const lvB = hasB ? Math.max(1, Number((_pwMap[b] && _pwMap[b].lv) || 1)) : 0;
+            const lvGap = Math.max(0, 8 - lvA) + Math.max(0, 8 - lvB);
+            const bothOwned = hasA && hasB;
+            if (!_bestCd || (bothOwned && !_bestCd.bothOwned) || (bothOwned === _bestCd.bothOwned && lvGap < _bestCd.lvGap)) {
+              _bestCd = { id: cb.id, name: cb.name, nameEn: _enName(cb.name, cb.nameEn, 'Fusion'), lvGap: lvGap, bothOwned: bothOwned };
+            }
+          }
+          if (_bestCd) {
+            sp.setAttribute('data-fusion-lv-gap', String(_bestCd.lvGap));
+            const _cdTxt = _bestCd.lvGap === 0
+              ? (_enSp ? ` · ⚡ ${_bestCd.nameEn} Ready!` : ` · ⚡${_bestCd.name}可融合`)
+              : (_enSp ? ` · ⚡ ${_bestCd.lvGap} Lv to ${_bestCd.nameEn}` : ` · ⚡距${_bestCd.name}仅差${_bestCd.lvGap}级`);
+            if (!sp.textContent.includes(_cdTxt.trim())) sp.textContent += _cdTxt;
+          }
+        } catch (_) {}
+        // R425 [红队·减法]: Consolidated 9 sprawling ZH-only suffixes into 1 concise bilingual priority tag
+        if (freeSlots === 1 && annotated > 0) {
+          const _t1 = _enSp ? ' · ⚡Save Last Slot' : ' · ⚡最后1槽留给融合';
+          if (!sp.textContent.includes(_t1.trim())) sp.textContent += _t1;
+        } else if (instantFuseCount >= 2) {
+          const _t2 = _enSp ? ' · ⚡Twin Fusion' : ' · ⚡双神齐发';
+          if (!sp.textContent.includes(_t2.trim())) sp.textContent += _t2;
+        } else if (annotated >= 3 || prioCount >= 3) {
+          const _t3 = _enSp ? ' · 🌟Gold Pool' : ' · 🌟全优金池';
+          if (!sp.textContent.includes(_t3.trim())) sp.textContent += _t3;
+        } else if (annotated >= 2 || prioCount >= 2) {
+          const _t4 = _enSp ? ' · ✨Dual Prio' : ' · ✨双高优任选';
+          if (!sp.textContent.includes(_t4.trim())) sp.textContent += _t4;
         }
         // M488-C2: Read-only Relic count micro-badge in level-up summary pill (never mutates vaultGears)
         try {
@@ -679,7 +696,7 @@
     try {
       const choiceCards = document.querySelectorAll('#lvChoices > button, #lvChoices > div, #lvChoices .card, #lvChoices .choice');
       choiceCards.forEach((card) => {
-        if (!card || card.querySelector('.sv-role-pill')) return;
+        if (!card || card.querySelector('.sv-role-pill, .sv-dps-dir-pill')) return;
         const txt = (card.innerText || card.textContent || '');
         if (!txt.trim()) return;
         const _enR = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en');
@@ -854,6 +871,43 @@
     synergyOneLvEvoSprintTagReady: true,
     synergyPureBuffRoundTagReady: true, slotSummaryWrapCleanReady: true, evoPassiveHintGuardReady: true, slotSummaryFusedCountReady: true, upgradeMatchBadgeReady: true, tacticalRolePillReady: true, fusionRecipeProgressBadgeReady: true, buildGapRecommendPillReady: true, buildCompletionProgressReady: true, dpsDirectionAndPreMaxGoldReady: true, slotChipSpacingCleanReady: true, evoGapBadgeReady: true, upgradeTagCountBadgeReady: true, upgradeCornerRoleBadgeReady: true, cornerBadgeNoCollisionReady: true, synergyInlineRouteProgressReady: true, passiveWeaponTagFitBadgeReady: true, lv4MaxFusionGoldBadgeReady: true, marketCoreFitBadgeReady: true, passiveFusionCompleteBadgeReady: true, fullSlotFusionSprintBadgeReady: true, levelupFusionGapBadgeReady: true, levelupSetPieceBadgeReady: true, marketMobileTouchGuardReady: true, overMobileTouchGuardReady: true, auxModalMobileTouchGuardReady: true, remainingModalTouchGuardReady: true, levelupRelicCountBadgeReady: true, levelupEssenceCountBadgeReady: true, levelupActiveSetBadgeReady: true, levelupCritRateBadgeReady: true, levelupDefenseBadgeReady: true, levelupMoveSpeedBadgeReady: true, annotateMarket: annotateMarketCards,
     levelCardOneAwayFusionReady: true,
+    fusionCountdownPillReady: true,
+    getClosestFusionCountdown: function (stOpt) {
+      try {
+        const st = stOpt || ((typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state);
+        const gd = (typeof GAME_DATA !== 'undefined' && GAME_DATA) || window.GAME_DATA;
+        if (!st || !st.player || !gd || !Array.isArray(gd.COMBO_SKILLS)) return null;
+        const pw = st.player.weapons || {};
+        const owned = new Set(Object.keys(pw));
+        const act = new Set(Array.isArray(st.activeCombos) ? st.activeCombos : []);
+        let best = null;
+        for (let i = 0; i < gd.COMBO_SKILLS.length; i++) {
+          const cb = gd.COMBO_SKILLS[i];
+          if (!cb || act.has(cb.id) || !Array.isArray(cb.req) || cb.req.length < 2) continue;
+          const [a, b] = cb.req;
+          const hasA = owned.has(a), hasB = owned.has(b);
+          if (!hasA && !hasB) continue;
+          const lvA = hasA ? Math.max(1, Number((pw[a] && pw[a].lv) || 1)) : 0;
+          const lvB = hasB ? Math.max(1, Number((pw[b] && pw[b].lv) || 1)) : 0;
+          const lvGap = Math.max(0, 8 - lvA) + Math.max(0, 8 - lvB);
+          const bothOwned = hasA && hasB;
+          if (!best || (bothOwned && !best.bothOwned) || (bothOwned === best.bothOwned && lvGap < best.lvGap)) {
+            const enLbl = _enName(cb.name, cb.nameEn, 'Fusion');
+            best = {
+              id: cb.id,
+              name: cb.name,
+              nameEn: enLbl,
+              lvGap: lvGap,
+              bothOwned: bothOwned,
+              textZh: lvGap === 0 ? `⚡${cb.name}可融合` : `⚡距${cb.name}仅差${lvGap}级`,
+              textEn: lvGap === 0 ? `⚡ ${enLbl} Ready!` : `⚡ ${lvGap} Lv to ${enLbl}`,
+              zeroCombatDom: true
+            };
+          }
+        }
+        return best;
+      } catch (_) { return null; }
+    },
     rt275StrictFusionCardMatchReady: true,
     annotateOneAwayFusionCards: function (ownedIds) {
       try {
@@ -1260,6 +1314,46 @@
         window.SurvivorModules.synergyHint.annotateNewWeaponSlotBadge();
       }
     });
+    // R410 [蓝队·增值]: Lv.4+ 1-step fusion preview helper (zero persistent combat DOM, full EN/ZH parity)
+    window.SurvivorModules.synergyHint.getLv4FusionPreview = function (stOverride) {
+      try {
+        const st = stOverride || getState();
+        const gd = getGameData();
+        if (!st || !st.player || !gd || !gd.COMBO_SKILLS || !gd.WEAPONS) return { items: [], count: 0, zeroDom: true };
+        const rawW = st.player.weapons || {};
+        const owned = {};
+        if (Array.isArray(rawW)) {
+          rawW.forEach(function (w) { if (w && w.id) owned[w.id] = Number(w.lv) || 1; });
+        } else if (typeof rawW === 'object') {
+          Object.keys(rawW).forEach(function (k) {
+            const w = rawW[k];
+            if (w) owned[k] = typeof w === 'number' ? w : (Number(w.lv) || 1);
+          });
+        }
+        const activeSet = new Set(Array.isArray(st.activeCombos) ? st.activeCombos : []);
+        const isEn = _isEn();
+        const items = [];
+        Object.values(gd.COMBO_SKILLS).forEach(function (c) {
+          if (!c || !c.id || activeSet.has(c.id)) return;
+          const req = Array.isArray(c.weapons) ? c.weapons : (Array.isArray(c.req) ? c.req : []);
+          if (req.length < 2) return;
+          const have = req.filter(function (id) { return (owned[id] || 0) > 0; });
+          const miss = req.filter(function (id) { return !(owned[id] > 0); });
+          if (have.length === req.length - 1 && miss.length === 1 && have.some(function (id) { return (owned[id] || 0) >= 4; })) {
+            const partner = gd.WEAPONS[miss[0]];
+            const pName = partner ? _enName(partner.name) : miss[0];
+            const cName = _enName(c.name || c.id, c.nameEn, String(c.id || 'Artifact').replace(/^combo_/, '').replace(/_/g, ' ').replace(/\b\w/g, function (m) { return m.toUpperCase(); }));
+            items.push({
+              comboId: c.id,
+              partnerId: miss[0],
+              label: isEn ? ('⚡ 1-Step Fusion: +' + pName + ' → ' + cName) : ('⚡ 差1步融合：+' + (partner ? partner.name : miss[0]) + ' → ' + (c.name || c.id))
+            });
+          }
+        });
+        return { items: items, count: items.length, lang: isEn ? 'en' : 'zh', zeroDom: true };
+      } catch (_) { return { items: [], count: 0, zeroDom: true }; }
+    };
+    if (window.__svSynergyHint) window.__svSynergyHint.getLv4FusionPreview = window.SurvivorModules.synergyHint.getLv4FusionPreview;
   } catch (_) {}
 
 })();

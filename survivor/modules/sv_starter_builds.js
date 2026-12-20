@@ -28,11 +28,18 @@
   if (typeof window === 'undefined' || window.__SV_STARTER_BUILDS_INIT__) return;
   window.__SV_STARTER_BUILDS_INIT__ = true;
   function _readMetaSafeSb() { try { return JSON.parse(localStorage.getItem('survivor_meta_v2') || '{}') || {}; } catch (_) { return {}; } }
+  function _sbIsEn() {
+    try {
+      if (window.__svLang === 'en' || document.documentElement.lang === 'en') return true;
+      if (localStorage.getItem('survivor_lang_v1') === 'en') return true;
+    } catch (_) {}
+    return false;
+  }
 
   const PRESETS = [
-    { id: 'rail', label: '⚡ 磁轨雷暴', tip: '脉冲主炮 + 连锁电弧', shortTip: '脉冲+电弧', target: '磁轨雷暴', keywords: ['脉冲主炮', '连锁电弧'] },
-    { id: 'blade', label: '🔥 熔火蜂刃', tip: '环绕光刃 + 追踪蜂群', shortTip: '光刃+蜂群', target: '熔火蜂刃', keywords: ['环绕光刃', '追踪蜂群'] },
-    { id: 'frost', label: '❄ 极寒碎冰', tip: '极寒冻光束 + 极寒冰核', shortTip: '冻束+冰核', target: '极寒碎冰', keywords: ['极寒冻光束', '极寒冰核'] },
+    { id: 'rail', label: '⚡ 磁轨雷暴', labelEn: '⚡ Rail Storm', tip: '脉冲主炮 + 连锁电弧', tipEn: 'Pulse Cannon + Chain Arc', shortTip: '脉冲+电弧', target: '磁轨雷暴', targetEn: 'Rail Storm', keywords: ['脉冲主炮', '连锁电弧', 'Pulse Cannon', 'Pulse Repeater', 'Chain Arc', 'Rail'] },
+    { id: 'blade', label: '🔥 熔火蜂刃', labelEn: '🔥 Molten Swarm', tip: '环绕光刃 + 追踪蜂群', tipEn: 'Orbit Blades + Homing Swarm', shortTip: '光刃+蜂群', target: '熔火蜂刃', targetEn: 'Molten Swarm', keywords: ['环绕光刃', '追踪蜂群', 'Orbit', 'Blade', 'Swarm', 'Plasma'] },
+    { id: 'frost', label: '❄ 极寒碎冰', labelEn: '❄ Cryo Shatter', tip: '极寒冻光束 + 极寒冰核', tipEn: 'Cryo Beam + Frost Core', shortTip: '冻束+冰核', target: '极寒碎冰', targetEn: 'Cryo Shatter', keywords: ['极寒冻光束', '极寒冰核', 'Cryo', 'Frost', 'Ice'] },
   ];
 
   let activePreset = null;
@@ -176,9 +183,12 @@
   function findRerollButton() {
     const startOverlay = _sbGetEl('startOverlay');
     if (!startOverlay) return null;
+    const direct = _sbGetEl('btnRerollWeapons');
+    if (direct) return direct;
     const btns = startOverlay.querySelectorAll('button');
     for (let i = 0; i < btns.length; i++) {
-      if ((btns[i].textContent || '').includes('换一批')) return btns[i];
+      const t = (btns[i].textContent || '').trim();
+      if (t.includes('换一批') || /reroll|refresh/i.test(t)) return btns[i];
     }
     return null;
   }
@@ -191,14 +201,16 @@
       c.classList.remove('sv-starter-match');
       const oldEvoTag = c.querySelector('.sv-starter-evo-target'); if (oldEvoTag) oldEvoTag.remove();
       const txt = c.innerText || c.textContent || '';
-      const hit = preset.keywords.find((kw) => txt.includes(kw));
+      const txtLow = txt.toLowerCase();
+      const en = _sbIsEn();
+      const hit = preset.keywords.find((kw) => txt.includes(kw) || txtLow.includes(kw.toLowerCase()));
       if (hit) {
         c.classList.add('sv-starter-match');
         if (preset && preset.target) {
           const evoTag = document.createElement('span');
           evoTag.className = 'sv-starter-evo-target';
           evoTag.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(250,204,21,0.18);border:1px solid rgba(250,204,21,0.55);color:#fef08a;font:700 10px/1.25 system-ui,sans-serif;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
-          evoTag.textContent = '→ ' + preset.target;
+          evoTag.textContent = '→ ' + (en ? (preset.targetEn || preset.target) : preset.target);
           const hd = c.querySelector('.card-title, h4, b, strong') || c.firstElementChild;
           if (hd) hd.appendChild(evoTag);
         }
@@ -209,6 +221,7 @@
       }
     });
 
+    const en = _sbIsEn();
     if (firstMatch) {
       if (shouldClickMatch && typeof firstMatch.click === 'function') {
         firstMatch.click();
@@ -219,13 +232,14 @@
       if (hintEl) {
         hintEl.style.color = '#6ef3c5';
         const stOvM = _sbGetEl('startOverlay'); if (stOvM) stOvM.setAttribute('data-matched-weapons', String(matchedNames.length));
-        hintEl.textContent = `已命中「${matchedNames.join(' / ')}」· 目标合【${preset.target}】`;
+        const tgt = en ? (preset.targetEn || preset.target) : preset.target;
+        hintEl.textContent = en ? `Matched "${matchedNames.join(' / ')}" · Target [${tgt}]` : `已命中「${matchedNames.join(' / ')}」· 目标合【${tgt}】`;
       }
       return 1;
     } else {
       if (hintEl) {
         hintEl.style.color = '#fcd34d';
-        hintEl.textContent = '本轮未刷出，可点「换一批武器」刷新';
+        hintEl.textContent = en ? 'Not in this roll — tap Reroll Weapons' : '本轮未刷出，可点「换一批武器」刷新';
       }
       const rerollBtn = findRerollButton();
       if (rerollBtn && shouldClickMatch) {
@@ -243,7 +257,7 @@
     const stOvCnt = _sbGetEl('startOverlay'); if (stOvCnt) stOvCnt.setAttribute('data-preset-count', String(PRESETS.length));
     const strip = document.createElement('div');
     strip.id = 'svStarterStrip';
-    strip.innerHTML = '<span id="svStarterLabel" style="white-space:nowrap;flex-shrink:0;">热门融合流派：</span>';
+    strip.innerHTML = '<span id="svStarterLabel" style="white-space:nowrap;flex-shrink:0;">' + (_sbIsEn() ? 'Top Fusions:' : '热门融合流派：') + '</span>';
 
     const hintEl = document.createElement('span');
     hintEl.id = 'svStarterHint';
@@ -252,12 +266,16 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'sv-starter-pill';
-      btn.title = `${preset.label}（${preset.tip}）`;
+      const en0 = _sbIsEn();
+      const lbl0 = en0 ? (preset.labelEn || preset.label) : preset.label;
+      const tip0 = en0 ? (preset.tipEn || preset.tip) : preset.tip;
+      btn.title = en0 ? `${lbl0} (${tip0})` : `${lbl0}（${tip0}）`;
       const lblSpan = document.createElement('span');
       lblSpan.className = 'sv-pill-txt';
-      lblSpan.textContent = ((window.innerWidth <= 520 || (window.innerWidth <= 920 && window.innerHeight <= 480)) && preset.shortTip)
-        ? `${preset.label} · ${preset.shortTip}`
-        : `${preset.label}（${preset.tip}）`;
+      // R426 [红队·减法]: Compact portrait shows concise archetype label only (combo pair in tooltip)
+      lblSpan.textContent = (window.innerWidth <= 520 || (window.innerWidth <= 920 && window.innerHeight <= 480))
+        ? lbl0
+        : (en0 ? `${lbl0} (${tip0})` : `${lbl0}（${tip0}）`);
       btn.appendChild(lblSpan);
       btn.dataset.presetId = preset.id;
       btn.setAttribute('data-starter-id', preset.id);
@@ -293,7 +311,8 @@
     turboBtn.className = 'sv-starter-pill';
     turboBtn.style.cssText = 'border-color:rgba(250,204,21,0.55);color:#fef08a;flex-shrink:0;';
     function syncTurboUi() {
-      turboBtn.textContent = turboEnabled ? '⚡ 10分极速:开' : '⏱ 10分极速:关';
+      const enT = _sbIsEn();
+      turboBtn.textContent = enT ? (turboEnabled ? '⚡ 10m Turbo: ON' : '⏱ 10m Turbo: OFF') : (turboEnabled ? '⚡ 10分极速:开' : '⏱ 10分极速:关');
       turboBtn.classList.toggle('active', turboEnabled);
       turboBtn.setAttribute('aria-pressed', turboEnabled ? 'true' : 'false');
       try {
@@ -335,7 +354,7 @@
     const arrowBtn = document.createElement('button');
     arrowBtn.type = 'button';
     arrowBtn.id = 'svStarterScrollArrow';
-    arrowBtn.setAttribute('aria-label', '向右滑动查看更多流派');
+    arrowBtn.setAttribute('aria-label', _sbIsEn() ? 'Scroll right for more builds' : '向右滑动查看更多流派');
     arrowBtn.textContent = '›';
     arrowBtn.addEventListener('click', function () {
       strip.scrollBy({ left: 140, behavior: 'smooth' });
@@ -344,11 +363,15 @@
     grid.parentNode.insertBefore(wrap, grid);
     function syncPillTextWidth() {
       const compact = window.innerWidth <= 520 || (window.innerWidth <= 920 && window.innerHeight <= 480);
+      const enP = _sbIsEn();
       strip.querySelectorAll('.sv-starter-pill').forEach((pill) => {
         const pr = PRESETS.find((x) => x.id === pill.dataset.presetId);
         const span = pill.querySelector('.sv-pill-txt');
         if (pr && span) {
-          span.textContent = compact && pr.shortTip ? `${pr.label} · ${pr.shortTip}` : `${pr.label}（${pr.tip}）`;
+          const lbl = enP ? (pr.labelEn || pr.label) : pr.label;
+          const tip = enP ? (pr.tipEn || pr.tip) : pr.tip;
+          pill.title = enP ? `${lbl} (${tip})` : `${lbl}（${tip}）`;
+          span.textContent = compact ? lbl : (enP ? `${lbl} (${tip})` : `${lbl}（${tip}）`);
         }
       });
     }
@@ -375,8 +398,11 @@
           if (typeof match.click === 'function') match.click();
           if (hintEl) {
             hintEl.style.color = '#6ef3c5';
-            const prefix = prefSrc === 'rec' ? '🧭 已预选推荐主力「' : (prefSrc === 'starter' ? '⚡ 已切换新手稳过主力「' : '⚡ 已沿用上局主力「');
-            hintEl.textContent = prefix + pref + '」';
+            const enR = _sbIsEn();
+            const prefix = enR
+              ? (prefSrc === 'rec' ? '🧭 Preselected "' : (prefSrc === 'starter' ? '⚡ Starter pick "' : '⚡ Kept last main "'))
+              : (prefSrc === 'rec' ? '🧭 已预选推荐主力「' : (prefSrc === 'starter' ? '⚡ 已切换新手稳过主力「' : '⚡ 已沿用上局主力「'));
+            hintEl.textContent = prefix + pref + (enR ? '"' : '」');
           }
           sessionStorage.removeItem('sv_replay_weapon_pref');
           sessionStorage.removeItem('sv_replay_weapon_pref_src');
@@ -392,10 +418,13 @@
         const selTxt = selCard ? (selCard.innerText || selCard.textContent || '') : '';
         const allTxt = cards.map((c) => c.innerText || c.textContent || '').join('\n');
         let poolHits = 0;
+        const enM = _sbIsEn();
+        const selLow = selTxt.toLowerCase();
+        const allLow = allTxt.toLowerCase();
         strip.querySelectorAll('.sv-starter-pill').forEach((pill) => {
           const pr = PRESETS.find((x) => x.id === pill.dataset.presetId);
-          const hit = Boolean(pr && selTxt && pr.keywords.some((kw) => selTxt.includes(kw)));
-          const inPool = Boolean(pr && allTxt && pr.keywords.some((kw) => allTxt.includes(kw)));
+          const hit = Boolean(pr && selTxt && pr.keywords.some((kw) => selTxt.includes(kw) || selLow.includes(kw.toLowerCase())));
+          const inPool = Boolean(pr && allTxt && pr.keywords.some((kw) => allTxt.includes(kw) || allLow.includes(kw.toLowerCase())));
           if (inPool) poolHits++;
           pill.classList.toggle('matched', hit);
           pill.classList.toggle('in-pool', inPool);
@@ -408,20 +437,28 @@
             dot.remove();
           }
           let alignedTag = pill.querySelector('.sv-starter-core-aligned');
-          if (hit && inPool && !alignedTag) {
-            alignedTag = document.createElement('span');
-            alignedTag.className = 'sv-starter-core-aligned';
-            alignedTag.style.cssText = 'margin-left:4px;padding:0 4px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.65);color:#fef08a;font-size:10px;white-space:nowrap;';
-            alignedTag.textContent = '★即刻成核';
-            pill.appendChild(alignedTag);
-          } else if ((!hit || !inPool) && alignedTag) {
+          if (hit && inPool) {
+            if (!alignedTag) {
+              alignedTag = document.createElement('span');
+              alignedTag.className = 'sv-starter-core-aligned';
+              alignedTag.style.cssText = 'margin-left:4px;padding:0 4px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.65);color:#fef08a;font-size:10px;white-space:nowrap;';
+              pill.appendChild(alignedTag);
+            }
+            alignedTag.textContent = enM ? '★Core' : '★即刻成核';
+          } else if (alignedTag) {
             alignedTag.remove();
           }
         });
         const lbl = strip.querySelector('#svStarterLabel');
         let isVetStarter = false;
         const rm = _readMetaSafeSb(); isVetStarter = Boolean((Array.isArray(rm.vaultGears) && rm.vaultGears.length > 0) || (Number(rm.runs) || 0) >= 3);
-        if (lbl) lbl.textContent = poolHits >= 3 ? `热门融合流派(${poolHits}/${PRESETS.length}·👑全流派天胡)：` : (poolHits >= 2 ? `热门融合流派(${poolHits}/${PRESETS.length}·${isVetStarter ? '⚔老兵双线开荒' : '✨新手直抄'})：` : (poolHits > 0 ? `热门融合流派(${poolHits}/${PRESETS.length}${!isVetStarter ? '·✨新手直抄' : ''})：` : '热门融合流派：'));
+        if (lbl) {
+          if (enM) {
+            lbl.textContent = poolHits >= 3 ? `Top Fusions (${poolHits}/${PRESETS.length} · 👑 All Ready):` : (poolHits >= 2 ? `Top Fusions (${poolHits}/${PRESETS.length} · ${isVetStarter ? '⚔ Dual Line' : '✨ Starter Pick'}):` : (poolHits > 0 ? `Top Fusions (${poolHits}/${PRESETS.length}):` : 'Top Fusions:'));
+          } else {
+            lbl.textContent = poolHits >= 3 ? `热门融合流派(${poolHits}/${PRESETS.length}·👑全流派天胡)：` : (poolHits >= 2 ? `热门融合流派(${poolHits}/${PRESETS.length}·${isVetStarter ? '⚔老兵双线开荒' : '✨新手直抄'})：` : (poolHits > 0 ? `热门融合流派(${poolHits}/${PRESETS.length}${!isVetStarter ? '·✨新手直抄' : ''})：` : '热门融合流派：'));
+          }
+        }
       } catch (_) {}
     }
     grid.addEventListener('click', function () { setTimeout(syncMatchedPresetPills, 20); });
@@ -429,6 +466,17 @@
     setTimeout(syncMatchedPresetPills, 40);
     setTimeout(function () { if (window.__svStarterBuilds && window.__svStarterBuilds.applyRecommendedArchetypeHighlight) window.__svStarterBuilds.applyRecommendedArchetypeHighlight(); if (window.__svStarterBuilds && window.__svStarterBuilds.renderCareerMilestoneBar) window.__svStarterBuilds.renderCareerMilestoneBar(); }, 80);
     // M702 [红队·减法]: Route #startWeaponGrid watch through shared window.__svObserveDom (-1 MO)
+    window.__svRefreshStarterBuildsI18n = function () {
+      try {
+        syncPillTextWidth();
+        syncTurboUi();
+        arrowBtn.setAttribute('aria-label', _sbIsEn() ? 'Scroll right for more builds' : '向右滑动查看更多流派');
+        syncMatchedPresetPills();
+        if (activePreset) applyPreset(activePreset, grid, hintEl, false);
+        else if (hintEl && _sbIsEn() && /[\u4e00-\u9fff]/.test(hintEl.textContent || '')) hintEl.textContent = '';
+        if (window.__svStarterBuilds && window.__svStarterBuilds.renderCareerMilestoneBar) window.__svStarterBuilds.renderCareerMilestoneBar();
+      } catch (_) {}
+    };
     if (typeof window.__svObserveDom === 'function') {
       window.__svObserveDom(grid, { childList: true }, function () {
         if (!applyReplayPref() && activePreset) applyPreset(activePreset, grid, hintEl, false);
@@ -465,7 +513,9 @@
           bar.style.cssText = 'display:inline-flex;align-items:center;gap:6px;max-height:26px;padding:2px 8px;border-radius:999px;background:rgba(15,23,42,0.72);border:1px solid rgba(147,197,253,0.4);color:#cbd5e1;font:600 10.5px/1.2 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;box-sizing:border-box;';
           host.appendChild(bar);
         }
-        bar.textContent = '🏅 生涯进度 ' + runs + '/' + nextGoal + ' 局（再战 ' + remain + ' 局解锁新里程碑 · ' + pct + '%）';
+        bar.textContent = _sbIsEn()
+          ? ('🏅 Career ' + runs + '/' + nextGoal + ' runs (' + remain + ' to milestone · ' + pct + '%)')
+          : ('🏅 生涯进度 ' + runs + '/' + nextGoal + ' 局（再战 ' + remain + ' 局解锁新里程碑 · ' + pct + '%）');
         bar.dataset.readOnly = '1';
         return { rendered: true, readOnly: true, runs: runs, nextGoal: nextGoal, remain: remain };
       } catch (_) { return { rendered: false, readOnly: true }; }

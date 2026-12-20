@@ -157,11 +157,19 @@
       '#svFeedbackCancel{background:#1e2545;color:#cbd5e1;}' +
       '#svFeedbackSend{background:#38bdf8;border-color:#7dd3fc;color:#081226;font-weight:700;}');
 
+    function _fbIsEn() {
+      try {
+        if (window.__svLang === 'en' || document.documentElement.lang === 'en') return true;
+        if (localStorage.getItem('survivor_lang_v1') === 'en') return true;
+      } catch (_) {}
+      return false;
+    }
+
     const btn = document.createElement('button');
     btn.id = 'svFeedbackBtn';
     btn.type = 'button';
-    btn.setAttribute('aria-label', '弹幕模式反馈与建议');
-    btn.textContent = '💬 反馈';
+    btn.setAttribute('aria-label', _fbIsEn() ? 'Survivor Feedback & Suggestions' : '弹幕模式反馈与建议');
+    btn.textContent = _fbIsEn() ? '💬 Feedback' : '💬 反馈';
 
     const modal = document.createElement('div');
     modal.id = 'svFeedbackModal';
@@ -232,7 +240,30 @@
       modal.classList.remove('open');
     }
 
+    function _applyFeedbackI18n() {
+      const en = _fbIsEn();
+      btn.setAttribute('aria-label', en ? 'Survivor Feedback & Suggestions' : '弹幕模式反馈与建议');
+      btn.textContent = en ? '💬 Feedback' : '💬 反馈';
+      const h3 = modal.querySelector('h3');
+      if (h3) h3.textContent = en ? 'Feedback & Suggestions (Survivor)' : '反馈与建议（弹幕生存）';
+      const catLabels = en
+        ? ['Game Feel', 'Readability', 'Lag / Bug', 'Guide & Copy']
+        : ['手感与爽感', '画面看不清', '卡顿与Bug', '新手与文案'];
+      for (let ci = 0; ci < _catBtns.length && ci < catLabels.length; ci++) {
+        _catBtns[ci].textContent = catLabels[ci];
+      }
+      txt.setAttribute('placeholder', en
+        ? 'Share bugs, lag moments, or weapon/balance ideas (no login needed; viewport & run context attached automatically)'
+        : '说说你遇到的问题、卡顿场景或想要的武器/改动（无需登录，自动附带当前视口与局内环境）');
+      const cancelB = modal.querySelector('#svFeedbackCancel');
+      if (cancelB) cancelB.textContent = en ? 'Cancel' : '取消';
+      sendBtn.textContent = en ? 'Submit' : '提交反馈';
+    }
+    _applyFeedbackI18n();
+    window.__svRefreshFeedbackI18n = _applyFeedbackI18n;
+
     btn.addEventListener('click', function () {
+      _applyFeedbackI18n();
       statusEl.textContent = '';
       modal.classList.add('open');
       setTimeout(function () { try { txt.focus(); } catch (_) {} }, 30);
@@ -250,14 +281,15 @@
 
     sendBtn.addEventListener('click', function () {
       const msg = (txt.value || '').trim();
+      const enS = _fbIsEn();
       if (msg.length < 2) {
         statusEl.style.color = '#ff6b98';
-        statusEl.textContent = '请至少输入 2 个字再提交。';
+        statusEl.textContent = enS ? 'Please enter at least 2 characters.' : '请至少输入 2 个字再提交。';
         return;
       }
       sendBtn.disabled = true;
       statusEl.style.color = '#7dd3fc';
-      statusEl.textContent = '正在提交...';
+      statusEl.textContent = enS ? 'Submitting...' : '正在提交...';
       const ctx = safeSurvivorContext();
       postFeedback({
         kind: 'player_feedback',
@@ -277,11 +309,13 @@
         if (res && res.ok) {
           txt.value = '';
           statusEl.style.color = '#6ef3c5';
-          statusEl.textContent = res.localSkipped ? '本地预览模式已模拟提交成功。' : '已收到你的反馈，感谢支持！';
+          statusEl.textContent = res.localSkipped
+            ? (enS ? 'Local preview: simulated submission succeeded.' : '本地预览模式已模拟提交成功。')
+            : (enS ? 'Feedback received — thank you!' : '已收到你的反馈，感谢支持！');
           setTimeout(closeModal, 900);
         } else {
           statusEl.style.color = '#ff6b98';
-          statusEl.textContent = '提交失败或过于频繁，请稍后再试。';
+          statusEl.textContent = enS ? 'Submit failed or rate-limited. Please try again later.' : '提交失败或过于频繁，请稍后再试。';
         }
       });
     });

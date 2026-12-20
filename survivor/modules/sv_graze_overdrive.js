@@ -5,6 +5,12 @@
  * magnetic vacuum + cooldown haste burst with shield_pulse_ring.webp VFX.
  */
 (function () {
+  // R424 [红队·减法] BP-R424-2: Delegate HUD rect reads to shared resize/visibility-invalidated window.__svHudRectCache
+  function _grzGetRect(el) {
+    if (!el) return null;
+    if (window.__svHudRectCache && typeof window.__svHudRectCache.get === 'function') return window.__svHudRectCache.get(el);
+    return el.getBoundingClientRect();
+  }
   'use strict';
   // R369 BP-R369-4 [红队·减法]: Connected-node DOM cache for graze overdrive hot-path lookups
   const _goElCache = Object.create(null);
@@ -39,6 +45,7 @@
   let pulseFx = 0;
   let grazeSidePulseStart = 0;
   let grazeChainCount = 0;
+  const EMPTY_ARR = [];
   let bestGrazeChain = 0;
   let lastGrazeChainTs = 0;
   let lastGrazeHp = -1;
@@ -197,7 +204,8 @@
 
   const pill = document.createElement('div');
   pill.id = 'svGrazePill';
-  pill.innerHTML = '<span id="svGrazeTxt">⚡ 擦弹 0%</span><span id="svGrazeBar"><span id="svGrazeFill"></span></span>';
+  const _isEnInit = Boolean((window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en') || window.__svLang === 'en' || (document.documentElement && document.documentElement.lang === 'en'));
+  pill.innerHTML = '<span id="svGrazeTxt">' + (_isEnInit ? '⚡ Graze 0%' : '⚡ 擦弹 0%') + '</span><span id="svGrazeBar"><span id="svGrazeFill"></span></span>';
   document.body.appendChild(pill);
 
   function updateHud(active) {
@@ -215,19 +223,19 @@
     const fuseBtn = _goGetEl('btnFuseHud');
     let nextTop = window.innerHeight <= 460 ? 66 : (window.innerWidth <= 600 ? 96 : (window.innerWidth <= 900 ? 64 : 56));
     if (window.innerWidth <= 600 && fuseBtn && getComputedStyle(fuseBtn).display !== 'none') {
-      const fr = fuseBtn.getBoundingClientRect();
+      const fr = _grzGetRect(fuseBtn);
       if (fr.width > 0 && fr.height > 0 && fr.bottom < window.innerHeight * 0.35) {
         nextTop = Math.max(nextTop, Math.round(fr.bottom + 8));
       }
     }
     if (tutCard && getComputedStyle(tutCard).display !== 'none') {
-      const tr = tutCard.getBoundingClientRect();
+      const tr = _grzGetRect(tutCard);
       if (tr.width > 0 && tr.height > 0 && tr.top < window.innerHeight * 0.45) {
         nextTop = Math.max(nextTop, Math.round(tr.bottom + 8));
       }
     }
     if (bossPill && bossPill.classList.contains('show')) {
-      const br = bossPill.getBoundingClientRect();
+      const br = _grzGetRect(bossPill);
       if (br.width > 0 && br.height > 0 && br.top < window.innerHeight * 0.45) {
         nextTop = Math.max(nextTop, Math.round(br.bottom + 6));
       }
@@ -236,7 +244,7 @@
     ['eventBanner', 'bossBarWrap'].forEach(function (oid) {
       const oel = _goGetEl(oid);
       if (oel && getComputedStyle(oel).display !== 'none' && getComputedStyle(oel).visibility !== 'hidden') {
-        const or = oel.getBoundingClientRect();
+        const or = _grzGetRect(oel);
         if (or.width > 8 && or.height > 4 && or.bottom > 0 && or.top < window.innerHeight * 0.45) {
           nextTop = Math.max(nextTop, Math.round(or.bottom + 6));
         }
@@ -244,7 +252,7 @@
     });
     const hudR = document.querySelector('.hud-right');
     if (hudR && getComputedStyle(hudR).display !== 'none') {
-      const hr = hudR.getBoundingClientRect();
+      const hr = _grzGetRect(hudR);
       if (hr.height > 54 && hr.bottom > 0 && hr.bottom < window.innerHeight * 0.45) {
         nextTop = Math.max(nextTop, Math.round(hr.bottom + 6));
       }
@@ -267,36 +275,30 @@
       pill.classList.toggle('streak-glow', totalActivations >= 3);
       pill.classList.toggle('master-streak', totalActivations >= 5);
       pill.classList.toggle('high-streak', totalGrazes >= 10);
-      const streakTag = totalGrazes >= 10 ? ' · 🔥极限擦弹' : '';
-      const cntTag = (totalActivations >= 10 ? ` ×${totalActivations}·✦超载宗师` : (totalActivations >= 5 ? ` ×${totalActivations}·✦极限身法` : (totalActivations >= 2 ? ` ×${totalActivations}` : ''))) + streakTag;
-      const tailCue = overdriveLeft <= 1.0;
+      const _isEnG = Boolean((window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en') || window.__svLang === 'en' || (document.documentElement && document.documentElement.lang === 'en'));
       const bossActiveNow = Boolean(typeof state !== 'undefined' && state && state.bossSpawned && !state.bossDefeated);
-      const burstHead = bossActiveNow ? '⚔Boss擦弹 ' : (totalGrazes >= 100 ? '💎百擦过载 ' : (totalActivations >= 5 ? '🌟宗师过载 ' : ((OVERDRIVE_SEC - overdriveLeft) < 0.8 ? '⚡ 满载爆发 ' : (tailCue ? '⚡ 余威收束 ' : (ending ? '⚡ 超载收尾 ' : '⚡ 擦弹超载 ')))));
-      const cdSec = Math.max(1, Math.ceil(overdriveLeft));
-      const bossClutchTag = (bossActiveNow && totalGrazes >= 50) ? ' · 🔥Boss绝境反击' : '';
-      const eightOdMasterTag = totalActivations >= 8 ? ' · 👑绝影行者' : '';
-      const hundredUntouchedTag = totalGrazes >= 100 ? ' · 💫百弹不沾身' : '';
-      const tenOdBossSlayerTag = (totalActivations >= 10 && bossActiveNow) ? ' · ⚔十段弑神' : '';
-      const mythicOdTag = totalGrazes >= 150 ? ' · 🌌绝世弹幕神话' : '';
       const _mobCompactG = window.innerWidth <= 560;
-      if (txt) txt.textContent = _mobCompactG ? `${bossActiveNow ? '⚔Boss擦弹 ' : '⚡擦弹超载 '}${overdriveLeft.toFixed(1)}s` : (`${burstHead}${overdriveLeft.toFixed(1)}s (⏱${cdSec}s)` + cntTag + bossClutchTag + eightOdMasterTag + hundredUntouchedTag + tenOdBossSlayerTag + mythicOdTag);
+      const tierTag = totalGrazes >= 100 ? (_isEnG ? ' · 💎Legend' : ' · 💎百擦传说') : (totalActivations >= 5 ? (_isEnG ? ' · 🌟Master' : ' · 🌟超载宗师') : (totalActivations >= 2 ? ` ×${totalActivations}` : ''));
+      const headG = _isEnG ? (bossActiveNow ? '⚔ Boss Graze ' : '⚡ Overdrive ') : (bossActiveNow ? '⚔Boss擦弹 ' : (ending ? '⚡ 超载收尾 ' : '⚡ 擦弹超载 '));
+      if (txt) txt.textContent = _mobCompactG ? `${headG}${overdriveLeft.toFixed(1)}s` : `${headG}${overdriveLeft.toFixed(1)}s${tierTag}`;
       if (fill) fill.style.width = `${Math.max(0, Math.min(100, (overdriveLeft / OVERDRIVE_SEC) * 100))}%`;
     } else if (inEndFade) {
+      const _isEnE = Boolean((window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en') || window.__svLang === 'en' || (document.documentElement && document.documentElement.lang === 'en'));
       pill.classList.remove('overdrive', 'ending', 'near-ready', 'streak-glow', 'master-streak');
       pill.classList.add('end-fade');
-      if (txt) txt.textContent = '⚡ 超载结束 · 可重新蓄能';
+      if (txt) txt.textContent = _isEnE ? '⚡ Overdrive Ended · Recharging' : '⚡ 超载结束 · 可重新蓄能';
       if (fill) fill.style.width = '0%';
     } else {
+      const _isEnC = Boolean((window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en') || window.__svLang === 'en' || (document.documentElement && document.documentElement.lang === 'en'));
       const nearReady = charge >= 80 && charge < 100;
       pill.classList.remove('overdrive', 'ending', 'end-fade');
       pill.classList.toggle('near-ready', nearReady);
       pill.setAttribute('data-near-ready', nearReady ? '1' : '0');
-      const midCharge = charge >= 50 && charge < 80;
-      const skilledTag = totalGrazes >= 150 ? ' · 💠弹幕神话' : (totalGrazes >= 100 ? ' · 💎无伤传说' : (totalGrazes >= 50 ? ' · 👑弹幕舞者' : (totalGrazes >= 30 ? ' · ✦身法熟练' : '')));
-      const tripleOdTag = totalActivations >= 5 ? ' · ⚡超载宗师' : (totalActivations >= 3 ? ' · ⚡连闪达人' : '');
-      const nearFullNudge = (charge >= 85 && charge < 100) ? ' · ⚡差一点超载' : '';
+      const _pct = Math.min(100, Math.round(charge));
       const _mobCompactC = window.innerWidth <= 560;
-      if (txt) txt.textContent = _mobCompactC ? `⚡擦弹 ${Math.min(100, Math.round(charge))}%` : ((nearReady ? `⚡ 即将超载 ${Math.min(99, Math.round(charge))}%` : (midCharge ? `⚡ 擦弹充能中 ${Math.round(charge)}%` : `⚡ 擦弹 ${Math.min(100, Math.round(charge))}%`)) + nearFullNudge + tripleOdTag + skilledTag);
+      if (txt) txt.textContent = _isEnC
+        ? (_mobCompactC ? `⚡ Graze ${_pct}%` : (nearReady ? `⚡ Nearly Charged ${_pct}%` : `⚡ Graze ${_pct}%`))
+        : (_mobCompactC ? `⚡擦弹 ${_pct}%` : (nearReady ? `⚡ 即将超载 ${_pct}%` : `⚡ 擦弹 ${_pct}%`));
       if (fill) fill.style.width = `${Math.max(0, Math.min(100, charge))}%`;
       pill.setAttribute('data-graze-charge', String(Math.max(0, Math.min(100, Math.round(charge)))));
     }
@@ -306,7 +308,7 @@
   let savedCritBonus = 0;
   function _isManualPlay(st) {
     if (!st || st.ecoMode) return false;
-    if (st.settings && st.settings.autoMove) return false;
+    if (st.settings && (st.settings.autoMove || st.settings.lightAutoMove)) return false;
     return true;
   }
   function _syncPlayerStats(p) {
@@ -375,13 +377,25 @@
         if (_isManualPlay(st) && st.player && Number(st.player._grazeOdLootBonus || 0) > 0) { const _curG = Number(st.gold || 0); if (typeof st._grazeOdPrevGold === 'number' && _curG > st._grazeOdPrevGold) { const _bg = Math.max(1, Math.round((_curG - st._grazeOdPrevGold) * 0.15)); st.gold = _curG + _bg; st._grazeOdBonusGold = Number(st._grazeOdBonusGold || 0) + _bg; st._grazeOdPrevGold = st.gold; } else { st._grazeOdPrevGold = _curG; } }
         overdriveLeft = Math.max(0, overdriveLeft - dt);
         applyOverdriveBonus(p);
-        const wList = Array.isArray(p.weapons) ? p.weapons : (p.weapons && typeof p.weapons === 'object' ? Object.values(p.weapons) : []);
-        for (let i = 0; i < wList.length; i++) {
-          const w = wList[i];
-          if (w && typeof w.cdTimer === 'number' && w.cdTimer > 0) {
-            w.cdTimer = Math.max(0, w.cdTimer - dt * 0.16);
-          } else if (w && typeof w.timer === 'number' && w.timer > 0) {
-            w.timer = Math.max(0, w.timer - dt * 0.16);
+        // R418 [红队·减法] BP-R418-2: Zero-GC weapon cooldown tick (no per-frame Object.values / [] allocation)
+        const _wRaw = p.weapons;
+        if (Array.isArray(_wRaw)) {
+          for (let i = 0; i < _wRaw.length; i++) {
+            const w = _wRaw[i];
+            if (w && typeof w.cdTimer === 'number' && w.cdTimer > 0) {
+              w.cdTimer = Math.max(0, w.cdTimer - dt * 0.16);
+            } else if (w && typeof w.timer === 'number' && w.timer > 0) {
+              w.timer = Math.max(0, w.timer - dt * 0.16);
+            }
+          }
+        } else if (_wRaw && typeof _wRaw === 'object') {
+          for (const wk in _wRaw) {
+            const w = _wRaw[wk];
+            if (w && typeof w.cdTimer === 'number' && w.cdTimer > 0) {
+              w.cdTimer = Math.max(0, w.cdTimer - dt * 0.16);
+            } else if (w && typeof w.timer === 'number' && w.timer > 0) {
+              w.timer = Math.max(0, w.timer - dt * 0.16);
+            }
           }
         }
         if (overdriveLeft <= 0) {
@@ -392,7 +406,7 @@
         charge = Math.max(0, charge - dt * 1.4);
       }
 
-      const bullets = Array.isArray(st.enemyBullets) ? st.enemyBullets : [];
+      const bullets = Array.isArray(st.enemyBullets) ? st.enemyBullets : EMPTY_ARR;
       const pRad = Number(p.r || p.radius || 14);
       const minD = pRad + 2;
       const maxD = pRad + GRAZE_MARGIN;
@@ -436,6 +450,8 @@
               pulseFx = 1.0;
               try { if (window.__svCombatVfx && typeof window.__svCombatVfx.spawnFlipbook === 'function') window.__svCombatVfx.spawnFlipbook('grazeArc'); } catch (_) {}
               if (!st.ecoMode && window.__svCombatFeel && typeof window.__svCombatFeel.triggerClimaxRitual === 'function') { try { window.__svCombatFeel.triggerClimaxRitual('graze_overdrive'); } catch (_) {} }
+              if (window.__svCombatFeel && typeof window.__svCombatFeel.triggerGrazeOverdrivePulse === 'function') { try { window.__svCombatFeel.triggerGrazeOverdrivePulse(680); } catch (_) {} }
+              if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playGrazeOverdriveArcCue === 'function') { try { window.__svAudioFeedback.playGrazeOverdriveArcCue(); } catch (_) {} }
               try { if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playGrazeElectricArcBurst === 'function') window.__svAudioFeedback.playGrazeElectricArcBurst(); } catch (_) {}
               try { if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playGrazeCounterChime === 'function') window.__svAudioFeedback.playGrazeCounterChime(); } catch (_) {}
               applyOverdriveBonus(p, st);
@@ -445,7 +461,7 @@
                 if (_ebArr) {
                   for (let bi = _ebArr.length - 1; bi >= 0; bi--) {
                     const eb = _ebArr[bi];
-                    if (eb && Math.hypot((eb.x || 0) - p.x, (eb.y || 0) - p.y) <= 150) _ebArr.splice(bi, 1);
+                    if (eb) { const _dx = (eb.x || 0) - p.x, _dy = (eb.y || 0) - p.y; if (_dx * _dx + _dy * _dy <= 22500) _ebArr.splice(bi, 1); }
                   }
                 }
               }
@@ -530,6 +546,17 @@
   requestAnimationFrame(tick);
 
   window.__svGraze = {
+    refreshUi: function () {
+      const st = getGameState();
+      const active = Boolean(st && st.mode === 'play' && (charge > 0 || overdriveLeft > 0));
+      updateHud(active);
+      if (!active) {
+        const txt = _goGetEl('svGrazeTxt');
+        const _isEnR = Boolean((window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en') || window.__svLang === 'en' || (document.documentElement && document.documentElement.lang === 'en'));
+        if (txt) txt.textContent = _isEnR ? '⚡ Graze 0%' : '⚡ 擦弹 0%';
+      }
+      return true;
+    },
     applyOverdriveBonus,
     clearOverdriveBonus,
     overdriveEndingPulseReady: true,
@@ -568,6 +595,7 @@
     grazeNearFullCueReady: true,
     grazeBurstPulseReady: true, grazeAfterimageRingReady: true, grazeTripleSidePulseReady: true, triggerTestGrazeSidePulse: function () { grazeSidePulseStart = performance.now(); return true; }, triggerTestAfterimageRing: function () { if (window.__svCombatFeel && typeof window.__svCombatFeel.triggerClimaxRitual === 'function') window.__svCombatFeel.triggerClimaxRitual('graze_overdrive'); if (window.__svAudioFeedback?.playGrazeElectricArcBurst) window.__svAudioFeedback.playGrazeElectricArcBurst(); return true; }, grazeChargeAttrReady: true, grazeOverdriveAttrReady: true, grazeTotalAttrReady: true, grazeActivationsAttrReady: true, grazeEndingAttrReady: true, grazeStreakTierAttrReady: true, grazeNearReadyAttrReady: true,
     firstGrazeOdTipReady: true,
+    r418ZeroGcAndTipRaceReady: true,
     triggerFirstGrazeOdTip: function () {
       try {
         if (window.__svFirstGrazeOdTipShown) return false;
@@ -585,7 +613,7 @@
           var tutCardEl = document.querySelector('#tutCard, #svTutCard, #svTutorialCard, #tutorialCard');
           if (tutCardEl) {
             var tcs = getComputedStyle(tutCardEl);
-            var tr = tutCardEl.getBoundingClientRect();
+            var tr = _grzGetRect(tutCardEl);
             if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && tr.height > 0 && tr.width > 0) {
               tip.style.opacity = '0';
               tip.style.display = 'none';
@@ -603,7 +631,7 @@
             var blk = document.querySelector(blockers[bi]);
             if (!blk) continue;
             var bcs = getComputedStyle(blk);
-            var br = blk.getBoundingClientRect();
+            var br = _grzGetRect(blk);
             if (bcs.display !== 'none' && bcs.visibility !== 'hidden') {
               if (blk.id === 'bossBarWrap') bossActive = true;
               if (br.height > 0 && br.bottom > 0) {
@@ -628,11 +656,21 @@
         }
         var _isEnGraze = !!(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
         tip.textContent = _isEnGraze ? '⚡ Graze Overdrive · DMG +35% & Loot +15%!' : '⚡ 擦弹超载激活 · 伤害+35% · 收益+15%！';
+        // R418 [红队·减法] BP-R418-1: Cancel both outer & inner fade-out timers and guard active window against 1000ms onboarding poller
+        clearTimeout(window.__svFirstGrazeOdTipTimer);
+        clearTimeout(window.__svFirstGrazeOdTipHideTimer);
+        if (tip.dataset) tip.dataset.grazeActiveUntil = String(Date.now() + 1450);
         tip.style.display = 'block';
         tip.style.opacity = '1';
-        clearTimeout(window.__svFirstGrazeOdTipTimer);
         window.__svFirstGrazeOdTipTimer = setTimeout(function () {
-          try { if (tip) { tip.style.opacity = '0'; setTimeout(function () { if (tip) tip.style.display = 'none'; }, 240); } } catch (_) {}
+          try {
+            if (tip) {
+              tip.style.opacity = '0';
+              window.__svFirstGrazeOdTipHideTimer = setTimeout(function () {
+                try { if (tip && Date.now() >= Number((tip.dataset && tip.dataset.grazeActiveUntil) || 0)) tip.style.display = 'none'; } catch (_) {}
+              }, 240);
+            }
+          } catch (_) {}
         }, 1450);
         return true;
       } catch (_) { return false; }
@@ -674,6 +712,36 @@
         bestGrazeChain,
         bonusGold: Number((st && st._grazeOdBonusGold) || 0),
       };
+    },
+    // R411 [蓝队·增值 · 标杆④]: Dual-track efficiency summary (Idle vaultGears lock + Manual Graze Overdrive ceiling, zero DOM)
+    getDualTrackSummary(stOverride) {
+      try {
+        const st = stOverride || getGameState() || {};
+        const isEn = !!(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
+        const isManual = _isManualPlay(st);
+        const vaultCount = Array.isArray(st.vaultGears) ? st.vaultGears.length : 0;
+        const bonusGold = Number(st._grazeOdBonusGold || 0);
+        const ceilingPct = 35;
+        const cCnt = Math.max(Number(st.marketContractsSigned || 0), Number(st.marketContractEliteBonus || 0) > 0 ? 1 : 0);
+        const contractTagEn = cCnt > 0 ? (' · ⚡Contract ×' + cCnt + ' (+15% Elites)') : '';
+        const contractTagZh = cCnt > 0 ? (' · ⚡契约×' + cCnt + '(+15%精英)') : '';
+        return {
+          mode: isManual ? 'manual' : 'idle',
+          vaultGearsCount: vaultCount,
+          manualCeilingPct: ceilingPct,
+          manualLootBonusPct: 15,
+          bonusGold: bonusGold,
+          contractsSigned: cCnt,
+          zeroDom: true,
+          label: isEn
+            ? ((isManual
+                ? ('⚡ Manual Track: +' + ceilingPct + '% DMG / +15% Overdrive Gold (Earned +¥' + bonusGold + ') · Vault ' + vaultCount)
+                : ('🌙 Idle Track: Zero-Block Auto Farm · Vault Locked ' + vaultCount + ' (Switch Manual for +' + ceilingPct + '% Ceiling)')) + contractTagEn)
+            : ((isManual
+                ? ('⚡ 手操轨：+' + ceilingPct + '% 超载爆发 / +15% 擦弹收益（已获 +¥' + bonusGold + '）· 保险箱 ' + vaultCount + ' 件')
+                : ('🌙 挂机轨：零阻塞自动刷宝 · 保险箱锁库 ' + vaultCount + ' 件（切手操享 +' + ceilingPct + '% 上限）')) + contractTagZh)
+        };
+      } catch (_) { return { mode: 'idle', vaultGearsCount: 0, manualCeilingPct: 35, manualLootBonusPct: 15, bonusGold: 0, zeroDom: true, label: '' }; }
     },
   };
 })();

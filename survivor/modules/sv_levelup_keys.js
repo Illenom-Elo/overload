@@ -255,6 +255,11 @@
       }
       #hud #btnHudMore {
         display: inline-flex !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
       }
       #dashSub {
         display: none !important;
@@ -614,7 +619,7 @@
   // RT201-C2: Mobile Portrait & Landscape Level-Up Compact Fit Guard (zero bottom clip)
   (function injectLevelCompactStyle() {
     try {
-      _svCss('@media (max-width:520px){#levelOverlay .panel{padding:6px 9px 7px!important;max-height:calc(100dvh - 14px)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;box-sizing:border-box!important;}#levelOverlay .grid-3{gap:4px!important;}#levelOverlay .card{padding:5px 8px!important;gap:2px!important;}#levelOverlay .card .wfx-wrap.wfx-sm{display:none!important;}#levelOverlay .card .card-desc-clamp{-webkit-line-clamp:2!important;font-size:11px!important;line-height:1.3!important;}#levelOverlay .card .combo-prev-full{font-size:10.5px!important;line-height:1.25!important;}#levelOverlay .card .lv-card-ops{margin-top:2px!important;gap:4px!important;}#levelOverlay .card .sv-synergy-chip:nth-of-type(n+2){display:none!important;}}@media (max-height:460px){#levelOverlay .panel{padding:5px 10px 8px!important;max-height:calc(100dvh - 10px)!important;overflow-y:auto!important;box-sizing:border-box!important;}#levelOverlay .grid-3{gap:6px!important;}#levelOverlay .card{padding:5px 8px!important;gap:2px!important;}#levelOverlay .card .wfx-wrap.wfx-sm{display:none!important;}#levelOverlay .card .card-desc-clamp{-webkit-line-clamp:2!important;font-size:10.5px!important;line-height:1.25!important;}#levelOverlay .card .lv-card-ops{margin-top:2px!important;gap:4px!important;flex-wrap:nowrap!important;}#levelOverlay .card .lv-op-btn{padding:0 8px!important;font-size:10.5px!important;min-height:44px!important;}}');
+      _svCss('@media (max-width:520px){#levelOverlay .panel{padding:6px 9px 7px!important;max-height:calc(100dvh - 14px)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;box-sizing:border-box!important;}#levelOverlay .grid-3{gap:4px!important;}#levelOverlay .card{padding:5px 8px!important;gap:2px!important;}#levelOverlay .card .wfx-wrap.wfx-sm{display:none!important;}#levelOverlay .card .card-desc-clamp{-webkit-line-clamp:2!important;font-size:11px!important;line-height:1.3!important;}#levelOverlay .card .combo-prev-full{font-size:10.5px!important;line-height:1.25!important;}#levelOverlay .card .lv-card-ops{margin-top:2px!important;gap:4px!important;}#levelOverlay .card .sv-synergy-chip:nth-of-type(n+2){display:none!important;}#levelOverlay .card .lv-op-btn{min-height:44px!important;padding:0 8px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;}}@media (max-height:460px){#levelOverlay .panel{padding:5px 10px 8px!important;max-height:calc(100dvh - 10px)!important;overflow-y:auto!important;box-sizing:border-box!important;}#levelOverlay .grid-3{gap:6px!important;}#levelOverlay .card{padding:5px 8px!important;gap:2px!important;}#levelOverlay .card .wfx-wrap.wfx-sm{display:none!important;}#levelOverlay .card .card-desc-clamp{-webkit-line-clamp:2!important;font-size:10.5px!important;line-height:1.25!important;}#levelOverlay .card .lv-card-ops{margin-top:2px!important;gap:4px!important;flex-wrap:nowrap!important;}#levelOverlay .card .lv-op-btn{padding:0 8px!important;font-size:10.5px!important;min-height:44px!important;}}');
     } catch (_) {}
   })();
 

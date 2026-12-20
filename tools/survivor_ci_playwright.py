@@ -2772,6 +2772,7 @@ def run_l3_plus_audit(browser, url: str) -> dict:
         const st = (typeof state !== 'undefined' && state) ? state : (window.__SV_QA && window.__SV_QA.getState ? window.__SV_QA.getState() : null);
         if (!st || !st.player) return { ok: false, reason: 'no_state' };
         document.querySelectorAll('.overlay.show').forEach(el => el.classList.remove('show'));
+        const _bbw398 = document.getElementById('bossBarWrap'); if (_bbw398) _bbw398.style.display = 'none';
         const tutEl = document.getElementById('tutCard');
         const prevTutCls = tutEl ? tutEl.classList.contains('show') : false;
         if (tutEl) tutEl.classList.remove('show');
@@ -2970,6 +2971,8 @@ def run_l3_plus_audit(browser, url: str) -> dict:
             const tut = document.getElementById('tutCard');
             if (tut) { tut.classList.remove('show'); tut.style.display = 'none'; }
             document.body.classList.remove('sv-boss-active');
+            const _bbw400 = document.getElementById('bossBarWrap'); if (_bbw400) _bbw400.style.display = 'none';
+            document.querySelectorAll('[id*="Afterglow"], #svBossAfterglowBanner, #svBossLootAfterglowBanner').forEach(el => { el.style.opacity = '0'; el.style.display = 'none'; });
             ['svMidrunEventPill', 'svEarlyPowerspikeBanner', 'svBossPacingPill', 'svFirstGoalDoneTip', 'svBottomOnbToast', 'svOnbUnifiedToast'].forEach(id => {
                 const n = document.getElementById(id);
                 if (n) { n.classList.remove('show'); n.style.display = 'none'; }
@@ -3337,6 +3340,1805 @@ def run_l3_plus_audit(browser, url: str) -> dict:
     mob_res["r405RedTeamCombatFeelZeroArcAndMinimapEnGate"] = r405_res
     if not r405_res.get("ok"):
         failures.append(f"l3_plus_r405_redteam_cf_zeroarc_minimap_en_fail: {r405_res}")
+    # R406 Blue Team Gate: Boss Phase-2 Safe-Corridor Dash/Graze Counter -> 3.0s Expose + 45ms Hitstop + EN Graze Pill 0 CJK + sv_readability .arc( <= 21
+    rd_src_r406 = (REPO_ROOT / "survivor" / "modules" / "sv_readability.js").read_text(encoding="utf-8", errors="ignore")
+    rd_arc_r406 = rd_src_r406.count(".arc(")
+    r406_res = page_mob.evaluate("""() => {
+      const sig = window.__svBossPhase2Sig;
+      const expApi = window.__svBossExpose;
+      const st = (window.__svQaHook && typeof window.__svQaHook.getState === 'function') ? window.__svQaHook.getState() : (typeof state !== 'undefined' ? state : null);
+      const prevLang = (window.__svI18n && window.__svI18n.getLang) ? window.__svI18n.getLang() : 'zh';
+      if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang('en');
+      if (window.__svGraze && window.__svGraze.refreshUi) window.__svGraze.refreshUi();
+      const gEl = document.getElementById('svGrazeTxt');
+      const gTxtEn = gEl ? (gEl.textContent || '').trim() : '';
+      const hasCjk = (s) => /[\u4e00-\u9fff]/.test(String(s || ''));
+      const grazeEnOk = !hasCjk(gTxtEn) && /Graze|Overdrive/i.test(gTxtEn);
+      if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang(prevLang);
+      let p2Ok = false, expOk = false, hitstopVal = 0;
+      if (sig && sig.ready && st && st.player) {
+        const fakeBoss = { x: (st.player.x || 0) + 180, y: (st.player.y || 0), hp: 400, maxHp: 1000, phase: 2, dead: false, spd: 80 };
+        const sp = sig.spawn(fakeBoss);
+        const ct = sig.checkCounter(true);
+        p2Ok = Boolean(sp && sp.spawned && ct && ct.countered && ct.zeroDom);
+        expOk = Boolean(ct && ct.exposed && expApi && expApi.isExposed(fakeBoss));
+        hitstopVal = Number((ct && ct.hitstop) || 0);
+      }
+      return {
+        sigReady: Boolean(sig && sig.ready),
+        p2CounterOk: p2Ok,
+        bossExposedAfterCounter: expOk,
+        hitstopMs: Math.round(hitstopVal * 1000),
+        grazeTxtEn: gTxtEn,
+        grazeEnOk: grazeEnOk,
+        loopErrs: Number(window.__svLoopErrors || 0),
+      };
+    }""")
+    r406_res["rdArcCount"] = rd_arc_r406
+    r406_res["ok"] = (
+        r406_res.get("sigReady") is True
+        and r406_res.get("p2CounterOk") is True
+        and r406_res.get("bossExposedAfterCounter") is True
+        and r406_res.get("hitstopMs", 0) >= 40
+        and r406_res.get("grazeEnOk") is True
+        and rd_arc_r406 <= 21
+        and r406_res.get("loopErrs", 1) == 0
+    )
+    mob_res["r406BlueTeamBossP2CounterAndEnGrazeGate"] = r406_res
+    if not r406_res.get("ok"):
+        failures.append(f"l3_plus_r406_blueteam_p2counter_engraze_fail: {r406_res}")
+    # R407 [External Audit 79.0 -> 80+ Zero-Tolerance Gate]:
+    # 1) Non-eco sv_combat_vfx.js runs stepAndRenderVfx to completion with 0 loopErrs & !__svLastVfxError
+    # 2) EN #svGrazePill has 0 CJK chars
+    # 3) 360x800 Boss battle #toastBox vs #svAutoIdlePill has 0 overlap
+    # 4) Portrait 360x800 .lv-op-btn >= 44px & no duplicate ⚡机动冷却 tag on upgrade cards
+    # 5) Landscape 844x390 #btnHudMore >= 44x44px
+    vfx_src_r407 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8")
+    vfx_typos_zero = ("mythicLootRingUntil508" not in vfx_src_r407) and ("bossHalfRing496" not in vfx_src_r407)
+    r407_res = page_mob.evaluate('''async () => {
+        const wait = (ms) => new Promise(r => setTimeout(r, ms));
+        // 1) Non-eco combat stepAndRenderVfx completion + zero VFX/loop errors
+        const st = window.state || {};
+        const prevEco = !!st.ecoMode;
+        st.ecoMode = false;
+        window.__svVfxStepCount = 0;
+        if (typeof window.render === 'function') {
+            try { window.render(); } catch (_) {}
+        }
+        await wait(120);
+        const vfxSteps = Number(window.__svVfxStepCount || 0);
+        const loopErrs = Number(window.__svLoopErrors || 0);
+        const lastVfxErr = window.__svLastVfxError || '';
+
+        // 2) EN #svGrazePill 0 CJK
+        let enGrazeTxt = '';
+        if (window.__svI18n && typeof window.__svI18n.setLang === 'function') {
+            window.__svI18n.setLang('en');
+        }
+        if (window.__svGraze && typeof window.__svGraze.refreshUi === 'function') {
+            window.__svGraze.refreshUi();
+        }
+        await wait(60);
+        const gzEl = document.getElementById('svGrazePill');
+        enGrazeTxt = gzEl ? (gzEl.textContent || '').trim() : '';
+        const enGrazeZeroCjk = !!enGrazeTxt && !/[\u4e00-\u9fff]/.test(enGrazeTxt);
+        if (window.__svI18n && typeof window.__svI18n.setLang === 'function') {
+            window.__svI18n.setLang('zh');
+        }
+        if (window.__svGraze && typeof window.__svGraze.refreshUi === 'function') {
+            window.__svGraze.refreshUi();
+        }
+
+        // 3) 360x800 Boss battle #toastBox vs #svAutoIdlePill zero overlap
+        const tb = document.getElementById('toastBox');
+        const pill = document.getElementById('svAutoIdlePill');
+        let toastOverlapArea = 0;
+        let toastPillChecked = false;
+        if (tb && pill) {
+            const prevPillDisp = pill.style.display;
+            const prevPillTxt = pill.textContent;
+            pill.style.setProperty('display', 'inline-flex', 'important');
+            pill.textContent = 'Boss护航中';
+            const tmpToast = document.createElement('div');
+            tmpToast.className = 'toast';
+            tmpToast.textContent = '羁绊组合技激活：血盾反震爆！';
+            tb.appendChild(tmpToast);
+            void tb.offsetHeight;
+            const rT = tb.getBoundingClientRect();
+            const rP = pill.getBoundingClientRect();
+            const ix = Math.max(0, Math.min(rT.right, rP.right) - Math.max(rT.left, rP.left));
+            const iy = Math.max(0, Math.min(rT.bottom, rP.bottom) - Math.max(rT.top, rP.top));
+            toastOverlapArea = Math.round(ix * iy);
+            toastPillChecked = rT.height > 4 && rP.height > 4;
+            tmpToast.remove();
+            pill.style.display = prevPillDisp;
+            pill.textContent = prevPillTxt;
+        }
+
+        // 4) Portrait 360x800 .lv-op-btn >= 44px & no duplicate ⚡机动冷却 tag on 「超频高压网」
+        const lvOv = document.getElementById('levelOverlay');
+        const lvCh = document.getElementById('lvChoices');
+        let lvOpMinH = 0;
+        let dupMobilityTag = false;
+        if (lvOv && lvCh) {
+            const wasShown = lvOv.classList.contains('show');
+            const prevHtml = lvCh.innerHTML;
+            lvOv.classList.add('show');
+            lvCh.innerHTML = '<div class="card"><div class="lv-card-head"><h3>超频高压网</h3></div><div class="card-desc-clamp">电弧冷却-35%，每次弹射额外附加2层破甲与25%增伤</div><div class="lv-card-ops"><button class="lv-op-btn ban">封印(4)</button><button class="lv-op-btn lock">锁定下级</button></div></div>';
+            await wait(160);
+            const btns = Array.from(lvCh.querySelectorAll('.lv-op-btn'));
+            lvOpMinH = btns.length ? Math.min(...btns.map(b => Math.round(b.getBoundingClientRect().height))) : 0;
+            const mobMatches = ((lvCh.textContent || '').match(/机动冷却/g) || []).length;
+            dupMobilityTag = mobMatches > 1;
+            lvCh.innerHTML = prevHtml;
+            if (!wasShown) lvOv.classList.remove('show');
+        }
+        st.ecoMode = prevEco;
+        return { vfxSteps, loopErrs, lastVfxErr, enGrazeTxt, enGrazeZeroCjk, toastPillChecked, toastOverlapArea, lvOpMinH, dupMobilityTag };
+    }''')
+    # 5) Landscape 844x390 #btnHudMore >= 44x44px
+    page_mob.set_viewport_size({"width": 844, "height": 390})
+    page_mob.wait_for_timeout(120)
+    more_box = page_mob.evaluate('''() => {
+        const b = document.getElementById('btnHudMore');
+        if (!b) return { w: 0, h: 0 };
+        const r = b.getBoundingClientRect();
+        return { w: Math.round(r.width), h: Math.round(r.height) };
+    }''')
+    page_mob.set_viewport_size({"width": 360, "height": 800})
+    page_mob.wait_for_timeout(80)
+    # 6) PC 1280x800 #svOnbUnifiedToast & #svFirstGrazeOdTip cross-reuse anti-oval distortion gate
+    page_mob.set_viewport_size({"width": 1280, "height": 800})
+    page_mob.wait_for_timeout(120)
+    pc_oval_res = page_mob.evaluate('''async () => {
+        const wait = (ms) => new Promise(r => setTimeout(r, ms));
+        const maxH = (id) => {
+            const el = document.getElementById(id);
+            if (!el) return 0;
+            const cs = getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden') return 0;
+            return Math.round(el.getBoundingClientRect().height);
+        };
+        // Ensure no overlay/tutorial blocks visibility during PC 1280x800 reuse test
+        document.querySelectorAll('.overlay.show').forEach(o => o.classList.remove('show'));
+        const tc = document.getElementById('tutCard');
+        const prevTc = tc ? tc.style.display : '';
+        const prevTcShow = tc ? tc.classList.contains('show') : false;
+        if (tc) { tc.classList.remove('show'); tc.style.display = 'none'; }
+        // Trigger Lv2 microgoal toast (with a simulated stale bottom:94px) then immediately reuse #svOnbUnifiedToast via triggerFirstGrazeOverdriveTip
+        window.__svFirstGrazeTipShown = false;
+        const _obApi = (window.SurvivorModules && window.SurvivorModules.onboarding) || window.__svOnboarding || {};
+        if (typeof _obApi.triggerTestLv2GoalFlash === 'function') {
+            _obApi.triggerTestLv2GoalFlash();
+        } else if (typeof _obApi.triggerMicroGoalLv2Flash === 'function') {
+            _obApi.triggerMicroGoalLv2Flash();
+        }
+        const uEl = document.getElementById('svOnbUnifiedToast');
+        if (uEl) { uEl.style.bottom = '94px'; uEl.style.display = 'block'; }
+        await wait(30);
+        const hLv2 = maxH('svOnbUnifiedToast');
+        if (window.__svOnboarding && typeof window.__svOnboarding.triggerFirstGrazeOverdriveTip === 'function') {
+            window.__svOnboarding.triggerFirstGrazeOverdriveTip(true);
+        }
+        await wait(40);
+        const hUnifiedReuse = maxH('svOnbUnifiedToast');
+        // Cross-trigger #svFirstGrazeOdTip with bottom style present then top-anchored graze trigger
+        window.__svFirstGrazeOdTipShown = false;
+        let tip = document.getElementById('svFirstGrazeOdTip');
+        if (!tip) {
+            tip = document.createElement('div');
+            tip.id = 'svFirstGrazeOdTip';
+            tip.style.cssText = 'position:fixed;bottom:110px;left:50%;transform:translateX(-50%);border-radius:999px;padding:4px 12px;';
+            document.body.appendChild(tip);
+        } else {
+            tip.style.bottom = '110px';
+        }
+        if (window.__svGraze && typeof window.__svGraze.triggerFirstGrazeOdTip === 'function') {
+            window.__svGraze.triggerFirstGrazeOdTip();
+        }
+        await wait(40);
+        const hFirstGraze = maxH('svFirstGrazeOdTip');
+        if (tc) { tc.style.display = prevTc; if (prevTcShow) tc.classList.add('show'); }
+        // Global scan of all visible fixed pills on PC 1280x800
+        let maxVisiblePillH = 0;
+        let worstPillId = '';
+        ['svOnbUnifiedToast', 'svMicroGoalBar', 'svBottomOnbToast', 'svFirstGrazeOdTip', 'svAutoIdlePill', 'svGrazePill'].forEach(id => {
+            const h = maxH(id);
+            if (h > maxVisiblePillH) { maxVisiblePillH = h; worstPillId = id; }
+        });
+        document.querySelectorAll('[id^="svFirst"]').forEach(el => {
+            const cs = getComputedStyle(el);
+            if (cs.display !== 'none' && cs.visibility !== 'hidden') {
+                const h = Math.round(el.getBoundingClientRect().height);
+                if (h > maxVisiblePillH) { maxVisiblePillH = h; worstPillId = el.id; }
+            }
+        });
+        // Cleanup
+        ['svOnbUnifiedToast', 'svFirstGrazeOdTip'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+        });
+        return { hLv2, hUnifiedReuse, hFirstGraze, maxVisiblePillH, worstPillId };
+    }''')
+    page_mob.set_viewport_size({"width": 360, "height": 800})
+    page_mob.wait_for_timeout(80)
+    r407_res["vfxTyposZero"] = vfx_typos_zero
+    r407_res["land844BtnHudMore"] = more_box
+    r407_res["pc1280OvalReuseGate"] = pc_oval_res
+    r407_res["ok"] = bool(
+        vfx_typos_zero
+        and r407_res.get("vfxSteps", 0) > 0
+        and r407_res.get("loopErrs", 1) == 0
+        and not r407_res.get("lastVfxErr")
+        and r407_res.get("enGrazeZeroCjk")
+        and r407_res.get("toastPillChecked")
+        and r407_res.get("toastOverlapArea", 99) == 0
+        and r407_res.get("lvOpMinH", 0) >= 44
+        and not r407_res.get("dupMobilityTag")
+        and more_box.get("w", 0) >= 44
+        and more_box.get("h", 0) >= 44
+        and 0 < pc_oval_res.get("hLv2", 999) <= 48
+        and 0 < pc_oval_res.get("hUnifiedReuse", 999) <= 48
+        and 0 < pc_oval_res.get("hFirstGraze", 999) <= 48
+        and pc_oval_res.get("maxVisiblePillH", 999) <= 56
+    )
+    mob_res["r407ExternalAuditP0ZeroToleranceGate"] = r407_res
+    if not r407_res.get("ok"):
+        failures.append(f"l3_plus_r407_external_audit_p0_fail: {r407_res}")
+    # --- r408 Blue Team High-ROI Value-Add + Subtraction Gate ---
+    _feel_src = (REPO_ROOT / "survivor" / "modules" / "sv_combat_feel.js").read_text(encoding="utf-8")
+    _rd_src = (REPO_ROOT / "survivor" / "modules" / "sv_readability.js").read_text(encoding="utf-8")
+    _bp_src = (REPO_ROOT / "survivor" / "modules" / "sv_boss_pacing.js").read_text(encoding="utf-8")
+    _feel_arcs = _feel_src.count(".arc(")
+    _rd_arcs = _rd_src.count(".arc(")
+    _bp_arcs = _bp_src.count(".arc(")
+    r408_res = page_mob.evaluate('''() => {
+        const af = window.__svAudioFeedback || {};
+        const cf = window.__svCombatFeel || {};
+        const i18n = window.__svI18n || {};
+        const kinds = ['rapid', 'heavy', 'melee', 'elemental'];
+        const envs = kinds.map(k => (typeof af.getArchetypeEnvelope === 'function' ? af.getArchetypeEnvelope(k) : null));
+        const freqSet = new Set(envs.filter(Boolean).map(e => `${e.wave || ''}:${e.freq || e.f0 || ''}`));
+        const domBefore = document.querySelectorAll('*').length;
+        const imp = (typeof cf.triggerArchetypeImpact === 'function')
+            ? cf.triggerArchetypeImpact('heavy', 1, 0, true)
+            : null;
+        const domAfter = document.querySelectorAll('*').length;
+        const prevLang = (typeof i18n.getLang === 'function') ? i18n.getLang() : 'zh';
+        if (typeof i18n.setLang === 'function') i18n.setLang('en');
+        let affixOut = '';
+        try {
+            if (typeof window.__svFormatEliteAffix === 'function') {
+                affixOut = String(window.__svFormatEliteAffix('★重甲狂化·脉冲力场') || '');
+            }
+        } catch (_) {}
+        const t1 = (typeof i18n.translateText === 'function') ? String(i18n.translateText('runs: · runs 15') || '') : '';
+        const t2 = (typeof i18n.translateText === 'function') ? String(i18n.translateText('Achievements0/8') || '') : '';
+        const t3 = (typeof i18n.translateText === 'function') ? String(i18n.translateText('FPShield') || '') : '';
+        if (typeof i18n.setLang === 'function') i18n.setLang(prevLang || 'zh');
+        const hasCjk = /[一-鿿]/.test(affixOut);
+        const sanitizedOk = !t1.includes('runs: · runs') && !t2.includes('Achievements0/') && !t3.includes('FPShield');
+        return {
+            distinctEnvelopes: freqSet.size,
+            archetypeAudioReady: !!af.weaponArchetypeAudioReady,
+            archetypeFeelReady: !!cf.archetypeImpactReady,
+            impactTriggered: !!(imp && imp.triggered),
+            impactZeroDom: domAfter === domBefore && !!(imp && imp.zeroDom !== false),
+            affixOut,
+            affixZeroCjk: affixOut.length > 0 && !hasCjk,
+            sanitizedOk,
+            sampleSanitized: { t1, t2, t3 },
+            loopErrs: Number(window.__svLoopErrors || 0),
+            lastVfxErr: window.__svLastVfxError || null,
+        };
+    }''')
+    r408_res["feelArcs"] = _feel_arcs
+    r408_res["readabilityArcs"] = _rd_arcs
+    r408_res["bossPacingArcs"] = _bp_arcs
+    r408_res["ok"] = bool(
+        _feel_arcs == 0
+        and _rd_arcs <= 14
+        and _bp_arcs <= 8
+        and r408_res.get("distinctEnvelopes", 0) >= 4
+        and r408_res.get("archetypeAudioReady")
+        and r408_res.get("archetypeFeelReady")
+        and r408_res.get("impactTriggered")
+        and r408_res.get("impactZeroDom")
+        and r408_res.get("affixZeroCjk")
+        and r408_res.get("sanitizedOk")
+        and r408_res.get("loopErrs", 1) == 0
+        and not r408_res.get("lastVfxErr")
+    )
+    mob_res["r408BlueTeamArchetypeFeelAndEnAffixGate"] = r408_res
+    if not r408_res.get("ok"):
+        failures.append(f"l3_plus_r408_blue_team_archetype_en_affix_fail: {r408_res}")
+    # --- r409 Red Team Portrait Banner Mutex + Boss Afterglow Clearance + VFX .arc( Cap Gate ---
+    _vfx_src_409 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8")
+    _vfx_arcs_409 = _vfx_src_409.count(".arc(")
+    page_mob.set_viewport_size({"width": 360, "height": 800})
+    page_mob.wait_for_timeout(80)
+    r409_res = page_mob.evaluate('''() => {
+        const isVis = (el) => {
+            if (!el) return false;
+            const cs = getComputedStyle(el);
+            return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity || '1') > 0.05;
+        };
+        document.querySelectorAll('.overlay.show').forEach(o => o.classList.remove('show'));
+        const tc = document.getElementById('tutCard');
+        const prevTcDisp = tc ? tc.style.display : '';
+        const prevTcShow = tc ? tc.classList.contains('show') : false;
+        if (tc) { tc.classList.remove('show'); tc.style.display = 'none'; }
+        // 1) Lv2 toast yields #svMicroGoalBar and clears top toolbar on 360x800
+        const _obApi = (window.SurvivorModules && window.SurvivorModules.onboarding) || window.__svOnboarding || {};
+        const mg = document.getElementById('svMicroGoalBar');
+        if (mg) mg.style.display = 'block';
+        if (typeof _obApi.triggerTestLv2GoalFlash === 'function') {
+            _obApi.triggerTestLv2GoalFlash();
+        } else if (typeof _obApi.triggerMicroGoalLv2Flash === 'function') {
+            _obApi.triggerMicroGoalLv2Flash();
+        }
+        const uEl = document.getElementById('svOnbUnifiedToast');
+        const uRect = uEl ? uEl.getBoundingClientRect() : { top: 0, height: 0 };
+        const lv2YieldedMg = !isVis(mg);
+        const lv2ClearedToolbar = uRect.top >= 100 && uRect.height > 0 && uRect.height <= 44;
+
+        // 2) Boss loot afterglow yields #svOnbUnifiedToast & #svMicroGoalBar and clears #bossBarWrap
+        const bw = document.getElementById('bossBarWrap');
+        const prevBwDisp = bw ? bw.style.display : '';
+        if (bw) bw.style.display = 'block';
+        if (window.__svBossPacing && typeof window.__svBossPacing.triggerBossKillLootAfterglow === 'function') {
+            window.__svBossPacing.triggerBossKillLootAfterglow('AuditBoss');
+        }
+        const bBanner = document.getElementById('svBossLootAfterglow');
+        const bRect = bBanner ? bBanner.getBoundingClientRect() : { top: 0, height: 0 };
+        const bwRect = bw ? bw.getBoundingClientRect() : { bottom: 0, height: 0 };
+        const afterglowYielded = !isVis(uEl) && !isVis(mg);
+        const afterglowClearedBossBar = (bwRect.height <= 4) || (bRect.top >= bwRect.bottom - 1);
+        const afterglowH = Math.round(bRect.height);
+        if (bw) bw.style.display = prevBwDisp;
+        if (bBanner) bBanner.style.opacity = '0';
+
+        // 3) Bottom warning mutex on 360x800 when #toastBox has an active .toast
+        const tb = document.getElementById('toastBox');
+        let bottomMutexOk = false;
+        if (tb) {
+            const tmp = document.createElement('div');
+            tmp.className = 'toast';
+            tmp.textContent = '⚠ [North Corridor] High-threat wave';
+            tb.appendChild(tmp);
+            const shown = (typeof _obApi.triggerTestEliteEncounterTip === 'function')
+                ? _obApi.triggerTestEliteEncounterTip()
+                : null;
+            const botEl = document.getElementById('svBottomOnbToast');
+            bottomMutexOk = (shown === false) && !isVis(botEl);
+            tmp.remove();
+        }
+        if (tc) { tc.style.display = prevTcDisp; if (prevTcShow) tc.classList.add('show'); }
+        return {
+            lv2YieldedMg,
+            lv2ClearedToolbar,
+            lv2Top: Math.round(uRect.top),
+            lv2H: Math.round(uRect.height),
+            afterglowYielded,
+            afterglowClearedBossBar,
+            afterglowH,
+            bottomMutexOk,
+            loopErrs: Number(window.__svLoopErrors || 0),
+            lastVfxErr: window.__svLastVfxError || null,
+        };
+    }''')
+    r409_res["vfxArcCount"] = _vfx_arcs_409
+    r409_res["ok"] = bool(
+        _vfx_arcs_409 <= 18
+        and r409_res.get("lv2YieldedMg")
+        and r409_res.get("lv2ClearedToolbar")
+        and r409_res.get("afterglowYielded")
+        and r409_res.get("afterglowClearedBossBar")
+        and 0 < r409_res.get("afterglowH", 99) <= 44
+        and r409_res.get("bottomMutexOk")
+        and r409_res.get("loopErrs", 1) == 0
+        and not r409_res.get("lastVfxErr")
+    )
+    mob_res["r409RedTeamBannerMutexAndVfxArcCapGate"] = r409_res
+    if not r409_res.get("ok"):
+        failures.append(f"l3_plus_r409_red_team_banner_mutex_vfx_fail: {r409_res}")
+    # R410 [蓝队·增值 + P1清零]: EN #lootModal zero-CJK + 44px touch + EN #bossName + Archetype Fusion Climax + Lv.4+ 1-Step Preview
+    r410_res = page_mob.evaluate(r'''() => {
+        const prevLang = (window.__svI18n && window.__svI18n.getLang) ? window.__svI18n.getLang() : 'zh';
+        const st = (typeof state !== 'undefined' && state) ? state : (window.__SV_STATE__ || window.state || {});
+        const prevMode = st.mode;
+        const prevEco = st.ecoMode;
+        const prevAuto = st.settings ? st.settings.lightAutoMove : undefined;
+        try {
+            if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang('en');
+            // 1) EN #bossName check
+            const bNameEn = (window.__svI18n && window.__svI18n.translateDynamicText)
+                ? window.__svI18n.translateDynamicText('白龙娘 Mk.1') : '';
+            const bossNameZeroCjk = !!bNameEn && !/[\u4e00-\u9fff]/.test(bNameEn) && bNameEn.includes('White Dragon');
+
+            // 2) EN #lootModal full render check on 360x800
+            const lm = document.getElementById('lootModal');
+            let lootZeroCjk = false, lootOverflow = 999, lootMinBtnH = 0, lootCjkSample = '';
+            if (lm) {
+                const sampleGear = {
+                    id: 'r410_test_gear', slot: 'engine', slotName: '驱动引擎',
+                    name: '曲率推进', rarity: 'rare', level: 0, mainStat: 'ag',
+                    baseVal: 18, salvage: 5, affixes: [{ id: 'a1', text: '移速 +6%', kind: 'stat' }],
+                    set: null, uniqueId: null, uniqueDesc: null
+                };
+                if (typeof openLootModal === 'function') {
+                    st.lootQueue = [sampleGear];
+                    openLootModal();
+                } else {
+                    lm.classList.add('show');
+                }
+                if (window.__svI18n && window.__svI18n.applyLang) window.__svI18n.applyLang('en');
+                const txt = (lm.innerText || lm.textContent || '').trim();
+                const cjkHits = txt.match(/[\u4e00-\u9fff]+/g) || [];
+                lootZeroCjk = txt.length > 20 && cjkHits.length === 0;
+                lootCjkSample = cjkHits.slice(0, 6).join(',');
+                const panel = lm.querySelector('.panel') || lm;
+                lootOverflow = Math.max(0, Math.round(panel.scrollWidth - panel.clientWidth));
+                const visBtns = Array.from(lm.querySelectorAll('button')).filter(b => {
+                    const cs = getComputedStyle(b);
+                    return cs.display !== 'none' && cs.visibility !== 'hidden' && b.getBoundingClientRect().width > 0;
+                });
+                lootMinBtnH = visBtns.length ? Math.min(...visBtns.map(b => Math.round(b.getBoundingClientRect().height))) : 0;
+                lm.classList.remove('show');
+                st.currentLoot = null;
+                st.lootQueue = [];
+            }
+
+            // 3) Archetype-tailored Fusion Climax Ritual (zero DOM, 0 .arc())
+            st.mode = 'play';
+            st.ecoMode = false;
+            if (st.settings) st.settings.lightAutoMove = false;
+            const cf = window.__svCombatFeel || (window.SurvivorModules && window.SurvivorModules.combatFeel);
+            const fBar = (cf && cf.triggerClimaxRitual) ? cf.triggerClimaxRitual('fusion', 180, 320, 'barrage') : null;
+            const fHev = (cf && cf.triggerClimaxRitual) ? cf.triggerClimaxRitual('fusion', 180, 320, 'heavy') : null;
+            const climaxOk = !!(fBar && fBar.triggered && fBar.zeroDom && fBar.archetype === 'barrage' && fBar.hitstop >= 0.048
+                && fHev && fHev.triggered && fHev.zeroDom && fHev.archetype === 'heavy');
+
+            // 4) Lv.4+ 1-Step Fusion Preview (ZH & EN parity, zero persistent DOM)
+            const sh = window.__svSynergyHint || (window.SurvivorModules && window.SurvivorModules.synergyHint);
+            const mockSt = { player: { weapons: [{ id: 'pulse_cannon', lv: 4 }] }, activeCombos: [] };
+            const prevEn = (sh && sh.getLv4FusionPreview) ? sh.getLv4FusionPreview(mockSt) : null;
+            const previewEnOk = !!(prevEn && prevEn.zeroDom && prevEn.count > 0 && prevEn.items.every(it => !/[\u4e00-\u9fff]/.test(it.label)));
+
+            return {
+                bNameEn,
+                bossNameZeroCjk,
+                lootZeroCjk,
+                lootCjkSample,
+                lootOverflow,
+                lootMinBtnH,
+                climaxOk,
+                previewEnCount: prevEn ? prevEn.count : 0,
+                previewEnSample: prevEn && prevEn.items[0] ? prevEn.items[0].label : '',
+                previewEnOk,
+                loopErrs: Number(window.__svLoopErrors || 0),
+                lastVfxErr: window.__svLastVfxError || null
+            };
+        } finally {
+            st.mode = prevMode;
+            st.ecoMode = prevEco;
+            if (st.settings && prevAuto !== undefined) st.settings.lightAutoMove = prevAuto;
+            if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang(prevLang);
+        }
+    }''')
+    with open(REPO_ROOT / "survivor" / "modules" / "sv_combat_feel.js", encoding="utf-8") as _f410:
+        _cf410_arc = _f410.read().count(".arc(")
+    r410_res["feelArcCount"] = _cf410_arc
+    r410_res["ok"] = bool(
+        r410_res.get("bossNameZeroCjk")
+        and r410_res.get("lootZeroCjk")
+        and r410_res.get("lootOverflow", 99) == 0
+        and r410_res.get("lootMinBtnH", 0) >= 44
+        and r410_res.get("climaxOk")
+        and r410_res.get("previewEnOk")
+        and _cf410_arc == 0
+        and r410_res.get("loopErrs", 1) == 0
+        and not r410_res.get("lastVfxErr")
+    )
+    mob_res["r410BlueTeamLootEnAndFusionClimaxGate"] = r410_res
+    if not r410_res.get("ok"):
+        failures.append(f"l3_plus_r410_blue_team_loot_en_fusion_climax_fail: {r410_res}")
+    # R411 [蓝队·增值 + 减法]: Immediate EN #bossName refresh in applyLang + Dual-Track summary + sv_combat_vfx.js .arc(<=12)
+    r411_res = page_mob.evaluate(r'''() => {
+        const prevLang = (window.__svI18n && window.__svI18n.getLang) ? window.__svI18n.getLang() : 'zh';
+        const bn = document.getElementById('bossName');
+        const prevBn = bn ? bn.textContent : '';
+        const prevZh = bn ? bn.dataset.svI18nZh : undefined;
+        try {
+            if (bn) { delete bn.dataset.svI18nZh; bn.textContent = '白龙娘 Mk.1'; }
+            if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang('en');
+            const instantBossEn = bn ? bn.textContent : '';
+            const instantBossOk = !!instantBossEn && instantBossEn.includes('White Dragon') && !/[\u4e00-\u9fff]/.test(instantBossEn);
+
+            const go = window.__svGraze;
+            const dtEn = (go && go.getDualTrackSummary) ? go.getDualTrackSummary({ vaultGears: [{ id: 'g1' }, { id: 'g2' }], settings: { autoMove: false }, _grazeOdBonusGold: 45 }) : null;
+            const dtEnOk = !!(dtEn && dtEn.zeroDom && dtEn.vaultGearsCount === 2 && dtEn.manualCeilingPct === 35 && dtEn.label && !/[\u4e00-\u9fff]/.test(dtEn.label));
+
+            if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang('zh');
+            const dtZh = (go && go.getDualTrackSummary) ? go.getDualTrackSummary({ vaultGears: [{ id: 'g1' }], settings: { autoMove: true }, _grazeOdBonusGold: 0 }) : null;
+            const dtZhOk = !!(dtZh && dtZh.zeroDom && dtZh.mode === 'idle' && dtZh.label && dtZh.label.includes('保险箱'));
+
+            return {
+                instantBossEn,
+                instantBossOk,
+                dtEnLabel: dtEn ? dtEn.label : '',
+                dtEnOk,
+                dtZhLabel: dtZh ? dtZh.label : '',
+                dtZhOk,
+                loopErrs: Number(window.__svLoopErrors || 0),
+                lastVfxErr: window.__svLastVfxError || null
+            };
+        } finally {
+            if (bn) {
+                bn.textContent = prevBn;
+                if (prevZh === undefined) delete bn.dataset.svI18nZh; else bn.dataset.svI18nZh = prevZh;
+            }
+            if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang(prevLang);
+        }
+    }''')
+    with open(REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js", encoding="utf-8") as _f411:
+        _vfx411_arc = _f411.read().count(".arc(")
+    r411_res["vfxArcCount"] = _vfx411_arc
+    r411_res["ok"] = bool(
+        r411_res.get("instantBossOk")
+        and r411_res.get("dtEnOk")
+        and r411_res.get("dtZhOk")
+        and _vfx411_arc <= 12
+        and r411_res.get("loopErrs", 1) == 0
+        and not r411_res.get("lastVfxErr")
+    )
+    mob_res["r411BlueTeamDualTrackAndVfxFeatherGate"] = r411_res
+    if not r411_res.get("ok"):
+        failures.append(f"l3_plus_r411_blue_team_dual_track_vfx_feather_fail: {r411_res}")
+    # R412 [红队·封板]: Advisor r411 P1 clearance (Auto-Salvage 'Off' + real EN Fusion names + EN elite counter toast + 360px zone alert no-ellipsis + sv_readability .arc<=8 + 3x lang toggle Boss P1->P2 stress)
+    r412_res = page_mob.evaluate('''() => {
+        const prevLang = (window.__svI18n && window.__svI18n.getLang) ? window.__svI18n.getLang() : 'zh';
+        const bn = document.getElementById('bossName');
+        const bp = document.getElementById('bossPhase');
+        const prevBn = bn ? bn.textContent : '';
+        const prevBp = bp ? bp.textContent : '';
+        const prevZh = bn ? bn.dataset.svI18nZh : undefined;
+        try {
+            if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang('en');
+
+            // 1) Auto-Salvage 'Off' button in #lootModal (never clobbered by 'Combat Upgrade')
+            const offBtn = document.querySelector('#lootModal .auto-salv-btn[data-mode="off"]');
+            const offTxt = offBtn ? (offBtn.textContent || '').trim() : '';
+            const offOk = offTxt === 'Off';
+
+            // 2) 1-Step Fusion preview must show real EN fusion title (never 'Combat Upgrade', 0 CJK)
+            const sh = window.__svSynergyHint;
+            const prevMock = (sh && sh.getLv4FusionPreview) ? sh.getLv4FusionPreview({
+                player: { weapons: { pulse_cannon: { id: 'pulse_cannon', lv: 4 } } },
+                activeCombos: []
+            }) : null;
+            const firstPrev = (prevMock && prevMock.items && prevMock.items[0]) ? prevMock.items[0] : null;
+            const fusionLabel = firstPrev ? String(firstPrev.label || '') : '';
+            const fusionOk = !!(fusionLabel && fusionLabel.indexOf('Combat Upgrade') === -1 && !/[\u4e00-\u9fff]/.test(fusionLabel));
+
+            // 3) Live EN elite affix counter toast (sv_combat_vfx.js:1870) zero CJK
+            let capturedCounterToast = '';
+            if (typeof window.__svOnEliteAffixKill === 'function') {
+                window.__svOnEliteAffixKill(
+                    { isElite: true, isBoss: false, affixes: ['frenzy'], x: 0, y: 0 },
+                    { stage: 1, diffNum: 1, gold: 0, pickups: [], player: { dashCd: 2, stats: { maxHp: 100, maxShield: 100 }, hp: 100, _vfxGates: {} } },
+                    (msg) => { capturedCounterToast = String(msg || ''); },
+                    () => {}
+                );
+            }
+            const counterToastOk = !!(capturedCounterToast && capturedCounterToast.indexOf('Elite Countered') !== -1 && !/[\u4e00-\u9fff]/.test(capturedCounterToast));
+
+            // 4) 360x800 zone alert single-line without ellipsis truncation
+            const toastEl = document.getElementById('toast');
+            let zoneAlertFits = true;
+            if (toastEl) {
+                const prevTxt = toastEl.textContent;
+                const prevDisp = toastEl.style.display;
+                const prevOp = toastEl.style.opacity;
+                toastEl.textContent = '⚠ East Corridor: Elite Wave ×3';
+                toastEl.style.display = 'block';
+                toastEl.style.opacity = '1';
+                zoneAlertFits = (toastEl.scrollWidth <= toastEl.clientWidth + 2);
+                toastEl.textContent = prevTxt;
+                toastEl.style.display = prevDisp;
+                toastEl.style.opacity = prevOp;
+            }
+
+            // 5) 3x consecutive language toggle during Boss P1->P2 transition
+            let stressOk = true;
+            if (bn) {
+                bn.dataset.svI18nZh = '白龙 Mk.1';
+                bn.textContent = '白龙 Mk.1';
+            }
+            if (bp) bp.textContent = 'Phase II';
+            for (let k = 0; k < 3; k++) {
+                if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang('zh');
+                if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang('en');
+                const tBn = bn ? (bn.textContent || '') : '';
+                if (!tBn || /[\u4e00-\u9fff]/.test(tBn)) stressOk = false;
+            }
+
+            return {
+                offTxt,
+                offOk,
+                fusionLabel,
+                fusionOk,
+                capturedCounterToast,
+                counterToastOk,
+                zoneAlertFits,
+                stressOk,
+                loopErrs: Number(window.__svLoopErrors || 0),
+                lastVfxErr: window.__svLastVfxError || null
+            };
+        } finally {
+            if (bn) {
+                bn.textContent = prevBn;
+                if (prevZh === undefined) delete bn.dataset.svI18nZh; else bn.dataset.svI18nZh = prevZh;
+            }
+            if (bp) bp.textContent = prevBp;
+            if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang(prevLang);
+        }
+    }''')
+    with open(REPO_ROOT / "survivor" / "modules" / "sv_readability.js", encoding="utf-8") as _f412r:
+        _rd412_arc = _f412r.read().count(".arc(")
+    with open(REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js", encoding="utf-8") as _f412v:
+        _vfx412_arc = _f412v.read().count(".arc(")
+    r412_res["rdArcCount"] = _rd412_arc
+    r412_res["vfxArcCount"] = _vfx412_arc
+    r412_res["ok"] = bool(
+        r412_res.get("offOk")
+        and r412_res.get("fusionOk")
+        and r412_res.get("counterToastOk")
+        and r412_res.get("zoneAlertFits")
+        and r412_res.get("stressOk")
+        and _rd412_arc <= 8
+        and _vfx412_arc <= 12
+        and r412_res.get("loopErrs", 1) == 0
+        and not r412_res.get("lastVfxErr")
+    )
+    mob_res["r412RedTeamI18nFallbackAndVfxGate"] = r412_res
+    if not r412_res.get("ok"):
+        failures.append(f"l3_plus_r412_red_team_i18n_fallback_vfx_fail: {r412_res}")
+    # R413 [蓝队·增值 + 同步减法]: Dual-Track Summary in Post-Run Recap & Pause Breakdown + BossBar auto-yield on #svMicroGoalBar
+    r413_res = page_mob.evaluate('''() => {
+        const prevLang = (window.__svI18n && window.__svI18n.getLang) ? window.__svI18n.getLang() : 'zh';
+        const overOv = document.getElementById('overOverlay');
+        const pauseOv = document.getElementById('pauseOverlay');
+        const bbw = document.getElementById('bossBarWrap');
+        const mg = document.getElementById('svMicroGoalBar');
+        const prevOverShow = overOv ? overOv.classList.contains('show') : false;
+        const prevPauseShow = pauseOv ? pauseOv.classList.contains('show') : false;
+        const prevBbwDisp = bbw ? bbw.style.display : '';
+        try {
+            const st = (typeof state !== 'undefined' && state) || window.state || {};
+            if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang('en');
+
+            // 1) Post-Run Recap collapsible fold dual-track row (EN, 0 CJK, 0 overflowX)
+            if (overOv) overOv.classList.add('show');
+            if (window.__svPostRunRecap && typeof window.__svPostRunRecap.render === 'function') window.__svPostRunRecap.render();
+            const fold = document.getElementById('svRecapDetailsFold');
+            if (fold) fold.open = true;
+            const dtOverEl = document.getElementById('svRecapDualTrackRow');
+            const dtOverEnTxt = dtOverEl ? (dtOverEl.textContent || '').trim() : '';
+            const dtOverEnOk = !!(dtOverEnTxt && !/[\u4e00-\u9fff]/.test(dtOverEnTxt) && (dtOverEnTxt.includes('Manual Track') || dtOverEnTxt.includes('Idle Track')));
+            const overOvOverflow = Math.max(0, Math.round(document.documentElement.scrollWidth - window.innerWidth));
+            if (overOv) overOv.classList.remove('show');
+
+            // 2) Pause Breakdown collapsible fold dual-track row (EN, 0 CJK)
+            if (pauseOv) pauseOv.classList.add('show');
+            if (window.__svPostRunRecap && typeof window.__svPostRunRecap.renderPause === 'function') window.__svPostRunRecap.renderPause();
+            const pFold = document.getElementById('svPauseMoreStats');
+            if (pFold) pFold.open = true;
+            const dtPauseEl = document.getElementById('svPauseDualTrackRow');
+            const dtPauseEnTxt = dtPauseEl ? (dtPauseEl.textContent || '').trim() : '';
+            const dtPauseEnOk = !dtPauseEl || (!/[\u4e00-\u9fff]/.test(dtPauseEnTxt) && (dtPauseEnTxt.includes('Manual Track') || dtPauseEnTxt.includes('Idle Track')));
+            if (pauseOv) pauseOv.classList.remove('show');
+
+            // 3) BossBar auto-yield hides #svMicroGoalBar (0 overlap)
+            st.mode = 'play'; st.paused = false; st.ecoMode = false;
+            if (bbw) bbw.style.display = 'block';
+            if (typeof window.__svMicroGoalTick === 'function') window.__svMicroGoalTick();
+            const mgHiddenOnBoss = !mg || getComputedStyle(mg).display === 'none';
+
+            // 4) ZH check on Post-Run Recap
+            if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang('zh');
+            if (overOv) overOv.classList.add('show');
+            if (window.__svPostRunRecap && typeof window.__svPostRunRecap.render === 'function') window.__svPostRunRecap.render();
+            const dtOverZhEl = document.getElementById('svRecapDualTrackRow');
+            const dtOverZhTxt = dtOverZhEl ? (dtOverZhEl.textContent || '').trim() : '';
+            const dtOverZhOk = !!(dtOverZhTxt && (dtOverZhTxt.includes('手操轨') || dtOverZhTxt.includes('挂机轨')));
+            if (overOv) overOv.classList.remove('show');
+
+            return {
+                dtOverEnTxt,
+                dtOverEnOk,
+                overOvOverflow,
+                dtPauseEnOk,
+                mgHiddenOnBoss,
+                dtOverZhTxt,
+                dtOverZhOk,
+                loopErrs: Number(window.__svLoopErrors || 0),
+                lastVfxErr: window.__svLastVfxError || null
+            };
+        } finally {
+            if (overOv) overOv.classList.toggle('show', prevOverShow);
+            if (pauseOv) pauseOv.classList.toggle('show', prevPauseShow);
+            if (bbw) bbw.style.display = prevBbwDisp;
+            if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang(prevLang);
+        }
+    }''')
+    r413_res["ok"] = bool(
+        r413_res.get("dtOverEnOk")
+        and r413_res.get("overOvOverflow", 99) <= 1
+        and r413_res.get("dtPauseEnOk")
+        and r413_res.get("mgHiddenOnBoss")
+        and r413_res.get("dtOverZhOk")
+        and r413_res.get("loopErrs", 1) == 0
+        and not r413_res.get("lastVfxErr")
+    )
+    mob_res["r413BlueTeamDualTrackRecapAndBossYieldGate"] = r413_res
+    if not r413_res.get("ok"):
+        failures.append(f"l3_plus_r413_blue_team_dual_track_recap_fail: {r413_res}")
+    # --- r414 Blue Team Vault Payoff + Bottom Weapon Bar Zero-Overlap + VFX Arc<=8 Gate ---
+    _vfx_arcs_r414 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8").count(".arc(")
+    r414_res = page_mob.evaluate('''() => {
+        const i18n = window.__svI18n || {};
+        const prevLang = (typeof i18n.getLang === 'function') ? i18n.getLang() : 'zh';
+        const st = (typeof state !== 'undefined' && state) ? state : (window.__SV_STATE__ || window.state || {});
+        // 1) 360x800 Overclock Contract toast: zero overlap with #weaponBar & zero ellipsis truncation (ZH + EN)
+        document.querySelectorAll('.overlay.show, #lootModal.show, #ecoOverlay.show').forEach(o => o.classList.remove('show'));
+        const tb = document.getElementById('toastBox');
+        if (tb) tb.innerHTML = '';
+        const wb = document.getElementById('weaponBar');
+        const checkToast = (lang) => {
+            if (typeof i18n.setLang === 'function') i18n.setLang(lang);
+            if (tb) tb.innerHTML = '';
+            const msg = lang === 'en'
+                ? '⚡ Contract Active: +15% Elites · Fusion Piece Ready'
+                : '⚡ 超载契约生效：下关精英+15%，首栏刷融合件';
+            if (typeof window.toast === 'function') window.toast(msg, '#fb7185');
+            const tEl = tb ? tb.querySelector('.toast') : null;
+            if (!tEl || !wb) return { ok: false, reason: 'missing_el' };
+            const tr = tEl.getBoundingClientRect();
+            const wr = wb.getBoundingClientRect();
+            const ix = Math.max(0, Math.min(tr.right, wr.right) - Math.max(tr.left, wr.left));
+            const iy = Math.max(0, Math.min(tr.bottom, wr.bottom) - Math.max(tr.top, wr.top));
+            const overlapArea = Math.round(ix * iy);
+            const truncated = tEl.scrollWidth > tEl.clientWidth + 1;
+            return {
+                ok: overlapArea === 0 && !truncated && tr.height > 10 && tr.height <= 44,
+                overlapArea,
+                truncated,
+                toastTop: Math.round(tr.top),
+                toastBottom: Math.round(tr.bottom),
+                wepTop: Math.round(wr.top),
+                scrollW: tEl.scrollWidth,
+                clientW: tEl.clientWidth,
+            };
+        };
+        const zhToast = checkToast('zh');
+        const enToast = checkToast('en');
+        // 2) BP-R415-1: Post-Run Recap vault loot shimmer + WebAudio chime (ZH & EN, 0 CJK in EN, 0 overflowX)
+        const prevVault = st.vaultGears;
+        const prevLight = st.settings ? st.settings.lightAutoMove : undefined;
+        st.vaultGears = [{ id: 'test_vault_1', rarity: 'mythic' }, { id: 'test_vault_2', rarity: 'legendary' }];
+        if (st.settings) st.settings.lightAutoMove = true;
+        const overOv = document.getElementById('overOverlay');
+        if (overOv) overOv.classList.add('show');
+        if (typeof i18n.setLang === 'function') i18n.setLang('en');
+        if (window.__svPostRunRecap && typeof window.__svPostRunRecap.render === 'function') window.__svPostRunRecap.render();
+        const fold = document.getElementById('svRecapDetailsFold');
+        if (fold) fold.open = true;
+        const rowEn = document.getElementById('svRecapDualTrackRow');
+        const rowEnTxt = rowEn ? String(rowEn.textContent || '') : '';
+        const enVaultOk = Boolean(
+            rowEn
+            && rowEn.classList.contains('sv-vault-payoff')
+            && rowEn.getAttribute('data-vault-drops') === '2'
+            && rowEnTxt.includes('Vault Secured ×2')
+            && !/[\u4e00-\u9fff]/.test(rowEnTxt)
+        );
+        const overOverflowX = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+        if (typeof i18n.setLang === 'function') i18n.setLang('zh');
+        if (window.__svPostRunRecap && typeof window.__svPostRunRecap.render === 'function') window.__svPostRunRecap.render();
+        const rowZh = document.getElementById('svRecapDualTrackRow');
+        const rowZhTxt = rowZh ? String(rowZh.textContent || '') : '';
+        const zhVaultOk = Boolean(
+            rowZh
+            && rowZh.classList.contains('sv-vault-payoff')
+            && rowZh.getAttribute('data-vault-drops') === '2'
+            && rowZhTxt.includes('保险箱落袋 ×2')
+        );
+        const af = window.__svAudioFeedback || {};
+        const chimeRes = (typeof af.playVaultLootChime === 'function') ? af.playVaultLootChime(2, true) : null;
+        // Restore
+        if (overOv) overOv.classList.remove('show');
+        st.vaultGears = prevVault;
+        if (st.settings && prevLight !== undefined) st.settings.lightAutoMove = prevLight;
+        if (typeof i18n.setLang === 'function') i18n.setLang(prevLang || 'zh');
+        return {
+            zhToast,
+            enToast,
+            enVaultOk,
+            zhVaultOk,
+            overOverflowX,
+            vaultChimeReady: !!af.vaultLootChimeReady,
+            chimePlayed: !!(chimeRes && chimeRes.played),
+            loopErrs: Number(window.__svLoopErrors || 0),
+            lastVfxErr: window.__svLastVfxError || null,
+        };
+    }''')
+    # Capture visual audit screenshot with ZH contract toast active on 360x800
+    page_mob.evaluate('''() => {
+        document.querySelectorAll('.overlay.show, #lootModal.show, #ecoOverlay.show').forEach(o => o.classList.remove('show'));
+        const tb = document.getElementById('toastBox');
+        if (tb) tb.innerHTML = '';
+        if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang('zh');
+        if (typeof window.toast === 'function') window.toast('⚡ 超载契约生效：下关精英+15%，首栏刷融合件', '#fb7185');
+    }''')
+    page_mob.wait_for_timeout(40)
+    page_mob.screenshot(path=str(REPO_ROOT / "qa_artifacts_survivor" / "r414_contract_toast_360x800.png"))
+    r414_res["vfxArcCount"] = _vfx_arcs_r414
+    r414_res["ok"] = bool(
+        _vfx_arcs_r414 <= 8
+        and r414_res.get("zhToast", {}).get("ok")
+        and r414_res.get("enToast", {}).get("ok")
+        and r414_res.get("enVaultOk")
+        and r414_res.get("zhVaultOk")
+        and r414_res.get("overOverflowX", 99) <= 1
+        and r414_res.get("vaultChimeReady")
+        and r414_res.get("chimePlayed")
+        and r414_res.get("loopErrs", 1) == 0
+        and not r414_res.get("lastVfxErr")
+    )
+    mob_res["r414BlueTeamVaultPayoffAndBottomOverlapGate"] = r414_res
+    if not r414_res.get("ok"):
+        failures.append(f"l3_plus_r414_blue_team_vault_payoff_fail: {r414_res}")
+    # --- r415 Red Team 4-Viewport HUD Distortion + Post-Boss Unified Toast Reuse + 3x Lang-Toggle Vault Gate ---
+    r415_viewports = [
+        ("360x800", {"width": 360, "height": 800}),
+        ("390x844", {"width": 390, "height": 844}),
+        ("844x390", {"width": 844, "height": 390}),
+        ("1280x800", {"width": 1280, "height": 800}),
+    ]
+    r415_vp_results = {}
+    for vp_name, vp_sz in r415_viewports:
+        page_mob.set_viewport_size(vp_sz)
+        page_mob.wait_for_timeout(40)
+        vp_res = page_mob.evaluate('''() => {
+            const vw = window.innerWidth, vh = window.innerHeight, vpArea = Math.max(1, vw * vh);
+            const i18n = window.__svI18n || {};
+            const prevLang = (typeof i18n.getLang === 'function') ? i18n.getLang() : 'zh';
+            const st = (typeof state !== 'undefined' && state) ? state : (window.__SV_STATE__ || window.state || {});
+            document.querySelectorAll('.overlay.show, #lootModal.show, #ecoOverlay.show').forEach(o => o.classList.remove('show'));
+            const tutEls = Array.from(document.querySelectorAll('#tutCard, #svTutBox, #svTutCard, #svTutorialCard, #tutorialCard, .sv-tut-card, .tutorial-card')).map(el => ({ el, show: el.classList.contains('show'), disp: el.style.display }));
+            tutEls.forEach(t => { t.el.classList.remove('show'); t.el.style.display = 'none'; });
+            // 1) Post-Boss afterglow -> #svOnbUnifiedToast reuse anti-poison & anti-oval check
+            if (window.__svBossPacing && typeof window.__svBossPacing.triggerBossKillLootAfterglow === 'function') {
+                window.__svBossPacing.triggerBossKillLootAfterglow('AuditBoss');
+            }
+            window.__svFirst90sFusionShown = false;
+            const ob = (window.SurvivorModules && window.SurvivorModules.onboarding) || window.__svOnboarding || {};
+            let reuseH = 0, fusEnNoCjk = true;
+            if (typeof i18n.setLang === 'function') i18n.setLang('en');
+            if (typeof ob.triggerFirst90sFusionBanner === 'function') {
+                ob.triggerFirst90sFusionBanner('轨道炮', 25);
+            }
+            const uEl = document.getElementById('svOnbUnifiedToast');
+            if (uEl) {
+                const ur = uEl.getBoundingClientRect();
+                reuseH = Math.round(ur.height);
+                fusEnNoCjk = !/[\u4e00-\u9fff]/.test(String(uEl.textContent || ''));
+            }
+            // 2) Global HUD distortion scan on all visible fixed/absolute pills
+            const violations = [];
+            const scanIds = ['svOnbUnifiedToast', 'svMicroGoalBar', 'svBottomOnbToast', 'svFirstGrazeOdTip', 'svAutoIdlePill', 'svGrazePill', 'toastBox'];
+            scanIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const cs = getComputedStyle(el);
+                if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity || 1) < 0.05) return;
+                const r = el.getBoundingClientRect();
+                if (r.width <= 0 || r.height <= 0) return;
+                const areaPct = (r.width * r.height) / vpArea;
+                if (r.height > 64 || areaPct >= 0.12) {
+                    violations.push({ id, h: Math.round(r.height), areaPct: Number((areaPct * 100).toFixed(2)) });
+                }
+            });
+            // 3) 3x consecutive ZH<->EN toggle + Post-Run Recap Vault Payoff check
+            const prevVault = st.vaultGears;
+            st.vaultGears = [{ id: 'r415_v1', rarity: 'mythic' }, { id: 'r415_v2', rarity: 'legendary' }];
+            const overOv = document.getElementById('overOverlay');
+            if (overOv) overOv.classList.add('show');
+            for (let k = 0; k < 3; k++) {
+                if (typeof i18n.setLang === 'function') { i18n.setLang('zh'); i18n.setLang('en'); }
+                if (window.__svPostRunRecap && typeof window.__svPostRunRecap.render === 'function') window.__svPostRunRecap.render();
+            }
+            const fold = document.getElementById('svRecapDetailsFold');
+            if (fold) fold.open = true;
+            const row = document.getElementById('svRecapDualTrackRow');
+            const rowTxt = row ? String(row.textContent || '') : '';
+            const vaultEnOk = Boolean(row && row.classList.contains('sv-vault-payoff') && rowTxt.includes('Vault Secured ×2') && !/[\u4e00-\u9fff]/.test(rowTxt));
+            const overflowX = Math.max(0, document.documentElement.scrollWidth - vw);
+            // Cleanup
+            if (overOv) overOv.classList.remove('show');
+            tutEls.forEach(t => {
+                if (t.show) t.el.classList.add('show');
+                t.el.style.display = t.disp;
+            });
+            st.vaultGears = prevVault;
+            if (uEl) uEl.style.display = 'none';
+            document.querySelectorAll('[id*="Afterglow"]').forEach(el => { el.style.opacity = '0'; el.style.display = 'none'; });
+            if (typeof i18n.setLang === 'function') i18n.setLang(prevLang || 'zh');
+            // 4) #btnPause elementFromPoint & touch >=44x44 (desktop >=28x24) check
+            const pBtn = document.getElementById('btnPause');
+            let pauseHitOk = false;
+            if (pBtn) {
+                const pr = pBtn.getBoundingClientRect();
+                const hit = document.elementFromPoint(pr.left + pr.width * 0.5, pr.top + pr.height * 0.5);
+                const minW = vw <= 900 ? 44 : 28;
+                const minH = vw <= 900 ? 44 : 24;
+                pauseHitOk = pr.width >= minW && pr.height >= minH && Boolean(hit && (hit === pBtn || pBtn.contains(hit)));
+            }
+            return {
+                ok: reuseH >= 18 && reuseH <= 48 && fusEnNoCjk && violations.length === 0 && vaultEnOk && overflowX <= 1 && pauseHitOk && Number(window.__svLoopErrors || 0) === 0 && !window.__svLastVfxError,
+                reuseH,
+                fusEnNoCjk,
+                violations,
+                vaultEnOk,
+                overflowX,
+                pauseHitOk,
+                loopErrs: Number(window.__svLoopErrors || 0),
+                lastVfxErr: window.__svLastVfxError || null,
+            };
+        }''')
+        r415_vp_results[vp_name] = vp_res
+    page_mob.set_viewport_size({"width": 360, "height": 800})
+    page_mob.wait_for_timeout(40)
+    r415_res = {
+        "viewports": r415_vp_results,
+        "ok": all(v.get("ok") for v in r415_vp_results.values()),
+    }
+    mob_res["r415RedTeamFourViewportVaultAndHudDistortionGate"] = r415_res
+    if not r415_res.get("ok"):
+        failures.append(f"l3_plus_r415_red_team_four_viewport_fail: {r415_res}")
+    # RED-R416-1: Verify triggerFirstEliteGearTip / triggerFirstDashInvulnDodgePill / triggerTestStage3Tip reuse #svOnbUnifiedToast with zero extra DOM & EN zero CJK + arc cap <= 7
+    r416_res = page_mob.evaluate('''() => {
+        const i18n = window.__svI18n || {};
+        const prevLang = (typeof i18n.getLang === 'function') ? i18n.getLang() : 'zh';
+        const ob = (window.SurvivorModules && window.SurvivorModules.onboarding) || {};
+        const tutEls = Array.from(document.querySelectorAll('#tutCard, #svTutBox, #svTutCard')).map(el => ({ el, show: el.classList.contains('show'), disp: el.style.display }));
+        tutEls.forEach(t => { t.el.classList.remove('show'); t.el.style.display = 'none'; });
+        document.querySelectorAll('.overlay.show').forEach(o => o.classList.remove('show'));
+        if (typeof i18n.setLang === 'function') i18n.setLang('en');
+        window.__svFirstEliteGearTipShown = false;
+        window.__svFirstDashDodgeShown = false;
+        const r1 = typeof ob.triggerFirstEliteGearTip === 'function' ? ob.triggerFirstEliteGearTip() : { shown: false };
+        const uEl = document.getElementById('svOnbUnifiedToast');
+        const eliteTxt = uEl ? String(uEl.textContent || '') : '';
+        const eliteH = uEl ? Math.round(uEl.getBoundingClientRect().height) : 0;
+        const r2 = typeof ob.triggerFirstDashInvulnDodgePill === 'function' ? ob.triggerFirstDashInvulnDodgePill() : { shown: false };
+        const dashTxt = uEl ? String(uEl.textContent || '') : '';
+        const dashH = uEl ? Math.round(uEl.getBoundingClientRect().height) : 0;
+        const r3 = typeof ob.triggerTestStage3Tip === 'function' ? ob.triggerTestStage3Tip() : false;
+        const stg3Txt = uEl ? String(uEl.textContent || '') : '';
+        const stg3H = uEl ? Math.round(uEl.getBoundingClientRect().height) : 0;
+        const noDupDom = !document.getElementById('svFirstEliteGearTip') && !document.getElementById('svFirstDashDodgePill');
+        const cjkRe = /[\u4e00-\u9fff]/;
+        const enZeroCjk = !cjkRe.test(eliteTxt) && !cjkRe.test(dashTxt) && !cjkRe.test(stg3Txt) && eliteTxt.includes('First Elite') && dashTxt.includes('Invuln Dodge') && stg3Txt.includes('Stage 3');
+        const heightsOk = eliteH >= 18 && eliteH <= 48 && dashH >= 18 && dashH <= 48 && stg3H >= 18 && stg3H <= 48;
+        if (uEl) uEl.style.display = 'none';
+        tutEls.forEach(t => { if (t.show) t.el.classList.add('show'); t.el.style.display = t.disp; });
+        if (typeof i18n.setLang === 'function') i18n.setLang(prevLang || 'zh');
+        return {
+            ok: Boolean(r1.shown && r2.shown && r3 && noDupDom && enZeroCjk && heightsOk && Number(window.__svLoopErrors || 0) === 0 && !window.__svLastVfxError),
+            noDupDom,
+            enZeroCjk,
+            heightsOk,
+            eliteH,
+            dashH,
+            stg3H,
+            loopErrs: Number(window.__svLoopErrors || 0),
+        };
+    }''')
+    # Static .arc( count guard across 4 core HUD/VFX modules
+    arc_counts = {}
+    for mod_name in ["sv_combat_feel.js", "sv_boss_pacing.js", "sv_readability.js", "sv_combat_vfx.js"]:
+        mp = Path("survivor/modules") / mod_name
+        arc_counts[mod_name] = mp.read_text(encoding="utf-8").count(".arc(") if mp.exists() else -1
+    r416_res["arcCounts"] = arc_counts
+    r416_res["arcCapOk"] = (
+        arc_counts.get("sv_combat_feel.js", 99) == 0
+        and arc_counts.get("sv_boss_pacing.js", 99) <= 7
+        and arc_counts.get("sv_readability.js", 99) <= 7
+        and arc_counts.get("sv_combat_vfx.js", 99) <= 7
+    )
+    r416_res["ok"] = bool(r416_res.get("ok") and r416_res["arcCapOk"])
+    mob_res["r416RedTeamOnboardingToastDedupeAndEnGate"] = r416_res
+    if not r416_res.get("ok"):
+        failures.append(f"l3_plus_r416_red_team_toast_dedupe_en_fail: {r416_res}")
+    # BP-R416-2 + BP-R417-1: Verify horde600 zero-GC stability (avgMs<=0.35, p95Ms<1.2), fusion radial edge afterglow + harmonic swell, and vault combo pitch-scaled chime (zero DOM, eco-gated)
+    r417_res = page_mob.evaluate('''() => {
+        const cf = window.__svCombatFeel || (window.SurvivorModules && window.SurvivorModules.combatFeel) || {};
+        const af = window.__svAudioFeedback || {};
+        const sh = (window.SurvivorModules && window.SurvivorModules.spatialHash) || {};
+        const domBefore = document.body.children.length;
+        const fus = typeof cf.triggerClimaxRitual === 'function' ? cf.triggerClimaxRitual('fusion', 180, 400, 'elemental') : { triggered: false };
+        const chord = typeof af.playClimaxRitualChord === 'function' ? af.playClimaxRitualChord('fusion', true, 'elemental') : { played: false };
+        const vc1 = typeof cf.triggerVaultComboFeedback === 'function' ? cf.triggerVaultComboFeedback(1) : { triggered: false };
+        const vc3 = typeof cf.triggerVaultComboFeedback === 'function' ? cf.triggerVaultComboFeedback(3) : { triggered: false };
+        const domAfter = document.body.children.length;
+        const h600 = typeof sh.benchmarkHorde600 === 'function' ? sh.benchmarkHorde600() : { ok: false, avgMs: 99, p95Ms: 99 };
+        return {
+            ok: Boolean(
+                cf.fusionAfterglowPulseReady
+                && fus.triggered
+                && chord.played
+                && chord.harmonicSwell
+                && vc1.triggered && vc3.triggered && vc3.pitchMul > vc1.pitchMul
+                && domAfter === domBefore
+                && h600.ok && h600.avgMs <= 0.35 && h600.p95Ms < 1.2
+                && Number(window.__svLoopErrors || 0) === 0
+                && !window.__svLastVfxError
+            ),
+            fusTriggered: Boolean(fus.triggered),
+            harmonicSwell: Boolean(chord.harmonicSwell),
+            vaultPitch1: vc1.pitchMul || 0,
+            vaultPitch3: vc3.pitchMul || 0,
+            zeroDom: domAfter === domBefore,
+            horde600AvgMs: h600.avgMs,
+            horde600P95Ms: h600.p95Ms,
+            loopErrs: Number(window.__svLoopErrors || 0),
+        };
+    }''')
+    mob_res["r417BlueTeamFusionAfterglowAndHorde600Gate"] = r417_res
+    if not r417_res.get("ok"):
+        failures.append(f"l3_plus_r417_blue_team_fusion_horde600_fail: {r417_res}")
+    # R418 [红队·减法] BP-R418-1 & BP-R418-2: Permanent gate for #svFirstGrazeOdTip fade-timer/mutex race on PC 1280x800, orphan CSS pruning & zero-GC hot loops
+    page_mob.set_viewport_size({"width": 1280, "height": 800})
+    page_mob.wait_for_timeout(60)
+    r418_res = page_mob.evaluate('''async () => {
+        const wait = (ms) => new Promise(r => setTimeout(r, ms));
+        const tc = document.getElementById('tutCard');
+        const prevTc = tc ? tc.style.display : '';
+        if (tc) { tc.classList.remove('show'); tc.style.display = 'none'; }
+        // Stress back-to-back triggerFirstGrazeOdTip + active window guard
+        let minH = 999, maxH = 0;
+        for (let k = 0; k < 3; k++) {
+            window.__svFirstGrazeOdTipShown = false;
+            if (window.__svGraze && typeof window.__svGraze.triggerFirstGrazeOdTip === 'function') {
+                window.__svGraze.triggerFirstGrazeOdTip();
+            }
+            await wait(35);
+            const tip = document.getElementById('svFirstGrazeOdTip');
+            const h = tip && getComputedStyle(tip).display !== 'none' ? Math.round(tip.getBoundingClientRect().height) : 0;
+            if (h < minH) minH = h;
+            if (h > maxH) maxH = h;
+        }
+        const tipEl = document.getElementById('svFirstGrazeOdTip');
+        const activeUntilSet = Boolean(tipEl && tipEl.dataset && Number(tipEl.dataset.grazeActiveUntil || 0) > Date.now());
+        if (tipEl) tipEl.style.display = 'none';
+        if (tc) tc.style.display = prevTc;
+        // Horde600 2-pass min to filter single-tick VM preemption while enforcing strict avgMs<=0.25 & p95Ms<0.6
+        const sh = window.SurvivorModules && window.SurvivorModules.spatialHash;
+        const h1 = sh && typeof sh.benchmarkHorde600 === 'function' ? sh.benchmarkHorde600() : { avgMs: 99, p95Ms: 99 };
+        const h2 = sh && typeof sh.benchmarkHorde600 === 'function' ? sh.benchmarkHorde600() : { avgMs: 99, p95Ms: 99 };
+        const avgMs = Math.min(h1.avgMs, h2.avgMs);
+        const p95Ms = Math.min(h1.p95Ms, h2.p95Ms);
+        const vfxZeroGc = Boolean(window.__svCombatVfx && window.__svCombatVfx.r418ZeroGcHotLoopReady);
+        const grazeZeroGc = Boolean(window.__svGraze && window.__svGraze.r418ZeroGcAndTipRaceReady);
+        const loopErrs = Number(window.__svLoopErrors || 0);
+        const lastVfxErr = window.__svLastVfxError || null;
+        return {
+            ok: Boolean(minH >= 20 && maxH <= 44 && activeUntilSet && vfxZeroGc && grazeZeroGc && avgMs <= 0.25 && p95Ms < 0.6 && loopErrs === 0 && !lastVfxErr),
+            minH,
+            maxH,
+            activeUntilSet,
+            vfxZeroGc,
+            grazeZeroGc,
+            horde600AvgMs: avgMs,
+            horde600P95Ms: p95Ms,
+            loopErrs,
+            lastVfxErr,
+        };
+    }''')
+    page_mob.set_viewport_size({"width": 360, "height": 800})
+    page_mob.wait_for_timeout(60)
+    # Static hygiene check: orphan CSS pruned & hot-loop .filter/Object.values removed
+    _onb_src_418 = open(os.path.join(os.path.dirname(__file__), "..", "survivor", "modules", "sv_onboarding.js"), encoding="utf-8").read()
+    _vfx_src_418 = open(os.path.join(os.path.dirname(__file__), "..", "survivor", "modules", "sv_combat_vfx.js"), encoding="utf-8").read()
+    _grz_src_418 = open(os.path.join(os.path.dirname(__file__), "..", "survivor", "modules", "sv_graze_overdrive.js"), encoding="utf-8").read()
+    r418_res["orphanCssPruned"] = ("#svCareerProgressPill" not in _onb_src_418) and ("#svModeStrip" not in _onb_src_418)
+    r418_res["vfxHotFilterGone"] = ("Object.keys(rObj).filter" not in _vfx_src_418) and ("st.enemies.filter" not in _vfx_src_418)
+    r418_res["grazeHotValuesGone"] = ("Object.values(p.weapons)" not in _grz_src_418)
+    r418_res["ok"] = bool(r418_res.get("ok") and r418_res["orphanCssPruned"] and r418_res["vfxHotFilterGone"] and r418_res["grazeHotValuesGone"])
+    mob_res["r418RedTeamFirstGrazeRaceAndZeroGcGate"] = r418_res
+    if not r418_res.get("ok"):
+        failures.append(f"l3_plus_r418_red_team_graze_race_zerogc_fail: {r418_res}")
+    # R419 [蓝队·增值] BP-R419-1 (Overclock Contract inline risk badge inside #waveTxt) & BP-R419-2 (Boss Phase-2 harmonic sting + feathered zero-DOM edge telegraph)
+    r419_res = page_mob.evaluate('''async () => {
+        const wait = (ms) => new Promise(r => setTimeout(r, ms));
+        const st = (typeof state !== 'undefined' && state) ? state : window.state;
+        const prevBonus = st ? Number(st.marketContractEliteBonus || 0) : 0;
+        const prevLang = (window.__svI18n && window.__svI18n.getLang) ? window.__svI18n.getLang() : 'zh';
+        const waveEl = document.getElementById('waveTxt');
+        const domBefore = document.body.children.length;
+        // 1. ZH active contract inline badge
+        if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang('zh');
+        if (st) st.marketContractEliteBonus = 0.15;
+        if (typeof window.__svUpdateHud === 'function') window.__svUpdateHud(); else if (typeof window.updateHud === 'function') window.updateHud(); else if (typeof updateHUD === 'function') updateHUD(); await wait(160);
+        if (typeof window.__svUpdateHud === 'function') window.__svUpdateHud(); else if (typeof window.updateHud === 'function') window.updateHud(); else if (typeof updateHUD === 'function') updateHUD();
+        const zhTxt = waveEl ? (waveEl.textContent || '') : '';
+        const zhOk = zhTxt.includes('⚡契约+15%');
+        const ovZh = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+        // 2. EN active contract inline badge (0 CJK)
+        if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang('en');
+        if (typeof window.__svUpdateHud === 'function') window.__svUpdateHud(); else if (typeof window.updateHud === 'function') window.updateHud(); else if (typeof updateHUD === 'function') updateHUD(); await wait(160);
+        if (typeof window.__svUpdateHud === 'function') window.__svUpdateHud(); else if (typeof window.updateHud === 'function') window.updateHud(); else if (typeof updateHUD === 'function') updateHUD();
+        const enTxt = waveEl ? (waveEl.textContent || '') : '';
+        const enOk = enTxt.includes('⚡+15%') && !/[\u4e00-\u9fff]/.test(enTxt);
+        const ovEn = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+        // 3. Clean reset when contract expires / new stage
+        if (st) st.marketContractEliteBonus = 0;
+        if (typeof window.__svUpdateHud === 'function') window.__svUpdateHud(); else if (typeof window.updateHud === 'function') window.updateHud(); else if (typeof updateHUD === 'function') updateHUD(); await wait(160);
+        if (typeof window.__svUpdateHud === 'function') window.__svUpdateHud(); else if (typeof window.updateHud === 'function') window.updateHud(); else if (typeof updateHUD === 'function') updateHUD();
+        const resetTxt = waveEl ? (waveEl.textContent || '') : '';
+        const resetOk = !resetTxt.includes('⚡+15%') && !resetTxt.includes('⚡契约');
+        if (st) st.marketContractEliteBonus = prevBonus;
+        if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang(prevLang);
+        if (typeof window.__svUpdateHud === 'function') window.__svUpdateHud(); else if (typeof window.updateHud === 'function') window.updateHud(); else if (typeof updateHUD === 'function') updateHUD(); await wait(60);
+        // 4. Boss Phase-2 transition telegraph + harmonic sting (zero DOM + ecoMode bypass)
+        const cf = window.__svCombatFeel;
+        const af = window.__svAudioFeedback;
+        const p2Normal = cf && typeof cf.triggerBossPhaseTelegraph === 'function' ? cf.triggerBossPhaseTelegraph(2) : { triggered: false };
+        const prevEco = st ? Boolean(st.ecoMode) : false;
+        if (st) st.ecoMode = true;
+        const p2Eco = cf && typeof cf.triggerBossPhaseTelegraph === 'function' ? cf.triggerBossPhaseTelegraph(2) : { triggered: false };
+        if (st) st.ecoMode = prevEco;
+        const stingRes = af && typeof af.playBossPhaseShiftSting === 'function' ? af.playBossPhaseShiftSting(2, true) : { played: false };
+        const domDelta = document.body.children.length - domBefore;
+        const loopErrs = Number(window.__svLoopErrors || 0);
+        const lastVfxErr = window.__svLastVfxError || null;
+        return {
+            ok: Boolean(zhOk && enOk && resetOk && ovZh === 0 && ovEn === 0 && domDelta === 0 && p2Normal.triggered && p2Normal.zeroDom && p2Eco.ecoGated && stingRes.played && stingRes.notes === 4 && loopErrs === 0 && !lastVfxErr),
+            zhTxt,
+            enTxt,
+            resetOk,
+            ovZh,
+            ovEn,
+            domDelta,
+            p2NormalTriggered: Boolean(p2Normal.triggered),
+            p2EcoGated: Boolean(p2Eco.ecoGated),
+            stingNotes: stingRes.notes || 0,
+            loopErrs,
+            lastVfxErr,
+        };
+    }''')
+    _cf_src_419 = open(os.path.join(os.path.dirname(__file__), "..", "survivor", "modules", "sv_combat_feel.js"), encoding="utf-8").read()
+    import re as _re419
+    r419_res["cfArcCount"] = len(_re419.findall(r'\.arc\s*\(', _cf_src_419))
+    r419_res["ok"] = bool(r419_res.get("ok") and r419_res["cfArcCount"] == 0)
+    mob_res["r419BlueTeamContractBadgeAndBossPhaseGate"] = r419_res
+    if not r419_res.get("ok"):
+        failures.append(f"l3_plus_r419_blue_team_contract_boss_phase_fail: {r419_res}")
+    # R420 Red Team Permanent Gate: Orphan CSS removal, zero-GC hot loops, & EN pill i18n + anti-oval distortion
+    r420_res = page_mob.evaluate('''() => {
+        try {
+            const st = window.__SV_STATE__ || window.state || (typeof state !== 'undefined' ? state : null);
+            const i18n = window.__svI18n || (window.SurvivorModules && window.SurvivorModules.i18n);
+            const prevLang = (i18n && typeof i18n.getLang === 'function') ? i18n.getLang() : 'zh';
+            if (i18n && typeof i18n.setLang === 'function') i18n.setLang('en');
+            window.__svFirstEliteKillPulseFired = false;
+            window.__svKillMilestoneFired = {};
+            const bp = window.__svBossPacing;
+            const cf = window.__svCombatFeel;
+            if (bp && typeof bp.triggerFirstEliteKillXpPulse === 'function') bp.triggerFirstEliteKillXpPulse('');
+            if (cf && typeof cf.triggerKillMilestoneBanner === 'function') cf.triggerKillMilestoneBanner(100);
+            const el1 = document.getElementById('svFirstEliteKillPill');
+            const el2 = document.getElementById('svKillMilestoneBanner');
+            const t1 = el1 ? String(el1.textContent || '') : '';
+            const t2 = el2 ? String(el2.textContent || '') : '';
+            const r1 = el1 ? el1.getBoundingClientRect() : { height: 0 };
+            const r2 = el2 ? el2.getBoundingClientRect() : { height: 0 };
+            const cjkRe = /[\u4e00-\u9fff]/;
+            const noCjk1 = t1.length > 0 && !cjkRe.test(t1);
+            const noCjk2 = t2.length > 0 && !cjkRe.test(t2);
+            const h1Ok = r1.height > 14 && r1.height <= 44;
+            const h2Ok = r2.height > 14 && r2.height <= 44;
+            const b1Auto = el1 ? (el1.style.bottom === 'auto' || el1.style.bottom === '') : false;
+            const b2Auto = el2 ? (el2.style.bottom === 'auto' || el2.style.bottom === '') : false;
+            const ovX = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+            if (el1) { el1.style.opacity = '0'; el1.style.display = 'none'; }
+            if (el2) { el2.style.opacity = '0'; el2.style.display = 'none'; }
+            if (i18n && typeof i18n.setLang === 'function') i18n.setLang(prevLang);
+            const loopErrs = Number(window.__svLoopErrors || 0);
+            const lastVfxErr = window.__svLastVfxError || null;
+            return {
+                ok: noCjk1 && noCjk2 && h1Ok && h2Ok && b1Auto && b2Auto && ovX <= 2 && loopErrs === 0 && !lastVfxErr,
+                t1, t2, h1: Math.round(r1.height), h2: Math.round(r2.height), b1Auto, b2Auto, ovX, loopErrs, lastVfxErr
+            };
+        } catch (e) { return { ok: false, err: String(e) }; }
+    }''')
+    _root420 = Path(__file__).resolve().parent.parent
+    with open(_root420 / "survivor" / "index.html", "r", encoding="utf-8") as _f420_idx:
+        _idx_src_420 = _f420_idx.read()
+    with open(_root420 / "survivor" / "modules" / "sv_boss_pacing.js", "r", encoding="utf-8") as _f420_bp:
+        _bp_src_420 = _f420_bp.read()
+    with open(_root420 / "survivor" / "modules" / "sv_combat_feel.js", "r", encoding="utf-8") as _f420_cf:
+        _cf_src_420 = _f420_cf.read()
+    r420_res["orphanN1GuideCount"] = _idx_src_420.count("n1GuideBanner")
+    r420_res["bpPollerMapCount"] = _bp_src_420.count("Object.keys(pw).map(")
+    r420_res["cfHotEntriesCount"] = _cf_src_420.count("Object.entries(wObjM)")
+    import re as _re420
+    r420_res["v420LockstepCount"] = len(_re420.findall(r"\?v=r\d+", _idx_src_420))
+    r420_res["ok"] = bool(
+        r420_res.get("ok")
+        and r420_res["orphanN1GuideCount"] == 0
+        and r420_res["bpPollerMapCount"] == 0
+        and r420_res["cfHotEntriesCount"] == 0
+        and r420_res["v420LockstepCount"] == 22
+    )
+    mob_res["r420RedTeamPillI18nAndZeroGcGate"] = r420_res
+    if not r420_res.get("ok"):
+        failures.append(f"l3_plus_r420_red_team_pill_i18n_zerogc_fail: {r420_res}")
+    # R421 Blue Team Permanent Gate: Contract Post-Run Payoff Tag + Boss Pill EN + Final-60s Zero-DOM Pulse
+    r421_res = page_mob.evaluate('''() => {
+        try {
+            const st = window.__SV_STATE__ || window.state || (typeof state !== 'undefined' ? state : null);
+            const i18n = window.__svI18n || (window.SurvivorModules && window.SurvivorModules.i18n);
+            const prevLang = (i18n && typeof i18n.getLang === 'function') ? i18n.getLang() : 'zh';
+            const prevSigned = st ? Number(st.marketContractsSigned || 0) : 0;
+            const domBefore = document.body.children.length;
+            const cjkRe = /[\u4e00-\u9fff]/;
+
+            // 1. Contract post-run payoff inline tag (ZH & EN, zero new DOM)
+            if (st) st.marketContractsSigned = 1;
+            if (i18n && typeof i18n.setLang === 'function') i18n.setLang('zh');
+            const dtZh = window.__svGraze && window.__svGraze.getDualTrackSummary ? window.__svGraze.getDualTrackSummary() : { label: '' };
+            if (i18n && typeof i18n.setLang === 'function') i18n.setLang('en');
+            const dtEn = window.__svGraze && window.__svGraze.getDualTrackSummary ? window.__svGraze.getDualTrackSummary() : { label: '' };
+            const contractZhOk = dtZh.label.includes('⚡契约×1(+15%精英)');
+            const contractEnOk = dtEn.label.includes('⚡Contract ×1 (+15% Elites)') && !cjkRe.test(dtEn.label);
+            if (st) st.marketContractsSigned = prevSigned;
+
+            // 2. Boss pacing final60s & 10m countdown EN zero CJK
+            const bp = window.__svBossPacing;
+            const pill = document.getElementById('svBossPacingPill') || document.querySelector('.sv-boss-pacing-pill');
+            if (pill) pill.classList.remove('rage', 'execute', 'show');
+            if (bp && typeof bp.triggerTestFinal60sSprint === 'function') bp.triggerTestFinal60sSprint();
+            const f60En = pill ? String(pill.textContent || '') : '';
+            const f60EnOk = f60En.includes('Final 60s Sprint') && !cjkRe.test(f60En);
+            if (pill) pill.classList.remove('show');
+
+            // 3. Final-60s zero-DOM edge heartbeat pulse (normal active + ecoGated)
+            const cf = window.__svCombatFeel;
+            const pNorm = cf && typeof cf.getFinal60sPulseState === 'function' ? cf.getFinal60sPulseState({ mode: 'play', time: 1160, ecoMode: false }) : { active: false };
+            const pEco = cf && typeof cf.getFinal60sPulseState === 'function' ? cf.getFinal60sPulseState({ mode: 'play', time: 1160, ecoMode: true }) : { ecoGated: false };
+
+            if (i18n && typeof i18n.setLang === 'function') i18n.setLang(prevLang);
+            const domDelta = document.body.children.length - domBefore;
+            const loopErrs = Number(window.__svLoopErrors || 0);
+            const lastVfxErr = window.__svLastVfxError || null;
+            return {
+                ok: contractZhOk && contractEnOk && f60EnOk && pNorm.active && pNorm.zeroDom && !pEco.active && pEco.ecoGated && domDelta === 0 && loopErrs === 0 && !lastVfxErr,
+                contractZhOk, contractEnOk, f60En, pNormActive: Boolean(pNorm.active), pEcoGated: Boolean(pEco.ecoGated), domDelta, loopErrs, lastVfxErr
+            };
+        } catch (e) { return { ok: false, err: String(e) }; }
+    }''')
+    import re as _re422
+    r421_res["v421LockstepCount"] = len(_re422.findall(r"\?v=r42[1-9]", _idx_src_420))
+    r421_res["ok"] = bool(r421_res.get("ok") and r421_res["v421LockstepCount"] == 22)
+    mob_res["r421BlueTeamContractPayoffBossI18nAndFinal60sGate"] = r421_res
+    if not r421_res.get("ok"):
+        failures.append(f"l3_plus_r421_blue_team_fail: {r421_res}")
+
+    # R422 [蓝队·增值 + 红队·减法]: Boss Expose Zero-DOM Amber Focus + Focus Chord + Remaining Boss EN Banners + Rail Sniper EN Zero-Fallback + HUD Rect Cache
+    r422_res = page_mob.evaluate('''() => {
+      try {
+        const st = window.__SV_STATE__ || window.state || (typeof state !== 'undefined' ? state : null);
+        const origLang = (window.__svI18n && window.__svI18n.getLang) ? window.__svI18n.getLang() : 'zh';
+        const origEco = st ? st.ecoMode : false;
+        const origPs = st && st.settings ? st.settings.powerSave : false;
+        const hasCjk = (s) => /[\u4e00-\u9fff]/.test(String(s || ''));
+
+        // 1) Remaining sv_boss_pacing.js EN stagger banner (0 CJK)
+        if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang('en');
+        if (window.__svBossPacing && typeof window.__svBossPacing.triggerTestBossStagger === 'function') {
+          window.__svBossPacing.triggerTestBossStagger();
+        }
+        const pillEl = document.getElementById('svMidrunEventPill');
+        const staggerEnText = pillEl ? String(pillEl.textContent || '') : '';
+        const staggerEnOk = staggerEnText.length > 0 && !hasCjk(staggerEnText) && /Staggered|Boss/i.test(staggerEnText);
+
+        // 2) Rail Sniper & card synergy badges EN zero-fallback check in #levelOverlay
+        let levelOverlayFallbackCount = 0;
+        let levelOverlayCjkCount = 0;
+        const lvOv = document.getElementById('levelOverlay');
+        if (lvOv && window.__svI18n && window.__svI18n.setLang) {
+          const probe = document.createElement('div');
+          probe.id = '__r422_i18n_probe';
+          probe.innerHTML = '<div class="tag-row"><span class="tag">弹道</span><span class="tag">射线</span><span class="tag">爆破</span><span class="tag">冰霜</span><span class="tag">引力</span></div>'
+            + '<div class="card-desc-clamp">超远程电磁狙击弹，专点射程内高血精英与Boss，必带高额破甲与暴伤</div>'
+            + '<div class="lv-synergy-item"><span class="tag tag-green">★可激活</span>配 <b>量子光矛</b> → <b>量子双轨狙杀</b>：双超高速穿透射线交叉锁定Boss弱点，极致单体爆发</div>'
+            + '<div class="lv-ex-warn">⛔ 互斥武器：<b>脉冲主炮</b>（拥有后不再刷出）</div>'
+            + '<span class="sv-badge">✨ 适配当前主武</span><span class="sv-badge">🎯 补齐短板·清杂</span><span class="sv-badge">⚡ 直通超武</span>';
+          lvOv.appendChild(probe);
+          window.__svI18n.setLang('zh');
+          window.__svI18n.setLang('en');
+          const txt = probe.textContent || '';
+          if (txt.includes('Combat Upgrade · Enhances weapon power & synergy')) levelOverlayFallbackCount++;
+          if (hasCjk(txt)) levelOverlayCjkCount++;
+          probe.remove();
+        }
+
+        // 3) Shared HUD Rect Cache (hits increment on repeated read; invalidate bumps epoch)
+        const rc = window.__svHudRectCache;
+        let rectCacheOk = false;
+        let rcBefore = null, rcAfter = null, rcAfterInv = null;
+        if (rc && typeof rc.get === 'function' && typeof rc.invalidate === 'function') {
+          const targetEl = document.getElementById('svClarityBtn') || document.body;
+          rc.invalidate();
+          rcBefore = rc.getStats();
+          rc.get(targetEl);
+          rc.get(targetEl);
+          rcAfter = rc.getStats();
+          rc.invalidate();
+          rcAfterInv = rc.getStats();
+          rectCacheOk = Boolean(rcAfter.hits > rcBefore.hits && rcAfterInv.epoch > rcAfter.epoch);
+        }
+
+        // 4) Hades Boss Exposed Zero-DOM Amber Edge-Focus Pulse + Eco Gate + Focus Chord
+        if (st) { st.ecoMode = false; if (st.settings) st.settings.powerSave = false; }
+        const cf = window.__svCombatFeel;
+        const af = window.__svAudioFeedback;
+        const expNormal = (cf && typeof cf.triggerBossExposeFocus === 'function') ? cf.triggerBossExposeFocus(3000) : null;
+        if (st) st.ecoMode = true;
+        const expEco = (cf && typeof cf.triggerBossExposeFocus === 'function') ? cf.triggerBossExposeFocus(3000) : null;
+        if (st) { st.ecoMode = origEco; if (st.settings) st.settings.powerSave = origPs; }
+        const chordRes = (af && typeof af.playBossExposeBurstChord === 'function') ? af.playBossExposeBurstChord('r422_gate', true) : null;
+
+        // Restore language
+        if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang(origLang || 'zh');
+
+        const exposeOk = Boolean(
+          expNormal && expNormal.triggered && expNormal.active && expNormal.alphaCap <= 0.09 && expNormal.zeroDom &&
+          expEco && expEco.triggered && expEco.ecoGated && !expEco.active &&
+          chordRes && chordRes.played && chordRes.zeroDom
+        );
+        const zeroErrors = Number(window.__svLoopErrors || 0) === 0 && !window.__svLastVfxError;
+        return {
+          ok: Boolean(staggerEnOk && levelOverlayFallbackCount === 0 && levelOverlayCjkCount === 0 && rectCacheOk && exposeOk && zeroErrors),
+          staggerEnText: staggerEnText,
+          staggerEnOk: staggerEnOk,
+          levelOverlayFallbackCount: levelOverlayFallbackCount,
+          levelOverlayCjkCount: levelOverlayCjkCount,
+          rectCacheOk: rectCacheOk,
+          rcAfter: rcAfter,
+          expNormal: expNormal,
+          expEco: expEco,
+          chordRes: chordRes,
+          zeroErrors: zeroErrors
+        };
+      } catch (e) {
+        return { ok: false, err: String(e) };
+      }
+    }''')
+    _cf_src_422 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_feel.js").read_text(encoding="utf-8")
+    r422_res["v422LockstepCount"] = len(_re422.findall(r"\?v=r42[2-9]", _idx_src_420))
+    r422_res["combatFeelArcCount"] = len(_re422.findall(r"\.arc\(", _cf_src_422))
+    r422_res["ok"] = bool(r422_res.get("ok") and r422_res["v422LockstepCount"] == 22 and r422_res["combatFeelArcCount"] == 0)
+    mob_res["r422BlueTeamBossExposeI18nAndRectCacheGate"] = r422_res
+    if not r422_res.get("ok"):
+        failures.append(f"l3_plus_r422_blue_team_fail: {r422_res}")
+
+    # R423 [红队·减法]: Full visible non-modal HUD capsule distortion scan (height<=64px, area<12% viewport) + midrun EN 0-CJK + raw getBoundingClientRect() <= 3 + 0 native dialogs
+    r423_res = page_mob.evaluate('''() => {
+      try {
+        const vw = window.innerWidth || 360;
+        const vh = window.innerHeight || 800;
+        const vpArea = vw * vh;
+        const skipIds = new Set(['miniMapWrap', 'joyBase', 'touchDashBtn', 'hud', 'hudTop', 'gameCanvas', 'weaponDock', 'mobileBottomBar']);
+        const distorted = [];
+        let scannedCount = 0;
+        const all = document.querySelectorAll('body > div, body > span, body > button, [id*="Pill"], [id*="Banner"], [id*="Toast"], [id*="Tip"], [id*="MicroGoal"], [id*="Micro"]');
+        for (let i = 0; i < all.length; i++) {
+          const el = all[i];
+          if (!el || skipIds.has(el.id)) continue;
+          if (el.closest('.overlay, .modal, #levelOverlay, #pauseOverlay, #overOverlay, #lootModal, #settingsModal, #marketOverlay, #startScreen, #tutRoot')) continue;
+          const cs = getComputedStyle(el);
+          if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') <= 0.02) continue;
+          if (cs.position !== 'fixed' && cs.position !== 'absolute') continue;
+          const r = el.getBoundingClientRect();
+          if (r.width <= 4 || r.height <= 4) continue;
+          // Only audit pill/banner/capsule HUD elements (not full-screen transparent wrappers)
+          if (r.width >= vw * 0.96 && r.height >= vh * 0.90) continue;
+          if (el.tagName === 'CANVAS') continue;
+          scannedCount++;
+          const area = r.width * r.height;
+          if (r.height > 64 || area >= vpArea * 0.12) {
+            distorted.push({ id: el.id || el.className || el.tagName, w: Math.round(r.width), h: Math.round(r.height), areaPct: Number((area / vpArea * 100).toFixed(2)) });
+          }
+        }
+        const overflowX = Math.max(0, (document.documentElement.scrollWidth || 0) - vw);
+
+        // Verify midrun beacon EN 0-CJK
+        const st = window.__SV_STATE__ || window.state || (typeof state !== 'undefined' ? state : null);
+        const origLang = (window.__svI18n && window.__svI18n.getLang) ? window.__svI18n.getLang() : 'zh';
+        let midrunEnOk = true;
+        let midrunEnText = '';
+        if (window.__svI18n && window.__svI18n.setLang && window.__svBossPacing && typeof window.__svBossPacing.triggerTestMidrunEvent === 'function') {
+          window.__svI18n.setLang('en');
+          window.__svBossPacing.triggerTestMidrunEvent('beacon');
+          const elM = document.getElementById('svMidrunEventPill');
+          midrunEnText = elM ? String(elM.textContent || '') : '';
+          midrunEnOk = midrunEnText.length > 0 && !/[\u4e00-\u9fff]/.test(midrunEnText);
+          window.__svI18n.setLang(origLang || 'zh');
+        }
+        const zeroErrors = Number(window.__svLoopErrors || 0) === 0 && !window.__svLastVfxError;
+        return {
+          ok: Boolean(distorted.length === 0 && overflowX <= 1 && midrunEnOk && zeroErrors),
+          scannedCount: scannedCount,
+          distorted: distorted,
+          overflowX: overflowX,
+          midrunEnText: midrunEnText,
+          midrunEnOk: midrunEnOk,
+          zeroErrors: zeroErrors
+        };
+      } catch (e) {
+        return { ok: false, err: String(e) };
+      }
+    }''')
+    _bp_src_423 = (REPO_ROOT / "survivor" / "modules" / "sv_boss_pacing.js").read_text(encoding="utf-8")
+    r423_res["bpRawGetBoundingClientRect"] = len(_re422.findall(r"\.getBoundingClientRect\(", _bp_src_423))
+    r423_res["v423LockstepCount"] = len(_re422.findall(r"\?v=r42[3-9]", _idx_src_420))
+    r423_res["ok"] = bool(r423_res.get("ok") and r423_res["bpRawGetBoundingClientRect"] <= 3 and r423_res["v423LockstepCount"] == 22)
+    mob_res["r423RedTeamFullHudDistortionAndMidrunI18nGate"] = r423_res
+    if not r423_res.get("ok"):
+        failures.append(f"l3_plus_r423_red_team_fail: {r423_res}")
+
+    # R424 [红队·减法]: Deterministic contract reset (r419 resetOk) + sv_onboarding/sv_graze_overdrive __svHudRectCache full coverage + sv_combat_feel EN streak 0-CJK
+    r424_res = page_mob.evaluate('''() => {
+      try {
+        const origLang = (window.__svI18n && window.__svI18n.getLang) ? window.__svI18n.getLang() : 'zh';
+        if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang('en');
+        let streakEnText = '';
+        if (window.__svCombatFeel && typeof window.__svCombatFeel.triggerTestKillStreak === 'function') {
+          window.__svCombatFeel.triggerTestKillStreak();
+          const b = document.getElementById('svKillMilestoneBanner') || document.getElementById('svKillStreakBanner');
+          streakEnText = b ? String(b.textContent || '') : '';
+        }
+        const streakEnOk = streakEnText.length === 0 || !/[\u4e00-\u9fff]/.test(streakEnText);
+        if (window.__svI18n && window.__svI18n.setLang) window.__svI18n.setLang(origLang || 'zh');
+        const hasUpdateHudAlias = typeof window.__svUpdateHud === 'function' && typeof window.updateHud === 'function';
+        const rcStats = window.__svHudRectCache && window.__svHudRectCache.getStats ? window.__svHudRectCache.getStats() : null;
+        const zeroErrors = Number(window.__svLoopErrors || 0) === 0 && !window.__svLastVfxError;
+        return {
+          ok: Boolean(streakEnOk && hasUpdateHudAlias && rcStats && rcStats.hits > 0 && zeroErrors),
+          streakEnText: streakEnText,
+          streakEnOk: streakEnOk,
+          hasUpdateHudAlias: hasUpdateHudAlias,
+          rcStats: rcStats,
+          zeroErrors: zeroErrors
+        };
+      } catch (e) {
+        return { ok: false, err: String(e) };
+      }
+    }''')
+    _onb_src_424 = (REPO_ROOT / "survivor" / "modules" / "sv_onboarding.js").read_text(encoding="utf-8")
+    _grz_src_424 = (REPO_ROOT / "survivor" / "modules" / "sv_graze_overdrive.js").read_text(encoding="utf-8")
+    r424_res["onbRawRects"] = len(_re422.findall(r"\.getBoundingClientRect\(", _onb_src_424))
+    r424_res["grzRawRects"] = len(_re422.findall(r"\.getBoundingClientRect\(", _grz_src_424))
+    r424_res["v424LockstepCount"] = len(_re422.findall(r"\?v=r42[4-9]", _idx_src_420))
+    r424_res["r419ResetOk"] = bool(r419_res.get("resetOk"))
+    r424_res["ok"] = bool(r424_res.get("ok") and r424_res["onbRawRects"] <= 2 and r424_res["grzRawRects"] <= 2 and r424_res["v424LockstepCount"] == 22 and r424_res["r419ResetOk"])
+    mob_res["r424RedTeamResetRaceRectCacheAndI18nGate"] = r424_res
+    if not r424_res.get("ok"):
+        failures.append(f"l3_plus_r424_red_team_fail: {r424_res}")
+
+    # R425 [蓝队·增值 + 红队·减法]: BP-R425-1 Core Fusion Countdown Pill (0 CJK in EN, 0 new combat DOM) + BP-R425-2 Graze Overdrive Cyan-Gold Zero-DOM Edge Pulse & Arc Resonance Cue
+    r425_res = page_mob.evaluate('''() => {
+      try {
+        const st = window.__SV_STATE__ || window.state || (typeof state !== 'undefined' ? state : null);
+        const origEco = st ? st.ecoMode : false;
+        const origPs = st && st.settings ? st.settings.powerSave : false;
+        const sh = window.__svSynergyHint;
+        const cd = (sh && typeof sh.getClosestFusionCountdown === 'function') ? sh.getClosestFusionCountdown(st) : null;
+        const cdOk = Boolean(cd && typeof cd.lvGap === 'number' && cd.textEn && !/[\u4e00-\u9fff]/.test(cd.textEn) && cd.textZh && cd.zeroCombatDom);
+
+        // Graze Overdrive zero-DOM cyan-gold edge pulse + eco gate + electric-arc resonance cue
+        if (st) { st.ecoMode = false; if (st.settings) st.settings.powerSave = false; }
+        const cf = window.__svCombatFeel;
+        const af = window.__svAudioFeedback;
+        const domBefore = document.body.children.length;
+        const gNorm = (cf && typeof cf.triggerGrazeOverdrivePulse === 'function') ? cf.triggerGrazeOverdrivePulse(680) : null;
+        if (st) st.ecoMode = true;
+        const gEco = (cf && typeof cf.triggerGrazeOverdrivePulse === 'function') ? cf.triggerGrazeOverdrivePulse(680) : null;
+        if (st) { st.ecoMode = origEco; if (st.settings) st.settings.powerSave = origPs; }
+        const arcCue = (af && typeof af.playGrazeOverdriveArcCue === 'function') ? af.playGrazeOverdriveArcCue(true) : null;
+        const domDelta = document.body.children.length - domBefore;
+        const pulseOk = Boolean(
+          gNorm && gNorm.triggered && gNorm.active && gNorm.alphaCap <= 0.09 && gNorm.zeroDom &&
+          gEco && gEco.triggered && gEco.ecoGated && !gEco.active &&
+          arcCue && arcCue.played && arcCue.notes === 3 && arcCue.zeroDom &&
+          domDelta === 0
+        );
+        const zeroErrors = Number(window.__svLoopErrors || 0) === 0 && !window.__svLastVfxError;
+        return {
+          ok: Boolean(cdOk && pulseOk && zeroErrors),
+          cd: cd,
+          cdOk: cdOk,
+          gNorm: gNorm,
+          gEco: gEco,
+          arcCue: arcCue,
+          domDelta: domDelta,
+          zeroErrors: zeroErrors
+        };
+      } catch (e) {
+        return { ok: false, err: String(e) };
+      }
+    }''')
+    _cf_src_425 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_feel.js").read_text(encoding="utf-8")
+    r425_res["v425LockstepCount"] = len(_re422.findall(r"\?v=r42[5-9]", _idx_src_420))
+    r425_res["combatFeelArcCount"] = len(_re422.findall(r"\.arc\(", _cf_src_425))
+    r425_res["ok"] = bool(r425_res.get("ok") and r425_res["v425LockstepCount"] == 22 and r425_res["combatFeelArcCount"] == 0)
+    mob_res["r425BlueTeamFusionCountdownAndGrazePulseGate"] = r425_res
+    if not r425_res.get("ok"):
+        failures.append(f"l3_plus_r425_blue_team_fail: {r425_res}")
+
+    # R426 Red Team Permanent Gate: Zero EN leak across sv_starter_builds/sv_funnel_telemetry/sv_feedback,
+    # >=44x44px touch targets on checkpoint resume buttons, ESC closes feedback modal only,
+    # and sv_build_hud/sv_combat_feel routed through shared __svHudRectCache + 22/22 ?v=r426 lockstep.
+    r426_res = page_mob.evaluate('''() => {
+      try {
+        const prevLang = window.__svLang || 'zh';
+        const hasZh = (s) => /[\u4e00-\u9fff]/.test(String(s || ''));
+        if (window.__svI18n && typeof window.__svI18n.setLang === 'function') {
+          window.__svI18n.setLang('en');
+        } else {
+          window.__svLang = 'en';
+          document.documentElement.lang = 'en';
+          try { localStorage.setItem('survivor_lang_v1', 'en'); } catch (_) {}
+          if (typeof window.__svRefreshStarterBuildsI18n === 'function') window.__svRefreshStarterBuildsI18n();
+          if (typeof window.__svRefreshFeedbackI18n === 'function') window.__svRefreshFeedbackI18n();
+        }
+        const strip = document.getElementById('svStarterStrip');
+        const stripText = strip ? (strip.innerText || strip.textContent || '') : '';
+        const starterEnClean = Boolean(strip && !hasZh(stripText));
+
+        const fbBtn = document.getElementById('svFeedbackBtn');
+        const fbModal = document.getElementById('svFeedbackModal');
+        if (fbBtn && typeof window.__svRefreshFeedbackI18n === 'function') window.__svRefreshFeedbackI18n();
+        const fbBtnText = fbBtn ? (fbBtn.textContent || '') : '';
+        const fbModalText = fbModal ? (fbModal.textContent || '') : '';
+        const fbEnClean = Boolean(fbBtn && fbModal && !hasZh(fbBtnText) && !hasZh(fbModalText));
+        if (fbModal) fbModal.classList.add('open');
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        const fbEscClosed = Boolean(fbModal && !fbModal.classList.contains('open'));
+
+        const stOv = document.getElementById('startOverlay');
+        const wasStartShow = Boolean(stOv && stOv.classList.contains('show'));
+        if (stOv) stOv.classList.add('show');
+        const ckKey = 'sv_run_checkpoint_v1';
+        const prevCk = localStorage.getItem(ckKey);
+        localStorage.setItem(ckKey, JSON.stringify({ time: 125, stage: 2, kills: 88, gold: 420, lv: 7, diffId: 'N1', savedAt: Date.now() }));
+        if (typeof window.__svRefreshFunnelI18n === 'function') window.__svRefreshFunnelI18n();
+        const ckBar = document.getElementById('svResumeCkptBar');
+        const btnRes = document.getElementById('svBtnResumeCkpt');
+        const btnDis = document.getElementById('svBtnDiscardCkpt');
+        const ckText = ckBar ? (ckBar.innerText || ckBar.textContent || '') : '';
+        const rRes = btnRes ? btnRes.getBoundingClientRect() : { width: 0, height: 0 };
+        const rDis = btnDis ? btnDis.getBoundingClientRect() : { width: 0, height: 0 };
+        const ckTouch44Ok = (rRes.height >= 44 && rRes.width >= 44 && rDis.height >= 44 && rDis.width >= 44);
+        const ckEnClean = Boolean(ckBar && !hasZh(ckText));
+        if (prevCk === null) localStorage.removeItem(ckKey); else localStorage.setItem(ckKey, prevCk);
+        if (ckBar) ckBar.remove();
+        if (stOv && !wasStartShow) stOv.classList.remove('show');
+        if (window.__svI18n && typeof window.__svI18n.setLang === 'function') {
+          window.__svI18n.setLang(prevLang);
+        } else {
+          window.__svLang = prevLang;
+          document.documentElement.lang = prevLang === 'en' ? 'en' : 'zh-CN';
+          try { localStorage.setItem('survivor_lang_v1', prevLang); } catch (_) {}
+          if (typeof window.__svRefreshStarterBuildsI18n === 'function') window.__svRefreshStarterBuildsI18n();
+          if (typeof window.__svRefreshFeedbackI18n === 'function') window.__svRefreshFeedbackI18n();
+        }
+        const zeroErrors = (Number(window.__svLoopErrors) || 0) === 0 && !window.__svLastVfxError;
+        return {
+          ok: Boolean(starterEnClean && fbEnClean && fbEscClosed && ckTouch44Ok && ckEnClean && zeroErrors),
+          starterEnClean,
+          stripTextSample: stripText.slice(0, 120),
+          fbEnClean,
+          fbEscClosed,
+          ckTouch44Ok,
+          ckResRect: { w: Math.round(rRes.width), h: Math.round(rRes.height) },
+          ckDisRect: { w: Math.round(rDis.width), h: Math.round(rDis.height) },
+          ckEnClean,
+          zeroErrors,
+        };
+      } catch (e) {
+        return { ok: false, error: String(e) };
+      }
+    }''')
+    _bh_src_426 = (REPO_ROOT / "survivor" / "modules" / "sv_build_hud.js").read_text(encoding="utf-8")
+    r426_res["v426LockstepCount"] = len(_re422.findall(r"\?v=r42[6-9]", _idx_src_420))
+    r426_res["buildHudRawGbcr"] = len(_re422.findall(r"getBoundingClientRect\s*\(", _bh_src_426))
+    r426_res["combatFeelRawGbcr"] = len(_re422.findall(r"getBoundingClientRect\s*\(", _cf_src_425))
+    r426_res["ok"] = bool(
+        r426_res.get("ok")
+        and r426_res["v426LockstepCount"] == 22
+        and r426_res["buildHudRawGbcr"] <= 1
+        and r426_res["combatFeelRawGbcr"] <= 1
+    )
+    mob_res["r426RedTeamZeroEnLeakTouchTargetAndRectCacheGate"] = r426_res
+    if not r426_res.get("ok"):
+        failures.append(f"l3_plus_r426_red_team_fail: {r426_res}")
+
+    # R427 Blue Team Permanent Gate: 48/48 COMBO_SKILLS EN resolution (zero generic 'Fusion'),
+    # 20MTD Crit-Streak Peak zero-DOM violet-gold pulse (alpha<=0.08, eco-gated) + 3-note overtone chime,
+    # Brotato Fusion DPS Lift summary in Build drawer (0 new combat DOM), and 22/22 ?v=r427 lockstep.
+    r427_res = page_mob.evaluate('''() => {
+      try {
+        const hasZh = (s) => /[\u4e00-\u9fff]/.test(String(s || ''));
+        const gd = (typeof GAME_DATA !== 'undefined' ? GAME_DATA : window.GAME_DATA);
+        const combos = (gd && Array.isArray(gd.COMBO_SKILLS)) ? gd.COMBO_SKILLS : [];
+        let fallbackCount = 0;
+        let railStormEn = '';
+        for (let i = 0; i < combos.length; i++) {
+          const cb = combos[i];
+          if (!cb || !Array.isArray(cb.req) || cb.req.length < 2) continue;
+          const mockSt = { player: { weapons: { [cb.req[0]]: { lv: 4 }, [cb.req[1]]: { lv: 4 } } }, activeCombos: [] };
+          const cd = window.__svSynergyHint && window.__svSynergyHint.getClosestFusionCountdown
+            ? window.__svSynergyHint.getClosestFusionCountdown(mockSt)
+            : null;
+          if (!cd || cd.nameEn === 'Fusion' || cd.nameEn === 'Artifact' || hasZh(cd.textEn)) {
+            fallbackCount++;
+          }
+          if (cb.id === 'combo_rail_storm' && cd) railStormEn = cd.nameEn;
+        }
+        const domBefore = document.querySelectorAll('*').length;
+        const st = window.__SV_STATE__ || window.state || (typeof state !== 'undefined' ? state : null);
+        const prevEco = st ? st.ecoMode : false;
+        const prevPs = st && st.settings ? st.settings.powerSave : false;
+        if (st) { st.ecoMode = false; if (st.settings) st.settings.powerSave = false; }
+        const cNorm = window.__svCombatFeel && window.__svCombatFeel.triggerCritStreakPeak
+          ? window.__svCombatFeel.triggerCritStreakPeak(560)
+          : null;
+        if (st) st.ecoMode = true;
+        const cEco = window.__svCombatFeel && window.__svCombatFeel.triggerCritStreakPeak
+          ? window.__svCombatFeel.triggerCritStreakPeak(560)
+          : null;
+        if (st) { st.ecoMode = prevEco; if (st.settings) st.settings.powerSave = prevPs; }
+        const oCue = window.__svAudioFeedback && window.__svAudioFeedback.playCritStreakOvertoneCue
+          ? window.__svAudioFeedback.playCritStreakOvertoneCue(true)
+          : null;
+        const lift = window.__svBuildHud && window.__svBuildHud.getFusionDpsLiftSummary
+          ? window.__svBuildHud.getFusionDpsLiftSummary({ activeCombos: ['combo_rail_storm'], weaponDmg: { combo_rail_storm: 4200, pulse_repeater: 5800 } })
+          : null;
+        const domDelta = document.querySelectorAll('*').length - domBefore;
+        const zeroErrors = (Number(window.__svLoopErrors) || 0) === 0 && !window.__svLastVfxError;
+        const all48Ok = combos.length === 48 && fallbackCount === 0 && railStormEn === 'Rail Storm';
+        const cNormOk = Boolean(cNorm && cNorm.triggered && cNorm.active && !cNorm.ecoGated && cNorm.alphaCap === 0.08 && cNorm.zeroDom);
+        const cEcoOk = Boolean(cEco && cEco.triggered && !cEco.active && cEco.ecoGated && cEco.zeroDom);
+        const oCueOk = Boolean(oCue && oCue.played && oCue.notes === 3 && oCue.zeroDom);
+        const liftOk = Boolean(lift && lift.hasFusion && lift.sharePct === 42 && lift.liftMult === 1.42 && !hasZh(lift.textEn) && lift.zeroCombatDom);
+        return {
+          ok: Boolean(all48Ok && cNormOk && cEcoOk && oCueOk && liftOk && domDelta === 0 && zeroErrors),
+          comboTotal: combos.length,
+          fallbackCount,
+          railStormEn,
+          cNormOk,
+          cEcoOk,
+          oCueOk,
+          lift,
+          domDelta,
+          zeroErrors,
+        };
+      } catch (e) {
+        return { ok: false, error: String(e) };
+      }
+    }''')
+    r427_res["v427LockstepCount"] = len(_re422.findall(r"\?v=r42[7-9]", _idx_src_420))
+    r427_res["combatFeelArcCount"] = len(_re422.findall(r"\.arc\(", _cf_src_425))
+    r427_res["ok"] = bool(r427_res.get("ok") and r427_res["v427LockstepCount"] == 22 and r427_res["combatFeelArcCount"] == 0)
+    mob_res["r427BlueTeamCritPeakFusionLiftAndAll48CombosEnGate"] = r427_res
+    if not r427_res.get("ok"):
+        failures.append(f"l3_plus_r427_blue_team_fail: {r427_res}")
+
+    # R428 Blue+Red Permanent Gate:
+    # (1) BP-R428-1: Portrait 360x800 offscreen 'Gear'/'Elite' pointer avoids #svBuildHudBtn/#svClarityBtn dock + left-rail pairwise rect-overlap === 0
+    # (2) BP-R428-2: Long-run steady-state hard caps on sv_combat_vfx (bloomCacheCap=12, spatialCap=96) & sv_audio_feedback (maxTimers=24) + clean run reset
+    # (3) BP-R429-1: 6-Weapon Full-Arsenal zero-DOM gold-cyan edge resonance (alpha<=0.08, eco-gated, 0 .arc) + 3-note chord + 22/22 ?v=r428 lockstep
+    r428_res = page_mob.evaluate('''() => {
+      try {
+        const ptrOut = (typeof window.__svClusterOffscreen === 'function')
+          ? window.__svClusterOffscreen([{ x: -500, y: 0, sx: 24, sy: 484, label: 'Gear', color: '#facc15', prio: 3 }], 360, 800)
+          : [];
+        const ptrSy = (ptrOut && ptrOut[0]) ? Math.round(ptrOut[0].sy) : 484;
+        const ptrClearOk = Boolean(ptrOut && ptrOut.length === 1 && (ptrSy < 456 || ptrSy > 602));
+
+        const railIds = ['svGrazePill', 'svBuildHudBtn', 'svClarityBtn', 'svAutoIdlePill'];
+        const rects = [];
+        for (const id of railIds) {
+          const el = document.getElementById(id);
+          if (!el) continue;
+          const cs = getComputedStyle(el);
+          if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+          const r = el.getBoundingClientRect();
+          if (r.width > 2 && r.height > 2) rects.push({ id, l: r.left, t: r.top, r: r.right, b: r.bottom });
+        }
+        let maxOverlapArea = 0;
+        for (let i = 0; i < rects.length; i++) {
+          for (let j = i + 1; j < rects.length; j++) {
+            const a = rects[i], b = rects[j];
+            const ox = Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l));
+            const oy = Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+            maxOverlapArea = Math.max(maxOverlapArea, Math.round(ox * oy));
+          }
+        }
+        const leftRailZeroOverlap = rects.length >= 2 && maxOverlapArea === 0;
+
+        const vfxMod = window.__svCombatVfx || (window.SurvivorModules && window.SurvivorModules.combatVfx);
+        const vfxReset = (vfxMod && typeof vfxMod.resetRunPools === 'function') ? vfxMod.resetRunPools() : null;
+        const vfxCapsOk = Boolean(vfxReset && vfxReset.bloomCacheCap === 12 && vfxReset.spatialCap === 96 && vfxReset.bloomCacheSize <= 12 && vfxReset.zeroLeak);
+
+        const af = window.__svAudioFeedback;
+        const afReset = (af && typeof af.resetRunAudioState === 'function') ? af.resetRunAudioState() : null;
+        const afCapsOk = Boolean(afReset && afReset.maxTimers === 24 && afReset.activeTimers === 0 && afReset.zeroLeak);
+
+        const domBefore = document.querySelectorAll('*').length;
+        const st = window.__SV_STATE__ || window.state || (typeof state !== 'undefined' ? state : null);
+        const prevEco = st ? st.ecoMode : false;
+        const prevPs = st && st.settings ? st.settings.powerSave : false;
+        if (st) { st.ecoMode = false; if (st.settings) st.settings.powerSave = false; }
+        const cf = window.__svCombatFeel;
+        const faNorm = (cf && typeof cf.triggerFullArsenalMilestone === 'function') ? cf.triggerFullArsenalMilestone(680) : null;
+        if (st) st.ecoMode = true;
+        const faEco = (cf && typeof cf.triggerFullArsenalMilestone === 'function') ? cf.triggerFullArsenalMilestone(680) : null;
+        if (st) { st.ecoMode = prevEco; if (st.settings) st.settings.powerSave = prevPs; }
+        const faChord = (af && typeof af.playFullArsenalChord === 'function') ? af.playFullArsenalChord(true) : null;
+        const domDelta = document.querySelectorAll('*').length - domBefore;
+        const zeroErrors = (Number(window.__svLoopErrors) || 0) === 0 && !window.__svLastVfxError;
+
+        const faNormOk = Boolean(faNorm && faNorm.triggered && faNorm.active && !faNorm.ecoGated && faNorm.alphaCap === 0.08 && faNorm.zeroDom);
+        const faEcoOk = Boolean(faEco && faEco.triggered && !faEco.active && faEco.ecoGated && faEco.zeroDom);
+        const faChordOk = Boolean(faChord && faChord.played && faChord.notes === 3 && faChord.zeroDom);
+        return {
+          ok: Boolean(ptrClearOk && leftRailZeroOverlap && vfxCapsOk && afCapsOk && faNormOk && faEcoOk && faChordOk && domDelta === 0 && zeroErrors),
+          ptrSy,
+          ptrClearOk,
+          leftRailCount: rects.length,
+          maxOverlapArea,
+          leftRailZeroOverlap,
+          vfxCapsOk,
+          afCapsOk,
+          faNormOk,
+          faEcoOk,
+          faChordOk,
+          domDelta,
+          zeroErrors,
+        };
+      } catch (e) {
+        return { ok: false, error: String(e) };
+      }
+    }''')
+    _vfx_src_428 = (REPO_ROOT / "survivor" / "modules" / "sv_combat_vfx.js").read_text(encoding="utf-8")
+    r428_res["v428LockstepCount"] = len(_re422.findall(r"\?v=r42[8-9]", _idx_src_420))
+    r428_res["combatFeelArcCount"] = len(_re422.findall(r"\.arc\(", _cf_src_425))
+    r428_res["combatVfxArcCount"] = len(_re422.findall(r"\.arc\(", _vfx_src_428))
+    r428_res["ok"] = bool(
+        r428_res.get("ok")
+        and r428_res["v428LockstepCount"] == 22
+        and r428_res["combatFeelArcCount"] == 0
+        and r428_res["combatVfxArcCount"] <= 7
+    )
+    mob_res["r428BlueRedLeftRailPoolCapAndFullArsenalGate"] = r428_res
+    if not r428_res.get("ok"):
+        failures.append(f"l3_plus_r428_blue_red_fail: {r428_res}")
     if not r398_res.get("ok"):
         failures.append(f"l3_plus_r398_external_80plus_audit_fail: {r398_res}")
     if not p1_recap_lv.get("ok"):

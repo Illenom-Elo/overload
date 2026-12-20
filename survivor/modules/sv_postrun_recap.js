@@ -508,6 +508,28 @@
         `</summary>` +
         `<div style="margin-top:6px;display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:#cbd5e1;">` +
           `<div>${_enRc ? 'Max Graze' : '极限擦弹'}: <b>${graze.totalGrazes}</b>${graze.totalActivations > 0 ? (_enRc ? ` · Overdrive <b>×${graze.totalActivations}</b>` : ` · 超载 <b>×${graze.totalActivations}</b>`) : ''}${(graze.bonusGold || 0) > 0 ? (_enRc ? ` · Bonus <b>+¥${graze.bonusGold}</b>` : ` · 手操奖励 <b>+¥${graze.bonusGold}</b>`) : ''}${isBestOd ? (_enRc ? ' <span style="color:#38bdf8;font-size:11px">⚡ NEW</span>' : ' <span style="color:#38bdf8;font-size:11px">⚡ 新高</span>') : ''}</div>` +
+          (() => {
+            try {
+              const dt = window.__svGraze && typeof window.__svGraze.getDualTrackSummary === 'function' ? window.__svGraze.getDualTrackSummary(st) : null;
+              if (!dt || !dt.label) return '';
+              const vDrops = Math.max(0, Number(dt.vaultGearsCount != null ? dt.vaultGearsCount : dt.vaultDrops) || 0);
+              const vCls = vDrops > 0 ? ' class="sv-vault-payoff"' : '';
+              const vStyle = vDrops > 0
+                ? 'padding:5px 8px;border-radius:7px;background:linear-gradient(90deg,rgba(16,185,129,0.20),rgba(250,204,21,0.16));border:1px solid rgba(250,204,21,0.58);color:#fef08a;font-size:11px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;box-shadow:0 0 12px rgba(250,204,21,0.22);'
+                : 'padding:4px 8px;border-radius:7px;background:rgba(16,185,129,0.10);border:1px solid rgba(52,211,153,0.30);color:#a7f3d0;font-size:11px;line-height:1.35;overflow-wrap:anywhere;';
+              const vBadge = vDrops > 0
+                ? (_enRc ? ` <span class="sv-vault-secured-badge" style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.55);color:#fef08a;font-size:10px;">🎁 Vault Secured ×${vDrops}</span>` : ` <span class="sv-vault-secured-badge" style="display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.55);color:#fef08a;font-size:10px;">🎁 保险箱落袋 ×${vDrops}</span>`)
+                : '';
+              if (vDrops > 0 && window.__svAudioFeedback && typeof window.__svAudioFeedback.playVaultLootChime === 'function') {
+                const chimeKey = `${sec}_${kills}_${vDrops}`;
+                if (window.__svLastVaultChimeKey !== chimeKey) {
+                  window.__svLastVaultChimeKey = chimeKey;
+                  window.__svAudioFeedback.playVaultLootChime(vDrops, false);
+                }
+              }
+              return `<div id="svRecapDualTrackRow"${vCls} data-track-mode="${dt.mode}" data-vault-drops="${vDrops}" style="${vStyle}">${dt.label}${vBadge}</div>`;
+            } catch (_) { return ''; }
+          })() +
           `<div id="svRecapNextTip" data-meta-gold="${Math.floor(metaGold)}" style="padding:5px 8px;border-radius:7px;background:rgba(56,189,248,0.10);border:1px solid rgba(125,211,252,0.28);color:#bae6fd;font-size:11px;line-height:1.35;">${_tipTxt}</div>` +
         `</div>` +
       `</details>`;
@@ -590,10 +612,10 @@
         sChip.id = 'svRecapSecDelta';
         sChip.style.cssText = 'display:inline-flex;align-items:center;gap:5px;margin:4px 0 2px 6px;padding:3px 9px;border-radius:999px;background:rgba(167,139,250,0.14);border:1px solid rgba(167,139,250,0.42);color:#ddd6fe;font:700 11px/1.3 system-ui,-apple-system,sans-serif;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;';
         if (bestSecPrev <= 0 || secNow >= bestSecPrev) {
-          sChip.textContent = `⏱ 存活时长新高 · ${Math.floor(secNow / 60)}m${String(secNow % 60).padStart(2, '0')}s`;
+          sChip.textContent = _enRc ? `⏱ New Best Survival · ${Math.floor(secNow / 60)}m${String(secNow % 60).padStart(2, '0')}s` : `⏱ 存活时长新高 · ${Math.floor(secNow / 60)}m${String(secNow % 60).padStart(2, '0')}s`;
         } else {
           const gapS = bestSecPrev - secNow;
-          sChip.textContent = `⏱ 距最长存活差 ${gapS >= 60 ? (Math.floor(gapS / 60) + '分' + (gapS % 60) + '秒') : (gapS + '秒')}`;
+          sChip.textContent = _enRc ? `⏱ -${gapS >= 60 ? (Math.floor(gapS / 60) + 'm' + (gapS % 60) + 's') : (gapS + 's')} vs Best` : `⏱ 距最长存活差 ${gapS >= 60 ? (Math.floor(gapS / 60) + '分' + (gapS % 60) + '秒') : (gapS + '秒')}`;
         }
         const anchorNode = box.querySelector('#svRecapKpmDelta') || box.querySelector('#svRecapDpsDelta') || box.querySelector('.sv-recap-title');
         if (anchorNode && anchorNode.parentNode === box) anchorNode.insertAdjacentElement('afterend', sChip);
@@ -615,14 +637,14 @@
       const gTotal = Number(rGraze && rGraze.totalGrazes) || 0;
       const gOd = Number(rGraze && rGraze.totalActivations) || 0;
       const MICRO_ACHS = [
-        { id: 'kill_300', name: '初露锋芒', desc: '单局击杀 300', val: rKills, target: 300 },
-        { id: 'graze_15', name: '擦弹舞者', desc: '单局擦弹 15 次', val: gTotal, target: 15 },
-        { id: 'od_2', name: '超载觉醒', desc: '单局触发超载 2 次', val: gOd, target: 2 },
-        { id: 'evo_2', name: '双星融合', desc: '单局激活 2 件超武', val: rCombos, target: 2 },
-        { id: 'kill_1000', name: '千人斩', desc: '单局击杀 1000', val: rKills, target: 1000 },
-        { id: 'surv_600', name: '十分钟幸存者', desc: '存活 600 秒', val: rSec, target: 600 },
-        { id: 'boss_1', name: '斩首行动', desc: '击败 1 名 Boss', val: rBossDef ? 1 : 0, target: 1 },
-        { id: 'kpm_120', name: '无双收割', desc: '单局 KPM 达 120', val: rKpm, target: 120 }
+        { id: 'kill_300', name: '初露锋芒', nameEn: 'First Blood', desc: '单局击杀 300', descEn: '300 kills in one run', val: rKills, target: 300 },
+        { id: 'graze_15', name: '擦弹舞者', nameEn: 'Graze Dancer', desc: '单局擦弹 15 次', descEn: '15 grazes in one run', val: gTotal, target: 15 },
+        { id: 'od_2', name: '超载觉醒', nameEn: 'Overdrive Awakened', desc: '单局触发超载 2 次', descEn: '2 Overdrives in one run', val: gOd, target: 2 },
+        { id: 'evo_2', name: '双星融合', nameEn: 'Twin Fusion', desc: '单局激活 2 件超武', descEn: '2 Hyper-Weapons in one run', val: rCombos, target: 2 },
+        { id: 'kill_1000', name: '千人斩', nameEn: 'Thousand Slayer', desc: '单局击杀 1000', descEn: '1,000 kills in one run', val: rKills, target: 1000 },
+        { id: 'surv_600', name: '十分钟幸存者', nameEn: '10-Min Survivor', desc: '存活 600 秒', descEn: 'Survive 600s', val: rSec, target: 600 },
+        { id: 'boss_1', name: '斩首行动', nameEn: 'Boss Execution', desc: '击败 1 名 Boss', descEn: 'Defeat 1 Boss', val: rBossDef ? 1 : 0, target: 1 },
+        { id: 'kpm_120', name: '无双收割', nameEn: 'Peerless Reaper', desc: '单局 KPM 达 120', descEn: 'Reach 120 KPM', val: rKpm, target: 120 }
       ];
       let newlyUnlocked = null;
       for (const a of MICRO_ACHS) {
@@ -646,15 +668,15 @@
         }
       }
       // 1-line data-driven build diagnosis
-      let diagText = '💡 诊断：稳步推进构筑，升级优先凑齐带 ★可融合 的双核超武。';
+      let diagText = _enRc ? '💡 Tip: Build steadily and prioritize ★ Fusion weapon pairs.' : '💡 诊断：稳步推进构筑，升级优先凑齐带 ★可融合 的双核超武。';
       if (rCombos === 0 && rSec >= 120) {
-        diagText = '💡 诊断：本局尚未合成超武，升级优先拿带 ★可融合 词条可质变清屏。';
+        diagText = _enRc ? '💡 Tip: No Fusion yet — pick ★ Fusion weapons to double clear speed.' : '💡 诊断：本局尚未合成超武，升级优先拿带 ★可融合 词条可质变清屏。';
       } else if (gTotal < 3 && rSec >= 90) {
-        diagText = '💡 诊断：擦弹充能偏少，贴近弹幕边缘走位蓄满超载可获爆发清场。';
+        diagText = _enRc ? '💡 Tip: Low Graze charge — skim bullets to trigger Overdrive bursts.' : '💡 诊断：擦弹充能偏少，贴近弹幕边缘走位蓄满超载可获爆发清场。';
       } else if (rCombos >= 2) {
-        diagText = '💡 诊断：多超武成型节奏极佳，下局可挑战更高难度或叠加诅咒冲分。';
+        diagText = _enRc ? '💡 Tip: Great multi-Fusion tempo — push higher difficulty or curses next!' : '💡 诊断：多超武成型节奏极佳，下局可挑战更高难度或叠加诅咒冲分。';
       } else if (rSec < 90) {
-        diagText = '💡 诊断：前期优先点出范围清杂武器并善用冲刺，快速跨过首轮怪潮。';
+        diagText = _enRc ? '💡 Tip: Pick AoE clear early and use Dash to survive the opening swarm.' : '💡 诊断：前期优先点出范围清杂武器并善用冲刺，快速跨过首轮怪潮。';
       }
       let metaBox = box.querySelector('#svRecapMetaGoalBox');
       if (!metaBox) {
@@ -666,10 +688,10 @@
         else box.appendChild(metaBox);
       }
       const goalLine = newlyUnlocked
-        ? `<div style="color:#fde047;font-weight:700;">🏅 新解锁微成就：${newlyUnlocked.name}（${newlyUnlocked.desc}）</div>`
+        ? `<div style="color:#fde047;font-weight:700;">${_enRc ? `🏅 Unlocked: ${newlyUnlocked.nameEn || newlyUnlocked.name} (${newlyUnlocked.descEn || newlyUnlocked.desc})` : `🏅 新解锁微成就：${newlyUnlocked.name}（${newlyUnlocked.desc}）`}</div>`
         : (nextGoal
-          ? `<div style="color:#fde047;font-weight:700;">🎯 下局冲刺：${nextGoal.name} · ${nextGoal.desc} (${nextGoal.best}/${nextGoal.target})</div>`
-          : `<div style="color:#6ef3c5;font-weight:700;">👑 全部 8 项进阶微成就已达成！</div>`);
+          ? `<div style="color:#fde047;font-weight:700;">${_enRc ? `🎯 Next Goal: ${nextGoal.nameEn || nextGoal.name} · ${nextGoal.descEn || nextGoal.desc} (${nextGoal.best}/${nextGoal.target})` : `🎯 下局冲刺：${nextGoal.name} · ${nextGoal.desc} (${nextGoal.best}/${nextGoal.target})`}</div>`
+          : `<div style="color:#6ef3c5;font-weight:700;">${_enRc ? '👑 All 8 Advanced Achievements Unlocked!' : '👑 全部 8 项进阶微成就已达成！'}</div>`);
       const doneAchs = MICRO_ACHS.filter((a) => Boolean(achStore[a.id] && achStore[a.id].done));
       const doneCnt = doneAchs.length;
       const totalCnt = MICRO_ACHS.length;
@@ -1080,8 +1102,16 @@
     } catch (_) {}
     // M728 [红队·减法]: Collapse 10 secondary pause telemetry chips into <details id="svPauseMoreStats"> for clean 360x800 pause view
     const _pauseExtraHtml = `${gHtml}${fusionLinkHtml}${pauseSetHtml}${pauseTagDistHtml}${pauseEssenceHtml}${pauseRelicHtml}${pauseKpmHtml}${pauseDashHtml}${pauseCritSpdHtml}${pauseDefHtml}`;
-    const _pauseDetailsHtml = _pauseExtraHtml
-      ? `<details id="svPauseMoreStats" style="width:100%;margin-top:2px;"><summary style="cursor:pointer;font-size:11px;color:#94a3b8;list-style:none;user-select:none;text-align:center;">▸ 展开局内属性明细</summary><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:5px 8px;margin-top:5px;">${_pauseExtraHtml}</div></details>`
+    const _enPs = !!(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
+    let _pauseDtHtml = '';
+    try {
+      const _pdt = window.__svGraze && typeof window.__svGraze.getDualTrackSummary === 'function' ? window.__svGraze.getDualTrackSummary(st) : null;
+      if (_pdt && _pdt.label) {
+        _pauseDtHtml = `<div id="svPauseDualTrackRow" data-track-mode="${_pdt.mode}" style="width:100%;padding:4px 8px;border-radius:7px;background:rgba(16,185,129,0.10);border:1px solid rgba(52,211,153,0.28);color:#a7f3d0;font-size:10.5px;line-height:1.35;text-align:center;overflow-wrap:anywhere;">${_pdt.label}</div>`;
+      }
+    } catch (_) {}
+    const _pauseDetailsHtml = (_pauseExtraHtml || _pauseDtHtml)
+      ? `<details id="svPauseMoreStats" style="width:100%;margin-top:2px;"><summary style="cursor:pointer;font-size:11px;color:#94a3b8;list-style:none;user-select:none;text-align:center;">${_enPs ? '▸ Run Stats Breakdown' : '▸ 展开局内属性明细'}</summary><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:5px 8px;margin-top:5px;">${_pauseDtHtml}${_pauseExtraHtml}</div></details>`
       : '';
     strip.innerHTML = `<span>⏱ ${mm}:${ss}</span><span>⚔ 击杀 <b style="color:#fde047">${kills}</b></span><span>🔫 武器 <b style="color:#7dd3fc">${wCnt}/6</b></span><span>⚡ 超武 <b style="color:#6ef3c5">${combos}</b></span>${evoGapHtml}${_pauseDetailsHtml}`;
     const resumeBtn = _prGetEl('btnResume');
@@ -1225,7 +1255,7 @@
         return { rendered: true, readOnly: true, added: added, vaultTotal: vaultTotal };
       } catch (_) { return { rendered: false, readOnly: true, added: 0, vaultTotal: 0 }; }
     },
-    recapReplayReady: true, recapCombosListReady: true, bestKpmBadgeReady: true, bestGrazeOdBadgeReady: true, bestSecBadgeReady: true, bestDpsBadgeReady: true, replayDiffSyncReady: true, summaryTotalDmgReady: true, recapDiffBadgeReady: true, bestKillsBadgeReady: true, mvpWeaponBadge: true, mvpWeaponLocalized: true, summaryHasMvp: true, landscapeCompact: true, buildSummaryText, render: renderRecap };
+    recapReplayReady: true, recapCombosListReady: true, bestKpmBadgeReady: true, bestGrazeOdBadgeReady: true, bestSecBadgeReady: true, bestDpsBadgeReady: true, replayDiffSyncReady: true, summaryTotalDmgReady: true, recapDiffBadgeReady: true, bestKillsBadgeReady: true, mvpWeaponBadge: true, mvpWeaponLocalized: true, summaryHasMvp: true, landscapeCompact: true, buildSummaryText, render: renderRecap, renderPause: renderPauseStats };
   try {
     watchRecapOverlay('overOverlay', function () {
       if (window.__svPostRunRecap && window.__svPostRunRecap.renderRecapNewVaultGearBadge) {
