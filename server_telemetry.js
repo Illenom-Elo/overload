@@ -1232,9 +1232,10 @@ const server = http.createServer(async (req, res) => {
       fs.writeFileSync(destPath, buf);
       const worker = path.join(__dirname, 'tools', 'cloud_release_worker.py');
       const stagingDir = path.resolve(__dirname, '..', 'overload-staging');
+      const pyBin = fs.existsSync('/usr/bin/python3.11') ? '/usr/bin/python3.11' : 'python3';
       const result = await new Promise((resolve) => {
         execFile(
-          'python3',
+          pyBin,
           ['-X', 'utf8', worker, '--game', game, '--zip', destPath, '--site-dir', __dirname, '--staging-dir', stagingDir, '--data-dir', DATA_DIR],
           { timeout: 180000, maxBuffer: 4 * 1024 * 1024 },
           (err, stdout, stderr) => {

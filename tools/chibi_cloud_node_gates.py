@@ -5,8 +5,6 @@ Runs all 8 Node audit gates in tools/audit_*.js and balance_audit (31/31) in one
 clean command so cloud Gemini sandboxes never need inline heredocs (<< 'EOF')
 that trigger interactive Allow prompts.
 """
-from __future__ import annotations
-
 import json
 import os
 import shutil
@@ -44,7 +42,7 @@ def find_node() -> str:
     raise RuntimeError("node binary not found in PATH or known local runtime dirs")
 
 
-def run_node_gates(node_bin: str) -> list[dict]:
+def run_node_gates(node_bin):
     results = []
     for rel in NODE_GATES:
         script = REPO_ROOT / rel
@@ -54,10 +52,9 @@ def run_node_gates(node_bin: str) -> list[dict]:
         proc = subprocess.run(
             [node_bin, str(script)],
             cwd=str(REPO_ROOT),
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
             timeout=120,
             stdin=subprocess.DEVNULL,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
@@ -88,14 +85,13 @@ def run_balance_gate() -> dict:
     }
 
 
-def run_anti_slop_gate() -> dict:
+def run_anti_slop_gate():
     proc = subprocess.run(
-        [sys.executable, "-X", "utf8", str(REPO_ROOT / "tools" / "anti_slop_gate.py"), "--game", "chibi"],
+        [sys.executable, str(REPO_ROOT / "tools" / "anti_slop_gate.py"), "--game", "chibi"],
         cwd=str(REPO_ROOT),
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        universal_newlines=True,
         timeout=60,
         stdin=subprocess.DEVNULL,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),

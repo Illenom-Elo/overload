@@ -10,8 +10,6 @@ Replaces vague prompt slogans with machine-enforced non-increasing ceilings
 Usage:
   python3 tools/anti_slop_gate.py --game all|survivor|chibi [--ratchet]
 """
-from __future__ import annotations
-
 import argparse
 import json
 import re
@@ -36,7 +34,7 @@ def count_regex(rel_path: str, pattern: str, flags: int = 0) -> int:
     return len(re.findall(pattern, p.read_text(encoding="utf-8", errors="ignore"), flags))
 
 
-def measure_survivor() -> dict[str, int]:
+def measure_survivor():
     return {
         "index_html_emojis": count_emojis("survivor/index.html"),
         "feedback_module_emojis": count_emojis("survivor/modules/sv_feedback.js"),
@@ -44,7 +42,7 @@ def measure_survivor() -> dict[str, int]:
     }
 
 
-def measure_chibi() -> dict[str, int]:
+def measure_chibi():
     return {
         "index_html_emojis": count_emojis("chibi-dungeon/index.html"),
         "rig_4k_fallbacks": count_regex("chibi-dungeon/dd_rpg/dd_dd_rig_engine.js", r"/4k/"),
@@ -52,7 +50,7 @@ def measure_chibi() -> dict[str, int]:
     }
 
 
-def evaluate_game(game_key: str, ratchet_path: Path, measured: dict[str, int], tighten: bool) -> dict:
+def evaluate_game(game_key, ratchet_path, measured, tighten):
     cfg = json.loads(ratchet_path.read_text(encoding="utf-8"))
     metrics_cfg = cfg.get("metrics") or {}
     checks = []

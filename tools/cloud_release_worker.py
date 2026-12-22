@@ -12,8 +12,6 @@ Modes:
      python3 tools/cloud_release_worker.py --reapply-live /srv/taskshop/_sites/www/overload \
        --data-dir /var/lib/overload-data
 """
-from __future__ import annotations
-
 import argparse
 import hashlib
 import json
@@ -69,7 +67,7 @@ def normalize_lf(path: Path) -> None:
             f.write(txt)
 
 
-def safe_extract(zpath: Path, dest: Path, game: str) -> list[str]:
+def safe_extract(zpath, dest, game):
     prefixes = GAME_RULES[game]["allowed_prefixes"]
     extracted = []
     with zipfile.ZipFile(zpath) as z:
@@ -95,13 +93,14 @@ def safe_extract(zpath: Path, dest: Path, game: str) -> list[str]:
     return extracted
 
 
-def git_head_short(repo_dir: Path) -> str:
+def git_head_short(repo_dir):
     try:
         r = subprocess.run(
             ["git", "rev-parse", "--short", "HEAD"],
             cwd=str(repo_dir),
-            capture_output=True,
-            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
             timeout=15,
         )
         return r.stdout.strip() if r.returncode == 0 else ""
@@ -109,7 +108,7 @@ def git_head_short(repo_dir: Path) -> str:
         return ""
 
 
-def check_budget(sandbox: Path, game: str) -> dict:
+def check_budget(sandbox, game):
     spec = GAME_RULES[game]
     games_cfg = json.loads((sandbox / "games.json").read_text(encoding="utf-8"))
     budget = int(games_cfg["games"][spec["budget_key"]]["budget"]["entryLines"])
@@ -119,54 +118,56 @@ def check_budget(sandbox: Path, game: str) -> dict:
     return {"entry_lines": lines, "budget": budget}
 
 
-def run_server_gates(sandbox: Path, game: str, extracted: list[str]) -> dict:
+def run_server_gates(sandbox, game, extracted):
     gates = {}
     node_bin = shutil.which("node") or "node"
-    # 1. Syntax-check every overlaid JS file
     js_files = [e for e in extracted if e.endswith(".js")]
     for rel in js_files:
-        p = subprocess.run([node_bin, "-c", str(sandbox / rel)], capture_output=True, text=True, timeout=30)
+        p = subprocess.run([node_bin, "-c", str(sandbox / rel)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True, timeout=30)
         if p.returncode != 0:
-            raise RuntimeError(f"node -c failed on {rel}: {(p.stderr or p.stdout)[-300:]}")
+            raise RuntimeError("node -c failed on {}: {}".format(rel, (p.stderr or p.stdout)[-300:]))
     gates["js_syntax_checked"] = len(js_files)
 
     if game == "survivor":
         r1 = subprocess.run(
-            [sys.executable, "-X", "utf8", "tools/survivor_gate.py"],
+            [sys.executable, "tools/survivor_gate.py"],
             cwd=str(sandbox),
-            capture_output=True,
-            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
             timeout=180,
         )
         if r1.returncode != 0:
-            raise RuntimeError(f"survivor_gate failed: {(r1.stdout + r1.stderr)[-600:]}")
+            raise RuntimeError("survivor_gate failed: {}".format((r1.stdout + r1.stderr)[-600:]))
         gates["survivor_gate"] = "PASS"
 
         r2 = subprocess.run(
-            [sys.executable, "-X", "utf8", "tools/anti_slop_gate.py", "--game", "survivor"],
+            [sys.executable, "tools/anti_slop_gate.py", "--game", "survivor"],
             cwd=str(sandbox),
-            capture_output=True,
-            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
             timeout=60,
         )
         if r2.returncode != 0:
-            raise RuntimeError(f"anti_slop_gate(survivor) failed: {(r2.stdout + r2.stderr)[-500:]}")
+            raise RuntimeError("anti_slop_gate(survivor) failed: {}".format((r2.stdout + r2.stderr)[-500:]))
         gates["anti_slop_gate"] = "PASS"
     else:
         r1 = subprocess.run(
-            [sys.executable, "-X", "utf8", "tools/chibi_cloud_node_gates.py"],
+            [sys.executable, "tools/chibi_cloud_node_gates.py"],
             cwd=str(sandbox),
-            capture_output=True,
-            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
             timeout=180,
         )
         if r1.returncode != 0:
-            raise RuntimeError(f"chibi_cloud_node_gates failed: {(r1.stdout + r1.stderr)[-600:]}")
+            raise RuntimeError("chibi_cloud_node_gates failed: {}".format((r1.stdout + r1.stderr)[-600:]))
         gates["chibi_cloud_node_gates"] = "PASS"
     return gates
 
 
-def deploy_zip(game: str, zpath: Path, site_dir: Path, staging_dir: Path | None, data_dir: Path) -> dict:
+def deploy_zip(game, zpath, site_dir, staging_dir, data_dir):
     if not zpath.is_file():
         raise RuntimeError(f"zip not found: {zpath}")
     sha = sha256_file(zpath)
