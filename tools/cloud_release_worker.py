@@ -175,7 +175,7 @@ def deploy_zip(game, zpath, site_dir, staging_dir, data_dir):
 
     with tempfile.TemporaryDirectory(prefix=f"cloud_rel_{game}_") as td:
         sandbox = Path(td) / "repo"
-        shutil.copytree(site_dir, sandbox, symlinks=True)
+        shutil.copytree(site_dir, sandbox, symlinks=True, ignore=shutil.ignore_patterns(".mirrored-at", "__pycache__", "*.pyc"))
         extracted = safe_extract(zpath, sandbox, game)
         budget_info = check_budget(sandbox, game)
         gates = run_server_gates(sandbox, game, extracted)
