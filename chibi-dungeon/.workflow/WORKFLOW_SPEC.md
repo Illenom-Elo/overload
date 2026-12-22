@@ -1,4 +1,4 @@
-# Chibi-Dungeon 自动化迭代工作流规范（SSOT v4.1 · 云端 24/7 自治 + 去 AI 味精品版）
+# Chibi-Dungeon 自动化迭代工作流规范（SSOT v4.2 · 云端 24/7 + 实机工单 + 去 AI 味硬棘轮版）
 
 本文件是《无限超载 · Q版暗黑地牢》（`chibi-dungeon/`）的唯一工作流真源。云端 Gemini 定时任务（`9224`）与本地自动同步器均以本文件、`BACKLOG.json`、`EVAL_SCORECARD.json` 为准，**严禁在网页端定时任务里硬编码上古 M4 队列或自说自话**。
 
@@ -8,8 +8,9 @@
 
 - **唯一云端总线**：GitHub `origin/main`（代码与 SSOT 真源）+ Google Drive 目录 `Overload_Chibi_Auto_Studio`（正式启用 Google Drive 作为跨会话云端总线，彻底解决旧会话隔离与关机断链问题；若目录不存在则自动创建）。
 - **角色 1：深度迭代引擎（`Chibi-Dungeon 深度迭代引擎（SSOT v4）`，`:00` 门控触发）**
-  - **频率门控**：若 Drive 最新包产出时间 `< 3 小时` 且不存在尚未消费的新 `audit_rNNN_*.json`（含未清 P0/P1），**直接 1 步静默退出（`SKIP: throttled`）**。
-  - **开发原则**：优先消费最新 `audit_rNNN_*.json` 与本仓库 `BACKLOG.json` Top 1–2 硬骨头（严格按 P0 → P1 玩法/经济/视觉 → P2 顺序）。
+  - **Step 0 实时玩家工单必查**：先调用 `GET https://dshwake.ltd/overload/api/feedback-queue?game=chibi-dungeon&status=open` 拉取玩家在游戏内提交的未闭环工单，凡有效工单自动升格为**最高优先级 P0**！
+  - **频率门控**：若无未闭环玩家工单、且 Drive 最新包产出时间 `< 3 小时`、且不存在尚未消费的新 `audit_rNNN_*.json`（含未清 P0/P1），**直接 1 步静默退出（`SKIP: throttled`）**。
+  - **硬门禁必跑**：每轮必须跑通 `python3 tools/chibi_cloud_node_gates.py`（已内置 `anti_slop_gate.py --game chibi` 棘轮硬检）与 `python3 tools/chibi_ci_playwright.py --strict`。
 - **角色 2：铁面玩家盲审官（`Chibi-Dungeon 铁面玩家盲审官（SSOT v4）`，`:30` 事件触发）**
   - **事件门控**：对比 Drive 中最高 `overload_chibi_rNNN_*.zip` 与最新 `audit_rMMM_*.json`。若 `NNN <= MMM`，**直接 1 步静默退出（`SKIP: no new build`）**。
   - **只读与零偷懒**：严禁修改仓库、严禁提交 Git、严禁覆盖 ZIP/state。必须真实跑完 `tools/chibi_cloud_node_gates.py`、4 视口（`1280×610 / 1440×900 / 360×740 / 844×390`）实机 DOM/截图、`chibi_ci_playwright.py --strict`、`chibi_soak_matrix_playwright.py`、`chibi_action_visual_gate_playwright.py`（涉及数值/经济时必跑 1,440 周全长零作弊矩阵），严禁拿静态 `latest_report.json` 敷衍。

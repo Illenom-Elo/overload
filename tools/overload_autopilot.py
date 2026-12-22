@@ -234,6 +234,89 @@ def already_have(fname: str, cfg: dict) -> bool:
     return False
 
 
+def fetch_latest_from_google_drive(port: int, game: str, cfg: dict, state: dict) -> str | None:
+    """Pull newest sealed ZIP directly from logged-in Google Drive via Edge CDP."""
+    if not cfg.get("fetch_from_gemini"):
+        return None
+    query = "cumul_r" if game == "survivor" else "overload_chibi_r"
+    fname_re = re.compile(
+        r"(cumul_r(\d+)_[0-9a-f]+\.zip)" if game == "survivor" else r"(overload_chibi_r(\d+)_[0-9a-f]+\.zip)",
+        re.I,
+    )
+    try:
+        from playwright.sync_api import sync_playwright
+        inbox = AUTODIR / "inbox"
+        inbox.mkdir(parents=True, exist_ok=True)
+        with sync_playwright() as p:
+            b = p.chromium.connect_over_cdp(f"http://127.0.0.1:{port}", timeout=8000)
+            ctx = b.contexts[0]
+            pg = ctx.new_page()
+            try:
+                pg.goto(f"https://drive.google.com/drive/search?q={query}", wait_until="domcontentloaded", timeout=30000)
+                pg.wait_for_timeout(4500)
+                rows = pg.evaluate("""() => [...document.querySelectorAll("[data-id]")].map(el => ({
+                    id: el.getAttribute("data-id") || "",
+                    text: (el.innerText || "").trim().replace(/\\s+/g, " ").slice(0, 160)
+                }))""")
+                best = None
+                for row in rows:
+                    m = fname_re.search(row.get("text") or "")
+                    if not m or not row.get("id"):
+                        continue
+                    fname, rnum = m.group(1), int(m.group(2))
+                    if best is None or rnum > best[0]:
+                        best = (rnum, fname, row["id"])
+                if not best:
+                    return None
+                rnum, fname, fid = best
+                if fname in set(cfg.get("ignore_names") or []) or already_have(fname, cfg):
+                    return None
+                log(f"gdrive({port}/{game}) found newest ZIP: {fname} (id={fid})")
+                cdp = ctx.new_cdp_session(pg)
+                cdp.send(
+                    "Browser.setDownloadBehavior",
+                    {"behavior": "allow", "downloadPath": str(inbox), "eventsEnabled": True},
+                )
+                dl_url = f"https://drive.google.com/uc?export=download&id={fid}&confirm=t"
+                try:
+                    pg.goto(dl_url, wait_until="domcontentloaded", timeout=20000)
+                except Exception:
+                    pass
+                # Click confirm button if Drive shows large-file virus scan warning
+                pg.wait_for_timeout(1500)
+                confirm_btn = pg.locator("#uc-download-link, button:has-text('Download anyway'), button:has-text('仍然下载')").first
+                if confirm_btn.count() > 0 and confirm_btn.is_visible():
+                    confirm_btn.click(timeout=5000)
+                target = inbox / fname
+                deadline = time.time() + 120
+                last_size, stable = -1, 0
+                while time.time() < deadline:
+                    time.sleep(1)
+                    if target.exists():
+                        size = target.stat().st_size
+                        if size > 0 and size == last_size:
+                            stable += 1
+                            if stable >= 2:
+                                break
+                        else:
+                            stable = 0
+                        last_size = size
+                if target.exists() and target.stat().st_size > 0 and zipfile.is_zipfile(target):
+                    state.setdefault("gemini_downloaded", []).append(
+                        {"game": game, "source": "gdrive", "name": fname, "id": fid, "ts": now(), "size": target.stat().st_size}
+                    )
+                    save_state(state)
+                    log(f"gdrive({port}/{game}) downloaded {fname} ({target.stat().st_size} bytes)")
+                    return fname
+                return None
+            finally:
+                pg.close()
+                b.close()
+    except Exception as exc:
+        log(f"gdrive({port}/{game}) fetch skipped: {str(exc)[:180]}")
+        return None
+
+
 def fetch_latest_from_gemini_port(port: int, game: str, cfg: dict, state: dict) -> str | None:
     if not cfg.get("fetch_from_gemini"):
         return None
@@ -408,6 +491,10 @@ def run_qa_in_worktree(wt: Path, game: str, cfg: dict) -> dict:
         g1 = run([sys.executable, "-X", "utf8", "tools/survivor_gate.py"], cwd=wt, timeout=600, env=env)
         if g1.returncode != 0:
             raise RuntimeError(f"survivor_gate failed: {(g1.stdout + g1.stderr)[-600:]}")
+        log("running anti_slop_gate.py --game survivor...")
+        gs = run([sys.executable, "-X", "utf8", "tools/anti_slop_gate.py", "--game", "survivor"], cwd=wt, timeout=120, env=env)
+        if gs.returncode != 0:
+            raise RuntimeError(f"anti_slop_gate survivor failed: {(gs.stdout + gs.stderr)[-600:]}")
         log("running survivor_ci_playwright.py --l3...")
         g2 = run([sys.executable, "-X", "utf8", "tools/survivor_ci_playwright.py", "--l3"], cwd=wt, timeout=1800, env=env)
         if g2.returncode != 0:
@@ -568,9 +655,11 @@ def main() -> int:
     try:
         if not args.zip and not args.dry_run:
             if args.game in ("auto", "chibi"):
-                fetch_latest_from_gemini_port(int(cfg.get("gemini_cdp_port") or 9224), "chibi", cfg, state)
+                if not fetch_latest_from_google_drive(int(cfg.get("gemini_cdp_port") or 9224), "chibi", cfg, state):
+                    fetch_latest_from_gemini_port(int(cfg.get("gemini_cdp_port") or 9224), "chibi", cfg, state)
             if args.game in ("auto", "survivor"):
-                fetch_latest_from_gemini_port(int(cfg.get("survivor_cdp_port") or 9223), "survivor", cfg, state)
+                if not fetch_latest_from_google_drive(int(cfg.get("survivor_cdp_port") or 9223), "survivor", cfg, state):
+                    fetch_latest_from_gemini_port(int(cfg.get("survivor_cdp_port") or 9223), "survivor", cfg, state)
 
         game, zpath, sha = pick_new(cfg, state, args.game, args.zip)
         if not zpath:

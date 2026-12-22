@@ -36,8 +36,9 @@ function sanitizeFeedbackText(val, maxLen) {
 function postGithubFeedbackIssue(record) {
   if (!GITHUB_FEEDBACK_TOKEN || !GITHUB_FEEDBACK_REPO.includes('/')) return;
   const isAuto = record.kind === 'auto_error';
+  const gameTag = record.game === 'survivor' ? '[SURVIVOR]' : '[CHIBI]';
   const labels = isAuto ? ['player-feedback', 'auto-error'] : ['player-feedback'];
-  const prefix = isAuto ? '[自动报错]' : `[玩家反馈/${record.category}]`;
+  const prefix = isAuto ? `${gameTag}[自动报错]` : `${gameTag}[玩家反馈/${record.category}]`;
   const title = `${prefix} ${record.message.replace(/\s+/g, ' ').slice(0, 68)}`;
   const ctx = record.context || {};
   const lines = [
@@ -1007,7 +1008,7 @@ const server = http.createServer(async (req, res) => {
       if (!data || typeof data !== 'object' || Array.isArray(data)) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'invalid_payload' })); return; }
       const kind = data.kind === 'auto_error' ? 'auto_error' : 'player_feedback';
       const category = sanitizeFeedbackText(data.category || '其他建议', 32) || '其他建议';
-      const message = sanitizeFeedbackText(data.message, 600);
+      const message = sanitizeFeedbackText(data.message != null ? data.message : data.text, 600);
       const detail = sanitizeFeedbackText(data.detail || '', 800);
       if (message.length < 2) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
@@ -1023,18 +1024,31 @@ const server = http.createServer(async (req, res) => {
       if (!isDup) feedbackDedup.set(fp, now + FEEDBACK_DEDUP_TTL_MS);
 
       const ctxIn = (data.context && typeof data.context === 'object') ? data.context : {};
+      const gameRaw = String(data.game || ctxIn.mode || '').toLowerCase();
+      const urlRaw = String(ctxIn.url || '');
+      const game = (gameRaw === 'survivor' || urlRaw.includes('/survivor') || detail.includes('[SURVIVOR_CTX]'))
+        ? 'survivor'
+        : 'chibi-dungeon';
+      const fbId = 'fb_' + now.toString(36) + '_' + crypto.randomBytes(3).toString('hex');
       const record = {
-        ts: new Date().toISOString(),
+        id: fbId,
+        ts: new Date(now).toISOString(),
+        game,
         kind,
         category,
         message,
         detail,
         recentErrors: Array.isArray(data.recentErrors) ? data.recentErrors.slice(0, 5).map(x => sanitizeFeedbackText(x, 260)) : [],
         context: {
-          url: sanitizeFeedbackText(ctxIn.url || '', 120),
+          mode: game,
+          url: sanitizeFeedbackText(urlRaw, 120),
           viewport: sanitizeFeedbackText(ctxIn.viewport || '', 32),
           dpr: sanitizeFeedbackText(ctxIn.dpr || '', 12),
           touch: Boolean(ctxIn.touch),
+          stage: typeof ctxIn.stage === 'number' ? ctxIn.stage : null,
+          wave: typeof ctxIn.wave === 'number' ? ctxIn.wave : null,
+          level: typeof ctxIn.level === 'number' ? ctxIn.level : null,
+          fps: typeof ctxIn.fps === 'number' ? ctxIn.fps : null,
           week: typeof ctxIn.week === 'number' ? ctxIn.week : null,
           region: sanitizeFeedbackText(ctxIn.region || '', 40),
           rosterLen: typeof ctxIn.rosterLen === 'number' ? ctxIn.rosterLen : null,
@@ -1051,11 +1065,95 @@ const server = http.createServer(async (req, res) => {
         postGithubFeedbackIssue(record);
       }
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ ok: true, saved: true, deduplicated: isDup, issueQueued: Boolean(!isDup && GITHUB_FEEDBACK_TOKEN) }));
+      res.end(JSON.stringify({ ok: true, id: fbId, game, saved: true, deduplicated: isDup, issueQueued: Boolean(!isDup && GITHUB_FEEDBACK_TOKEN) }));
     } catch (e) {
       const isLarge = e && e.message === 'payload_too_large';
       res.writeHead(isLarge ? 413 : 400, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ ok: false, error: isLarge ? 'payload_too_large' : 'bad_request' }));
+    }
+    return;
+  }
+
+  if (req.method === 'GET' && pathname === '/overload/api/feedback-queue') {
+    if (!checkRateLimit(ip, 'feedback_queue', 30)) {
+      res.writeHead(429, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'rate_limited' }));
+      return;
+    }
+    const gameFilter = String(parsedUrl.searchParams.get('game') || 'all').toLowerCase();
+    const statusFilter = String(parsedUrl.searchParams.get('status') || 'open').toLowerCase();
+    const limit = Math.max(1, Math.min(100, Number(parsedUrl.searchParams.get('limit') || 30) || 30));
+    let resolvedMap = {};
+    try {
+      const rp = path.join(DATA_DIR, 'feedback_resolved.json');
+      if (fs.existsSync(rp)) resolvedMap = JSON.parse(fs.readFileSync(rp, 'utf8')) || {};
+    } catch {}
+    const items = [];
+    try {
+      const files = fs.readdirSync(DATA_DIR)
+        .filter(f => /^feedback_\d{4}-\d{2}-\d{2}\.jsonl$/.test(f))
+        .sort()
+        .slice(-14)
+        .reverse();
+      for (const f of files) {
+        const lines = fs.readFileSync(path.join(DATA_DIR, f), 'utf8').split('\n').filter(Boolean).reverse();
+        for (const line of lines) {
+          let r;
+          try { r = JSON.parse(line); } catch { continue; }
+          if (!r || !r.message) continue;
+          const g = r.game || ((r.context && r.context.url && String(r.context.url).includes('/survivor')) || (r.detail && String(r.detail).includes('[SURVIVOR_CTX]')) ? 'survivor' : 'chibi-dungeon');
+          if (gameFilter !== 'all' && g !== gameFilter) continue;
+          const id = r.id || ('fb_' + crypto.createHash('sha1').update(`${r.ts}|${r.message}`).digest('hex').slice(0, 10));
+          const isResolved = Boolean(resolvedMap[id]);
+          const status = isResolved ? 'resolved' : 'open';
+          if (statusFilter !== 'all' && status !== statusFilter) continue;
+          const c = r.context || {};
+          items.push({
+            id,
+            ts: r.ts || '',
+            game: g,
+            kind: r.kind || 'player_feedback',
+            category: r.category || '其他建议',
+            message: String(r.message).slice(0, 600),
+            viewport: c.viewport || '',
+            screen: c.screen || '',
+            stage: c.stage ?? null,
+            week: c.week ?? null,
+            status
+          });
+          if (items.length >= limit) break;
+        }
+        if (items.length >= limit) break;
+      }
+    } catch (e) {
+      console.error('[feedback-queue] read failed:', e && e.message);
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({ ok: true, game: gameFilter, status: statusFilter, count: items.length, items }));
+    return;
+  }
+
+  if (req.method === 'POST' && pathname === '/overload/api/feedback-resolve') {
+    if (!checkAdminAuth(req, parsedUrl)) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'unauthorized' }));
+      return;
+    }
+    try {
+      const body = await readBody(req, 4096);
+      const data = JSON.parse(body);
+      const id = sanitizeFeedbackText(data && data.id, 64);
+      if (!id) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'missing_id' })); return; }
+      const rp = path.join(DATA_DIR, 'feedback_resolved.json');
+      let resolvedMap = {};
+      try { if (fs.existsSync(rp)) resolvedMap = JSON.parse(fs.readFileSync(rp, 'utf8')) || {}; } catch {}
+      resolvedMap[id] = { resolvedAt: new Date().toISOString(), note: sanitizeFeedbackText(data.note || '', 200) };
+      fs.writeFileSync(rp, JSON.stringify(resolvedMap, null, 2));
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: true, id, resolved: true }));
+    } catch {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'bad_request' }));
     }
     return;
   }
@@ -1402,6 +1500,8 @@ const server = http.createServer(async (req, res) => {
   const knownMethodAllow = {
     '/overload/api/telemetry': 'POST, OPTIONS',
     '/overload/api/feedback': 'POST, OPTIONS',
+    '/overload/api/feedback-queue': 'GET, OPTIONS',
+    '/overload/api/feedback-resolve': 'POST, OPTIONS',
     '/overload/api/stats': 'GET, OPTIONS',
     '/overload/api/balance-board': 'GET, OPTIONS',
     '/overload/api/save': 'POST, OPTIONS',

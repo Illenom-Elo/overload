@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "game": "survivor",
+  "description": "Deterministic Anti-AI-Slop ratchet ceilings: metrics may ONLY decrease or stay flat, never regress.",
+  "metrics": {
+    "index_html_emojis": { "max_allowed": 584, "target": 30 },
+    "feedback_module_emojis": { "max_allowed": 4, "target": 0 },
+    "banned_jargon_S26_plus": { "max_allowed": 3, "target": 0 }
+  }
+}

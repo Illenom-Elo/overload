@@ -88,13 +88,33 @@ def run_balance_gate() -> dict:
     }
 
 
+def run_anti_slop_gate() -> dict:
+    proc = subprocess.run(
+        [sys.executable, "-X", "utf8", str(REPO_ROOT / "tools" / "anti_slop_gate.py"), "--game", "chibi"],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=60,
+        stdin=subprocess.DEVNULL,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+    try:
+        data = json.loads(proc.stdout)
+    except Exception:
+        data = {"passed": False, "error": (proc.stdout + proc.stderr)[-300:]}
+    return {"gate": "anti_slop_gate_chibi", "passed": proc.returncode == 0 and bool(data.get("passed")), "detail": data}
+
+
 def main() -> int:
     node_bin = find_node()
     node_results = run_node_gates(node_bin)
     bal_result = run_balance_gate()
+    slop_result = run_anti_slop_gate()
 
     node_passed = sum(1 for r in node_results if r["passed"])
-    all_passed = (node_passed == len(node_results)) and bal_result["passed"]
+    all_passed = (node_passed == len(node_results)) and bal_result["passed"] and slop_result["passed"]
 
     summary = {
         "passed": all_passed,
@@ -102,6 +122,7 @@ def main() -> int:
         "node_gates_passed": f"{node_passed}/{len(node_results)}",
         "node_gates": node_results,
         "balance_audit": bal_result,
+        "anti_slop_gate": slop_result,
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0 if all_passed else 1

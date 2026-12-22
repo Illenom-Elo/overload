@@ -1,4 +1,4 @@
-# Survivor 自动化迭代工作流规范（SSOT v4.1 · 云端 24/7 自治 + 去 AI 味精品版）
+# Survivor 自动化迭代工作流规范（SSOT v4.2 · 云端 24/7 + 实机工单 + 去 AI 味硬棘轮版）
 
 本文件是《无限超载 · Survivor》（`survivor/`）的唯一工作流真源。云端 Gemini 定时任务（`9223`）与本地自动同步器均以本文件、`BACKLOG.json`、`EVAL_SCORECARD.json` 为准，**严禁在网页端定时任务里硬编码过期轮次或自说自话**。
 
@@ -8,8 +8,9 @@
 
 - **唯一云端总线**：GitHub `origin/main`（代码与 SSOT 真源）+ Google Drive 目录 `Overload_Survivor_Auto_Studio`（跨会话传递增量包、状态快照与盲审简报）。
 - **角色 1：深度迭代引擎（`Survivor 深度迭代引擎（SSOT v4）`，`:00` 门控触发）**
-  - **频率门控**：若 Drive 最新封板包产出时间 `< 3 小时` 且不存在尚未消费的新 `audit_rNNN_*.json`（含未清 P0/P1），**直接 1 步静默退出（`SKIP: throttled`）**，严禁空转刷轮次。
-  - **开发原则**：优先消费最新 `audit_rNNN_*.json` 中的 `open_p0 / open_p1` 与本仓库 `BACKLOG.json` Top 1–2 硬骨头。
+  - **Step 0 实时玩家工单必查**：先调用 `GET https://dshwake.ltd/overload/api/feedback-queue?game=survivor&status=open` 拉取玩家在游戏内提交的未闭环工单，凡有效工单自动升格为**最高优先级 P0**！
+  - **频率门控**：若无未闭环玩家工单、且 Drive 最新封板包产出时间 `< 3 小时`、且不存在尚未消费的新 `audit_rNNN_*.json`（含未清 P0/P1），**直接 1 步静默退出（`SKIP: throttled`）**。
+  - **硬门禁必跑**：每轮必须跑通 `python3 tools/survivor_gate.py`、`python3 tools/anti_slop_gate.py --game survivor`（去 AI 味棘轮只准降不准涨）与 `python3 tools/survivor_ci_playwright.py --l3`。
 - **角色 2：铁面玩家盲审官（`Survivor 铁面玩家盲审官（SSOT v4）`，`:30` 事件触发）**
   - **事件门控**：对比 Drive 中最高 `cumul_rNNN_*.zip` 与最新 `audit_rMMM_*.json`。若 `NNN <= MMM`，**直接 1 步静默退出（`SKIP: no new build`）**。
   - **只读与铁面**：严禁修改仓库、严禁提交 Git、严禁覆盖 ZIP/state。必须真实跑完 `survivor_gate.py`、`survivor_ci_playwright.py --l3`、4 视口（`360×800 / 390×844 / 844×390 / 1280×800`）真机 DOM 探针与截图肉眼审片、以及 30 局真实循环矩阵；按 30% 玩家视角最高权重（P0 一票否决）客观打分，绝不虚高护短。
