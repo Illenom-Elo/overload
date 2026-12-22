@@ -1,10 +1,19 @@
 /* Overload 
-  function _rdQs(sel) { return document.querySelector(sel); }Survivor Mode — M4 High-Density Barrage Readability & Visual Layering Module
+ * Survivor Mode — M4 High-Density Barrage Readability & Visual Layering Module
  * - Provides 1-tap "弹幕清晰" HUD toggle controlling tacticalClarity (player projectile fade)
  * - Auto-activates high-contrast tactical fade when >= 60 player projectiles are on screen (without reducing enemy density!)
  * - Renders high-contrast white-core + neon-crimson warning halo over enemyBullets when clarity mode is active
  */
 (function () {
+  let _rdLastErrTs = 0;
+  function _reportRdErr(err) {
+    try {
+      const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      if (now - _rdLastErrTs < 250) return;
+      _rdLastErrTs = now;
+      if (typeof window !== 'undefined') window.__svLastModuleError = 'rd:' + String((err && err.message) || err || 'err');
+    } catch (_e) { /* rate-limited reporter guard */ }
+  }
   // R392 [红队·减法] BP-R391-2: Connected-node DOM cache eliminating 27 raw getElementById lookups
   const _rdElCache = Object.create(null);
   // R422 [红队·减法] BP-R422-2: Shared resize/visibility-invalidated HUD rect cache (eliminates per-tick forced synchronous layout)
@@ -59,6 +68,7 @@
     return (_rdGlowCache[kind] = c);
   }
   let _rdHudRightCache = null, _rdHudCenterCache = null;
+  function _rdQs(sel) { return document.querySelector(sel); }
   function _rdGetHudRight() { if (_rdHudRightCache && _rdHudRightCache.isConnected) return _rdHudRightCache; _rdHudRightCache = _rdQs('.hud-right'); return _rdHudRightCache; }
   function _rdGetHudCenter() { if (_rdHudCenterCache && _rdHudCenterCache.isConnected) return _rdHudCenterCache; _rdHudCenterCache = _rdQs('.hud-center'); return _rdHudCenterCache; }
   function _rdHasOverlay() { return typeof window.__svHasAnyOverlayOpen === 'function' ? window.__svHasAnyOverlayOpen() : false; }
@@ -94,14 +104,14 @@
   try {
     const raw = localStorage.getItem(PREF_KEY);
     if (raw === '0') autoClarity = false;
-  } catch (_) {}
+  } catch (_) { _reportRdErr(_); }
 
   let _readCssInjected = false;
   function injectStyle() {
     if (_readCssInjected) return;
     _readCssInjected = true;
     _svCss(
-      '#svClarityBtn{position:fixed;left:12px;top:84px;z-index:8790;min-width:44px;min-height:44px;max-width:calc(100vw - 24px);padding:0 11px;border-radius:999px;border:1px solid rgba(110,243,197,0.45);background:rgba(12,14,34,0.85);color:#cbd5e1;font:600 11.5px/1 system-ui,sans-serif;cursor:pointer;display:none;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 12px rgba(0,0,0,0.4);backdrop-filter:blur(6px);}' + '@media(max-width:480px){#svClarityBtn{max-width:calc(100vw - 120px);}}' +
+      '#svClarityBtn{position:fixed;left:12px;top:84px;z-index:8790;min-width:44px;min-height:44px;max-width:calc(100vw - 24px);padding:0 11px;border-radius:999px;border:1px solid rgba(110,243,197,0.45);background:rgba(12,14,34,0.85);color:#cbd5e1;font:600 11.5px/1 system-ui,sans-serif;cursor:pointer;display:none;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 12px rgba(0,0,0,0.4);}' + '@media(max-width:480px){#svClarityBtn{max-width:calc(100vw - 120px);}}' +
       '#svClarityBtn.in-combat{display:flex;}' +
       '@keyframes svClarityGlow{0%,100%{box-shadow:0 4px 12px rgba(0,0,0,0.4),0 0 0 0 rgba(110,243,197,0.35);}50%{box-shadow:0 4px 12px rgba(0,0,0,0.4),0 0 10px 2px rgba(110,243,197,0.45);}}' +
       '#svClarityBtn.active{border-color:#6ef3c5;background:rgba(16,52,64,0.92);color:#ecfeff;animation:svClarityGlow 2.4s ease-in-out infinite;}' +
@@ -118,28 +128,26 @@
       + '#toastBox{bottom:108px!important;right:14px!important;}'
       + '#enemyModPill{opacity:0.72!important;font-size:9.5px!important;padding:1px 8px!important;}'
       + '#hud .mobile-actions{margin-right:92px!important;}'
-      + '#svFeedbackBtn{opacity:0.65;min-height:44px!important;min-width:44px!important;padding:0 11px!important;font-size:11px!important;box-sizing:border-box!important;}'
-      + '#svFeedbackBtn:hover{opacity:1!important;}'
       + '}'
       + '@media (max-width:560px) and (min-height:500px){'
-      + '#svGrazePill{left:8px!important;top:auto!important;bottom:max(326px,calc(env(safe-area-inset-bottom,0px) + 322px))!important;transform:none!important;font-size:9.5px!important;padding:2px 7px!important;}#hud #btnSpeed,#hud #btnEco,#btnSpeed,#btnEco{min-width:44px!important;min-height:44px!important;width:auto!important;max-width:none!important;flex-shrink:0!important;box-sizing:border-box!important;}'
+      + '#svGrazePill{left:8px!important;top:auto!important;bottom:max(326px,calc(env(safe-area-inset-bottom,0px) + 322px))!important;transform:none!important;font-size:9.5px!important;padding:2px 7px!important;}'
       + '#hud .mobile-actions{margin-bottom:38px!important;}'
-      + '#hudFps{display:none!important;}#svFeedbackBtn{right:6px!important;bottom:6px!important;min-width:44px!important;min-height:44px!important;max-width:calc(100vw - 12px)!important;padding:0 10px!important;font-size:10.5px!important;opacity:0.65;box-sizing:border-box!important;}'
       + '#toastBox{left:12px!important;right:12px!important;bottom:max(142px,calc(env(safe-area-inset-bottom,0px) + 140px))!important;max-width:calc(100vw - 24px)!important;}'
       + '}'
       + '@media (max-height:460px){'
       + '#svGrazePill{left:10px!important;top:64px!important;transform:none!important;font-size:9.5px!important;padding:2px 7px!important;}'
       + '#svClarityBtn{top:auto!important;bottom:58px!important;left:108px!important;min-width:44px!important;min-height:44px!important;padding:0 9px!important;font-size:10.5px!important;}'
       + '#svBuildHudBtn{top:auto!important;bottom:58px!important;left:228px!important;min-width:44px!important;min-height:44px!important;padding:0 9px!important;font-size:10.5px!important;}'
-      + '#svBuildHudPanel{top:auto!important;bottom:106px!important;left:108px!important;}#hud #btnSpeed,#hud #btnEco,#btnSpeed,#btnEco{min-width:44px!important;min-height:44px!important;width:auto!important;max-width:none!important;flex-shrink:0!important;box-sizing:border-box!important;}'
-      + '}');
+      + '#svBuildHudPanel{top:auto!important;bottom:106px!important;left:108px!important;}'
+      + '}'
+      + '@media (max-width:560px) and (min-height:500px),(max-height:460px){#hud #btnSpeed,#hud #btnEco{min-width:44px!important;min-height:44px!important;width:auto!important;max-width:none!important;flex-shrink:0!important;box-sizing:border-box!important;}}');
   }
 
   function _rdIsEn() {
     try {
       if (window.__svI18n && typeof window.__svI18n.getLang === 'function') return window.__svI18n.getLang() === 'en';
       if (typeof localStorage !== 'undefined' && localStorage.getItem('overload_lang') === 'en') return true;
-    } catch (_) {}
+    } catch (_) { _reportRdErr(_); }
     return false;
   }
 
@@ -149,9 +157,10 @@
     btn.id = 'svClarityBtn';
     btn.type = 'button';
     btn.title = _rdIsEn() ? 'Toggle Bullet Clarity mode (softens ally VFX & highlights enemy bullets)' : '切换高密度弹幕清晰模式（淡化友方特效并高亮敌方弹幕，不减少怪群数量）';
-    document.body.appendChild(btn);
+    if (typeof window.__svMountHudPill === 'function') window.__svMountHudPill(btn); else document.body.appendChild(btn);
 
     function syncBtn() {
+      if (!window.__svSyncClarityBtn) window.__svSyncClarityBtn = syncBtn;
       const inCombat = typeof state !== 'undefined' && state && state.mode === 'play';
       const active = Boolean(typeof state !== 'undefined' && state && state.settings && state.settings.tacticalClarity);
       btn.classList.toggle('in-combat', inCombat);
@@ -167,19 +176,22 @@
       const eHordeLen = (typeof state !== 'undefined' && state && Array.isArray(state.enemies)) ? state.enemies.length : 0;
       const densityTier = (eBulLen >= 150 || eHordeLen >= 500) ? 'extreme' : ((eBulLen >= 80 || eHordeLen >= 250) ? 'dense' : 'normal');
       btn.setAttribute('data-density-tier', densityTier);
-      btn.dataset.clarity = active ? 'on' : 'off';
-      btn.dataset.mode = active ? 'clarity' : 'vivid';
+      // R458 BP-R458-RED-2 [红队·减法]: Hot-path DOM dirty-check avoiding redundant per-tick style/attr writes
+      const _rdSetAttrIf = function (el, k, v) { if (el.getAttribute(k) !== v) el.setAttribute(k, v); };
+      _rdSetAttrIf(btn, 'data-clarity', active ? 'on' : 'off');
+      _rdSetAttrIf(btn, 'data-mode', active ? 'clarity' : 'vivid');
       const _enRd = _rdIsEn();
-      btn.title = _enRd ? 'Toggle Bullet Clarity mode (softens ally VFX & highlights enemy bullets)' : '切换高密度弹幕清晰模式（淡化友方特效并高亮敌方弹幕，不减少怪群数量）';
+      const _rdNextTitle = _enRd ? 'Toggle Bullet Clarity mode (softens ally VFX & highlights enemy bullets)' : '切换高密度弹幕清晰模式（淡化友方特效并高亮敌方弹幕，不减少怪群数量）';
+      if (btn.title !== _rdNextTitle) btn.title = _rdNextTitle;
       const finePtr = Boolean(window.innerWidth >= 900 && window.innerHeight >= 520 && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
       const _narrowMob = window.innerWidth <= 560;
       const bossGuardTxt = (!_narrowMob && inCombat && active && typeof state !== 'undefined' && state && state.bossSpawned && !state.bossDefeated && !state.ecoMode) ? (_enRd ? ' · 🛡Boss Guard' : ' · 🛡Boss护航') : '';
-      btn.setAttribute('data-boss-guard', bossGuardTxt ? '1' : '0');
+      _rdSetAttrIf(btn, 'data-boss-guard', bossGuardTxt ? '1' : '0');
       const _rdMaxHp0 = (typeof state !== 'undefined' && state && state.player) ? Number((state.player.stats && state.player.stats.maxHp) || state.player.maxHp || 0) : 0;
       const isLowHp = Boolean(inCombat && active && _rdMaxHp0 > 0 && (state.player.hp / _rdMaxHp0) <= 0.35 && !state.ecoMode);
-      btn.setAttribute('data-lowhp-guard', isLowHp ? '1' : '0');
+      _rdSetAttrIf(btn, 'data-lowhp-guard', isLowHp ? '1' : '0');
       const isCrisisBullet = Boolean(isLowHp && Array.isArray(state.enemyBullets) && state.enemyBullets.length >= 60);
-      btn.setAttribute('data-crisis-bullet', isCrisisBullet ? '1' : '0');
+      _rdSetAttrIf(btn, 'data-crisis-bullet', isCrisisBullet ? '1' : '0');
       const lowHpGuardTxt = (!bossGuardTxt && isLowHp) ? (isCrisisBullet ? (_enRd ? ' · 🛡Crisis Guard' : ' · 🛡危局护眼') : (_enRd ? ' · 🛡Low-HP Guard' : ' · 🛡低血护眼')) : '';
       const grazeStats = (window.__svGraze && typeof window.__svGraze.getStats === 'function') ? window.__svGraze.getStats() : null;
       const odSyncTxt = (!bossGuardTxt && !lowHpGuardTxt && inCombat && active && grazeStats && grazeStats.overdriveLeft > 0 && typeof state !== 'undefined' && state && !state.ecoMode) ? (_enRd ? ' · ⚡Overdrive' : ' · ⚡超载清晰') : '';
@@ -199,14 +211,12 @@
       const ecoCompact = Boolean(typeof state !== 'undefined' && state && state.ecoMode);
       const extremeHorde = Boolean(inCombat && active && typeof state !== 'undefined' && state && Array.isArray(state.enemies) && state.enemies.length >= 500 && !ecoCompact);
       btn.classList.toggle('sv-extreme-denoise', extremeHorde);
-      if (extremeHorde) {
-        btn.textContent = (_enRd ? '👁 Clarity: ON · 🛡Max Denoise' : '👁 清晰:开 · 🛡极密降噪') + (finePtr ? ' [C]' : '');
-      } else {
-        const baseLbl = _enRd
+      const _rdNextTxt = extremeHorde
+        ? ((_enRd ? '👁 Clarity: ON · 🛡Max Denoise' : '👁 清晰:开 · 🛡极密降噪') + (finePtr ? ' [C]' : ''))
+        : ((_enRd
           ? (active ? (ecoCompact ? '👁Clarity:ON' : '👁 Clarity: ON') : (ecoCompact ? '👁Clarity:OFF' : '👁 Clarity: OFF'))
-          : (active ? (ecoCompact ? '👁清晰:开' : '👁 弹幕清晰:开') : (ecoCompact ? '👁清晰:关' : '👁 弹幕清晰:关'));
-        btn.textContent = baseLbl + bossGuardTxt + lowHpGuardTxt + odSyncTxt + dualGuardTxt + eyeCareTxt + suggest150Txt + (finePtr ? ' [C]' : '');
-      }
+          : (active ? (ecoCompact ? '👁清晰:开' : '👁 弹幕清晰:开') : (ecoCompact ? '👁清晰:关' : '👁 弹幕清晰:关'))) + bossGuardTxt + lowHpGuardTxt + odSyncTxt + dualGuardTxt + eyeCareTxt + suggest150Txt + (finePtr ? ' [C]' : ''));
+      if (btn.textContent !== _rdNextTxt) btn.textContent = _rdNextTxt;
       if (inCombat) {
         const portraitBossDocked = Boolean(window.innerWidth <= 560 && window.innerHeight > 460);
         if (portraitBossDocked) {
@@ -290,9 +300,9 @@
       if (typeof state === 'undefined' || !state || !state.settings) return;
       state.settings.tacticalClarity = !state.settings.tacticalClarity;
       autoClarity = state.settings.tacticalClarity;
-      try { localStorage.setItem(PREF_KEY, autoClarity ? '1' : '0'); } catch (_) {}
+      try { localStorage.setItem(PREF_KEY, autoClarity ? '1' : '0'); } catch (_) { _reportRdErr(_); }
       if (typeof saveSettings === 'function') {
-        try { saveSettings(state.settings); } catch (_) {}
+        try { saveSettings(state.settings); } catch (_) { _reportRdErr(_); }
       }
       try {
         let tip = _rdGetEl('svClarityTip');
@@ -309,7 +319,7 @@
         tip.style.opacity = '1';
         clearTimeout(tip._t);
         tip._t = setTimeout(function () { tip.style.opacity = '0'; }, 1500);
-      } catch (_) {}
+      } catch (_) { _reportRdErr(_); }
       if (typeof toast === 'function') {
         toast(_rdIsEn() ? (state.settings.tacticalClarity ? '👁 Bullet Clarity ON (soft ally VFX + vivid enemy bullets)' : 'Switched to Full VFX mode') : (state.settings.tacticalClarity ? '👁 已开启弹幕清晰模式（友方柔和 + 敌弹高对比）' : '已切换为全亮特效模式'), '#6ef3c5');
       }
@@ -325,7 +335,7 @@
           }
         }
         syncBtn();
-      } catch (_) {}
+      } catch (_) { _reportRdErr(_); }
     };
     syncBtn();
   }
@@ -353,7 +363,7 @@
             typeof canvas !== 'undefined' && canvas
           ) {
             const zoom = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-            const dpr = window.devicePixelRatio || 1;
+            const dpr = (window.__svGetDpr ? window.__svGetDpr() : 1);
             const vw = canvas.width / dpr;
             const vh = canvas.height / dpr;
             const camX = state.cam ? state.cam.x : 0;
@@ -425,7 +435,7 @@
           // M32-C1: High-contrast vertical light beam for dropped gear pickups
           if (typeof state !== 'undefined' && state && state.mode === 'play' && Array.isArray(state.pickups) && typeof ctx !== 'undefined' && ctx && typeof canvas !== 'undefined' && canvas) {
             const zoom = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-            const dpr = window.devicePixelRatio || 1;
+            const dpr = (window.__svGetDpr ? window.__svGetDpr() : 1);
             const vw = canvas.width / dpr, vh = canvas.height / dpr;
             const halfW = (vw / zoom) * 0.56 + 60, halfH = (vh / zoom) * 0.56 + 60;
             const camX = state.cam ? state.cam.x : 0, camY = state.cam ? state.cam.y : 0;
@@ -464,7 +474,7 @@
           // M10-C1: High-contrast Boss danger aura ring (boss_warn_ring.webp)
           if (typeof state !== 'undefined' && state && state.mode === 'play' && Array.isArray(state.enemies) && svVfxSprites.boss_warn_ring && svVfxSprites.boss_warn_ring.complete && svVfxSprites.boss_warn_ring.naturalWidth > 0 && typeof ctx !== 'undefined' && ctx && typeof canvas !== 'undefined' && canvas) {
             const zoom = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-            const dpr = window.devicePixelRatio || 1;
+            const dpr = (window.__svGetDpr ? window.__svGetDpr() : 1);
             const vw = canvas.width / dpr, vh = canvas.height / dpr;
             // R358 BP-R358-2/3 (M748 + M745): Merged single world-transform pass for Boss warn ring, Boss high-contrast outline, and Elite/Boss telegraph phase rings
             const nowMs = performance.now();
@@ -596,9 +606,10 @@
                 const hb = state.enemyBullets[hi];
                 if (!hb || (!hb.homing && !hb.isHoming && !hb.isElite && !hb.fromBoss && !homingTestOn)) continue;
                 const hvx = Number(hb.vx || 0), hvy = Number(hb.vy || 0);
-                const hspd = Math.hypot(hvx, hvy);
-                if (hspd < 1) continue;
-                const nx = hvx / hspd, ny = hvy / hspd;
+                const hspd2 = hvx * hvx + hvy * hvy;
+                if (hspd2 < 1) continue;
+                const invSpd = 1 / Math.sqrt(hspd2);
+                const nx = hvx * invSpd, ny = hvy * invSpd;
                 ctx.beginPath();
                 ctx.moveTo(hb.x, hb.y);
                 ctx.lineTo(hb.x - nx * 28, hb.y - ny * 28);
@@ -638,7 +649,7 @@
           }
           // M50-C2: Portrait top-HUD soft separation band in clarity mode so off-screen indicators never clash with top buttons
           if (typeof state !== 'undefined' && state && state.mode === 'play' && state.settings && state.settings.tacticalClarity && typeof ctx !== 'undefined' && ctx && typeof canvas !== 'undefined' && canvas && window.innerWidth < 520) {
-            const dpr = window.devicePixelRatio || 1;
+            const dpr = (window.__svGetDpr ? window.__svGetDpr() : 1);
             const vw = canvas.width / dpr;
             ctx.save();
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -664,7 +675,7 @@
               const _ensurePostWorld = function () {
                 if (_postWorldOpen) return;
                 const zoomP = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-                const dprP = window.devicePixelRatio || 1;
+                const dprP = (window.__svGetDpr ? window.__svGetDpr() : 1);
                 const vwP = canvas.width / dprP, vhP = canvas.height / dprP;
                 ctx.save();
                 ctx.setTransform(dprP, 0, 0, dprP, 0, 0);
@@ -792,12 +803,12 @@
               if (_postWorldOpen) ctx.restore();
             }
           }
-        } catch (_) {}
+        } catch (_) { _reportRdErr(_); }
         return res;
       };
       wrapped.__svClarityWrapped = true;
       window.render = wrapped;
-    } catch (_) {}
+    } catch (_) { _reportRdErr(_); }
   }
 
   function bindClarityHotkey() {
@@ -834,12 +845,12 @@
   try {
     const savedOp = parseFloat(localStorage.getItem(ALLY_OPACITY_KEY) || '1');
     if (Number.isFinite(savedOp) && savedOp >= 0.3 && savedOp <= 1.0) allyVfxOpacity = savedOp;
-  } catch (_) {}
+  } catch (_) { _reportRdErr(_); }
 
   function applyAllyVfxOpacity(val) {
     const clamped = Math.max(0.3, Math.min(1.0, Number(val) || 1.0));
     allyVfxOpacity = Math.round(clamped * 100) / 100;
-    try { localStorage.setItem(ALLY_OPACITY_KEY, String(allyVfxOpacity)); } catch (_) {}
+    try { localStorage.setItem(ALLY_OPACITY_KEY, String(allyVfxOpacity)); } catch (_) { _reportRdErr(_); }
     try {
       const st = (typeof state !== 'undefined' && state) ? state : window.state;
       if (st) {
@@ -849,7 +860,7 @@
       document.documentElement.style.setProperty('--sv-ally-vfx-opacity', String(allyVfxOpacity));
       const btn = _getClarityBtn();
       if (btn) btn.setAttribute('data-ally-opacity', String(Math.round(allyVfxOpacity * 100)));
-    } catch (_) {}
+    } catch (_) { _reportRdErr(_); }
     return allyVfxOpacity;
   }
 
@@ -861,7 +872,7 @@
       if (typeof showToast === 'function') {
         showToast('👁 友方特效透明度：' + Math.round(next * 100) + '% (Shift+C)');
       }
-    } catch (_) {}
+    } catch (_) { _reportRdErr(_); }
     return next;
   }
 
@@ -887,7 +898,7 @@
       const pct = Math.round(allyVfxOpacity * 100);
       opBtn.textContent = '友方特效:' + pct + '%';
       opBtn.classList.toggle('active', pct < 100);
-    } catch (_) {}
+    } catch (_) { _reportRdErr(_); }
   }
 
   let _syncingPauseOp = false;
@@ -976,7 +987,15 @@
   // M449-C1: Angular de-clustering for offscreen indicators (merges same-label arrows within 14 deg into "精英 ×N")
   window.__svClusterOffscreen = function (list, W, H) {
     if (!Array.isArray(list) || list.length === 0) return list || [];
-    const minSy = (W <= 560 && H > W) ? 118 : ((H <= 440 && W > H) ? 78 : 0);
+    let minSy = (W <= 560 && H > W) ? 124 : ((H <= 440 && W > H) ? 78 : 0);
+    if (W <= 560 && H > W) {
+      const _mgBar = _rdGetEl('svMicroGoalBar');
+      if (_mgBar && _mgBar.style.display !== 'none' && _mgBar.offsetHeight > 4) {
+        const _mgR = (window.__svHudRectCache && typeof window.__svHudRectCache.get === 'function') ? window.__svHudRectCache.get(_mgBar) : { bottom: (_mgBar.offsetTop || 108) + (_mgBar.offsetHeight || 24) };
+        const _mgBot = (_mgR && _mgR.bottom > 100) ? _mgR.bottom : 134;
+        minSy = Math.max(minSy, Math.ceil(_mgBot + 22));
+      }
+    }
     const THRESH = 0.244; // ~14 degrees
     const out = [];
     for (let i = 0; i < list.length; i++) {
@@ -1003,10 +1022,10 @@
         const safeSx = (H <= 440 && W > H && item.sx < 136 && safeSy > 56 && safeSy < 204) ? 136 : item.sx;
         // R428 BP-R428-1 [红队·减法]: Portrait left-rail exclusion zone around #svBuildHudBtn & #svClarityBtn (prevents clipped 'Gear'/'Elite' text peeking behind Build button)
         if (W <= 560 && H > W && safeSx < 136) {
-          const dockTopGuard = H - 344;
+          const dockTopGuard = H - 372;
           const dockBotGuard = H - 198;
           if (safeSy >= dockTopGuard && safeSy <= dockBotGuard) {
-            safeSy = (safeSy < H - 270) ? Math.max(minSy + 12, dockTopGuard - 8) : Math.min(H - 170, dockBotGuard + 8);
+            safeSy = (safeSy < H - 284) ? Math.max(minSy + 12, dockTopGuard - 10) : Math.min(H - 170, dockBotGuard + 10);
           }
         }
         out.push({ x: item.x, y: item.y, sx: safeSx, sy: safeSy, color: item.color, label: item.label, prio: item.prio, _baseLabel: item.label, _ang: ang, _cnt: 1 });
@@ -1083,7 +1102,7 @@
         el.style.opacity = '1';
         clearTimeout(window.__svBossLaserEdgeTimer);
         window.__svBossLaserEdgeTimer = setTimeout(function () {
-          try { el.style.opacity = '0'; } catch (_) {}
+          try { el.style.opacity = '0'; } catch (_) { _reportRdErr(_); }
         }, 900);
         return { triggered: true, edge: edge, durationMs: 900, clarityBoost: boost, pointerEvents: 'none' };
       } catch (_) { return { triggered: false }; }
@@ -1102,16 +1121,39 @@
       axis.dataset.angle = String(deg);
       clearTimeout(window.__svSniperAimAxisTimer);
       window.__svSniperAimAxisTimer = setTimeout(function () {
-        try { axis.style.opacity = '0'; } catch (_) {}
+        try { axis.style.opacity = '0'; } catch (_) { _reportRdErr(_); }
       }, 600);
       return true;
     } catch (_) { return false; }
   }, landscapeOffscreenTopGuardReady: true, portraitOffscreenTopGuardReady: true, landscapeLeftHudGuardReady: true, ready: true, gearBeamReady: true, bossHitboxCue: true, gearBeaconReady: true, portraitTopHudGuardReady: true, hotkeyCReady: true, clarityFlashTipReady: true, clarityBtnStateSyncReady: true, clarityActiveGlowReady: true, bossClarityHintDotReady: true, clarityHighDensityGlowReady: true, claritySuggestPulseReady: true, clarityBossActiveLabelReady: true, clarityLowHpGuardCueReady: true, clarityOverdriveSyncTagReady: true, clarityEcoCompactLabelReady: true, clarityActiveAriaStateReady: true, clarityHighHordeEyeCareReady: true, clarity150BulletSuggestReady: true, clarityDualDensityGuardReady: true, clarityLowHpBulletGuardReady: true, mobileCompactHotkeyCleanReady: true, clarityBossBulletSuggestReady: true, clarityExtremeHordeDenoiseReady: true, clarityBtnOverflowGuardReady: true, clarityHudSafeOffsetReady: true, clarityTutDualRafReady: true, clarityActiveAttrReady: true, clarityDensityTierAttrReady: true, clarityBuildSyncGuardReady: true, clarityEcoModeAttrReady: true, clarityBossGuardAttrReady: true, clarityLowHpAttrReady: true, clarityCrisisBulletAttrReady: true, diegeticGrazeRingReady: true, nearBulletDangerArcReady: true, eliteNearPulseRingReady: true, allyVfxOpacityReady: true, allyVfxCanvasWiredReady: true, pauseOpacityToggleReady: true, pauseOpacityPersistReady: true, clarityLongPressOpacityReady: true, lowHpEdgeVignetteReady: true, bossHighContrastOutlineReady: true, playerCoreWhiteDotReady: true, eliteBannerClaritySyncReady: true, eliteBulletWhiteCoreClarityReady: true, hazardDashedOutlineReady: true, bossTelegraphAxisReady: true, dashReadyFootGlowReady: true, homingMissileTrailReady: true, clarityChestPulseRingReady: true, triggerTestChestPulseRing: function () { chestRingTestUntil = performance.now() + 3000; }, triggerTestHomingTrail: function () { homingTrailTestUntil = performance.now() + 3000; }, triggerTestDashReadyGlow: function () { dashReadyGlowUntil = performance.now() + 2600; }, triggerTestBossTelegraphAxis: function () { bossTelegraphTestUntil = performance.now() + 3000; }, triggerTestHazardOutline: function () { hazardOutlineTestUntil = performance.now() + 3000; }, triggerTestPlayerCoreDot: function () { playerCoreTestUntil = performance.now() + 3000; }, triggerTestBossOutline: function () { bossOutlineTestUntil = performance.now() + 3000; }, triggerTestLowHpVignette: function () { lowHpTestUntil = Date.now() + 3000; if (lowHpVigEl) lowHpVigEl.classList.add('active'); }, syncPauseOpacityBtn: syncPauseOpacityBtn, setAllyVfxOpacity: applyAllyVfxOpacity, getAllyVfxOpacity: function () { return allyVfxOpacity; }, cycleAllyVfxOpacity: cycleAllyVfxOpacity, vfx: svVfxSprites };
 
+  // R495 [红队·减法]: Shared clarity-state check + unified top readability pill factory (dedups M600/M631, enforces 360px zero-overflow & banner router)
+  function _isClarityOn() {
+    const btn = _getClarityBtn();
+    return Boolean(btn && (btn.getAttribute('aria-pressed') === 'true' || /:开|:ON/i.test(btn.textContent || '')));
+  }
+  const _rdTopPillTimers = Object.create(null);
+  function _showTopRdPill(cfg) {
+    let pill = _rdGetEl(cfg.id);
+    if (!pill) {
+      pill = document.createElement('div');
+      pill.id = cfg.id;
+      pill.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:' + cfg.z + ';max-width:min(92vw,336px);padding:4px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid ' + cfg.border + ';color:' + cfg.color + ';font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 12px rgba(2,6,23,0.42);transition:opacity 0.2s ease;';
+      if (window.__svMountHudBanner) window.__svMountHudBanner(pill); else document.body.appendChild(pill);
+    }
+    pill.textContent = cfg.text;
+    pill.style.display = 'block';
+    pill.style.opacity = '1';
+    clearTimeout(_rdTopPillTimers[cfg.id]);
+    _rdTopPillTimers[cfg.id] = setTimeout(function () {
+      try { if (pill) { pill.style.opacity = '0'; setTimeout(function () { if (pill) pill.style.display = 'none'; }, 200); } } catch (_) { _reportRdErr(_); }
+    }, cfg.ms || 1200);
+    return pill;
+  }
+
   // M600: Extreme bullet density (>220 enemy projectiles) one-time 1.5s non-blocking clarity mode [C] hint pill (mutually exclusive with #tutCard & overlays)
   try {
     let m600ShownRunId = -1;
-    let m600HideTimer = null;
     function isTutOrOverlayVisibleM600() {
       const tut = _rdGetEl('tutCard');
       if (tut && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden') return true;
@@ -1124,27 +1166,13 @@
         const isForce = typeof forceCount === 'number';
         if (!isForce && m600ShownRunId === runId) return { shown: false, reason: 'already_shown' };
         if (isTutOrOverlayVisibleM600()) return { shown: false, suppressed: true, reason: 'tut_or_overlay' };
-        const clarityBtn = _getClarityBtn();
-        const clarityOn = (clarityBtn && (clarityBtn.getAttribute('aria-pressed') === 'true' || (clarityBtn.textContent || '').includes(':开')));
+        const clarityOn = _isClarityOn();
         if (!isForce && clarityOn) return { shown: false, reason: 'already_on' };
         const bullets = st.eBullets || st.enemyBullets || [];
         const cnt = isForce ? forceCount : (Array.isArray(bullets) ? bullets.length : 0);
         if (cnt <= 220) return { shown: false, reason: 'below_threshold', count: cnt };
         m600ShownRunId = runId;
-        let pill = _rdGetEl('svM600ClarityDensePill');
-        if (!pill) {
-          pill = document.createElement('div');
-          pill.id = 'svM600ClarityDensePill';
-          pill.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8450;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.9);border:1px solid rgba(56,189,248,0.68);color:#bae6fd;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;box-shadow:0 4px 16px rgba(2,6,23,0.45);transition:opacity 0.2s ease;';
-          document.body.appendChild(pill);
-        }
-        pill.textContent = _rdIsEn() ? ('👁 Dense Bullets (' + cnt + '+) · Try Clarity [C]') : ('👁 弹幕密集（' + cnt + '+）· 建议开启「弹幕清晰 [C]」降噪');
-        pill.style.opacity = '1';
-        pill.style.display = 'block';
-        clearTimeout(m600HideTimer);
-        m600HideTimer = setTimeout(function () {
-          try { if (pill) { pill.style.opacity = '0'; setTimeout(function () { if (pill) pill.style.display = 'none'; }, 220); } } catch (_) {}
-        }, 1500);
+        _showTopRdPill({ id: 'svM600ClarityDensePill', z: 8450, border: 'rgba(56,189,248,0.68)', color: '#bae6fd', ms: 1500, text: _rdIsEn() ? ('👁 Dense Bullets (' + cnt + '+) · Try Clarity [C]') : ('👁 弹幕密集（' + cnt + '+）· 建议开启「弹幕清晰 [C]」降噪') });
         return { shown: true, count: cnt };
       } catch (_) { return { shown: false }; }
     }
@@ -1156,7 +1184,7 @@
     window.__svReadability.denseBulletClarityHintReady = true;
     window.__svReadability.triggerDenseBulletClarityHint = triggerDenseBulletClarityHint;
 
-  } catch (_) {}
+  } catch (_) { _reportRdErr(_); }
 
   // M609: Boss charge/laser lock translucent escape safe-arc near player (zero hitbox occlusion, synced with clarity mode)
   try {
@@ -1164,8 +1192,7 @@
     function triggerBossEscapeSafeArc(angleDeg) {
       try {
         const deg = Number.isFinite(Number(angleDeg)) ? Math.round(Number(angleDeg)) : 90;
-        const clarityBtn = _getClarityBtn();
-        const clarityOn = Boolean(clarityBtn && (clarityBtn.getAttribute('aria-pressed') === 'true' || (clarityBtn.textContent || '').includes(':开')));
+        const clarityOn = _isClarityOn();
         let arc = _rdGetEl('svM609BossSafeArc');
         if (!arc) {
           arc = document.createElement('div');
@@ -1179,7 +1206,7 @@
         arc.dataset.angle = String(deg);
         clearTimeout(m609HideTimer);
         m609HideTimer = setTimeout(function () {
-          try { if (arc) arc.style.opacity = '0'; } catch (_) {}
+          try { if (arc) arc.style.opacity = '0'; } catch (_) { _reportRdErr(_); }
         }, 650);
         return { shown: true, angle: deg, clarityEnhanced: clarityOn };
       } catch (_) { return { shown: false }; }
@@ -1191,7 +1218,7 @@
       window.SurvivorModules.readability.bossEscapeSafeArcReady = true;
       window.SurvivorModules.readability.triggerBossEscapeSafeArc = triggerBossEscapeSafeArc;
     }
-  } catch (_) {}
+  } catch (_) { _reportRdErr(_); }
 
   // R402 [红队·减法]: Consolidated duplicate amber low-HP vignette (z-index 8380) into single #svLowHpVignette (z-index 92)
   try {
@@ -1254,39 +1281,22 @@
           if ((++_rdTick & 1) === 0 && window.__svReadability && window.__svReadability.triggerDenseBulletClarityHint) {
             window.__svReadability.triggerDenseBulletClarityHint();
           }
-        } catch (_) {}
+        } catch (_) { _reportRdErr(_); }
       };
     }
-  } catch (_) {}
+  } catch (_) { _reportRdErr(_); }
 
 
   // M631: Clarity-mode toggle 1.1s lightweight top feedback pill (mutex with #tutCard & overlays)
   try {
-    let m631HideTimer = null;
     function triggerClarityTogglePill(enabledOverride) {
       try {
         const tut = _rdGetEl('tutCard');
         const tutVis = tut && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
         const hasOv = _rdHasOverlay();
         if (tutVis || hasOv) return { shown: false, suppressed: true };
-        const btn = _getClarityBtn();
-        const isOn = typeof enabledOverride === 'boolean'
-          ? enabledOverride
-          : Boolean(btn && (btn.getAttribute('aria-pressed') === 'true' || (btn.textContent || '').includes(':开')));
-        let pill = _rdGetEl('svM631ClarityTogglePill');
-        if (!pill) {
-          pill = document.createElement('div');
-          pill.id = 'svM631ClarityTogglePill';
-          pill.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8458;padding:4px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.72);color:#e0f2fe;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;box-shadow:0 4px 12px rgba(2,6,23,0.4);transition:opacity 0.18s ease;';
-          document.body.appendChild(pill);
-        }
-        pill.textContent = _rdIsEn() ? (isOn ? '👁 Bullet Clarity ON · High-contrast danger lanes' : '👁 Standard VFX restored') : (isOn ? '👁 弹幕清晰模式已开启 · 高亮危险弹道' : '👁 弹幕清晰模式已恢复标准视觉');
-        pill.style.display = 'block';
-        pill.style.opacity = '1';
-        clearTimeout(m631HideTimer);
-        m631HideTimer = setTimeout(function () {
-          try { if (pill) { pill.style.opacity = '0'; setTimeout(function () { if (pill) pill.style.display = 'none'; }, 180); } } catch (_) {}
-        }, 1100);
+        const isOn = typeof enabledOverride === 'boolean' ? enabledOverride : _isClarityOn();
+        _showTopRdPill({ id: 'svM631ClarityTogglePill', z: 8458, border: 'rgba(56,189,248,0.72)', color: '#e0f2fe', ms: 1100, text: _rdIsEn() ? (isOn ? '👁 Clarity ON · High-contrast danger lanes' : '👁 Standard VFX restored') : (isOn ? '👁 弹幕清晰已开启 · 高亮危险弹道' : '👁 已恢复标准视觉') });
         return { shown: true, enabled: isOn, durationMs: 1100 };
       } catch (_) { return { shown: false }; }
     }
@@ -1304,10 +1314,10 @@
           if (ev && ev.target && ev.target.closest && ev.target.closest('#svClarityBtn')) {
             setTimeout(function () { triggerClarityTogglePill(); }, 40);
           }
-        } catch (_) {}
+        } catch (_) { _reportRdErr(_); }
       }, true);
     }
-  } catch (_) {}
+  } catch (_) { _reportRdErr(_); }
 
 
 
@@ -1336,7 +1346,7 @@
       window.SurvivorModules.readability.bossDangerRingContrastReady = true;
       window.SurvivorModules.readability.getBossDangerRingStyle = getBossDangerRingStyle;
     }
-  } catch (_) {}
+  } catch (_) { _reportRdErr(_); }
 
 
   // M658 [蓝队·加法]: Zero-DOM Clarity Mode high-contrast enemy-bullet separation profile (zero horde reduction)
@@ -1362,5 +1372,47 @@
       window.SurvivorModules.readability.bulletClarityProfileReady = true;
       window.SurvivorModules.readability.getBulletClarityProfile = getBulletClarityProfile;
     }
-  } catch (_) {}
+  } catch (_) { _reportRdErr(_); }
+
+  // R477 Pillar 5: Interactive Ally VFX Opacity Slider (#svAllyVfxSlider, 15%-100%, >=44px row, ZH/EN localized)
+  (function initAllyVfxSliderR477() {
+    const KEY = 'sv_ally_vfx_alpha_v1';
+    try {
+      const saved = parseFloat(localStorage.getItem(KEY) || '');
+      if (Number.isFinite(saved) && saved >= 0.15 && saved <= 1.0) {
+        if (typeof window.__svSetAllyVfxAlpha === 'function') window.__svSetAllyVfxAlpha(saved);
+        else window.__svAllyVfxAlpha = saved;
+      }
+    } catch (e) { if (typeof console !== 'undefined' && console.debug) console.debug('sv_readability', e); }
+    function mountSlider() {
+      const pausePanel = _rdQs('#pauseOverlay .panel');
+      if (!pausePanel || document.getElementById('svAllyVfxSlider')) return;
+      const isEn = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en');
+      const curPct = Math.round((Number(window.__svAllyVfxAlpha != null ? window.__svAllyVfxAlpha : 0.72)) * 100);
+      const row = document.createElement('div');
+      row.id = 'svAllyVfxSliderRow';
+      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:6px 10px;margin:6px 0;border-radius:12px;background:rgba(26,16,51,0.72);border:2px solid #1A1033;color:#F5F3FF;font:700 12px/1.2 system-ui,sans-serif;box-sizing:border-box;max-width:100%;';
+      row.innerHTML =
+        '<label for="svAllyVfxSlider" id="svAllyVfxSliderLbl" style="white-space:nowrap;">' + (isEn ? 'Ally VFX Opacity' : '我方特效透明度') + '</label>' +
+        '<input type="range" id="svAllyVfxSlider" min="15" max="100" step="5" value="' + curPct + '" style="flex:1 1 auto;min-height:32px;accent-color:#FFCA28;cursor:pointer;" />' +
+        '<span id="svAllyVfxSliderVal" style="min-width:36px;text-align:right;font-variant-numeric:tabular-nums;color:#FFE066;">' + curPct + '%</span>';
+      const anchor = document.getElementById('btnResume') || pausePanel.lastElementChild;
+      if (anchor && anchor.parentNode === pausePanel) pausePanel.insertBefore(row, anchor);
+      else pausePanel.appendChild(row);
+      const inp = document.getElementById('svAllyVfxSlider');
+      const valEl = document.getElementById('svAllyVfxSliderVal');
+      if (inp) {
+        inp.addEventListener('input', function () {
+          const pct = Math.max(15, Math.min(100, Number(inp.value) || 72));
+          const a = pct / 100;
+          if (typeof window.__svSetAllyVfxAlpha === 'function') window.__svSetAllyVfxAlpha(a);
+          else window.__svAllyVfxAlpha = a;
+          if (valEl) valEl.textContent = pct + '%';
+          try { localStorage.setItem(KEY, String(a)); } catch (e2) { if (typeof console !== 'undefined' && console.debug) console.debug('sv_readability', e2); }
+        });
+      }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountSlider, { once: true });
+    else mountSlider();
+  })();
 })();

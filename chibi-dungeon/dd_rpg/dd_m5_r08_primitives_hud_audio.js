@@ -281,7 +281,7 @@
         const stored = localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('dd_lang');
         if (stored) return /^en/i.test(stored);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 

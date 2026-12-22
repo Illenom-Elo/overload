@@ -46,7 +46,7 @@
           snap.equippedSlotCount = Object.values(state.meta.equipped).filter(Boolean).length;
         }
       }
-    } catch (_) {}
+    } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_qa_hook", _); }
     return snap;
   }
 

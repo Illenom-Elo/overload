@@ -31,7 +31,7 @@
         const saved = localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('dd_lang');
         if (saved) return /^en/i.test(saved);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -133,13 +133,13 @@
     }
 
     if (global && global.DDAudio && typeof global.DDAudio.playSfx === 'function') {
-      try { const k = typeof global.DDAudio.resolveSfxKey === 'function' ? global.DDAudio.resolveSfxKey(audio.cueKey) : audio.cueKey; global.DDAudio.playSfx(k, { gainScale: audio.gainScale }); } catch (_e) {}
+      try { const k = typeof global.DDAudio.resolveSfxKey === 'function' ? global.DDAudio.resolveSfxKey(audio.cueKey) : audio.cueKey; global.DDAudio.playSfx(k, { gainScale: audio.gainScale }); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     } else if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
-      try { global.DDEvents.emit('audio:play', { cueKey: audio.cueKey, gainScale: audio.gainScale }); } catch (_e) {}
+      try { global.DDEvents.emit('audio:play', { cueKey: audio.cueKey, gainScale: audio.gainScale }); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     }
 
     if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
-      try { global.DDEvents.emit('ui:mech_toast', payload); } catch (_e) {}
+      try { global.DDEvents.emit('ui:mech_toast', payload); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     }
 
     return { ok: true, throttled: false, payload };

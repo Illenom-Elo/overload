@@ -1,0 +1,403 @@
+/* M6_B199_R363: PC Desktop Layout Layer (@layer layout-desktop)
+   Strict Zero Forced Overrides & Zero Frosted Blur.
+   Covers: Short-height Laptop Guard (<=700px), Widescreen Containment (min(1440px, 92vw)),
+   Three-Column Visual Hierarchy (Active Left / Quiet Center-Right + Crisis Auto-Wake),
+   Desktop 4-Screen Prune (hide mobile float/tabs, centered 2-col Curio <=760px),
+   and Debounced Aged-Parchment Hover/Focus Tooltip. */
+@layer layout-desktop {
+  @media (min-width: 1024px) {
+    /* Hide mobile-only chrome on PC */
+    #mobileWalkFloat,
+    #mobileHudTabs,
+    .hamlet-header #btnHamletToolsMenu.hamlet-tools-toggle,
+    .stage-topbar #btnStageToolsMenu.stage-tools-toggle {
+      display: none;
+    }
+
+    /* Full-bleed world background & torch atmosphere (100vw, zero black pillarbox) */
+    #dungeonView,
+    #stageWrap,
+    #stageAmbientCanvas,
+    #torchVignetteOverlay {
+      width: 100vw;
+      max-width: 100vw;
+    }
+
+    /* Contain interactive 4v4 formation & 3-column HUD to min(1440px, 92vw) */
+    #stageFloor,
+    #hudPanel,
+    .stage-topbar,
+    .hamlet-body,
+    .estate-nav {
+      width: min(1440px, 92vw);
+      max-width: 1440px;
+      margin-left: auto;
+      margin-right: auto;
+      box-sizing: border-box;
+    }
+
+    /* Fluid sprite height: 32%-48% of net stage height (DPR scale ratio <= 1.25x) */
+    #heroFormation .unit-sprite-wrap,
+    #enemyFormation .unit-sprite-wrap {
+      height: clamp(128px, 24vh, 210px);
+      min-height: 128px;
+      max-height: 210px;
+    }
+
+    #heroFormation .unit-sprite-wrap svg,
+    #heroFormation .unit-sprite-wrap img.unit-sprite,
+    #enemyFormation .unit-sprite-wrap img.unit-sprite {
+      max-height: 100%;
+      width: auto;
+      object-fit: contain;
+    }
+
+    /* Three-Column Visual Hierarchy: Left Active Hub (#2a232e + amber border), Center & Right Quiet (#211b25) */
+    #hudPanel {
+      display: grid;
+      grid-template-columns: minmax(420px, 1.38fr) minmax(260px, 0.92fr) minmax(260px, 0.92fr);
+      gap: 10px;
+      padding: 8px 10px;
+      background: #18131d;
+      border-top: 1.5px solid #6b5347;
+      max-height: 280px;
+    }
+
+    #hudLeftCol {
+      background: #2a232e;
+      border: 1.5px solid #c99a45;
+      border-radius: 10px;
+      padding: 8px 10px;
+      box-shadow: 0 3px 0 #110d14, inset 0 1px 0 rgba(244, 185, 66, 0.16);
+      overflow-y: auto;
+    }
+
+    #hudCenterCol,
+    #hudRightCol {
+      background: #211b25;
+      border: 1.5px solid #473a4c;
+      border-radius: 10px;
+      padding: 8px 10px;
+      color: #c8bccd;
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    /* Crisis Auto-Wake on Center Supply Slots (bleed/blight/low HP <35% or torch <40) */
+    #hudCenterCol.has-crisis-wake {
+      border-color: #f4b942;
+      background: #2a222f;
+    }
+
+    #hudCenterCol .supply-btn.supply-crisis-awake,
+    #hudCenterCol .supply-slot.supply-crisis-awake,
+    #hudCenterCol [data-supply].supply-crisis-awake {
+      background: #3a2330;
+      border: 1.5px solid #ff8fab;
+      color: #f5efe6;
+      box-shadow: 0 0 10px rgba(255, 143, 171, 0.55);
+      animation: ddSupplyCrisisWake 1.2s ease-in-out infinite;
+    }
+
+    @keyframes ddSupplyCrisisWake {
+      0%, 100% { box-shadow: 0 0 4px rgba(255, 143, 171, 0.35); }
+      50% { box-shadow: 0 0 12px rgba(255, 143, 171, 0.85); }
+    }
+
+    /* Right Minimap Auto-Wake when adjacent to Boss or Trap room */
+    #hudRightCol.map-hazard-awake {
+      border-color: #ff8fab;
+      background: #2a212e;
+      box-shadow: 0 0 10px rgba(255, 143, 171, 0.35);
+    }
+
+    /* Keyboard Target Focus Ring (Q/E cycling) */
+    .dd-unit.dd-kbd-target-focus .unit-pedestal {
+      border: 2px solid #f4b942;
+      box-shadow: 0 0 14px rgba(244, 185, 66, 0.78);
+    }
+
+    /* PC Curio Event Card: Centered 2-column Book Page (<=760px), never covering Center Supply Inventory */
+    .corridor-prop-box .prop-card {
+      max-width: min(760px, 100%);
+      width: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 10px 16px;
+      align-items: start;
+      padding: 14px 18px;
+    }
+
+    .corridor-prop-box .prop-card .prop-art-img {
+      grid-row: 1 / span 4;
+      width: 164px;
+      height: 164px;
+      object-fit: contain;
+      align-self: center;
+    }
+
+    .corridor-prop-box .prop-card .prop-actions {
+      grid-column: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Disabled insufficient-supply Curio button + Missing Badge */
+    .corridor-prop-box .prop-actions button.is-missing-supply {
+      background: #221d26;
+      color: #9e91a6;
+      border: 1.5px dashed #5d4f63;
+      cursor: not-allowed;
+    }
+
+    .dd-curio-missing-badge {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #3a1d28;
+      color: #ff8fab;
+      font-size: 11px;
+      font-weight: 800;
+    }
+  }
+
+  /* Short-Height Laptop Guard: 1280x610 & 1366x650 (min-width: 1024px and max-height: 700px) */
+  @media (min-width: 1024px) and (max-height: 700px) {
+    #dungeonView {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-height: 100vh;
+      overflow: hidden;
+    }
+
+    #stageWrap {
+      flex: 1 1 auto;
+      min-height: 340px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+    }
+
+    #stageFloor {
+      min-height: 300px;
+      padding-top: 38px;
+      padding-bottom: 6px;
+      align-items: flex-end;
+    }
+
+    #heroFormation .unit-sprite-wrap,
+    #enemyFormation .unit-sprite-wrap {
+      height: clamp(104px, 22vh, 148px);
+      min-height: 104px;
+      max-height: 148px;
+    }
+
+    #hudPanel {
+      flex: 0 0 auto;
+      height: 200px;
+      max-height: 205px;
+      min-height: 195px;
+      padding: 5px 8px;
+      overflow: hidden;
+    }
+
+    #hudLeftCol .hero-hud-top {
+      padding-bottom: 2px;
+      gap: 6px;
+    }
+
+    #hudLeftCol .hud-portrait,
+    #hudLeftCol .hud-portrait img {
+      width: 36px;
+      height: 36px;
+    }
+
+    #hudLeftCol .hud-trait-bar,
+    #ddFormulaStrip {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-height: 26px;
+      padding: 2px 6px;
+      margin: 1px 0 2px;
+      font-size: 11px;
+      line-height: 1.25;
+    }
+
+    #hudLeftCol .hud-trait-bar .trait-passive-line,
+    #hudLeftCol .hud-trait-bar .trait-fixed-line {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    #hudSkillRow .dd-skill-btn {
+      min-height: 48px;
+      padding-top: 16px;
+      padding-bottom: 4px;
+    }
+
+    #hudSkillDesc {
+      max-height: 34px;
+      overflow: hidden;
+      font-size: 11px;
+      line-height: 1.28;
+    }
+  }
+
+  /* Debounced Aged-Parchment Desktop Tooltip (Hover + Focus, >=16px viewport margin) */
+  @media (hover: hover) and (pointer: fine) {
+    #ddDesktopHoverTip {
+      position: fixed;
+      z-index: 1200;
+      max-width: 280px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: #d8c7a8;
+      color: #231a15;
+      border: 1.5px solid #5a4231;
+      box-shadow: 0 6px 18px rgba(10, 8, 12, 0.55);
+      pointer-events: none;
+      font-size: 11.5px;
+      line-height: 1.38;
+    }
+
+    #ddDesktopHoverTip.hidden {
+      display: none;
+    }
+
+    #ddDesktopHoverTip .dd-dtip-title {
+      font-weight: 900;
+      font-size: 12px;
+      color: #231a15;
+      margin-bottom: 3px;
+    }
+
+    #ddDesktopHoverTip .dd-dtip-body {
+      color: #32241c;
+    }
+  }
+
+  /* 2K QHD (2560x1440+) Hero & Enemy Chibi Sprite Scaling (hero height 32%-48% of stage floor, zero forced overrides) */
+  @media (min-width: 2200px) and (min-height: 1200px) {
+    #heroFormation .unit-sprite-wrap,
+    #enemyFormation .unit-sprite-wrap {
+      height: clamp(290px, 25vh, 360px);
+      min-height: 290px;
+      max-height: 360px;
+    }
+  }
+
+
+  /* M6_B203_R367: PC [1]-[5] Skill Keycap Badges (hidden on touch/coarse pointers) */
+  .dd-kbd-cap {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    #hudSkillRow button {
+      position: relative;
+    }
+
+    #hudSkillRow button .dd-kbd-cap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 3px;
+      border-radius: 4px;
+      background: #d8c7a8;
+      color: #231a15;
+      border: 1px solid #231a15;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1;
+      pointer-events: none;
+      box-shadow: 0 1px 0 #160f0d;
+      z-index: 3;
+    }
+  }
+
+
+  /* M6_B204_R368: Compact PC Keyboard Shortcut Legend (only >= 1100px hover/fine pointer) */
+  .dd-desktop-kbd-legend {
+    display: none;
+  }
+
+  @media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+    .dd-desktop-kbd-legend {
+      display: block;
+      margin-top: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #c9b59c;
+      opacity: 0.88;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+  }
+
+
+  /* M6_B206_R370: PC 1440x900+ HUD Skill Description Full Unclipped Visibility (safe on 1280x610/1366x650) */
+  @media (min-width: 1024px) and (min-height: 760px) {
+    #hudPanel {
+      min-height: 300px;
+      max-height: 330px;
+      padding: 8px 10px 10px;
+    }
+
+    #hudPanel .hud-col {
+      overflow-y: auto;
+      padding-bottom: 6px;
+    }
+
+    #hudPanel .hero-hud-top {
+      margin-bottom: 3px;
+    }
+
+    #hudPanel #hudTraitBar {
+      padding: 2px 6px;
+      margin-bottom: 3px;
+      font-size: 11px;
+      line-height: 1.2;
+      max-height: 34px;
+      overflow: hidden;
+    }
+
+    #hudPanel #hudTraitBar .trait-passive-line {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 2px 6px;
+      margin: 0;
+    }
+
+    #hudPanel #hudSkillRow .dd-skill-btn,
+    #hudPanel #hudSkillRow .dd-util-btn {
+      min-height: 50px;
+      padding: 3px 5px;
+    }
+
+    #hudPanel #hudSkillDesc {
+      font-size: 12px;
+      line-height: 1.35;
+      padding: 4px 8px 6px;
+      margin-top: 3px;
+      overflow: visible;
+    }
+  }
+}

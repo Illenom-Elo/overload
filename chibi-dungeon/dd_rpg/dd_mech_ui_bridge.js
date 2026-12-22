@@ -66,7 +66,7 @@
         var raw = localStorage.getItem('overload_dd_rpg_save_v1');
         if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -122,7 +122,7 @@
         const loc = global.DDI18n.equipName(id);
         if (loc && !/[\u4e00-\u9fff]/.test(loc)) return loc;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return _slugToTitleEn((entry && entry.uniqueMechId) || id);
   }
 

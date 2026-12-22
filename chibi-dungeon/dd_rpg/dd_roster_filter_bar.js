@@ -138,7 +138,7 @@
     injectStylesOnce();
 
     var o = opts || {};
-    var isEn = Boolean(G && G.lang === 'en');
+    var isEn = Boolean((G && G.lang === 'en') || global.__DD_LANG__ === 'en');
     var filterMode = global._ddRosterFilter || 'all';
     var sortMode = global._ddRosterSort || 'default';
 
@@ -157,23 +157,25 @@
     var canFill = partyLen < 4 && availToFill > 0;
     var careCount = (G.roster || []).filter(function (h) { return heroNeedsCare(h, o.getHeroMaxHp); }).length;
 
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', isEn ? 'Roster filter and sort toolbar' : '英雄筛选与排序工具栏');
     bar.dataset.filter = filterMode;
     bar.dataset.sort = sortMode;
     bar.innerHTML =
       '<div class="dd-rt-filters">' +
-        '<button type="button" class="dd-rt-chip' + (filterMode === 'all' ? ' active' : '') + '" data-rt-filter="all">' + (isEn ? 'All' : '全部') + ' (' + (G.roster || []).length + ')</button>' +
-        '<button type="button" class="dd-rt-chip' + (filterMode === 'in_party' ? ' active' : '') + '" data-rt-filter="in_party">🛡️ ' + (isEn ? 'Squad' : '出战中') + ' (' + partyLen + ')</button>' +
-        '<button type="button" class="dd-rt-chip' + (filterMode === 'needs_care' ? ' active' : '') + '" data-rt-filter="needs_care">🩺 ' + (isEn ? 'Needs Care' : '伤病/高压') + ' (' + careCount + ')</button>' +
-        '<button type="button" class="dd-rt-chip' + (filterMode === 'resting' ? ' active' : '') + '" data-rt-filter="resting">⛺ ' + (isEn ? 'Resting' : '休养中') + ' (' + restSet.size + ')</button>' +
+        '<button type="button" class="dd-rt-chip' + (filterMode === 'all' ? ' active' : '') + '" data-rt-filter="all" aria-pressed="' + (filterMode === 'all' ? 'true' : 'false') + '">' + (isEn ? 'All' : '全部') + ' (' + (G.roster || []).length + ')</button>' +
+        '<button type="button" class="dd-rt-chip' + (filterMode === 'in_party' ? ' active' : '') + '" data-rt-filter="in_party" aria-pressed="' + (filterMode === 'in_party' ? 'true' : 'false') + '">🛡️ ' + (isEn ? 'Squad' : '出战中') + ' (' + partyLen + ')</button>' +
+        '<button type="button" class="dd-rt-chip' + (filterMode === 'needs_care' ? ' active' : '') + '" data-rt-filter="needs_care" aria-pressed="' + (filterMode === 'needs_care' ? 'true' : 'false') + '">🩺 ' + (isEn ? 'Needs Care' : '伤病/高压') + ' (' + careCount + ')</button>' +
+        '<button type="button" class="dd-rt-chip' + (filterMode === 'resting' ? ' active' : '') + '" data-rt-filter="resting" aria-pressed="' + (filterMode === 'resting' ? 'true' : 'false') + '">⛺ ' + (isEn ? 'Resting' : '休养中') + ' (' + restSet.size + ')</button>' +
       '</div>' +
       '<div class="dd-rt-right">' +
-        '<select id="ddRosterSortSel" aria-label="Roster Sort">' +
+        '<select id="ddRosterSortSel" aria-label="' + (isEn ? 'Roster Sort' : '英雄排序') + '">' +
           '<option value="default"' + (sortMode === 'default' ? ' selected' : '') + '>' + (isEn ? 'Default Order' : '默认排序') + '</option>' +
           '<option value="level_desc"' + (sortMode === 'level_desc' ? ' selected' : '') + '>' + (isEn ? 'Level ↓' : '等级从高到低') + '</option>' +
           '<option value="stress_desc"' + (sortMode === 'stress_desc' ? ' selected' : '') + '>' + (isEn ? 'Stress ↓' : '压力从高到低') + '</option>' +
           '<option value="hp_asc"' + (sortMode === 'hp_asc' ? ' selected' : '') + '>' + (isEn ? 'HP% ↑' : '血量从低到高') + '</option>' +
         '</select>' +
-        '<button type="button" id="btnRosterAutoFillSquad"' + (canFill ? '' : ' disabled') + '>' +
+        '<button type="button" id="btnRosterAutoFillSquad" aria-label="' + (isEn ? 'Auto-fill healthy squad' : '一键补齐健康小队') + '"' + (canFill ? '' : ' disabled') + '>' +
           (isEn ? ('⚡ Fill Squad (' + partyLen + '/4)') : ('⚡ 补齐健康小队 (' + partyLen + '/4)')) +
         '</button>' +
       '</div>';
@@ -183,6 +185,7 @@
 
     bar.querySelectorAll('[data-rt-filter]').forEach(function (btn) {
       btn.onclick = function () {
+        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.65 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         global._ddRosterFilter = btn.getAttribute('data-rt-filter') || 'all';
         renderRosterToolbar(G, o);
       };
@@ -190,6 +193,7 @@
     var sel = document.getElementById('ddRosterSortSel');
     if (sel) {
       sel.onchange = function () {
+        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.62, pitchMul: 1.05 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         global._ddRosterSort = sel.value || 'default';
         renderRosterToolbar(G, o);
       };
@@ -198,6 +202,12 @@
     if (fillBtn) {
       fillBtn.onclick = function () {
         var res = autoFillHealthySquad(G, o.getHeroMaxHp);
+        try {
+          if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') {
+            if (res && res.added > 0) global.DDAudioSfx.playSfx('equip', { gainScale: 0.8 });
+            else global.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.72, gainScale: 0.6 });
+          }
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         if (typeof o.onSquadFilled === 'function') o.onSquadFilled(res);
       };
     }

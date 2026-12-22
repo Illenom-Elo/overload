@@ -6,10 +6,11 @@
 
   function isEn() {
     try {
+      if (typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global.DDI18n && typeof global.DDI18n.getLang === 'function') return /^en/i.test(String(global.DDI18n.getLang() || ''));
       if (global.G && global.G.lang) return String(global.G.lang).toLowerCase().indexOf('en') === 0;
       if (typeof global.DD_LANG === 'string') return /^en/i.test(global.DD_LANG);
       if (typeof global.__DD_LANG === 'string') return /^en/i.test(global.__DD_LANG);
-      if (typeof global.__DD_LANG__ === 'string') return /^en/i.test(global.__DD_LANG__);
       if (typeof document !== 'undefined') {
         var dl = document.documentElement && document.documentElement.lang;
         if (dl) return /^en/i.test(dl);
@@ -20,7 +21,7 @@
         var saved = global.localStorage.getItem('dd_lang') || global.localStorage.getItem('overload_dd_lang_v1');
         if (saved) return /^en/i.test(saved);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -106,6 +107,7 @@
         if (!dot) {
           dot = document.createElement('span');
           dot.className = 'dd-evo-tab-dot';
+          dot.setAttribute('aria-hidden', 'true');
           tab.appendChild(dot);
         }
         dot.textContent = String(info.pendingCount);
@@ -123,6 +125,9 @@
         bar.className = 'dd-sanctuary-evo-bar';
         subnav.parentNode.insertBefore(bar, subnav.nextSibling);
       }
+      bar.setAttribute('role', 'status');
+      bar.setAttribute('aria-live', 'polite');
+      bar.setAttribute('aria-label', en ? 'Squad sanctuary evolution progress advisor' : '出战小队圣殿进化进度建议');
       var hidden = subnav.classList.contains('hidden');
       bar.className = 'dd-sanctuary-evo-bar' + (hidden ? ' is-hidden' : '');
       if (!hidden) {
@@ -147,6 +152,10 @@
     if (typeof document === 'undefined') return;
     ensureStyle();
     renderAdvisor();
+    if (typeof window !== 'undefined' && window.addEventListener && !global.__ddSanctuaryEvoLangBound) {
+      global.__ddSanctuaryEvoLangBound = true;
+      window.addEventListener('dd:lang-changed', function () { renderAdvisor(); });
+    }
   }
 
   if (typeof document !== 'undefined') {

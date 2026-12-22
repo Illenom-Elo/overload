@@ -102,11 +102,12 @@
     var restMax = sanLv + 1;
     var restingUids = Array.isArray(state && state.restingUids) ? state.restingUids : [];
     var roster = Array.isArray(state && state.roster) ? state.roster : [];
+    var useEnNames = Boolean((state && state.lang === 'en') || root.__DD_LANG__ === 'en');
     var restingNames = [];
     for (var i = 0; i < restingUids.length; i++) {
       for (var j = 0; j < roster.length; j++) {
         if (roster[j] && roster[j].uid === restingUids[i]) {
-          restingNames.push(roster[j].zh_name || roster[j].id || restingUids[i]);
+          restingNames.push(useEnNames ? (roster[j].en_name || roster[j].zh_name || roster[j].id || restingUids[i]) : (roster[j].zh_name || roster[j].id || restingUids[i]));
           break;
         }
       }
@@ -169,13 +170,14 @@
         : ('🧪 一键全队 +12% 抗性药剂 ×' + plan.affordableCount + ' (' + plan.affordableCost + '🪙)');
     }
 
+    var btnAria = en ? 'Buy +12% resistance tonic for active squad' : '一键为出征小队购入 +12% 全抗药剂';
     return (
-      '<div id="ddSanitariumTonicBar" class="dd-pw-bar">' +
+      '<div id="ddSanitariumTonicBar" class="dd-pw-bar" role="region" aria-label="' + escHtml(en ? 'Sanitarium squad resistance tonic' : '疗养院小队全抗药剂条') + '">' +
         '<div class="dd-pw-meta">' +
           '<span class="dd-pw-pill ' + statusCls + '">' + statusTxt + '</span>' +
           '<span class="dd-pw-pill dd-pw-sub">' + (en ? ('🏥 Ward Lv.' + plan.sanLv) : ('🏥 疗养院 Lv.' + plan.sanLv + ' 折扣已计入')) + '</span>' +
         '</div>' +
-        '<button type="button" id="btnSquadTonicAll" class="dd-pw-btn"' + (plan.affordableCount > 0 ? '' : ' disabled') + '>' + btnLabel + '</button>' +
+        '<button type="button" id="btnSquadTonicAll" class="dd-pw-btn" aria-label="' + escHtml(btnAria) + '" title="' + escHtml(btnAria) + '"' + (plan.affordableCount > 0 ? '' : ' disabled') + '>' + btnLabel + '</button>' +
       '</div>'
     );
   }
@@ -208,7 +210,7 @@
       : '';
 
     return (
-      '<div id="ddTavernRestStrip" class="dd-pw-bar">' +
+      '<div id="ddTavernRestStrip" class="dd-pw-bar" role="region" aria-label="' + escHtml(en ? 'Tavern rest capacity and stress summary' : '酒馆休养槽位与压力概览') + '">' +
         '<div class="dd-pw-meta">' +
           '<span class="dd-pw-pill ' + slotCls + '">' + slotTxt + '</span>' +
           '<span class="dd-pw-pill ' + stressCls + '">' + stressTxt + '</span>' +
@@ -249,7 +251,7 @@
     for (var i = 0; i < uids.length; i++) {
       if (uids[i]) partySet[uids[i]] = true;
     }
-    var en = state.lang === 'en';
+    var en = (state.lang === 'en') || (root.__DD_LANG__ === 'en');
     var cards = gridEl.querySelectorAll('.facility-card');
     for (var c = 0; c < cards.length; c++) {
       var card = cards[c];
@@ -278,7 +280,7 @@
     if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
 
     var plan = computeSquadTonicPlan(state);
-    var lang = (state && state.lang === 'en') ? 'en' : 'zh';
+    var lang = ((state && state.lang === 'en') || root.__DD_LANG__ === 'en') ? 'en' : 'zh';
     var wrap = document.createElement('div');
     wrap.innerHTML = buildSanitariumTonicHtml(plan, lang);
     if (wrap.firstElementChild) {
@@ -289,6 +291,12 @@
     if (btn) {
       btn.onclick = function () {
         var res = executeSquadTonicAll(state);
+        try {
+          if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') {
+            if (res && res.count > 0) root.DDAudioSfx.playSfx('heal', { gainScale: 0.82, pitchMul: 1.08 });
+            else root.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.72, gainScale: 0.6 });
+          }
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         if (opts && typeof opts.onTonicApplied === 'function') {
           opts.onTonicApplied(res);
         }
@@ -309,7 +317,7 @@
     if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
 
     var summary = computeTavernRestSummary(state);
-    var lang = (state && state.lang === 'en') ? 'en' : 'zh';
+    var lang = ((state && state.lang === 'en') || root.__DD_LANG__ === 'en') ? 'en' : 'zh';
     var wrap = document.createElement('div');
     wrap.innerHTML = buildTavernRestHtml(summary, lang);
     if (wrap.firstElementChild) {

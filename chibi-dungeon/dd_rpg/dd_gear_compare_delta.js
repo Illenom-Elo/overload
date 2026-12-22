@@ -36,11 +36,11 @@
 
   function isEn() {
     try {
+      if (typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
       if (global.DDI18n && typeof global.DDI18n.getLang === 'function') return /^en/i.test(String(global.DDI18n.getLang() || ''));
       if (global.G && global.G.lang) return String(global.G.lang).toLowerCase().indexOf('en') === 0;
       if (typeof global.DD_LANG === 'string') return /^en/i.test(global.DD_LANG);
       if (typeof global.__DD_LANG === 'string') return /^en/i.test(global.__DD_LANG);
-      if (typeof global.__DD_LANG__ === 'string') return /^en/i.test(global.__DD_LANG__);
       if (typeof document !== 'undefined') {
         var dl = document.documentElement && document.documentElement.lang;
         if (dl) return /^en/i.test(dl);
@@ -51,7 +51,7 @@
         var saved = global.localStorage.getItem('dd_lang') || global.localStorage.getItem('overload_dd_lang_v1');
         if (saved) return /^en/i.test(saved);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -252,6 +252,9 @@
       bar.className = 'dd-gear-delta-bar';
       anchor.parentNode.insertBefore(bar, anchor.nextSibling);
     }
+    bar.setAttribute('role', 'status');
+    bar.setAttribute('aria-live', 'polite');
+    bar.setAttribute('aria-label', en ? 'Hero gear slot summary and upgrade priority' : '英雄装备槽位与强化优先级摘要');
     var pills = [];
     var safeHeroName = info.heroName || (en ? 'Party Hero' : '出征英雄');
     pills.push({
@@ -301,6 +304,9 @@
         var t = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet, #btnLangStage, [data-sec="secBlacksmith"], [data-bs-tab]') : null;
         if (t) setTimeout(function () { renderBlacksmithDeltaBar(); }, 30);
       }, true);
+      if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('dd:lang-changed', function () { renderBlacksmithDeltaBar(); });
+      }
     }
   }
 

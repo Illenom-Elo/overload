@@ -193,8 +193,10 @@
       var btns = intel.adjacentRooms.map(function (r) {
         var tag = r.cleared ? (en ? 'Cleared' : '已清') : (r.visited ? (en ? 'Visited' : '已探') : (en ? 'New' : '未探'));
         var arrow = r.visited ? '↩' : '➡';
-        return '<button type="button" class="dd-floor-adj-btn' + (r.visited ? ' visited' : '') + '" data-intel-room="' + r.id + '">' +
-          arrow + ' ' + escHtml(r.icon) + ' ' + escHtml(getRoomLabel(r, en)) + ' (' + escHtml(tag) + ')' +
+        var rLbl = getRoomLabel(r, en);
+        var btnAria = en ? ('Quick move to ' + rLbl + ' (' + tag + ')') : ('快速前往' + rLbl + '（' + tag + '）');
+        return '<button type="button" class="dd-floor-adj-btn' + (r.visited ? ' visited' : '') + '" data-intel-room="' + r.id + '" aria-label="' + escHtml(btnAria) + '">' +
+          arrow + ' ' + escHtml(r.icon) + ' ' + escHtml(rLbl) + ' (' + escHtml(tag) + ')' +
         '</button>';
       }).join('');
       adjHtml = '<div class="dd-fi-adj-row"><span class="dd-fi-adj-label">' + (en ? 'Quick Move:' : '相邻直达：') + '</span>' + btns + '</div>';
@@ -221,6 +223,8 @@
       strip.id = STRIP_ID;
       box.insertBefore(strip, svg.parentNode);
     }
+    strip.setAttribute('role', 'region');
+    strip.setAttribute('aria-label', isEn ? 'Floor intel and adjacent room quick travel' : '楼层情报与相邻房间直达');
     strip.innerHTML = renderFloorIntelHtml(exp, isEn);
 
     if (typeof onSelectRoom === 'function') {
@@ -229,7 +233,10 @@
         (function (btn) {
           btn.onclick = function () {
             var rid = Number(btn.getAttribute('data-intel-room'));
-            if (!isNaN(rid)) onSelectRoom(rid);
+            if (!isNaN(rid)) {
+              try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('door_open', { gainScale: 0.72 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+              onSelectRoom(rid);
+            }
           };
         })(btns[i]);
       }

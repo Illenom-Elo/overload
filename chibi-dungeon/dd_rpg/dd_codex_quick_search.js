@@ -109,8 +109,8 @@
     var clearBtn = document.getElementById(CLEAR_ID);
     if (input) {
       input.setAttribute('placeholder', en
-        ? '🔍 Search terms, reactions, or Apex Bosses...'
-        : '🔍 搜术语 / 元素反应 / 关底首领（如：过载、流血、拉莱耶）');
+        ? '🔍 Search terms, reactions, bosses...'
+        : '🔍 搜索术语 / 反应 / 首领...');
       input.setAttribute('aria-label', en ? 'Search Codex entries' : '搜索图鉴条目');
     }
     if (clearBtn) {
@@ -187,6 +187,7 @@
       });
 
       clearBtn.addEventListener('click', function () {
+        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.62 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         clearQuery();
       });
     } else {
@@ -283,9 +284,10 @@
   function initBindings() {
     if (typeof document === 'undefined') return;
     if (global.DDEvents && typeof global.DDEvents.on === 'function') {
-      global.DDEvents.on('sanctuary:lang_change', function () {
-        sync();
-      });
+      global.DDEvents.on('sanctuary:lang_change', function () { sync(); });
+    }
+    if (typeof global.addEventListener === 'function') {
+      global.addEventListener('dd:lang-changed', function () { sync(); });
     }
     document.addEventListener('click', function (ev) {
       var t = ev.target && ev.target.closest

@@ -66,7 +66,9 @@
 
   function detectIsEnglish() {
     try {
-      if (root && root.G && typeof root.G.lang === 'string') return root.G.lang === 'en';
+      if (root && typeof root.__DD_LANG__ === 'string' && root.__DD_LANG__) return /^en/i.test(root.__DD_LANG__);
+      if (root && root.G && typeof root.G.lang === 'string' && root.G.lang) return /^en/i.test(root.G.lang);
+      if (hasDoc && document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
       if (hasDoc) {
         const ids = ['btnLangHamlet', 'btnLangEquip', 'btnLangStage'];
         for (let i = 0; i < ids.length; i++) {
@@ -84,7 +86,7 @@
           if (parsed && typeof parsed.lang === 'string') return parsed.lang === 'en';
         }
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -213,7 +215,7 @@
         const activeScreen = ['dungeonView', 'equipScreenView', 'hamletView'].map(id => document.getElementById(id)).find(el => el && !el.classList.contains('hidden')) || null;
         if (activeScreen && activeScreen.id) screen = activeScreen.id;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return {
       url: scrubPII(hasWindow && window.location ? window.location.pathname : '', 120),
       viewport: hasWindow ? (window.innerWidth + 'x' + window.innerHeight) : '0x0',
@@ -415,7 +417,7 @@
 
     function closeModal() {
       modal.classList.remove('open');
-      try { fab.focus(); } catch (_) {}
+      try { fab.focus(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
 
     fab.addEventListener('click', function () {
@@ -423,7 +425,7 @@
       syncFeedbackLang();
       statusEl.textContent = '';
       modal.classList.add('open');
-      setTimeout(function () { try { textEl.focus(); } catch (_) {} }, 50);
+      setTimeout(function () { try { textEl.focus(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }, 50);
     });
     cancelBtn.addEventListener('click', closeModal);
     modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
@@ -438,6 +440,12 @@
       const tgt = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet,#btnLangEquip,#btnLangStage') : null;
       if (tgt) setTimeout(syncFeedbackLang, 30);
     }, true);
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('dd:lang-changed', syncFeedbackLang);
+    }
+    if (root && root.DDEvents && typeof root.DDEvents.on === 'function') {
+      root.DDEvents.on('sanctuary:lang_change', syncFeedbackLang);
+    }
 
     function submitFeedback() {
       const tr = getUiStrings();

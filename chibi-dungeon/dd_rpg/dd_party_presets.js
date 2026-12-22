@@ -8,15 +8,16 @@
   const DEFAULT_NAMES_EN = ['Preset 1 · Boss Push', 'Preset 2 · Speed Farm', 'Preset 3 · Reserve'];
   function _isEn() {
     try {
-      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
       if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global && global.DDI18n && typeof global.DDI18n.getLang === 'function') return /^en/i.test(String(global.DDI18n.getLang() || ''));
+      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
       if (global && typeof global.DD_LANG === 'string' && global.DD_LANG) return /^en/i.test(global.DD_LANG);
       if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
       if (global && global.localStorage) {
         const saved = global.localStorage.getItem('overload_dd_lang_v1') || global.localStorage.getItem('dd_lang');
         if (saved) return /^en/i.test(saved);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -24,13 +25,13 @@
   let _mem = Object.create(null);
 
   function safeGet(k) {
-    try { if (global.localStorage) return global.localStorage.getItem(k); } catch (_) {}
+    try { if (global.localStorage) return global.localStorage.getItem(k); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return _mem[k] || null;
   }
 
   function safeSet(k, v) {
     _mem[k] = String(v);
-    try { if (global.localStorage) global.localStorage.setItem(k, String(v)); } catch (_) {}
+    try { if (global.localStorage) global.localStorage.setItem(k, String(v)); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function emptySlots() {
@@ -154,6 +155,16 @@
     card.style.display = isOnboardingNew ? 'none' : '';
 
     const en = _isEn();
+    card.setAttribute('role', 'region');
+    card.setAttribute('aria-label', en ? 'Party formation presets' : '出战阵容预设栏');
+    if (typeof window !== 'undefined' && window.addEventListener && !global.__ddPartyPresetsLangBound) {
+      global.__ddPartyPresetsLangBound = true;
+      window.addEventListener('dd:lang-changed', function () {
+        if (document.getElementById('secStagecoach') && document.getElementById('rosterGrid')) {
+          renderPresetBar();
+        }
+      });
+    }
     const slots = loadPresets();
     const rowsHtml = [0, 1, 2].map(function (i) {
       const s = slots[i];
@@ -187,7 +198,7 @@
         const curSlots = loadPresets();
         const doSave = function () {
           const res = saveCurrentToSlot(idx);
-          if (res && res.ok) { try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.72 }); } catch (_) {} }
+          if (res && res.ok) { try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.72 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }
           renderPresetBar();
         };
         if (curSlots[idx] && typeof global.openConfirmModal === 'function') {
@@ -204,7 +215,7 @@
     card.querySelectorAll('[data-preset-apply]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const res = applySlotToParty(Number(btn.getAttribute('data-preset-apply')));
-        if (res && res.ok) { try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('equip', { gainScale: 0.78 }); } catch (_) {} }
+        if (res && res.ok) { try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('equip', { gainScale: 0.78 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }
         renderPresetBar();
       });
     });
@@ -213,7 +224,7 @@
         const idx = Number(btn.getAttribute('data-preset-clear'));
         const doClear = function () {
           const res = clearSlot(idx);
-          if (res && res.ok) { try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.85, gainScale: 0.65 }); } catch (_) {} }
+          if (res && res.ok) { try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.85, gainScale: 0.65 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }
           renderPresetBar();
         };
         if (typeof global.openConfirmModal === 'function') {

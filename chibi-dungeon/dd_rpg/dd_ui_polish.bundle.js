@@ -1,5 +1,3 @@
-/* M5_R40 Auto-generated bundle: dd_ui_polish.bundle.js (47 modules) */
-
 /* === MODULE: dd_rpg/dd_feedback_reporter.js === */
 /* Overload Chibi-Dungeon Lightweight Player Feedback & Error Reporter (M14/W3-2 Whitelist + Rate-Limit + PII Guard + Full ZH/EN & Keyboard A11y) */
 (function (root) {
@@ -69,7 +67,9 @@
 
   function detectIsEnglish() {
     try {
-      if (root && root.G && typeof root.G.lang === 'string') return root.G.lang === 'en';
+      if (root && typeof root.__DD_LANG__ === 'string' && root.__DD_LANG__) return /^en/i.test(root.__DD_LANG__);
+      if (root && root.G && typeof root.G.lang === 'string' && root.G.lang) return /^en/i.test(root.G.lang);
+      if (hasDoc && document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
       if (hasDoc) {
         const ids = ['btnLangHamlet', 'btnLangEquip', 'btnLangStage'];
         for (let i = 0; i < ids.length; i++) {
@@ -87,7 +87,7 @@
           if (parsed && typeof parsed.lang === 'string') return parsed.lang === 'en';
         }
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -216,7 +216,7 @@
         const activeScreen = ['dungeonView', 'equipScreenView', 'hamletView'].map(id => document.getElementById(id)).find(el => el && !el.classList.contains('hidden')) || null;
         if (activeScreen && activeScreen.id) screen = activeScreen.id;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return {
       url: scrubPII(hasWindow && window.location ? window.location.pathname : '', 120),
       viewport: hasWindow ? (window.innerWidth + 'x' + window.innerHeight) : '0x0',
@@ -418,7 +418,7 @@
 
     function closeModal() {
       modal.classList.remove('open');
-      try { fab.focus(); } catch (_) {}
+      try { fab.focus(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
 
     fab.addEventListener('click', function () {
@@ -426,7 +426,7 @@
       syncFeedbackLang();
       statusEl.textContent = '';
       modal.classList.add('open');
-      setTimeout(function () { try { textEl.focus(); } catch (_) {} }, 50);
+      setTimeout(function () { try { textEl.focus(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }, 50);
     });
     cancelBtn.addEventListener('click', closeModal);
     modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
@@ -441,6 +441,12 @@
       const tgt = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet,#btnLangEquip,#btnLangStage') : null;
       if (tgt) setTimeout(syncFeedbackLang, 30);
     }, true);
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('dd:lang-changed', syncFeedbackLang);
+    }
+    if (root && root.DDEvents && typeof root.DDEvents.on === 'function') {
+      root.DDEvents.on('sanctuary:lang_change', syncFeedbackLang);
+    }
 
     function submitFeedback() {
       const tr = getUiStrings();
@@ -587,6 +593,8 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = guardApi;
   if (root) { root.DDTelemetryGuard = guardApi; root.DDFeedback = guardApi; }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_onboarding_coach.js === */
 /* Overload Chibi-Dungeon — M12/W3-POST First-3-Minute Contextual Onboarding Coach
  * Non-blocking, zero backdrop-filter, >=44px touch targets, bilingual ZH/EN.
@@ -674,14 +682,14 @@
           };
         }
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return { step: 0, dismissed: true, seen: {} };
   }
 
   function saveState(st) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function isEnglish() {
@@ -704,7 +712,7 @@
         var rawSave = localStorage.getItem('overload_dd_rpg_save_v1');
         if (rawSave && rawSave.indexOf('"lang":"en"') !== -1) return true;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -836,7 +844,7 @@
           : (en ? 'Got it ✓' : '我懂了 ✓');
         reopen.textContent = en ? '💡 Tips' : '💡 引导';
 
-        var _dotSig = String(state.step) + '|' + String(STEPS.length);
+        var _dotSig = String(state.step) + '|' + String(STEPS.length) + '|' + (en ? 'en' : 'zh');
         if (elDots.getAttribute('data-coach-sig') !== _dotSig) {
           elDots.setAttribute('data-coach-sig', _dotSig);
           elDots.innerHTML = '';
@@ -845,8 +853,10 @@
             var d = document.createElement('button');
             d.type = 'button';
             d.className = 'dd-coach-dot' + (idx === state.step ? ' active' : '');
-            d.setAttribute('aria-label', 'Step ' + (idx + 1));
+            d.setAttribute('aria-label', en ? ('Step ' + (idx + 1)) : ('第 ' + (idx + 1) + ' 步'));
+            if (idx === state.step) d.setAttribute('aria-current', 'step');
             d.onclick = function () {
+              try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.58 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
               state.step = idx;
               saveState(state);
               render();
@@ -866,6 +876,7 @@
       }
 
       elSkip.onclick = function () {
+        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.88, gainScale: 0.62 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         state.dismissed = true;
         saveState(state);
         render();
@@ -873,6 +884,7 @@
 
       elPrev.onclick = function () {
         if (state.step > 0) {
+          try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.92, gainScale: 0.62 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           state.step -= 1;
           saveState(state);
           render();
@@ -881,9 +893,11 @@
 
       elNext.onclick = function () {
         if (state.step < STEPS.length - 1) {
+          try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.66 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           state.seen[STEPS[state.step].id] = true;
           state.step += 1;
         } else {
+          try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('virtue_chime', { gainScale: 0.72 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           state.seen[STEPS[state.step].id] = true;
           state.dismissed = true;
         }
@@ -892,6 +906,7 @@
       };
 
       reopen.onclick = function () {
+        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.66 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         var sm = document.getElementById('settingsModal'); if (sm) sm.classList.add('hidden');
         state.dismissed = false;
         saveState(state);
@@ -924,7 +939,7 @@
               '📜 Weekly Abyssal Bounty: complete the active contract to earn bonus Forge Ore & Gold!'
             );
           }
-        } catch (_) {}
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       }, true);
 
       var lastLang = isEnglish();
@@ -962,7 +977,7 @@
             saveState(state);
             render();
           }
-        } catch (_) {} finally { _coachTickBusy = false; }
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } finally { _coachTickBusy = false; }
       }, 900);
 
       var _sessionTipsSeen = Object.create(null);
@@ -985,8 +1000,8 @@
       window.addEventListener('pagehide', _cleanupCoach);
 
       render();
-    if ((window.DDEvents || window.DDEventBus) && typeof (window.DDEvents || window.DDEventBus).on === 'function') { (window.DDEvents || window.DDEventBus).on('sanctuary:lang_change', function () { try { render(); } catch (_) {} }); }
-    } catch (_) {}
+    if ((window.DDEvents || window.DDEventBus) && typeof (window.DDEvents || window.DDEventBus).on === 'function') { (window.DDEvents || window.DDEventBus).on('sanctuary:lang_change', function () { try { render(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }); }
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   var CONTEXTUAL_PRO_TIPS = Object.freeze({
@@ -994,7 +1009,7 @@
       id: 'first_veteran',
       titleZh: '老兵难度进阶提示',
       titleEn: 'Veteran Tier Tip',
-      bodyZh: '老兵起敌人抗性与压力伤害显著提升，出征前建议强化主力武器至 +2 并带齐区域解控补给。',
+      bodyZh: '老兵难度起敌人抗性与压力伤害提升，出征前建议强化主力武器至 +2 并带齐区域解控补给。',
       bodyEn: 'Veteran enemies hit harder on stress & resists — enhance key weapons to +2 and pack regional cures.'
     },
     first_champion: {
@@ -1179,6 +1194,8 @@
     else init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_puppet_juice.js === */
 /* Overload Chibi-Dungeon — M04 Full Puppet Lifecycle, Bespoke 15-Hero Curves, Crit Flash/Scale, Kill Afterimage & 0 Drift
  * External zero-line mount for index.html. Zero backdrop-filter.
@@ -1306,7 +1323,7 @@
       if (vig && vig.classList) vig.classList.remove('vig-dd-spotlight', 'vig-dd-kill');
       var sb = document.getElementById('ddStoryboardBanner');
       if (sb && sb.parentNode) sb.parentNode.removeChild(sb);
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function showStoryboardBanner(skillLabel, tier) {
@@ -1357,7 +1374,7 @@
 
     var atkEl = attackerEl || null;
     if (!atkEl && typeof document !== 'undefined') {
-      try { atkEl = document.querySelector('.dd-unit.clash-attacker'); } catch (_) {}
+      try { atkEl = document.querySelector('.dd-unit.clash-attacker'); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     if (atkEl === targetEl) atkEl = null;
 
@@ -1381,7 +1398,7 @@
             try {
               targetEl.classList.remove('dd-hitstop-freeze');
               if (atkEl && atkEl.classList) atkEl.classList.remove('dd-hitstop-freeze');
-            } catch (_) {}
+            } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           }, Math.max(24, Math.round(freezeDurMs / spd)));
         }
         if ((tier === 'crit' || tier === 'kill' || tier === 'rx_triple') && !reduced && typeof document !== 'undefined') {
@@ -1389,12 +1406,12 @@
           if (flashOv && flashOv.classList) {
             flashOv.classList.add('dd-impact-frame');
             if (typeof window !== 'undefined' && typeof window.__DD_TRIGGER_IMPACT_FRAME__ === 'function') {
-              try { window.__DD_TRIGGER_IMPACT_FRAME__(tier); } catch (_) {}
+              try { window.__DD_TRIGGER_IMPACT_FRAME__(tier); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
             }
-            setTimeout(function () { try { flashOv.classList.remove('dd-impact-frame'); } catch (_) {} }, 56);
+            setTimeout(function () { try { flashOv.classList.remove('dd-impact-frame'); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }, 56);
           }
         }
-        setTimeout(function () { try { targetEl.classList.remove(hitTintCls); } catch (_) {} }, 95);
+        setTimeout(function () { try { targetEl.classList.remove(hitTintCls); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }, 95);
         if (!reduced) {
           var isHeroTgt = targetEl.classList.contains('hero-unit') || !!(targetEl.closest && targetEl.closest('#heroLine'));
           var holdTgtCls = isHeroTgt ? 'dd-pose-hold-tgt-l' : 'dd-pose-hold-tgt-r';
@@ -1404,7 +1421,7 @@
           }
           targetEl.classList.add(holdTgtCls);
         }
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       if (tier === 'crit' || tier === 'kill') {
         targetEl.classList.remove('dd-crit-flash');
         void targetEl.offsetWidth;
@@ -1419,7 +1436,7 @@
             targetEl.style.removeProperty('--dd-focus-scale');
             targetEl.style.transform = '';
           }
-        } catch (_) {}
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       }, holdMs);
       scheduleDriftReset(targetEl, Math.round((holdMs + recoverMs + 40) * spd));
     }
@@ -1439,7 +1456,7 @@
           }
           atkEl.classList.add(holdAtkCls);
         }
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       atkEl._ddAtkHoldTimer = setTimeout(function () {
         atkEl._ddAtkHoldTimer = null;
         try {
@@ -1449,7 +1466,7 @@
             atkEl.style.removeProperty('--dd-focus-scale');
             atkEl.style.transform = '';
           }
-        } catch (_) {}
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       }, holdMs);
       scheduleDriftReset(atkEl, Math.round((holdMs + recoverMs + 40) * spd));
     }
@@ -1468,7 +1485,7 @@
               originX = Math.round(Math.max(30, Math.min(70, relX)));
             }
           }
-        } catch (_) {}
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         if (cam.style) {
           cam.style.setProperty('--dd-zoom-scale', String(zScale));
           cam.style.setProperty('--dd-zoom-origin', originX + '% 72%');
@@ -1508,7 +1525,7 @@
           if (!cam.classList.contains('dd-spotlight-zoom') && !cam.classList.contains('action-focus')) {
             cam.style.transform = '';
           }
-        } catch (_) {}
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       }, shakeMs);
 
       if (zScale > 1.0 || spec.spotlight) {
@@ -1526,7 +1543,7 @@
             if (vg && vg.classList) vg.classList.remove('vig-dd-spotlight', 'vig-dd-kill');
             var sbEnd = document.getElementById('ddStoryboardBanner');
             if (sbEnd && sbEnd.parentNode) sbEnd.parentNode.removeChild(sbEnd);
-          } catch (_) {}
+          } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           spotlightRecoverTimer = setTimeout(function () {
             spotlightRecoverTimer = null;
             clearSpotlightState();
@@ -1568,13 +1585,13 @@
           em.style.cssText = 'left:' + ex + '%;top:' + ey + '%;--dx:' + dx + 'px;background:' + emberColors[ei % emberColors.length] + ';animation-delay:' + (ei * 24) + 'ms;';
           unitEl.appendChild(em);
           (function (node) {
-            setTimeout(function () { try { if (node && node.parentNode) node.remove(); } catch (_) {} }, 520);
+            setTimeout(function () { try { if (node && node.parentNode) node.remove(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }, 520);
           })(em);
         }
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       var lifeMs = Math.max(140, Math.round(400 / getSpeedMult()));
       setTimeout(function () {
-        try { if (ghost.parentNode) ghost.remove(); } catch (_) {}
+        try { if (ghost.parentNode) ghost.remove(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       }, lifeMs);
       return ghost;
     } catch (_) {
@@ -1613,7 +1630,7 @@
       if (_vigTimer) clearTimeout(_vigTimer);
       var holdMs = (vCls === 'vig-phase2') ? 580 : 300;
       _vigTimer = setTimeout(function () {
-        try { vig.classList.remove('vig-crit', 'vig-hurt', 'vig-virtue', 'vig-phase2'); } catch (_) {}
+        try { vig.classList.remove('vig-crit', 'vig-hurt', 'vig-virtue', 'vig-phase2'); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       }, Math.max(140, Math.round(holdMs / getSpeedMult())));
       return true;
     } catch (_) { return false; }
@@ -1779,7 +1796,7 @@
               resetUnitDrift(el);
             }
           }
-        } catch (_) {}
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       }, true);
 
       // Explicit DDEvents subscription (zero MutationObserver microtask starvation)
@@ -1791,7 +1808,7 @@
           if (ev && ev.el) triggerLifecycle(ev.el, ev.kind || 'spawn');
         });
         global.DDEvents.on('combat:boss_phase2', function (ev) {
-          try { triggerBossPhase2Drama(ev || {}); } catch (_e) {}
+          try { triggerBossPhase2Drama(ev || {}); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
           triggerTieredImpact('heavy', ev && ev.el ? ev.el : null);
         });
         global.DDEvents.on('combat:hit', function (ev) {
@@ -1820,14 +1837,14 @@
           }
         });
         global.DDEvents.on('combat:reaction', function (ev) {
-          try { var _mt = computeComboMomentumTier((ev && ev.combo) || 1, (ev && ev.reactionCount) || 1); if (ev && ev.el && _mt) ev.el.dataset.momentumTier = String(_mt.tier || ''); } catch (_e) {}
+          try { var _mt = computeComboMomentumTier((ev && ev.combo) || 1, (ev && ev.reactionCount) || 1); if (ev && ev.el && _mt) ev.el.dataset.momentumTier = String(_mt.tier || ''); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
           var spec = resolveReactionJuiceSpec(ev);
           var tgtEl = (ev && ev.el) || null;
           if (!tgtEl && ev && ev.u && ev.u.uid && typeof document !== 'undefined') {
             try {
               var safeUid = String(ev.u.uid).replace(/[^a-zA-Z0-9_:-]/g, '');
               if (safeUid) tgtEl = document.querySelector('[data-unit-uid="' + safeUid + '"]');
-            } catch (_eSel) {}
+            } catch (_eSel) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eSel); }
           }
           var reduced = !!(global && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
           var rxTier = (ev && (ev.tier === 'triple' || (ev.req && ev.req.length >= 3))) ? 'triple' : 'dual';
@@ -1848,7 +1865,7 @@
             try {
               var safeUid = String(ev.unitUid).replace(/[^a-zA-Z0-9_:-]/g, '');
               if (safeUid) el = document.querySelector('[data-unit-uid="' + safeUid + '"]');
-            } catch (_eSel) {}
+            } catch (_eSel) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eSel); }
           }
           if (el) triggerResolveAwakening(el, !!ev.isVirtue);
         });
@@ -1862,9 +1879,9 @@
             try {
               var safeUid = String(ev.unitUid).replace(/[^a-zA-Z0-9_:-]/g, '');
               if (safeUid) tgtEl = document.querySelector('[data-unit-uid="' + safeUid + '"]');
-            } catch (_eSel) {}
+            } catch (_eSel) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eSel); }
           }
-          try { var _sv = resolveDeathsDoorSaveSpec(ev || {}); if (tgtEl && tgtEl.dataset && _sv) tgtEl.dataset.ddSave = String(_sv.label || 'SAVE'); } catch (_e) {}
+          try { var _sv = resolveDeathsDoorSaveSpec(ev || {}); if (tgtEl && tgtEl.dataset && _sv) tgtEl.dataset.ddSave = String(_sv.label || 'SAVE'); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
           var reduced = !!(global && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
           if (!reduced) {
             triggerTieredImpact('heavy', tgtEl);
@@ -1878,7 +1895,7 @@
             try {
               var safeUid = String(ev.targetUid).replace(/[^a-zA-Z0-9_:-]/g, '');
               if (safeUid) tgtEl = document.querySelector('[data-unit-uid="' + safeUid + '"]');
-            } catch (_eSel) {}
+            } catch (_eSel) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eSel); }
           }
           if (tgtEl && tgtEl.dataset) tgtEl.dataset.telegraphBroken = String((ev && ev.telegraphId) || '1');
           var reduced = !!(global && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1898,7 +1915,7 @@
             try {
               var safeUid = String(ev.targetUid).replace(/[^a-zA-Z0-9_:-]/g, '');
               if (safeUid) tgtEl = document.querySelector('[data-unit-uid="' + safeUid + '"]');
-            } catch (_eSel) {}
+            } catch (_eSel) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eSel); }
           }
           if (tgtEl && tgtEl.dataset) tgtEl.dataset.displaced = String((ev && ev.toRank) || '1');
           var reduced = !!(global && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1910,7 +1927,7 @@
           }
         });
         global.DDEvents.on('combat:deaths_door', function (ev) {
-          try { var _ds = resolveDeathsDoorSaveSpec(ev || {}); if (ev && ev.el && _ds) ev.el.dataset.ddSave = String(_ds.label || ''); } catch (_e) {}
+          try { var _ds = resolveDeathsDoorSaveSpec(ev || {}); if (ev && ev.el && _ds) ev.el.dataset.ddSave = String(_ds.label || ''); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
           var el = ev && ev.el;
           var cue = resolveCriticalDangerCue((ev && ev.u) || { deathsDoor: true }, ev && ev.torch);
           if (el && el.classList && cue.pulseCls) {
@@ -1923,7 +1940,7 @@
           if (cue.vignette) triggerImpactVignette(cue.vignette);
         });
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function resolveCriticalDangerCue(unit, torch) {
@@ -1998,7 +2015,7 @@
     var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     var tier = 'high';
     if (global.DDVfxPerfGuard && typeof global.DDVfxPerfGuard.resolveVfxQualityTier === 'function') {
-      try { tier = global.DDVfxPerfGuard.resolveVfxQualityTier(opts || {}).tier || 'high'; } catch (_) {}
+      try { tier = global.DDVfxPerfGuard.resolveVfxQualityTier(opts || {}).tier || 'high'; } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     var bossName = String(p.bossName || p.name || (isEn ? 'Boss' : '首领')).slice(0, 48);
     var allowShake = tier !== 'reduced' && tier !== 'low';
@@ -2020,7 +2037,7 @@
     try {
       if (spec.vignette && typeof triggerImpactVignette === 'function') triggerImpactVignette(spec.vignette);
       if (typeof triggerImpactVignette === 'function') triggerImpactVignette('phase2'); if (spec.shakeTier !== 'none' && typeof triggerTieredImpact === 'function') triggerTieredImpact(spec.shakeTier);
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return spec;
   }
 
@@ -2084,6 +2101,8 @@
     init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_vfx_perf_guard.js === */
 /* Overload Chibi-Dungeon — M05/W3-3/W3-POST/W4-4 Banana 3.0 VFX Matrix, Live SFX Pairing, 0% Occlusion & M03 Perf/Leak Guard
  * External zero-line mount for index.html. Zero backdrop-filter.
@@ -2223,7 +2242,7 @@
       if (sfxKey && global && global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') {
         return global.DDAudioSfx.playSfx(sfxKey);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -2235,7 +2254,7 @@
         var st = window.getComputedStyle(el);
         if (st && (st.display === 'none' || st.visibility === 'hidden')) return false;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return true;
   }
 
@@ -2261,7 +2280,7 @@
       var existingHalos = document.querySelectorAll('.dd-vfx-l1-halo');
       if (existingHalos && existingHalos.length >= 3) {
         for (var hi = 0; hi <= existingHalos.length - 3; hi++) {
-          try { if (existingHalos[hi] && existingHalos[hi].remove) existingHalos[hi].remove(); } catch (_) {}
+          try { if (existingHalos[hi] && existingHalos[hi].remove) existingHalos[hi].remove(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
       }
       // Layer 1: Ground Perspective Halo (scaleY(0.38) flattened ellipse at character feet)
@@ -2273,13 +2292,13 @@
       var haloY = Math.round(cy + Math.min(22, (baseSz || 80) * 0.24));
       halo.style.cssText = 'position:' + posMode + ';left:' + Math.round(cx) + 'px;top:' + haloY + 'px;width:' + haloW + 'px;height:' + haloW + 'px;--vfx-col:' + col + ';z-index:32;pointer-events:none;';
       host.appendChild(halo);
-      setTimeout(function () { try { if (halo && halo.parentNode) halo.remove(); } catch (_) {} }, Math.max(180, Math.round(420 / speed)));
+      setTimeout(function () { try { if (halo && halo.parentNode) halo.remove(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }, Math.max(180, Math.round(420 / speed)));
 
       // Layer 3: 7 Lightweight Pure-GPU Sparks / Slash Particles (<= 400ms auto-cleanup, zero DOM leak)
       var existingSparks = document.querySelectorAll('.dd-vfx-l3-spark');
       if (existingSparks && existingSparks.length >= 12) {
         for (var xi = 0; xi < existingSparks.length - 11; xi++) {
-          try { if (existingSparks[xi] && existingSparks[xi].remove) existingSparks[xi].remove(); } catch (_) {}
+          try { if (existingSparks[xi] && existingSparks[xi].remove) existingSparks[xi].remove(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
       }
       var sparkCount = 7;
@@ -2296,7 +2315,7 @@
         sp.style.cssText = 'position:' + posMode + ';left:' + Math.round(cx) + 'px;top:' + Math.round(cy) + 'px;--tx:' + tx + 'px;--ty:' + ty + 'px;--rot:' + deg + 'deg;--vfx-col:' + col + ';z-index:36;pointer-events:none;';
         host.appendChild(sp);
         (function (node) {
-          setTimeout(function () { try { if (node && node.parentNode) node.remove(); } catch (_) {} }, Math.max(150, Math.round(400 / speed)));
+          setTimeout(function () { try { if (node && node.parentNode) node.remove(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }, Math.max(150, Math.round(400 / speed)));
         })(sp);
       }
       return { halo: halo, sparkCount: sparkCount };
@@ -2311,7 +2330,7 @@
     if (!name) return null;
     var spd = 1;
     if (hasDoc && typeof getComputedStyle === 'function') {
-      try { var _sv = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--anim-speed')); if (isFinite(_sv) && _sv >= 1 && _sv <= 4) spd = _sv; } catch (_) {}
+      try { var _sv = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--anim-speed')); if (isFinite(_sv) && _sv >= 1 && _sv <= 4) spd = _sv; } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     var now = Date.now();
     var coolMs = Math.max(140, Math.round(EVENT_COOLDOWN_MS / spd));
@@ -2330,7 +2349,7 @@
       img.setAttribute('aria-hidden', 'true');
       img.setAttribute('data-vfx-event', k);
       img.setAttribute('data-vfx-ts', String(now));
-      img.onerror = function () { try { if (img && img.remove) img.remove(); } catch (_) {} };
+      img.onerror = function () { try { if (img && img.remove) img.remove(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } };
 
       img.src = '../assets/dd_vfx/' + name + '.webp';
       var hRect = (host && host.getBoundingClientRect) ? host.getBoundingClientRect() : null;
@@ -2350,7 +2369,7 @@
             }
           }
         }
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       var isNarrowMob = (window.innerWidth || 960) <= 640;
       var safeH = Math.max(72, hH - topPad);
       var maxSz = isNarrowMob ? 88 : 164;
@@ -2394,7 +2413,7 @@
         if (combatLineY !== null) {
           anchorAbsY = Math.max(combatLineY - 20, Math.min(combatLineY + 20, anchorAbsY));
         }
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       var posCss = '';
       if (target.fixed) {
         var fx = Math.round(Math.max(sz * 0.5 + 8, Math.min((window.innerWidth || 960) - sz * 0.5 - 8, anchorAbsX)));
@@ -2410,10 +2429,10 @@
         var activeVfx = document.querySelectorAll('.dd-event-vfx');
         if (activeVfx && activeVfx.length >= 3) {
           for (var ai = 0; ai <= activeVfx.length - 3; ai++) {
-            try { if (activeVfx[ai] && activeVfx[ai].remove) activeVfx[ai].remove(); } catch (_) {}
+            try { if (activeVfx[ai] && activeVfx[ai].remove) activeVfx[ai].remove(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           }
         }
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       host.appendChild(img);
       try {
         var elemColor = /fire|burn|flame|explode|boss_phase2|overdrive/i.test(k) ? '#fb923c'
@@ -2421,8 +2440,8 @@
           : (/heal|virtue|camp_rest|levelup|guard_aegis/i.test(k) ? '#34d399'
           : (/bleed|crit_execute|deaths_door|curse|debuff/i.test(k) ? '#f43f5e' : '#facc15')));
         spawnComposite3LayerAccents(host, target.fixed, target.fixed ? fx : lx, target.fixed ? fy : ly, sz, elemColor, spd);
-      } catch (_) {}
-      setTimeout(function () { try { if (img && img.remove) img.remove(); } catch (_) {} }, Math.max(200, Math.round(680 / spd)));
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+      setTimeout(function () { try { if (img && img.remove) img.remove(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }, Math.max(200, Math.round(680 / spd)));
       return img;
     } catch (_) {
       return null;
@@ -2487,7 +2506,7 @@
           removed++;
         }
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return removed;
   }
 
@@ -2607,7 +2626,7 @@
       if (hasDoc && typeof spawnEventVfx === 'function') {
         spawnedVfx = !!spawnEventVfx(spec.vfxKey);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     var playedSfx = false;
     try {
       if (global && global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') {
@@ -2618,7 +2637,7 @@
         global.DDAudioSfx.play(spec.sfxKey);
         playedSfx = true;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     var customTitle = (detail && typeof detail.label === 'string' && detail.label.trim()) ? detail.label.trim() : null;
     return {
       kind: spec.id,
@@ -2701,7 +2720,7 @@
       };
       window.addEventListener('beforeunload', _cleanupVfx);
       window.addEventListener('pagehide', _cleanupVfx);
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function resolveVfxQualityTier(opts) {
@@ -2710,7 +2729,7 @@
     if (typeof o.reducedMotion === 'boolean') {
       reduced = o.reducedMotion;
     } else if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-      try { reduced = !!window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) {}
+      try { reduced = !!window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     if (reduced) {
       return { tier: 'reduced', maxConcurrentNodes: 2, allowScreenShake: false, allowCrescendo: false, particleScale: 0.25 };
@@ -2849,7 +2868,7 @@
         if (isFinite(_sv) && _sv >= 1 && _sv <= 4) spd = _sv;
         _cachedAnimSpeed.val = spd;
         _cachedAnimSpeed.ts = _nowSpd;
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     var durMs = Math.max(160, Math.round(spec.durationMs / spd));
     if (!hasDoc) return { ok: true, id: spec.id, shape: spec.shape, color: color, accent: accent, sizePx: sizePx, durationMs: durMs, evo: evo };
@@ -2926,6 +2945,8 @@
     else init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_sanctuary_ux.js === */
 /* Overload Chibi-Dungeon — M11/W3-2 6 Zero-Flicker Sanctuary Themes, Bilingual Parity & Accessible <=2-Tap Mobile UX
  * External zero-line mount for index.html. Zero backdrop-filter. Zero blocking modals.
@@ -2957,7 +2978,7 @@
       for (var i = 0; i < SANCTUARY_THEMES.length; i++) {
         if (SANCTUARY_THEMES[i].id === id) return id;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return 'crypt';
   }
 
@@ -2979,7 +3000,7 @@
         root.style.setProperty('--dd-sanctuary-accent', chosen.accent);
       }
       localStorage.setItem(THEME_KEY, chosen.id);
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return chosen;
   }
 
@@ -3010,7 +3031,7 @@
         var parsed = JSON.parse(raw);
         if (parsed && typeof parsed.lang === 'string') return parsed.lang === 'en';
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -3031,7 +3052,7 @@
       '.dd-set-tier-row{padding:2px 0;color:#d6cef2;}.dd-set-tier-row.active{color:#86efac;font-weight:700;}.dd-set-tier-row.dim{color:#8f85b0;opacity:0.8;}' +
       '#ddPaperdollSetStrip{margin:8px 0 6px;display:flex;flex-direction:column;gap:6px;}' +
       '#btnStageToolsMore{display:none;}' +
-      '@media (max-width:600px){.hamlet-header{padding:5px 8px !important;gap:4px !important;}.hamlet-header .brand-title,.hamlet-header h1,#txtAppTitle{font-size:14px !important;line-height:1.2 !important;}.hamlet-header .res-pill{padding:2px 7px !important;font-size:11px !important;}.hamlet-header .q-btn{min-height:32px !important;padding:4px 8px !important;font-size:11px !important;}.hamlet-footer{padding:6px 8px max(6px,env(safe-area-inset-bottom)) !important;gap:5px !important;}.party-dock{gap:4px !important;}.dock-slot{padding:4px !important;min-height:0 !important;}.recruit-card,.roster-card{padding:8px 10px !important;gap:6px !important;}.stage-topbar{padding:4px 6px !important;gap:4px !important;flex-wrap:wrap !important;}.stage-tools{gap:4px !important;flex-wrap:wrap !important;}.stage-tools .q-btn{min-height:32px !important;padding:4px 7px !important;font-size:11px !important;}#btnStageToolsMore{display:inline-flex !important;align-items:center;justify-content:center;}.stage-tools:not(.dd-tools-expanded) #btnGlossaryStage,.stage-tools:not(.dd-tools-expanded) #btnLangStage,.stage-tools:not(.dd-tools-expanded) #btnDungeonEquip{display:none !important;}}' +
+      '@media (max-width:600px){.hamlet-header{padding:5px 8px !important;gap:4px !important;}.hamlet-header .brand-title,.hamlet-header h1,#txtAppTitle{font-size:14px !important;line-height:1.2 !important;}.hamlet-header .res-pill{padding:2px 7px !important;font-size:11px !important;}.hamlet-header .q-btn:not(#btnHamletToolsMenu){min-height:32px !important;padding:4px 8px !important;font-size:11px !important;}.hamlet-footer{padding:6px 8px max(6px,env(safe-area-inset-bottom)) !important;gap:5px !important;}.party-dock{gap:4px !important;}.dock-slot{padding:4px !important;min-height:0 !important;}.recruit-card,.roster-card{padding:8px 10px !important;gap:6px !important;}.stage-topbar{padding:4px 6px !important;gap:4px !important;flex-wrap:wrap !important;}.stage-tools{gap:4px !important;flex-wrap:wrap !important;}.stage-tools .q-btn{min-height:32px !important;padding:4px 7px !important;font-size:11px !important;}#btnStageToolsMore{display:inline-flex !important;align-items:center;justify-content:center;}.stage-tools:not(.dd-tools-expanded) #btnGlossaryStage,.stage-tools:not(.dd-tools-expanded) #btnLangStage,.stage-tools:not(.dd-tools-expanded) #btnDungeonEquip{display:none !important;}}' +
       '#ddThemeTray.open{display:flex;}' +
       '.dd-theme-chip{min-width:44px;min-height:44px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,0.15);background:#221c38;color:#eee8ff;font:700 11.5px/1 system-ui,sans-serif;cursor:pointer;}' +
       '.dd-theme-chip.active{border-color:#fde047;background:#332854;color:#fde047;}' +
@@ -3042,7 +3063,7 @@
       '.dd-supply-preset-hint{font-size:11px;color:#c7bee6;margin-left:4px;}.dd-party-slot-wrap{display:inline-flex;align-items:center;gap:3px;}' +
       '.dd-party-save-btn{min-height:38px;min-width:38px;padding:5px 8px;border-radius:8px;border:1px solid rgba(125,211,252,0.35);background:rgba(14,32,56,0.88);color:#7dd3fc;font-size:11.5px;cursor:pointer;}' +
       '.dd-party-msg{font-size:11px;color:#86efac;margin-left:4px;}' +
-      'button:disabled,.q-btn:disabled,.dd-supply-preset-btn:disabled,.dd-party-btn:disabled{opacity:.48!important;filter:grayscale(.42);cursor:not-allowed!important;}' +
+      'button:disabled,.q-btn:disabled,.dd-supply-preset-btn:disabled,.dd-party-btn:disabled{opacity:.86;filter:grayscale(.18);cursor:not-allowed;}' +
       '#ddGuildGlobalGuide{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:rgba(46,31,18,0.72);border:1px solid rgba(250,204,21,0.34);color:#fde68a;font-size:12px;line-height:1.5;}' +
       '#ddGuildGlobalGuide summary{cursor:pointer;font-weight:800;list-style:none;}' +
       '#ddGuildGlobalGuide[open] summary{margin-bottom:6px;}' +
@@ -3088,7 +3109,7 @@
   }
   function refreshLanguage() {
     for (var i = 0; i < _refreshCallbacks.length; i++) {
-      try { _refreshCallbacks[i](); } catch (_) {}
+      try { _refreshCallbacks[i](); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
   }
 
@@ -3170,7 +3191,7 @@
         if (ev && ev.key === 'Escape' && tray.classList.contains('open')) {
           tray.classList.remove('open');
           toggle.setAttribute('aria-expanded', 'false');
-          try { toggle.focus(); } catch (_) {}
+          try { toggle.focus(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
       });
 
@@ -3202,7 +3223,7 @@
       })();
       initSupplyPresets();
       initPartyPresets();
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   var SUPPLY_PRESET_KEY = 'overload_dd_supply_preset_v1';
@@ -3212,7 +3233,7 @@
       icon: '⚖️',
       zh: '均衡标准',
       en: 'Balanced',
-      hintZh: '全能均衡配给（适合常规推图）',
+      hintZh: '全能均衡配给（常规推图）',
       hintEn: 'Balanced standard kit for general runs',
       deltas: {}
     },
@@ -3242,14 +3263,14 @@
       for (var i = 0; i < SUPPLY_PRESETS.length; i++) {
         if (SUPPLY_PRESETS[i].id === id) return id;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return 'balanced';
   }
 
   function setSavedSupplyPresetId(id) {
     for (var i = 0; i < SUPPLY_PRESETS.length; i++) {
       if (SUPPLY_PRESETS[i].id === id) {
-        try { localStorage.setItem(SUPPLY_PRESET_KEY, id); } catch (_) {}
+        try { localStorage.setItem(SUPPLY_PRESET_KEY, id); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         return SUPPLY_PRESETS[i];
       }
     }
@@ -3314,7 +3335,7 @@
               bar.setAttribute('data-dd-preset-lock', String(_now + 260));
               currentPresetId = pr.id;
               setSavedSupplyPresetId(pr.id);
-              if (typeof window.DDApplyProvisionPreset === 'function') { try { window.DDApplyProvisionPreset(pr.id === 'basic' ? 'basic' : 'standard'); } catch (_) {} }
+              if (typeof window.DDApplyProvisionPreset === 'function') { try { window.DDApplyProvisionPreset(pr.id === 'basic' ? 'basic' : 'standard'); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }
               renderPresetBar();
             };
             bar.appendChild(btn);
@@ -3345,7 +3366,7 @@
       registerRefresh(renderPresetBar);
       renderPresetBar();
 
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   var PARTY_PRESET_KEY = 'overload_dd_party_presets_v1';
@@ -3362,7 +3383,7 @@
         var parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) return [parsed[0] || null, parsed[1] || null, parsed[2] || null];
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return [null, null, null];
   }
 
@@ -3374,7 +3395,7 @@
       names: Array.isArray(names) ? names.slice(0, 4) : [],
       savedAt: Date.now()
     };
-    try { localStorage.setItem(PARTY_PRESET_KEY, JSON.stringify(list)); } catch (_) {}
+    try { localStorage.setItem(PARTY_PRESET_KEY, JSON.stringify(list)); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return list[slotIdx];
   }
 
@@ -3503,7 +3524,7 @@
       rosterGrid.parentNode.insertBefore(bar, rosterGrid);
       registerRefresh(renderPartyBar);
       renderPartyBar();
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   
@@ -4601,7 +4622,7 @@
     if (!document.getElementById('ddC7TensionStyle')) {
       var st = document.createElement('style');
       st.id = 'ddC7TensionStyle';
-      st.textContent = '.dd-tension-pill{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:rgba(16,12,24,0.88);border:1px solid rgba(198,162,92,0.34);font-size:11px;line-height:1.25;margin-left:6px;}.dd-tension-pill.lvl-tense{border-color:rgba(251,146,60,0.65);}.dd-tension-pill.lvl-critical{border-color:rgba(248,113,113,0.85);background:rgba(48,12,18,0.9);}.dd-tp-head{font-weight:800;}.dd-tp-meta{color:#d7cee8;font-size:10.5px;}.dd-torch-tension-sub{font-size:9.5px;line-height:1.15;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;opacity:0.95;}@media(max-width:900px){.dd-torch-tension-sub{max-width:128px;font-size:8.5px;}}.dd-curio-risk-banner{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 8px;padding:6px 9px;border-radius:8px;font-size:11px;line-height:1.35;background:rgba(22,16,32,0.86);border:1px solid rgba(251,191,36,0.45);color:#fde68a;}.dd-curio-risk-banner.risk-safe_match{border-color:rgba(74,222,128,0.55);color:#bbf7d0;background:rgba(14,34,26,0.84);}.dd-cr-tag{font-weight:900;white-space:nowrap;}.dd-cr-msg{color:#e7e1f4;}';
+      st.textContent = '.dd-tension-pill{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:rgba(16,12,24,0.88);border:1px solid rgba(198,162,92,0.34);font-size:11px;line-height:1.25;margin-left:6px;}.dd-tension-pill.lvl-tense{border-color:rgba(251,146,60,0.65);}.dd-tension-pill.lvl-critical{border-color:rgba(248,113,113,0.85);background:rgba(48,12,18,0.9);}.dd-tp-head{font-weight:800;}.dd-tp-meta{color:#d7cee8;font-size:10.5px;}.dd-torch-tension-sub{font-size:11px;line-height:1.15;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;opacity:0.95;}@media(max-width:900px){.dd-torch-tension-sub{max-width:128px;font-size:8.5px;}}.dd-curio-risk-banner{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 8px;padding:6px 9px;border-radius:8px;font-size:11px;line-height:1.35;background:rgba(22,16,32,0.86);border:1px solid rgba(251,191,36,0.45);color:#fde68a;}.dd-curio-risk-banner.risk-safe_match{border-color:rgba(74,222,128,0.55);color:#bbf7d0;background:rgba(14,34,26,0.84);}.dd-cr-tag{font-weight:900;white-space:nowrap;}.dd-cr-msg{color:#e7e1f4;}';
       document.head.appendChild(st);
     }
     var g = global.G;
@@ -4645,7 +4666,10 @@
       if (tile && tile.curio) {
         var hint = getCurioRiskHint(tile.curio, g.exp.supplies);
         var descEl = propCard.querySelector('.prop-desc');
-        if (descEl) descEl.insertAdjacentHTML('afterend', hint.badgeHtml);
+        if (descEl) {
+          var _bHtml = String(hint.badgeHtml || '').replace(/(\d+%\s*[^·，,、<>]{1,10})/g, '<span class="dd-curio-prob-badge">$1</span>');
+          descEl.insertAdjacentHTML('afterend', _bHtml);
+        }
       }
     }
     if (propCard && !propCard.querySelector('.dd-respite-plan')) {
@@ -4807,7 +4831,7 @@
   function dismissOnboarding() {
     try {
       if (typeof localStorage !== 'undefined') localStorage.setItem(ONBOARDING_DISMISS_KEY, '1');
-    } catch (e) {}
+    } catch (e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(e); }
     if (typeof document !== 'undefined') {
       var host = document.getElementById('ddOnboardingHost');
       if (host) host.style.display = 'none';
@@ -5064,7 +5088,7 @@
       if (planned && planned.length && planned[0].chainTextZh) {
         comboHint = '<div class="dd-syn-combo" style="width:100%;margin-top:3px;font-size:10.5px;color:#fde68a;">🧭 ' + escHtml((en ? 'Top Combo: ' : '推荐连招：') + planned[0].chainTextZh) + '</div>';
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     var safeTier = escHtml(String(s.synergyTier || 'C'));
     return '<div class="dd-synergy-strip tier-' + safeTier + '">' +
       '<span class="dd-syn-tier">' + (en ? ('Synergy ' + safeTier) : ('连携评级 ' + safeTier)) + '</span>' +
@@ -5866,7 +5890,7 @@
     yomi_hyakki: {
       extras: { bandage: 3, laudanum: 1 },
       zh: '黄泉百鬼高频流血与怨念，建议多带绷带与镇静剂',
-      en: 'Yomi Hyakki inflicts heavy Bleed & dread — pack Bandages & Laudanum'
+      en: 'Yomi Hyakki inflicts Bleed & Stress — pack Bandages & Laudanum'
     },
     mesoamerica_eclipse: {
       extras: { torch: 3, bandage: 2 },
@@ -7082,7 +7106,7 @@
       try {
         refreshLanguage();
         if (ev && ev.dismissOnboarding) dismissOnboarding();
-      } catch (_e) {}
+      } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     });
     global.DDEvents.on('sanctuary:refresh', function (ev) {
       try {
@@ -7106,7 +7130,7 @@
             torchHtml: torchHtml, bisHtml: bisHtml, campHtml: campHtml
           });
         }
-      } catch (_e) {}
+      } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     });
     global.DDEvents.on('sanctuary:equip_preview', function (ev) {
       try {
@@ -7114,14 +7138,14 @@
         var cmpHtml = renderEquipCompareHtml(ev && ev.curItem, ev && ev.nextItem);
         var lootHtml = renderLootUpgradeBannerHtml(ev && ev.hero, ev && ev.lootItems);
         if (ev && typeof ev.onResult === 'function') ev.onResult({ delta: delta, cmpHtml: cmpHtml, lootHtml: lootHtml });
-      } catch (_e) {}
+      } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     });
     var _onBattleDone = function (ev) {
       try {
         var aarHtml = renderAfterActionSummaryHtml(ev && ev.report);
         var postHtml = renderPostBattleReportHtml(ev && ev.report);
         if (ev && typeof ev.onResult === 'function') ev.onResult({ aarHtml: aarHtml, postHtml: postHtml });
-      } catch (_e) {}
+      } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     };
     global.DDEvents.on('combat:victory', _onBattleDone);
     global.DDEvents.on('combat:defeat', _onBattleDone);
@@ -7133,6 +7157,8 @@
     init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_combat_tooltip.js === */
 /* Overload Chibi-Dungeon — M12/W3-2 In-Combat Real Affix & Damage Formula Inspector
  * External zero-line mount for index.html. Zero backdrop-filter. Zero blocking modals.
@@ -7152,7 +7178,7 @@
         var saved = localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('dd_lang');
         if (saved) return /^en/i.test(saved);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
   function _unitName(u, fb) {
@@ -7212,7 +7238,7 @@
         var parsed = JSON.parse(raw);
         if (parsed && typeof parsed.lang === 'string') return parsed.lang === 'en';
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -7259,7 +7285,7 @@
         var save = JSON.parse(raw);
         if (save && save.exp && save.exp.activeCombat) return save.exp.activeCombat;
       }
-    } catch (_e) {}
+    } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     return null;
   }
 
@@ -7301,7 +7327,7 @@
           if (dsk[m] && dsk[m].id === skillId) return { hero: dh, skill: dsk[m] };
         }
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return null;
   }
 
@@ -7461,7 +7487,7 @@
         var _tt = global.DDSystems.getTorchTier(Number(_liveCombat.torch != null ? _liveCombat.torch : 75));
         if (_tt && typeof _tt.heroCrit === 'number') _torchCrit = _tt.heroCrit;
         else if (_tt && typeof _tt.crit === 'number') _torchCrit = _tt.crit;
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     var totalCrit = Math.round(fin(sk.crit, 0, -50, 100) + fin(prog.crit, 0, -50, 100) + fin(evoMods.crit, 0, -50, 100) + fin(_resCrit, 0, 0, 50) + fin(_torchCrit, 0, -50, 50));
     var totalAcc = Math.round(fin(sk.acc, 85, 0, 200) + lvAccAdd + fin(prog.acc, 0, -50, 100) + fin(evoMods.acc, 0, -50, 100));
@@ -7611,7 +7637,7 @@
         _rxSp.textContent = _rxTxt;
         strip.appendChild(_rxSp);
       }
-    } catch (_eRx) {}
+    } catch (_eRx) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eRx); }
     strip.classList.add('visible');
   }
 
@@ -7639,7 +7665,7 @@
 
   var STATUS_GLOSSARY = Object.freeze({
     deaths_door: { zh: '死门濒死', en: "Death's Door", descZh: '生命归零仍未阵亡，再受直接伤害将触发致死检定。', descEn: 'At 0 HP; any further direct damage triggers a Deathblow check.' },
-    virtue:      { zh: '美德觉醒', en: 'Virtue',       descZh: '压力满值后意志爆发，获得强力正向光环并降低承压。', descEn: 'Resolve tested positively; grants strong aura bonuses and stress relief.' },
+    virtue:      { zh: '美德觉醒', en: 'Virtue',       descZh: '压力达100时触发美德，获得正向属性光环并降低承压。', descEn: 'Resolve tested positively; grants strong aura bonuses and stress relief.' },
     affliction:  { zh: '精神折磨', en: 'Affliction',   descZh: '压力过载陷入负面心理状态，可能影响属性或触发异常行为。', descEn: 'Overwhelmed by stress; suffers penalties and erratic behavior.' },
     stun:        { zh: '眩晕',     en: 'Stunned',      descZh: '跳过下一次行动回合，解除后获得临时抗晕缓冲。', descEn: 'Skips next turn; gains brief stun resistance afterward.' },
     charm:       { zh: '魅惑',     en: 'Charmed',      descZh: '心智受控，行动可能转向友军或跳过常规输出。', descEn: 'Mind-controlled; may turn against allies or lose control.' },
@@ -7653,7 +7679,7 @@
     freeze:      { zh: '冰霜冻结', en: 'Freeze',       descZh: '附着冰霜元素，降低行动节奏并可触发碎冰/超导反应。', descEn: 'Frost element aura; slows tempo and primes Shatter/Superconduct.' },
     shock:       { zh: '感电麻痹', en: 'Shock',        descZh: '附着雷电元素，易与火/冰/虚空触发连锁元素爆发。', descEn: 'Lightning aura; chains elemental reactions with Fire/Ice/Void.' },
     sunder:      { zh: '破甲碎盾', en: 'Sunder',       descZh: '削弱目标护甲防护，提升后续物理与直伤穿透收益。', descEn: 'Shreds target armor mitigation, boosting follow-up direct hits.' },
-    void:        { zh: '虚空侵蚀', en: 'Void',         descZh: '附着虚空元素，可触发高额虚空坍缩与暗影反应。', descEn: 'Void aura; primes high-burst Void Collapse reactions.' },
+    void:        { zh: '虚空侵蚀', en: 'Void',         descZh: '附着虚空元素，可与雷/火/冰触发虚空坍缩与暗影反应。', descEn: 'Void aura; primes high-burst Void Collapse reactions.' },
     curse:       { zh: '诅咒厄运', en: 'Curse',        descZh: '附着诅咒印记，放大负面状态收益并削弱生存能力。', descEn: 'Curse mark amplifying debuffs and weakening survivability.' },
     buff:        { zh: '增益强化', en: 'Buffed',       descZh: '当前拥有正向属性增益效果。', descEn: 'Active positive stat modifiers.' },
     debuff:      { zh: '减益削弱', en: 'Debuffed',     descZh: '当前受到负向属性削弱效果。', descEn: 'Active negative stat penalties.' },
@@ -7674,8 +7700,8 @@
     { match: ['分身追击', '影分身', 'Clone Echo'], zh: '分身追击', en: 'Clone Echo', descZh: '召唤镜像分身，持续期间单体攻击自动追加分身连击并独立触发元素附着。', descEn: 'Summons a mirror clone that follows up single-target attacks with bonus hits.' },
     { match: ['潜行隐匿', '潜行', 'Stealth'], zh: '潜行隐匿', en: 'Stealth', descZh: '进入隐匿状态，免疫敌方单体直接锁定（群体技能与反潜技能仍可命中）。', descEn: 'Immune to single-target enemy targeting (AoE and anti-stealth still hit).' },
     { match: ['穿甲', 'Armor Pierce'], zh: '无视护甲（穿甲）', en: 'Armor Pierce', descZh: '本次攻击无视目标护甲（PROT）减伤比例，对高甲重装怪与首领收益极高。', descEn: 'Ignores target Armor (PROT) damage reduction; strong vs armored elites/bosses.' },
-    { match: ['虚空侵蚀', '虚空', 'Void'], zh: '虚空元素', en: 'Void Element', descZh: '为目标附着「虚空」元素，可与雷/火/冰等元素触发高额虚空坍缩反应。', descEn: 'Applies Void element to trigger high-damage Void Collapse reactions.' },
-    { match: ['破甲碎盾', '破甲', 'Sunder'], zh: '破甲', en: 'Sunder', descZh: '削弱目标护甲防护，让全队后续直接伤害大幅提升。', descEn: 'Reduces target armor mitigation for stronger follow-up hits.' },
+    { match: ['虚空侵蚀', '虚空', 'Void'], zh: '虚空元素', en: 'Void Element', descZh: '为目标附着「虚空」元素，可与雷/火/冰触发虚空坍缩反应。', descEn: 'Applies Void element to trigger high-damage Void Collapse reactions.' },
+    { match: ['破甲碎盾', '破甲', 'Sunder'], zh: '破甲', en: 'Sunder', descZh: '削弱目标护甲减伤，提高全队后续直接伤害。', descEn: 'Reduces target armor mitigation for stronger follow-up hits.' },
     { match: ['冰霜冻结', '冻结', 'Freeze'], zh: '冻结', en: 'Freeze', descZh: '附着冰霜元素，压制目标节奏并可与物理/雷/火触发元素反应。', descEn: 'Applies Frost element to slow tempo and trigger elemental combos.' },
     { match: ['感电麻痹', '感电', 'Shock'], zh: '感电', en: 'Shock', descZh: '附着雷电元素，易与其他元素连锁触发感电爆发。', descEn: 'Applies Lightning element for chained elemental burst reactions.' },
     { match: ['灼烧', 'Burn'], zh: '灼烧', en: 'Burn', descZh: '每回合行动前造成持续火焰伤害，可被「引爆灼烧」立即结算。', descEn: 'Fire DoT before target acts; can be detonated early.' },
@@ -7685,7 +7711,7 @@
     { match: ['诅咒厄运', '诅咒', 'Curse'], zh: '诅咒', en: 'Curse', descZh: '附着诅咒印记，削弱目标抗性并强化负面状态联动。', descEn: 'Applies Curse mark weakening defenses and empowering debuff combos.' },
     { match: ['眩晕', 'Stun'], zh: '眩晕', en: 'Stun', descZh: '使目标跳过下一次行动回合（受目标晕抗影响）。', descEn: 'Target skips its next turn (checked against Stun Resist).' },
     { match: ['魅惑', 'Charm'], zh: '魅惑', en: 'Charm', descZh: '干扰目标心智，使其失控或转向攻击敌方同伴。', descEn: 'Charms target into erratic actions or attacking its own side.' },
-    { match: ['对标记', '猎杀标记', '标记', 'Marked', 'Mark'], zh: '标记 / 对标记增伤', en: 'Mark / Bonus vs Marked', descZh: '标记目标成为集火核心，触发「对标记增伤」技能的高额额外伤害。', descEn: 'Marks target to trigger bonus damage multipliers on anti-mark skills.' },
+    { match: ['对标记', '猎杀标记', '标记', 'Marked', 'Mark'], zh: '标记 / 对标记增伤', en: 'Mark / Bonus vs Marked', descZh: '标记目标，触发「对标记增伤」技能的额外伤害倍率。', descEn: 'Marks target to trigger bonus damage multipliers on anti-mark skills.' },
     { match: ['反击架势', '反击', 'Riposte'], zh: '反击架势', en: 'Riposte', descZh: '受到敌方直接攻击时立即自动反击还手。', descEn: 'Automatically strikes back when hit by direct attacks.' },
     { match: ['援护守护', '援护', 'Guarded', 'Guard'], zh: '援护守护', en: 'Guard', descZh: '代替受保护队友承受敌方单体直接攻击。', descEn: 'Intercepts incoming single-target direct attacks for the guarded ally.' },
     { match: ['吸血', 'Lifesteal'], zh: '吸血', en: 'Lifesteal', descZh: '按本次造成伤害的比例回复自身生命（受「重伤」-45%抑制）。', descEn: 'Restores HP based on damage dealt (reduced by 45% under Grievous).' },
@@ -7696,8 +7722,8 @@
     { match: ['对首领增伤', 'Boss'], zh: '对首领增伤', en: 'Bonus vs Boss', descZh: '攻击精英或首领单位时获得额外伤害倍率加成。', descEn: 'Deals bonus damage multiplier against Elite and Boss foes.' },
     { match: ['易伤', 'Vulnerable'], zh: '易伤', en: 'Vulnerable', descZh: '受到的直接伤害 +25%，并触发破甲易伤流派斩杀联动。', descEn: '+25% direct damage taken; triggers executioner doctrine bonuses.' },
     { match: ['荆棘', 'Thorns'], zh: '荆棘反伤', en: 'Thorns', descZh: '受到直接攻击时反弹 25% 伤害给攻击者（荆棘壁垒流派额外+35%反伤与护甲）。', descEn: 'Reflects 25% direct damage back to attacker (enhanced by Thorns Bulwark).' },
-    { match: ['致盲', 'Blind'], zh: '致盲', en: 'Blind', descZh: '攻击精准 -25，大幅提高目标攻击落空概率。', descEn: '-25 Accuracy on attacks, greatly increasing miss chance.' },
-    { match: ['重伤', 'Grievous'], zh: '重伤', en: 'Grievous', descZh: '受到的治疗与吸血回复量 -45%，强力克制高回血与吸血怪。', descEn: '-45% healing and lifesteal received; counters regen/vampire foes.' },
+    { match: ['致盲', 'Blind'], zh: '致盲', en: 'Blind', descZh: '攻击精准 -25，提高目标攻击落空概率。', descEn: '-25 Accuracy on attacks, increasing miss chance.' },
+    { match: ['重伤', 'Grievous'], zh: '重伤', en: 'Grievous', descZh: '受到的治疗与吸血回复量 -45%，克制回血与吸血目标。', descEn: '-45% healing and lifesteal received; counters regen/vampire foes.' },
     { match: ['格挡', 'Block'], zh: '格挡盾层', en: 'Block', descZh: '受到直接伤害时自动消耗 1 层，减免 45% 本次伤害（最多叠 4 层）。', descEn: 'Consumes 1 stack on hit to cut direct damage by 45% (max 4 stacks).' },
     { match: ['迅捷', 'Haste'], zh: '迅捷', en: 'Haste', descZh: '速度 +4，抢占回合先手并触发疾风流派追击收益。', descEn: '+4 Speed for earlier turn order and haste-doctrine synergy.' },
     { match: ['缓速', '迟缓', 'Slow'], zh: '缓速 / 迟缓', en: 'Slow', descZh: '速度 -3，延后目标出手顺序并触发致盲幻影增伤。', descEn: '-3 Speed, delaying target turn order and enabling mirage combos.' },
@@ -7713,7 +7739,7 @@
     { match: ['减压', 'Stress Heal'], zh: '压力恢复', en: 'Stress Relief', descZh: '降低目标压力值，预防 100 压力崩溃与 200 压力心脏病。', descEn: 'Reduces target stress to prevent 100-stress affliction and heart attacks.' },
     { match: ['伤害', 'DMG'], zh: '技能基础伤害', en: 'Base Damage', descZh: '技能基础伤害区间，实际伤害会叠加英雄攻击加成、暴击倍率、易伤与护甲减免。', descEn: 'Base skill damage range before ATK/DMG%, crit, Vulnerable, and PROT.' },
     { match: ['精准', 'ACC'], zh: '技能精准', en: 'Accuracy (ACC)', descZh: '命中率 = 技能精准 + 命中加成 - 目标闪避；「致盲」会降低 25 点精准。', descEn: 'Hit chance = Skill ACC + bonuses - target Dodge (Blind applies -25 ACC).' },
-    { match: ['暴击', 'CRIT'], zh: '暴击率加成', en: 'Crit Chance', descZh: '暴击造成高额倍率伤害并顺带恢复全队少量压力。', descEn: 'Critical hits deal boosted damage and relieve party stress.' },
+    { match: ['暴击', 'CRIT'], zh: '暴击率加成', en: 'Crit Chance', descZh: '暴击造成倍率伤害并降低全队压力。', descEn: 'Critical hits deal boosted damage and relieve party stress.' },
     { match: ['冷却', 'CD'], zh: '技能冷却', en: 'Cooldown', descZh: '施放后需等待指定回合数方可再次使用该技能。', descEn: 'Number of turns before this skill can be cast again.' },
     { match: ['压力', 'Stress'], zh: '压力影响', en: 'Stress Impact', descZh: '对目标或自身施加的压力变化；满 100 触发折磨/美德检定。', descEn: 'Stress change applied; reaching 100 triggers an Affliction/Virtue check.' },
     { match: ['全体敌人', '前排2人', '后排2人', 'All Foes', 'Front 2', 'Back 2'], zh: '群体目标范围', en: 'Multi-Target Scope', descZh: '同时命中范围内多名敌人，可穿透「潜行」限制。', descEn: 'Hits multiple enemies at once and bypasses single-target Stealth.' },
@@ -8034,7 +8060,7 @@
           else top = Math.max(8, Math.min(vh - popH - 8, _belowTop));
         }
       }
-    } catch (_ovErr) {}
+    } catch (_ovErr) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_ovErr); }
     if (top + popH > vh - 8) top = Math.max(8, vh - popH - 8);
     pop.style.left = Math.round(left) + 'px';
     pop.style.top = Math.round(Math.max(8, top)) + 'px';
@@ -8232,7 +8258,7 @@
         } else if (bpChip && bpChip.remove) {
           bpChip.remove();
         }
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       strip.classList.add('visible');
       return true;
     } catch (_) { return false; }
@@ -8283,7 +8309,7 @@
       }, true);
       if (global.DDEvents && typeof global.DDEvents.on === 'function') {
         global.DDEvents.on('ui:clear_dungeon_overlays', function () {
-          try { hideStatusPopover(true); var fs = document.getElementById('ddFormulaStrip'); if (fs) fs.classList.remove('visible'); } catch (_) {}
+          try { hideStatusPopover(true); var fs = document.getElementById('ddFormulaStrip'); if (fs) fs.classList.remove('visible'); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         });
       }
 
@@ -8303,7 +8329,7 @@
         var btns = document.querySelectorAll('#hudSkillRow [data-sk]');
         var idx = parseInt(ev.key, 10) - 1;
         if (btns && btns[idx] && !btns[idx].disabled) {
-          try { btns[idx].focus(); } catch (_) {}
+          try { btns[idx].focus(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           if (btns[idx].dataset && btns[idx].dataset.sk) renderForSkill(btns[idx].dataset.sk);
         }
       });
@@ -8328,7 +8354,7 @@
                 if (_ek) formatAnchorNextTriggerHint(_ek, _turnEn);
               }
             }
-          } catch (_e) {}
+          } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
         });
         global.DDEvents.on('sanctuary:lang_change', function () {
           try {
@@ -8337,7 +8363,7 @@
               syncTurnTacticalStrip(_turnStripCtx.actor, _turnStripCtx.allies, _turnStripCtx.enemies, { forceEn: isEnglish() });
             }
             if (_lastSkillId) renderForSkill(_lastSkillId);
-          } catch (_e) {}
+          } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
         });
       }
 
@@ -8346,7 +8372,7 @@
         var tgt = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet,#btnLangEquip,#btnLangStage') : null;
         if (tgt && _lastSkillId) setTimeout(function () { renderForSkill(_lastSkillId); }, 30);
       }, true);
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function recommendBestTargetForSkill(skill, enemies, forceEn) {
@@ -8861,7 +8887,7 @@
   function syncTurnTacticalStrip(actor, allies, enemies, opts) {
     if (typeof document === 'undefined') return null;
     if (actor && actor.side === 'enemy') {
-      try { var _fsEn = document.getElementById('ddFormulaStrip'); if (_fsEn) _fsEn.innerHTML = ''; } catch (_) {}
+      try { var _fsEn = document.getElementById('ddFormulaStrip'); if (_fsEn) _fsEn.innerHTML = ''; } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     var _aliveEn = Array.isArray(enemies) ? enemies.filter(function (e) { return e && !e.dead && !e.isCorpse && (e.hp == null || e.hp > 0); }) : [];
     if (!_aliveEn.length) {
@@ -9100,7 +9126,7 @@
               });
               break;
             }
-          } catch (_) {}
+          } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
       }
     }
@@ -9423,7 +9449,7 @@
               if (mHtml) blocks.push('<div style="margin-top:4px;font-size:11px;color:#a5f3fc;">' + mHtml + '</div>');
             }
           }
-        } catch (_eS) {}
+        } catch (_eS) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eS); }
       }
       var clsKey = unit.id ? ('set_cls_' + unit.id) : '';
       var clsSpec = (clsKey && global.DDRelicMechs && global.DDRelicMechs.CLASS_RELIC_MECHS && global.DDRelicMechs.CLASS_RELIC_MECHS[clsKey]) || null;
@@ -9451,7 +9477,7 @@
         try {
           var btHtml = global.DDMechUiBridge.renderBossTelegraphPreviewHtml(unit, unit.region || unit.regionId || '');
           if (btHtml) blocks.push('<div style="margin-top:4px;">' + btHtml + '</div>');
-        } catch (_eB) {}
+        } catch (_eB) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eB); }
       }
     }
 
@@ -9523,6 +9549,8 @@
     init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_audio_sfx.js === */
 /* Overload Chibi-Dungeon — M6 Hybrid Foley + 3-Layer Physical SFX & Dynamic Dual-Track Gothic BGM Engine
  * Acoustic architecture:
@@ -9697,8 +9725,10 @@
     if (!hasDoc) return;
     try {
       var muted = isMuted();
-      var isEn = (document.documentElement && /^en/i.test(document.documentElement.lang || '')) ||
-        (global && global.G && /^en/i.test(String(global.G.lang || '')));
+      var isEn = (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__)
+        ? /^en/i.test(global.__DD_LANG__)
+        : ((document.documentElement && /^en/i.test(document.documentElement.lang || '')) ||
+           (global && global.G && /^en/i.test(String(global.G.lang || ''))));
       var icon = muted ? '🔇' : '🔊';
       var tip = muted
         ? (isEn ? 'Unmute Audio (SFX & BGM) [M]' : '恢复音效与原声音乐 (M)')
@@ -9709,9 +9739,10 @@
         if (!b) continue;
         b.textContent = icon;
         b.title = tip;
+        b.setAttribute('aria-label', tip);
         b.setAttribute('aria-pressed', muted ? 'true' : 'false');
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function syncBusGains() {
@@ -9730,7 +9761,7 @@
           bgmMasterGain.gain.setValueAtTime(targetBgm, now);
         }
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function setMuted(flag) {
@@ -9761,7 +9792,7 @@
       if (global.DDEvents && typeof global.DDEvents.emit === 'function') {
         global.DDEvents.emit('audio:mute_changed', { muted: muted });
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function getVolume() {
@@ -9777,7 +9808,7 @@
           }
         }
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     cachedVolume = 1;
     return cachedVolume;
   }
@@ -9791,7 +9822,7 @@
         localStorage.setItem(VOLUME_STORAGE_KEY, String(cachedVolume));
       }
       syncBusGains();
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return cachedVolume;
   }
 
@@ -9808,7 +9839,7 @@
           }
         }
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     cachedBgmVolume = 1;
     return cachedBgmVolume;
   }
@@ -9822,7 +9853,7 @@
         localStorage.setItem(BGM_VOLUME_STORAGE_KEY, String(cachedBgmVolume));
       }
       syncBusGains();
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return cachedBgmVolume;
   }
 
@@ -9980,8 +10011,8 @@
     if ((ctx.state === 'suspended' || ctx.state === 'interrupted') && typeof ctx.resume === 'function') {
       try {
         var p = ctx.resume();
-        if (p && typeof p.catch === 'function') p.catch(function () {});
-      } catch (_) {}
+        if (p && typeof p.catch === 'function') p.catch(function (_ddErr) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_ddErr); });
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     return masterBus;
   }
@@ -10103,7 +10134,7 @@
         g.setValueAtTime(g.value, now);
         g.linearRampToValueAtTime(1.0, now + Math.max(0.05, fadeInSec || 1.0));
         return true;
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     try {
       var src = ctx.createBufferSource();
@@ -10137,13 +10168,13 @@
       g.setValueAtTime(Math.max(0.0001, g.value), now);
       g.linearRampToValueAtTime(0.0001, now + dur);
       var _stopFade = function () {
-        try { entry.source.stop(); } catch (_) {}
-        try { entry.source.disconnect(); } catch (_) {}
-        try { entry.gain.disconnect(); } catch (_) {}
+        try { entry.source.stop(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+        try { entry.source.disconnect(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+        try { entry.gain.disconnect(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       };
       if (typeof setTimeout === 'function') setTimeout(_stopFade, Math.ceil((dur + 0.12) * 1000));
       else _stopFade();
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function setBgmMode(mode, crossfadeSec) {
@@ -10201,7 +10232,7 @@
         send.gain.setValueAtTime(Math.min(0.45, Math.max(0, wetAmt)), ctx.currentTime);
         node.connect(send);
         send.connect(wetBus);
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
   }
 
@@ -10278,7 +10309,7 @@
           ws.gain.setValueAtTime(Math.min(0.42, _activeWet), now);
           g.connect(ws);
           ws.connect(wetBus);
-        } catch (_) {}
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       }
       src.start(now);
       src.stop(now + dur);
@@ -10956,12 +10987,12 @@
 
       var _pauseBgAudio = function () {
         if (ctx && ctx.state === 'running' && typeof ctx.suspend === 'function') {
-          try { ctx.suspend().catch(function () {}); } catch (_) {}
+          try { ctx.suspend().catch(function (_ddErr) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_ddErr); }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
       };
       var _resumeBgAudio = function () {
         if (!document.hidden && !isMuted() && ctx && (ctx.state === 'suspended' || ctx.state === 'interrupted') && typeof ctx.resume === 'function') {
-          try { ctx.resume().catch(function () {}); } catch (_) {}
+          try { ctx.resume().catch(function (_ddErr) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_ddErr); }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
       };
       document.addEventListener('visibilitychange', function () {
@@ -10985,6 +11016,12 @@
 
       // Sync quick-mute buttons on startup and language toggle
       syncQuickMuteButtons();
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('dd:lang-changed', syncQuickMuteButtons);
+      }
+      if (global.DDEvents && typeof global.DDEvents.on === 'function') {
+        global.DDEvents.on('sanctuary:lang_change', syncQuickMuteButtons);
+      }
       document.addEventListener('keydown', function (ev) {
         if (!ev || ev.isComposing || ev.ctrlKey || ev.metaKey || ev.altKey) return;
         if (ev.key !== 'm' && ev.key !== 'M') return;
@@ -11086,8 +11123,8 @@
         global.DDEvents.on('combat:support', function (ev) { playSfx(ev && ev.isBuff ? 'shield_block' : 'heal'); });
         global.DDEvents.on('combat:resolve', function (ev) { playSfx(ev && ev.isVirtue ? 'virtue_chime' : 'affliction_toll'); });
         global.DDEvents.on('combat:victory', function () { setBgmMode('explore', 1.5); playSfx('victory'); });
-        global.DDEvents.on('combat:walk', function () { setBgmMode('explore', 1.5); });
-        global.DDEvents.on('explore:curio_inspect', function () { setBgmMode('explore', 1.5); });
+        global.DDEvents.on('combat:walk', function () { setBgmMode('explore', 1.5); playSfx('corridor_step', { gainScale: 0.45 }); });
+        global.DDEvents.on('explore:curio_inspect', function () { setBgmMode('explore', 1.5); playSfx('curio_inspect', { gainScale: 0.68 }); });
         global.DDEvents.on('combat:boss_telegraph_broken', function () { playSfx('rx_triple', { gainScale: 1.05 }); });
         global.DDEvents.on('combat:unit_displaced', function () { playSfx('dodge'); });
         global.DDEvents.on('combat:virtue_rally', function () { playSfx('virtue_chime'); });
@@ -11106,7 +11143,7 @@
           if (cue) playSfx(cue);
         });
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   var HERO_SIG_AUDIO_CUES = Object.freeze({
@@ -11228,19 +11265,19 @@
   if (global) { global.DDAudioSfx = api; global.DDAudioSFX = api; }
   if (global && global.DDEvents && typeof global.DDEvents.on === 'function') {
     global.DDEvents.on('audio:set_volume', function (ev) {
-      try { api.setVolume(ev && ev.volume); } catch (_e) {}
+      try { api.setVolume(ev && ev.volume); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     });
     global.DDEvents.on('audio:unlock', function () {
       try {
         if (!api.isGestureUnlocked()) api.unlockAudio();
-      } catch (_e) {}
+      } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     });
     global.DDEvents.on('combat:sig_mechanic', function (ev) {
       try {
         if (!ev || !ev.heroId) return;
         var cue = selectHeroSignatureAudioCue(ev.heroId, ev.kind);
         if (cue && cue.ok) playSfx(cue.cueKey, { gainScale: (ev.kind && Object.prototype.hasOwnProperty.call(SIG_BURST_KINDS, ev.kind)) ? 0.92 : 0.72, pitchMul: cue.pitchMul });
-      } catch (_e) {}
+      } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     });
     global.DDEvents.on('audio:status', function (ev) {
       try {
@@ -11264,6 +11301,8 @@
     else init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_dd_rig_engine.js === */
 /* Overload Chibi-Dungeon — Authentic Darkest Dungeon Key-Pose Swap & Spotlight Clash Engine
  * External zero-line mount for index.html (0 net lines added, 0 backdrop-filter, dd_chibi_svg.js <= 200).
@@ -11295,51 +11334,51 @@
     pose_minimax_conch_cast:      '../assets/dd_heroes/rig_parts/pose_minimax_conch_cast.webp',
     pose_claude_flame_clash:      '../assets/dd_heroes/rig_parts/pose_claude_flame_clash.webp',
     pose_gemini_cat_clash:        '../assets/dd_heroes/rig_parts/pose_gemini_cat_clash.webp',
-    pose_qwen_summon_clash:       '../assets/dd_heroes/rig_parts/pose_qwen_summon_clash.webp',
-    pose_grok_vamp_clash:         '../assets/dd_heroes/rig_parts/pose_grok_vamp_clash.webp',
+    pose_qwen_summon_clash:       '../assets/dd_heroes/4k/qwen_summon.webp',
+    pose_grok_vamp_clash:         '../assets/dd_heroes/4k/grok_vamp.webp',
     pose_mistral_baguette_clash:  '../assets/dd_heroes/rig_parts/pose_mistral_baguette_clash.webp',
-    pose_llama_alpaca_clash:      '../assets/dd_heroes/rig_parts/pose_llama_alpaca_clash.webp',
+    pose_llama_alpaca_clash:      '../assets/dd_heroes/4k/llama_alpaca.webp',
     pose_kimi_moon_clash:         '../assets/dd_heroes/rig_parts/pose_kimi_moon_clash.webp',
     pose_mimo_jester_clash:       '../assets/dd_heroes/rig_parts/pose_mimo_jester_clash.webp',
     // Phase M1-1: Starter-4 2-frame Darkest Dungeon side-profile march sprites
-    pose_gpt_dragon_walk_a:       '../assets/dd_heroes/rig_parts/pose_gpt_dragon_walk_a.webp',
-    pose_gpt_dragon_walk_b:       '../assets/dd_heroes/rig_parts/pose_gpt_dragon_walk_b.webp',
-    pose_mistral_baguette_walk_a: '../assets/dd_heroes/rig_parts/pose_mistral_baguette_walk_a.webp',
-    pose_mistral_baguette_walk_b: '../assets/dd_heroes/rig_parts/pose_mistral_baguette_walk_b.webp',
-    pose_minimax_conch_walk_a:    '../assets/dd_heroes/rig_parts/pose_minimax_conch_walk_a.webp',
-    pose_minimax_conch_walk_b:    '../assets/dd_heroes/rig_parts/pose_minimax_conch_walk_b.webp',
+    pose_gpt_dragon_walk_a:       '../assets/dd_heroes/4k/gpt_dragon.webp',
+    pose_gpt_dragon_walk_b:       '../assets/dd_heroes/4k/gpt_dragon.webp',
+    pose_mistral_baguette_walk_a: '../assets/dd_heroes/4k/mistral_baguette.webp',
+    pose_mistral_baguette_walk_b: '../assets/dd_heroes/4k/mistral_baguette.webp',
+    pose_minimax_conch_walk_a:    '../assets/dd_heroes/4k/minimax_conch.webp',
+    pose_minimax_conch_walk_b:    '../assets/dd_heroes/4k/minimax_conch.webp',
     // Phase M1-2: 4 additional heroes 2-frame Darkest Dungeon side-profile march sprites
     pose_claude_flame_walk_a:     '../assets/dd_heroes/4k/claude_flame.webp',
     pose_claude_flame_walk_b:     '../assets/dd_heroes/4k/claude_flame.webp',
-    pose_gemini_cat_walk_a:       '../assets/dd_heroes/rig_parts/pose_gemini_cat_walk_a.webp',
-    pose_gemini_cat_walk_b:       '../assets/dd_heroes/rig_parts/pose_gemini_cat_walk_b.webp',
-    pose_ds_whale_walk_a:         '../assets/dd_heroes/rig_parts/pose_ds_whale_walk_a.webp',
-    pose_ds_whale_walk_b:         '../assets/dd_heroes/rig_parts/pose_ds_whale_walk_b.webp',
-    pose_glm_fox_walk_a:          '../assets/dd_heroes/rig_parts/pose_glm_fox_walk_a.webp',
-    pose_glm_fox_walk_b:          '../assets/dd_heroes/rig_parts/pose_glm_fox_walk_b.webp',
+    pose_gemini_cat_walk_a:       '../assets/dd_heroes/4k/gemini_cat.webp',
+    pose_gemini_cat_walk_b:       '../assets/dd_heroes/4k/gemini_cat.webp',
+    pose_ds_whale_walk_a:         '../assets/dd_heroes/4k/ds_whale.webp',
+    pose_ds_whale_walk_b:         '../assets/dd_heroes/4k/ds_whale.webp',
+    pose_glm_fox_walk_a:          '../assets/dd_heroes/4k/glm_fox.webp',
+    pose_glm_fox_walk_b:          '../assets/dd_heroes/4k/glm_fox.webp',
     // Phase M1-3: 4 additional heroes 2-frame Darkest Dungeon side-profile march sprites (12/15)
-    pose_qwen_summon_walk_a:      '../assets/dd_heroes/rig_parts/pose_qwen_summon_walk_a.webp',
-    pose_qwen_summon_walk_b:      '../assets/dd_heroes/rig_parts/pose_qwen_summon_walk_b.webp',
-    pose_grok_vamp_walk_a:        '../assets/dd_heroes/rig_parts/pose_grok_vamp_walk_a.webp',
-    pose_grok_vamp_walk_b:        '../assets/dd_heroes/rig_parts/pose_grok_vamp_walk_b.webp',
-    pose_llama_alpaca_walk_a:     '../assets/dd_heroes/rig_parts/pose_llama_alpaca_walk_a.webp',
-    pose_llama_alpaca_walk_b:     '../assets/dd_heroes/rig_parts/pose_llama_alpaca_walk_b.webp',
-    pose_kimi_moon_walk_a:        '../assets/dd_heroes/rig_parts/pose_kimi_moon_walk_a.webp',
-    pose_kimi_moon_walk_b:        '../assets/dd_heroes/rig_parts/pose_kimi_moon_walk_b.webp',
-    pose_mimo_jester_walk_a:      '../assets/dd_heroes/rig_parts/pose_mimo_jester_walk_a.webp',
-    pose_mimo_jester_walk_b:      '../assets/dd_heroes/rig_parts/pose_mimo_jester_walk_b.webp',
+    pose_qwen_summon_walk_a:      '../assets/dd_heroes/4k/qwen_summon.webp',
+    pose_qwen_summon_walk_b:      '../assets/dd_heroes/4k/qwen_summon.webp',
+    pose_grok_vamp_walk_a:        '../assets/dd_heroes/4k/grok_vamp.webp',
+    pose_grok_vamp_walk_b:        '../assets/dd_heroes/4k/grok_vamp.webp',
+    pose_llama_alpaca_walk_a:     '../assets/dd_heroes/4k/llama_alpaca.webp',
+    pose_llama_alpaca_walk_b:     '../assets/dd_heroes/4k/llama_alpaca.webp',
+    pose_kimi_moon_walk_a:        '../assets/dd_heroes/4k/kimi_moon.webp',
+    pose_kimi_moon_walk_b:        '../assets/dd_heroes/4k/kimi_moon.webp',
+    pose_mimo_jester_walk_a:      '../assets/dd_heroes/4k/mimo_jester.webp',
+    pose_mimo_jester_walk_b:      '../assets/dd_heroes/4k/mimo_jester.webp',
     pose_gpt_dragon_hurt:         '../assets/dd_heroes/rig_parts/pose_gpt_dragon_hurt.webp',
     pose_mistral_baguette_hurt:   '../assets/dd_heroes/4k/mistral_baguette.webp',
-    pose_minimax_conch_hurt:      '../assets/dd_heroes/rig_parts/pose_minimax_conch_hurt.webp',
+    pose_minimax_conch_hurt:      '../assets/dd_heroes/4k/minimax_conch.webp',
     pose_claude_flame_hurt:       '../assets/dd_heroes/4k/claude_flame.webp',
     pose_gemini_cat_hurt:         '../assets/dd_heroes/4k/gemini_cat.webp',
-    pose_ds_whale_hurt:           '../assets/dd_heroes/rig_parts/pose_ds_whale_hurt.webp',
-    pose_glm_fox_hurt:            '../assets/dd_heroes/rig_parts/pose_glm_fox_hurt.webp',
-    pose_qwen_summon_hurt:        '../assets/dd_heroes/rig_parts/pose_qwen_summon_hurt.webp',
-    pose_grok_vamp_hurt:          '../assets/dd_heroes/rig_parts/pose_grok_vamp_hurt.webp',
-    pose_llama_alpaca_hurt:       '../assets/dd_heroes/rig_parts/pose_llama_alpaca_hurt.webp',
-    pose_kimi_moon_hurt:          '../assets/dd_heroes/rig_parts/pose_kimi_moon_hurt.webp',
-    pose_mimo_jester_hurt:        '../assets/dd_heroes/rig_parts/pose_mimo_jester_hurt.webp',
+    pose_ds_whale_hurt:           '../assets/dd_heroes/4k/ds_whale.webp',
+    pose_glm_fox_hurt:            '../assets/dd_heroes/4k/glm_fox.webp',
+    pose_qwen_summon_hurt:        '../assets/dd_heroes/4k/qwen_summon.webp',
+    pose_grok_vamp_hurt:          '../assets/dd_heroes/4k/grok_vamp.webp',
+    pose_llama_alpaca_hurt:       '../assets/dd_heroes/4k/llama_alpaca.webp',
+    pose_kimi_moon_hurt:          '../assets/dd_heroes/4k/kimi_moon.webp',
+    pose_mimo_jester_hurt:        '../assets/dd_heroes/4k/mimo_jester.webp',
     pose_gpt_dragon_charge:       '../assets/dd_heroes/rig_parts/pose_gpt_dragon_charge.webp',
     pose_claude_flame_charge:     '../assets/dd_heroes/rig_parts/pose_claude_flame_charge.webp',
     pose_gemini_cat_charge:       '../assets/dd_heroes/rig_parts/pose_gemini_cat_charge.webp',
@@ -11355,24 +11394,8 @@
     pose_melee_knight_attack:     '../assets/dd_heroes/rig_parts/pose_melee_knight_attack.webp',
     pose_caster_robe_cast:        '../assets/dd_heroes/rig_parts/pose_caster_robe_cast.webp',
     pose_agile_striker_attack:    '../assets/dd_heroes/rig_parts/pose_agile_striker_attack.webp',
-    pose_hero_hurt_guard:         '../assets/dd_heroes/rig_parts/pose_hero_hurt_guard.webp',
     pose_caster_hurt_brace:       '../assets/dd_heroes/rig_parts/pose_caster_hurt_brace.webp',
     pose_striker_hurt_evade:      '../assets/dd_heroes/rig_parts/pose_striker_hurt_evade.webp',
-    pose_hero_dodge_evade:        '../assets/dd_heroes/rig_parts/pose_hero_dodge_evade.webp',
-    pose_hero_deaths_door_kneel:  '../assets/dd_heroes/rig_parts/pose_hero_deaths_door_kneel.webp',
-    pose_hero_afflicted_panic:    '../assets/dd_heroes/rig_parts/pose_hero_afflicted_panic.webp',
-    pose_hero_virtue_rally:       '../assets/dd_heroes/rig_parts/pose_hero_virtue_rally.webp',
-    pose_hero_cast_heal:          '../assets/dd_heroes/rig_parts/pose_hero_cast_heal.webp',
-    pose_hero_rally_buff:         '../assets/dd_heroes/rig_parts/pose_hero_rally_buff.webp',
-    // Standard monster archetype key-poses (W4-1: 400/400 standard mobs)
-    pose_mob_humanoid_attack:     '../assets/dd_monsters/rig_parts/pose_mob_humanoid_attack.webp',
-    pose_mob_beast_pounce:        '../assets/dd_monsters/rig_parts/pose_mob_beast_pounce.webp',
-    pose_mob_eldritch_cast:       '../assets/dd_monsters/rig_parts/pose_mob_eldritch_cast.webp',
-    pose_mob_hurt_stagger:        '../assets/dd_monsters/rig_parts/pose_mob_hurt_stagger.webp',
-    pose_mob_beast_hurt:          '../assets/dd_monsters/rig_parts/pose_mob_beast_hurt.webp',
-    pose_mob_eldritch_hurt:       '../assets/dd_monsters/rig_parts/pose_mob_eldritch_hurt.webp',
-    pose_boss_colossus_hurt:      '../assets/dd_monsters/rig_parts/pose_boss_colossus_hurt.webp',
-    pose_mob_telegraph_charge:    '../assets/dd_monsters/rig_parts/pose_mob_telegraph_charge.webp',
     // 7-Region Champion Boss bespoke key-poses (Phase 3: 100/100 Bosses)
     pose_boss_rlyeh_abyss:        '../assets/dd_monsters/rig_parts/pose_boss_rlyeh_abyss.webp',
     pose_boss_northern_frost:     '../assets/dd_monsters/rig_parts/pose_boss_northern_frost.webp',
@@ -11482,8 +11505,8 @@
       en: 'Humanoid Foe Key-Pose',
       clashZoom: 1.22,
       holdMs: 500,
-      defaultPose: RIG_ASSETS.pose_mob_humanoid_attack,
-      hurtPose:    RIG_ASSETS.pose_mob_hurt_stagger
+      defaultPose: null,
+      hurtPose:    null
     },
     beast_quadruped: {
       id: 'beast_quadruped',
@@ -11491,8 +11514,8 @@
       en: 'Quadruped Beast Key-Pose',
       clashZoom: 1.24,
       holdMs: 490,
-      defaultPose: RIG_ASSETS.pose_mob_beast_pounce,
-      hurtPose:    RIG_ASSETS.pose_mob_beast_hurt
+      defaultPose: null,
+      hurtPose:    null
     },
     eldritch_float: {
       id: 'eldritch_float',
@@ -11500,8 +11523,8 @@
       en: 'Eldritch Floating Key-Pose',
       clashZoom: 1.23,
       holdMs: 540,
-      defaultPose: RIG_ASSETS.pose_mob_eldritch_cast,
-      hurtPose:    RIG_ASSETS.pose_mob_eldritch_hurt
+      defaultPose: null,
+      hurtPose:    null
     },
     boss_colossus: {
       id: 'boss_colossus',
@@ -11510,7 +11533,7 @@
       clashZoom: 1.28,
       holdMs: 580,
       defaultPose: RIG_ASSETS.pose_boss_rlyeh_abyss,
-      hurtPose:    RIG_ASSETS.pose_boss_colossus_hurt
+      hurtPose:    null
     }
   });
 
@@ -11591,7 +11614,7 @@
       bespoke: bossProf ? bossProf.bespoke : null,
       clashTint: bossProf ? bossProf.clashTint : '#ef4444',
       poseAsset: bossProf ? bossProf.poseAsset : arch.defaultPose,
-      hurtPoseAsset: arch.hurtPose || RIG_ASSETS.pose_mob_hurt_stagger,
+      hurtPoseAsset: arch.hurtPose || null,
       impactAsset: (archId === 'boss_colossus') ? RIG_ASSETS.comic_boss_smash : ((archId === 'eldritch_float') ? RIG_ASSETS.comic_spell_burst : (bossProf ? bossProf.impactAsset : RIG_ASSETS.comic_slash)),
       clashZoom: arch.clashZoom,
       holdMs: arch.holdMs
@@ -11687,13 +11710,14 @@
       '\n.walking-fwd .dd-unit.dd-has-walk-pose .dd-rig-walk-b,.walking-back .dd-unit.dd-has-walk-pose .dd-rig-walk-b,' +
       '.dd-unit.dd-has-walk-pose.act-move-fwd .dd-rig-walk-b,.dd-unit.dd-has-walk-pose.act-move-back .dd-rig-walk-b{animation:ddWalkFrameB 0.52s steps(1,end) infinite;}' +
       '\n@keyframes ddWalkFrameA{0%,49.9%{opacity:1;}50%,100%{opacity:0;}}' +
-      '\n@keyframes ddWalkFrameB{0%,49.9%{opacity:0;}50%,100%{opacity:1;}}' +'\n.dd-rig-walk-layer.dd-walk-4k-bob .dd-rig-walk-a{transform:translateY(6.5%) rotate(-2deg) scale(0.99,1.015);}' +'\n.dd-rig-walk-layer.dd-walk-4k-bob .dd-rig-walk-b{transform:translateY(2.5%) rotate(2.4deg) scale(1.015,0.985);}' +'\n.dd-rig-keypose-overlay.dd-keypose-4k-kinetic{filter:drop-shadow(0 0 10px var(--hero-glow,rgba(251,191,36,0.75))) contrast(1.08) brightness(1.06);}';
+      '\n@keyframes ddWalkFrameB{0%,49.9%{opacity:0;}50%,100%{opacity:1;}}' +'\n.dd-rig-walk-layer.dd-walk-4k-bob .dd-rig-walk-a{transform:translateY(6.5%) rotate(-2deg) scale(0.99,1.015);}' +'\n.dd-rig-walk-layer.dd-walk-4k-bob .dd-rig-walk-b{transform:translateY(2.5%) rotate(2.4deg) scale(1.015,0.985);}' +'\n.dd-rig-keypose-overlay.dd-keypose-4k-kinetic{filter:drop-shadow(0 0 10px var(--hero-glow,rgba(251,191,36,0.75))) contrast(1.08) brightness(1.06);}'+'\n@keyframes ddUnifiedWalkHop{0%,100%{transform:translate3d(0,6.5%,0) rotate(-2.4deg) scale(0.985,1.02);}25%{transform:translate3d(0,1.5%,0) rotate(0deg) scale(1.01,0.99);}50%{transform:translate3d(0,6.5%,0) rotate(2.4deg) scale(0.985,1.02);}75%{transform:translate3d(0,1.5%,0) rotate(0deg) scale(1.01,0.99);}}'+'\n.walking-fwd .dd-unit.dd-has-walk-pose .dd-rig-walk-layer.dd-walk-4k-bob .dd-rig-walk-a,.walking-back .dd-unit.dd-has-walk-pose .dd-rig-walk-layer.dd-walk-4k-bob .dd-rig-walk-a{opacity:1!important;animation:ddUnifiedWalkHop 0.48s ease-in-out infinite!important;}'+'\n.walking-fwd .dd-unit.dd-has-walk-pose .dd-rig-walk-layer.dd-walk-4k-bob .dd-rig-walk-b,.walking-back .dd-unit.dd-has-walk-pose .dd-rig-walk-layer.dd-walk-4k-bob .dd-rig-walk-b{opacity:0!important;animation:none!important;}'+'\n.walking-fwd .dd-unit.hero-unit:nth-child(2n) .dd-walk-4k-bob .dd-rig-walk-a,.walking-back .dd-unit.hero-unit:nth-child(2n) .dd-walk-4k-bob .dd-rig-walk-a{animation-delay:-0.24s!important;}'+'\n.walking-fwd .dd-unit.hero-unit:nth-child(3n) .dd-walk-4k-bob .dd-rig-walk-a,.walking-back .dd-unit.hero-unit:nth-child(3n) .dd-walk-4k-bob .dd-rig-walk-a{animation-delay:-0.12s!important;}'+'\n.walking-fwd .dd-unit.dd-has-walk-pose .dd-walk-4k-bob::after,.walking-back .dd-unit.dd-has-walk-pose .dd-walk-4k-bob::after{content:"";position:absolute;left:50%;bottom:2px;width:28px;height:6px;margin-left:-14px;border-radius:50%;background:radial-gradient(ellipse,rgba(226,232,240,0.52) 0%,rgba(148,163,184,0) 75%);pointer-events:none;animation:ddWalkDustPulse 0.48s ease-in-out infinite;}'+'\n@keyframes ddWalkDustPulse{0%,100%{transform:scaleX(0.65);opacity:0.25;}50%{transform:scaleX(1.35);opacity:0.7;}}'+'\n@keyframes ddHeroHurtSnap{0%{transform:translate3d(0,0,0) scale(1);}18%{transform:translate3d(-12px,2px,0) rotate(-7deg) scale(0.95,1.04);filter:brightness(2.0) contrast(1.25) drop-shadow(0 0 8px rgba(248,113,113,0.85));}50%{transform:translate3d(-6px,1px,0) rotate(-3deg) scale(0.98,1.02);filter:brightness(1.25);}100%{transform:translate3d(0,0,0) scale(1);filter:none;}}'+'\n.dd-unit.hero-unit.dd-hero-hurt-snap .unit-sprite-wrap{animation:ddHeroHurtSnap calc(0.36s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards!important;}'+'\n@keyframes ddSupportHealPop{0%{transform:translate3d(0,0,0) scale(1);}28%{transform:translate3d(0,-10px,0) scale(1.06);filter:brightness(1.32) drop-shadow(0 0 14px rgba(52,211,153,0.95)) drop-shadow(0 -12px 18px rgba(16,185,129,0.55));}100%{transform:translate3d(0,0,0) scale(1);filter:none;}}'+'\n@keyframes ddSupportBuffPop{0%{transform:translate3d(0,0,0) scale(1);}28%{transform:translate3d(0,-10px,0) scale(1.06);filter:brightness(1.35) drop-shadow(0 0 14px rgba(251,191,36,0.95)) drop-shadow(0 -12px 18px rgba(245,158,11,0.55));}100%{transform:translate3d(0,0,0) scale(1);filter:none;}}'+'\n.dd-unit.dd-support-heal-pop .unit-sprite-wrap{animation:ddSupportHealPop calc(0.48s / var(--anim-speed,1)) ease-out forwards!important;}'+'\n.dd-unit.dd-support-buff-pop .unit-sprite-wrap{animation:ddSupportBuffPop calc(0.48s / var(--anim-speed,1)) ease-out forwards!important;}'+'\n@keyframes ddDeathsDoorKneel{0%{transform:translate3d(0,0,0) scale(1);}22%{transform:translate3d(0,7px,0) rotate(-7deg) scale(1.04,0.85);filter:saturate(0.42) brightness(0.86) drop-shadow(0 0 12px rgba(220,38,38,0.95));}76%{transform:translate3d(0,6px,0) rotate(-5deg) scale(1.03,0.88);filter:saturate(0.55) brightness(0.9) drop-shadow(0 0 8px rgba(185,28,28,0.8));}100%{transform:translate3d(0,0,0) scale(1);filter:none;}}'+'\n.dd-unit.dd-deaths-door-kneel .unit-sprite-wrap{animation:ddDeathsDoorKneel calc(0.86s / var(--anim-speed,1)) ease-out forwards!important;}'+'\n@keyframes ddResolveVirtuePop{0%{transform:translate3d(0,0,0) scale(1);}26%{transform:translate3d(0,-12px,0) scale(1.12);filter:brightness(1.45) drop-shadow(0 0 18px rgba(251,191,36,0.98));}80%{transform:translate3d(0,-8px,0) scale(1.08);filter:brightness(1.25) drop-shadow(0 0 12px rgba(251,191,36,0.8));}100%{transform:translate3d(0,0,0) scale(1);filter:none;}}'+'\n@keyframes ddResolveAfflictPop{0%{transform:translate3d(0,0,0);}18%{transform:translate3d(-6px,2px,0) rotate(-5deg);filter:saturate(0.55) drop-shadow(0 0 14px rgba(126,34,206,0.95));}36%{transform:translate3d(6px,2px,0) rotate(5deg);}54%{transform:translate3d(-4px,1px,0) rotate(-3deg);}72%{transform:translate3d(4px,1px,0) rotate(3deg);}100%{transform:translate3d(0,0,0);filter:none;}}'+'\n.dd-unit.dd-resolve-virtue-pop .unit-sprite-wrap{animation:ddResolveVirtuePop calc(0.88s / var(--anim-speed,1)) ease-out forwards!important;}'+'\n.dd-unit.dd-resolve-afflict-pop .unit-sprite-wrap{animation:ddResolveAfflictPop calc(0.88s / var(--anim-speed,1)) ease-out forwards!important;}'+'\n@keyframes ddMobTelegraphPulse{0%{transform:scale(1);}25%{transform:translateX(-4px) scale(1.08,0.95);filter:brightness(1.38) drop-shadow(0 0 12px rgba(239,68,68,0.9));}50%{transform:translateX(4px) scale(1.04,0.98);}75%{transform:translateX(-3px) scale(1.07,0.96);filter:brightness(1.3) drop-shadow(0 0 10px rgba(245,158,11,0.85));}100%{transform:scale(1);filter:none;}}'+'\n.dd-unit.dd-mob-telegraph-pulse .unit-sprite-wrap{animation:ddMobTelegraphPulse calc(0.58s / var(--anim-speed,1)) ease-in-out forwards!important;}';
     document.head.appendChild(style);
   }
 
   var _spotlightWatchdog = null;
   var _activeKeyPoseCleanups = [];
   var _resolveCrownTimer = null;
+  var _resolvePopTimer = null;
 
   function getAnimSpeed() {
     if (!hasDoc || typeof getComputedStyle !== 'function') return 1;
@@ -11971,7 +11995,14 @@
     var spd = getAnimSpeed();
     _spotlightWatchdog = setTimeout(function () { _spotlightWatchdog = null; clearClashSpotlight(true); }, Math.max(380, Math.round(1150 / spd)));
 
-    spawnKeyPoseOverlay(unitEl, isVirtue ? RIG_ASSETS.pose_hero_virtue_rally : RIG_ASSETS.pose_hero_afflicted_panic);
+    if (unitEl.classList) {
+      var _rCls = isVirtue ? 'dd-resolve-virtue-pop' : 'dd-resolve-afflict-pop';
+      unitEl.classList.remove('dd-resolve-virtue-pop', 'dd-resolve-afflict-pop');
+      void unitEl.offsetWidth;
+      unitEl.classList.add(_rCls);
+      if (_resolvePopTimer) { clearTimeout(_resolvePopTimer); _resolvePopTimer = null; }
+      _resolvePopTimer = setTimeout(function () { _resolvePopTimer = null; try { if (unitEl && unitEl.classList) unitEl.classList.remove(_rCls); } catch (_) {} }, Math.max(260, Math.round(920 / spd)));
+    }
     var crown = document.createElement('img');
     crown.className = 'dd-rig-resolve-crown';
     crown.alt = '';
@@ -11982,6 +12013,7 @@
     unitEl.appendChild(crown);
 
     if (_resolveCrownTimer) { clearTimeout(_resolveCrownTimer); _resolveCrownTimer = null; }
+    if (_resolvePopTimer) { clearTimeout(_resolvePopTimer); _resolvePopTimer = null; }
     _resolveCrownTimer = setTimeout(function () {
       _resolveCrownTimer = null;
       try {
@@ -12035,7 +12067,7 @@
 
   function resolveMonsterHurtAsset(monsterId, regionId) {
     var mrig = resolveMonsterRig(monsterId, regionId);
-    return (mrig && mrig.hurtPoseAsset) || RIG_ASSETS.pose_mob_hurt_stagger;
+    return (mrig && mrig.hurtPoseAsset) || null;
   }
 
   function resolveImpactBurstAsset(attackerEl, rig, isBoss, targetEl) {
@@ -12165,10 +12197,16 @@
         var _hidAct = resolveVerifiedHeroId(attackerEl);
         var _chargePose = _own(VERIFIED_CHARGE_POSES, _hidAct);
         var poseUrl = (isHealAct || isBuffAct || isCast) && _chargePose ? _chargePose
-          : (isHealAct ? RIG_ASSETS.pose_hero_cast_heal
-          : (isBuffAct ? RIG_ASSETS.pose_hero_rally_buff
-          : ((isCast && rig.keyPoses.cast) || rig.keyPoses.attack || null)));
+          : ((isHealAct || isBuffAct) ? null
+          : ((isCast && rig.keyPoses.cast) || rig.keyPoses.attack || null));
         if (poseUrl) spawnKeyPoseOverlay(attackerEl, poseUrl);
+        if ((isHealAct || isBuffAct) && attackerEl.classList) {
+          var _sCls = isHealAct ? 'dd-support-heal-pop' : 'dd-support-buff-pop';
+          attackerEl.classList.remove('dd-support-heal-pop', 'dd-support-buff-pop');
+          void attackerEl.offsetWidth;
+          attackerEl.classList.add(_sCls);
+          setTimeout(function () { try { if (attackerEl && attackerEl.classList) attackerEl.classList.remove(_sCls); } catch (_) {} }, Math.max(220, Math.round(520 / getAnimSpeed())));
+        }
         if (_hidAct && global.DDHeroMotionVfxOverhaul && typeof global.DDHeroMotionVfxOverhaul.triggerHeroAttackMotion === 'function') {
           global.DDHeroMotionVfxOverhaul.triggerHeroAttackMotion(attackerEl, _hidAct);
         }
@@ -12245,6 +12283,12 @@
     var hid = resolveVerifiedHeroId(unitEl);
     var hurtAsset = _own(VERIFIED_HURT_POSES, hid);
     if (!hurtAsset) return false;
+    if (unitEl.classList) {
+      unitEl.classList.remove('dd-hero-hurt-snap');
+      void unitEl.offsetWidth;
+      unitEl.classList.add('dd-hero-hurt-snap');
+      setTimeout(function () { try { if (unitEl && unitEl.classList) unitEl.classList.remove('dd-hero-hurt-snap'); } catch (_) {} }, Math.max(180, Math.round((durMs || 380) / getAnimSpeed())));
+    }
     if (unitEl._ddHurtPoseTimer) { clearTimeout(unitEl._ddHurtPoseTimer); unitEl._ddHurtPoseTimer = null; }
     var ov = spawnKeyPoseOverlay(unitEl, hurtAsset);
     if (!ov) return false;
@@ -12262,31 +12306,49 @@
   }
 
   function triggerHeroDodgePose(unitEl) {
-    if (!hasDoc || !unitEl) return null;
-    return spawnKeyPoseOverlay(unitEl, RIG_ASSETS.pose_hero_dodge_evade);
+    if (!hasDoc || !unitEl || !unitEl.classList) return null;
+    unitEl.classList.remove('dd-dodge-evade-pose');
+    void unitEl.offsetWidth;
+    unitEl.classList.add('dd-dodge-evade-pose');
+    setTimeout(function () { try { if (unitEl && unitEl.classList) unitEl.classList.remove('dd-dodge-evade-pose'); } catch (_) {} }, Math.max(200, Math.round(460 / getAnimSpeed())));
+    return unitEl;
   }
 
   function triggerDeathsDoorKneel(unitEl) {
-    if (!hasDoc || !unitEl) return null;
-    return spawnKeyPoseOverlay(unitEl, RIG_ASSETS.pose_hero_deaths_door_kneel);
+    if (!hasDoc || !unitEl || !unitEl.classList) return null;
+    unitEl.classList.remove('dd-deaths-door-kneel');
+    void unitEl.offsetWidth;
+    unitEl.classList.add('dd-deaths-door-kneel');
+    setTimeout(function () { try { if (unitEl && unitEl.classList) unitEl.classList.remove('dd-deaths-door-kneel'); } catch (_) {} }, Math.max(300, Math.round(900 / getAnimSpeed())));
+    return unitEl;
   }
 
   function triggerHeroSupportPose(unitEl, isBuff) {
-    if (!hasDoc || !unitEl) return null;
+    if (!hasDoc || !unitEl || !unitEl.classList) return null;
+    var _supCls = isBuff ? 'dd-support-buff-pop' : 'dd-support-heal-pop';
+    unitEl.classList.remove('dd-support-heal-pop', 'dd-support-buff-pop');
+    void unitEl.offsetWidth;
+    unitEl.classList.add(_supCls);
+    setTimeout(function () { try { if (unitEl && unitEl.classList) unitEl.classList.remove(_supCls); } catch (_) {} }, Math.max(220, Math.round(520 / getAnimSpeed())));
     var hid = resolveVerifiedHeroId(unitEl);
     var _supCharge = _own(VERIFIED_CHARGE_POSES, hid);
     if (_supCharge) return spawnKeyPoseOverlay(unitEl, _supCharge);
-    return spawnKeyPoseOverlay(unitEl, isBuff ? RIG_ASSETS.pose_hero_rally_buff : RIG_ASSETS.pose_hero_cast_heal);
+    return unitEl;
   }
 
   function triggerMobTelegraphCharge(unitEl) {
-    if (!hasDoc || !unitEl) return null;
-    return spawnKeyPoseOverlay(unitEl, RIG_ASSETS.pose_mob_telegraph_charge);
+    if (!hasDoc || !unitEl || !unitEl.classList) return null;
+    unitEl.classList.remove('dd-mob-telegraph-pulse');
+    void unitEl.offsetWidth;
+    unitEl.classList.add('dd-mob-telegraph-pulse');
+    setTimeout(function () { try { if (unitEl && unitEl.classList) unitEl.classList.remove('dd-mob-telegraph-pulse'); } catch (_) {} }, Math.max(240, Math.round(620 / getAnimSpeed())));
+    return unitEl;
   }
 
   function clearClashSpotlight(forceFull) {
     if (_spotlightWatchdog) { clearTimeout(_spotlightWatchdog); _spotlightWatchdog = null; }
     if (_resolveCrownTimer) { clearTimeout(_resolveCrownTimer); _resolveCrownTimer = null; }
+    if (_resolvePopTimer) { clearTimeout(_resolvePopTimer); _resolvePopTimer = null; }
     if (forceFull && _activeKeyPoseCleanups.length) {
       while (_activeKeyPoseCleanups.length) {
         var _kc = _activeKeyPoseCleanups.pop();
@@ -12406,7 +12468,12 @@
         }
       });
       if (hasWindow && typeof window.addEventListener === 'function') {
-        var _onRigTeardown = function () { clearClashSpotlight(true); };
+        var _onRigTeardown = function () {
+          if (_resolvePopTimer) { clearTimeout(_resolvePopTimer); _resolvePopTimer = null; }
+          if (_resolveCrownTimer) { clearTimeout(_resolveCrownTimer); _resolveCrownTimer = null; }
+          try { if (hasDoc && document.querySelectorAll) { document.querySelectorAll(".dd-rig-resolve-crown").forEach(function (n) { if (n && n.remove) n.remove(); }); } } catch (_) {}
+          clearClashSpotlight(true);
+        };
         window.addEventListener('beforeunload', _onRigTeardown);
         window.addEventListener('pagehide', _onRigTeardown);
       }
@@ -12502,6 +12569,8 @@
     else init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_onboarding_and_longpress.js === */
 /* Overload Chibi-Dungeon — M5_R37
  * 1) New-save first-screen progressive disclosure (64 -> <=12 visible buttons)
@@ -12536,7 +12605,7 @@
       if (document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
       var btn = document.getElementById('btnLangHamlet');
       if (btn && /(中文|中\s*$)/.test((btn.textContent || '').trim())) return true;
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -12813,7 +12882,7 @@
   function isFreshOnboarding() {
     try {
       if (localStorage.getItem(EXPAND_KEY) === '1') return false;
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     try {
       var api = window.__DD_M5_R37_API__;
       var g = api && typeof api.getGameState === 'function' ? api.getGameState() : null;
@@ -12823,7 +12892,7 @@
         if (g.clearedRegions && Object.keys(g.clearedRegions).length > 0) return false;
         if (g.stats && ((g.stats.battlesWon || 0) > 0 || (g.stats.runsCompleted || 0) > 0)) return false;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return true;
   }
 
@@ -12831,15 +12900,14 @@
     var sec = document.getElementById('secStagecoach');
     if (!sec) return;
     var card = document.getElementById('ddQuickStartCard');
+    var en = isEn();
     if (!card) {
       card = document.createElement('div');
       card.id = 'ddQuickStartCard';
       card.setAttribute('role', 'region');
-      card.setAttribute('aria-label', '新手快速出征');
       sec.insertBefore(card, sec.firstChild);
     }
-
-    var en = isEn();
+    card.setAttribute('aria-label', en ? 'Quick start first battle' : '新手快速出征');
     var heroes = [];
     try {
       var api = window.__DD_M5_R37_API__;
@@ -12849,7 +12917,7 @@
           return g.roster.find(function (h) { return h.uid === uid; });
         }).filter(Boolean);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
 
     var squadHtml = heroes.slice(0, 4).map(function (h) {
       var def = (window.DD_HERO_BY_ID && window.DD_HERO_BY_ID[h.id]) || (window.DDHeroesDB && window.DDHeroesDB.DD_HERO_BY_ID && window.DDHeroesDB.DD_HERO_BY_ID[h.id]) || {};
@@ -12910,7 +12978,7 @@
 
   function expandHamlet(persistFlag) {
     if (persistFlag !== false) {
-      try { localStorage.setItem(EXPAND_KEY, '1'); } catch (_) {}
+      try { localStorage.setItem(EXPAND_KEY, '1'); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     document.body.classList.remove('dd-m5r37-onboarding');
     return true;
@@ -12919,7 +12987,7 @@
   function triggerQuickFirstBattle() {
     var api = window.__DD_M5_R37_API__;
     if (api && typeof api.launchQuickFirstBattle === 'function') {
-      try { localStorage.setItem(EXPAND_KEY, '1'); } catch (_) {}
+      try { localStorage.setItem(EXPAND_KEY, '1'); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       document.body.classList.remove('dd-m5r37-onboarding');
       return api.launchQuickFirstBattle();
     }
@@ -13132,7 +13200,7 @@
       if (unit.tempShield > 0) chips.push((en ? 'Shield ' : '护盾 ') + Math.round(unit.tempShield));
       if (!isEnemy && unit.stress != null) chips.push((en ? 'Stress ' : '压力 ') + Math.round(unit.stress) + '/200');
       if (unit.spd != null) chips.push('SPD ' + unit.spd);
-      if (unit.prot) chips.push((en ? 'PROT ' : '护甲 ') + Math.round(unit.prot * 100) + '%');
+      if (unit.prot) chips.push((en ? 'PROT ' : '护甲 ') + Math.round(unit.prot > 1 ? unit.prot : unit.prot * 100) + '%');
       if (unit.isBoss) chips.push(en ? '👑 BOSS' : '👑 关底 Boss');
 
       var stList = [];
@@ -13157,13 +13225,13 @@
           try {
             var bInfo = window.DD_BOSS_AI_MECHS.describeBossForUi(unit);
             if (bInfo && (bInfo.telegraphZh || bInfo.summaryZh)) extraLines.push(bInfo.telegraphZh || bInfo.summaryZh);
-          } catch (_) {}
+          } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
         if (window.DD_M5_R13_APEX_BOSS && typeof window.DD_M5_R13_APEX_BOSS.getApexSummaryZh === 'function') {
           try {
             var apex = window.DD_M5_R13_APEX_BOSS.getApexSummaryZh(unit.id);
             if (apex) extraLines.push('👑 ' + apex);
-          } catch (_) {}
+          } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
       }
     } else {
@@ -13203,7 +13271,7 @@
     var extra = '';
     var setId = el.getAttribute('data-set-id') || '';
     if (setId && window.DD_SET_MECHS && typeof window.DD_SET_MECHS.describeSetZh === 'function') {
-      try { extra = window.DD_SET_MECHS.describeSetZh(setId) || ''; } catch (_) {}
+      try { extra = window.DD_SET_MECHS.describeSetZh(setId) || ''; } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
 
     return {
@@ -13255,7 +13323,7 @@
         if (payload && openLongPressDrawer(payload)) {
           _lpFired = true;
           _suppressClickUntil = Date.now() + 500;
-          try { if (navigator.vibrate) navigator.vibrate(14); } catch (_) {}
+          try { if (navigator.vibrate) navigator.vibrate(14); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
       }, LONG_PRESS_MS);
     }, true);
@@ -13297,6 +13365,12 @@
     applyOnboardingState();
     wireAutoExpandTriggers();
     bindLongPressHandlers();
+    if (typeof window !== 'undefined' && window.addEventListener && !window.__ddOnboardingLangBound) {
+      window.__ddOnboardingLangBound = true;
+      window.addEventListener('dd:lang-changed', function () {
+        if (document.getElementById('ddQuickStartCard')) renderQuickStartCard();
+      });
+    }
   }
 
   window.DDOnboardingAndLongPress = {
@@ -13316,6 +13390,8 @@
     setTimeout(init, 40);
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_daily_seed_and_share.js === */
 /* Overload Chibi-Dungeon — M5_R39
  * 1) UTC Daily Fixed-Seed Challenge (Mulberry32 deterministic PRNG + 8 tactical mutators)
@@ -13467,7 +13543,7 @@
       if (typeof root.__DD_GET_SAVE_SNAPSHOT__ === 'function') {
         return root.__DD_GET_SAVE_SNAPSHOT__();
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return null;
   }
 
@@ -13789,7 +13865,7 @@
       '<div style="max-width:400px;width:100%;max-height:92dvh;overflow-y:auto;background:#16102b;border:1.5px solid rgba(251,191,36,0.65);border-radius:16px;padding:14px;color:#f8f5ff;box-sizing:border-box;">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">' +
           '<strong style="color:#fde68a;font-size:15px;">' + (_en ? '📸 9:16 Battle Report Card' : '📸 9:16 战报分享长图') + '</strong>' +
-          '<button type="button" id="btnCloseShareCard" class="q-btn q-btn-coral" style="min-width:44px;min-height:44px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' +
+          '<button type="button" id="btnCloseShareCard" class="q-btn q-btn-coral" aria-label="' + (_en ? 'Close battle report card' : '关闭战报长图') + '" title="' + (_en ? 'Close battle report card' : '关闭战报长图') + '" style="min-width:44px;min-height:44px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' +
         '</div>' +
         '<img id="ddShareCardImg" src="' + dataUrl + '" alt="' + (_en ? '9:16 Battle Report Card' : '9:16 战报长图') + '" style="width:100%;height:auto;border-radius:10px;border:1px solid rgba(167,139,250,0.4);display:block;margin-bottom:10px;">' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
@@ -13799,7 +13875,7 @@
       '</div>';
 
     var btnClose = document.getElementById('btnCloseShareCard');
-    if (btnClose) btnClose.onclick = function () { modal.style.display = 'none'; };
+    if (btnClose) btnClose.onclick = function () { try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.65 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } modal.style.display = 'none'; };
     modal.onclick = function (e) { if (e.target === modal) modal.style.display = 'none'; };
 
     var btnCopy = document.getElementById('btnCopyCodeFromModal');
@@ -13807,6 +13883,7 @@
       btnCopy.onclick = function () {
         var enc = encodeBuildShareCode();
         if (enc.ok) copyTextSafe(enc.code);
+        try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { pitchMul: enc.ok ? 1.08 : 0.72, gainScale: 0.7 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         btnCopy.textContent = enc.ok ? (_en ? '✅ Copied OCD1' : '✅ 已复制 OCD1') : (_en ? '❌ Export Failed' : '❌ 生成失败');
       };
     }
@@ -13882,7 +13959,7 @@
       var recs = JSON.parse(localStorage.getItem(DAILY_REC_KEY) || '{}');
       recs[spec.dateKey] = { seedCode: spec.seedCode, attempts: ((recs[spec.dateKey] && recs[spec.dateKey].attempts) || 0) + 1, lastTs: Date.now() };
       localStorage.setItem(DAILY_REC_KEY, JSON.stringify(recs));
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
 
     var diffSel = document.getElementById('mapDiffSelect');
     if (diffSel) diffSel.value = spec.diffId;
@@ -13912,7 +13989,7 @@
         ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     };
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -13930,7 +14007,7 @@
       var st = getLiveGameState();
       if (st && /^en/i.test(st.lang || '')) return true;
       if (root.G && /^en/i.test(root.G.lang || '')) return true;
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -13967,33 +14044,42 @@
     }
 
     var box = document.getElementById('ddM5R39InlineBox');
-    document.getElementById('btnLaunchDailySeed').onclick = launchDailyChallenge;
-    document.getElementById('btnExportShareCard').onclick = openShareCardModal;
+    document.getElementById('btnLaunchDailySeed').onclick = function () {
+      try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('door_open', { gainScale: 0.78 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+      return launchDailyChallenge();
+    };
+    document.getElementById('btnExportShareCard').onclick = function () {
+      try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.7 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+      return openShareCardModal();
+    };
 
     document.getElementById('btnCopyBuildCode').onclick = function () {
       var enc = encodeBuildShareCode();
       box.style.display = 'block';
       if (!enc.ok) {
+        try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.72, gainScale: 0.6 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         box.innerHTML = '<span style="color:#fca5a5;">❌ ' + escHtml(enc.error) + '</span>';
         return;
       }
+      try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { pitchMul: 1.08, gainScale: 0.72 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       copyTextSafe(enc.code);
       var encSummary = isDailyEn()
         ? (enc.summaryEn || ('Build code exported (' + ((enc.payload && enc.payload.party && enc.payload.party.length) || 4) + ' heroes)'))
         : enc.summaryZh;
       box.innerHTML =
         '<div style="color:#fde68a;font-weight:800;margin-bottom:4px;">✅ ' + escHtml(encSummary) + '</div>' +
-        '<input id="ddBuildCodeOut" type="text" readonly style="width:100%;box-sizing:border-box;background:#0a0714;color:#e9d5ff;border:1px solid rgba(167,139,250,0.4);border-radius:6px;padding:6px;font-family:monospace;font-size:11px;user-select:text;-webkit-user-select:text;">';
+        '<input id="ddBuildCodeOut" type="text" readonly aria-label="' + (isDailyEn() ? 'Exported build share code' : '已导出的构筑分享码') + '" style="width:100%;box-sizing:border-box;background:#0a0714;color:#e9d5ff;border:1px solid rgba(167,139,250,0.4);border-radius:6px;padding:6px;font-family:monospace;font-size:11px;user-select:text;-webkit-user-select:text;">';
       var out = document.getElementById('ddBuildCodeOut');
       if (out) { out.value = enc.code; out.select(); }
     };
 
     document.getElementById('btnImportBuildCode').onclick = function () {
+      try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.68 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       box.style.display = 'block';
       box.innerHTML =
         '<div style="color:#fde68a;font-weight:800;margin-bottom:4px;">' + (isDailyEn() ? '📥 Paste OCD1-... Build Share Code:' : '📥 粘贴 OCD1-... 构筑分享码：') + '</div>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-          '<input id="ddBuildCodeIn" type="text" placeholder="OCD1-..." style="flex:1 1 200px;background:#0a0714;color:#f8f5ff;border:1px solid rgba(167,139,250,0.45);border-radius:6px;padding:6px;font-family:monospace;font-size:11px;user-select:text;-webkit-user-select:text;">' +
+          '<input id="ddBuildCodeIn" type="text" placeholder="OCD1-..." aria-label="' + (isDailyEn() ? 'Build share code' : '构筑分享码') + '" style="flex:1 1 200px;background:#0a0714;color:#f8f5ff;border:1px solid rgba(167,139,250,0.45);border-radius:6px;padding:6px;font-family:monospace;font-size:11px;user-select:text;-webkit-user-select:text;">' +
           '<button type="button" id="btnApplyBuildCode" class="q-btn q-btn-gold" style="min-height:44px;">' + (isDailyEn() ? '✅ Apply Build' : '✅ 一键应用构筑') + '</button>' +
         '</div>' +
         '<div id="ddBuildImportStatus" style="margin-top:4px;color:#cbd5e1;"></div>';
@@ -14003,6 +14089,7 @@
           var inp = document.getElementById('ddBuildCodeIn');
           var st = document.getElementById('ddBuildImportStatus');
           var res = applyBuildShareCode(inp ? inp.value : '');
+          try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx(res.ok ? 'equip' : 'ui_click', res.ok ? { gainScale: 0.78 } : { pitchMul: 0.72, gainScale: 0.6 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           if (st) {
             st.style.color = res.ok ? '#86efac' : '#fca5a5';
             var resMsg = isDailyEn()
@@ -14059,6 +14146,8 @@
     }
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_combat_ux_speed_log.js === */
 /* M5_R45: Combat Speed Persistence & Combat Log Category Filter Bar */
 (function (global) {
@@ -14083,7 +14172,7 @@
         const saved = global.localStorage.getItem('overload_dd_lang_v1') || global.localStorage.getItem('dd_lang');
         if (saved) return /^en/i.test(saved);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -14092,13 +14181,13 @@
   let _activeCat = 'all';
 
   function safeGet(k) {
-    try { if (global.localStorage) return global.localStorage.getItem(k); } catch (_) {}
+    try { if (global.localStorage) return global.localStorage.getItem(k); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return _mem[k] || null;
   }
 
   function safeSet(k, v) {
     _mem[k] = String(v);
-    try { if (global.localStorage) global.localStorage.setItem(k, String(v)); } catch (_) {}
+    try { if (global.localStorage) global.localStorage.setItem(k, String(v)); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function loadSavedSpeed() {
@@ -14188,6 +14277,7 @@
 
     bar.querySelectorAll('[data-log-cat]').forEach(function (btn) {
       btn.addEventListener('click', function () {
+        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.58 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         setActiveFilter(btn.getAttribute('data-log-cat'));
         enhanceLogPane(logEl);
       });
@@ -14252,6 +14342,8 @@
   global.DDCombatUxSpeedLog = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_party_presets.js === */
 /* M5_R46: 3-Slot Party Preset Loadouts with 1-Tap Swap */
 (function (global) {
@@ -14263,15 +14355,16 @@
   const DEFAULT_NAMES_EN = ['Preset 1 · Boss Push', 'Preset 2 · Speed Farm', 'Preset 3 · Reserve'];
   function _isEn() {
     try {
-      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
       if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global && global.DDI18n && typeof global.DDI18n.getLang === 'function') return /^en/i.test(String(global.DDI18n.getLang() || ''));
+      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
       if (global && typeof global.DD_LANG === 'string' && global.DD_LANG) return /^en/i.test(global.DD_LANG);
       if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
       if (global && global.localStorage) {
         const saved = global.localStorage.getItem('overload_dd_lang_v1') || global.localStorage.getItem('dd_lang');
         if (saved) return /^en/i.test(saved);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -14279,13 +14372,13 @@
   let _mem = Object.create(null);
 
   function safeGet(k) {
-    try { if (global.localStorage) return global.localStorage.getItem(k); } catch (_) {}
+    try { if (global.localStorage) return global.localStorage.getItem(k); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return _mem[k] || null;
   }
 
   function safeSet(k, v) {
     _mem[k] = String(v);
-    try { if (global.localStorage) global.localStorage.setItem(k, String(v)); } catch (_) {}
+    try { if (global.localStorage) global.localStorage.setItem(k, String(v)); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function emptySlots() {
@@ -14409,6 +14502,16 @@
     card.style.display = isOnboardingNew ? 'none' : '';
 
     const en = _isEn();
+    card.setAttribute('role', 'region');
+    card.setAttribute('aria-label', en ? 'Party formation presets' : '出战阵容预设栏');
+    if (typeof window !== 'undefined' && window.addEventListener && !global.__ddPartyPresetsLangBound) {
+      global.__ddPartyPresetsLangBound = true;
+      window.addEventListener('dd:lang-changed', function () {
+        if (document.getElementById('secStagecoach') && document.getElementById('rosterGrid')) {
+          renderPresetBar();
+        }
+      });
+    }
     const slots = loadPresets();
     const rowsHtml = [0, 1, 2].map(function (i) {
       const s = slots[i];
@@ -14442,7 +14545,7 @@
         const curSlots = loadPresets();
         const doSave = function () {
           const res = saveCurrentToSlot(idx);
-          if (res && res.ok) { try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.72 }); } catch (_) {} }
+          if (res && res.ok) { try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.72 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }
           renderPresetBar();
         };
         if (curSlots[idx] && typeof global.openConfirmModal === 'function') {
@@ -14459,7 +14562,7 @@
     card.querySelectorAll('[data-preset-apply]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const res = applySlotToParty(Number(btn.getAttribute('data-preset-apply')));
-        if (res && res.ok) { try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('equip', { gainScale: 0.78 }); } catch (_) {} }
+        if (res && res.ok) { try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('equip', { gainScale: 0.78 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }
         renderPresetBar();
       });
     });
@@ -14468,7 +14571,7 @@
         const idx = Number(btn.getAttribute('data-preset-clear'));
         const doClear = function () {
           const res = clearSlot(idx);
-          if (res && res.ok) { try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.85, gainScale: 0.65 }); } catch (_) {} }
+          if (res && res.ok) { try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.85, gainScale: 0.65 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }
           renderPresetBar();
         };
         if (typeof global.openConfirmModal === 'function') {
@@ -14497,6 +14600,8 @@
   global.DDPartyPresets = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_turn_order_and_status_ux.js === */
 /* M5_R47 + M6_B06_R169: In-Combat Turn-Order Preview Strip & Status Stack Clarity Helper (ZH/EN Parity) */
 (function (global) {
@@ -14505,8 +14610,9 @@
   function isEnLocale(opts) {
     if (opts && typeof opts.forceEn === 'boolean') return opts.forceEn;
     try {
-      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
       if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global && global.DDI18n && typeof global.DDI18n.getLang === 'function') return /^en/i.test(String(global.DDI18n.getLang() || ''));
+      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
       if (global && typeof global.DD_LANG === 'string' && global.DD_LANG) return /^en/i.test(global.DD_LANG);
       if (global && typeof global.__DD_LANG === 'string' && global.__DD_LANG) return /^en/i.test(global.__DD_LANG);
       if (global && global.DDLang && typeof global.DDLang.getLang === 'function') {
@@ -14520,7 +14626,7 @@
         var saved = localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('dd_lang') || localStorage.getItem('overload_dd_lang');
         if (saved) return /^en/i.test(saved);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -14583,6 +14689,7 @@
       out.push({
         uid: u.uid,
         name: dispName,
+        sprite: u.sprite || '',
         isHero: isHero,
         isCurrent: out.length === 0,
         spd: spd,
@@ -14601,12 +14708,12 @@
     if (!strip) {
       strip = document.createElement('div');
       strip.id = 'ddTurnOrderStrip';
-      strip.style.cssText = 'display:none;align-items:center;gap:4px;flex-wrap:nowrap;overflow-x:auto;padding:4px 18px 4px 6px;margin-bottom:4px;border-radius:8px;background:rgba(15,10,32,0.88);border:1px solid rgba(168,85,247,0.34);font-size:11px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 90%,transparent 100%);mask-image:linear-gradient(90deg,#000 0%,#000 90%,transparent 100%);';
+      strip.style.cssText = 'display:none;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;padding:4px 6px;margin-bottom:4px;border-radius:8px;background:#2a232e;border:1.5px solid #59463e;font-size:11px;scrollbar-width:none;';
       host.insertBefore(strip, host.firstChild);
     }
 
     const en = isEnLocale(opts);
-    const entries = buildTurnOrderEntries(combat, 6, opts);
+    const entries = buildTurnOrderEntries(combat, 4, opts);
     if (!entries.length) {
       strip.style.display = 'none';
       strip.innerHTML = '';
@@ -14614,15 +14721,22 @@
     }
 
     strip.style.display = 'flex';
+    strip.setAttribute('role', 'region');
+    strip.setAttribute('aria-live', 'polite');
+    strip.setAttribute('aria-label', en ? 'Upcoming combat turn order' : '战斗行动顺位预览');
     const spdLbl = en ? 'SPD ' : '速度 ';
     const pills = entries.map(function (e, idx) {
       const bg = e.isHero ? 'rgba(59,130,246,0.24)' : 'rgba(225,29,72,0.26)';
       const bd = e.isCurrent ? '#fde047' : (e.isHero ? 'rgba(96,165,250,0.55)' : 'rgba(251,113,133,0.55)');
       const tag = e.isCurrent ? '<svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:-1px;margin-right:2px"><path d="M4 2.5L13.5 8 4 13.5V2.5z"/></svg>' : (idx + 1) + '.';
+      const curAttr = e.isCurrent ? 'aria-current="step" ' : '';
+      const avHtml = e.sprite
+        ? '<img src="' + e.sprite.replace(/"/g, '&quot;') + '" alt="" style="width:18px;height:18px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid ' + bd + ';background:#160f0d;">'
+        : '<span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;font-size:9px;font-weight:900;background:#160f0d;color:' + (e.isHero ? '#93c5fd' : '#fda4af') + ';">' + (e.isHero ? 'H' : 'E') + '</span>';
       return (
-        '<span title="' + e.name + ' · ' + spdLbl + e.spd + ' · HP ' + e.hpPct + '%" ' +
-        'style="display:inline-flex;align-items:center;gap:3px;white-space:nowrap;padding:2px 6px;border-radius:99px;background:' + bg + ';border:1.5px solid ' + bd + ';color:#f8fafc;font-weight:' + (e.isCurrent ? '900' : '700') + ';">' +
-        tag + '<span style="display:inline-block;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;">' + e.name + '</span> <em style="font-style:normal;color:#fde68a;font-size:10px;flex-shrink:0;">⚡' + e.spd + '</em></span>'
+        '<span class="dd-turn-chip' + (e.isCurrent ? ' is-current' : '') + '" ' + curAttr + 'title="' + e.name + ' · ' + spdLbl + e.spd + ' · HP ' + e.hpPct + '%" ' +
+        'style="display:inline-flex;align-items:center;gap:3px;white-space:nowrap;flex-shrink:0;padding:2px 6px 2px 3px;border-radius:99px;background:' + bg + ';border:1.5px solid ' + bd + ';color:#f8fafc;font-weight:' + (e.isCurrent ? '900' : '700') + ';">' +
+        avHtml + '<span style="font-size:10px;opacity:0.9;">' + tag + '</span><em style="font-style:normal;color:#fde68a;font-size:10.5px;font-weight:900;flex-shrink:0;">⚡' + e.spd + '</em></span>'
       );
     }).join('');
     strip.innerHTML = '<span style="color:#c4b5fd;font-weight:800;white-space:nowrap;margin-right:2px;">' + (en ? '⏱️ Order' : '⏱️ 顺位') + '</span>' + pills;
@@ -14639,6 +14753,8 @@
   global.DDTurnOrderStatusUX = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_squad_power_gear.js === */
 /* M5_R48: Squad Combat Power Readout & 1-Tap Full-Party Auto-Equip */
 (function (global) {
@@ -14779,6 +14895,12 @@
     if (btn) {
       btn.onclick = function () {
         const res = autoEquipFullParty(G, eqById, slots, canEquipFn);
+        try {
+          if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') {
+            if (res && res.slotsChanged > 0) global.DDAudioSfx.playSfx('equip', { gainScale: 0.82 });
+            else global.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.78, gainScale: 0.55 });
+          }
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         if (opts && typeof opts.onApplied === 'function') opts.onApplied(res);
         renderExpeditionPowerBar(G, opts);
       };
@@ -14797,6 +14919,8 @@
   global.DDSquadPowerGear = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_expedition_readiness_guard.js === */
 /* ============================================================================
    M5_R50: Expedition Readiness Guard & 1-Tap Tavern/Sanitarium Redirect
@@ -14813,7 +14937,7 @@
       try {
         var v = Number(getMaxHpFn(hero));
         if (v > 0 && isFinite(v)) return v;
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     return Math.max(1, Number(hero.maxHp || (hero.stats && (hero.stats.maxHp || hero.stats.hp)) || 40));
   }
@@ -14960,6 +15084,7 @@
     var btnSan = document.getElementById('btnQuickGoSanitarium');
     if (btnSan) {
       btnSan.onclick = function () {
+        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.7 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         if (typeof o.onSwitchTab === 'function') o.onSwitchTab('secSanitarium');
         else {
           var t = document.getElementById('tabSanitarium');
@@ -14970,6 +15095,7 @@
     var btnTav = document.getElementById('btnQuickGoTavern');
     if (btnTav) {
       btnTav.onclick = function () {
+        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.7 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         if (typeof o.onSwitchTab === 'function') o.onSwitchTab('secTavern');
         else {
           var t = document.getElementById('tabTavern');
@@ -14986,6 +15112,8 @@
     renderReadinessGuardBar: renderReadinessGuardBar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_vault_batch_salvage.js === */
 /* ============================================================================
    M5_R51: Blacksmith Vault Batch-Salvage & Rarity Quick-Filter
@@ -15085,7 +15213,7 @@
 
     var o = opts || {};
     var eqById = o.eqById || global.DD_EQUIP_BY_ID || {};
-    var isEn = Boolean(G && G.lang === 'en');
+    var isEn = Boolean((G && G.lang === 'en') || ((!G || !G.lang) && global.__DD_LANG__ === 'en'));
     var tier = global._ddSalvageMaxTier || 'rare';
 
     var bar = document.getElementById('ddVaultSalvageBar');
@@ -15094,6 +15222,9 @@
       bar.id = 'ddVaultSalvageBar';
       grid.parentNode.insertBefore(bar, grid);
     }
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-live', 'polite');
+    bar.setAttribute('aria-label', isEn ? 'Batch salvage spare vault gear' : '仓库闲置装备一键批量分解');
 
     var prev = previewBatchSalvage(G, eqById, tier);
     bar.dataset.salvageCount = String(prev.count);
@@ -15114,7 +15245,7 @@
           '<option value="rare"' + (tier === 'rare' ? ' selected' : '') + '>' + (isEn ? 'Rare & below' : '稀有及以下') + '</option>' +
           '<option value="epic"' + (tier === 'epic' ? ' selected' : '') + '>' + (isEn ? 'Epic & below' : '史诗及以下') + '</option>' +
         '</select>' +
-        '<button type="button" id="btnBatchSalvageVault"' + (prev.count > 0 ? '' : ' disabled') + '>' +
+        '<button type="button" id="btnBatchSalvageVault" aria-label="' + (isEn ? ('Batch salvage ' + prev.count + ' spare items') : ('一键批量分解 ' + prev.count + ' 件闲置装备')) + '"' + (prev.count > 0 ? '' : ' disabled') + '>' +
           (isEn ? ('♻️ Salvage (' + prev.count + ')') : ('♻️ 一键分解 (' + prev.count + ')')) +
         '</button>' +
       '</div>';
@@ -15123,7 +15254,7 @@
     if (sel) {
       sel.onchange = function () {
         global._ddSalvageMaxTier = sel.value;
-        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.65 }); } catch (_) {}
+        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.65 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         renderVaultSalvageBar(G, o);
       };
     }
@@ -15133,7 +15264,7 @@
         var runSalvage = function () {
           var res = executeBatchSalvage(G, eqById, global._ddSalvageMaxTier || 'rare');
           if (res && res.count > 0) {
-            try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('chest_coin', { gainScale: 0.82 }); } catch (_) {}
+            try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('chest_coin', { gainScale: 0.82 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           }
           if (typeof o.onSalvaged === 'function') o.onSalvaged(res);
         };
@@ -15148,6 +15279,14 @@
         }
       };
     }
+    if (typeof window !== 'undefined' && window.addEventListener && !global.__ddVaultSalvageLangBound) {
+      global.__ddVaultSalvageLangBound = true;
+      window.addEventListener('dd:lang-changed', function () {
+        if (document.getElementById('vaultGrid')) {
+          renderVaultSalvageBar((global.DDAppState && global.DDAppState.G) || G, o);
+        }
+      });
+    }
     return prev;
   }
 
@@ -15159,6 +15298,8 @@
     renderVaultSalvageBar: renderVaultSalvageBar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_squad_recovery_bar.js === */
 /* ============================================================================
    M5_R52: One-Tap Squad Recovery & Cost Preview (Sanitarium + Tavern)
@@ -15348,6 +15489,7 @@
     if (btn) {
       btn.onclick = function () {
         var res = executeSquadHeal(G, o.getHeroMaxHp);
+        if (res && res.count > 0) { try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('heal', { gainScale: 0.82 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }
         if (typeof o.onRecovered === 'function') o.onRecovered(res);
       };
     }
@@ -15396,6 +15538,7 @@
     if (btn) {
       btn.onclick = function () {
         var res = executeSquadAle(G);
+        if (res && res.count > 0) { try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('camp_rest', { gainScale: 0.82 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }
         if (typeof o.onRecovered === 'function') o.onRecovered(res);
       };
     }
@@ -15412,6 +15555,8 @@
     renderTavernRecoveryBar: renderTavernRecoveryBar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_expedition_intel_bar.js === */
 /* ============================================================================
    M5_R53: Expedition Difficulty Intel & Supply Fee Preview Bar
@@ -15506,7 +15651,7 @@
     var lenSel = document.getElementById('mapLengthSelect');
     var diffId = (diffSel && diffSel.value) || 'apprentice';
     var floors = Number((lenSel && lenSel.value) || 3);
-    var isEn = Boolean(G && G.lang === 'en');
+    var isEn = Boolean((G && G.lang === 'en') || ((!G || !G.lang) && global.__DD_LANG__ === 'en'));
 
     var info = computeExpeditionPreview(G, diffId, floors, o.difficulties || global.DD_DIFFICULTIES);
 
@@ -15516,6 +15661,9 @@
       bar.id = 'ddExpeditionIntelBar';
       grid.parentNode.insertBefore(bar, grid);
     }
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-live', 'polite');
+    bar.setAttribute('aria-label', isEn ? 'Expedition difficulty intel and supply cost estimate' : '远征难度情报与补给费用预估');
 
     var badgeText = info.matchupTier === 'ready'
       ? (isEn ? '✅ Squad Ready' : '✅ 战力稳健')
@@ -15554,12 +15702,21 @@
       if (el && !el.dataset.ddIntelBound) {
         el.dataset.ddIntelBound = '1';
         el.addEventListener('change', function () {
-          renderExpeditionIntelBar(G, o);
+          try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.58, pitchMul: 1.04 }); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
+          renderExpeditionIntelBar((global.DDAppState && global.DDAppState.G) || G, o);
         });
       }
     };
     bindRefresh(diffSel);
     bindRefresh(lenSel);
+    if (typeof window !== 'undefined' && window.addEventListener && !global.__ddExpeditionIntelLangBound) {
+      global.__ddExpeditionIntelLangBound = true;
+      window.addEventListener('dd:lang-changed', function () {
+        if (document.getElementById('regionMapGrid')) {
+          renderExpeditionIntelBar((global.DDAppState && global.DDAppState.G) || G, o);
+        }
+      });
+    }
     return info;
   }
 
@@ -15568,6 +15725,8 @@
     renderExpeditionIntelBar: renderExpeditionIntelBar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_guild_squad_upgrade.js === */
 /* ============================================================================
    M5_R54: Guild One-Tap Squad Skill Upgrade Bar
@@ -15680,7 +15839,7 @@
       '#ddGuildSquadUpgradeBar .dd-gu-info{flex:1 1 210px;min-width:0;font-size:12px;color:#f3e8ff;line-height:1.4;}' +
       '#ddGuildSquadUpgradeBar .dd-gu-sub{font-size:11px;color:#d8b4fe;margin-top:2px;}' +
       '#btnGuildSquadUpgrade{min-height:44px;min-width:156px;padding:6px 14px;border-radius:10px;font-size:12.5px;font-weight:800;cursor:pointer;border:1.5px solid #c084fc;background:linear-gradient(180deg,#581c87,#3b0764);color:#f5d0fe;white-space:nowrap;}' +
-      '#btnGuildSquadUpgrade:disabled{opacity:0.45;cursor:not-allowed;}';
+      '#btnGuildSquadUpgrade:disabled{opacity:0.86;cursor:not-allowed;}';
     document.head.appendChild(st);
   }
 
@@ -15729,6 +15888,7 @@
     if (btn) {
       btn.onclick = function () {
         var res = executeSquadSkillUpgrade(G);
+        if (res && res.count > 0) { try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('bounty_complete', { gainScale: 0.8 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }
         if (typeof o.onUpgraded === 'function') o.onUpgraded(res);
       };
     }
@@ -15743,6 +15903,8 @@
     renderGuildSquadUpgradeBar: renderGuildSquadUpgradeBar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_roster_filter_bar.js === */
 /* ============================================================================
    M5_R55: Roster Filter, Smart Sort & Healthy Squad Auto-Fill Bar
@@ -15884,7 +16046,7 @@
     injectStylesOnce();
 
     var o = opts || {};
-    var isEn = Boolean(G && G.lang === 'en');
+    var isEn = Boolean((G && G.lang === 'en') || global.__DD_LANG__ === 'en');
     var filterMode = global._ddRosterFilter || 'all';
     var sortMode = global._ddRosterSort || 'default';
 
@@ -15903,23 +16065,25 @@
     var canFill = partyLen < 4 && availToFill > 0;
     var careCount = (G.roster || []).filter(function (h) { return heroNeedsCare(h, o.getHeroMaxHp); }).length;
 
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', isEn ? 'Roster filter and sort toolbar' : '英雄筛选与排序工具栏');
     bar.dataset.filter = filterMode;
     bar.dataset.sort = sortMode;
     bar.innerHTML =
       '<div class="dd-rt-filters">' +
-        '<button type="button" class="dd-rt-chip' + (filterMode === 'all' ? ' active' : '') + '" data-rt-filter="all">' + (isEn ? 'All' : '全部') + ' (' + (G.roster || []).length + ')</button>' +
-        '<button type="button" class="dd-rt-chip' + (filterMode === 'in_party' ? ' active' : '') + '" data-rt-filter="in_party">🛡️ ' + (isEn ? 'Squad' : '出战中') + ' (' + partyLen + ')</button>' +
-        '<button type="button" class="dd-rt-chip' + (filterMode === 'needs_care' ? ' active' : '') + '" data-rt-filter="needs_care">🩺 ' + (isEn ? 'Needs Care' : '伤病/高压') + ' (' + careCount + ')</button>' +
-        '<button type="button" class="dd-rt-chip' + (filterMode === 'resting' ? ' active' : '') + '" data-rt-filter="resting">⛺ ' + (isEn ? 'Resting' : '休养中') + ' (' + restSet.size + ')</button>' +
+        '<button type="button" class="dd-rt-chip' + (filterMode === 'all' ? ' active' : '') + '" data-rt-filter="all" aria-pressed="' + (filterMode === 'all' ? 'true' : 'false') + '">' + (isEn ? 'All' : '全部') + ' (' + (G.roster || []).length + ')</button>' +
+        '<button type="button" class="dd-rt-chip' + (filterMode === 'in_party' ? ' active' : '') + '" data-rt-filter="in_party" aria-pressed="' + (filterMode === 'in_party' ? 'true' : 'false') + '">🛡️ ' + (isEn ? 'Squad' : '出战中') + ' (' + partyLen + ')</button>' +
+        '<button type="button" class="dd-rt-chip' + (filterMode === 'needs_care' ? ' active' : '') + '" data-rt-filter="needs_care" aria-pressed="' + (filterMode === 'needs_care' ? 'true' : 'false') + '">🩺 ' + (isEn ? 'Needs Care' : '伤病/高压') + ' (' + careCount + ')</button>' +
+        '<button type="button" class="dd-rt-chip' + (filterMode === 'resting' ? ' active' : '') + '" data-rt-filter="resting" aria-pressed="' + (filterMode === 'resting' ? 'true' : 'false') + '">⛺ ' + (isEn ? 'Resting' : '休养中') + ' (' + restSet.size + ')</button>' +
       '</div>' +
       '<div class="dd-rt-right">' +
-        '<select id="ddRosterSortSel" aria-label="Roster Sort">' +
+        '<select id="ddRosterSortSel" aria-label="' + (isEn ? 'Roster Sort' : '英雄排序') + '">' +
           '<option value="default"' + (sortMode === 'default' ? ' selected' : '') + '>' + (isEn ? 'Default Order' : '默认排序') + '</option>' +
           '<option value="level_desc"' + (sortMode === 'level_desc' ? ' selected' : '') + '>' + (isEn ? 'Level ↓' : '等级从高到低') + '</option>' +
           '<option value="stress_desc"' + (sortMode === 'stress_desc' ? ' selected' : '') + '>' + (isEn ? 'Stress ↓' : '压力从高到低') + '</option>' +
           '<option value="hp_asc"' + (sortMode === 'hp_asc' ? ' selected' : '') + '>' + (isEn ? 'HP% ↑' : '血量从低到高') + '</option>' +
         '</select>' +
-        '<button type="button" id="btnRosterAutoFillSquad"' + (canFill ? '' : ' disabled') + '>' +
+        '<button type="button" id="btnRosterAutoFillSquad" aria-label="' + (isEn ? 'Auto-fill healthy squad' : '一键补齐健康小队') + '"' + (canFill ? '' : ' disabled') + '>' +
           (isEn ? ('⚡ Fill Squad (' + partyLen + '/4)') : ('⚡ 补齐健康小队 (' + partyLen + '/4)')) +
         '</button>' +
       '</div>';
@@ -15929,6 +16093,7 @@
 
     bar.querySelectorAll('[data-rt-filter]').forEach(function (btn) {
       btn.onclick = function () {
+        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.65 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         global._ddRosterFilter = btn.getAttribute('data-rt-filter') || 'all';
         renderRosterToolbar(G, o);
       };
@@ -15936,6 +16101,7 @@
     var sel = document.getElementById('ddRosterSortSel');
     if (sel) {
       sel.onchange = function () {
+        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.62, pitchMul: 1.05 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         global._ddRosterSort = sel.value || 'default';
         renderRosterToolbar(G, o);
       };
@@ -15944,6 +16110,12 @@
     if (fillBtn) {
       fillBtn.onclick = function () {
         var res = autoFillHealthySquad(G, o.getHeroMaxHp);
+        try {
+          if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') {
+            if (res && res.added > 0) global.DDAudioSfx.playSfx('equip', { gainScale: 0.8 });
+            else global.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.72, gainScale: 0.6 });
+          }
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         if (typeof o.onSquadFilled === 'function') o.onSquadFilled(res);
       };
     }
@@ -15957,6 +16129,8 @@
     renderRosterToolbar: renderRosterToolbar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_codex_quick_search.js === */
 /**
  * Overload: Chibi-Dungeon — M5_R56 Codex Quick Search & Multi-Tab Filter Bar
@@ -16069,8 +16243,8 @@
     var clearBtn = document.getElementById(CLEAR_ID);
     if (input) {
       input.setAttribute('placeholder', en
-        ? '🔍 Search terms, reactions, or Apex Bosses...'
-        : '🔍 搜术语 / 元素反应 / 关底首领（如：过载、流血、拉莱耶）');
+        ? '🔍 Search terms, reactions, bosses...'
+        : '🔍 搜索术语 / 反应 / 首领...');
       input.setAttribute('aria-label', en ? 'Search Codex entries' : '搜索图鉴条目');
     }
     if (clearBtn) {
@@ -16147,6 +16321,7 @@
       });
 
       clearBtn.addEventListener('click', function () {
+        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.62 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         clearQuery();
       });
     } else {
@@ -16243,9 +16418,10 @@
   function initBindings() {
     if (typeof document === 'undefined') return;
     if (global.DDEvents && typeof global.DDEvents.on === 'function') {
-      global.DDEvents.on('sanctuary:lang_change', function () {
-        sync();
-      });
+      global.DDEvents.on('sanctuary:lang_change', function () { sync(); });
+    }
+    if (typeof global.addEventListener === 'function') {
+      global.addEventListener('dd:lang-changed', function () { sync(); });
     }
     document.addEventListener('click', function (ev) {
       var t = ev.target && ev.target.closest
@@ -16298,6 +16474,8 @@
 
   initBindings();
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_dungeon_loot_summary.js === */
 // Dungeon Live Loot Haul Summary — Full Stats, Affixes, Tap-to-Expand & Real-Time Equip (ZH/EN)
 (function (global) {
@@ -16484,7 +16662,7 @@
       : '';
 
     const summaryCard = `
-      <div class="dd-loot-summary-card" id="ddLootSummaryCard">
+      <div class="dd-loot-summary-card" id="ddLootSummaryCard" role="region" aria-label="${esc(isEn ? 'Expedition loot summary' : '本次远征战利品摘要')}">
         <div class="dd-loot-summary-row">
           <span class="dd-loot-pill dd-loot-gold">🪙 +${s.gold}G <em class="dd-loot-live-tag">${liveCredTag}</em></span>
           ${liveBalPill}
@@ -16560,7 +16738,8 @@
       } else if (inVault && partyHeroes.length > 0) {
         const cls = inCombat ? 'dd-loot-equip-btn dd-loot-equip-locked' : 'dd-loot-equip-btn';
         const lbl = isEn ? 'Equip' : '穿戴';
-        actionBtnHtml = `<button type="button" class="${cls}" data-loot-equip-toggle="${rowIdx}" data-loot-item-id="${esc(entry.id)}" data-loot-in-combat="${inCombat ? '1' : '0'}">🛡️ ${lbl}</button>`;
+        const eqAria = isEn ? ('Equip ' + name) : ('穿戴 ' + name);
+        actionBtnHtml = `<button type="button" class="${cls}" aria-label="${esc(eqAria)}" data-loot-equip-toggle="${rowIdx}" data-loot-item-id="${esc(entry.id)}" data-loot-in-combat="${inCombat ? '1' : '0'}">🛡️ ${lbl}</button>`;
       }
 
       // Build inline 4-hero quick-equip picker
@@ -16574,7 +16753,8 @@
           const curLbl = curIt ? (isEn ? (curIt.en_name || curIt.name) : curIt.name) : (isEn ? 'Empty' : '空槽');
           return `<button type="button" class="dd-loot-hero-pick-btn${compat ? '' : ' disabled'}" ${compat ? '' : 'disabled'} data-loot-equip-hero="${esc(h.uid)}" data-loot-equip-item="${esc(entry.id)}"><b>${esc(hName)}</b><small>${esc(curLbl)}</small></button>`;
         }).join('');
-        heroPickerHtml = `<div class="dd-loot-hero-picker" data-loot-picker-for="${rowIdx}">${heroBtns}</div>`;
+        const pickerAria = isEn ? ('Choose hero to equip ' + name) : ('选择穿戴英雄：' + name);
+        heroPickerHtml = `<div class="dd-loot-hero-picker" role="group" aria-label="${esc(pickerAria)}" data-loot-picker-for="${rowIdx}">${heroBtns}</div>`;
       }
 
       // Expandable detail drawer
@@ -16614,7 +16794,7 @@
       `;
     }).join('');
 
-    return `${summaryCard}<div class="dd-loot-list">${listHtml}</div>`;
+    return `${summaryCard}<div class="dd-loot-list" role="list" aria-label="${esc(isEn ? 'Looted gear list' : '已拾取装备列表')}">${listHtml}</div>`;
   }
 
   function syncLootTabBadge(exp, isEn) {
@@ -16623,6 +16803,7 @@
     const n = (exp && Array.isArray(exp.lootItems)) ? exp.lootItems.length : 0;
     const base = isEn ? '🎁 Loot' : '🎁 战利品';
     btn.textContent = n > 0 ? `${base} (${n})` : base;
+    btn.setAttribute('aria-label', isEn ? (n > 0 ? `Expedition loot (${n} items)` : 'Expedition loot') : (n > 0 ? `远征战利品（${n}件）` : '远征战利品'));
   }
 
   global.DDDungeonLootSummary = {
@@ -16633,6 +16814,8 @@
     RARITY_META,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_floor_intel_hud.js === */
 /**
  * Overload: Chibi-Dungeon — M5_R58 Dungeon Floor Intel & Adjacent Room Quick-Travel Bar
@@ -16829,8 +17012,10 @@
       var btns = intel.adjacentRooms.map(function (r) {
         var tag = r.cleared ? (en ? 'Cleared' : '已清') : (r.visited ? (en ? 'Visited' : '已探') : (en ? 'New' : '未探'));
         var arrow = r.visited ? '↩' : '➡';
-        return '<button type="button" class="dd-floor-adj-btn' + (r.visited ? ' visited' : '') + '" data-intel-room="' + r.id + '">' +
-          arrow + ' ' + escHtml(r.icon) + ' ' + escHtml(getRoomLabel(r, en)) + ' (' + escHtml(tag) + ')' +
+        var rLbl = getRoomLabel(r, en);
+        var btnAria = en ? ('Quick move to ' + rLbl + ' (' + tag + ')') : ('快速前往' + rLbl + '（' + tag + '）');
+        return '<button type="button" class="dd-floor-adj-btn' + (r.visited ? ' visited' : '') + '" data-intel-room="' + r.id + '" aria-label="' + escHtml(btnAria) + '">' +
+          arrow + ' ' + escHtml(r.icon) + ' ' + escHtml(rLbl) + ' (' + escHtml(tag) + ')' +
         '</button>';
       }).join('');
       adjHtml = '<div class="dd-fi-adj-row"><span class="dd-fi-adj-label">' + (en ? 'Quick Move:' : '相邻直达：') + '</span>' + btns + '</div>';
@@ -16857,6 +17042,8 @@
       strip.id = STRIP_ID;
       box.insertBefore(strip, svg.parentNode);
     }
+    strip.setAttribute('role', 'region');
+    strip.setAttribute('aria-label', isEn ? 'Floor intel and adjacent room quick travel' : '楼层情报与相邻房间直达');
     strip.innerHTML = renderFloorIntelHtml(exp, isEn);
 
     if (typeof onSelectRoom === 'function') {
@@ -16865,7 +17052,10 @@
         (function (btn) {
           btn.onclick = function () {
             var rid = Number(btn.getAttribute('data-intel-room'));
-            if (!isNaN(rid)) onSelectRoom(rid);
+            if (!isNaN(rid)) {
+              try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('door_open', { gainScale: 0.72 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+              onSelectRoom(rid);
+            }
           };
         })(btns[i]);
       }
@@ -16880,6 +17070,8 @@
     mountFloorIntel: mountFloorIntel
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_supply_triage_bar.js === */
 /**
  * Overload: Chibi-Dungeon — M5_R59 Dungeon Supply Target Selector & Smart Triage Strip
@@ -17053,10 +17245,14 @@
       var flags = (h.bleed ? '🩸' : '') + (h.poisonOrBurn ? '☠️' : '');
       var hpCls = h.hpPct < 70 ? 'dd-sup-hp-low' : 'dd-sup-hp-ok';
       var stCls = h.stress >= 55 ? 'dd-sup-stress-hi' : '';
+      var dispName = en ? (h.shortNameEn || h.shortName) : h.shortName;
+      var pillAria = en
+        ? ('Select supply target: ' + dispName + ' (HP ' + h.hpPct + '%, Stress ' + h.stress + ')')
+        : ('选择补给目标：' + dispName + '（生命 ' + h.hpPct + '%，压力 ' + h.stress + '）');
       return (
-        '<button type="button" class="dd-sup-hero-pill' + (isAct ? ' active' : '') + (h.urgent ? ' urgent' : '') + '" data-sup-hero="' + escHtml(h.uid) + '">' +
+        '<button type="button" class="dd-sup-hero-pill' + (isAct ? ' active' : '') + (h.urgent ? ' urgent' : '') + '" data-sup-hero="' + escHtml(h.uid) + '" aria-pressed="' + (isAct ? 'true' : 'false') + '" aria-label="' + escHtml(pillAria) + '">' +
           '<div class="dd-sup-hero-top">' +
-            '<span class="dd-sup-hero-nm">' + (isAct ? '🎯 ' : '') + escHtml(en ? (h.shortNameEn || h.shortName) : h.shortName) + '</span>' +
+            '<span class="dd-sup-hero-nm">' + (isAct ? '🎯 ' : '') + escHtml(dispName) + '</span>' +
             '<span>' + flags + '</span>' +
           '</div>' +
           '<div class="dd-sup-hero-meta">' +
@@ -17069,7 +17265,7 @@
 
     var hasRec = triage.recommendedSupIds && triage.recommendedSupIds.length > 0;
     return (
-      '<div id="' + BAR_ID + '">' +
+      '<div id="' + BAR_ID + '" role="region" aria-label="' + escHtml(en ? 'Supply target selector' : '补给对象选择条') + '">' +
         (pillsHtml ? '<div class="dd-sup-triage-heroes">' + pillsHtml + '</div>' : '') +
         '<div id="ddSupplyTriageHint" class="dd-sup-triage-hint' + (hasRec ? '' : ' ok') + '">' +
           escHtml(en ? triage.hintEn : triage.hintZh) +
@@ -17096,7 +17292,10 @@
           (function (btn) {
             btn.onclick = function () {
               var uid = btn.getAttribute('data-sup-hero');
-              if (uid) onSelectHero(uid);
+              if (uid) {
+                try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.68, pitchMul: 1.04 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+                onSelectHero(uid);
+              }
             };
           })(btns[i]);
         }
@@ -17123,6 +17322,8 @@
     mountSupplyTriage: mountSupplyTriage
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_settings_save_summary.js === */
 /**
  * Overload: Chibi-Dungeon — M5_R60 Settings Save Health Snapshot & Active Mod Impact Summary Bar
@@ -17197,7 +17398,7 @@
       if (typeof localStorage !== 'undefined') {
         return localStorage.getItem(SAVE_KEY) || '';
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return '';
   }
 
@@ -17244,9 +17445,9 @@
         '<div class="dd-ss-row">' +
           '<span class="dd-ss-chip ' + escHtml(prof.id) + '">' + escHtml(en ? prof.en : prof.zh) + '</span>' +
           '<span class="dd-ss-muls">' + escHtml(mulText) + '</span>' +
-          '<span id="' + STATUS_ID + '"></span>' +
+          '<span id="' + STATUS_ID + '" aria-live="polite"></span>' +
         '</div>' +
-        '<button type="button" id="' + COPY_BTN_ID + '">' + (en ? '📋 Copy Save JSON' : '📋 一键复制存档') + '</button>' +
+        '<button type="button" id="' + COPY_BTN_ID + '" aria-label="' + (en ? 'Copy save JSON backup' : '一键复制存档备份') + '" title="' + (en ? 'Copy save JSON backup' : '一键复制存档备份') + '">' + (en ? '📋 Copy Save JSON' : '📋 一键复制存档') + '</button>' +
       '</div>'
     );
   }
@@ -17267,11 +17468,14 @@
     }
 
     var snap = computeSaveSnapshot(gState, ms);
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', isEn ? 'Save snapshot and active rule summary' : '存档概览与当前规则状态');
     bar.innerHTML = renderSummaryHtml(snap, isEn);
 
     var copyBtn = document.getElementById(COPY_BTN_ID);
     if (copyBtn) {
       copyBtn.onclick = function () {
+        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.7, pitchMul: 1.08 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         var raw = readRawSave() || JSON.stringify(gState || {});
         var kb = (raw.length / 1024).toFixed(1);
         var statusEl = document.getElementById(STATUS_ID);
@@ -17286,7 +17490,7 @@
             ta.select();
             document.execCommand('copy');
             document.body.removeChild(ta);
-          } catch (_) {}
+          } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         };
         try {
           if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -17309,6 +17513,8 @@
     mount: mount
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_blacksmith_batch_enhance.js === */
 /**
  * Overload: Chibi-Dungeon — M5_R61 Blacksmith One-Tap Hero Gear Batch-Enhance (+1 All) Bar
@@ -17346,7 +17552,7 @@
       '.dd-bs-be-chip.warn{color:#fca5a5;border-color:rgba(248,113,113,0.45);}',
       '#' + BTN_ID + '{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:9px;border:1px solid rgba(250,204,21,0.55);background:linear-gradient(135deg,rgba(180,83,9,0.88),rgba(146,64,14,0.92));color:#fef08a;font-size:12.5px;font-weight:900;cursor:pointer;box-sizing:border-box;white-space:nowrap;}',
       '#' + BTN_ID + ':hover:not(:disabled){filter:brightness(1.12);}',
-      '#' + BTN_ID + ':disabled{opacity:0.48;cursor:not-allowed;filter:none;}'
+      '#' + BTN_ID + ':disabled{opacity:0.86;cursor:not-allowed;filter:none;}'
     ].join('');
     document.head.appendChild(st);
   }
@@ -17527,10 +17733,13 @@
     var btnLabel = plan.affordableCount > 0
       ? (en ? ('⚡ Enhance All +1 (' + plan.affordableCount + ')') : ('⚡ 一键全套+1 (' + plan.affordableCount + '件)'))
       : (en ? '⚡ Enhance All +1' : '⚡ 一键全套+1');
+    var btnAria = plan.affordableCount > 0
+      ? (en ? ('Batch enhance ' + plan.affordableCount + ' crafted items +1') : ('一键批量强化 ' + plan.affordableCount + ' 件镇锻装备 +1'))
+      : (en ? 'Batch enhance all crafted gear +1 (unavailable)' : '一键全套强化（当前不可用）');
 
     return (
       '<div class="dd-bs-be-info">' + chips.join('') + '</div>' +
-      '<button type="button" id="' + BTN_ID + '"' + (plan.affordableCount <= 0 ? ' disabled' : '') + '>' + escHtml(btnLabel) + '</button>'
+      '<button type="button" id="' + BTN_ID + '" aria-label="' + escHtml(btnAria) + '" title="' + escHtml(btnAria) + '"' + (plan.affordableCount <= 0 ? ' disabled' : '') + '>' + escHtml(btnLabel) + '</button>'
     );
   }
 
@@ -17549,12 +17758,20 @@
     }
 
     var plan = computeBatchEnhancePlan(gState, hero, equipById, maxEnh);
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', isEn ? 'Blacksmith batch enhance' : '铁匠批量强化');
     bar.innerHTML = renderBarHtml(plan, isEn);
 
     var btn = document.getElementById(BTN_ID);
     if (btn && plan.affordableCount > 0) {
       btn.onclick = function () {
         var res = executeBatchEnhance(gState, hero, equipById, maxEnh, getHeroMaxHpFn);
+        try {
+          if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') {
+            if (res && res.upgraded > 0) global.DDAudioSfx.playSfx('equip', { gainScale: 0.86, pitchMul: 1.06 });
+            else global.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.72, gainScale: 0.6 });
+          }
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         if (typeof onAfterEnhance === 'function') onAfterEnhance(res);
       };
     }
@@ -17569,6 +17786,8 @@
     mount: mount
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_region_card_intel.js === */
 /* M5_R62: Expedition 7-Region Card Boss, Set-Drop & Torch-Drain Tactical Intel
  * Enriches each region card inside #regionMapGrid with:
@@ -17912,6 +18131,7 @@
         if (bdBtn) {
           ev.preventDefault();
           ev.stopPropagation();
+          try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.7 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           var curLang = ((root.G && root.G.lang === 'en') || (root.__DD_LANG__ === 'en') || (document.documentElement && /^en/i.test(document.documentElement.lang || ''))) ? 'en' : 'zh';
           openRegionBossDropsModal(bdBtn.getAttribute('data-ri-boss-drops'), curLang);
           return;
@@ -17920,6 +18140,7 @@
         if (stBtn) {
           ev.preventDefault();
           ev.stopPropagation();
+          try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.7 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           var curLang2 = ((root.G && root.G.lang === 'en') || (root.__DD_LANG__ === 'en') || (document.documentElement && /^en/i.test(document.documentElement.lang || ''))) ? 'en' : 'zh';
           openRegionSetDetailModal(stBtn.getAttribute('data-ri-set-id'), curLang2);
           return;
@@ -18027,16 +18248,17 @@
     mask.className = 'dd-bd-modal-mask';
     mask.setAttribute('role', 'dialog');
     mask.setAttribute('aria-modal', 'true');
+    mask.setAttribute('aria-label', en ? (regName + ' Boss Unique Drops') : (regName + ' Boss 专属掉落'));
     mask.innerHTML =
       '<div class="dd-bd-modal-box">' +
         '<div class="dd-bd-modal-head">' +
           '<div class="dd-bd-modal-title">👑 ' + escHtml(regName) + ' · ' + (en ? ('Boss Unique Drops (' + allItems.length + ')') : ('Boss 专属掉落 (' + allItems.length + ' 件)')) + '</div>' +
           '<button type="button" class="dd-bd-close-btn" id="ddBdCloseBtn" aria-label="' + (en ? 'Close' : '关闭') + '"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg> ' + (en ? 'Close' : '关闭') + '</button>' +
         '</div>' +
-        '<div class="dd-bd-filter-bar">' +
-          '<button type="button" class="dd-bd-fbtn active" data-bd-rarity="all">' + (en ? ('All (' + allItems.length + ')') : ('全部 (' + allItems.length + ')')) + '</button>' +
-          '<button type="button" class="dd-bd-fbtn" data-bd-rarity="mythic">' + (en ? ('Mythic (' + mythCnt + ')') : ('神话 (' + mythCnt + ')')) + '</button>' +
-          '<button type="button" class="dd-bd-fbtn" data-bd-rarity="legendary">' + (en ? ('Legendary (' + legCnt + ')') : ('传说 (' + legCnt + ')')) + '</button>' +
+        '<div class="dd-bd-filter-bar" role="group" aria-label="' + (en ? 'Filter drops by rarity' : '按稀有度筛选掉落') + '">' +
+          '<button type="button" class="dd-bd-fbtn active" data-bd-rarity="all" aria-pressed="true">' + (en ? ('All (' + allItems.length + ')') : ('全部 (' + allItems.length + ')')) + '</button>' +
+          '<button type="button" class="dd-bd-fbtn" data-bd-rarity="mythic" aria-pressed="false">' + (en ? ('Mythic (' + mythCnt + ')') : ('神话 (' + mythCnt + ')')) + '</button>' +
+          '<button type="button" class="dd-bd-fbtn" data-bd-rarity="legendary" aria-pressed="false">' + (en ? ('Legendary (' + legCnt + ')') : ('传说 (' + legCnt + ')')) + '</button>' +
         '</div>' +
         '<div class="dd-bd-grid" id="ddBdGrid"></div>' +
       '</div>';
@@ -18053,12 +18275,20 @@
 
     mask.querySelectorAll('[data-bd-rarity]').forEach(function (btn) {
       btn.onclick = function () {
-        mask.querySelectorAll('[data-bd-rarity]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.65 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+        mask.querySelectorAll('[data-bd-rarity]').forEach(function (b) {
+          var isAct = b === btn;
+          b.classList.toggle('active', isAct);
+          b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+        });
         renderGrid(btn.getAttribute('data-bd-rarity') || 'all');
       };
     });
     var closeBtn = mask.querySelector('#ddBdCloseBtn');
-    if (closeBtn) closeBtn.onclick = function () { closeBossDropsModal('ddRegionBossDropsModal'); };
+    if (closeBtn) closeBtn.onclick = function () {
+      try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.62 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+      closeBossDropsModal('ddRegionBossDropsModal');
+    };
     mask.onclick = function (e) { if (e.target === mask) closeBossDropsModal('ddRegionBossDropsModal'); };
     root.__ddBdEscHandler = function (e) {
       if (e.key === 'Escape') {
@@ -18090,6 +18320,7 @@
     mask.className = 'dd-bd-modal-mask';
     mask.setAttribute('role', 'dialog');
     mask.setAttribute('aria-modal', 'true');
+    mask.setAttribute('aria-label', en ? (title + ' Set Details') : (title + ' 套装详情'));
     mask.innerHTML =
       '<div class="dd-bd-modal-box" style="max-width:560px;">' +
         '<div class="dd-bd-modal-head">' +
@@ -18103,7 +18334,10 @@
       '</div>';
     document.body.appendChild(mask);
     var closeBtn = mask.querySelector('#ddSetCloseBtn');
-    if (closeBtn) closeBtn.onclick = function () { closeBossDropsModal('ddRegionSetDetailModal'); };
+    if (closeBtn) closeBtn.onclick = function () {
+      try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.62 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+      closeBossDropsModal('ddRegionSetDetailModal');
+    };
     mask.onclick = function (e) { if (e.target === mask) closeBossDropsModal('ddRegionSetDetailModal'); };
     root.__ddBdEscHandler = function (e) {
       if (e.key === 'Escape') {
@@ -18133,6 +18367,8 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_hamlet_facility_preview.js === */
 /* M5_R63: Hamlet Facility Next-Level Preview, Resource Shortage Readout & 44px Touch Upgrade Enhancement
  * Enriches #hamletFacilitiesBar rendered by renderHamletFacilitiesBar():
@@ -18184,7 +18420,7 @@
       maxTotalLv += maxLv;
       if (canUpgrade) upgradableCount++;
 
-      var isEn = (state && typeof state.lang === 'string' && state.lang) ? /^en/i.test(state.lang) : !!(typeof G !== 'undefined' && G && G.lang === 'en');
+      var isEn = (state && typeof state.lang === 'string' && state.lang) ? /^en/i.test(state.lang) : (root.__DD_LANG__ === 'en' || !!(typeof G !== 'undefined' && G && G.lang === 'en'));
       plans.push({
         id: f.id,
         zh: f.zh || f.id,
@@ -18229,7 +18465,7 @@
       ? (en ? ('⚡ ' + summary.upgradableCount + ' Ready to Upgrade') : ('⚡ 当前可升级 ' + summary.upgradableCount + ' 项'))
       : (en ? '⏳ Gather Gold / Heirlooms' : '⏳ 暂无可立即升级项');
     return (
-      '<div id="ddHamletFacSummaryRow" class="dd-fac-sum-row">' +
+      '<div id="ddHamletFacSummaryRow" class="dd-fac-sum-row" role="status" aria-live="polite" aria-label="' + escHtml(en ? 'Town facility upgrade summary' : '城镇设施建设进度摘要') + '">' +
         '<span class="dd-fac-sum-pill">🏛️ ' + (en ? 'Town Lv ' : '城镇建设 ') + summary.totalLv + '/' + summary.maxTotalLv + '</span>' +
         '<span class="dd-fac-sum-pill ' + readyCls + '">' + readyTxt + '</span>' +
       '</div>'
@@ -18250,10 +18486,14 @@
     var nextLine = plan.isMax
       ? ''
       : '<div class="dd-fac-next-txt"><span class="dd-fac-next-lbl">⬆️ ' + (en ? ('Lv.' + (plan.lv + 1) + ': ') : ('下级 Lv.' + (plan.lv + 1) + '：')) + '</span>' + escHtml(plan.nextDesc) + '</div>';
+    var facLabel = en ? (plan.en || plan.zh || plan.id) : (plan.zh || plan.id);
+    var progAria = en
+      ? (facLabel + ' level ' + plan.lv + ' of ' + plan.maxLv)
+      : (facLabel + ' 等级 ' + plan.lv + '/' + plan.maxLv);
 
     return (
       '<div class="dd-fac-next-box" data-fac-preview="' + escHtml(plan.id) + '">' +
-        '<div class="dd-fac-prog-track"><div class="dd-fac-prog-fill" style="width:' + plan.progressPct + '%"></div></div>' +
+        '<div class="dd-fac-prog-track" role="progressbar" aria-valuemin="0" aria-valuemax="' + plan.maxLv + '" aria-valuenow="' + plan.lv + '" aria-label="' + escHtml(progAria) + '"><div class="dd-fac-prog-fill" style="width:' + plan.progressPct + '%"></div></div>' +
         nextLine +
         statusHtml +
       '</div>'
@@ -18297,7 +18537,7 @@
       : ((root.DDSystems && Array.isArray(root.DDSystems.DD_FACILITIES)) ? root.DDSystems.DD_FACILITIES : []);
     if (!facilities.length) return 0;
 
-    var lang = (state && state.lang === 'en') ? 'en' : 'zh';
+    var lang = ((state && state.lang === 'en') || ((!state || !state.lang) && root.__DD_LANG__ === 'en')) ? 'en' : 'zh';
     var summary = computeFacilityPlans(state, facilities);
 
     var head = bar.querySelector('.hamlet-fac-head');
@@ -18350,6 +18590,15 @@
         enhanceHamletFacilities((root.DDAppState && root.DDAppState.G) || null, {});
       }
     };
+    if (typeof window !== 'undefined' && window.addEventListener && !root.__ddHamletFacPreviewLangBound) {
+      root.__ddHamletFacPreviewLangBound = true;
+      window.addEventListener('dd:lang-changed', function () {
+        var bar = document.getElementById('hamletFacilitiesBar');
+        if (bar && bar.querySelector('[data-up-fac]')) {
+          enhanceHamletFacilities((root.DDAppState && root.DDAppState.G) || null, {});
+        }
+      });
+    }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _bootFacPreview);
     else _bootFacPreview();
   }
@@ -18359,6 +18608,8 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_party_synergy_and_rank_bar.js === */
 /* M5_R64: Party Formation Fit, Affiliation Aura Breakdown & One-Tap Optimal Rank Auto-Sort Bar
  * Mounts #ddPartySynergyRankBar right above #rosterGrid (without touching .hamlet-footer height):
@@ -18570,14 +18821,18 @@
     var btnLabel = orderInfo.needsReorder
       ? (en ? ('🎯 Auto-Sort Ranks (' + orderInfo.currentFitCount + '→' + orderInfo.optimalFitCount + ')') : ('🎯 一键最优站位（' + orderInfo.currentFitCount + '→' + orderInfo.optimalFitCount + ' 契合）'))
       : (en ? '✅ Formation Optimal' : '✅ 当前站位已达最优');
+    var barAria = en ? 'Party formation fit and affiliation synergy' : '小队站位契合与阵营光环';
+    var btnAria = orderInfo.needsReorder
+      ? (en ? 'Auto-sort party ranks for optimal formation fit' : '一键调整小队站位至最优契合')
+      : (en ? 'Party formation is already optimal' : '当前小队站位已达最优');
 
     return (
-      '<div id="ddPartySynergyRankBar" class="dd-psr-bar">' +
+      '<div id="ddPartySynergyRankBar" class="dd-psr-bar" role="region" aria-label="' + escHtml(barAria) + '">' +
         '<div class="dd-psr-top">' +
           '<span class="dd-psr-pill ' + fitCls + '">' + fitTxt + '</span>' +
           affPills +
         '</div>' +
-        '<button type="button" id="btnAutoSortPartyRanks" class="' + btnCls + ' dd-psr-btn" ' + btnDisabled + '>' + btnLabel + '</button>' +
+        '<button type="button" id="btnAutoSortPartyRanks" class="' + btnCls + ' dd-psr-btn" aria-label="' + escHtml(btnAria) + '" title="' + escHtml(btnAria) + '" ' + btnDisabled + '>' + btnLabel + '</button>' +
       '</div>'
     );
   }
@@ -18618,7 +18873,7 @@
       return (liveG.roster || []).find(function (h) { return h && h.uid === u; });
     }).filter(Boolean);
     var affInfo = computeAffiliationBreakdown(partyHeroes, opts.ddSystems || root.DDSystems);
-    var lang = liveG.lang === 'en' ? 'en' : 'zh';
+    var lang = (liveG.lang === 'en' || (!liveG.lang && root.__DD_LANG__ === 'en')) ? 'en' : 'zh';
 
     var prev = document.getElementById('ddPartySynergyRankBar');
     if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
@@ -18641,6 +18896,7 @@
         var fresh = computeOptimalPartyOrder(g.partyUids, g.roster);
         if (!fresh.needsReorder) return;
         g.partyUids = fresh.optimalUids.slice();
+        try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('equip', { gainScale: 0.82 }); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
         if (typeof opts.onSorted === 'function') {
           opts.onSorted(fresh);
         } else {
@@ -18666,6 +18922,14 @@
         renderPartySynergyBar((root.DDAppState && root.DDAppState.G) || null, {});
       }
     };
+    if (typeof window !== 'undefined' && window.addEventListener && !root.__ddPartySynergyLangBound) {
+      root.__ddPartySynergyLangBound = true;
+      window.addEventListener('dd:lang-changed', function () {
+        if (document.getElementById('rosterGrid')) {
+          renderPartySynergyBar((root.DDAppState && root.DDAppState.G) || null, {});
+        }
+      });
+    }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _bootPartySynergy);
     else { _bootPartySynergy(); if (typeof window !== 'undefined' && document.readyState !== 'complete') window.addEventListener('load', _bootPartySynergy); }
   }
@@ -18675,6 +18939,8 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_hero_path_delta_and_party_strip.js === */
 /* M5_R65: Hero Path Party Quick-Switch Strip & Live Stat-Delta Comparison Chips
  * Enriches #campHeroPathsSection rendered by renderCampHeroPathsSection():
@@ -18800,7 +19066,8 @@
 
     var pills = summary.members.map(function (m) {
       var cls = 'dd-hp-member-btn' + (m.isSelected ? ' active' : '') + (m.isSpecialized ? ' spec' : '');
-      return '<button type="button" class="' + cls + '" data-path-hero-uid="' + escHtml(m.uid) + '">' +
+      var mAria = 'R' + m.rank + ' ' + m.name + ' · ' + m.pathName;
+      return '<button type="button" class="' + cls + '" data-path-hero-uid="' + escHtml(m.uid) + '" aria-pressed="' + (m.isSelected ? 'true' : 'false') + '" aria-label="' + escHtml(mAria) + '">' +
         '<span class="dd-hp-m-rank">R' + m.rank + '</span>' +
         '<span class="dd-hp-m-name">' + escHtml(m.name) + '</span>' +
         '<span class="dd-hp-m-path">' + m.pathIcon + ' ' + escHtml(m.pathName) + '</span>' +
@@ -18808,7 +19075,7 @@
     }).join('');
 
     return (
-      '<div id="ddPathPartyStrip" class="dd-hp-strip">' +
+      '<div id="ddPathPartyStrip" class="dd-hp-strip" role="region" aria-label="' + escHtml(en ? 'Party hero path quick switch' : '出战小队道途快速切换') + '">' +
         '<div class="dd-hp-strip-head">' +
           '<span class="dd-hp-sum-pill ' + statusCls + '">' + statusTxt + '</span>' +
           '<span class="dd-hp-tip">' + (en ? 'Tap hero to compare stat deltas' : '点选出战英雄直看道途属性差值') + '</span>' +
@@ -18875,7 +19142,7 @@
     var liveG = state || (root.DDAppState && root.DDAppState.G) || null;
     if (!liveG || !Array.isArray(liveG.roster)) return 0;
     var ddSystems = opts.ddSystems || root.DDSystems;
-    var lang = liveG.lang === 'en' ? 'en' : 'zh';
+    var lang = (liveG.lang === 'en' || (!liveG.lang && root.__DD_LANG__ === 'en')) ? 'en' : 'zh';
     var selectedUid = sel.value;
     var hero = liveG.roster.find(function (h) { return h && h.uid === selectedUid; }) || liveG.roster[0];
     if (!hero) return 0;
@@ -18895,6 +19162,7 @@
           var targetUid = btn.getAttribute('data-path-hero-uid');
           var liveSel = document.getElementById('campPathHeroSelect');
           if (liveSel && targetUid && liveSel.value !== targetUid) {
+            try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.68, pitchMul: 1.04 }); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
             liveSel.value = targetUid;
             if (typeof liveSel.onchange === 'function') liveSel.onchange();
             else liveSel.dispatchEvent(new Event('change'));
@@ -18940,6 +19208,14 @@
         enhanceCampHeroPaths((root.DDAppState && root.DDAppState.G) || null, {});
       }
     };
+    if (typeof window !== 'undefined' && window.addEventListener && !root.__ddHeroPathDeltaLangBound) {
+      root.__ddHeroPathDeltaLangBound = true;
+      window.addEventListener('dd:lang-changed', function () {
+        if (document.getElementById('campHeroPathsSection') && document.getElementById('campPathHeroSelect')) {
+          enhanceCampHeroPaths((root.DDAppState && root.DDAppState.G) || null, {});
+        }
+      });
+    }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _bootPathDelta);
     else _bootPathDelta();
   }
@@ -18949,6 +19225,8 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_campfire_triage_advisor.js === */
 /* M5_R66: Dungeon Campfire Squad Triage Strip & One-Tap Smart Camp Plan
  * Enriches the active campfire card inside renderExplorationProp() when exp.activeCamp is open:
@@ -19093,7 +19371,9 @@
         '<div class="dd-ct-plan-row">' +
           '<div class="dd-ct-plan-txt">💡 ' + (en ? 'Suggested: ' : '推荐方案：') + names +
             ' <span class="dd-ct-cost">(' + plan.totalCost + '/' + plan.pointsLeft + (en ? ' pts)' : '点)') + '</span></div>' +
-          '<button type="button" id="btnApplySmartCampPlan" class="q-btn q-btn-gold dd-ct-btn">⚡ ' +
+          '<button type="button" id="btnApplySmartCampPlan" class="q-btn q-btn-gold dd-ct-btn" aria-label="' +
+            escHtml(en ? ('Apply ' + plan.recommendedSkills.length + ' recommended camp skills') : ('一键执行 ' + plan.recommendedSkills.length + ' 项推荐扎营技能')) +
+            '" title="' + escHtml(en ? ('Apply ' + plan.recommendedSkills.length + ' recommended camp skills') : ('一键执行 ' + plan.recommendedSkills.length + ' 项推荐扎营技能')) + '">⚡ ' +
             (en ? ('Apply Smart Camp (' + plan.recommendedSkills.length + ')') : ('一键智能扎营 (' + plan.recommendedSkills.length + '项)')) +
           '</button>' +
         '</div>';
@@ -19107,7 +19387,7 @@
     }
 
     return (
-      '<div id="ddCampTriageBar" class="dd-ct-bar">' +
+      '<div id="ddCampTriageBar" class="dd-ct-bar" role="region" aria-label="' + escHtml(en ? 'Campfire triage advisor' : '营火休整建议条') + '">' +
         '<div class="dd-ct-pills">' +
           '<span class="dd-ct-pill ' + hpCls + '">❤️ ' + (en ? 'Avg HP ' : '均血 ') + plan.avgHpPct + '% (' + (en ? 'Min ' : '最低 ') + plan.minHpPct + '%)</span>' +
           '<span class="dd-ct-pill ' + stCls + '">🧠 ' + (en ? 'Max Stress ' : '最高压 ') + plan.maxStress + '</span>' +
@@ -19154,7 +19434,7 @@
       ? opts.campSkills
       : ((root.DDSystems && Array.isArray(root.DDSystems.DD_CAMP_SKILLS)) ? root.DDSystems.DD_CAMP_SKILLS : []);
     var plan = computeCampTriagePlan(state, campSkills, opts);
-    var lang = (state && state.lang === 'en') ? 'en' : 'zh';
+    var lang = ((state && state.lang === 'en') || root.__DD_LANG__ === 'en') ? 'en' : 'zh';
 
     var prev = container.querySelector('#ddCampTriageBar');
     if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
@@ -19177,6 +19457,7 @@
     var applyBtn = container.querySelector('#btnApplySmartCampPlan');
     if (applyBtn && plan.recommendedIds.length > 0) {
       applyBtn.onclick = function () {
+        try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('camp_rest', { gainScale: 0.84 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         if (typeof opts.onApplyPlan === 'function') {
           opts.onApplyPlan(plan.recommendedIds.slice());
         }
@@ -19196,6 +19477,8 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_blacksmith_reforge_diff.js === */
 /* M5_R67: Blacksmith Affix Reforge Before/After Diff Strip, Affordable Rolls Counter & 44px Lock Pills
  * Enriches the 'reforge' sub-tab inside renderBlacksmith():
@@ -19361,14 +19644,14 @@
         return '<span class="dd-rf-chip dd-rf-c-eq">＝ ' + escHtml(dispName) + ' +' + e.after + '</span>';
       }).join('');
       diffHtml =
-        '<div id="ddBsReforgeDiffBox" class="dd-rf-diff-box">' +
+        '<div id="ddBsReforgeDiffBox" class="dd-rf-diff-box" role="status" aria-live="polite" aria-label="' + escHtml(en ? 'Last reforge affix changes' : '本次重铸词条变化') + '">' +
           '<div class="dd-rf-diff-title">✨ ' + (en ? 'Last Reforge Changes:' : '本次重铸词条变化：') + '</div>' +
           '<div class="dd-rf-diff-chips">' + chips + '</div>' +
         '</div>';
     }
 
     return (
-      '<div id="ddBsReforgeEnhWrap" class="dd-rf-wrap">' +
+      '<div id="ddBsReforgeEnhWrap" class="dd-rf-wrap" role="region" aria-label="' + escHtml(en ? 'Affix reforge budget and diff' : '词条重铸预算与变化') + '">' +
         '<div id="ddBsReforgeBudgetBar" class="dd-rf-budget">' +
           '<span class="dd-rf-pill ' + rollCls + '">' + rollTxt + '</span>' +
           '<span class="dd-rf-pill dd-rf-mode">' + modeTxt + '</span>' +
@@ -19415,7 +19698,7 @@
 
     var budget = computeReforgeBudget(state, lockKey);
     var lastDiff = getLastReforgeDiff(selIt.id);
-    var lang = (state && state.lang === 'en') ? 'en' : 'zh';
+    var lang = ((state && state.lang === 'en') || ((!state || !state.lang) && root.__DD_LANG__ === 'en')) ? 'en' : 'zh';
 
     var wrap = document.createElement('div');
     wrap.innerHTML = buildReforgePanelHtml(budget, lastDiff, lang);
@@ -19440,6 +19723,8 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_prep_ward_polish.js === */
 /* M5_R68: Sanitarium One-Tap Squad Resistance Tonic (+12% RES),
  * Tavern Weekly Rest Capacity & Stress Risk Triage Strip, Party-First Badges & 44px Facility Touch Targets.
@@ -19545,11 +19830,12 @@
     var restMax = sanLv + 1;
     var restingUids = Array.isArray(state && state.restingUids) ? state.restingUids : [];
     var roster = Array.isArray(state && state.roster) ? state.roster : [];
+    var useEnNames = Boolean((state && state.lang === 'en') || root.__DD_LANG__ === 'en');
     var restingNames = [];
     for (var i = 0; i < restingUids.length; i++) {
       for (var j = 0; j < roster.length; j++) {
         if (roster[j] && roster[j].uid === restingUids[i]) {
-          restingNames.push(roster[j].zh_name || roster[j].id || restingUids[i]);
+          restingNames.push(useEnNames ? (roster[j].en_name || roster[j].zh_name || roster[j].id || restingUids[i]) : (roster[j].zh_name || roster[j].id || restingUids[i]));
           break;
         }
       }
@@ -19612,13 +19898,14 @@
         : ('🧪 一键全队 +12% 抗性药剂 ×' + plan.affordableCount + ' (' + plan.affordableCost + '🪙)');
     }
 
+    var btnAria = en ? 'Buy +12% resistance tonic for active squad' : '一键为出征小队购入 +12% 全抗药剂';
     return (
-      '<div id="ddSanitariumTonicBar" class="dd-pw-bar">' +
+      '<div id="ddSanitariumTonicBar" class="dd-pw-bar" role="region" aria-label="' + escHtml(en ? 'Sanitarium squad resistance tonic' : '疗养院小队全抗药剂条') + '">' +
         '<div class="dd-pw-meta">' +
           '<span class="dd-pw-pill ' + statusCls + '">' + statusTxt + '</span>' +
           '<span class="dd-pw-pill dd-pw-sub">' + (en ? ('🏥 Ward Lv.' + plan.sanLv) : ('🏥 疗养院 Lv.' + plan.sanLv + ' 折扣已计入')) + '</span>' +
         '</div>' +
-        '<button type="button" id="btnSquadTonicAll" class="dd-pw-btn"' + (plan.affordableCount > 0 ? '' : ' disabled') + '>' + btnLabel + '</button>' +
+        '<button type="button" id="btnSquadTonicAll" class="dd-pw-btn" aria-label="' + escHtml(btnAria) + '" title="' + escHtml(btnAria) + '"' + (plan.affordableCount > 0 ? '' : ' disabled') + '>' + btnLabel + '</button>' +
       '</div>'
     );
   }
@@ -19651,7 +19938,7 @@
       : '';
 
     return (
-      '<div id="ddTavernRestStrip" class="dd-pw-bar">' +
+      '<div id="ddTavernRestStrip" class="dd-pw-bar" role="region" aria-label="' + escHtml(en ? 'Tavern rest capacity and stress summary' : '酒馆休养槽位与压力概览') + '">' +
         '<div class="dd-pw-meta">' +
           '<span class="dd-pw-pill ' + slotCls + '">' + slotTxt + '</span>' +
           '<span class="dd-pw-pill ' + stressCls + '">' + stressTxt + '</span>' +
@@ -19692,7 +19979,7 @@
     for (var i = 0; i < uids.length; i++) {
       if (uids[i]) partySet[uids[i]] = true;
     }
-    var en = state.lang === 'en';
+    var en = (state.lang === 'en') || (root.__DD_LANG__ === 'en');
     var cards = gridEl.querySelectorAll('.facility-card');
     for (var c = 0; c < cards.length; c++) {
       var card = cards[c];
@@ -19721,7 +20008,7 @@
     if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
 
     var plan = computeSquadTonicPlan(state);
-    var lang = (state && state.lang === 'en') ? 'en' : 'zh';
+    var lang = ((state && state.lang === 'en') || root.__DD_LANG__ === 'en') ? 'en' : 'zh';
     var wrap = document.createElement('div');
     wrap.innerHTML = buildSanitariumTonicHtml(plan, lang);
     if (wrap.firstElementChild) {
@@ -19732,6 +20019,12 @@
     if (btn) {
       btn.onclick = function () {
         var res = executeSquadTonicAll(state);
+        try {
+          if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') {
+            if (res && res.count > 0) root.DDAudioSfx.playSfx('heal', { gainScale: 0.82, pitchMul: 1.08 });
+            else root.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.72, gainScale: 0.6 });
+          }
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         if (opts && typeof opts.onTonicApplied === 'function') {
           opts.onTonicApplied(res);
         }
@@ -19752,7 +20045,7 @@
     if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
 
     var summary = computeTavernRestSummary(state);
-    var lang = (state && state.lang === 'en') ? 'en' : 'zh';
+    var lang = ((state && state.lang === 'en') || root.__DD_LANG__ === 'en') ? 'en' : 'zh';
     var wrap = document.createElement('div');
     wrap.innerHTML = buildTavernRestHtml(summary, lang);
     if (wrap.firstElementChild) {
@@ -19780,6 +20073,8 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_codex_browser.js === */
 /* M5_R69: Interactive 4-Tab Codex Browser (Terms / Equipment Sets / Class Relics / Boss Compendium)
  * Upgrades #glossaryModal (#tabCodex / #btnGlossaryHamlet) with:
@@ -20008,14 +20303,15 @@
 
     return (
       '<div id="ddCodexBrowser" class="dd-cdx-wrap">' +
-        '<div class="dd-cdx-tabs" role="tablist">' +
+        '<div class="dd-cdx-tabs" role="tablist" aria-label="' + escHtml(en ? 'Codex categories' : '图鉴分类') + '">' +
           tabs.map(function (t) {
-            var active = t.id === activeTab ? ' active' : '';
-            return '<button type="button" class="dd-cdx-tab' + active + '" data-cdx-tab="' + t.id + '">' + escHtml(t.label) + '</button>';
+            var isAct = t.id === activeTab;
+            var active = isAct ? ' active' : '';
+            return '<button type="button" role="tab" aria-selected="' + (isAct ? 'true' : 'false') + '" class="dd-cdx-tab' + active + '" data-cdx-tab="' + t.id + '">' + escHtml(t.label) + '</button>';
           }).join('') +
         '</div>' +
         '<div class="dd-cdx-search-row">' +
-          '<input id="ddCodexSearch" class="dd-cdx-input" type="search" value="' + escHtml(query) + '" placeholder="' + (en ? 'Search terms, sets, relics, bosses...' : '搜索术语、套装名、圣物或首领...') + '">' +
+          '<input id="ddCodexSearch" class="dd-cdx-input" type="search" aria-label="' + escHtml(en ? 'Search codex entries' : '搜索图鉴词条') + '" value="' + escHtml(query) + '" placeholder="' + (en ? 'Search terms, sets, relics, bosses...' : '搜索术语、套装名、圣物或首领...') + '">' +
           '<span id="ddCodexCount" class="dd-cdx-count">' + countTxt + '</span>' +
         '</div>' +
         '<div id="ddCodexList" class="dd-cdx-list">' + buildCodexListHtml(filtered, lang) + '</div>' +
@@ -20109,9 +20405,12 @@
     for (var i = 0; i < tabBtns.length; i++) {
       (function (btn) {
         btn.onclick = function () {
+          try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.66 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           _activeTab = btn.getAttribute('data-cdx-tab') || 'terms';
           for (var j = 0; j < tabBtns.length; j++) {
-            tabBtns[j].classList.toggle('active', tabBtns[j] === btn);
+            var isAct = tabBtns[j] === btn;
+            tabBtns[j].classList.toggle('active', isAct);
+            tabBtns[j].setAttribute('aria-selected', isAct ? 'true' : 'false');
           }
           rerenderListOnly();
         };
@@ -20172,7 +20471,7 @@
     var boot = function () {
       var bodyEl = document.getElementById('glossaryBody');
       if (bodyEl && !bodyEl.querySelector('#ddCodexBrowser')) {
-        mountCodex(null, 'zh');
+        mountCodex(null, root.__DD_LANG__ === 'en' ? 'en' : 'zh');
       }
     };
     if (document.readyState === 'loading') {
@@ -20182,6 +20481,8 @@
     }
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_stagecoach_recruit_advisor.js === */
 /* Overload Chibi-Dungeon — M5_R70 Stagecoach Recruit Advisor
  * Pure-data recruit fit scoring against real DD_HEROES/DD_REACTIONS + ownership/role/synergy chips + live filter bar.
@@ -20665,8 +20966,10 @@
       bar = document.createElement('div');
       bar.id = 'ddStagecoachAdvisorBar';
       bar.className = 'dd-coach-advisor-bar';
+      bar.setAttribute('role', 'region');
       gridEl.parentNode.insertBefore(bar, gridEl);
     }
+    bar.setAttribute('aria-label', isEn ? 'Stagecoach recruit advisor' : '驿站招募建议条');
 
     const totalPool = (typeof root !== 'undefined' && Array.isArray(root.DD_HEROES) && root.DD_HEROES.length) || 15;
     const hireCost = Number(opts && opts.hireCost) || 0;
@@ -20705,6 +21008,7 @@
 
     bar.querySelectorAll('[data-coach-filter]').forEach(function (btn) {
       btn.onclick = function () {
+        try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.65 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         activeFilter = btn.dataset.coachFilter || 'all';
         bar.querySelectorAll('[data-coach-filter]').forEach(function (b) {
           const isAct = b.dataset.coachFilter === activeFilter;
@@ -20783,6 +21087,8 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_stairs_and_peddler_advisor.js === */
 /* Overload Chibi-Dungeon — M5_R71 Abyss Stairs Risk Advisor & Peddler Stock Bar
  * Pure-data descent readiness assessment (Safe / Caution / Extract) + 1-tap stair ration heal + peddler live inventory shortage bar.
@@ -21091,6 +21397,8 @@
     const box = document.createElement('div');
     box.id = 'ddStairsAdvisorBox';
     box.className = 'dd-stairs-advisor is-' + assessment.verdict;
+    box.setAttribute('role', 'region');
+    box.setAttribute('aria-label', isEn ? 'Stairs descent risk advisor' : '阶梯下探风险评估');
     box.innerHTML =
       '<div class="dd-stairs-head">' +
         '<span class="dd-stairs-verdict">' + verdictLabel + '</span>' +
@@ -21103,7 +21411,8 @@
         '<span class="dd-stairs-chip">💰 ' + (isEn ? 'At Stake: ' : '撤离保底：') + lootAtStake + '</span>' +
       '</div>' +
       (assessment.canQuickEat && typeof (opts && opts.onQuickEat) === 'function'
-        ? '<div class="dd-stairs-quick-row"><button type="button" class="dd-stairs-quick-btn" id="btnStairsQuickEat">🍖 ' +
+        ? '<div class="dd-stairs-quick-row"><button type="button" class="dd-stairs-quick-btn" id="btnStairsQuickEat" aria-label="' +
+          esc(isEn ? ('Quick feed ' + (assessment.lowHpHero.en_name || assessment.lowHpHero.zh_name)) : ('阶梯补粮回血：' + assessment.lowHpHero.zh_name)) + '">🍖 ' +
             (isEn
               ? ('Quick Feed ' + esc(assessment.lowHpHero.en_name || assessment.lowHpHero.zh_name) + ' (-1 Food)')
               : ('阶梯补粮回血：' + esc(assessment.lowHpHero.zh_name) + '（消耗1🍖，余' + assessment.food + '）')) +
@@ -21125,6 +21434,7 @@
     const eatBtn = box.querySelector('#btnStairsQuickEat');
     if (eatBtn && typeof (opts && opts.onQuickEat) === 'function') {
       eatBtn.onclick = function () {
+        try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('heal', { gainScale: 0.8 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         opts.onQuickEat(assessment.lowHpHero);
       };
     }
@@ -21147,6 +21457,8 @@
     const bar = document.createElement('div');
     bar.id = 'ddPeddlerStockBar';
     bar.className = 'dd-peddler-stock';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', isEn ? 'Peddler supply stock summary' : '地牢行商补给库存概览');
     bar.innerHTML = inv.items.map(function (it) {
       return '<span class="dd-peddler-chip' + (it.low ? ' is-low' : '') + '" data-peddler-stock="' + it.id + '">' +
         it.icon + (isEn ? it.en : it.zh) + ' ×' + it.qty + (it.low ? (isEn ? ' (Low)' : ' 偏少') : '') +
@@ -21180,6 +21492,8 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_corridor_hazard_intel.js === */
 /* Overload Chibi-Dungeon — M5_R72 Corridor Hazard & Track Intel
  * Pure-data consequence previews for Collapsed Rubble (obstacle), Floor Trap (trap), and Corridor Track progress pill.
@@ -21252,9 +21566,9 @@
         border-radius: 999px;
         font-size: 11px;
         font-weight: 700;
-        background: rgba(255, 214, 112, 0.16);
-        border: 1px solid rgba(255, 214, 112, 0.38);
-        color: #ffe7a0;
+        background: rgba(35, 26, 21, 0.12);
+        border: 1px solid rgba(90, 66, 49, 0.48);
+        color: #231a15;
         white-space: nowrap;
       }
     `;
@@ -21376,7 +21690,7 @@
   function enhanceObstacleCard(container, G, exp, opts) {
     if (typeof document === 'undefined' || !container || !G || !exp) return null;
     injectStyles();
-    const isEn = Boolean(opts && opts.isEn);
+    const isEn = (opts && typeof opts.isEn === 'boolean') ? opts.isEn : Boolean((G && G.lang === 'en') || root.__DD_LANG__ === 'en');
     const info = analyzeObstacleImpact(G, exp, opts && opts.getHeroMaxHp);
     const card = container.querySelector('.prop-card');
     if (!card) return info;
@@ -21387,6 +21701,9 @@
     const strip = document.createElement('div');
     strip.id = 'ddObstacleIntelStrip';
     strip.className = 'dd-hazard-intel';
+    strip.setAttribute('role', 'status');
+    strip.setAttribute('aria-live', 'polite');
+    strip.setAttribute('aria-label', isEn ? 'Obstacle shovel and hand-dig impact intel' : '路障铁铲与徒手清理代价情报');
     const chips = [];
     if (info.recommendShovel) {
       chips.push('<span class="dd-hazard-chip is-ok">⛏️ ' + (isEn ? ('Shovels: ' + info.shovels + ' (Zero Loss)') : ('铁铲库存 ×' + info.shovels + ' · 零伤清理')) + '</span>');
@@ -21412,7 +21729,7 @@
   function enhanceTrapCard(container, G, opts) {
     if (typeof document === 'undefined' || !container || !G) return null;
     injectStyles();
-    const isEn = Boolean(opts && opts.isEn);
+    const isEn = (opts && typeof opts.isEn === 'boolean') ? opts.isEn : Boolean((G && G.lang === 'en') || root.__DD_LANG__ === 'en');
     const info = analyzeTrapOdds(G, opts && opts.getHeroMaxHp);
     const card = container.querySelector('.prop-card');
     if (!card) return info;
@@ -21423,6 +21740,9 @@
     const strip = document.createElement('div');
     strip.id = 'ddTrapIntelStrip';
     strip.className = 'dd-hazard-intel';
+    strip.setAttribute('role', 'status');
+    strip.setAttribute('aria-live', 'polite');
+    strip.setAttribute('aria-label', isEn ? 'Trap disarm odds and failure impact intel' : '陷阱拆除概率与失手代价情报');
     const heroNm = esc(isEn ? info.frontHeroNameEn : info.frontHeroName);
     strip.innerHTML =
       '<span class="dd-hazard-chip is-ok">✅ ' + (isEn ? '70% Disarm: Party -10 Stress' : '70% 拆除：全队压力 -10') + '</span>' +
@@ -21441,7 +21761,7 @@
   function enhanceCorridorTrackBar(barEl, map, opts) {
     if (typeof document === 'undefined' || !barEl || !map || map.inRoom) return null;
     injectStyles();
-    const isEn = Boolean(opts && opts.isEn);
+    const isEn = (opts && typeof opts.isEn === 'boolean') ? opts.isEn : Boolean(root.__DD_LANG__ === 'en');
     const info = summarizeCorridorProgress(map, opts && opts.roomLabelFn);
     if (info.inRoom) return info;
 
@@ -21451,12 +21771,17 @@
     const pill = document.createElement('span');
     pill.id = 'ddCorridorProgressPill';
     pill.className = 'dd-corridor-progress-pill';
-    const hazTxt = info.scoutedHazards > 0
-      ? (isEn ? (' · ⚠️ ' + info.scoutedHazards + ' Ahead') : (' · ⚠️ 前方 ' + info.scoutedHazards + ' 险'))
-      : '';
+    pill.setAttribute('role', 'status');
+    pill.setAttribute('aria-live', 'polite');
+    pill.setAttribute('aria-label', isEn ? 'Corridor steps remaining to next room' : '走廊距下个房间剩余步数');
+    const _torchVal = (root.G && root.G.exp && typeof root.G.exp.torch === 'number') ? root.G.exp.torch : 100;
+    const _tTier = _torchVal > 75 ? (isEn ? 'Radiant' : '炽耀')
+      : (_torchVal > 50 ? (isEn ? 'Dim' : '微光')
+      : (_torchVal > 25 ? (isEn ? 'Shadowy' : '幽暗') : (isEn ? 'Blackout' : '漆黑')));
+    const _ambPct = _torchVal > 75 ? 5 : (_torchVal > 50 ? 15 : (_torchVal > 25 ? 25 : 40));
     pill.textContent = isEn
-      ? ('→ ' + info.stepsRemaining + ' step(s) to ' + info.destIcon + info.destLabel + hazTxt)
-      : ('→ 距 ' + info.destIcon + info.destLabel + ' ' + info.stepsRemaining + ' 步' + hazTxt);
+      ? ('🔥 ' + _tTier + ' · Ambush ' + _ambPct + '% → ' + info.destIcon + info.stepsRemaining + 's')
+      : ('🔥 ' + _tTier + ' · 奇袭 ' + _ambPct + '% → ' + info.destIcon + info.stepsRemaining + '步');
     barEl.appendChild(pill);
     return info;
   }
@@ -21475,6 +21800,8 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_combat_tactical_preview.js === */
 /* M5_R76: Real-Time Skill Tactical Preview Bar + Post-Defeat Build Diagnostic Advisor (Standalone Additive Module) */
 (function (global) {
@@ -21533,6 +21860,8 @@
 
   function isEn() {
     try {
+      if (typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global.DDI18n && typeof global.DDI18n.getLang === 'function') return /^en/i.test(String(global.DDI18n.getLang() || ''));
       if (global.G && global.G.lang) return String(global.G.lang).toLowerCase().indexOf('en') === 0;
       if (global.DD_LANG === 'en' || global.__DD_LANG === 'en') return true;
       if (typeof document !== 'undefined') {
@@ -21541,7 +21870,7 @@
         if (document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
       }
       if (global.localStorage && global.localStorage.getItem('dd_lang') === 'en') return true;
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -21598,7 +21927,7 @@
 
   function analyzeSkill(skillObj, opts) {
     opts = opts || {};
-    var en = (typeof opts.en === 'boolean') ? opts.en : isEn();
+    var en = (typeof opts.en === 'boolean') ? opts.en : (opts.lang === 'en' ? true : (opts.lang === 'zh' ? false : isEn()));
     if (!skillObj) return null;
     var cd = Math.max(0, Number(opts.cd || 0) || 0);
     var usable = opts.usable !== false;
@@ -21631,13 +21960,16 @@
 
       var enemies = Array.isArray(opts.enemies) ? opts.enemies : collectStageEnemies();
       var targetRanks = Array.isArray(skillObj.targetRanks) && skillObj.targetRanks.length ? skillObj.targetRanks : [1, 2, 3, 4];
-      var killTarget = null;
+      var guaranteedKill = null;
+      var likelyKill = null;
       var reactionHit = null;
       for (var i = 0; i < enemies.length; i++) {
         var e = enemies[i];
         if (skillObj.targetScope !== 'all' && targetRanks.indexOf(e.rank) === -1) continue;
-        if (!killTarget && e.hp > 0 && e.hp <= maxD) {
-          killTarget = e;
+        if (e.hp > 0 && e.hp <= minD) {
+          if (!guaranteedKill) guaranteedKill = e;
+        } else if (e.hp > minD && e.hp <= maxD) {
+          if (!likelyKill) likelyKill = e;
         }
         if (!reactionHit && skillObj.element && Array.isArray(e.elems)) {
           for (var k = 0; k < e.elems.length; k++) {
@@ -21649,10 +21981,15 @@
           }
         }
       }
-      if (killTarget) {
+      if (guaranteedKill) {
         badges.push({
-          kind: 'kill',
-          text: en ? ('⚡ Lethal: ' + killTarget.name) : ('⚡ 可斩杀 ' + killTarget.name + '（余' + killTarget.hp + 'HP）')
+          kind: 'kill-guaranteed',
+          text: en ? ('⚡ LETHAL: ' + guaranteedKill.name) : ('⚡ 必杀 ' + guaranteedKill.name + '（余' + guaranteedKill.hp + 'HP）')
+        });
+      } else if (likelyKill) {
+        badges.push({
+          kind: 'kill-likely',
+          text: en ? ('🎯 LIKELY: ' + likelyKill.name) : ('🎯 高概率斩杀 ' + likelyKill.name + '（余' + likelyKill.hp + 'HP）')
         });
       }
       if (reactionHit) {
@@ -21732,12 +22069,12 @@
     if (party.length > 0 && hasEvo === 0 && avgLv >= 2) {
       tips.push(en
         ? '✨ Unspent Evolution: Open Sanctuary to unlock Stage-1/Stage-2 skill evolutions for stronger sustain & control.'
-        : '✨ 尚未激活技能进化：可在圣殿为小队解锁一阶/二阶进化，显著提升续航与破防效率。');
+        : '✨ 尚未激活技能进化：可在圣殿为小队解锁一阶/二阶进化，解锁格位/连携/变招机制。');
     }
     if (tips.length === 0) {
       tips.push(en
         ? '🛡️ Tactical Tip: Prioritize backline stress casters first and use Move/Guard to protect low-HP frontline.'
-        : '🛡️ 战术建议：优先集火后排施压怪，前排残血时善用换位/护盾并利用元素反应打断 Boss 蓄力。');
+        : '🛡️ 战术建议：优先集火后排施压怪，前排生命≤50%时换位/套盾并利用元素反应打断 Boss 蓄力。');
     }
     return tips.slice(0, 2);
   }
@@ -21791,13 +22128,17 @@
     }
     var sk = findSkillById(btn.dataset.sk);
     if (!sk) return null;
+    var enNow = isEn();
     var info = analyzeSkill(sk, {
-      en: isEn(),
+      en: enNow,
       usable: btn.dataset.usable !== '0',
       cd: Number(btn.dataset.cd || 0)
     });
     if (!info || !info.badges.length) return null;
     bar.className = 'dd-tactical-preview-bar';
+    bar.setAttribute('role', 'status');
+    bar.setAttribute('aria-live', 'polite');
+    bar.setAttribute('aria-label', enNow ? 'Selected skill tactical preview' : '当前选中技能战术预览');
     bar.innerHTML = info.badges.map(function (b) {
       return '<span class="dd-tp-pill is-' + b.kind + '">' + b.text + '</span>';
     }).join('');
@@ -21852,6 +22193,8 @@
     var tips = diagnoseDefeat(null, { en: enFlag });
     var box = document.createElement('div');
     box.className = 'dd-defeat-advisor';
+    box.setAttribute('role', 'region');
+    box.setAttribute('aria-label', enFlag ? 'Defeat diagnostic advisor' : '战败复盘与诊断建议');
     box.innerHTML = '<div class="dd-defeat-advisor-title">' +
       (enFlag ? '🧭 Defeat Diagnostic Advisor' : '🧭 战败复盘与一语诊断') +
       '</div>' +
@@ -21868,6 +22211,10 @@
   function bootDomHooks() {
     if (typeof document === 'undefined') return;
     ensureStyle();
+    if (typeof window !== 'undefined' && window.addEventListener && !global.__ddTacticalPreviewLangBound) {
+      global.__ddTacticalPreviewLangBound = true;
+      window.addEventListener('dd:lang-changed', function () { refreshSkillPreview(); });
+    }
     document.addEventListener('mouseover', function (ev) {
       var btn = ev.target && ev.target.closest ? ev.target.closest('#hudSkillRow .dd-skill-btn') : null;
       if (btn) renderPreviewForBtn(btn);
@@ -21901,6 +22248,8 @@
   global.DDCombatTacticalPreview = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_victory_mvp_summary.js === */
 /* M5_R77: Victory Battle Telemetry & MVP Summary Card (Standalone Additive UI Module) */
 (function (global) {
@@ -21938,10 +22287,11 @@
 
   function isEn() {
     try {
+      if (typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global.DDI18n && typeof global.DDI18n.getLang === 'function') return /^en/i.test(String(global.DDI18n.getLang() || ''));
       if (global.G && global.G.lang) return String(global.G.lang).toLowerCase().indexOf('en') === 0;
       if (typeof global.DD_LANG === 'string') return /^en/i.test(global.DD_LANG);
       if (typeof global.__DD_LANG === 'string') return /^en/i.test(global.__DD_LANG);
-      if (typeof global.__DD_LANG__ === 'string') return /^en/i.test(global.__DD_LANG__);
       if (typeof document !== 'undefined') {
         var dl = document.documentElement && document.documentElement.lang;
         if (dl) return /^en/i.test(dl);
@@ -21952,7 +22302,7 @@
         var saved = global.localStorage.getItem('dd_lang') || global.localStorage.getItem('overload_dd_lang_v1');
         if (saved) return /^en/i.test(saved);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -22106,6 +22456,8 @@
     var sum = computeSummary(customStats);
     var card = document.createElement('div');
     card.className = 'dd-victory-mvp-card';
+    card.setAttribute('role', 'region');
+    card.setAttribute('aria-label', en ? 'Combat victory MVP summary' : '战斗胜利 MVP 与结算摘要');
     card.innerHTML =
       '<div class="dd-vmvp-head">' +
         '<span class="dd-vmvp-mvp">🏅 MVP · ' + sum.mvpName + '</span>' +
@@ -22150,6 +22502,8 @@
   global.DDVictoryMvpSummary = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_embark_readiness_banner.js === */
 /* M5_R78: Hamlet Pre-Embark Squad Readiness & Elemental Coverage Strip (Standalone Additive Module) */
 (function (global) {
@@ -22265,6 +22619,9 @@
     }
     var r = computeReadiness(customSnap);
     var en = isEn(customSnap);
+    bar.setAttribute('role', 'status');
+    bar.setAttribute('aria-live', 'polite');
+    bar.setAttribute('aria-label', en ? 'Pre-embark squad readiness' : '出征前小队整备状态');
     var pills = [];
     pills.push({
       cls: r.slotsFilled >= 8 ? 'is-ok' : 'is-info',
@@ -22302,6 +22659,9 @@
         var t = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet, #btnLangStage, [data-sec="secExpedition"]') : null;
         if (t) setTimeout(function () { renderReadiness(); }, 30);
       }, true);
+      if (typeof global.addEventListener === 'function') {
+        global.addEventListener('dd:lang-changed', function () { renderReadiness(); });
+      }
     }
   }
 
@@ -22318,6 +22678,8 @@
   global.DDEmbarkReadinessBanner = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_torch_tier_intel.js === */
 /* M5_R79: Dungeon Torch Light-Tier Real-Time Modifiers & Threshold Popover (Standalone Additive Module) */
 (function (global) {
@@ -22390,10 +22752,10 @@
 
   function isEn() {
     try {
+      if (typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
       if (global.G && global.G.lang) return String(global.G.lang).toLowerCase().indexOf('en') === 0;
       if (typeof global.DD_LANG === 'string') return /^en/i.test(global.DD_LANG);
       if (typeof global.__DD_LANG === 'string') return /^en/i.test(global.__DD_LANG);
-      if (typeof global.__DD_LANG__ === 'string') return /^en/i.test(global.__DD_LANG__);
       if (typeof document !== 'undefined') {
         var dl = document.documentElement && document.documentElement.lang;
         if (dl) return /^en/i.test(dl);
@@ -22404,7 +22766,7 @@
         var saved = global.localStorage.getItem('dd_lang') || global.localStorage.getItem('overload_dd_lang_v1');
         if (saved) return /^en/i.test(saved);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -22418,7 +22780,7 @@
         if (snap && snap.exp && typeof snap.exp.torch === 'number') {
           return Math.max(0, Math.min(100, Math.round(snap.exp.torch)));
         }
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     if (typeof document !== 'undefined') {
       var pill = document.getElementById('btnStageTorch');
@@ -22495,11 +22857,13 @@
     if (!pop) return null;
     var en = isEn();
     var info = getTorchTierInfo(customTorch, en);
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', en ? 'Torch light-tier modifiers' : '火把光阶效果说明');
     pop.style.borderColor = info.border;
     pop.innerHTML =
       '<div class="dd-ti-head">' +
         '<span style="color:' + info.color + ';">🔥 ' + info.torch + ' · ' + info.label + '</span>' +
-        '<button type="button" class="dd-ti-close" id="btnCloseTorchIntel"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' +
+        '<button type="button" class="dd-ti-close" id="btnCloseTorchIntel" aria-label="' + (en ? 'Close torch light-tier info' : '关闭火把光阶说明') + '" title="' + (en ? 'Close' : '关闭') + '"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' +
       '</div>' +
       '<div class="dd-ti-row dd-ti-buff">★ ' + info.buff + '</div>' +
       '<div class="dd-ti-row dd-ti-risk">⚠ ' + info.risk + '</div>' +
@@ -22508,7 +22872,10 @@
         : ('<div class="dd-ti-next">' + (en ? 'Minimum light tier (max loot / max danger)' : '已达最低光阶（战利品最高 / 高危状态）') + '</div>'));
     pop.classList.add('is-open');
     var clsBtn = document.getElementById('btnCloseTorchIntel');
-    if (clsBtn) clsBtn.onclick = hideIntel;
+    if (clsBtn) clsBtn.onclick = function () {
+      try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.62 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+      hideIntel();
+    };
     return info;
   }
 
@@ -22557,6 +22924,8 @@
   global.DDTorchTierIntel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_sanctuary_evo_advisor.js === */
 /* M5_R80: Sanctuary Evolution Progress & Squad Unspent-Evo Advisor (Standalone Additive Module) */
 (function (global) {
@@ -22566,10 +22935,11 @@
 
   function isEn() {
     try {
+      if (typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global.DDI18n && typeof global.DDI18n.getLang === 'function') return /^en/i.test(String(global.DDI18n.getLang() || ''));
       if (global.G && global.G.lang) return String(global.G.lang).toLowerCase().indexOf('en') === 0;
       if (typeof global.DD_LANG === 'string') return /^en/i.test(global.DD_LANG);
       if (typeof global.__DD_LANG === 'string') return /^en/i.test(global.__DD_LANG);
-      if (typeof global.__DD_LANG__ === 'string') return /^en/i.test(global.__DD_LANG__);
       if (typeof document !== 'undefined') {
         var dl = document.documentElement && document.documentElement.lang;
         if (dl) return /^en/i.test(dl);
@@ -22580,7 +22950,7 @@
         var saved = global.localStorage.getItem('dd_lang') || global.localStorage.getItem('overload_dd_lang_v1');
         if (saved) return /^en/i.test(saved);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -22666,6 +23036,7 @@
         if (!dot) {
           dot = document.createElement('span');
           dot.className = 'dd-evo-tab-dot';
+          dot.setAttribute('aria-hidden', 'true');
           tab.appendChild(dot);
         }
         dot.textContent = String(info.pendingCount);
@@ -22683,6 +23054,9 @@
         bar.className = 'dd-sanctuary-evo-bar';
         subnav.parentNode.insertBefore(bar, subnav.nextSibling);
       }
+      bar.setAttribute('role', 'status');
+      bar.setAttribute('aria-live', 'polite');
+      bar.setAttribute('aria-label', en ? 'Squad sanctuary evolution progress advisor' : '出战小队圣殿进化进度建议');
       var hidden = subnav.classList.contains('hidden');
       bar.className = 'dd-sanctuary-evo-bar' + (hidden ? ' is-hidden' : '');
       if (!hidden) {
@@ -22707,6 +23081,10 @@
     if (typeof document === 'undefined') return;
     ensureStyle();
     renderAdvisor();
+    if (typeof window !== 'undefined' && window.addEventListener && !global.__ddSanctuaryEvoLangBound) {
+      global.__ddSanctuaryEvoLangBound = true;
+      window.addEventListener('dd:lang-changed', function () { renderAdvisor(); });
+    }
   }
 
   if (typeof document !== 'undefined') {
@@ -22723,6 +23101,8 @@
   global.DDSanctuaryEvoAdvisor = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_gear_compare_delta.js === */
 /* M5_R81: Blacksmith Selected-Hero Gear Gap & Vault Item Delta Comparator (Standalone Additive Module) */
 (function (global) {
@@ -22762,11 +23142,11 @@
 
   function isEn() {
     try {
+      if (typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
       if (global.DDI18n && typeof global.DDI18n.getLang === 'function') return /^en/i.test(String(global.DDI18n.getLang() || ''));
       if (global.G && global.G.lang) return String(global.G.lang).toLowerCase().indexOf('en') === 0;
       if (typeof global.DD_LANG === 'string') return /^en/i.test(global.DD_LANG);
       if (typeof global.__DD_LANG === 'string') return /^en/i.test(global.__DD_LANG);
-      if (typeof global.__DD_LANG__ === 'string') return /^en/i.test(global.__DD_LANG__);
       if (typeof document !== 'undefined') {
         var dl = document.documentElement && document.documentElement.lang;
         if (dl) return /^en/i.test(dl);
@@ -22777,7 +23157,7 @@
         var saved = global.localStorage.getItem('dd_lang') || global.localStorage.getItem('overload_dd_lang_v1');
         if (saved) return /^en/i.test(saved);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -22978,6 +23358,9 @@
       bar.className = 'dd-gear-delta-bar';
       anchor.parentNode.insertBefore(bar, anchor.nextSibling);
     }
+    bar.setAttribute('role', 'status');
+    bar.setAttribute('aria-live', 'polite');
+    bar.setAttribute('aria-label', en ? 'Hero gear slot summary and upgrade priority' : '英雄装备槽位与强化优先级摘要');
     var pills = [];
     var safeHeroName = info.heroName || (en ? 'Party Hero' : '出征英雄');
     pills.push({
@@ -23027,6 +23410,9 @@
         var t = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet, #btnLangStage, [data-sec="secBlacksmith"], [data-bs-tab]') : null;
         if (t) setTimeout(function () { renderBlacksmithDeltaBar(); }, 30);
       }, true);
+      if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('dd:lang-changed', function () { renderBlacksmithDeltaBar(); });
+      }
     }
   }
 
@@ -23046,6 +23432,8 @@
   global.DDGearCompareDelta = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_m5_r93_mobile_subtraction.js === */
 /* M5_B07D_R93: Mobile First-Screen Subtraction & First-3-Minutes Clean UX
  * Strictly mobile-scoped (<= 768px). Preserves 100% of features via 1-tap <details> folds
@@ -23067,10 +23455,15 @@
       det = document.createElement('details');
       det.id = id;
       det.className = 'dd-mob-fold';
+      det.setAttribute('role', 'region');
+      det.setAttribute('aria-label', summaryText);
       const sum = document.createElement('summary');
       sum.className = 'dd-mob-fold-sum';
       sum.textContent = summaryText;
       det.appendChild(sum);
+      det.addEventListener('toggle', () => {
+        try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('ui_click', { gainScale: 0.55, pitchMul: det.open ? 1.06 : 0.94 }); } catch (_) {}
+      });
       const body = document.createElement('div');
       body.className = 'dd-mob-fold-body';
       det.appendChild(body);
@@ -23079,6 +23472,10 @@
       } else {
         parent.appendChild(det);
       }
+    } else {
+      det.setAttribute('aria-label', summaryText);
+      const sum = det.querySelector('.dd-mob-fold-sum');
+      if (sum && sum.textContent !== summaryText) sum.textContent = summaryText;
     }
     return det;
   }
@@ -23209,6 +23606,7 @@
       });
     }
     window.addEventListener('resize', scheduleApply, { passive: true });
+    window.addEventListener('dd:lang-changed', scheduleApply);
     document.addEventListener('click', (ev) => {
       const target = ev.target && ev.target.closest
         ? ev.target.closest('#btnLangHamlet, #btnLangDungeon, #btnExpandHamlet, #btnQuickStart, .nav-pill, .nav-tab, .q-btn, #tabStagecoach, #tabExpedition, #tabPrepHub, #tabBlacksmith, #tabTavern, #tabSanitarium, #tabCodex, #btnStartExpedition, .dd-supply-preset-btn, #btnQuickLaunch')
@@ -23229,6 +23627,8 @@
 
   window.DDM5R93MobileSubtraction = { apply: applyMobileSubtraction };
 })();
+
+;
 /* === MODULE: dd_rpg/dd_abyss_prestige.js === */
 /* M5_R42: Abyssal Uncapped Resource Sink & Post-Champion-3 Prestige Soft-Reset Legacy Talents */
 (function (global) {
@@ -23244,7 +23644,7 @@
         const saved = localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('dd_lang');
         if (saved) return /^en/i.test(saved);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -23820,7 +24220,10 @@
           _lastActionFeedback = isEnLang()
             ? ('Converted ' + res.spent + (spec ? spec.icon : '') + ' → +' + res.goldGained + '🪙')
             : ('已兑换 ' + res.spent + (spec ? spec.icon : '') + ' → +' + res.goldGained + '🪙');
+          try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('chest_coin', { gainScale: 0.8 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           persistLive();
+        } else {
+          try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.72, gainScale: 0.55 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
         renderAbyssPrestigePanel();
       });
@@ -23835,7 +24238,10 @@
           _lastActionFeedback = isEnLang()
             ? ('Upgraded ' + sName + ' to Lv.' + res.level + (res.usedOffset ? ' (Surplus Offset)' : ''))
             : ('已强化 ' + sName + ' 至 Lv.' + res.level + (res.usedOffset ? '（溢出材料直抵）' : ''));
+          try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('bounty_complete', { gainScale: 0.78 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           persistLive();
+        } else {
+          try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.72, gainScale: 0.55 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
         renderAbyssPrestigePanel();
       });
@@ -23850,7 +24256,10 @@
           _lastActionFeedback = isEnLang()
             ? ('Unlocked ' + tName + ' Lv.' + res.level)
             : ('已升级传承天赋 ' + tName + ' Lv.' + res.level);
+          try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('virtue_chime', { gainScale: 0.82 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           persistLive();
+        } else {
+          try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.72, gainScale: 0.55 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
         renderAbyssPrestigePanel();
       });
@@ -23860,7 +24269,10 @@
       resetBtn.addEventListener('click', function () {
         const runReset = function () {
           const res = performPrestigeReset(G);
-          if (res.ok) persistLive();
+          if (res.ok) {
+            try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('virtue_chime', { gainScale: 0.9 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+            persistLive();
+          }
           renderAbyssPrestigePanel();
         };
         if (typeof global.openConfirmModal === 'function') {
@@ -23939,6 +24351,8 @@
   global.DDAbyssPrestige = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_changelog_and_funnel.js === */
 /* M5_R43 + M6_B18_R181: Bilingual Version Changelog Modal & 100% Local Anonymous Funnel Stats Panel */
 (function (global) {
@@ -23955,7 +24369,7 @@
       if (global && global.G && global.G.lang === 'en') return true;
       if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
       if (typeof localStorage !== 'undefined' && (localStorage.getItem('overload_dd_lang_v1') === 'en' || localStorage.getItem('dd_lang') === 'en')) return true;
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -24115,7 +24529,7 @@
   function safeGet(key) {
     try {
       if (global.localStorage) return global.localStorage.getItem(key);
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return _memStore[key] || null;
   }
 
@@ -24123,7 +24537,7 @@
     _memStore[key] = String(val);
     try {
       if (global.localStorage) global.localStorage.setItem(key, String(val));
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function loadFunnel() {
@@ -24138,7 +24552,7 @@
           base[k] = Number(parsed[k]);
         }
       });
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return base;
   }
 
@@ -24238,10 +24652,17 @@
     if (tabLog) {
       tabLog.className = 'q-btn ' + (_activeTab === 'changelog' ? 'q-btn-gold' : '');
       tabLog.textContent = en ? '📜 Changelog' : '📜 更新日志';
+      tabLog.setAttribute('aria-selected', _activeTab === 'changelog' ? 'true' : 'false');
     }
     if (tabFun) {
       tabFun.className = 'q-btn ' + (_activeTab === 'funnel' ? 'q-btn-gold' : '');
       tabFun.textContent = en ? '📊 Local Funnel' : '📊 本地漏斗统计';
+      tabFun.setAttribute('aria-selected', _activeTab === 'funnel' ? 'true' : 'false');
+    }
+    const closeBtnNow = document.getElementById('btnCloseChangelogFunnel');
+    if (closeBtnNow) {
+      closeBtnNow.setAttribute('aria-label', en ? 'Close' : '关闭');
+      closeBtnNow.setAttribute('title', en ? 'Close' : '关闭');
     }
 
     if (_activeTab === 'changelog') {
@@ -24300,6 +24721,7 @@
       const resetBtn = document.getElementById('btnResetLocalFunnel');
       if (resetBtn) {
         resetBtn.addEventListener('click', function () {
+          try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.68 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           const isEnNow = _isCfEn();
           const doReset = function () {
             resetFunnel();
@@ -24330,27 +24752,35 @@
     modal = document.createElement('div');
     modal.id = 'ddChangelogFunnelModal';
     modal.className = 'modal-backdrop hidden';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'ddChangelogModalTitle');
     modal.style.cssText = 'position:fixed;inset:0;z-index:1200;background:rgba(8,6,18,0.82);display:flex;align-items:center;justify-content:center;padding:12px;';
     modal.innerHTML =
       '<div style="width:min(560px,96vw);max-height:86vh;display:flex;flex-direction:column;border-radius:16px;background:linear-gradient(160deg,#1a1233 0%,#100b22 100%);border:1.5px solid rgba(168,85,247,0.55);color:#f8fafc;overflow:hidden;">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border-bottom:1px solid rgba(255,255,255,0.12);">' +
           '<strong id="ddChangelogModalTitle" style="font-size:15px;color:#fde68a;">' + (en ? ('📜 Changelog & Local Stats (' + CURRENT_VERSION + ')') : ('📜 版本日志 & 本地漏斗 (' + CURRENT_VERSION + ')')) + '</strong>' +
-          '<button type="button" id="btnCloseChangelogFunnel" class="q-btn q-btn-coral" style="min-height:44px;min-width:44px;padding:0 12px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' +
+          '<button type="button" id="btnCloseChangelogFunnel" class="q-btn q-btn-coral" aria-label="' + (en ? 'Close' : '关闭') + '" title="' + (en ? 'Close' : '关闭') + '" style="min-height:44px;min-width:44px;padding:0 12px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' +
         '</div>' +
-        '<div style="display:flex;gap:8px;padding:10px 14px 6px;">' +
-          '<button type="button" id="ddTabChangelog" class="q-btn q-btn-gold" style="min-height:44px;flex:1;font-size:12.5px;">' + (en ? '📜 Changelog' : '📜 更新日志') + '</button>' +
-          '<button type="button" id="ddTabFunnel" class="q-btn" style="min-height:44px;flex:1;font-size:12.5px;">' + (en ? '📊 Local Funnel' : '📊 本地漏斗统计') + '</button>' +
+        '<div role="tablist" style="display:flex;gap:8px;padding:10px 14px 6px;">' +
+          '<button type="button" role="tab" aria-selected="true" id="ddTabChangelog" class="q-btn q-btn-gold" style="min-height:44px;flex:1;font-size:12.5px;">' + (en ? '📜 Changelog' : '📜 更新日志') + '</button>' +
+          '<button type="button" role="tab" aria-selected="false" id="ddTabFunnel" class="q-btn" style="min-height:44px;flex:1;font-size:12.5px;">' + (en ? '📊 Local Funnel' : '📊 本地漏斗统计') + '</button>' +
         '</div>' +
         '<div id="ddChangelogFunnelBody" style="padding:10px 14px 14px;overflow-y:auto;flex:1;"></div>' +
       '</div>';
     document.body.appendChild(modal);
 
-    document.getElementById('btnCloseChangelogFunnel').addEventListener('click', closeModal);
+    document.getElementById('btnCloseChangelogFunnel').addEventListener('click', function () {
+      try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.62 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+      closeModal();
+    });
     document.getElementById('ddTabChangelog').addEventListener('click', function () {
+      try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.65 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       _activeTab = 'changelog';
       renderModalContent();
     });
     document.getElementById('ddTabFunnel').addEventListener('click', function () {
+      try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.65 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       _activeTab = 'funnel';
       renderModalContent();
     });
@@ -24388,7 +24818,10 @@
     btn.id = 'btnOpenChangelogFunnel';
     btn.className = 'q-btn q-btn-gold';
     btn.style.cssText = 'min-height:44px;min-width:124px;font-size:12px;';
-    btn.addEventListener('click', function () { openModal('changelog'); });
+    btn.addEventListener('click', function () {
+      try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.7 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+      openModal('changelog');
+    });
     bar.appendChild(btn);
     updateBadgeVisual();
   }
@@ -24408,6 +24841,13 @@
       if (global.DDEvents && typeof global.DDEvents.on === 'function') {
         global.DDEvents.on('sanctuary:lang_change', function () {
           updateBadgeVisual();
+        });
+      }
+      if (typeof global.addEventListener === 'function') {
+        global.addEventListener('dd:lang-changed', function () {
+          updateBadgeVisual();
+          const m = document.getElementById('ddChangelogFunnelModal');
+          if (m && !m.classList.contains('hidden')) renderModalContent();
         });
       }
     }
@@ -24437,6 +24877,8 @@
   global.DDChangelogFunnel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
 /* === MODULE: dd_rpg/dd_audio_keyboard_ux.js === */
 /* M5_R44: Procedural WebAudio Combat Layering & Keyboard Shortcut Accessibility UX */
 (function (global) {
@@ -24462,7 +24904,7 @@
         const saved = global.localStorage.getItem('overload_dd_lang_v1') || global.localStorage.getItem('dd_lang');
         if (saved) return /^en/i.test(saved);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -24475,7 +24917,7 @@
         const obj = JSON.parse(raw);
         if (obj && obj.sfxMuted) return true;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -24729,3 +25171,971 @@
   global.DDAudioKeyboardUX = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
+;
+/* === MODULE: dd_rpg/dd_m6_mobile_ux_60fps.js === */
+/* M6_B196_R360: Mobile UX & 60fps Guard — 320ms Long-Press Parchment Bubble, 360px Target Cycle (‹/› + Swipe), Short-Screen Expand */
+(function (global) {
+  'use strict';
+  if (typeof document === 'undefined' || global.__DD_M6_MOBILE_UX_INIT__) return;
+  global.__DD_M6_MOBILE_UX_INIT__ = true;
+
+  const LONG_PRESS_MS = 320;
+  let _lpTimer = null;
+  let _lpStartX = 0;
+  let _lpStartY = 0;
+  let _lpFired = false;
+  let _swipeStartX = 0;
+  let _swipeStartY = 0;
+  let _focusIdx = -1;
+
+  function _isEn() {
+    return Boolean(global.G && global.G.lang === 'en');
+  }
+
+  function _getBubble() {
+    let el = document.getElementById('ddLongPressBubble');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'ddLongPressBubble';
+      el.className = 'dd-lp-bubble hidden';
+      el.setAttribute('role', 'tooltip');
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  function _hideBubble() {
+    const el = document.getElementById('ddLongPressBubble');
+    if (el) el.classList.add('hidden');
+  }
+
+  function _showBubbleAt(anchor, title, body) {
+    if (!anchor || (!title && !body)) return;
+    const legacy = document.querySelector('.dd-lp-backdrop.open, .dd-lp-sheet.open');
+    if (legacy) legacy.classList.remove('open');
+    const b = _getBubble();
+    b.innerHTML = `<div class="dd-lp-title">${title || ''}</div>${body ? `<div class="dd-lp-body">${body}</div>` : ''}`;
+    b.classList.remove('hidden');
+    const r = anchor.getBoundingClientRect();
+    const bw = Math.min(260, window.innerWidth - 20);
+    const left = Math.max(10, Math.min(window.innerWidth - bw - 10, r.left + r.width / 2 - bw / 2));
+    const top = r.top > 110 ? Math.max(10, r.top - b.offsetHeight - 10) : Math.min(window.innerHeight - b.offsetHeight - 10, r.bottom + 8);
+    b.style.left = `${Math.round(left)}px`;
+    b.style.top = `${Math.round(top)}px`;
+  }
+
+  function _extractInspectInfo(target) {
+    const badge = target.closest('.st-vfx-badge');
+    if (badge) {
+      const lbl = badge.getAttribute('data-st-label') || badge.getAttribute('title') || '';
+      const desc = badge.getAttribute('data-st-desc') || '';
+      return { anchor: badge, title: lbl, body: desc || (_isEn() ? 'Active combat status.' : '当前生效中的战斗状态。') };
+    }
+    const intent = target.closest('.dd-intent-pill, .enemy-intent-pill');
+    if (intent) {
+      const tip = intent.getAttribute('title') || intent.textContent || '';
+      return { anchor: intent, title: _isEn() ? 'Enemy Intent' : '敌方意图', body: tip };
+    }
+    const unit = target.closest('.dd-unit');
+    if (unit) {
+      const nm = (unit.querySelector('.u-name-tag') && unit.querySelector('.u-name-tag').textContent) || (_isEn() ? 'Unit' : '单位');
+      const hpEl = unit.querySelector('.dd-hp-fill');
+      const hpPct = hpEl ? (hpEl.style.width || '') : '';
+      const intentEl = unit.querySelector('.dd-intent-pill, .enemy-intent-pill');
+      const intentTxt = intentEl ? intentEl.textContent.trim() : '';
+      const parts = [];
+      if (hpPct) parts.push((_isEn() ? 'HP: ' : '生命: ') + hpPct);
+      if (intentTxt) parts.push((_isEn() ? 'Intent: ' : '意图: ') + intentTxt);
+      parts.push(_isEn() ? 'Tap to target · Long-press to inspect' : '短按锁定目标 · 长按查看状态');
+      return { anchor: unit, title: nm, body: parts.join(' · ') };
+    }
+    return null;
+  }
+
+  function _clearLpTimer() {
+    if (_lpTimer) {
+      clearTimeout(_lpTimer);
+      _lpTimer = null;
+    }
+  }
+
+  function _onPointerDown(e) {
+    _lpFired = false;
+    const bubble = document.getElementById('ddLongPressBubble');
+    if (bubble && !bubble.classList.contains('hidden') && !bubble.contains(e.target)) {
+      _hideBubble();
+    }
+    const info = _extractInspectInfo(e.target);
+    if (!info) return;
+    _lpStartX = e.clientX || 0;
+    _lpStartY = e.clientY || 0;
+    _clearLpTimer();
+    _lpTimer = setTimeout(() => {
+      _lpFired = true;
+      _showBubbleAt(info.anchor, info.title, info.body);
+    }, LONG_PRESS_MS);
+  }
+
+  function _onPointerMove(e) {
+    if (!_lpTimer) return;
+    const dx = Math.abs((e.clientX || 0) - _lpStartX);
+    const dy = Math.abs((e.clientY || 0) - _lpStartY);
+    if (dx > 10 || dy > 10) _clearLpTimer();
+  }
+
+  function _onPointerEnd() {
+    _clearLpTimer();
+  }
+
+  function _onClickCapture(e) {
+    if (_lpFired) {
+      e.preventDefault();
+      e.stopPropagation();
+      _lpFired = false;
+    }
+  }
+
+  // === 360px Narrow-Screen Target Cycle (‹ / ›) + Stage Swipe ===
+  function _getTargetableUnits() {
+    const enemies = Array.from(document.querySelectorAll('#enemyFormation .dd-unit.targetable'));
+    if (enemies.length) return enemies;
+    const liveEnemies = Array.from(document.querySelectorAll('#enemyFormation .dd-unit:not(.is-dead):not(.is-corpse)'));
+    if (liveEnemies.length) return liveEnemies;
+    return Array.from(document.querySelectorAll('#heroFormation .dd-unit.targetable'));
+  }
+
+  function _cycleTarget(delta) {
+    const list = _getTargetableUnits();
+    if (!list.length) return;
+    list.forEach(u => u.classList.remove('dd-tgt-focus'));
+    _focusIdx = ((_focusIdx < 0 ? 0 : _focusIdx + delta) + list.length) % list.length;
+    const picked = list[_focusIdx];
+    picked.classList.add('dd-tgt-focus');
+    const nmEl = picked.querySelector('.u-name-tag');
+    const label = document.getElementById('ddTargetCycleLbl');
+    if (label) label.textContent = nmEl ? nmEl.textContent.trim().slice(0, 8) : `#${_focusIdx + 1}`;
+  }
+
+  function _confirmFocusedTarget() {
+    const list = _getTargetableUnits();
+    if (!list.length) return;
+    const picked = list[_focusIdx >= 0 && _focusIdx < list.length ? _focusIdx : 0];
+    if (picked) {
+      picked.classList.remove('dd-tgt-focus');
+      picked.click();
+    }
+  }
+
+  function _ensureTargetCycleBar() {
+    const tray = document.querySelector('.skill-tray-wrap');
+    if (!tray || document.getElementById('ddTargetCycleBar')) return;
+    const bar = document.createElement('div');
+    bar.id = 'ddTargetCycleBar';
+    bar.className = 'dd-tgt-cycle-bar';
+    bar.innerHTML =
+      '<button type="button" class="q-btn tap-target-compact dd-tgt-btn" id="btnTargetPrev" aria-label="Previous Target">‹</button>' +
+      '<button type="button" class="q-btn tap-target-compact dd-tgt-confirm" id="btnTargetConfirm"><span id="ddTargetCycleLbl">🎯</span></button>' +
+      '<button type="button" class="q-btn tap-target-compact dd-tgt-btn" id="btnTargetNext" aria-label="Next Target">›</button>';
+    tray.appendChild(bar);
+    bar.querySelector('#btnTargetPrev').addEventListener('click', () => _cycleTarget(-1));
+    bar.querySelector('#btnTargetNext').addEventListener('click', () => _cycleTarget(1));
+    bar.querySelector('#btnTargetConfirm').addEventListener('click', _confirmFocusedTarget);
+  }
+
+  function _bindShortScreenExpand() {
+    const desc = document.getElementById('hudSkillDesc');
+    if (desc && !desc.dataset.m6ExpandBound) {
+      desc.dataset.m6ExpandBound = '1';
+      desc.addEventListener('click', () => {
+        desc.classList.toggle('is-expanded');
+      });
+    }
+  }
+
+  function _bindStageSwipe() {
+    const stage = document.getElementById('stageViewport');
+    if (!stage || stage.dataset.m6SwipeBound) return;
+    stage.dataset.m6SwipeBound = '1';
+    stage.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length === 1) {
+        _swipeStartX = e.touches[0].clientX;
+        _swipeStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+    stage.addEventListener('touchend', (e) => {
+      if (!e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - _swipeStartX;
+      const dy = e.changedTouches[0].clientY - _swipeStartY;
+      if (Math.abs(dx) >= 44 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        _cycleTarget(dx > 0 ? 1 : -1);
+      }
+    }, { passive: true });
+  }
+
+  function _init() {
+    _ensureTargetCycleBar();
+    _bindShortScreenExpand();
+    _bindStageSwipe();
+  }
+
+  document.addEventListener('pointerdown', _onPointerDown, { passive: true });
+  document.addEventListener('pointermove', _onPointerMove, { passive: true });
+  document.addEventListener('pointerup', _onPointerEnd, { passive: true });
+  document.addEventListener('pointercancel', _onPointerEnd, { passive: true });
+  document.addEventListener('click', _onClickCapture, true);
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', _init, { once: true });
+  } else {
+    _init();
+  }
+
+  window.addEventListener('pagehide', () => {
+    _clearLpTimer();
+    _hideBubble();
+  });
+
+  global.DDM6MobileUx = { cycleTarget: _cycleTarget, confirmFocusedTarget: _confirmFocusedTarget, hideBubble: _hideBubble };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+;
+/* === MODULE: dd_rpg/dd_desktop_input_v3.js === */
+/* M6_B199_R363: Unified PC Keyboard/Mouse Dispatcher + Debounced Aged-Parchment Tooltip + Crisis Auto-Wake */
+(function (global) {
+  'use strict';
+  if (typeof document === 'undefined' || global.__DD_DESKTOP_V3_INIT__) return;
+  global.__DD_DESKTOP_V3_INIT__ = true;
+
+  const SHOW_DELAY_MS = 300;
+  const HIDE_DELAY_MS = 80;
+  const VIEWPORT_MARGIN = 16;
+
+  let _showTimer = null;
+  let _hideTimer = null;
+  let _activeAnchor = null;
+  let _kbdTargetIdx = -1;
+  let _tipShowCount = 0;
+
+  function _isEn() {
+    return Boolean(global.G && global.G.lang === 'en');
+  }
+
+  function _isEditableTarget(el) {
+    if (!el) return false;
+    const tag = (el.tagName || '').toUpperCase();
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(el.isContentEditable);
+  }
+
+  function _hasOpenModal() {
+    const modals = document.querySelectorAll('.modal-backdrop, .dd-modal, #unitDetailModal, #glossaryModal, #settingsModal, #provisionModal');
+    for (let i = 0; i < modals.length; i++) {
+      const m = modals[i];
+      if (!m || m.classList.contains('hidden')) continue;
+      const st = getComputedStyle(m);
+      if (st.display !== 'none' && st.visibility !== 'hidden' && parseFloat(st.opacity || '1') > 0.05) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function _isFinePointer() {
+    return Boolean(global.matchMedia && global.matchMedia('(hover: hover) and (pointer: fine)').matches);
+  }
+
+  // === Debounced Aged-Parchment Hover/Focus Tooltip ===
+  function _getTipEl() {
+    let el = document.getElementById('ddDesktopHoverTip');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'ddDesktopHoverTip';
+      el.className = 'hidden';
+      el.setAttribute('role', 'tooltip');
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  function _clearTipTimers() {
+    if (_showTimer) { clearTimeout(_showTimer); _showTimer = null; }
+    if (_hideTimer) { clearTimeout(_hideTimer); _hideTimer = null; }
+  }
+
+  function _hideTipNow() {
+    _clearTipTimers();
+    _activeAnchor = null;
+    const el = document.getElementById('ddDesktopHoverTip');
+    if (el) el.classList.add('hidden');
+  }
+
+  function _extractTipData(el) {
+    if (!el) return null;
+    const badge = el.closest('.st-vfx-badge, .dd-intent-pill');
+    if (badge) {
+      const title = badge.getAttribute('data-st-label') || (_isEn() ? 'Status / Intent' : '状态 / 意图');
+      const body = badge.getAttribute('data-st-desc') || badge.getAttribute('title') || badge.textContent.trim();
+      return { anchor: badge, title, body };
+    }
+    const unit = el.closest('.dd-unit');
+    if (unit) {
+      const nm = (unit.querySelector('.u-name-tag') && unit.querySelector('.u-name-tag').textContent.trim()) || (_isEn() ? 'Unit' : '单位');
+      const hpEl = unit.querySelector('.dd-hp-fill');
+      const hpPct = hpEl ? (hpEl.style.width || '') : '';
+      const intentEl = unit.querySelector('.dd-intent-pill');
+      const intentTxt = intentEl ? (intentEl.getAttribute('title') || intentEl.textContent.trim()) : '';
+      const parts = [];
+      if (hpPct) parts.push((_isEn() ? 'HP ' : '生命 ') + hpPct);
+      if (intentTxt) parts.push(intentTxt);
+      parts.push(_isEn() ? 'Right-click: Full Details' : '右键查看完整详情');
+      return { anchor: unit, title: nm, body: parts.join(' · ') };
+    }
+    return null;
+  }
+
+  function _positionAndShowTip(anchor, title, body) {
+    const tip = _getTipEl();
+    tip.innerHTML = `<div class="dd-dtip-title">${title}</div><div class="dd-dtip-body">${body}</div>`;
+    tip.classList.remove('hidden');
+    _tipShowCount++;
+    const ar = anchor.getBoundingClientRect();
+    const tw = tip.offsetWidth || 220;
+    const th = tip.offsetHeight || 64;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    // Place above anchor (never covering adjacent unit HP bars or intents); flip below if near top edge
+    let left = ar.left + ar.width / 2 - tw / 2;
+    left = Math.max(VIEWPORT_MARGIN, Math.min(vw - tw - VIEWPORT_MARGIN, left));
+    let top = ar.top - th - 14;
+    if (top < VIEWPORT_MARGIN) {
+      top = Math.min(vh - th - VIEWPORT_MARGIN, ar.bottom + 14);
+    }
+    tip.style.left = `${Math.round(left)}px`;
+    tip.style.top = `${Math.round(top)}px`;
+  }
+
+  let _lastMoveTs = 0;
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    _lastMoveTs = Date.now();
+    const t = e.target && e.target.closest ? e.target.closest('.dd-unit, .st-vfx-badge, .dd-intent-pill') : null;
+    if (!t && _showTimer) { clearTimeout(_showTimer); _showTimer = null; _activeAnchor = null; }
+  }, true);
+
+  function _scheduleTipShow(target) {
+    if (!_isFinePointer() || _hasOpenModal()) return;
+    const info = _extractTipData(target);
+    if (!info) return;
+    if (_hideTimer) { clearTimeout(_hideTimer); _hideTimer = null; }
+    if (_activeAnchor === info.anchor && _showTimer) return;
+    if (_showTimer) { clearTimeout(_showTimer); _showTimer = null; }
+    _activeAnchor = info.anchor;
+    const scheduledAt = Date.now();
+    _showTimer = setTimeout(() => {
+      _showTimer = null;
+      if (Date.now() - _lastMoveTs < SHOW_DELAY_MS - 40 && _lastMoveTs > scheduledAt) return;
+      if (_activeAnchor === info.anchor && document.body.contains(info.anchor) && !_hasOpenModal()) {
+        _positionAndShowTip(info.anchor, info.title, info.body);
+      }
+    }, SHOW_DELAY_MS);
+  }
+
+  function _scheduleTipHide() {
+    if (_showTimer) { clearTimeout(_showTimer); _showTimer = null; }
+    _activeAnchor = null;
+    if (_hideTimer) clearTimeout(_hideTimer);
+    _hideTimer = setTimeout(() => {
+      _hideTimer = null;
+      const el = document.getElementById('ddDesktopHoverTip');
+      if (el) el.classList.add('hidden');
+    }, HIDE_DELAY_MS);
+  }
+
+  document.addEventListener('pointerover', (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    const t = e.target && e.target.closest ? e.target.closest('.dd-unit, .st-vfx-badge, .dd-intent-pill') : null;
+    if (t) _scheduleTipShow(t);
+  }, true);
+
+  document.addEventListener('pointerout', (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    const from = e.target && e.target.closest ? e.target.closest('.dd-unit, .st-vfx-badge, .dd-intent-pill') : null;
+    if (from && (!e.relatedTarget || !from.contains(e.relatedTarget))) {
+      _scheduleTipHide();
+    }
+  }, true);
+
+  document.addEventListener('focusin', (e) => {
+    const t = e.target && e.target.closest ? e.target.closest('.dd-unit, .st-vfx-badge, .dd-intent-pill') : null;
+    if (t) _scheduleTipShow(t);
+  }, true);
+
+  document.addEventListener('focusout', (e) => {
+    const t = e.target && e.target.closest ? e.target.closest('.dd-unit, .st-vfx-badge, .dd-intent-pill') : null;
+    if (t) _scheduleTipHide();
+  }, true);
+
+  // === Unified PC Keyboard & Right-Click Dispatcher (Capture Phase for Modal/Input Isolation) ===
+  function _getTargetableUnits() {
+    return Array.from(document.querySelectorAll('.dd-unit.targetable, .dd-unit.ally-targetable'));
+  }
+
+  function _cycleTarget(dir) {
+    const list = _getTargetableUnits();
+    if (!list.length) return false;
+    list.forEach(u => u.classList.remove('dd-kbd-target-focus'));
+    _kbdTargetIdx = (_kbdTargetIdx + dir + list.length) % list.length;
+    list[_kbdTargetIdx].classList.add('dd-kbd-target-focus');
+    return true;
+  }
+
+  document.addEventListener('keydown', (ev) => {
+    if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    const key = ev.key;
+
+    // 1. Strict Input / Editable Isolation
+    if (_isEditableTarget(ev.target)) {
+      if (key === 'Escape') { ev.target.blur(); _hideTipNow(); }
+      return;
+    }
+
+    // 2. Escape always closes tooltip or top modal, or cancels selected skill
+    if (key === 'Escape') {
+      _hideTipNow();
+      if (_hasOpenModal()) {
+        // Respect top-most modal stacking: if #confirmModal (z=2500) is open above #settingsModal, close ONLY #confirmModal
+        const confirmOpen = document.querySelector('#confirmActionModal:not(.hidden), #confirmModal:not(.hidden), .dd-confirm-modal:not(.hidden)');
+        if (confirmOpen) {
+          const cancelBtn = confirmOpen.querySelector('#btnConfirmCancel, #btnConfirmNo, .confirm-cancel, [data-action="cancel"]');
+          if (cancelBtn) {
+            cancelBtn.click();
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+          }
+          return;
+        }
+        const closeBtn = document.querySelector('#unitDetailModal:not(.hidden) .q-btn-coral, #glossaryModal:not(.hidden) #btnCloseGlossary, #settingsModal:not(.hidden) #btnCloseSettings');
+        if (closeBtn) closeBtn.click();
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        return;
+      }
+      // Clear target focus & cancel selected skill
+      document.querySelectorAll('.dd-kbd-target-focus').forEach(u => u.classList.remove('dd-kbd-target-focus'));
+      _kbdTargetIdx = -1;
+      return;
+    }
+
+    // 3. Strict Modal Isolation: block Space / 1-5 / Q / E from leaking to battle or scrolling page
+    if (_hasOpenModal()) {
+      if (key === ' ' || /^[1-5qQeE]$/.test(key)) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+      }
+      return;
+    }
+
+    const dungeonEl = document.getElementById('dungeonView');
+    const inDungeon = Boolean(dungeonEl && !dungeonEl.classList.contains('hidden') && getComputedStyle(dungeonEl).display !== 'none');
+
+    // C: Toggle Glossary
+    if (key === 'c' || key === 'C') {
+      const btn = document.getElementById(inDungeon ? 'btnGlossaryStage' : 'btnGlossaryHamlet');
+      if (btn) { btn.click(); ev.preventDefault(); ev.stopImmediatePropagation(); }
+      return;
+    }
+    // M: Toggle Mute
+    if (key === 'm' || key === 'M') {
+      const btn = document.getElementById(inDungeon ? 'btnQuickMuteStage' : 'btnQuickMuteHamlet');
+      if (btn) { btn.click(); ev.preventDefault(); ev.stopImmediatePropagation(); }
+      return;
+    }
+
+    if (!inDungeon) return;
+
+    // 1-5: Select Skill
+    if (/^[1-5]$/.test(key)) {
+      const idx = Number(key) - 1;
+      const btns = document.querySelectorAll('#hudSkillRow .dd-skill-btn');
+      if (btns[idx]) {
+        btns[idx].click();
+        _kbdTargetIdx = -1;
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+      }
+      return;
+    }
+
+    // Q / E: Cycle valid combat targets
+    if (key === 'q' || key === 'Q' || key === 'e' || key === 'E') {
+      const dir = (key === 'q' || key === 'Q') ? -1 : 1;
+      if (_cycleTarget(dir)) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+      }
+      return;
+    }
+
+    // Space: Confirm attack on focused target (prevent page scroll!)
+    if (key === ' ') {
+      ev.preventDefault();
+      const list = _getTargetableUnits();
+      if (list.length) {
+        const chosen = list[Math.max(0, Math.min(list.length - 1, _kbdTargetIdx < 0 ? 0 : _kbdTargetIdx))];
+        if (chosen) chosen.click();
+        ev.stopImmediatePropagation();
+      }
+    }
+  }, true);
+
+  // Right-click on .dd-unit opens #unitDetailModal; right-click blank cancels focus/tooltip
+  document.addEventListener('contextmenu', (ev) => {
+    const unit = ev.target && ev.target.closest ? ev.target.closest('.dd-unit') : null;
+    if (unit) {
+      ev.preventDefault();
+      _hideTipNow();
+      const port = document.getElementById('hudHeroPortrait');
+      const uid = unit.getAttribute('data-unit-uid');
+      if (uid && global.G && typeof global.openUnitDetailModal === 'function') {
+        const all = (global.combat ? [...(global.combat.heroes || []), ...(global.combat.enemies || [])] : (global.G.roster || []));
+        const found = all.find(x => x && x.uid === uid);
+        if (found) { global.openUnitDetailModal(found); return; }
+      }
+      if (port) port.click();
+      return;
+    }
+    const dungeonEl = document.getElementById('dungeonView');
+    if (dungeonEl && dungeonEl.contains(ev.target)) {
+      ev.preventDefault();
+      _hideTipNow();
+      document.querySelectorAll('.dd-kbd-target-focus').forEach(u => u.classList.remove('dd-kbd-target-focus'));
+      _kbdTargetIdx = -1;
+    }
+  }, true);
+
+  // === Crisis Auto-Wake for Center Supply Col & Right Minimap + Missing Supply Curio Badge ===
+  function _syncDesktopCrisisWake() {
+    const center = document.getElementById('hudCenterCol');
+    const right = document.getElementById('hudRightCol');
+    const G = global.G;
+    if (!center || !G || !G.exp) return;
+
+    const heroes = (global.combat && Array.isArray(global.combat.heroes))
+      ? global.combat.heroes.filter(h => h && !h.dead)
+      : (Array.isArray(G.partyUids) ? G.partyUids.map(uid => (G.roster || []).find(x => x && x.uid === uid)).filter(Boolean) : []);
+
+    let hasBleed = false, hasBlight = false, hasLowHp = false;
+    heroes.forEach(h => {
+      const mh = Math.max(1, h.maxHp || (h.stats && h.stats.maxHp) || 40);
+      if ((h.hp || 0) / mh < 0.35) hasLowHp = true;
+      const dots = h.dots || [];
+      dots.forEach(d => {
+        if (d && d.type === 'bleed') hasBleed = true;
+        if (d && (d.type === 'blight' || d.type === 'poison')) hasBlight = true;
+      });
+    });
+    const lowTorch = typeof G.exp.torch === 'number' && G.exp.torch < 40;
+    const anyCrisis = hasBleed || hasBlight || hasLowHp || lowTorch;
+    center.classList.toggle('has-crisis-wake', anyCrisis);
+
+    const btns = center.querySelectorAll('[data-supply], .supply-btn, button');
+    btns.forEach(b => {
+      const key = (b.getAttribute('data-supply') || b.id || b.textContent || '').toLowerCase();
+      const wake = (hasBleed && (key.includes('bandage') || key.includes('绷带')))
+        || (hasBlight && (key.includes('antivenom') || key.includes('解毒')))
+        || (hasLowHp && (key.includes('food') || key.includes('食物') || key.includes('干粮')))
+        || (lowTorch && (key.includes('torch') || key.includes('火把')));
+      b.classList.toggle('supply-crisis-awake', Boolean(wake));
+    });
+
+    if (right && G.exp.map && Array.isArray(G.exp.map.rooms)) {
+      const map = G.exp.map;
+      const hasHazardAdj = map.rooms.some(r => r && !r.cleared && (r.type === 'boss' || r.type === 'elite' || r.type === 'trap'));
+      right.classList.toggle('map-hazard-awake', hasHazardAdj);
+    }
+  }
+
+  setInterval(_syncDesktopCrisisWake, 900);
+
+  global.DDDesktopInputV3 = {
+    getTipShowCount: () => _tipShowCount,
+    resetTipShowCount: () => { _tipShowCount = 0; },
+    syncCrisisWake: _syncDesktopCrisisWake,
+    hideTip: _hideTipNow
+  };
+
+  // M6_B203_R367: Stamp [1]-[5] PC keyboard shortcut keycaps on #hudSkillRow buttons (CSS hides on touch devices)
+  function _stampSkillKeycaps() {
+    const bar = document.getElementById('hudSkillRow');
+    if (!bar) return;
+    const btns = Array.from(bar.querySelectorAll('button.skill-btn, button[data-skill-id], button')).slice(0, 5);
+    btns.forEach((btn, idx) => {
+      let cap = btn.querySelector('.dd-kbd-cap');
+      if (!cap) {
+        cap = document.createElement('span');
+        cap.className = 'dd-kbd-cap';
+        cap.setAttribute('aria-hidden', 'true');
+        btn.appendChild(cap);
+      }
+      cap.textContent = String(idx + 1);
+    });
+  }
+  function _scheduleKeycapStamp() {
+    setTimeout(_stampSkillKeycaps, 30);
+  }
+  function _bootKeycaps() {
+    _stampSkillKeycaps();
+    document.addEventListener('click', _scheduleKeycapStamp, true);
+    document.addEventListener('keydown', _scheduleKeycapStamp, true);
+    if (typeof setInterval === 'function') {
+      setInterval(_stampSkillKeycaps, 450);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', _bootKeycaps, { once: true });
+  } else {
+    _bootKeycaps();
+  }
+
+
+  // M6_B204_R368: Compact PC keyboard shortcut legend inside .skill-tray-wrap (hidden on touch/narrow viewports)
+  function _syncDesktopShortcutLegend() {
+    const tray = document.querySelector('#hudPanel .skill-tray-wrap');
+    if (!tray) return;
+    let strip = document.getElementById('ddDesktopKbdLegend');
+    if (!strip) {
+      strip = document.createElement('div');
+      strip.id = 'ddDesktopKbdLegend';
+      strip.className = 'dd-desktop-kbd-legend';
+      strip.setAttribute('aria-hidden', 'true');
+      tray.appendChild(strip);
+    }
+    const en = (typeof window.__DD_LANG__ === 'string' && window.__DD_LANG__ === 'en') ||
+      (document.documentElement && /^en/i.test(document.documentElement.lang || ''));
+    strip.textContent = en
+      ? '[1-5] Skill · [Q/E] Target · [Space] Confirm · [Esc] Cancel'
+      : '[1-5] 技能 · [Q/E] 切目标 · [Space] 确认 · [Esc] 取消';
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', _syncDesktopShortcutLegend);
+  } else {
+    _syncDesktopShortcutLegend();
+  }
+  if (window.DDEvents && typeof window.DDEvents.on === 'function') {
+    window.DDEvents.on('sanctuary:lang_change', _syncDesktopShortcutLegend);
+  }
+
+})(typeof window !== 'undefined' ? window : globalThis);
+
+;
+/* === MODULE: dd_rpg/dd_retention_v3_hooks.js === */
+/* Overload Chibi-Dungeon — Retention V3 Hooks (M6_B201_R365)
+ * 1) 5-Second First Battle FTUE Quick Launch CTA (#btnQuickLaunch)
+ * 2) Dual Mode Switch (hardcore default vs casual Storybook Casual, localStorage dd_play_mode_v3)
+ * 3) Blacksmith Lightweight Equip Best (#btnBsEquipBest)
+ * 4) Camp Chibi Hero Headpat / Poke AI Meme Bubbles (All 12 Heroes, ZH/EN synced)
+ */
+(function () {
+  'use strict';
+
+  var MODE_KEY = 'dd_play_mode_v3';
+
+  function isEn() {
+    if (typeof window.__DD_LANG__ === 'string') return window.__DD_LANG__ === 'en';
+    if (document.documentElement && document.documentElement.lang) {
+      return document.documentElement.lang.toLowerCase().indexOf('en') === 0;
+    }
+    var btn = document.getElementById('btnLangHamlet');
+    if (btn && /中文|ZH/i.test(btn.textContent || '')) return true;
+    return false;
+  }
+
+  function getPlayMode() {
+    try {
+      var m = localStorage.getItem(MODE_KEY);
+      return m === 'casual' ? 'casual' : 'hardcore';
+    } catch (_) {
+      return 'hardcore';
+    }
+  }
+
+  function setPlayMode(mode) {
+    var next = mode === 'casual' ? 'casual' : 'hardcore';
+    try { localStorage.setItem(MODE_KEY, next); } catch (_) {}
+    if (document.documentElement && document.documentElement.setAttribute) document.documentElement.setAttribute('data-play-mode', next);
+    syncAllRetentionLabels();
+    return next;
+  }
+
+  function togglePlayMode() {
+    return setPlayMode(getPlayMode() === 'casual' ? 'hardcore' : 'casual');
+  }
+
+  // Exact 12 hero IDs from dd_heroes_db.js
+  var HERO_POKE_QUIPS = {
+    ds_whale: {
+      zh: ['别戳我！DeepSeek 正在免费思考下一刀暴击…', 'MoE 专家路由已切到「摸鱼模式」，再点加钱！', '深度思考中（已消耗 0 Token，护盾 +10%）'],
+      en: ['Stop poking! DeepSeek is thinking for free...', 'MoE router switched to Nap Mode!', 'Deep thinking... 0 tokens spent, +10% Shield.']
+    },
+    gpt_dragon: {
+      zh: ['作为一条严谨的巨龙，我建议你先点开战再摸头。', '已达到每 3 小时摸头上限，请升级 Plus 龙鳞！', '检测到用户戳龙角：正在生成 500 字长文吐槽…'],
+      en: ['As a responsible dragon, I suggest starting battle first.', 'Headpat limit reached. Please upgrade to Dragon Plus!', 'Generating a 500-word essay on why not to poke horns...']
+    },
+    claude_flame: {
+      zh: ['虽然摸头很舒服，但我必须提醒你注意地牢安全边界。', '这个摸头请求非常有礼貌，我乐意配合！', '火焰温度已调至「安全且温暖」的 37℃。'],
+      en: ['Headpats are nice, though mind the dungeon safety bounds!', 'Polite headpat detected — happy to oblige!', 'Flame set to a helpful, harmless, warm 37C.']
+    },
+    gemini_cat: {
+      zh: ['喵！200 万上下文记住了你刚刚戳了我三下！', '多模态雷达启动：检测到一只想偷懒的领主！', '双子星猫爪已预加载，随时进本秒杀~'],
+      en: ['Meow! 2M context remembers every single poke!', 'Multimodal radar: lazy Commander detected!', 'Twin-star paws preloaded and ready for battle!']
+    },
+    grok_vamp: {
+      zh: ['哈？就这点力道也叫暗黑地牢？再来点辛辣的！', '实时检索完毕：对面小怪根本扛不住我一口！', '别摸斗篷，刚烫好的反叛者造型！'],
+      en: ['Hah? Call that a poke? Give me something spicier!', 'Live check done: those mobs cannot survive one bite!', 'Hands off the cape, freshly ironed rebel style!']
+    },
+    minimax_conch: {
+      zh: ['海螺声线切换完毕：下次暴击配个甜美音效~', '别敲螺壳啦，回声震得我耳朵嗡嗡响！', '正在为你播放《地牢摸鱼白噪音》第 108 遍。'],
+      en: ['Voice synth tuned: sweet SFX ready for next crit!', 'Quit tapping the shell, the echo is rattling me!', 'Playing Dungeon Lofi White Noise track #108.']
+    },
+    kimi_moon: {
+      zh: ['200 万字地牢攻略我全背完了，走吧！', '月兔耳朵很敏感的，不许揪！', '长文本摘要：前排抗伤、后排输出、快点出发！'],
+      en: ['Memorized the 2M-word dungeon guide — let us go!', 'Moon bunny ears are sensitive, no pulling!', 'TL;DR: tank front, nuke back, launch now!']
+    },
+    glm_fox: {
+      zh: ['智谱狐尾正在摇晃：暴击概率玄学 +5%！', '别rua狐狸耳朵，法杖要走火啦！', '全栈法术已就绪，随时支援全队~'],
+      en: ['Fox tail swishing: mystical +5% crit vibes!', 'Careful petting the ears, my staff might misfire!', 'Full-stack spells ready to back up the squad!']
+    },
+    qwen_summon: {
+      zh: ['通义千问召唤阵：再戳我就把开源全家桶都叫出来！', '0.5B 到 72B 小弟都在后面排队呢~', '别急，召唤物正在本地量化加载中…'],
+      en: ['Poke again and I summon the whole open-weight family!', 'From 0.5B to 72B minions queued up right behind me!', 'Hold on, quantizing my summons locally...']
+    },
+    mistral_baguette: {
+      zh: ['法棍剑已烤至外酥里嫩，随时能敲碎魔物脑壳！', '轻量高能，一剑顶两剑，别小看小模型！', 'Bonjour！摸头费是一根热乎羊角包。'],
+      en: ['Baguette blade baked crisp — ready to bonk monsters!', 'Lean, fast, hits twice as hard — never underestimate!', 'Bonjour! Headpat fee is one warm croissant.']
+    },
+    llama_alpaca: {
+      zh: ['开源羊驼不耍脾气，只吐满屏流血诅咒！', '权重已开放，但毛不许随便薅！', '咩~ 再摸一下我就把对面抗性全扒光！'],
+      en: ['Open-weights alpaca spits curses, not excuses!', 'Weights are open, but hands off the wool!', 'Baa~ One more pet and I shred all enemy resists!']
+    },
+    mimo_jester: {
+      zh: ['女仆兔安可时间！领主今天压力归零了吗？', '咔嚓！把领主偷摸兔耳的瞬间记进战报啦！', '嘻嘻，小身材大能量，进本看我控全场~'],
+      en: ['Encore time! Is your stress bar at zero yet?', 'Snapped a pic of you poking bunny ears for the log!', 'Hehe, tiny frame, huge crowd control — watch me!']
+    }
+  };
+
+  var _pokeTimer = null;
+  var _pokeIdx = {};
+
+  function resolveHeroIdFromEl(el) {
+    if (!el) return null;
+    var holder = el.closest('[data-hero-id], .dock-slot, .hero-card, .roster-card, .stagecoach-card');
+    if (holder && holder.getAttribute('data-hero-id')) {
+      return holder.getAttribute('data-hero-id');
+    }
+    var img = el.tagName === 'IMG' ? el : (holder && holder.querySelector('img'));
+    if (img) {
+      var src = String(img.getAttribute('src') || img.getAttribute('alt') || '');
+      var keys = Object.keys(HERO_POKE_QUIPS);
+      for (var i = 0; i < keys.length; i++) {
+        if (src.indexOf(keys[i]) !== -1) return keys[i];
+      }
+      var tokenMap = [
+        ['whale', 'ds_whale'], ['dragon', 'gpt_dragon'], ['flame', 'claude_flame'],
+        ['cat', 'gemini_cat'], ['vamp', 'grok_vamp'], ['conch', 'minimax_conch'],
+        ['moon', 'kimi_moon'], ['fox', 'glm_fox'], ['summon', 'qwen_summon'],
+        ['baguette', 'mistral_baguette'], ['alpaca', 'llama_alpaca'], ['jester', 'mimo_jester']
+      ];
+      var low = src.toLowerCase();
+      for (var j = 0; j < tokenMap.length; j++) {
+        if (low.indexOf(tokenMap[j][0]) !== -1) return tokenMap[j][1];
+      }
+    }
+    return 'ds_whale';
+  }
+
+  function showPokeBubble(targetEl, heroId) {
+    var entry = HERO_POKE_QUIPS[heroId] || HERO_POKE_QUIPS.ds_whale;
+    var list = isEn() ? entry.en : entry.zh;
+    var idx = (_pokeIdx[heroId] || 0) % list.length;
+    _pokeIdx[heroId] = idx + 1;
+    var msg = list[idx];
+
+    var animTarget = targetEl.tagName === 'IMG' ? targetEl : (targetEl.querySelector('img') || targetEl);
+    if (animTarget) {
+      animTarget.classList.remove('dd-chibi-bonk');
+      void animTarget.offsetWidth;
+      animTarget.classList.add('dd-chibi-bonk');
+    }
+
+    var bubble = document.getElementById('ddHeroPokeBubble');
+    if (!bubble) {
+      bubble = document.createElement('div');
+      bubble.id = 'ddHeroPokeBubble';
+      bubble.className = 'dd-hero-poke-bubble';
+      bubble.setAttribute('role', 'status');
+      bubble.setAttribute('aria-live', 'polite');
+      document.body.appendChild(bubble);
+    }
+    bubble.textContent = msg;
+    bubble.classList.add('is-visible');
+
+    var rect = targetEl.getBoundingClientRect();
+    var vw = window.innerWidth || 1280;
+    var bw = Math.min(260, vw - 24);
+    var left = Math.max(12, Math.min(vw - bw - 12, rect.left + rect.width / 2 - bw / 2));
+    var top = Math.max(12, rect.top - 52);
+    bubble.style.left = Math.round(left) + 'px';
+    bubble.style.top = Math.round(top) + 'px';
+
+    if (_pokeTimer) clearTimeout(_pokeTimer);
+    _pokeTimer = setTimeout(function () {
+      bubble.classList.remove('is-visible');
+    }, 2400);
+  }
+
+  function mountQuickLaunchAndControls() {
+    var en = isEn();
+    var mode = getPlayMode();
+
+    // 1. FTUE 5-Second First Battle Quick Launch on existing #btnQuickLaunch
+    var qlBtn = document.getElementById('btnQuickLaunch');
+    if (qlBtn && !qlBtn.getAttribute('data-ftue-wired')) {
+      qlBtn.setAttribute('data-ftue-wired', '1');
+      qlBtn.classList.add('dd-quick-launch-btn');
+      qlBtn.addEventListener('click', function (ev) {
+        if (typeof window.__DD_QUICK_LAUNCH__ === 'function') {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          window.__DD_QUICK_LAUNCH__();
+        }
+      }, true);
+    }
+
+    // 1b. Dual Mode Switch (#btnTogglePlayMode) in Stagecoach / Camp
+    var scSec = document.getElementById('secStagecoach');
+    if (scSec && !document.getElementById('btnTogglePlayMode')) {
+      var modeBar = document.createElement('div');
+      modeBar.id = 'ddModeSwitchBar';
+      modeBar.className = 'dd-ftue-quick-bar';
+      var btnQuickCamp = document.createElement('button');
+      btnQuickCamp.id = 'btnQuickLaunchCamp';
+      btnQuickCamp.type = 'button';
+      btnQuickCamp.className = 'q-btn dd-quick-launch-btn';
+      btnQuickCamp.addEventListener('click', function () {
+        if (typeof window.__DD_QUICK_LAUNCH__ === 'function') window.__DD_QUICK_LAUNCH__();
+      });
+      var btnMode = document.createElement('button');
+      btnMode.id = 'btnTogglePlayMode';
+      btnMode.type = 'button';
+      btnMode.className = 'q-btn dd-mode-toggle-btn';
+      btnMode.addEventListener('click', function () { togglePlayMode(); });
+      modeBar.appendChild(btnQuickCamp);
+      modeBar.appendChild(btnMode);
+      scSec.insertBefore(modeBar, scSec.firstChild);
+    }
+
+    // 2. Settings Dual Mode Switch (#btnSettingsPlayMode)
+    var settingsActions = document.getElementById('settingsSaveActions') || document.getElementById('settingsModal');
+    if (settingsActions && !document.getElementById('btnSettingsPlayMode')) {
+      var sBtn = document.createElement('button');
+      sBtn.id = 'btnSettingsPlayMode';
+      sBtn.type = 'button';
+      sBtn.className = 'q-btn dd-mode-toggle-btn';
+      sBtn.addEventListener('click', function () { togglePlayMode(); });
+      settingsActions.appendChild(sBtn);
+    }
+
+    // 3. Blacksmith Lightweight Equip Best (#btnBsEquipBest)
+    var bsSec = document.getElementById('secBlacksmith');
+    if (bsSec && !document.getElementById('btnBsEquipBest')) {
+      var bsTarget = bsSec.querySelector('.bs-panel, .forge-header, h2, h3') || bsSec;
+      var eqBtn = document.createElement('button');
+      eqBtn.id = 'btnBsEquipBest';
+      eqBtn.type = 'button';
+      eqBtn.className = 'q-btn dd-bs-equip-best-btn';
+      eqBtn.addEventListener('click', function () {
+        var autoBtn = document.getElementById('btnAutoEquipSet') || document.getElementById('btnEqAutoWear');
+        if (autoBtn) autoBtn.click();
+      });
+      bsTarget.appendChild(eqBtn);
+    }
+
+    syncAllRetentionLabels();
+  }
+
+  function syncAllRetentionLabels() {
+    var en = isEn();
+    var mode = getPlayMode();
+
+    var qlText = en ? '⚔️ Embark · Quick Battle' : '⚔️ 踏入深渊 · 立刻出征';
+    var qlCampText = en ? '⚔️ Enter Abyss · Quick Battle' : '⚔️ 踏入深渊 · 立刻开战';
+    var ql = document.getElementById('btnQuickLaunch');
+    if (ql) ql.textContent = qlText;
+    var qlc = document.getElementById('btnQuickLaunchCamp');
+    if (qlc) qlc.textContent = qlCampText;
+
+    var modeLabel = mode === 'casual'
+      ? (en ? '🛡️ Mode: Storybook Casual (No Permadeath)' : '🛡️ 模式：休闲绘本（无永久阵亡）')
+      : (en ? '💀 Mode: Hardcore Darkest (Permadeath)' : '💀 模式：硬核暗黑（永久阵亡）');
+
+    var tm = document.getElementById('btnTogglePlayMode');
+    if (tm) {
+      tm.textContent = modeLabel;
+      tm.setAttribute('data-play-mode', mode);
+    }
+    var sm = document.getElementById('btnSettingsPlayMode');
+    if (sm) {
+      sm.textContent = modeLabel;
+      sm.setAttribute('data-play-mode', mode);
+    }
+    var eb = document.getElementById('btnBsEquipBest');
+    if (eb) {
+      eb.textContent = en ? '⚡ Equip Best' : '⚡ 一键装最强';
+    }
+  }
+
+  // Event delegation for Camp Chibi Hero Headpat / Poke (capture on portrait art so poking does not pop full modal)
+  document.addEventListener('click', function (ev) {
+    var t = ev && ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest('button, a, input, select')) return;
+    var hit = t.closest('#partyDock .dock-slot img, #rosterGrid .hero-art, #stagecoachGrid .hero-art');
+    if (!hit) return;
+    var heroId = resolveHeroIdFromEl(hit);
+    if (heroId) {
+      ev.stopPropagation();
+      showPokeBubble(hit, heroId);
+    }
+  }, true);
+
+  window.DDRetentionV3 = {
+    version: 'm6r365',
+    getPlayMode: getPlayMode,
+    setPlayMode: setPlayMode,
+    togglePlayMode: togglePlayMode,
+    syncLabels: syncAllRetentionLabels,
+    heroQuipCount: Object.keys(HERO_POKE_QUIPS).length,
+    showPokeBubble: showPokeBubble
+  };
+
+  function boot() {
+    if (document.documentElement && document.documentElement.setAttribute) document.documentElement.setAttribute('data-play-mode', getPlayMode());
+    mountQuickLaunchAndControls();
+    if (window.DDEvents && typeof window.DDEvents.on === 'function') {
+      window.DDEvents.on('sanctuary:lang_change', syncAllRetentionLabels);
+    }
+    var langBtn = document.getElementById('btnLangHamlet');
+    if (langBtn) {
+      langBtn.addEventListener('click', function () {
+        setTimeout(syncAllRetentionLabels, 40);
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+

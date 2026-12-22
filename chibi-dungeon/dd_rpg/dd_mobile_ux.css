@@ -1,3 +1,4 @@
+@layer legacy {
 /* M1_R41 Card-3: Mobile UX Layout & Touch Geometry (P1-1..P1-6) */
 /* Zero backdrop-filter; zero ghost selectors; zero X/Y clipping on header & facilities bar */
 
@@ -25,7 +26,6 @@
     flex-shrink: 1 !important;
     min-width: 0 !important;
     min-height: 0 !important;
-    height: 18px !important;
   }
   body header.hamlet-header .brand-badge {
     width: 14px !important;
@@ -44,7 +44,7 @@
   }
   body header.hamlet-header .brand-row > div:last-child {
     min-width: 0 !important;
-    height: 18px !important;
+    min-height: 44px;
     display: flex !important;
     align-items: center !important;
     overflow: hidden !important;
@@ -52,8 +52,8 @@
   body header.hamlet-header .brand-row h1,
   body #txtAppTitle {
     font-size: 9px !important;
-    line-height: 18px !important;
-    height: 18px !important;
+    line-height: 1.1;
+    height: 18px;
     margin: 0 !important;
     padding: 0 !important;
     display: block !important;
@@ -64,7 +64,7 @@
     flex-shrink: 1 !important;
   }
   body header.hamlet-header .header-right-tools {
-    display: flex !important;
+    display: flex;
     align-items: center !important;
     justify-content: flex-end !important;
     gap: 2px !important;
@@ -79,7 +79,7 @@
     padding: 1px 2px !important;
     min-height: 0 !important;
     min-width: 0 !important;
-    height: 18px !important;
+    height: 18px;
     display: inline-flex !important;
     align-items: center !important;
     gap: 1px !important;
@@ -88,12 +88,12 @@
     border-width: 1px !important;
     box-sizing: border-box !important;
   }
-  body header.hamlet-header .q-btn,
-  body header.hamlet-header button,
+  body header.hamlet-header .q-btn:not(#btnHamletToolsMenu),
+  body header.hamlet-header button:not(#btnHamletToolsMenu),
   body header.hamlet-header .header-back-pill {
-    min-height: 18px !important;
+    min-height: 18px;
     min-width: 0 !important;
-    height: 18px !important;
+    height: 18px;
     padding: 0 3px !important;
     font-size: 8.5px !important;
     line-height: 1.05 !important;
@@ -184,7 +184,7 @@
     display: none !important;
   }
   #hamletFacilitiesBar {
-    display: flex !important;
+    display: flex;
     flex-direction: column !important;
     padding: 4px 6px !important;
     margin: 0 0 6px 0 !important;
@@ -192,7 +192,7 @@
     overflow: visible !important;
   }
   #hamletFacilitiesBar .hamlet-fac-head {
-    display: flex !important;
+    display: flex;
     flex-direction: row !important;
     align-items: center !important;
     gap: 2px 6px !important;
@@ -207,7 +207,7 @@
     flex: 1 1 auto !important;
   }
   #hamletFacilitiesBar .hamlet-fac-grid {
-    display: flex !important;
+    display: flex;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
     align-items: stretch !important;
@@ -224,7 +224,7 @@
     min-width: 156px !important;
     padding: 5px 7px !important;
     gap: 3px !important;
-    display: flex !important;
+    display: flex;
     flex-direction: column !important;
   }
   #hamletFacilitiesBar .fac-card-top {
@@ -262,7 +262,7 @@
     overflow: hidden !important;
     text-overflow: ellipsis !important;
     line-height: 1.2 !important;
-    max-height: 18px !important;
+    max-height: 18px;
   }
   /* M3_R50 P1-1: Keep mobile #stageFloor bottom clearance for .u-sig-badge without breaking bottom:4px grounding */
   #stageFloor {
@@ -326,7 +326,7 @@
     height: 28px !important;
   }
   .dock-slot .dock-name, .dock-slot .dock-meta {
-    font-size: 9.5px !important;
+    font-size: 11px !important;
     line-height: 1.15 !important;
     max-width: 100% !important;
     overflow: hidden !important;
@@ -349,7 +349,7 @@
     height: 24px !important;
     padding: 0 !important;
     font-size: 11px !important;
-    display: inline-flex !important;
+    display: inline-flex;
     align-items: center !important;
     justify-content: center !important;
     flex-shrink: 0 !important;
@@ -455,7 +455,7 @@
   }
   .dock-slot .dock-name {
     display: block !important;
-    font-size: 9.5px !important;
+    font-size: 11px !important;
     line-height: 1.15 !important;
     max-width: 100% !important;
     overflow: hidden !important;
@@ -476,7 +476,7 @@
     height: 36px !important;
     padding: 0 !important;
     font-size: 12px !important;
-    display: inline-flex !important;
+    display: inline-flex;
     align-items: center !important;
     justify-content: center !important;
     flex-shrink: 0 !important;
@@ -517,12 +517,12 @@
   /* M4_R51 P2-1: Prevent narrow-portrait adjacent .u-sig-badge from touching */
   .dd-unit .u-sig-badge {
     font-size: 8px !important;
-    line-height: 15px !important;
-    min-height: 15px !important;
-    padding: 0 2px !important;
+    line-height: 18px !important;
+    min-height: 18px !important;
+    padding: 0 1px !important;
     gap: 1px !important;
-    letter-spacing: -0.45px !important;
-    transform: translateX(-50%) scaleX(0.84) !important;
+    letter-spacing: -0.5px !important;
+    transform: translateX(-50%) scaleX(0.76) !important;
   }
 }
 
@@ -548,44 +548,44 @@
 /* === P1_4_MOBILE_TOPBAR_AND_DOCK_CLEARANCE === */
 @media (max-width: 620px) {
   #stageViewport .stage-topbar {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    gap: 4px !important;
-    padding: 4px 6px !important;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 6px;
   }
   #btnDungeonEquip, #btnSpeedToggle, #btnSettings, #btnLang {
-    position: static !important;
-    flex-shrink: 0 !important;
-    min-width: 28px !important;
-    height: 28px !important;
-    padding: 2px 6px !important;
-    margin: 0 !important;
-    box-sizing: border-box !important;
+    position: static;
+    flex-shrink: 0;
+    min-width: 28px;
+    height: 28px;
+    padding: 2px 6px;
+    margin: 0;
+    box-sizing: border-box;
   }  /* Reserve full bottom clearance above .party-dock so Sanctuary cards are never bisected */
   #hamletView, .hamlet-body, #secSanctuary, #secGuild {
-    padding-bottom: 185px !important;
-    box-sizing: border-box !important;
+    padding-bottom: 185px;
+    box-sizing: border-box;
   }
 }
 
 /* P1 #4b: Wrap .stage-tools cleanly & move .dd-mech-toast-host below wrapped mobile topbar */
 @media (max-width: 620px) {
   #stageViewport .stage-topbar .stage-tools {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    gap: 4px !important;
-    max-width: 100% !important;
-    width: 100% !important;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    width: 100%;
   }
   #stageViewport .stage-topbar .stage-tools .q-btn {
-    position: static !important;
-    flex: 0 0 auto !important;
-    min-width: 28px !important;
-    height: 28px !important;
-    padding: 2px 6px !important;
-    font-size: 11px !important;
+    position: static;
+    flex: 0 0 auto;
+    min-width: 28px;
+    height: 28px;
+    padding: 2px 6px;
+    font-size: 11px;
   }
   /* M6_B28_R176: Prevent landscape .u-sig-badge text clipping across all hero labels while preserving >=10px inter-unit gap */
   #dungeonView .dd-unit .u-sig-badge {
@@ -594,7 +594,7 @@
     padding: 0 2px !important;
   }
   .dd-mech-toast-host {
-    top: 108px !important;
+    top: 168px !important;
     max-width: 200px !important;
   }
 }
@@ -875,7 +875,7 @@
     width: min(76vw, 290px) !important;
   }
   #ddResonancePill {
-    font-size: 9.5px !important;
+    font-size: 11px !important;
     padding: 1px 6px !important;
     line-height: 1.2 !important;
   }
@@ -1033,7 +1033,7 @@
     text-overflow: ellipsis !important;
     white-space: nowrap !important;
   }  body header.hamlet-header .header-right-tools {
-    display: flex !important;
+    display: flex;
     flex-wrap: nowrap !important;
     align-items: center !important;
     gap: 4px !important;
@@ -1054,19 +1054,19 @@
 
 @media (max-width: 620px) {
   #stageViewport .stage-topbar {
-    height: auto !important;
-    min-height: 88px !important;
-    padding-bottom: 4px !important;
+    height: auto;
+    min-height: 88px;
+    padding-bottom: 4px;
   }
   #stageViewport .stage-topbar .stage-tools {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 4px !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
   }
   #stageViewport .stage-topbar .stage-tools .q-btn,
   #btnSpeedToggle,
@@ -1103,7 +1103,7 @@
     z-index: 92 !important;
   }
   .dd-mech-toast-host {
-    top: 110px !important;
+    top: 168px !important;
     right: 8px !important;
     left: auto !important;
     max-width: 210px !important;
@@ -1314,7 +1314,8 @@
     min-width: 0 !important;
     width: 0 !important;
     max-width: 0 !important;
-    height: 18px !important;
+    height: 18px;
+    min-height: 0;
     overflow: hidden !important;
     opacity: 0 !important;
     pointer-events: none !important;
@@ -1322,8 +1323,8 @@
   body #txtAppTitle {
     display: block !important;
     font-size: 9px !important;
-    line-height: 18px !important;
-    height: 18px !important;
+    line-height: 1.1;
+    height: 18px;
     margin: 0 !important;
     padding: 0 !important;
     overflow: hidden !important;
@@ -1346,7 +1347,7 @@
     flex-flow: row nowrap !important;
   }
   body header.hamlet-header .res-pill {
-    font-size: 9.5px !important;
+    font-size: 11px !important;
     padding: 1px 3px !important;
     height: 22px !important;
     line-height: 1.1 !important;
@@ -1361,7 +1362,7 @@
     min-height: 44px !important;
     height: 44px !important;
     padding: 2px !important;
-    font-size: 9.5px !important;
+    font-size: 11px !important;
     line-height: 1.08 !important;
     white-space: normal !important;
     text-align: center !important;
@@ -1394,7 +1395,7 @@
     padding: 4px 2px !important;
   }
   #hudLeftCol .sk-nm {
-    font-size: 9.5px !important;
+    font-size: 11px !important;
   }
   #hudPanel {
     overflow-y: auto !important;
@@ -1534,7 +1535,7 @@
 
   /* Prevent #narrationBanner from colliding with right-side mech toast stack (top:164px) */
   #dungeonView #narrationBanner {
-    top: 100px !important;
+    top: 62px !important;
     font-size: 12px !important;
     padding: 5px 12px !important;
   }
@@ -1547,50 +1548,22 @@
 }
 
 /* === M5_R94_UNBLOCK: Landscape Prop-Card + Portrait Select/Logo + Desktop HUD + Cross-View Polish === */
-#secStagecoach:has(#ddPartyPresetBar) #ddPartyPresetsCard {
-  display: none !important;
-}
-@media (min-width: 1024px) {
-  #hudPanel {
-    max-height: 360px !important;
-  }
-  #hudLeftCol {
-    padding: 6px 10px !important;
-    overflow-y: auto !important;
-  }
-  #hudLeftCol .hero-hud-top {
-    padding-bottom: 4px !important;
-  }
-  #hudLeftCol .hud-trait-bar {
-    padding: 3px 8px !important;
-    min-height: 0 !important;
-    margin-bottom: 2px !important;
-  }
-  #hudLeftCol .skill-tray-wrap {
-    justify-content: flex-start !important;
-    gap: 4px !important;
-    padding-top: 2px !important;
-  }
-  #hudMidCol .dd-sup-hero-nm {
-    white-space: normal !important;
-    line-height: 1.15 !important;
-    font-size: 11px !important;
-  }
-}
+@media (max-width: 960px) { #secStagecoach:has(#ddPartyPresetBar) #ddPartyPresetsCard { display: none !important; } }
+
 
 @media (max-width: 960px) and (max-height: 500px) {
   #dungeonView #mobileHudTabs {
     display: none !important;
   }
   #dungeonView #stageViewport {
-    flex: 1 1 auto !important;
-    min-height: 224px !important;
+    flex: 1 1 auto;
+    min-height: 224px;
     position: relative !important;
     z-index: 42 !important;
     overflow: hidden !important;
   }
   #dungeonView #hudPanel {
-    flex: 0 0 156px !important;
+    flex: 0 0 156px;
     height: 156px !important;
     min-height: 0 !important;
     max-height: 156px !important;
@@ -1695,7 +1668,8 @@
     display: flex !important;
     width: 1px !important;
     max-width: 1px !important;
-    height: 18px !important;
+    height: 18px;
+    min-height: 0;
     overflow: hidden !important;
   }
   #secExpedition select,
@@ -1983,9 +1957,9 @@
 /* === M5_R99: Compact Portrait (375x667 iPhone SE) Combat Skill Desc 0-Clip Fit === */
 @media (max-width: 620px) and (max-height: 700px) {
   #dungeonView #stageViewport {
-    flex: 0 0 41% !important;
-    min-height: 232px !important;
-    max-height: 274px !important;
+    flex: 0 0 41%;
+    min-height: 232px;
+    max-height: 274px;
   }
   #dungeonView #hudPanel {
     flex: 1 1 59% !important;
@@ -2146,15 +2120,17 @@
 /* === M5_R104: Portrait (<=620px) .stage-topbar .region-plate Ellipsis so Long EN Titles Stay 2-Row & Never Overlap #corridorTrackBar === */
 @media (max-width: 620px) {
   #dungeonView .stage-topbar .region-plate {
-    max-width: calc(100vw - 216px) !important;
+    max-width: calc(100vw - 148px) !important;
     min-width: 0 !important;
     flex: 1 1 auto !important;
-    overflow: hidden !important;
+    overflow: visible !important;
   }
   #dungeonView .stage-topbar #stageRegionName {
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+    white-space: normal !important;
+    line-height: 1.15 !important;
+    font-size: 11px !important;
   }
 }
 
@@ -2201,7 +2177,7 @@
 
 /* M6_B08_R156_MOBILE_BANNER_Z */
 #narrationBanner { z-index: 3000 !important; }
-#confirmActionModal { z-index: 2500 !important; }
+#confirmActionModal { z-index: 2500; }
 
 /* M6_B43_R206: Prevent mech toast from overlapping enemy names / corridor arrows on 844x390 landscape & settlement modals */
 body.dd-settlement-open .dd-mech-toast-host { display: none !important; }
@@ -2228,10 +2204,10 @@ body.dd-settlement-open .dd-mech-toast-host { display: none !important; }
     padding: 3px 10px !important;
   }
   .dd-mech-toast-host {
-    top: 40px !important;
-    left: 50% !important;
-    right: auto !important;
-    transform: translateX(-50%) !important;
+    top: 94px !important;
+    left: auto !important;
+    right: 10px !important;
+    transform: none !important;
     max-width: 300px !important;
     z-index: 84 !important;
   }
@@ -2249,4 +2225,6 @@ body.dd-settlement-open .dd-mech-toast-host { display: none !important; }
   #dungeonView #stageFloor {
     padding-bottom: 30px !important;
   }
+}
+
 }

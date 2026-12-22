@@ -113,7 +113,7 @@
       try {
         el.classList.remove(cls);
         if (el.style) el.style.transform = '';
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }, resetMs);
   }
 

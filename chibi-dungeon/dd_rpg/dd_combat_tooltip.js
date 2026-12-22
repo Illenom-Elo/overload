@@ -16,7 +16,7 @@
         var saved = localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('dd_lang');
         if (saved) return /^en/i.test(saved);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
   function _unitName(u, fb) {
@@ -76,7 +76,7 @@
         var parsed = JSON.parse(raw);
         if (parsed && typeof parsed.lang === 'string') return parsed.lang === 'en';
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -123,7 +123,7 @@
         var save = JSON.parse(raw);
         if (save && save.exp && save.exp.activeCombat) return save.exp.activeCombat;
       }
-    } catch (_e) {}
+    } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     return null;
   }
 
@@ -165,7 +165,7 @@
           if (dsk[m] && dsk[m].id === skillId) return { hero: dh, skill: dsk[m] };
         }
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return null;
   }
 
@@ -325,7 +325,7 @@
         var _tt = global.DDSystems.getTorchTier(Number(_liveCombat.torch != null ? _liveCombat.torch : 75));
         if (_tt && typeof _tt.heroCrit === 'number') _torchCrit = _tt.heroCrit;
         else if (_tt && typeof _tt.crit === 'number') _torchCrit = _tt.crit;
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     var totalCrit = Math.round(fin(sk.crit, 0, -50, 100) + fin(prog.crit, 0, -50, 100) + fin(evoMods.crit, 0, -50, 100) + fin(_resCrit, 0, 0, 50) + fin(_torchCrit, 0, -50, 50));
     var totalAcc = Math.round(fin(sk.acc, 85, 0, 200) + lvAccAdd + fin(prog.acc, 0, -50, 100) + fin(evoMods.acc, 0, -50, 100));
@@ -475,7 +475,7 @@
         _rxSp.textContent = _rxTxt;
         strip.appendChild(_rxSp);
       }
-    } catch (_eRx) {}
+    } catch (_eRx) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eRx); }
     strip.classList.add('visible');
   }
 
@@ -503,7 +503,7 @@
 
   var STATUS_GLOSSARY = Object.freeze({
     deaths_door: { zh: '死门濒死', en: "Death's Door", descZh: '生命归零仍未阵亡，再受直接伤害将触发致死检定。', descEn: 'At 0 HP; any further direct damage triggers a Deathblow check.' },
-    virtue:      { zh: '美德觉醒', en: 'Virtue',       descZh: '压力满值后意志爆发，获得强力正向光环并降低承压。', descEn: 'Resolve tested positively; grants strong aura bonuses and stress relief.' },
+    virtue:      { zh: '美德觉醒', en: 'Virtue',       descZh: '压力达100时触发美德，获得正向属性光环并降低承压。', descEn: 'Resolve tested positively; grants strong aura bonuses and stress relief.' },
     affliction:  { zh: '精神折磨', en: 'Affliction',   descZh: '压力过载陷入负面心理状态，可能影响属性或触发异常行为。', descEn: 'Overwhelmed by stress; suffers penalties and erratic behavior.' },
     stun:        { zh: '眩晕',     en: 'Stunned',      descZh: '跳过下一次行动回合，解除后获得临时抗晕缓冲。', descEn: 'Skips next turn; gains brief stun resistance afterward.' },
     charm:       { zh: '魅惑',     en: 'Charmed',      descZh: '心智受控，行动可能转向友军或跳过常规输出。', descEn: 'Mind-controlled; may turn against allies or lose control.' },
@@ -517,7 +517,7 @@
     freeze:      { zh: '冰霜冻结', en: 'Freeze',       descZh: '附着冰霜元素，降低行动节奏并可触发碎冰/超导反应。', descEn: 'Frost element aura; slows tempo and primes Shatter/Superconduct.' },
     shock:       { zh: '感电麻痹', en: 'Shock',        descZh: '附着雷电元素，易与火/冰/虚空触发连锁元素爆发。', descEn: 'Lightning aura; chains elemental reactions with Fire/Ice/Void.' },
     sunder:      { zh: '破甲碎盾', en: 'Sunder',       descZh: '削弱目标护甲防护，提升后续物理与直伤穿透收益。', descEn: 'Shreds target armor mitigation, boosting follow-up direct hits.' },
-    void:        { zh: '虚空侵蚀', en: 'Void',         descZh: '附着虚空元素，可触发高额虚空坍缩与暗影反应。', descEn: 'Void aura; primes high-burst Void Collapse reactions.' },
+    void:        { zh: '虚空侵蚀', en: 'Void',         descZh: '附着虚空元素，可与雷/火/冰触发虚空坍缩与暗影反应。', descEn: 'Void aura; primes high-burst Void Collapse reactions.' },
     curse:       { zh: '诅咒厄运', en: 'Curse',        descZh: '附着诅咒印记，放大负面状态收益并削弱生存能力。', descEn: 'Curse mark amplifying debuffs and weakening survivability.' },
     buff:        { zh: '增益强化', en: 'Buffed',       descZh: '当前拥有正向属性增益效果。', descEn: 'Active positive stat modifiers.' },
     debuff:      { zh: '减益削弱', en: 'Debuffed',     descZh: '当前受到负向属性削弱效果。', descEn: 'Active negative stat penalties.' },
@@ -538,8 +538,8 @@
     { match: ['分身追击', '影分身', 'Clone Echo'], zh: '分身追击', en: 'Clone Echo', descZh: '召唤镜像分身，持续期间单体攻击自动追加分身连击并独立触发元素附着。', descEn: 'Summons a mirror clone that follows up single-target attacks with bonus hits.' },
     { match: ['潜行隐匿', '潜行', 'Stealth'], zh: '潜行隐匿', en: 'Stealth', descZh: '进入隐匿状态，免疫敌方单体直接锁定（群体技能与反潜技能仍可命中）。', descEn: 'Immune to single-target enemy targeting (AoE and anti-stealth still hit).' },
     { match: ['穿甲', 'Armor Pierce'], zh: '无视护甲（穿甲）', en: 'Armor Pierce', descZh: '本次攻击无视目标护甲（PROT）减伤比例，对高甲重装怪与首领收益极高。', descEn: 'Ignores target Armor (PROT) damage reduction; strong vs armored elites/bosses.' },
-    { match: ['虚空侵蚀', '虚空', 'Void'], zh: '虚空元素', en: 'Void Element', descZh: '为目标附着「虚空」元素，可与雷/火/冰等元素触发高额虚空坍缩反应。', descEn: 'Applies Void element to trigger high-damage Void Collapse reactions.' },
-    { match: ['破甲碎盾', '破甲', 'Sunder'], zh: '破甲', en: 'Sunder', descZh: '削弱目标护甲防护，让全队后续直接伤害大幅提升。', descEn: 'Reduces target armor mitigation for stronger follow-up hits.' },
+    { match: ['虚空侵蚀', '虚空', 'Void'], zh: '虚空元素', en: 'Void Element', descZh: '为目标附着「虚空」元素，可与雷/火/冰触发虚空坍缩反应。', descEn: 'Applies Void element to trigger high-damage Void Collapse reactions.' },
+    { match: ['破甲碎盾', '破甲', 'Sunder'], zh: '破甲', en: 'Sunder', descZh: '削弱目标护甲减伤，提高全队后续直接伤害。', descEn: 'Reduces target armor mitigation for stronger follow-up hits.' },
     { match: ['冰霜冻结', '冻结', 'Freeze'], zh: '冻结', en: 'Freeze', descZh: '附着冰霜元素，压制目标节奏并可与物理/雷/火触发元素反应。', descEn: 'Applies Frost element to slow tempo and trigger elemental combos.' },
     { match: ['感电麻痹', '感电', 'Shock'], zh: '感电', en: 'Shock', descZh: '附着雷电元素，易与其他元素连锁触发感电爆发。', descEn: 'Applies Lightning element for chained elemental burst reactions.' },
     { match: ['灼烧', 'Burn'], zh: '灼烧', en: 'Burn', descZh: '每回合行动前造成持续火焰伤害，可被「引爆灼烧」立即结算。', descEn: 'Fire DoT before target acts; can be detonated early.' },
@@ -549,7 +549,7 @@
     { match: ['诅咒厄运', '诅咒', 'Curse'], zh: '诅咒', en: 'Curse', descZh: '附着诅咒印记，削弱目标抗性并强化负面状态联动。', descEn: 'Applies Curse mark weakening defenses and empowering debuff combos.' },
     { match: ['眩晕', 'Stun'], zh: '眩晕', en: 'Stun', descZh: '使目标跳过下一次行动回合（受目标晕抗影响）。', descEn: 'Target skips its next turn (checked against Stun Resist).' },
     { match: ['魅惑', 'Charm'], zh: '魅惑', en: 'Charm', descZh: '干扰目标心智，使其失控或转向攻击敌方同伴。', descEn: 'Charms target into erratic actions or attacking its own side.' },
-    { match: ['对标记', '猎杀标记', '标记', 'Marked', 'Mark'], zh: '标记 / 对标记增伤', en: 'Mark / Bonus vs Marked', descZh: '标记目标成为集火核心，触发「对标记增伤」技能的高额额外伤害。', descEn: 'Marks target to trigger bonus damage multipliers on anti-mark skills.' },
+    { match: ['对标记', '猎杀标记', '标记', 'Marked', 'Mark'], zh: '标记 / 对标记增伤', en: 'Mark / Bonus vs Marked', descZh: '标记目标，触发「对标记增伤」技能的额外伤害倍率。', descEn: 'Marks target to trigger bonus damage multipliers on anti-mark skills.' },
     { match: ['反击架势', '反击', 'Riposte'], zh: '反击架势', en: 'Riposte', descZh: '受到敌方直接攻击时立即自动反击还手。', descEn: 'Automatically strikes back when hit by direct attacks.' },
     { match: ['援护守护', '援护', 'Guarded', 'Guard'], zh: '援护守护', en: 'Guard', descZh: '代替受保护队友承受敌方单体直接攻击。', descEn: 'Intercepts incoming single-target direct attacks for the guarded ally.' },
     { match: ['吸血', 'Lifesteal'], zh: '吸血', en: 'Lifesteal', descZh: '按本次造成伤害的比例回复自身生命（受「重伤」-45%抑制）。', descEn: 'Restores HP based on damage dealt (reduced by 45% under Grievous).' },
@@ -560,8 +560,8 @@
     { match: ['对首领增伤', 'Boss'], zh: '对首领增伤', en: 'Bonus vs Boss', descZh: '攻击精英或首领单位时获得额外伤害倍率加成。', descEn: 'Deals bonus damage multiplier against Elite and Boss foes.' },
     { match: ['易伤', 'Vulnerable'], zh: '易伤', en: 'Vulnerable', descZh: '受到的直接伤害 +25%，并触发破甲易伤流派斩杀联动。', descEn: '+25% direct damage taken; triggers executioner doctrine bonuses.' },
     { match: ['荆棘', 'Thorns'], zh: '荆棘反伤', en: 'Thorns', descZh: '受到直接攻击时反弹 25% 伤害给攻击者（荆棘壁垒流派额外+35%反伤与护甲）。', descEn: 'Reflects 25% direct damage back to attacker (enhanced by Thorns Bulwark).' },
-    { match: ['致盲', 'Blind'], zh: '致盲', en: 'Blind', descZh: '攻击精准 -25，大幅提高目标攻击落空概率。', descEn: '-25 Accuracy on attacks, greatly increasing miss chance.' },
-    { match: ['重伤', 'Grievous'], zh: '重伤', en: 'Grievous', descZh: '受到的治疗与吸血回复量 -45%，强力克制高回血与吸血怪。', descEn: '-45% healing and lifesteal received; counters regen/vampire foes.' },
+    { match: ['致盲', 'Blind'], zh: '致盲', en: 'Blind', descZh: '攻击精准 -25，提高目标攻击落空概率。', descEn: '-25 Accuracy on attacks, increasing miss chance.' },
+    { match: ['重伤', 'Grievous'], zh: '重伤', en: 'Grievous', descZh: '受到的治疗与吸血回复量 -45%，克制回血与吸血目标。', descEn: '-45% healing and lifesteal received; counters regen/vampire foes.' },
     { match: ['格挡', 'Block'], zh: '格挡盾层', en: 'Block', descZh: '受到直接伤害时自动消耗 1 层，减免 45% 本次伤害（最多叠 4 层）。', descEn: 'Consumes 1 stack on hit to cut direct damage by 45% (max 4 stacks).' },
     { match: ['迅捷', 'Haste'], zh: '迅捷', en: 'Haste', descZh: '速度 +4，抢占回合先手并触发疾风流派追击收益。', descEn: '+4 Speed for earlier turn order and haste-doctrine synergy.' },
     { match: ['缓速', '迟缓', 'Slow'], zh: '缓速 / 迟缓', en: 'Slow', descZh: '速度 -3，延后目标出手顺序并触发致盲幻影增伤。', descEn: '-3 Speed, delaying target turn order and enabling mirage combos.' },
@@ -577,7 +577,7 @@
     { match: ['减压', 'Stress Heal'], zh: '压力恢复', en: 'Stress Relief', descZh: '降低目标压力值，预防 100 压力崩溃与 200 压力心脏病。', descEn: 'Reduces target stress to prevent 100-stress affliction and heart attacks.' },
     { match: ['伤害', 'DMG'], zh: '技能基础伤害', en: 'Base Damage', descZh: '技能基础伤害区间，实际伤害会叠加英雄攻击加成、暴击倍率、易伤与护甲减免。', descEn: 'Base skill damage range before ATK/DMG%, crit, Vulnerable, and PROT.' },
     { match: ['精准', 'ACC'], zh: '技能精准', en: 'Accuracy (ACC)', descZh: '命中率 = 技能精准 + 命中加成 - 目标闪避；「致盲」会降低 25 点精准。', descEn: 'Hit chance = Skill ACC + bonuses - target Dodge (Blind applies -25 ACC).' },
-    { match: ['暴击', 'CRIT'], zh: '暴击率加成', en: 'Crit Chance', descZh: '暴击造成高额倍率伤害并顺带恢复全队少量压力。', descEn: 'Critical hits deal boosted damage and relieve party stress.' },
+    { match: ['暴击', 'CRIT'], zh: '暴击率加成', en: 'Crit Chance', descZh: '暴击造成倍率伤害并降低全队压力。', descEn: 'Critical hits deal boosted damage and relieve party stress.' },
     { match: ['冷却', 'CD'], zh: '技能冷却', en: 'Cooldown', descZh: '施放后需等待指定回合数方可再次使用该技能。', descEn: 'Number of turns before this skill can be cast again.' },
     { match: ['压力', 'Stress'], zh: '压力影响', en: 'Stress Impact', descZh: '对目标或自身施加的压力变化；满 100 触发折磨/美德检定。', descEn: 'Stress change applied; reaching 100 triggers an Affliction/Virtue check.' },
     { match: ['全体敌人', '前排2人', '后排2人', 'All Foes', 'Front 2', 'Back 2'], zh: '群体目标范围', en: 'Multi-Target Scope', descZh: '同时命中范围内多名敌人，可穿透「潜行」限制。', descEn: 'Hits multiple enemies at once and bypasses single-target Stealth.' },
@@ -898,7 +898,7 @@
           else top = Math.max(8, Math.min(vh - popH - 8, _belowTop));
         }
       }
-    } catch (_ovErr) {}
+    } catch (_ovErr) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_ovErr); }
     if (top + popH > vh - 8) top = Math.max(8, vh - popH - 8);
     pop.style.left = Math.round(left) + 'px';
     pop.style.top = Math.round(Math.max(8, top)) + 'px';
@@ -1096,7 +1096,7 @@
         } else if (bpChip && bpChip.remove) {
           bpChip.remove();
         }
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       strip.classList.add('visible');
       return true;
     } catch (_) { return false; }
@@ -1147,7 +1147,7 @@
       }, true);
       if (global.DDEvents && typeof global.DDEvents.on === 'function') {
         global.DDEvents.on('ui:clear_dungeon_overlays', function () {
-          try { hideStatusPopover(true); var fs = document.getElementById('ddFormulaStrip'); if (fs) fs.classList.remove('visible'); } catch (_) {}
+          try { hideStatusPopover(true); var fs = document.getElementById('ddFormulaStrip'); if (fs) fs.classList.remove('visible'); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         });
       }
 
@@ -1167,7 +1167,7 @@
         var btns = document.querySelectorAll('#hudSkillRow [data-sk]');
         var idx = parseInt(ev.key, 10) - 1;
         if (btns && btns[idx] && !btns[idx].disabled) {
-          try { btns[idx].focus(); } catch (_) {}
+          try { btns[idx].focus(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           if (btns[idx].dataset && btns[idx].dataset.sk) renderForSkill(btns[idx].dataset.sk);
         }
       });
@@ -1192,7 +1192,7 @@
                 if (_ek) formatAnchorNextTriggerHint(_ek, _turnEn);
               }
             }
-          } catch (_e) {}
+          } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
         });
         global.DDEvents.on('sanctuary:lang_change', function () {
           try {
@@ -1201,7 +1201,7 @@
               syncTurnTacticalStrip(_turnStripCtx.actor, _turnStripCtx.allies, _turnStripCtx.enemies, { forceEn: isEnglish() });
             }
             if (_lastSkillId) renderForSkill(_lastSkillId);
-          } catch (_e) {}
+          } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
         });
       }
 
@@ -1210,7 +1210,7 @@
         var tgt = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet,#btnLangEquip,#btnLangStage') : null;
         if (tgt && _lastSkillId) setTimeout(function () { renderForSkill(_lastSkillId); }, 30);
       }, true);
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function recommendBestTargetForSkill(skill, enemies, forceEn) {
@@ -1725,7 +1725,7 @@
   function syncTurnTacticalStrip(actor, allies, enemies, opts) {
     if (typeof document === 'undefined') return null;
     if (actor && actor.side === 'enemy') {
-      try { var _fsEn = document.getElementById('ddFormulaStrip'); if (_fsEn) _fsEn.innerHTML = ''; } catch (_) {}
+      try { var _fsEn = document.getElementById('ddFormulaStrip'); if (_fsEn) _fsEn.innerHTML = ''; } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     var _aliveEn = Array.isArray(enemies) ? enemies.filter(function (e) { return e && !e.dead && !e.isCorpse && (e.hp == null || e.hp > 0); }) : [];
     if (!_aliveEn.length) {
@@ -1964,7 +1964,7 @@
               });
               break;
             }
-          } catch (_) {}
+          } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
       }
     }
@@ -2287,7 +2287,7 @@
               if (mHtml) blocks.push('<div style="margin-top:4px;font-size:11px;color:#a5f3fc;">' + mHtml + '</div>');
             }
           }
-        } catch (_eS) {}
+        } catch (_eS) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eS); }
       }
       var clsKey = unit.id ? ('set_cls_' + unit.id) : '';
       var clsSpec = (clsKey && global.DDRelicMechs && global.DDRelicMechs.CLASS_RELIC_MECHS && global.DDRelicMechs.CLASS_RELIC_MECHS[clsKey]) || null;
@@ -2315,7 +2315,7 @@
         try {
           var btHtml = global.DDMechUiBridge.renderBossTelegraphPreviewHtml(unit, unit.region || unit.regionId || '');
           if (btHtml) blocks.push('<div style="margin-top:4px;">' + btHtml + '</div>');
-        } catch (_eB) {}
+        } catch (_eB) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eB); }
       }
     }
 

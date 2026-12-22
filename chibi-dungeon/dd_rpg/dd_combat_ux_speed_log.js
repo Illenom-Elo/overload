@@ -21,7 +21,7 @@
         const saved = global.localStorage.getItem('overload_dd_lang_v1') || global.localStorage.getItem('dd_lang');
         if (saved) return /^en/i.test(saved);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -30,13 +30,13 @@
   let _activeCat = 'all';
 
   function safeGet(k) {
-    try { if (global.localStorage) return global.localStorage.getItem(k); } catch (_) {}
+    try { if (global.localStorage) return global.localStorage.getItem(k); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return _mem[k] || null;
   }
 
   function safeSet(k, v) {
     _mem[k] = String(v);
-    try { if (global.localStorage) global.localStorage.setItem(k, String(v)); } catch (_) {}
+    try { if (global.localStorage) global.localStorage.setItem(k, String(v)); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function loadSavedSpeed() {
@@ -126,6 +126,7 @@
 
     bar.querySelectorAll('[data-log-cat]').forEach(function (btn) {
       btn.addEventListener('click', function () {
+        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.58 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         setActiveFilter(btn.getAttribute('data-log-cat'));
         enhanceLogPane(logEl);
       });

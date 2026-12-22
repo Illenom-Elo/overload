@@ -137,6 +137,12 @@
     if (btn) {
       btn.onclick = function () {
         const res = autoEquipFullParty(G, eqById, slots, canEquipFn);
+        try {
+          if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') {
+            if (res && res.slotsChanged > 0) global.DDAudioSfx.playSfx('equip', { gainScale: 0.82 });
+            else global.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.78, gainScale: 0.55 });
+          }
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         if (opts && typeof opts.onApplied === 'function') opts.onApplied(res);
         renderExpeditionPowerBar(G, opts);
       };

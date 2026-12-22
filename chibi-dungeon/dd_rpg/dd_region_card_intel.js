@@ -340,6 +340,7 @@
         if (bdBtn) {
           ev.preventDefault();
           ev.stopPropagation();
+          try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.7 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           var curLang = ((root.G && root.G.lang === 'en') || (root.__DD_LANG__ === 'en') || (document.documentElement && /^en/i.test(document.documentElement.lang || ''))) ? 'en' : 'zh';
           openRegionBossDropsModal(bdBtn.getAttribute('data-ri-boss-drops'), curLang);
           return;
@@ -348,6 +349,7 @@
         if (stBtn) {
           ev.preventDefault();
           ev.stopPropagation();
+          try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.7 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           var curLang2 = ((root.G && root.G.lang === 'en') || (root.__DD_LANG__ === 'en') || (document.documentElement && /^en/i.test(document.documentElement.lang || ''))) ? 'en' : 'zh';
           openRegionSetDetailModal(stBtn.getAttribute('data-ri-set-id'), curLang2);
           return;
@@ -455,16 +457,17 @@
     mask.className = 'dd-bd-modal-mask';
     mask.setAttribute('role', 'dialog');
     mask.setAttribute('aria-modal', 'true');
+    mask.setAttribute('aria-label', en ? (regName + ' Boss Unique Drops') : (regName + ' Boss 专属掉落'));
     mask.innerHTML =
       '<div class="dd-bd-modal-box">' +
         '<div class="dd-bd-modal-head">' +
           '<div class="dd-bd-modal-title">👑 ' + escHtml(regName) + ' · ' + (en ? ('Boss Unique Drops (' + allItems.length + ')') : ('Boss 专属掉落 (' + allItems.length + ' 件)')) + '</div>' +
           '<button type="button" class="dd-bd-close-btn" id="ddBdCloseBtn" aria-label="' + (en ? 'Close' : '关闭') + '"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg> ' + (en ? 'Close' : '关闭') + '</button>' +
         '</div>' +
-        '<div class="dd-bd-filter-bar">' +
-          '<button type="button" class="dd-bd-fbtn active" data-bd-rarity="all">' + (en ? ('All (' + allItems.length + ')') : ('全部 (' + allItems.length + ')')) + '</button>' +
-          '<button type="button" class="dd-bd-fbtn" data-bd-rarity="mythic">' + (en ? ('Mythic (' + mythCnt + ')') : ('神话 (' + mythCnt + ')')) + '</button>' +
-          '<button type="button" class="dd-bd-fbtn" data-bd-rarity="legendary">' + (en ? ('Legendary (' + legCnt + ')') : ('传说 (' + legCnt + ')')) + '</button>' +
+        '<div class="dd-bd-filter-bar" role="group" aria-label="' + (en ? 'Filter drops by rarity' : '按稀有度筛选掉落') + '">' +
+          '<button type="button" class="dd-bd-fbtn active" data-bd-rarity="all" aria-pressed="true">' + (en ? ('All (' + allItems.length + ')') : ('全部 (' + allItems.length + ')')) + '</button>' +
+          '<button type="button" class="dd-bd-fbtn" data-bd-rarity="mythic" aria-pressed="false">' + (en ? ('Mythic (' + mythCnt + ')') : ('神话 (' + mythCnt + ')')) + '</button>' +
+          '<button type="button" class="dd-bd-fbtn" data-bd-rarity="legendary" aria-pressed="false">' + (en ? ('Legendary (' + legCnt + ')') : ('传说 (' + legCnt + ')')) + '</button>' +
         '</div>' +
         '<div class="dd-bd-grid" id="ddBdGrid"></div>' +
       '</div>';
@@ -481,12 +484,20 @@
 
     mask.querySelectorAll('[data-bd-rarity]').forEach(function (btn) {
       btn.onclick = function () {
-        mask.querySelectorAll('[data-bd-rarity]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.65 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+        mask.querySelectorAll('[data-bd-rarity]').forEach(function (b) {
+          var isAct = b === btn;
+          b.classList.toggle('active', isAct);
+          b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+        });
         renderGrid(btn.getAttribute('data-bd-rarity') || 'all');
       };
     });
     var closeBtn = mask.querySelector('#ddBdCloseBtn');
-    if (closeBtn) closeBtn.onclick = function () { closeBossDropsModal('ddRegionBossDropsModal'); };
+    if (closeBtn) closeBtn.onclick = function () {
+      try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.62 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+      closeBossDropsModal('ddRegionBossDropsModal');
+    };
     mask.onclick = function (e) { if (e.target === mask) closeBossDropsModal('ddRegionBossDropsModal'); };
     root.__ddBdEscHandler = function (e) {
       if (e.key === 'Escape') {
@@ -518,6 +529,7 @@
     mask.className = 'dd-bd-modal-mask';
     mask.setAttribute('role', 'dialog');
     mask.setAttribute('aria-modal', 'true');
+    mask.setAttribute('aria-label', en ? (title + ' Set Details') : (title + ' 套装详情'));
     mask.innerHTML =
       '<div class="dd-bd-modal-box" style="max-width:560px;">' +
         '<div class="dd-bd-modal-head">' +
@@ -531,7 +543,10 @@
       '</div>';
     document.body.appendChild(mask);
     var closeBtn = mask.querySelector('#ddSetCloseBtn');
-    if (closeBtn) closeBtn.onclick = function () { closeBossDropsModal('ddRegionSetDetailModal'); };
+    if (closeBtn) closeBtn.onclick = function () {
+      try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.62 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+      closeBossDropsModal('ddRegionSetDetailModal');
+    };
     mask.onclick = function (e) { if (e.target === mask) closeBossDropsModal('ddRegionSetDetailModal'); };
     root.__ddBdEscHandler = function (e) {
       if (e.key === 'Escape') {

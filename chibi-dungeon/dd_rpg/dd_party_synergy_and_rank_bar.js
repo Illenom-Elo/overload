@@ -208,14 +208,18 @@
     var btnLabel = orderInfo.needsReorder
       ? (en ? ('🎯 Auto-Sort Ranks (' + orderInfo.currentFitCount + '→' + orderInfo.optimalFitCount + ')') : ('🎯 一键最优站位（' + orderInfo.currentFitCount + '→' + orderInfo.optimalFitCount + ' 契合）'))
       : (en ? '✅ Formation Optimal' : '✅ 当前站位已达最优');
+    var barAria = en ? 'Party formation fit and affiliation synergy' : '小队站位契合与阵营光环';
+    var btnAria = orderInfo.needsReorder
+      ? (en ? 'Auto-sort party ranks for optimal formation fit' : '一键调整小队站位至最优契合')
+      : (en ? 'Party formation is already optimal' : '当前小队站位已达最优');
 
     return (
-      '<div id="ddPartySynergyRankBar" class="dd-psr-bar">' +
+      '<div id="ddPartySynergyRankBar" class="dd-psr-bar" role="region" aria-label="' + escHtml(barAria) + '">' +
         '<div class="dd-psr-top">' +
           '<span class="dd-psr-pill ' + fitCls + '">' + fitTxt + '</span>' +
           affPills +
         '</div>' +
-        '<button type="button" id="btnAutoSortPartyRanks" class="' + btnCls + ' dd-psr-btn" ' + btnDisabled + '>' + btnLabel + '</button>' +
+        '<button type="button" id="btnAutoSortPartyRanks" class="' + btnCls + ' dd-psr-btn" aria-label="' + escHtml(btnAria) + '" title="' + escHtml(btnAria) + '" ' + btnDisabled + '>' + btnLabel + '</button>' +
       '</div>'
     );
   }
@@ -256,7 +260,7 @@
       return (liveG.roster || []).find(function (h) { return h && h.uid === u; });
     }).filter(Boolean);
     var affInfo = computeAffiliationBreakdown(partyHeroes, opts.ddSystems || root.DDSystems);
-    var lang = liveG.lang === 'en' ? 'en' : 'zh';
+    var lang = (liveG.lang === 'en' || (!liveG.lang && root.__DD_LANG__ === 'en')) ? 'en' : 'zh';
 
     var prev = document.getElementById('ddPartySynergyRankBar');
     if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
@@ -279,6 +283,7 @@
         var fresh = computeOptimalPartyOrder(g.partyUids, g.roster);
         if (!fresh.needsReorder) return;
         g.partyUids = fresh.optimalUids.slice();
+        try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('equip', { gainScale: 0.82 }); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
         if (typeof opts.onSorted === 'function') {
           opts.onSorted(fresh);
         } else {
@@ -304,6 +309,14 @@
         renderPartySynergyBar((root.DDAppState && root.DDAppState.G) || null, {});
       }
     };
+    if (typeof window !== 'undefined' && window.addEventListener && !root.__ddPartySynergyLangBound) {
+      root.__ddPartySynergyLangBound = true;
+      window.addEventListener('dd:lang-changed', function () {
+        if (document.getElementById('rosterGrid')) {
+          renderPartySynergyBar((root.DDAppState && root.DDAppState.G) || null, {});
+        }
+      });
+    }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _bootPartySynergy);
     else { _bootPartySynergy(); if (typeof window !== 'undefined' && document.readyState !== 'complete') window.addEventListener('load', _bootPartySynergy); }
   }

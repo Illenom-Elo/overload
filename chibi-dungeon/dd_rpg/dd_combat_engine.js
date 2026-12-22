@@ -159,7 +159,7 @@
           if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
             global.DDEvents.emit('combat:hot_tick', { u: unit, amount: healed });
           }
-        } catch (_eHt) {}
+        } catch (_eHt) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eHt); }
       }
     }
     if (unit.side === 'hero' && Array.isArray(unit.sots) && unit.sots.length) {
@@ -176,7 +176,7 @@
           if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
             global.DDEvents.emit('combat:sot_tick', { u: unit, amount: stressHealed });
           }
-        } catch (_eSt) {}
+        } catch (_eSt) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eSt); }
         if (unit.stress <= 0 && unit.resolveState && unit.resolveState.type === 'affliction') {
           unit.resolveState = null;
           logEvent(state, _isCombatEn(state) ? `✨ [Clear Mind] ${_uName(unit, true)}'s stress reached 0; Affliction completely cleared!` : `✨ [心智清明] ${unit.zh_name} 的压力归零，折磨状态已彻底解除！`);
@@ -1331,7 +1331,7 @@
       lootMul: 1.0,
       torchDrainMul: 1.0,
       corpsesEnabled: true,
-      deathsDoorGrace: (difficultyObj && (difficultyObj.id === 'champion' || difficultyObj.id === 'darkest')) ? false : true,
+      deathsDoorGrace: (difficultyObj && difficultyObj.id === 'darkest') ? false : true,
       ddResistBonus: 0,
       noHeartAttack: false,
       weekScalingEnabled: true,
@@ -1358,7 +1358,7 @@
     const _escStress = 1 + (escalation.stressMul - 1) * _escScale;
     const _escSpd = difficultyObj.id === 'apprentice' ? 0 : (difficultyObj.id === 'darkest' ? Math.min(1, escalation.spdAdd) : escalation.spdAdd);
     const effDiff = Object.assign({}, difficultyObj, {
-      hpMul: (difficultyObj.hpMul || 1) * clamp(Number(modSettings.enemyHpMul) || 1, 0.5, 3.0) * _escHp * ((difficultyObj.id === 'champion' && gameWeek >= 16) ? 1.04 : 1),
+      hpMul: (difficultyObj.hpMul || 1) * clamp(Number(modSettings.enemyHpMul) || 1, 0.5, 3.0) * _escHp * ((difficultyObj.id === 'champion' && gameWeek >= 16) ? 1.08 : 1),
       dmgMul: (difficultyObj.dmgMul || 1) * clamp(Number(modSettings.enemyDmgMul) || 1, 0.5, 3.0) * _escDmg * ((difficultyObj.id === 'champion' && gameWeek >= 16) ? 1.04 : 1),
       stressMul: (difficultyObj.stressMul || 1) * _escStress * ((difficultyObj.id === 'champion' && gameWeek >= 16) ? 1.05 : 1),
       lootMul: (difficultyObj.lootMul || 1) * escalation.lootBonusMul,
@@ -1368,7 +1368,7 @@
     try {
       if (global && global.DDVfxPerfGuard && typeof global.DDVfxPerfGuard.sweepLeakedVfx === 'function') global.DDVfxPerfGuard.sweepLeakedVfx(true);
       if (global && global.DDM5CombatFeelPolish && typeof global.DDM5CombatFeelPolish.clearDamageFloats === 'function') global.DDM5CombatFeelPolish.clearDamageFloats();
-    } catch (_eSweep) {}
+    } catch (_eSweep) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eSweep); }
     const rng = createRng(seed);
     const heroes = heroesCfg.slice(0, 4).map((h, i) => instantiateHero(h, `hero_${i + 1}`, computeEquipmentBonuses));
     compactSide(heroes);
@@ -1573,7 +1573,7 @@
         if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
           global.DDEvents.emit('combat:defeat', { round: state.round, postmortem: state.postmortem, report: state.postmortem, onResult: function (r) { if (r) { if (global) (global.__ddLiveBusCache = global.__ddLiveBusCache || {}).battleReport = r; } } });
         }
-      } catch (_ePm) {}
+      } catch (_ePm) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_ePm); }
       return true;
     }
     if (aliveEnemies.length === 0) {
@@ -1593,7 +1593,7 @@
         if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
           global.DDEvents.emit('combat:victory', { round: state.round, postmortem: state.postmortem, report: state.postmortem, onResult: function (r) { if (r) { if (global) (global.__ddLiveBusCache = global.__ddLiveBusCache || {}).battleReport = r; } } });
         }
-      } catch (_ePm) {}
+      } catch (_ePm) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_ePm); }
       return true;
     }
     if (aliveHeroes.length > 0 && aliveHeroes.length < state.heroes.length) compactSide(state.heroes);
@@ -1898,7 +1898,7 @@
         global.DDEvents.emit('combat:reaction', _rxPayload);
         if (_rxTier === 'triple') global.DDEvents.emit('combat:reaction:triple', _rxPayload);
       }
-    } catch (_eRxEv) {}
+    } catch (_eRxEv) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eRxEv); }
     return matched;
   }
 
@@ -2584,7 +2584,7 @@
           if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
             global.DDEvents.emit('combat:deaths_door', { u: target, torch: state.torch });
           }
-        } catch (_eDdEv) {}
+        } catch (_eDdEv) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eDdEv); }
       }
     } else {
       if (state.isBoss && state.round >= 10) dmg = Math.round(dmg * Math.min(2.8, 1 + (state.round - 9) * 0.75));
@@ -2641,7 +2641,7 @@
           if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
             global.DDEvents.emit('combat:boss_phase2', { u: target, round: state.round });
           }
-        } catch (_eBp2Ev) {}
+        } catch (_eBp2Ev) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eBp2Ev); }
         if (typeof DDBossAiMechs !== 'undefined' && typeof DDBossAiMechs.dispatchEnemyAiMech === 'function') {
           DDBossAiMechs.dispatchEnemyAiMech(state, target, 'on_boss_phase2');
         }
@@ -3233,7 +3233,7 @@
             const fbAmt = randInt(state.rng, ef.fallbackMin || 3, ef.fallbackMax || 5);
             applyHeal(state, actor, fbAmt);
             moveUnitInSide(state.heroes, actor, 1);
-            logEvent(state, _isCombatEn(state) ? `⚠️ [Empty Array] ${_uName(actor, true)} had no summons, self-healing ${fbAmt} HP and stepping back 1 rank!` : `⚠️ [无蜂代价] ${actor.zh_name} 场上无召唤物，仅微量自回 ${fbAmt} HP 并被迫后退 1 格！`);
+            logEvent(state, _isCombatEn(state) ? `⚠️ [Empty Array] ${_uName(actor, true)} had no summons, self-healing ${fbAmt} HP and stepping back 1 rank!` : `⚠️ [无蜂代价] ${actor.zh_name} 场上无召唤物，自回 ${fbAmt} HP 并后退 1 格！`);
           }
         } else if (ef.type === 'misStepFocus' && actor.side === 'hero') {
           applyStress(state, actor, -10, '剑意凝神');
@@ -3475,7 +3475,7 @@
               const liveFoes = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse);
               if (liveFoes.length) {
                 const foe = liveFoes[Math.floor(state.rng() * liveFoes.length)];
-                const revDmg = Math.min(16, Math.max(6, Math.round(dotTotal * 1.2)));
+                const _revCap = Math.min(Math.round((actor.atk || 12) * 1.25), Math.round((foe.maxHp || 80) * (foe.tier === 'boss' ? 0.14 : 0.25))); const revDmg = Math.max(4, Math.min(_revCap, Math.round(dotTotal * 1.2)));
                 applyDamage(state, foe, revDmg, { killer: actor, armorPierce: 1, sourceLabel: '蚀命转嫁反伤' });
                 logEvent(state, _isCombatEn(state) ? `🦙 [Blight Transfer] ${_uName(actor, true)} absorbed ${allyDots.length} DoT(s) from ${_uName(target, true)} and dealt ${revDmg} true DMG to ${_uName(foe, true)}!` : `🦙 [蚀命转嫁] ${actor.zh_name} 替 ${target.zh_name} 承接 ${allyDots.length} 层 持续伤害，反手对 ${foe.zh_name} 造成 ${revDmg} 诅咒真伤！`);
               }
@@ -3795,7 +3795,7 @@
             actor.dots = [];
             if ((actor.stress || 0) >= 50) {
               applyStress(state, actor, -10, '高压泄压反噬');
-              actor._llaStressVent = 10;
+              actor._llaStressVent = Math.max(5, Math.round((actor.atk || 12) * 0.55));
             }
           }
         }
@@ -4455,7 +4455,7 @@
             if (trDots.length > 0) {
               if (!Array.isArray(target.dots)) target.dots = [];
               for (let di = 0; di < trDots.length; di++) target.dots.push(trDots[di]);
-              const bonusTrue = Math.min(16, trDots.length * 6);
+              const _trPerStack = Math.max(4, Math.round((actor.atk || 12) * 0.35)); const _trCap = Math.min(Math.round((actor.atk || 12) * 1.15), Math.round((target.maxHp || 80) * (target.tier === 'boss' ? 0.14 : 0.25))); const bonusTrue = Math.min(_trCap, trDots.length * _trPerStack);
               applyDamage(state, target, bonusTrue, { killer: actor, armorPierce: 1, sourceLabel: '厄运转嫁反噬' });
               logEvent(state, _isCombatEn(state) ? `🦙 [Fate Reversal] ${_uName(actor, true)} transferred ${trDots.length} self DoT(s) onto ${_uName(target, true)} for +${bonusTrue} true DMG!` : `🦙 [厄运转嫁] ${actor.zh_name} 将自身 ${trDots.length} 层 持续伤害 反向转嫁给 ${target.zh_name}，追加 ${bonusTrue} 真伤！`);
               if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
@@ -4463,7 +4463,7 @@
               }
             }
             if (actor._llaStressVent) {
-              applyDamage(state, target, actor._llaStressVent, { killer: actor, armorPierce: 1, sourceLabel: '高压泄压反噬' });
+              const _ventDmg = target.tier === 'boss' ? Math.min(actor._llaStressVent, Math.max(5, Math.round((target.maxHp || 80) * 0.12))) : actor._llaStressVent; applyDamage(state, target, _ventDmg, { killer: actor, armorPierce: 1, sourceLabel: '高压泄压反噬' });
               logEvent(state, _isCombatEn(state) ? `🦙 [Stress Vent] ${_uName(actor, true)} vented ${actor._llaStressVent} Stress for +${actor._llaStressVent} true DMG to ${_uName(target, true)}!` : `🦙 [高压泄压] ${actor.zh_name} 倾泻 ${actor._llaStressVent} 点压力，对 ${target.zh_name} 造成 ${actor._llaStressVent} 点额外真伤！`);
             }
           }

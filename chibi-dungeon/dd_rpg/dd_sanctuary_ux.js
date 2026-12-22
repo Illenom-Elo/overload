@@ -28,7 +28,7 @@
       for (var i = 0; i < SANCTUARY_THEMES.length; i++) {
         if (SANCTUARY_THEMES[i].id === id) return id;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return 'crypt';
   }
 
@@ -50,7 +50,7 @@
         root.style.setProperty('--dd-sanctuary-accent', chosen.accent);
       }
       localStorage.setItem(THEME_KEY, chosen.id);
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return chosen;
   }
 
@@ -81,7 +81,7 @@
         var parsed = JSON.parse(raw);
         if (parsed && typeof parsed.lang === 'string') return parsed.lang === 'en';
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -102,7 +102,7 @@
       '.dd-set-tier-row{padding:2px 0;color:#d6cef2;}.dd-set-tier-row.active{color:#86efac;font-weight:700;}.dd-set-tier-row.dim{color:#8f85b0;opacity:0.8;}' +
       '#ddPaperdollSetStrip{margin:8px 0 6px;display:flex;flex-direction:column;gap:6px;}' +
       '#btnStageToolsMore{display:none;}' +
-      '@media (max-width:600px){.hamlet-header{padding:5px 8px !important;gap:4px !important;}.hamlet-header .brand-title,.hamlet-header h1,#txtAppTitle{font-size:14px !important;line-height:1.2 !important;}.hamlet-header .res-pill{padding:2px 7px !important;font-size:11px !important;}.hamlet-header .q-btn{min-height:32px !important;padding:4px 8px !important;font-size:11px !important;}.hamlet-footer{padding:6px 8px max(6px,env(safe-area-inset-bottom)) !important;gap:5px !important;}.party-dock{gap:4px !important;}.dock-slot{padding:4px !important;min-height:0 !important;}.recruit-card,.roster-card{padding:8px 10px !important;gap:6px !important;}.stage-topbar{padding:4px 6px !important;gap:4px !important;flex-wrap:wrap !important;}.stage-tools{gap:4px !important;flex-wrap:wrap !important;}.stage-tools .q-btn{min-height:32px !important;padding:4px 7px !important;font-size:11px !important;}#btnStageToolsMore{display:inline-flex !important;align-items:center;justify-content:center;}.stage-tools:not(.dd-tools-expanded) #btnGlossaryStage,.stage-tools:not(.dd-tools-expanded) #btnLangStage,.stage-tools:not(.dd-tools-expanded) #btnDungeonEquip{display:none !important;}}' +
+      '@media (max-width:600px){.hamlet-header{padding:5px 8px !important;gap:4px !important;}.hamlet-header .brand-title,.hamlet-header h1,#txtAppTitle{font-size:14px !important;line-height:1.2 !important;}.hamlet-header .res-pill{padding:2px 7px !important;font-size:11px !important;}.hamlet-header .q-btn:not(#btnHamletToolsMenu){min-height:32px !important;padding:4px 8px !important;font-size:11px !important;}.hamlet-footer{padding:6px 8px max(6px,env(safe-area-inset-bottom)) !important;gap:5px !important;}.party-dock{gap:4px !important;}.dock-slot{padding:4px !important;min-height:0 !important;}.recruit-card,.roster-card{padding:8px 10px !important;gap:6px !important;}.stage-topbar{padding:4px 6px !important;gap:4px !important;flex-wrap:wrap !important;}.stage-tools{gap:4px !important;flex-wrap:wrap !important;}.stage-tools .q-btn{min-height:32px !important;padding:4px 7px !important;font-size:11px !important;}#btnStageToolsMore{display:inline-flex !important;align-items:center;justify-content:center;}.stage-tools:not(.dd-tools-expanded) #btnGlossaryStage,.stage-tools:not(.dd-tools-expanded) #btnLangStage,.stage-tools:not(.dd-tools-expanded) #btnDungeonEquip{display:none !important;}}' +
       '#ddThemeTray.open{display:flex;}' +
       '.dd-theme-chip{min-width:44px;min-height:44px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,0.15);background:#221c38;color:#eee8ff;font:700 11.5px/1 system-ui,sans-serif;cursor:pointer;}' +
       '.dd-theme-chip.active{border-color:#fde047;background:#332854;color:#fde047;}' +
@@ -113,7 +113,7 @@
       '.dd-supply-preset-hint{font-size:11px;color:#c7bee6;margin-left:4px;}.dd-party-slot-wrap{display:inline-flex;align-items:center;gap:3px;}' +
       '.dd-party-save-btn{min-height:38px;min-width:38px;padding:5px 8px;border-radius:8px;border:1px solid rgba(125,211,252,0.35);background:rgba(14,32,56,0.88);color:#7dd3fc;font-size:11.5px;cursor:pointer;}' +
       '.dd-party-msg{font-size:11px;color:#86efac;margin-left:4px;}' +
-      'button:disabled,.q-btn:disabled,.dd-supply-preset-btn:disabled,.dd-party-btn:disabled{opacity:.48!important;filter:grayscale(.42);cursor:not-allowed!important;}' +
+      'button:disabled,.q-btn:disabled,.dd-supply-preset-btn:disabled,.dd-party-btn:disabled{opacity:.86;filter:grayscale(.18);cursor:not-allowed;}' +
       '#ddGuildGlobalGuide{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:rgba(46,31,18,0.72);border:1px solid rgba(250,204,21,0.34);color:#fde68a;font-size:12px;line-height:1.5;}' +
       '#ddGuildGlobalGuide summary{cursor:pointer;font-weight:800;list-style:none;}' +
       '#ddGuildGlobalGuide[open] summary{margin-bottom:6px;}' +
@@ -159,7 +159,7 @@
   }
   function refreshLanguage() {
     for (var i = 0; i < _refreshCallbacks.length; i++) {
-      try { _refreshCallbacks[i](); } catch (_) {}
+      try { _refreshCallbacks[i](); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
   }
 
@@ -241,7 +241,7 @@
         if (ev && ev.key === 'Escape' && tray.classList.contains('open')) {
           tray.classList.remove('open');
           toggle.setAttribute('aria-expanded', 'false');
-          try { toggle.focus(); } catch (_) {}
+          try { toggle.focus(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
       });
 
@@ -273,7 +273,7 @@
       })();
       initSupplyPresets();
       initPartyPresets();
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   var SUPPLY_PRESET_KEY = 'overload_dd_supply_preset_v1';
@@ -283,7 +283,7 @@
       icon: '⚖️',
       zh: '均衡标准',
       en: 'Balanced',
-      hintZh: '全能均衡配给（适合常规推图）',
+      hintZh: '全能均衡配给（常规推图）',
       hintEn: 'Balanced standard kit for general runs',
       deltas: {}
     },
@@ -313,14 +313,14 @@
       for (var i = 0; i < SUPPLY_PRESETS.length; i++) {
         if (SUPPLY_PRESETS[i].id === id) return id;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return 'balanced';
   }
 
   function setSavedSupplyPresetId(id) {
     for (var i = 0; i < SUPPLY_PRESETS.length; i++) {
       if (SUPPLY_PRESETS[i].id === id) {
-        try { localStorage.setItem(SUPPLY_PRESET_KEY, id); } catch (_) {}
+        try { localStorage.setItem(SUPPLY_PRESET_KEY, id); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         return SUPPLY_PRESETS[i];
       }
     }
@@ -385,7 +385,7 @@
               bar.setAttribute('data-dd-preset-lock', String(_now + 260));
               currentPresetId = pr.id;
               setSavedSupplyPresetId(pr.id);
-              if (typeof window.DDApplyProvisionPreset === 'function') { try { window.DDApplyProvisionPreset(pr.id === 'basic' ? 'basic' : 'standard'); } catch (_) {} }
+              if (typeof window.DDApplyProvisionPreset === 'function') { try { window.DDApplyProvisionPreset(pr.id === 'basic' ? 'basic' : 'standard'); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }
               renderPresetBar();
             };
             bar.appendChild(btn);
@@ -416,7 +416,7 @@
       registerRefresh(renderPresetBar);
       renderPresetBar();
 
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   var PARTY_PRESET_KEY = 'overload_dd_party_presets_v1';
@@ -433,7 +433,7 @@
         var parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) return [parsed[0] || null, parsed[1] || null, parsed[2] || null];
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return [null, null, null];
   }
 
@@ -445,7 +445,7 @@
       names: Array.isArray(names) ? names.slice(0, 4) : [],
       savedAt: Date.now()
     };
-    try { localStorage.setItem(PARTY_PRESET_KEY, JSON.stringify(list)); } catch (_) {}
+    try { localStorage.setItem(PARTY_PRESET_KEY, JSON.stringify(list)); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return list[slotIdx];
   }
 
@@ -574,7 +574,7 @@
       rosterGrid.parentNode.insertBefore(bar, rosterGrid);
       registerRefresh(renderPartyBar);
       renderPartyBar();
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   
@@ -1672,7 +1672,7 @@
     if (!document.getElementById('ddC7TensionStyle')) {
       var st = document.createElement('style');
       st.id = 'ddC7TensionStyle';
-      st.textContent = '.dd-tension-pill{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:rgba(16,12,24,0.88);border:1px solid rgba(198,162,92,0.34);font-size:11px;line-height:1.25;margin-left:6px;}.dd-tension-pill.lvl-tense{border-color:rgba(251,146,60,0.65);}.dd-tension-pill.lvl-critical{border-color:rgba(248,113,113,0.85);background:rgba(48,12,18,0.9);}.dd-tp-head{font-weight:800;}.dd-tp-meta{color:#d7cee8;font-size:10.5px;}.dd-torch-tension-sub{font-size:9.5px;line-height:1.15;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;opacity:0.95;}@media(max-width:900px){.dd-torch-tension-sub{max-width:128px;font-size:8.5px;}}.dd-curio-risk-banner{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 8px;padding:6px 9px;border-radius:8px;font-size:11px;line-height:1.35;background:rgba(22,16,32,0.86);border:1px solid rgba(251,191,36,0.45);color:#fde68a;}.dd-curio-risk-banner.risk-safe_match{border-color:rgba(74,222,128,0.55);color:#bbf7d0;background:rgba(14,34,26,0.84);}.dd-cr-tag{font-weight:900;white-space:nowrap;}.dd-cr-msg{color:#e7e1f4;}';
+      st.textContent = '.dd-tension-pill{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:rgba(16,12,24,0.88);border:1px solid rgba(198,162,92,0.34);font-size:11px;line-height:1.25;margin-left:6px;}.dd-tension-pill.lvl-tense{border-color:rgba(251,146,60,0.65);}.dd-tension-pill.lvl-critical{border-color:rgba(248,113,113,0.85);background:rgba(48,12,18,0.9);}.dd-tp-head{font-weight:800;}.dd-tp-meta{color:#d7cee8;font-size:10.5px;}.dd-torch-tension-sub{font-size:11px;line-height:1.15;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;opacity:0.95;}@media(max-width:900px){.dd-torch-tension-sub{max-width:128px;font-size:8.5px;}}.dd-curio-risk-banner{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 8px;padding:6px 9px;border-radius:8px;font-size:11px;line-height:1.35;background:rgba(22,16,32,0.86);border:1px solid rgba(251,191,36,0.45);color:#fde68a;}.dd-curio-risk-banner.risk-safe_match{border-color:rgba(74,222,128,0.55);color:#bbf7d0;background:rgba(14,34,26,0.84);}.dd-cr-tag{font-weight:900;white-space:nowrap;}.dd-cr-msg{color:#e7e1f4;}';
       document.head.appendChild(st);
     }
     var g = global.G;
@@ -1716,7 +1716,10 @@
       if (tile && tile.curio) {
         var hint = getCurioRiskHint(tile.curio, g.exp.supplies);
         var descEl = propCard.querySelector('.prop-desc');
-        if (descEl) descEl.insertAdjacentHTML('afterend', hint.badgeHtml);
+        if (descEl) {
+          var _bHtml = String(hint.badgeHtml || '').replace(/(\d+%\s*[^·，,、<>]{1,10})/g, '<span class="dd-curio-prob-badge">$1</span>');
+          descEl.insertAdjacentHTML('afterend', _bHtml);
+        }
       }
     }
     if (propCard && !propCard.querySelector('.dd-respite-plan')) {
@@ -1878,7 +1881,7 @@
   function dismissOnboarding() {
     try {
       if (typeof localStorage !== 'undefined') localStorage.setItem(ONBOARDING_DISMISS_KEY, '1');
-    } catch (e) {}
+    } catch (e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(e); }
     if (typeof document !== 'undefined') {
       var host = document.getElementById('ddOnboardingHost');
       if (host) host.style.display = 'none';
@@ -2135,7 +2138,7 @@
       if (planned && planned.length && planned[0].chainTextZh) {
         comboHint = '<div class="dd-syn-combo" style="width:100%;margin-top:3px;font-size:10.5px;color:#fde68a;">🧭 ' + escHtml((en ? 'Top Combo: ' : '推荐连招：') + planned[0].chainTextZh) + '</div>';
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     var safeTier = escHtml(String(s.synergyTier || 'C'));
     return '<div class="dd-synergy-strip tier-' + safeTier + '">' +
       '<span class="dd-syn-tier">' + (en ? ('Synergy ' + safeTier) : ('连携评级 ' + safeTier)) + '</span>' +
@@ -2937,7 +2940,7 @@
     yomi_hyakki: {
       extras: { bandage: 3, laudanum: 1 },
       zh: '黄泉百鬼高频流血与怨念，建议多带绷带与镇静剂',
-      en: 'Yomi Hyakki inflicts heavy Bleed & dread — pack Bandages & Laudanum'
+      en: 'Yomi Hyakki inflicts Bleed & Stress — pack Bandages & Laudanum'
     },
     mesoamerica_eclipse: {
       extras: { torch: 3, bandage: 2 },
@@ -4153,7 +4156,7 @@
       try {
         refreshLanguage();
         if (ev && ev.dismissOnboarding) dismissOnboarding();
-      } catch (_e) {}
+      } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     });
     global.DDEvents.on('sanctuary:refresh', function (ev) {
       try {
@@ -4177,7 +4180,7 @@
             torchHtml: torchHtml, bisHtml: bisHtml, campHtml: campHtml
           });
         }
-      } catch (_e) {}
+      } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     });
     global.DDEvents.on('sanctuary:equip_preview', function (ev) {
       try {
@@ -4185,14 +4188,14 @@
         var cmpHtml = renderEquipCompareHtml(ev && ev.curItem, ev && ev.nextItem);
         var lootHtml = renderLootUpgradeBannerHtml(ev && ev.hero, ev && ev.lootItems);
         if (ev && typeof ev.onResult === 'function') ev.onResult({ delta: delta, cmpHtml: cmpHtml, lootHtml: lootHtml });
-      } catch (_e) {}
+      } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     });
     var _onBattleDone = function (ev) {
       try {
         var aarHtml = renderAfterActionSummaryHtml(ev && ev.report);
         var postHtml = renderPostBattleReportHtml(ev && ev.report);
         if (ev && typeof ev.onResult === 'function') ev.onResult({ aarHtml: aarHtml, postHtml: postHtml });
-      } catch (_e) {}
+      } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     };
     global.DDEvents.on('combat:victory', _onBattleDone);
     global.DDEvents.on('combat:defeat', _onBattleDone);

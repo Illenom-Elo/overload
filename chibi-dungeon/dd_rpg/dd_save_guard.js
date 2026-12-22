@@ -740,7 +740,7 @@
       if (global && global.G && global.G.lang === 'en') return true;
       if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
       if (typeof localStorage !== 'undefined' && (localStorage.getItem('overload_dd_lang_v1') === 'en' || localStorage.getItem('dd_lang') === 'en')) return true;
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -1138,7 +1138,7 @@
           }
         }
         return idbPutMany(db, updates).then(function () {
-          try { db.close(); } catch (_) {}
+          try { db.close(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           return { ok: true, rotated: shouldRotate, slotCount: Math.min(SNAP_SLOTS, snaps.length + (shouldRotate ? 1 : 0)) };
         });
       });
@@ -1150,7 +1150,7 @@
   function listIndexedDbSnapshots() {
     return openSaveIdb().then(function (db) {
       return idbGetAll(db).then(function (all) {
-        try { db.close(); } catch (_) {}
+        try { db.close(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         return all.filter(function (r) { return r && /^snap_[0-2]$/.test(r.slot); })
           .sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); })
           .map(function (r) {
@@ -1164,15 +1164,15 @@
     var key = String(slotKey || 'primary');
     return openSaveIdb().then(function (db) {
       return idbGetAll(db).then(function (all) {
-        try { db.close(); } catch (_) {}
+        try { db.close(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         var rec = all.find(function (r) { return r && r.slot === key; });
         if (!rec || !rec.json) return { ok: false, error: '未找到指定快照槽位' };
         var parsed = JSON.parse(rec.json);
         var migrated = migrateAndRepairSave(parsed);
         var clean = migrated.state || migrated;
-        try { localStorage.setItem(SAVE_KEY, JSON.stringify(clean)); } catch (_) {}
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(clean)); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         if (typeof global.__DD_VALIDATE_IMPORT__ === 'function') {
-          try { global.__DD_VALIDATE_IMPORT__(clean); } catch (_) {}
+          try { global.__DD_VALIDATE_IMPORT__(clean); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
         return { ok: true, slot: key, state: clean, meta: rec.meta || {} };
       });
@@ -1186,7 +1186,7 @@
       if (typeof localStorage !== 'undefined' && localStorage.getItem(SAVE_KEY)) {
         return Promise.resolve({ recovered: false, reason: 'local_present' });
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return restoreIndexedDbSnapshot('primary').then(function (res) {
       return { recovered: !!(res && res.ok), res: res };
     });
@@ -1207,12 +1207,12 @@
             var rawCopy = v;
             _idbSyncTimer = setTimeout(function () {
               _idbSyncTimer = null;
-              try { writeIndexedDbMirror(JSON.parse(rawCopy), false); } catch (_) {}
+              try { writeIndexedDbMirror(JSON.parse(rawCopy), false); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
             }, 250);
           }
         }
       };
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   // Safe PWA Service Worker Registration (HTTP/HTTPS only; zero errors on file://)
@@ -1299,10 +1299,10 @@
       var copied = false;
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(enc.code).catch(function () {});
+          navigator.clipboard.writeText(enc.code).catch(function (_ddErr) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_ddErr); });
           copied = true;
         }
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       panel.innerHTML =
         '<div style="font-weight:800;color:#fde68a;margin-bottom:6px;">' + (en
           ? ('✅ LZ Code Generated (saved ' + enc.savedPct + '% · ' + enc.codeLength + ' chars)' + (copied ? ' · Copied' : ''))
@@ -1398,7 +1398,7 @@
         } else {
           recoverFromIndexedDbIfMissing();
         }
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     };
     if (document.readyState === 'loading' && typeof document.addEventListener === 'function') {
       document.addEventListener('DOMContentLoaded', function () { if (typeof setTimeout === 'function') setTimeout(bootM5R38, 120); else bootM5R38(); });

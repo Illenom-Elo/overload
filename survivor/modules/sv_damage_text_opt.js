@@ -21,11 +21,13 @@
   // R378 BP-R378-2 [蓝队·窄屏防遮挡 + 零GC]: Reusable buffers & packed int keys (zero per-pass Map/Array/String churn)
   const _dtKeptBuf = [];
   const _dtBucketMap = new Map();
+  const _dtBucketPool = [];
+  let _dtPoolIdx = 0;
 
   function getState() {
     try {
       if (typeof state !== 'undefined' && state) return state;
-    } catch (_) {}
+    } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_damage_text_opt", _); }
     return window.state || null;
   }
 
@@ -57,7 +59,7 @@
     }
     const before = texts.length;
     _dtKeptBuf.length = 0;
-    _dtBucketMap.clear();
+    _dtBucketMap.clear(); _dtPoolIdx = 0;
 
     for (let i = 0; i < texts.length; i++) {
       const it = texts[i];
@@ -71,12 +73,16 @@
       const key = ((gx + 32768) << 16) | ((gy + 32768) & 0xffff);
       let b = _dtBucketMap.get(key);
       if (!b) {
-        b = {
-          item: Object.assign({}, it),
-          sum: parsed.val,
-          bangs: parsed.bangs,
-          count: 1,
-        };
+        let slot = _dtBucketPool[_dtPoolIdx];
+        if (!slot) {
+          slot = { item: { x: 0, y: 0, vy: 0, txt: '', color: '#fff', size: 12, life: 0.4, maxLife: 0.4 }, sum: 0, bangs: '', count: 0 };
+          _dtBucketPool[_dtPoolIdx] = slot;
+        }
+        _dtPoolIdx++;
+        const dst = slot.item;
+        dst.x = it.x; dst.y = it.y; dst.vy = it.vy || -28; dst.txt = it.txt; dst.color = it.color || '#fff'; dst.size = it.size || 12; dst.life = it.life || 0.4; dst.maxLife = it.maxLife || it.life || 0.4;
+        slot.sum = parsed.val; slot.bangs = parsed.bangs; slot.count = 1;
+        b = slot;
         _dtBucketMap.set(key, b);
       } else {
         b.sum += parsed.val;
@@ -122,7 +128,7 @@
       if (st && st.mode === 'play' && !st.paused && Array.isArray(st.texts)) {
         compactDamageTexts(st.texts);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_damage_text_opt", _); }
   };
 
   window.__svDamageTextOpt = {

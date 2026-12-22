@@ -578,7 +578,7 @@
         const st = localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('dd_lang');
         if (st) return /^en/i.test(st);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -623,9 +623,9 @@
         guaranteedLoot: Boolean(base.guaranteedLoot || opt.guaranteedLoot),
         grantPosQuirk: Number(base.grantPosQuirk) || 0,
         removeNegQuirk: Number(base.removeNegQuirk) || 0,
-        msgZh: opt.msgZh || base.msg || '✨ 对口补给触发奇物高额回报！',
+        msgZh: opt.msgZh || base.msg || '✨ 对口补给触发奇物最佳回报！',
         msgEn: opt.msgEn || base.msgEn || '✨ Optimal supply yielded high curio rewards!',
-        msg: _en ? (opt.msgEn || base.msgEn || '✨ Optimal supply yielded high curio rewards!') : (opt.msgZh || base.msg || '✨ 对口补给触发奇物高额回报！'),
+        msg: _en ? (opt.msgEn || base.msgEn || '✨ Optimal supply yielded high curio rewards!') : (opt.msgZh || base.msg || '✨ 对口补给触发奇物最佳回报！'),
       };
     }
     const wrong = (entry && entry.wrongSupplyEffects)
@@ -811,14 +811,14 @@
   function loadSessionEquipFilters() {
     if (!_eqFilterCache) {
       let saved = null;
-      try { saved = JSON.parse((global.sessionStorage && global.sessionStorage.getItem(_EQ_FILTER_STORAGE_KEY)) || 'null'); } catch (_) {}
+      try { saved = JSON.parse((global.sessionStorage && global.sessionStorage.getItem(_EQ_FILTER_STORAGE_KEY)) || 'null'); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       _eqFilterCache = Object.assign({}, _EQ_FILTER_DEFAULTS, (saved && typeof saved === 'object') ? saved : {});
     }
     return Object.assign({}, _eqFilterCache);
   }
   function saveSessionEquipFilters(patch) {
     _eqFilterCache = Object.assign(loadSessionEquipFilters(), (patch && typeof patch === 'object') ? patch : {});
-    try { if (global.sessionStorage) global.sessionStorage.setItem(_EQ_FILTER_STORAGE_KEY, JSON.stringify(_eqFilterCache)); } catch (_) {}
+    try { if (global.sessionStorage) global.sessionStorage.setItem(_EQ_FILTER_STORAGE_KEY, JSON.stringify(_eqFilterCache)); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return _eqFilterCache;
   }
   global.loadSessionEquipFilters = loadSessionEquipFilters;
@@ -1300,7 +1300,7 @@
         var curioType = (curioObj && (curioObj.type || curioObj.id)) || curioObj;
         var evalRes = evaluateCurioInteraction(curioType, supplies);
         if (ev && typeof ev.onResult === 'function') ev.onResult({ rec: rec, evalRes: evalRes });
-      } catch (_e) {}
+      } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     });
     global.DDEvents.on('sanctuary:refresh', function (ev) {
       try {
@@ -1309,7 +1309,7 @@
         var campPlan = planOptimalCampActions(st && st.party, st);
         var readiness = computeCampAndBondReadiness(st && st.party, st && st.bonds);
         if (ev && typeof ev.onResult === 'function') ev.onResult({ sanPlan: sanPlan, campPlan: campPlan, readiness: readiness });
-      } catch (_e) {}
+      } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     });
   }
 })(typeof window !== 'undefined' ? window : globalThis);

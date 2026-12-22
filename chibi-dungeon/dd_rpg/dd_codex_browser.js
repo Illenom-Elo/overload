@@ -225,14 +225,15 @@
 
     return (
       '<div id="ddCodexBrowser" class="dd-cdx-wrap">' +
-        '<div class="dd-cdx-tabs" role="tablist">' +
+        '<div class="dd-cdx-tabs" role="tablist" aria-label="' + escHtml(en ? 'Codex categories' : '图鉴分类') + '">' +
           tabs.map(function (t) {
-            var active = t.id === activeTab ? ' active' : '';
-            return '<button type="button" class="dd-cdx-tab' + active + '" data-cdx-tab="' + t.id + '">' + escHtml(t.label) + '</button>';
+            var isAct = t.id === activeTab;
+            var active = isAct ? ' active' : '';
+            return '<button type="button" role="tab" aria-selected="' + (isAct ? 'true' : 'false') + '" class="dd-cdx-tab' + active + '" data-cdx-tab="' + t.id + '">' + escHtml(t.label) + '</button>';
           }).join('') +
         '</div>' +
         '<div class="dd-cdx-search-row">' +
-          '<input id="ddCodexSearch" class="dd-cdx-input" type="search" value="' + escHtml(query) + '" placeholder="' + (en ? 'Search terms, sets, relics, bosses...' : '搜索术语、套装名、圣物或首领...') + '">' +
+          '<input id="ddCodexSearch" class="dd-cdx-input" type="search" aria-label="' + escHtml(en ? 'Search codex entries' : '搜索图鉴词条') + '" value="' + escHtml(query) + '" placeholder="' + (en ? 'Search terms, sets, relics, bosses...' : '搜索术语、套装名、圣物或首领...') + '">' +
           '<span id="ddCodexCount" class="dd-cdx-count">' + countTxt + '</span>' +
         '</div>' +
         '<div id="ddCodexList" class="dd-cdx-list">' + buildCodexListHtml(filtered, lang) + '</div>' +
@@ -326,9 +327,12 @@
     for (var i = 0; i < tabBtns.length; i++) {
       (function (btn) {
         btn.onclick = function () {
+          try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.66 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           _activeTab = btn.getAttribute('data-cdx-tab') || 'terms';
           for (var j = 0; j < tabBtns.length; j++) {
-            tabBtns[j].classList.toggle('active', tabBtns[j] === btn);
+            var isAct = tabBtns[j] === btn;
+            tabBtns[j].classList.toggle('active', isAct);
+            tabBtns[j].setAttribute('aria-selected', isAct ? 'true' : 'false');
           }
           rerenderListOnly();
         };
@@ -389,7 +393,7 @@
     var boot = function () {
       var bodyEl = document.getElementById('glossaryBody');
       if (bodyEl && !bodyEl.querySelector('#ddCodexBrowser')) {
-        mountCodex(null, 'zh');
+        mountCodex(null, root.__DD_LANG__ === 'en' ? 'en' : 'zh');
       }
     };
     if (document.readyState === 'loading') {

@@ -101,7 +101,7 @@
       primitive: 'unitLink',
       primSpec: { kind: 'blood_siphon_transfer', label: '天命篡权链', icon: '📜', ratio: 0.40, dur: 2, targetRule: 'highestHpHero' },
       telegraphZh: '以天命石板与高血英雄结2回合链，窃取增益并共伤40%',
-      counterplayZh: '2回合内避免对被链者叠高额护盾增益，先清链',
+      counterplayZh: '2回合内避免对被链者叠加护盾增益，先清链',
       signature: 'unitLink:highestHp:stealBuff+share40:kingu',
     },
     sum_b03: {
@@ -239,7 +239,7 @@
       primitive: 'delayedBomb',
       primSpec: { id: 'ammit_heart_bomb', label: '噬心审判雷', icon: '🐊', baseDmg: 17, turns: 1, elem: 'void', detonateAllBleed: true },
       telegraphZh: '对残血英雄埋下1回合噬心审判雷（连同流血一并吞噬）',
-      counterplayZh: '当回合立刻止血并抬高残血目标血线',
+      counterplayZh: '当回合止血并抬高低血目标血线',
       signature: 'delayedBomb:lowestHp:void17:t1:detBleed:ammit',
     },
     egy_b10: {
@@ -272,7 +272,7 @@
       mechId: 'mictlan_bone_altar_bomb', nameZh: '米克特兰白骨祭雷', icon: '💀',
       primitive: 'delayedBomb',
       primSpec: { id: 'mictlan_bone_bomb', label: '白骨冥祭雷', icon: '💀', baseDmg: 16, turns: 2, elem: 'void', detonateOnPush: true },
-      telegraphZh: '在后排埋下2回合白骨冥祭雷（爆裂附重伤与高额暗伤）',
+      telegraphZh: '在后排埋下2回合白骨冥祭雷（爆裂附重伤与暗伤）',
       counterplayZh: '2回合内净化或套盾，切忌推拉提前引爆',
       signature: 'delayedBomb:backHero:void16+grievous:mictlan',
     },
@@ -329,7 +329,7 @@
       primitive: 'delayedBomb',
       primSpec: { id: 'xipe_flayed_bomb', label: '蜕皮血种雷', icon: '🩸', baseDmg: 16, turns: 2, elem: 'bleed', detonateAllBleed: true },
       telegraphZh: '植入2回合蜕皮血种雷（引爆时按全队流血总层数翻倍）',
-      counterplayZh: '引爆前清空全队流血状态即可大幅削弱伤害',
+      counterplayZh: '引爆前清空全队流血状态可降低爆破伤害',
       signature: 'delayedBomb:bleed16:t2:teamBleedScale:xipe',
     },
 
@@ -442,7 +442,7 @@
         var raw = localStorage.getItem('overload_dd_rpg_save_v1');
         if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 

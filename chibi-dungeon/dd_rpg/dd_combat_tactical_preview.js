@@ -55,6 +55,8 @@
 
   function isEn() {
     try {
+      if (typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global.DDI18n && typeof global.DDI18n.getLang === 'function') return /^en/i.test(String(global.DDI18n.getLang() || ''));
       if (global.G && global.G.lang) return String(global.G.lang).toLowerCase().indexOf('en') === 0;
       if (global.DD_LANG === 'en' || global.__DD_LANG === 'en') return true;
       if (typeof document !== 'undefined') {
@@ -63,7 +65,7 @@
         if (document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
       }
       if (global.localStorage && global.localStorage.getItem('dd_lang') === 'en') return true;
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -120,7 +122,7 @@
 
   function analyzeSkill(skillObj, opts) {
     opts = opts || {};
-    var en = (typeof opts.en === 'boolean') ? opts.en : isEn();
+    var en = (typeof opts.en === 'boolean') ? opts.en : (opts.lang === 'en' ? true : (opts.lang === 'zh' ? false : isEn()));
     if (!skillObj) return null;
     var cd = Math.max(0, Number(opts.cd || 0) || 0);
     var usable = opts.usable !== false;
@@ -153,13 +155,16 @@
 
       var enemies = Array.isArray(opts.enemies) ? opts.enemies : collectStageEnemies();
       var targetRanks = Array.isArray(skillObj.targetRanks) && skillObj.targetRanks.length ? skillObj.targetRanks : [1, 2, 3, 4];
-      var killTarget = null;
+      var guaranteedKill = null;
+      var likelyKill = null;
       var reactionHit = null;
       for (var i = 0; i < enemies.length; i++) {
         var e = enemies[i];
         if (skillObj.targetScope !== 'all' && targetRanks.indexOf(e.rank) === -1) continue;
-        if (!killTarget && e.hp > 0 && e.hp <= maxD) {
-          killTarget = e;
+        if (e.hp > 0 && e.hp <= minD) {
+          if (!guaranteedKill) guaranteedKill = e;
+        } else if (e.hp > minD && e.hp <= maxD) {
+          if (!likelyKill) likelyKill = e;
         }
         if (!reactionHit && skillObj.element && Array.isArray(e.elems)) {
           for (var k = 0; k < e.elems.length; k++) {
@@ -171,10 +176,15 @@
           }
         }
       }
-      if (killTarget) {
+      if (guaranteedKill) {
         badges.push({
-          kind: 'kill',
-          text: en ? ('⚡ Lethal: ' + killTarget.name) : ('⚡ 可斩杀 ' + killTarget.name + '（余' + killTarget.hp + 'HP）')
+          kind: 'kill-guaranteed',
+          text: en ? ('⚡ LETHAL: ' + guaranteedKill.name) : ('⚡ 必杀 ' + guaranteedKill.name + '（余' + guaranteedKill.hp + 'HP）')
+        });
+      } else if (likelyKill) {
+        badges.push({
+          kind: 'kill-likely',
+          text: en ? ('🎯 LIKELY: ' + likelyKill.name) : ('🎯 高概率斩杀 ' + likelyKill.name + '（余' + likelyKill.hp + 'HP）')
         });
       }
       if (reactionHit) {
@@ -254,12 +264,12 @@
     if (party.length > 0 && hasEvo === 0 && avgLv >= 2) {
       tips.push(en
         ? '✨ Unspent Evolution: Open Sanctuary to unlock Stage-1/Stage-2 skill evolutions for stronger sustain & control.'
-        : '✨ 尚未激活技能进化：可在圣殿为小队解锁一阶/二阶进化，显著提升续航与破防效率。');
+        : '✨ 尚未激活技能进化：可在圣殿为小队解锁一阶/二阶进化，解锁格位/连携/变招机制。');
     }
     if (tips.length === 0) {
       tips.push(en
         ? '🛡️ Tactical Tip: Prioritize backline stress casters first and use Move/Guard to protect low-HP frontline.'
-        : '🛡️ 战术建议：优先集火后排施压怪，前排残血时善用换位/护盾并利用元素反应打断 Boss 蓄力。');
+        : '🛡️ 战术建议：优先集火后排施压怪，前排生命≤50%时换位/套盾并利用元素反应打断 Boss 蓄力。');
     }
     return tips.slice(0, 2);
   }
@@ -313,13 +323,17 @@
     }
     var sk = findSkillById(btn.dataset.sk);
     if (!sk) return null;
+    var enNow = isEn();
     var info = analyzeSkill(sk, {
-      en: isEn(),
+      en: enNow,
       usable: btn.dataset.usable !== '0',
       cd: Number(btn.dataset.cd || 0)
     });
     if (!info || !info.badges.length) return null;
     bar.className = 'dd-tactical-preview-bar';
+    bar.setAttribute('role', 'status');
+    bar.setAttribute('aria-live', 'polite');
+    bar.setAttribute('aria-label', enNow ? 'Selected skill tactical preview' : '当前选中技能战术预览');
     bar.innerHTML = info.badges.map(function (b) {
       return '<span class="dd-tp-pill is-' + b.kind + '">' + b.text + '</span>';
     }).join('');
@@ -374,6 +388,8 @@
     var tips = diagnoseDefeat(null, { en: enFlag });
     var box = document.createElement('div');
     box.className = 'dd-defeat-advisor';
+    box.setAttribute('role', 'region');
+    box.setAttribute('aria-label', enFlag ? 'Defeat diagnostic advisor' : '战败复盘与诊断建议');
     box.innerHTML = '<div class="dd-defeat-advisor-title">' +
       (enFlag ? '🧭 Defeat Diagnostic Advisor' : '🧭 战败复盘与一语诊断') +
       '</div>' +
@@ -390,6 +406,10 @@
   function bootDomHooks() {
     if (typeof document === 'undefined') return;
     ensureStyle();
+    if (typeof window !== 'undefined' && window.addEventListener && !global.__ddTacticalPreviewLangBound) {
+      global.__ddTacticalPreviewLangBound = true;
+      window.addEventListener('dd:lang-changed', function () { refreshSkillPreview(); });
+    }
     document.addEventListener('mouseover', function (ev) {
       var btn = ev.target && ev.target.closest ? ev.target.closest('#hudSkillRow .dd-skill-btn') : null;
       if (btn) renderPreviewForBtn(btn);

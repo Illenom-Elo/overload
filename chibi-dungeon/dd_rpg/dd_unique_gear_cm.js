@@ -101,7 +101,7 @@
         var raw = localStorage.getItem('overload_dd_rpg_save_v1');
         if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -125,7 +125,7 @@
         var loc = global.DDI18n.equipName(itemId);
         if (loc && !/[\u4e00-\u9fff]/.test(loc)) return loc;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     var m = String(itemId || '').match(/^([a-z_]+)_eq_(\d+)$/);
     if (m) {
       var reg = _GEAR_REG_EN[m[1]] || m[1].replace(/_/g, ' ');

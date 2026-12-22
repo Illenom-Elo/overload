@@ -18,10 +18,15 @@
       det = document.createElement('details');
       det.id = id;
       det.className = 'dd-mob-fold';
+      det.setAttribute('role', 'region');
+      det.setAttribute('aria-label', summaryText);
       const sum = document.createElement('summary');
       sum.className = 'dd-mob-fold-sum';
       sum.textContent = summaryText;
       det.appendChild(sum);
+      det.addEventListener('toggle', () => {
+        try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('ui_click', { gainScale: 0.55, pitchMul: det.open ? 1.06 : 0.94 }); } catch (_) {}
+      });
       const body = document.createElement('div');
       body.className = 'dd-mob-fold-body';
       det.appendChild(body);
@@ -30,6 +35,10 @@
       } else {
         parent.appendChild(det);
       }
+    } else {
+      det.setAttribute('aria-label', summaryText);
+      const sum = det.querySelector('.dd-mob-fold-sum');
+      if (sum && sum.textContent !== summaryText) sum.textContent = summaryText;
     }
     return det;
   }
@@ -160,6 +169,7 @@
       });
     }
     window.addEventListener('resize', scheduleApply, { passive: true });
+    window.addEventListener('dd:lang-changed', scheduleApply);
     document.addEventListener('click', (ev) => {
       const target = ev.target && ev.target.closest
         ? ev.target.closest('#btnLangHamlet, #btnLangDungeon, #btnExpandHamlet, #btnQuickStart, .nav-pill, .nav-tab, .q-btn, #tabStagecoach, #tabExpedition, #tabPrepHub, #tabBlacksmith, #tabTavern, #tabSanitarium, #tabCodex, #btnStartExpedition, .dd-supply-preset-btn, #btnQuickLaunch')

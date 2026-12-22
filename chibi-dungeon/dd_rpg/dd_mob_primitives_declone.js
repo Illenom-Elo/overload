@@ -45,7 +45,7 @@
     },
     ancient_cradle: {
       'melee+debuff': { prim: 'delayedBomb', id: 'cradle_sand_bomb', label: '流沙暗雷', icon: '🏜️', baseDmg: 10, turns: 2, elem: 'burn', detonateOnPush: true, tag: '【定时雷·流沙暗雷】埋2回合流沙雷，推拉早爆致盲', enLabel: 'Quicksand Snare Bomb', enTag: '[Bomb · Quicksand] 2t bomb; early Blind burst on push/pull' },
-      'melee+bleed': { prim: 'tileZone', kind: 'cradle_glass_tile', label: '灼沙碎晶格', icon: '🔶', dur: 2, tag: '【格区·灼沙碎晶】铺2回合碎晶格，滞留重流血', enLabel: 'Scorched Glass Tile', enTag: '[Tile · Glass Sand] 2t tile inflicting heavy Bleed' },
+      'melee+bleed': { prim: 'tileZone', kind: 'cradle_glass_tile', label: '灼沙碎晶格', icon: '🔶', dur: 2, tag: '【格区·灼沙碎晶】铺2回合碎晶格，滞留重流血', enLabel: 'Scorched Glass Tile', enTag: '[Tile · Glass Sand] 2T tile inflicting Bleed' },
       'melee+push+stun': { prim: 'unitLink', kind: 'curse_link', label: '业力枷锁链', icon: '⚖️', ratio: 0.32, dur: 2, tag: '【连线·业力枷锁】击退同时结2回合业力链共担伤害', enLabel: 'Karma Yoke Link', enTag: '[Link · Karma] 2t link sharing 32% damage on knockback' },
       'reposition+debuff+selfMove': { prim: 'delayedBomb', id: 'cradle_mirage_bomb', label: '蜃景爆砂雷', icon: '🌀', baseDmg: 9, turns: 1, elem: 'shock', detonateOnPush: true, tag: '【定时雷·蜃景爆砂】移位埋1回合爆砂雷，次轮感电', enLabel: 'Mirage Burst Bomb', enTag: '[Bomb · Mirage] 1t bomb inflicting Shock next round' },
       'ranged+blight+debuff': { prim: 'tileZone', kind: 'cradle_plague_tile', label: '瘟疫泥板格', icon: '☣️', dur: 2, tag: '【格区·瘟疫泥板】在后排铺2回合瘟疫格（剧毒+降攻）', enLabel: 'Plague Tablet Tile', enTag: '[Tile · Plague Tablet] 2t backline tile (Blight + ATK Down)' },
@@ -58,7 +58,7 @@
       'melee+push+stun': { prim: 'delayedBomb', id: 'celtic_dolmen_bomb', label: '巨石符文雷', icon: '🪨', baseDmg: 11, turns: 2, elem: 'shock', detonateOnPush: true, tag: '【定时雷·巨石符文】埋2回合符文雷，推拉即爆震晕', enLabel: 'Dolmen Rune Bomb', enTag: '[Bomb · Dolmen] 2t rune bomb; stuns on push/pull' },
       'reposition+debuff+selfMove': { prim: 'tileZone', kind: 'celtic_bog_tile', label: '凯尔特泥潭格', icon: '🌫️', dur: 2, tag: '【格区·凯尔特泥潭】留2回合泥潭格，滞留减速+剧毒', enLabel: 'Celtic Bog Tile', enTag: '[Tile · Celtic Bog] 2t bog tile (Slow + Blight)' },
       'ranged+blight+debuff': { prim: 'delayedBomb', id: 'celtic_fungi_bomb', label: '妖蕈毒囊雷', icon: '🍄', baseDmg: 10, turns: 2, elem: 'blight', detonateOnPush: false, tag: '【定时雷·妖蕈毒囊】挂2回合毒囊雷，爆裂扩散枯萎', enLabel: 'Fae Spore-Sac Bomb', enTag: '[Bomb · Spore-Sac] 2t bomb spreading Blight on burst' },
-      'stress+debuff': { prim: 'tileZone', kind: 'celtic_banshee_tile', label: '报丧女妖音格', icon: '🔔', dur: 2, tag: '【格区·报丧音域】铺2回合女妖音格，滞留高额增压', enLabel: 'Banshee Wail Zone', enTag: '[Tile · Banshee Zone] 2t sound zone inflicting heavy Stress' },
+      'stress+debuff': { prim: 'tileZone', kind: 'celtic_banshee_tile', label: '报丧女妖音格', icon: '🔔', dur: 2, tag: '【格区·报丧音域】铺2回合女妖音格，滞留增压', enLabel: 'Banshee Wail Zone', enTag: '[Tile · Banshee Zone] 2t sound zone inflicting heavy Stress' },
       'stress+torchDelta': { prim: 'unitLink', kind: 'curse_link', label: '鬼火迷途链', icon: '🕯️', ratio: 0.28, dur: 2, tag: '【连线·鬼火迷途】结2回合鬼火链，持续压暗火把', enLabel: 'Will-o-Wisp Link', enTag: '[Link · Wisp] 2t link steadily dimming Torch' },
     },
     yomi_hyakki: {
@@ -122,7 +122,7 @@
       if (global && global.G && global.G.lang === 'en') return true;
       if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
       if (typeof localStorage !== 'undefined' && (/^en/i.test(localStorage.getItem('overload_dd_lang_v1') || '') || /^en/i.test(localStorage.getItem('dd_lang') || ''))) return true;
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 

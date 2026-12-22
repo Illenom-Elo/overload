@@ -71,7 +71,7 @@
       if (typeof localStorage !== 'undefined') {
         return localStorage.getItem(SAVE_KEY) || '';
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return '';
   }
 
@@ -118,9 +118,9 @@
         '<div class="dd-ss-row">' +
           '<span class="dd-ss-chip ' + escHtml(prof.id) + '">' + escHtml(en ? prof.en : prof.zh) + '</span>' +
           '<span class="dd-ss-muls">' + escHtml(mulText) + '</span>' +
-          '<span id="' + STATUS_ID + '"></span>' +
+          '<span id="' + STATUS_ID + '" aria-live="polite"></span>' +
         '</div>' +
-        '<button type="button" id="' + COPY_BTN_ID + '">' + (en ? '📋 Copy Save JSON' : '📋 一键复制存档') + '</button>' +
+        '<button type="button" id="' + COPY_BTN_ID + '" aria-label="' + (en ? 'Copy save JSON backup' : '一键复制存档备份') + '" title="' + (en ? 'Copy save JSON backup' : '一键复制存档备份') + '">' + (en ? '📋 Copy Save JSON' : '📋 一键复制存档') + '</button>' +
       '</div>'
     );
   }
@@ -141,11 +141,14 @@
     }
 
     var snap = computeSaveSnapshot(gState, ms);
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', isEn ? 'Save snapshot and active rule summary' : '存档概览与当前规则状态');
     bar.innerHTML = renderSummaryHtml(snap, isEn);
 
     var copyBtn = document.getElementById(COPY_BTN_ID);
     if (copyBtn) {
       copyBtn.onclick = function () {
+        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.7, pitchMul: 1.08 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         var raw = readRawSave() || JSON.stringify(gState || {});
         var kb = (raw.length / 1024).toFixed(1);
         var statusEl = document.getElementById(STATUS_ID);
@@ -160,7 +163,7 @@
             ta.select();
             document.execCommand('copy');
             document.body.removeChild(ta);
-          } catch (_) {}
+          } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         };
         try {
           if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {

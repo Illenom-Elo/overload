@@ -5,7 +5,18 @@
  * On short landscape screens (<=460px height), expands horizontally beside #svBuildHudBtn to never cover the bottom-left minimap.
  */
 (function () {
+  let _bhErrCount = 0;
+  function _reportBhErr(tag, err) {
+    try {
+      _bhErrCount++;
+      window.__svModuleErrCounts = window.__svModuleErrCounts || {};
+      window.__svModuleErrCounts.sv_build_hud = _bhErrCount;
+      if (_bhErrCount <= 3) window.__svLastModuleError = 'sv_build_hud:' + tag + ':' + String((err && err.message) || err || 'err');
+    } catch (e2) { if (typeof console !== 'undefined' && console.debug) console.debug('sv_build_hud err', e2); }
+  }
+
   'use strict';
+  function _fuseReqLv() { return Number(window.__SV_FUSION_REQ_LV || 8); }
   // M719 [红队·减法]: Fold module dynamic <style> into shared #svSharedModuleCss
   function _svCss(css) {
     if (typeof window.__svInjectCss === 'function') { window.__svInjectCss(css); return; }
@@ -28,7 +39,7 @@
         const vis = el.classList.contains('show') || (cs.display !== 'none' && cs.visibility !== 'hidden');
         if (!vis) return;
         for (let i = 0; i < entry.cbs.length; i++) {
-          try { entry.cbs[i](el); } catch (_) {}
+          try { entry.cbs[i](el); } catch (_) { _reportBhErr('bh1', _); }
         }
       });
       _bhWatchers.set(id, entry);
@@ -47,6 +58,15 @@
     }
     return el.getBoundingClientRect();
   }
+  const _bhPanelCache = new WeakMap();
+  function _bhGetPanel(ov) {
+    if (!ov) return null;
+    let p = _bhPanelCache.get(ov);
+    if (p && p.isConnected) return p;
+    p = ov.querySelector('.panel') || ov.firstElementChild || ov;
+    if (p) _bhPanelCache.set(ov, p);
+    return p;
+  }
   function _bhGetEl(id) {
     const c = _bhElCache[id];
     if (c && c.isConnected) return c;
@@ -56,7 +76,7 @@
   }
 
   let expanded = false;
-  try { expanded = sessionStorage.getItem('sv_build_hud_open') === '1'; } catch (_) {}
+  try { expanded = sessionStorage.getItem('sv_build_hud_open') === '1'; } catch (_) { _reportBhErr('bh2', _); }
 
   _svCss(`
     #svBuildHudBtn {
@@ -75,7 +95,7 @@
       color: #e0f2fe;
       font: 700 11.5px/1 system-ui, -apple-system, sans-serif;
       cursor: pointer;
-      backdrop-filter: blur(6px);
+      
       white-space: nowrap;
       max-width: calc(100vw - 24px);
       overflow: hidden;
@@ -103,7 +123,7 @@
       color: #cbd5e1;
       font: 600 11px/1.35 system-ui, -apple-system, sans-serif;
       pointer-events: none;
-      backdrop-filter: blur(6px);
+      
     }
     #svBuildHudPanel.open { display: flex; }
     .sv-fusion-bar-track {
@@ -134,14 +154,14 @@
     try {
       if (window.__svI18n && typeof window.__svI18n.getLang === 'function') return window.__svI18n.getLang() === 'en';
       if (typeof localStorage !== 'undefined' && localStorage.getItem('overload_lang') === 'en') return true;
-    } catch (_) {}
+    } catch (_) { _reportBhErr('bh3', _); }
     return false;
   }
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.id = 'svBuildHudBtn';
   btn.textContent = _bhIsEn() ? '📊 Build' : '📊 构筑';
-  document.body.appendChild(btn);
+  if (typeof window.__svMountHudPill === 'function') window.__svMountHudPill(btn); else document.body.appendChild(btn);
 
   const panel = document.createElement('div');
   panel.id = 'svBuildHudPanel';
@@ -156,11 +176,12 @@
   function getState() {
     try {
       if (typeof state !== 'undefined' && state) return state;
-    } catch (_) {}
+    } catch (_) { _reportBhErr('bh4', _); }
     return window.state || null;
   }
 
   function syncHud() {
+    if (!window.__svSyncBuildHud) window.__svSyncBuildHud = syncHud;
     try {
       const st = getState();
       const _bhHasOv = (typeof window.__svHasAnyOverlayOpen === 'function') ? window.__svHasAnyOverlayOpen(false) : false;
@@ -180,7 +201,7 @@
         const activeW = wEntries.filter((w) => w && (w.lv || w.level || 1) > 0);
         const wCntBtn = activeW.length;
         if (wCntBtn >= 6 && activeW.some((w) => (w.lv || w.level || 0) === 4)) oneLvAway = true;
-        const allMax = wCntBtn >= 6 && activeW.every((w) => (w.lv || w.level || 1) >= 5);
+        const allMax = wCntBtn >= 6 && activeW.every((w) => (w.lv || w.level || 1) >= _fuseReqLv());
         if (allMax) {
           const gdBtn = (typeof GAME_DATA !== 'undefined' && GAME_DATA) ? GAME_DATA : null;
           const cDictBtn = gdBtn && (gdBtn.COMBOS || gdBtn.COMBO_SKILLS || {});
@@ -195,7 +216,7 @@
             }
           }
         }
-      } catch (_) {}
+      } catch (_) { _reportBhErr('bh5', _); }
       const _enBh = _bhIsEn();
       const oneLvTag = pendingFuse ? (_enBh ? ' · ✨Fuse Ready' : ' · ✨待合超武') : (oneLvAway ? (_enBh ? ' · 🔧1 Lv to Fuse' : ' · 🔧差1级融合') : '');
       let resCountBtn = 0;
@@ -207,19 +228,34 @@
           if (sid) sCountsBtn[sid] = (sCountsBtn[sid] || 0) + 1;
         });
         resCountBtn = Object.values(sCountsBtn).filter((c) => c >= 2).length;
-      } catch (_) {}
+      } catch (_) { _reportBhErr('bh6', _); }
       const evoTag = comboBadgeCnt > 0 ? (!expanded ? ((_enBh ? ' · ⚡Evo×' : ' · ⚡超武×') + comboBadgeCnt) : ((_enBh ? ' · Fuse ' : ' · 融合') + comboBadgeCnt)) : '';
       const setCollapseTag = (!expanded && resCountBtn > 0) ? (_enBh ? ' · ✦Set' : ' · ✦共鸣') : '';
-      btn.textContent = (_enBh ? '📊 Build' : '📊 构筑') + evoTag + setCollapseTag + oneLvTag + (finePtr ? ' [B]' : '');
-      const wObjBtn = st.player && st.player.weapons ? st.player.weapons : {};
-      const wCountBtn = Array.isArray(wObjBtn) ? wObjBtn.length : Object.keys(wObjBtn).length;
-      btn.setAttribute('data-weapon-count', String(wCountBtn) + '/6');
-      btn.setAttribute('data-set-resonance', String(resCountBtn || 0));
-      btn.setAttribute('data-combo-count', String(comboBadgeCnt));
-      btn.setAttribute('data-evo-count', String(comboBadgeCnt));
-      btn.setAttribute('data-panel-open', expanded ? '1' : '0');
-      btn.setAttribute('data-evo-ready', oneLvTag ? '1' : '0');
-      btn.setAttribute('aria-label', _enBh ? ('Build panel: ' + comboBadgeCnt + ' fused' + (oneLvTag ? ', 1 level to fusion' : '')) : ('构筑面板：已激活超武' + comboBadgeCnt + '项' + (oneLvTag ? '，有武器距进化仅差1级' : '')));
+      // R458 BP-R458-RED-2 [红队·减法]: Hot-path DOM dirty-check & zero-alloc weapon count in syncHud
+      const _bhSetAttrIf = function (el, k, v) { if (el.getAttribute(k) !== v) el.setAttribute(k, v); };
+      const _bhLabel = (_enBh ? 'Build' : '构筑') + (finePtr ? ' [B]' : '');
+      const _bhDotVal = comboBadgeCnt > 0 ? String(comboBadgeCnt) : (oneLvTag ? '!' : (resCountBtn > 0 ? String(resCountBtn) : ''));
+      const _bhKey = _bhLabel + '|' + _bhDotVal;
+      if (btn.getAttribute('data-bh-key') !== _bhKey) {
+        btn.setAttribute('data-bh-key', _bhKey);
+        const _bhSvg = (typeof window.__svUiIcon === 'function') ? window.__svUiIcon('chart', 12) : '';
+        const _bhBadge = _bhDotVal ? ('<span class="sv-bh-badge">' + _bhDotVal + '</span>') : '';
+        btn.innerHTML = _bhSvg + '<span>' + _bhLabel + '</span>' + _bhBadge;
+      }
+      const wObjBtn = st.player && st.player.weapons ? st.player.weapons : null;
+      let wCountBtn = 0;
+      if (Array.isArray(wObjBtn)) {
+        wCountBtn = wObjBtn.length;
+      } else if (wObjBtn) {
+        for (const _wk in wObjBtn) { if (Object.prototype.hasOwnProperty.call(wObjBtn, _wk)) wCountBtn++; }
+      }
+      _bhSetAttrIf(btn, 'data-weapon-count', String(wCountBtn) + '/6');
+      _bhSetAttrIf(btn, 'data-set-resonance', String(resCountBtn || 0));
+      _bhSetAttrIf(btn, 'data-combo-count', String(comboBadgeCnt));
+      _bhSetAttrIf(btn, 'data-evo-count', String(comboBadgeCnt));
+      _bhSetAttrIf(btn, 'data-panel-open', expanded ? '1' : '0');
+      _bhSetAttrIf(btn, 'data-evo-ready', oneLvTag ? '1' : '0');
+      _bhSetAttrIf(btn, 'aria-label', _enBh ? ('Build panel: ' + comboBadgeCnt + ' fused' + (oneLvTag ? ', 1 level to fusion' : '')) : ('构筑面板：已激活超武' + comboBadgeCnt + '项' + (oneLvTag ? '，有武器距进化仅差1级' : '')));
 
       const portraitBossDocked = Boolean(window.innerWidth <= 560 && window.innerHeight > 460);
       const clarity = _bhGetEl('svClarityBtn');
@@ -262,8 +298,8 @@
         const wCount = wVals.length;
         const lvSum = wVals.reduce((acc, w) => acc + (Number(w && w.lv) || 1), 0);
         panel.setAttribute('data-lv-sum', String(lvSum));
-        const allWeaponsMaxLv = wCount >= 6 && wVals.every((w) => (Number(w && (w.lv || w.level)) || 1) >= 5);
-        const coreWeaponMaxLv = !allWeaponsMaxLv && wCount > 0 && wVals.some((w) => (Number(w && (w.lv || w.level)) || 1) >= 5);
+        const allWeaponsMaxLv = wCount >= 6 && wVals.every((w) => (Number(w && (w.lv || w.level)) || 1) >= _fuseReqLv());
+        const coreWeaponMaxLv = !allWeaponsMaxLv && wCount > 0 && wVals.some((w) => (Number(w && (w.lv || w.level)) || 1) >= _fuseReqLv());
         const combos = Array.isArray(st.activeCombos) ? st.activeCombos.length : 0;
         const fusionPct = Math.min(100, Math.round(((combos * 3 + lvSum) / 18) * 100));
         const curses = Array.isArray(st.activeCurses) ? st.activeCurses.length : 0;
@@ -310,13 +346,13 @@
                 }
               }
               if (!activeSet.has(cid) && has0 && has1) {
-                gapTxt = '🔥 双件齐 · 冲Lv.5融合';
+                gapTxt = '🔥 双件齐 · 冲Lv.' + _fuseReqLv() + '融合';
                 if (!prioUpgradeName) {
                   const w0 = wVals.find((w) => w && w.id === req[0]);
                   const w1 = wVals.find((w) => w && w.id === req[1]);
                   const l0 = Number(w0 && w0.lv) || 1;
                   const l1 = Number(w1 && w1.lv) || 1;
-                  if (l0 < 5 || l1 < 5) {
+                  if (l0 < _fuseReqLv() || l1 < _fuseReqLv()) {
                     const targetId = l0 <= l1 ? req[0] : req[1];
                     prioUpgradeName = (wDict[targetId] && wDict[targetId].name) || targetId;
                   }
@@ -327,12 +363,12 @@
                 const miss = has0 ? req[1] : req[0];
                 const ownW = wVals.find((w) => w && w.id === ownId);
                 const ownLv = Number(ownW && ownW.lv) || 1;
-                const nearPct = Math.min(99, Math.round((ownLv / 5) * 100));
+                const nearPct = Math.min(99, Math.round((ownLv / _fuseReqLv()) * 100));
                 gapTxt = '缺 ' + ((wDict[miss] && wDict[miss].name) || miss) + (combos === 0 ? ' (' + nearPct + '%)' : '');
               }
             }
           }
-        } catch (_) {}
+        } catch (_) { _reportBhErr('bh7', _); }
         possibleCombos = Math.max(combos, possibleCombos);
         const fusionRatePct = possibleCombos > 0 ? Math.round((combos / possibleCombos) * 100) : 0;
         panel.setAttribute('data-fusion-pct', String(fusionRatePct));
@@ -355,9 +391,9 @@
           (() => {
             const minNeed = wVals.reduce((acc, w) => {
               const lv = Math.max(1, Number(w && w.lv) || 1);
-              return lv < 5 ? Math.min(acc, 5 - lv) : acc;
+              const _fReq = _fuseReqLv(); return lv < _fReq ? Math.min(acc, _fReq - lv) : acc;
             }, 99);
-            const txt = minNeed < 99 ? `⚡ 距下把超武还差 <b style="color:#fde047">${minNeed}</b> 级` : (wCount > 0 ? '⚡ 武器已满级 · 随时可融合超武' : '⚡ 升级主武至 Lv.5 解锁超武');
+            const txt = minNeed < 99 ? `⚡ 距下把超武还差 <b style="color:#fde047">${minNeed}</b> 级` : (wCount > 0 ? '⚡ 武器已满级 · 随时可融合超武' : '⚡ 升级主武至 Lv.8 解锁超武');
             return `<div id="svHudNextEvoGap" style="font-size:10.5px;color:#cbd5e1;margin-top:2px;">${txt}</div>`;
           })() +
           `<div>诅咒: <b style="color:#fb7185">${curses}层</b> · 掉宝 <b style="color:#a7f3d0">x${lootMult.toFixed(1)}</b></div>` +
@@ -498,7 +534,7 @@
                   setHintRow = `<div class="sv-hud-set-hint" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px;color:#fcd34d;">套装牵引: <b>${bestSet}</b> 差1件激活${bestTarget}件</div>`;
                 }
               }
-            } catch (_) {}
+            } catch (_) { _reportBhErr('bh8', _); }
             // M389-C2: Auto-detect Build Archetype Tag (AOE清屏流 / 单体破甲流 / 擦弹超载流 / 均衡推进流)
             let archRow = '';
             try {
@@ -514,11 +550,11 @@
                 archLabel = '🎯 单体破甲流'; archCol = '#fca5a5';
               }
               archRow = `<div id="svBuildArchetypeRow" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px;">流派识别: <b style="color:${archCol}">${archLabel}</b></div>`;
-            } catch (_) {}
+            } catch (_) { _reportBhErr('bh9', _); }
             return archRow + `<div>Boss进度: <b style="color:#ff9ab8">${bTxt}</b></div>` + nextFusRow + prioRow + setHintRow;
           })();
       }
-    } catch (_) {}
+    } catch (_) { _reportBhErr('bh10', _); }
   }
 
   // M699 [红队·减法]: Export syncHud hook into unified combat-feel loop (-1 setInterval)
@@ -533,7 +569,7 @@
     const st = (typeof state !== 'undefined' && state) ? state : window.state;
     if (!st || st.mode !== 'play' || (typeof window.__svHasAnyOverlayOpen === 'function' && window.__svHasAnyOverlayOpen(false))) return;
     expanded = !expanded;
-    try { sessionStorage.setItem('sv_build_hud_open', expanded ? '1' : '0'); } catch (_) {}
+    try { sessionStorage.setItem('sv_build_hud_open', expanded ? '1' : '0'); } catch (_) { _reportBhErr('bh11', _); }
     syncHud();
     e.preventDefault();
   });
@@ -625,7 +661,7 @@
     toggle() {
       expanded = !expanded;
       panel.classList.toggle('open', expanded);
-      try { sessionStorage.setItem('sv_build_hud_open', expanded ? '1' : '0'); } catch (_) {}
+      try { sessionStorage.setItem('sv_build_hud_open', expanded ? '1' : '0'); } catch (_) { _reportBhErr('bh12', _); }
       syncHud();
       return expanded;
     },
@@ -640,12 +676,12 @@
       if (!t || (pEl && pEl.contains(t)) || (bEl && bEl.contains(t))) return;
       expanded = false;
       if (pEl) pEl.classList.remove('open');
-      try { sessionStorage.setItem('sv_build_hud_open', '0'); } catch (_) {}
+      try { sessionStorage.setItem('sv_build_hud_open', '0'); } catch (_) { _reportBhErr('bh13', _); }
       syncHud();
     }
     document.addEventListener('pointerdown', onOutsideTapM528, { capture: true, passive: true });
     document.addEventListener('mousedown', onOutsideTapM528, { capture: true, passive: true });
-  } catch (_) {}
+  } catch (_) { _reportBhErr('bh14', _); }
 
   // M543: 1-away fusion recipe hint in Build HUD
   try {
@@ -738,7 +774,7 @@
     window.__svBuildHud.pauseFusionRoadmapCardReady = true;
     window.__svBuildHud.renderPauseFusionRoadmapCard = function (weapons) {
       try {
-        const _po = _bhGetEl('pauseOverlay'); const panel = (_po && _po.querySelector('.panel')) || _po;
+        const _po = _bhGetEl('pauseOverlay'); const panel = _bhGetPanel(_po);
         if (!panel) return { rendered: false, readOnly: true, count: 0 };
         let card = _bhGetEl('svPauseFusionRoadmap');
         if (!card) {
@@ -784,7 +820,7 @@
         card.appendChild(hdr);
         rows.forEach(function (r) {
           const lv = Number(r.level || 1);
-          const ready = lv >= 5;
+          const ready = lv >= _fuseReqLv();
           const line = document.createElement('div');
           line.className = 'sv-pause-fusion-row';
           line.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 6px;margin-top:3px;border-radius:6px;background:rgba(30,41,59,0.78);font:600 11px/1.3 system-ui,sans-serif;color:#e2e8f0;overflow:hidden;';
@@ -793,7 +829,7 @@
           left.textContent = String(r.name || '武器') + ' Lv.' + lv + ' → ' + String(r.target || '神器');
           const tag = document.createElement('span');
           tag.style.cssText = 'flex:0 0 auto;padding:1px 6px;border-radius:999px;font-size:10px;background:' + (ready ? 'rgba(250,204,21,0.2)' : 'rgba(148,163,184,0.18)') + ';color:' + (ready ? '#fde047' : '#94a3b8') + ';';
-          tag.textContent = ready ? '可融合' : ('差 ' + Math.max(1, 5 - lv) + ' 级');
+          tag.textContent = ready ? '可融合' : ('差 ' + Math.max(1, _fuseReqLv() - lv) + ' 级');
           line.appendChild(left);
           line.appendChild(tag);
           card.appendChild(line);
@@ -804,7 +840,7 @@
     watchBuildOverlay('pauseOverlay', function () {
       if (window.__svBuildHud && window.__svBuildHud.renderPauseFusionRoadmapCard) window.__svBuildHud.renderPauseFusionRoadmapCard();
     });
-  } catch (_) {}
+  } catch (_) { _reportBhErr('bh15', _); }
 
   // M605: Build overlay (#buildOverlay) read-only 2/4/6 set-bonus progress compact summary strip
   try {
@@ -813,7 +849,7 @@
     window.__svBuildHud.renderBuildSetProgressStrip = function (mockEquip) {
       try {
         const ov = _bhGetEl('buildOverlay');
-        const panel = ov ? (ov.querySelector('.panel') || ov.firstElementChild) : null;
+        const panel = _bhGetPanel(ov);
         if (!panel) return { rendered: false, readOnly: true, sets: 0 };
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
         const eq = (mockEquip && typeof mockEquip === 'object') ? mockEquip : ((st.player && st.player.equip && typeof st.player.equip === 'object') ? st.player.equip : {});
@@ -851,7 +887,7 @@
     watchBuildOverlay('buildOverlay', function () {
       if (window.__svBuildHud && window.__svBuildHud.renderBuildSetProgressStrip) window.__svBuildHud.renderBuildSetProgressStrip();
     });
-  } catch (_) {}
+  } catch (_) { _reportBhErr('bh16', _); }
 
   // M617: #pauseOverlay read-only max-level evolution gap strip (reads live lexical state.player.weapons)
   try {
@@ -861,7 +897,7 @@
       try {
         const ov = _bhGetEl('pauseOverlay');
         if (!ov) return { rendered: false, readOnly: true, count: 0 };
-        const panel = ov.querySelector('.panel') || ov;
+        const panel = _bhGetPanel(ov);
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
         const wepsObj = (st.player && st.player.weapons && typeof st.player.weapons === 'object') ? st.player.weapons : {};
         const gdWeps = (typeof GAME_DATA !== 'undefined' && GAME_DATA && GAME_DATA.WEAPONS) ? GAME_DATA.WEAPONS : {};
@@ -889,7 +925,7 @@
     watchBuildOverlay('pauseOverlay', function (el) {
       if (el.classList.contains('show') && window.__svBuildHud && window.__svBuildHud.renderPauseEvoGapStrip) window.__svBuildHud.renderPauseEvoGapStrip();
     });
-  } catch (_) {}
+  } catch (_) { _reportBhErr('bh17', _); }
 
 
   // M655 [红队·减法]: Consolidate stacked M628 + M640 #buildOverlay read-only strips into 1 compact row (zero gear mutation)
@@ -902,7 +938,7 @@
       try {
         const ov = _bhGetEl('buildOverlay');
         if (!ov) return { rendered: false, readOnly: true, slots: 0, supers: 0, activeSets: 0, totalSetPieces: 0 };
-        const panel = ov.querySelector('.panel') || ov;
+        const panel = _bhGetPanel(ov);
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
         const wepsObj = (st.player && st.player.weapons && typeof st.player.weapons === 'object') ? st.player.weapons : {};
         const keys = Object.keys(wepsObj).filter(function (k) { return wepsObj[k] && typeof wepsObj[k] === 'object'; });
@@ -939,5 +975,5 @@
     watchBuildOverlay('buildOverlay', function (el) {
       if (el.classList.contains('show')) renderBuildCompactStatus();
     });
-  } catch (_) {}
+  } catch (_) { _reportBhErr('bh18', _); }
 })();

@@ -480,8 +480,10 @@
       bar = document.createElement('div');
       bar.id = 'ddStagecoachAdvisorBar';
       bar.className = 'dd-coach-advisor-bar';
+      bar.setAttribute('role', 'region');
       gridEl.parentNode.insertBefore(bar, gridEl);
     }
+    bar.setAttribute('aria-label', isEn ? 'Stagecoach recruit advisor' : '驿站招募建议条');
 
     const totalPool = (typeof root !== 'undefined' && Array.isArray(root.DD_HEROES) && root.DD_HEROES.length) || 15;
     const hireCost = Number(opts && opts.hireCost) || 0;
@@ -520,6 +522,7 @@
 
     bar.querySelectorAll('[data-coach-filter]').forEach(function (btn) {
       btn.onclick = function () {
+        try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.65 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         activeFilter = btn.dataset.coachFilter || 'all';
         bar.querySelectorAll('[data-coach-filter]').forEach(function (b) {
           const isAct = b.dataset.coachFilter === activeFilter;

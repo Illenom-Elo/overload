@@ -322,7 +322,7 @@
         "id": "gpt_2",
         "name": "龙鳞壁垒",
         "en_name": "Scale Bastion",
-        "en_desc": "Ascends Airborne (melee immune) while gaining heavy Armor and 2T Riposte.",
+        "en_desc": "Airborne (melee immune); PROT +29% (2T); 2T Riposte (155% DMG).",
         "icon": "🪽",
         "type": "buff",
         "element": null,
@@ -355,7 +355,7 @@
             "dmgMod": 1.55
           }
         ],
-        "desc": "振翼升空进入【滞空】免疫近战攻击，并获得高额护甲与2回合反击架势。"
+        "desc": "入【滞空】(免近战)；甲+29%(2回)；反击2回(155%伤)。"
       },
       {
         "id": "gpt_3",
@@ -575,7 +575,7 @@
       "name": "燃炬向阳火",
       "en_name": "Sunlit Pyre",
       "en_desc": "Burns Torch for armor-piercing Solar smites & Corona tiles, or spends HP to surge Torch.",
-      "desc": "消耗火把释放无视护甲的烈焰惩罚并铺设日冕格，也可燃血大幅提升火把亮度。"
+      "desc": "耗火把施放穿甲烈焰并铺日冕格，或耗5%-10%生命提升火把亮度。"
     },
     "skills": [
       {
@@ -729,7 +729,7 @@
         "id": "cla_5",
         "name": "炽阳心盾",
         "en_name": "Solar Aegis",
-        "en_desc": "Spends 5% HP to raise Torch by 20, shield the party with Sun Ward, apply scaling Regen, and soothe Stress.",
+        "en_desc": "Costs 5% HP; Torch +22 & reveals Stealth; target gains Shield (8+3% HP), Regen 5/T (2T) & Stress -10.",
         "icon": "🛡️",
         "type": "buff",
         "element": null,
@@ -763,7 +763,7 @@
             "torch": 12
           }
         ],
-        "desc": "消耗自身10%生命提升20点火把亮度，并为全队施加暖阳护佑、减轻压力。"
+        "desc": "耗5%血，火把+22破隐；目标获盾(8+3%血)、再生5/T×2、减压10。"
       }
     ],
     "degradedSkills": [
@@ -910,7 +910,7 @@
         "id": "gem_2",
         "name": "破晓利爪",
         "en_name": "Daybreak Claw",
-        "en_desc": "Shifts to Day phase to break Guard, shred Armor, pierce defenses, and apply Void.",
+        "en_desc": "Solar stance (+35% DMG); breaks Guard, shreds 10% PROT & applies Void (3T).",
         "icon": "🗡️",
         "type": "melee",
         "element": "void",
@@ -937,7 +937,7 @@
             "voidChance": 120
           }
         ],
-        "desc": "切换【昼阳】态利爪突刺，破除护卫、降低护甲并无视部分护甲挂虚空。"
+        "desc": "切【昼阳】(+35%伤)；破护卫、降10%护甲并挂虚空(3回)。"
       },
       {
         "id": "gem_3",
@@ -1141,7 +1141,7 @@
       "name": "血契共伤链",
       "en_name": "Blood Pact",
       "en_desc": "Links foes via Blood Tether (45% shared DMG + lifesteal); blood-burn executes low-HP targets.",
-      "desc": "与敌人建立【鲜血链接】共享45%伤害并吸血；燃血在低生命时触发强力处决。"
+      "desc": "建立【鲜血链接】分摊45%伤并吸血；耗12%血，血≤45%时追加流血。"
     },
     "skills": [
       {
@@ -1183,7 +1183,7 @@
         "id": "grk_2",
         "name": "猩红噬咬",
         "en_name": "Crimson Fang",
-        "en_desc": "Spends 12% HP for heavy Bleed bite; executes low-HP foes and drains HP.",
+        "en_desc": "Costs 12% HP; Bleed 8/T (3T), 55% Lifesteal, Blood Link 45%; HP <=45%: +7 DMG & Bleed.",
         "icon": "🦷",
         "type": "melee",
         "element": "bleed",
@@ -1214,7 +1214,7 @@
             "stealRatio": 0.55
           }
         ],
-        "desc": "消耗自身12%生命撕咬目标施加高额流血，低血时触发处决斩杀并吸血。"
+        "desc": "耗12%血，流血8/T×3、55%吸血、血链45%；血≤45%追加7伤与流血。"
       },
       {
         "id": "grk_3",
@@ -1293,7 +1293,7 @@
         "id": "grk_5",
         "name": "血杯爆裂",
         "en_name": "Chalice Burst",
-        "en_desc": "Spends 12% HP to execute a wounded foe and plant a delayed Blood-Clot curse.",
+        "en_desc": "Costs 12% HP; pierces PROT to detonate Bleed (160% rem., 45% Lifesteal, Stress -6) & 1T Fuse.",
         "icon": "🏆",
         "type": "melee",
         "element": null,
@@ -1322,7 +1322,7 @@
             "stressHeal": 6
           }
         ],
-        "desc": "消耗自身12%生命处决低血目标，并在其身上埋设凝血定时诅咒。"
+        "desc": "耗12%血；穿甲引爆流血(160%余伤、45%吸血、减压6)并埋1回凝血咒。"
       }
     ],
     "degradedSkills": [
@@ -1381,7 +1381,7 @@
             "ratio": 0.2
           }
         ],
-        "desc": "降智弱化技：咬不动护甲，微量回血。"
+        "desc": "降智弱化技：咬不动护甲，吸血20%。"
       }
     ]
   },
@@ -1493,7 +1493,7 @@
         "id": "mmx_3",
         "name": "珊瑚双斩",
         "en_name": "Coral Twin-Cut",
-        "en_desc": "Strikes enemy front 2 ranks and shifts to Forte; Forte also applies Vulnerable & Armor shred.",
+        "en_desc": "Strikes enemy Ranks 1-2 & shifts to Forte; in Forte, also applies Vulnerable & Armor shred.",
         "icon": "🪸",
         "type": "ranged",
         "fromRanks": [
@@ -1517,7 +1517,7 @@
             "type": "conchCrescendo"
           }
         ],
-        "desc": "打击敌方前排2人并切换为强拍激昂态；【强音】下额外施加易伤与破甲。"
+        "desc": "打击敌方1-2号位并切入【强音】；【强音】下额外施加易伤与破甲。"
       },
       {
         "id": "mmx_4",
@@ -2422,7 +2422,7 @@
         "id": "qwn_4",
         "name": "拆机急救",
         "en_name": "Field Repair",
-        "en_desc": "Sacrifices 1 summon to heavily heal an ally & cleanse Bleed/Burn; else minor heal + step back.",
+        "en_desc": "Sacrifices 1 summon to heal 14-20 HP & cleanse Bleed/Burn; else heal 3-5 HP & retreat 1.",
         "icon": "💚",
         "type": "heal",
         "fromRanks": [
@@ -2452,7 +2452,7 @@
             "fallbackMax": 5
           }
         ],
-        "desc": "献祭1只召唤物大幅治疗队友并清流血灼烧；无召唤物时微回并后撤1格。"
+        "desc": "献祭1召唤物回14-20血并清流血灼烧；无召唤物回3-5血并后撤1格。"
       },
       {
         "id": "qwn_5",
@@ -2622,7 +2622,7 @@
         "id": "mis_2",
         "name": "细剑连击",
         "en_name": "Rapier Flurry",
-        "en_desc": "Multi-thrust inflicting heavy Bleed; Blade Edge shreds Armor & advances 1 (-20% DMG if stationary).",
+        "en_desc": "Bleed 6/T (3T), CRIT +12% & advance 1; with Step Edge: 100% Armor Pierce; else -20% DMG.",
         "icon": "🤺",
         "type": "melee",
         "fromRanks": [
@@ -2659,14 +2659,14 @@
             "conditional": "stepEdge"
           }
         ],
-        "desc": "发动连刺施加高额流血；持有【锋芒】时破甲并前移1格，原地施放减伤20%。",
+        "desc": "流血6/T×3、暴击+12%并前移1格；持【锋芒】100%穿甲，否伤-20%。",
         "cooldown": 2
       },
       {
         "id": "mis_3",
         "name": "凌空断首",
         "en_name": "Sky Guillotine",
-        "en_desc": "Armor-piercing finisher; from rank 1 vs half-HP or Bleeding foes, +55% DMG & guaranteed CRIT, then steps back.",
+        "en_desc": "100% Armor Pierce; from Rank 1 vs HP <=50% or Bleeding foes: +55% DMG & CRIT, retreat 1.",
         "icon": "🪓",
         "type": "melee",
         "fromRanks": [
@@ -2690,7 +2690,7 @@
             "val": true
           }
         ],
-        "desc": "无视护甲发动终结斩击；1号位打半血或流血目标增伤55%必暴，随后后退1格。",
+        "desc": "100%穿甲；1号位打血≤50%或流血目标+55%伤且必暴，随后后退1格。",
         "cooldown": 3
       },
       {
@@ -2806,7 +2806,7 @@
       "name": "承伤反咒契",
       "en_name": "Hex Exchange",
       "en_desc": "Trades own Stress, HP, or DoTs for potent hexes and reflects all self-DoTs back at foes.",
-      "desc": "以自身压力、生命或持续伤害换取强力诅咒，并将自身全部持续伤害反噬给敌人。"
+      "desc": "以自身压力、生命或持续伤害换取衰变与剧毒诅咒，并将自身持续伤害转移反噬敌人。"
     },
     "skills": [
       {
@@ -2993,7 +2993,7 @@
         "id": "lla_5",
         "name": "剧毒反噬",
         "en_name": "Plague Backlash",
-        "en_desc": "Inflicts Blight & Decay, reflects all self-DoTs to foes with True DMG, and vents Stress at high Stress.",
+        "en_desc": "Blight 6/T (2T); transfers DoTs (+35% ATK true, max 115%); Stress >=50: -10 & +55% ATK.",
         "icon": "☠️",
         "type": "ranged",
         "fromRanks": [
@@ -3027,7 +3027,7 @@
             "chance": 125
           }
         ],
-        "desc": "挂剧毒与衰变，将自身全部持续伤害反噬给敌人并附真伤，高压时可顺势泄压。"
+        "desc": "剧毒6/T×2；转持续+35%攻真伤(限115%)；压≥50减10+55%攻。"
       }
     ]
   },
@@ -3247,7 +3247,7 @@
         "id": "mim_5",
         "name": "谢幕终爆",
         "en_name": "Curtain Finale",
-        "en_desc": "Armor-piercing burst leaping to rank 4, scaling huge DMG from all Exposed stacks on the field.",
+        "en_desc": "75% Pierce, leap Rank 4, Dodge +18, Stress -6; vs Exposed +45% DMG, +20% per affected foe.",
         "icon": "🎆",
         "type": "melee",
         "fromRanks": [
@@ -3287,7 +3287,7 @@
             "dur": 2
           }
         ],
-        "desc": "无视护甲爆发并跃回4号位，依据目标与敌方全场的【破绽】层数造成巨额伤害。",
+        "desc": "75%穿甲跃4号位，闪+18减压6；打【破绽】+45%伤，全场每名+20%。",
         "cooldown": 2
       }
     ]

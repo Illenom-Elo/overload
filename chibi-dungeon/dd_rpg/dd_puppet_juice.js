@@ -124,7 +124,7 @@
       if (vig && vig.classList) vig.classList.remove('vig-dd-spotlight', 'vig-dd-kill');
       var sb = document.getElementById('ddStoryboardBanner');
       if (sb && sb.parentNode) sb.parentNode.removeChild(sb);
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function showStoryboardBanner(skillLabel, tier) {
@@ -175,7 +175,7 @@
 
     var atkEl = attackerEl || null;
     if (!atkEl && typeof document !== 'undefined') {
-      try { atkEl = document.querySelector('.dd-unit.clash-attacker'); } catch (_) {}
+      try { atkEl = document.querySelector('.dd-unit.clash-attacker'); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     if (atkEl === targetEl) atkEl = null;
 
@@ -199,7 +199,7 @@
             try {
               targetEl.classList.remove('dd-hitstop-freeze');
               if (atkEl && atkEl.classList) atkEl.classList.remove('dd-hitstop-freeze');
-            } catch (_) {}
+            } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           }, Math.max(24, Math.round(freezeDurMs / spd)));
         }
         if ((tier === 'crit' || tier === 'kill' || tier === 'rx_triple') && !reduced && typeof document !== 'undefined') {
@@ -207,12 +207,12 @@
           if (flashOv && flashOv.classList) {
             flashOv.classList.add('dd-impact-frame');
             if (typeof window !== 'undefined' && typeof window.__DD_TRIGGER_IMPACT_FRAME__ === 'function') {
-              try { window.__DD_TRIGGER_IMPACT_FRAME__(tier); } catch (_) {}
+              try { window.__DD_TRIGGER_IMPACT_FRAME__(tier); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
             }
-            setTimeout(function () { try { flashOv.classList.remove('dd-impact-frame'); } catch (_) {} }, 56);
+            setTimeout(function () { try { flashOv.classList.remove('dd-impact-frame'); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }, 56);
           }
         }
-        setTimeout(function () { try { targetEl.classList.remove(hitTintCls); } catch (_) {} }, 95);
+        setTimeout(function () { try { targetEl.classList.remove(hitTintCls); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }, 95);
         if (!reduced) {
           var isHeroTgt = targetEl.classList.contains('hero-unit') || !!(targetEl.closest && targetEl.closest('#heroLine'));
           var holdTgtCls = isHeroTgt ? 'dd-pose-hold-tgt-l' : 'dd-pose-hold-tgt-r';
@@ -222,7 +222,7 @@
           }
           targetEl.classList.add(holdTgtCls);
         }
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       if (tier === 'crit' || tier === 'kill') {
         targetEl.classList.remove('dd-crit-flash');
         void targetEl.offsetWidth;
@@ -237,7 +237,7 @@
             targetEl.style.removeProperty('--dd-focus-scale');
             targetEl.style.transform = '';
           }
-        } catch (_) {}
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       }, holdMs);
       scheduleDriftReset(targetEl, Math.round((holdMs + recoverMs + 40) * spd));
     }
@@ -257,7 +257,7 @@
           }
           atkEl.classList.add(holdAtkCls);
         }
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       atkEl._ddAtkHoldTimer = setTimeout(function () {
         atkEl._ddAtkHoldTimer = null;
         try {
@@ -267,7 +267,7 @@
             atkEl.style.removeProperty('--dd-focus-scale');
             atkEl.style.transform = '';
           }
-        } catch (_) {}
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       }, holdMs);
       scheduleDriftReset(atkEl, Math.round((holdMs + recoverMs + 40) * spd));
     }
@@ -286,7 +286,7 @@
               originX = Math.round(Math.max(30, Math.min(70, relX)));
             }
           }
-        } catch (_) {}
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         if (cam.style) {
           cam.style.setProperty('--dd-zoom-scale', String(zScale));
           cam.style.setProperty('--dd-zoom-origin', originX + '% 72%');
@@ -326,7 +326,7 @@
           if (!cam.classList.contains('dd-spotlight-zoom') && !cam.classList.contains('action-focus')) {
             cam.style.transform = '';
           }
-        } catch (_) {}
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       }, shakeMs);
 
       if (zScale > 1.0 || spec.spotlight) {
@@ -344,7 +344,7 @@
             if (vg && vg.classList) vg.classList.remove('vig-dd-spotlight', 'vig-dd-kill');
             var sbEnd = document.getElementById('ddStoryboardBanner');
             if (sbEnd && sbEnd.parentNode) sbEnd.parentNode.removeChild(sbEnd);
-          } catch (_) {}
+          } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           spotlightRecoverTimer = setTimeout(function () {
             spotlightRecoverTimer = null;
             clearSpotlightState();
@@ -386,13 +386,13 @@
           em.style.cssText = 'left:' + ex + '%;top:' + ey + '%;--dx:' + dx + 'px;background:' + emberColors[ei % emberColors.length] + ';animation-delay:' + (ei * 24) + 'ms;';
           unitEl.appendChild(em);
           (function (node) {
-            setTimeout(function () { try { if (node && node.parentNode) node.remove(); } catch (_) {} }, 520);
+            setTimeout(function () { try { if (node && node.parentNode) node.remove(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }, 520);
           })(em);
         }
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       var lifeMs = Math.max(140, Math.round(400 / getSpeedMult()));
       setTimeout(function () {
-        try { if (ghost.parentNode) ghost.remove(); } catch (_) {}
+        try { if (ghost.parentNode) ghost.remove(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       }, lifeMs);
       return ghost;
     } catch (_) {
@@ -431,7 +431,7 @@
       if (_vigTimer) clearTimeout(_vigTimer);
       var holdMs = (vCls === 'vig-phase2') ? 580 : 300;
       _vigTimer = setTimeout(function () {
-        try { vig.classList.remove('vig-crit', 'vig-hurt', 'vig-virtue', 'vig-phase2'); } catch (_) {}
+        try { vig.classList.remove('vig-crit', 'vig-hurt', 'vig-virtue', 'vig-phase2'); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       }, Math.max(140, Math.round(holdMs / getSpeedMult())));
       return true;
     } catch (_) { return false; }
@@ -597,7 +597,7 @@
               resetUnitDrift(el);
             }
           }
-        } catch (_) {}
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       }, true);
 
       // Explicit DDEvents subscription (zero MutationObserver microtask starvation)
@@ -609,7 +609,7 @@
           if (ev && ev.el) triggerLifecycle(ev.el, ev.kind || 'spawn');
         });
         global.DDEvents.on('combat:boss_phase2', function (ev) {
-          try { triggerBossPhase2Drama(ev || {}); } catch (_e) {}
+          try { triggerBossPhase2Drama(ev || {}); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
           triggerTieredImpact('heavy', ev && ev.el ? ev.el : null);
         });
         global.DDEvents.on('combat:hit', function (ev) {
@@ -638,14 +638,14 @@
           }
         });
         global.DDEvents.on('combat:reaction', function (ev) {
-          try { var _mt = computeComboMomentumTier((ev && ev.combo) || 1, (ev && ev.reactionCount) || 1); if (ev && ev.el && _mt) ev.el.dataset.momentumTier = String(_mt.tier || ''); } catch (_e) {}
+          try { var _mt = computeComboMomentumTier((ev && ev.combo) || 1, (ev && ev.reactionCount) || 1); if (ev && ev.el && _mt) ev.el.dataset.momentumTier = String(_mt.tier || ''); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
           var spec = resolveReactionJuiceSpec(ev);
           var tgtEl = (ev && ev.el) || null;
           if (!tgtEl && ev && ev.u && ev.u.uid && typeof document !== 'undefined') {
             try {
               var safeUid = String(ev.u.uid).replace(/[^a-zA-Z0-9_:-]/g, '');
               if (safeUid) tgtEl = document.querySelector('[data-unit-uid="' + safeUid + '"]');
-            } catch (_eSel) {}
+            } catch (_eSel) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eSel); }
           }
           var reduced = !!(global && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
           var rxTier = (ev && (ev.tier === 'triple' || (ev.req && ev.req.length >= 3))) ? 'triple' : 'dual';
@@ -666,7 +666,7 @@
             try {
               var safeUid = String(ev.unitUid).replace(/[^a-zA-Z0-9_:-]/g, '');
               if (safeUid) el = document.querySelector('[data-unit-uid="' + safeUid + '"]');
-            } catch (_eSel) {}
+            } catch (_eSel) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eSel); }
           }
           if (el) triggerResolveAwakening(el, !!ev.isVirtue);
         });
@@ -680,9 +680,9 @@
             try {
               var safeUid = String(ev.unitUid).replace(/[^a-zA-Z0-9_:-]/g, '');
               if (safeUid) tgtEl = document.querySelector('[data-unit-uid="' + safeUid + '"]');
-            } catch (_eSel) {}
+            } catch (_eSel) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eSel); }
           }
-          try { var _sv = resolveDeathsDoorSaveSpec(ev || {}); if (tgtEl && tgtEl.dataset && _sv) tgtEl.dataset.ddSave = String(_sv.label || 'SAVE'); } catch (_e) {}
+          try { var _sv = resolveDeathsDoorSaveSpec(ev || {}); if (tgtEl && tgtEl.dataset && _sv) tgtEl.dataset.ddSave = String(_sv.label || 'SAVE'); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
           var reduced = !!(global && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
           if (!reduced) {
             triggerTieredImpact('heavy', tgtEl);
@@ -696,7 +696,7 @@
             try {
               var safeUid = String(ev.targetUid).replace(/[^a-zA-Z0-9_:-]/g, '');
               if (safeUid) tgtEl = document.querySelector('[data-unit-uid="' + safeUid + '"]');
-            } catch (_eSel) {}
+            } catch (_eSel) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eSel); }
           }
           if (tgtEl && tgtEl.dataset) tgtEl.dataset.telegraphBroken = String((ev && ev.telegraphId) || '1');
           var reduced = !!(global && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -716,7 +716,7 @@
             try {
               var safeUid = String(ev.targetUid).replace(/[^a-zA-Z0-9_:-]/g, '');
               if (safeUid) tgtEl = document.querySelector('[data-unit-uid="' + safeUid + '"]');
-            } catch (_eSel) {}
+            } catch (_eSel) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eSel); }
           }
           if (tgtEl && tgtEl.dataset) tgtEl.dataset.displaced = String((ev && ev.toRank) || '1');
           var reduced = !!(global && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -728,7 +728,7 @@
           }
         });
         global.DDEvents.on('combat:deaths_door', function (ev) {
-          try { var _ds = resolveDeathsDoorSaveSpec(ev || {}); if (ev && ev.el && _ds) ev.el.dataset.ddSave = String(_ds.label || ''); } catch (_e) {}
+          try { var _ds = resolveDeathsDoorSaveSpec(ev || {}); if (ev && ev.el && _ds) ev.el.dataset.ddSave = String(_ds.label || ''); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
           var el = ev && ev.el;
           var cue = resolveCriticalDangerCue((ev && ev.u) || { deathsDoor: true }, ev && ev.torch);
           if (el && el.classList && cue.pulseCls) {
@@ -741,7 +741,7 @@
           if (cue.vignette) triggerImpactVignette(cue.vignette);
         });
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function resolveCriticalDangerCue(unit, torch) {
@@ -816,7 +816,7 @@
     var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     var tier = 'high';
     if (global.DDVfxPerfGuard && typeof global.DDVfxPerfGuard.resolveVfxQualityTier === 'function') {
-      try { tier = global.DDVfxPerfGuard.resolveVfxQualityTier(opts || {}).tier || 'high'; } catch (_) {}
+      try { tier = global.DDVfxPerfGuard.resolveVfxQualityTier(opts || {}).tier || 'high'; } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     var bossName = String(p.bossName || p.name || (isEn ? 'Boss' : '首领')).slice(0, 48);
     var allowShake = tier !== 'reduced' && tier !== 'low';
@@ -838,7 +838,7 @@
     try {
       if (spec.vignette && typeof triggerImpactVignette === 'function') triggerImpactVignette(spec.vignette);
       if (typeof triggerImpactVignette === 'function') triggerImpactVignette('phase2'); if (spec.shakeTier !== 'none' && typeof triggerTieredImpact === 'function') triggerTieredImpact(spec.shakeTier);
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return spec;
   }
 

@@ -148,7 +148,7 @@
       if (typeof root.__DD_GET_SAVE_SNAPSHOT__ === 'function') {
         return root.__DD_GET_SAVE_SNAPSHOT__();
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return null;
   }
 
@@ -470,7 +470,7 @@
       '<div style="max-width:400px;width:100%;max-height:92dvh;overflow-y:auto;background:#16102b;border:1.5px solid rgba(251,191,36,0.65);border-radius:16px;padding:14px;color:#f8f5ff;box-sizing:border-box;">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">' +
           '<strong style="color:#fde68a;font-size:15px;">' + (_en ? '📸 9:16 Battle Report Card' : '📸 9:16 战报分享长图') + '</strong>' +
-          '<button type="button" id="btnCloseShareCard" class="q-btn q-btn-coral" style="min-width:44px;min-height:44px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' +
+          '<button type="button" id="btnCloseShareCard" class="q-btn q-btn-coral" aria-label="' + (_en ? 'Close battle report card' : '关闭战报长图') + '" title="' + (_en ? 'Close battle report card' : '关闭战报长图') + '" style="min-width:44px;min-height:44px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' +
         '</div>' +
         '<img id="ddShareCardImg" src="' + dataUrl + '" alt="' + (_en ? '9:16 Battle Report Card' : '9:16 战报长图') + '" style="width:100%;height:auto;border-radius:10px;border:1px solid rgba(167,139,250,0.4);display:block;margin-bottom:10px;">' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
@@ -480,7 +480,7 @@
       '</div>';
 
     var btnClose = document.getElementById('btnCloseShareCard');
-    if (btnClose) btnClose.onclick = function () { modal.style.display = 'none'; };
+    if (btnClose) btnClose.onclick = function () { try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.65 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } modal.style.display = 'none'; };
     modal.onclick = function (e) { if (e.target === modal) modal.style.display = 'none'; };
 
     var btnCopy = document.getElementById('btnCopyCodeFromModal');
@@ -488,6 +488,7 @@
       btnCopy.onclick = function () {
         var enc = encodeBuildShareCode();
         if (enc.ok) copyTextSafe(enc.code);
+        try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { pitchMul: enc.ok ? 1.08 : 0.72, gainScale: 0.7 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         btnCopy.textContent = enc.ok ? (_en ? '✅ Copied OCD1' : '✅ 已复制 OCD1') : (_en ? '❌ Export Failed' : '❌ 生成失败');
       };
     }
@@ -563,7 +564,7 @@
       var recs = JSON.parse(localStorage.getItem(DAILY_REC_KEY) || '{}');
       recs[spec.dateKey] = { seedCode: spec.seedCode, attempts: ((recs[spec.dateKey] && recs[spec.dateKey].attempts) || 0) + 1, lastTs: Date.now() };
       localStorage.setItem(DAILY_REC_KEY, JSON.stringify(recs));
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
 
     var diffSel = document.getElementById('mapDiffSelect');
     if (diffSel) diffSel.value = spec.diffId;
@@ -593,7 +594,7 @@
         ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     };
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -611,7 +612,7 @@
       var st = getLiveGameState();
       if (st && /^en/i.test(st.lang || '')) return true;
       if (root.G && /^en/i.test(root.G.lang || '')) return true;
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -648,33 +649,42 @@
     }
 
     var box = document.getElementById('ddM5R39InlineBox');
-    document.getElementById('btnLaunchDailySeed').onclick = launchDailyChallenge;
-    document.getElementById('btnExportShareCard').onclick = openShareCardModal;
+    document.getElementById('btnLaunchDailySeed').onclick = function () {
+      try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('door_open', { gainScale: 0.78 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+      return launchDailyChallenge();
+    };
+    document.getElementById('btnExportShareCard').onclick = function () {
+      try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.7 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+      return openShareCardModal();
+    };
 
     document.getElementById('btnCopyBuildCode').onclick = function () {
       var enc = encodeBuildShareCode();
       box.style.display = 'block';
       if (!enc.ok) {
+        try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.72, gainScale: 0.6 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         box.innerHTML = '<span style="color:#fca5a5;">❌ ' + escHtml(enc.error) + '</span>';
         return;
       }
+      try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { pitchMul: 1.08, gainScale: 0.72 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       copyTextSafe(enc.code);
       var encSummary = isDailyEn()
         ? (enc.summaryEn || ('Build code exported (' + ((enc.payload && enc.payload.party && enc.payload.party.length) || 4) + ' heroes)'))
         : enc.summaryZh;
       box.innerHTML =
         '<div style="color:#fde68a;font-weight:800;margin-bottom:4px;">✅ ' + escHtml(encSummary) + '</div>' +
-        '<input id="ddBuildCodeOut" type="text" readonly style="width:100%;box-sizing:border-box;background:#0a0714;color:#e9d5ff;border:1px solid rgba(167,139,250,0.4);border-radius:6px;padding:6px;font-family:monospace;font-size:11px;user-select:text;-webkit-user-select:text;">';
+        '<input id="ddBuildCodeOut" type="text" readonly aria-label="' + (isDailyEn() ? 'Exported build share code' : '已导出的构筑分享码') + '" style="width:100%;box-sizing:border-box;background:#0a0714;color:#e9d5ff;border:1px solid rgba(167,139,250,0.4);border-radius:6px;padding:6px;font-family:monospace;font-size:11px;user-select:text;-webkit-user-select:text;">';
       var out = document.getElementById('ddBuildCodeOut');
       if (out) { out.value = enc.code; out.select(); }
     };
 
     document.getElementById('btnImportBuildCode').onclick = function () {
+      try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.68 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       box.style.display = 'block';
       box.innerHTML =
         '<div style="color:#fde68a;font-weight:800;margin-bottom:4px;">' + (isDailyEn() ? '📥 Paste OCD1-... Build Share Code:' : '📥 粘贴 OCD1-... 构筑分享码：') + '</div>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-          '<input id="ddBuildCodeIn" type="text" placeholder="OCD1-..." style="flex:1 1 200px;background:#0a0714;color:#f8f5ff;border:1px solid rgba(167,139,250,0.45);border-radius:6px;padding:6px;font-family:monospace;font-size:11px;user-select:text;-webkit-user-select:text;">' +
+          '<input id="ddBuildCodeIn" type="text" placeholder="OCD1-..." aria-label="' + (isDailyEn() ? 'Build share code' : '构筑分享码') + '" style="flex:1 1 200px;background:#0a0714;color:#f8f5ff;border:1px solid rgba(167,139,250,0.45);border-radius:6px;padding:6px;font-family:monospace;font-size:11px;user-select:text;-webkit-user-select:text;">' +
           '<button type="button" id="btnApplyBuildCode" class="q-btn q-btn-gold" style="min-height:44px;">' + (isDailyEn() ? '✅ Apply Build' : '✅ 一键应用构筑') + '</button>' +
         '</div>' +
         '<div id="ddBuildImportStatus" style="margin-top:4px;color:#cbd5e1;"></div>';
@@ -684,6 +694,7 @@
           var inp = document.getElementById('ddBuildCodeIn');
           var st = document.getElementById('ddBuildImportStatus');
           var res = applyBuildShareCode(inp ? inp.value : '');
+          try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx(res.ok ? 'equip' : 'ui_click', res.ok ? { gainScale: 0.78 } : { pitchMul: 0.72, gainScale: 0.6 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           if (st) {
             st.style.color = res.ok ? '#86efac' : '#fca5a5';
             var resMsg = isDailyEn()

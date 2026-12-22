@@ -162,14 +162,14 @@
         return '<span class="dd-rf-chip dd-rf-c-eq">＝ ' + escHtml(dispName) + ' +' + e.after + '</span>';
       }).join('');
       diffHtml =
-        '<div id="ddBsReforgeDiffBox" class="dd-rf-diff-box">' +
+        '<div id="ddBsReforgeDiffBox" class="dd-rf-diff-box" role="status" aria-live="polite" aria-label="' + escHtml(en ? 'Last reforge affix changes' : '本次重铸词条变化') + '">' +
           '<div class="dd-rf-diff-title">✨ ' + (en ? 'Last Reforge Changes:' : '本次重铸词条变化：') + '</div>' +
           '<div class="dd-rf-diff-chips">' + chips + '</div>' +
         '</div>';
     }
 
     return (
-      '<div id="ddBsReforgeEnhWrap" class="dd-rf-wrap">' +
+      '<div id="ddBsReforgeEnhWrap" class="dd-rf-wrap" role="region" aria-label="' + escHtml(en ? 'Affix reforge budget and diff' : '词条重铸预算与变化') + '">' +
         '<div id="ddBsReforgeBudgetBar" class="dd-rf-budget">' +
           '<span class="dd-rf-pill ' + rollCls + '">' + rollTxt + '</span>' +
           '<span class="dd-rf-pill dd-rf-mode">' + modeTxt + '</span>' +
@@ -216,7 +216,7 @@
 
     var budget = computeReforgeBudget(state, lockKey);
     var lastDiff = getLastReforgeDiff(selIt.id);
-    var lang = (state && state.lang === 'en') ? 'en' : 'zh';
+    var lang = ((state && state.lang === 'en') || ((!state || !state.lang) && root.__DD_LANG__ === 'en')) ? 'en' : 'zh';
 
     var wrap = document.createElement('div');
     wrap.innerHTML = buildReforgePanelHtml(budget, lastDiff, lang);

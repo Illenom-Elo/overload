@@ -25,7 +25,7 @@
         if (document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
       }
       if (typeof localStorage !== 'undefined' && localStorage.getItem('dd_lang') === 'en') return true;
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -146,7 +146,7 @@
       synergies.push({ id: 'syn_counter_bulwark', name: en ? 'Counter Bulwark' : '受击反制壁垒', count: totalHooks.on_hurt + totalHooks.on_turn_start, desc: en ? 'Frontline counters paired with turn-start shields sustain long fights.' : '前排受击反制与回合起手护盾/增益形成续航闭环。' });
     }
     if ((totalHooks.on_kill || 0) >= 2) {
-      synergies.push({ id: 'syn_reaper_tempo', name: en ? 'Reaper Tempo' : '残血收割连动', count: totalHooks.on_kill, desc: en ? 'Multiple on-kill triggers snowball momentum; focus low-HP targets.' : '多条击杀触发机制可滚动滚雪球节奏，优先集火残血目标。' });
+      synergies.push({ id: 'syn_reaper_tempo', name: en ? 'Reaper Tempo' : '残血收割连动', count: totalHooks.on_kill, desc: en ? 'Multiple on-kill triggers chain momentum; focus wounded targets.' : '多条击杀触发机制可连动叠加增益，优先集火低血目标。' });
     }
     if ((totalHooks.on_attack_pre || 0) >= 2 || (totalHooks.on_hit || 0) >= 3) {
       synergies.push({ id: 'syn_alpha_strike', name: en ? 'Alpha Strike' : '先手高频压制', count: (totalHooks.on_attack_pre || 0) + (totalHooks.on_hit || 0), desc: en ? 'Dense pre-attack and on-hit triggers deliver strong round-1 burst.' : '出手前与命中机制密集，首回合即可打出爆发压制。' });

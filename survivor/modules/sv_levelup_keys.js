@@ -16,6 +16,35 @@
     if (el && el.isConnected) _lkElCache[id] = el;
     return el;
   }
+  // R463 BP-R463-RED-1 [红队·减法]: WeakMap DOM query cache + unified reroll lookup
+  const _lkSubCache = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function _lkQ(root, sel, live) {
+    if (!root || typeof root.querySelector !== 'function') return null;
+    if (!live && _lkSubCache) {
+      let m = _lkSubCache.get(root);
+      if (m) {
+        const c = m[sel];
+        if (c && c.isConnected && (root === document || root.contains(c))) return c;
+      }
+      const el = root.querySelector(sel);
+      if (el && el.isConnected) {
+        if (!m) { m = Object.create(null); _lkSubCache.set(root, m); }
+        m[sel] = el;
+      }
+      return el;
+    }
+    return root.querySelector(sel);
+  }
+  function _lkQa(root, sel) {
+    if (!root || typeof root.querySelectorAll !== 'function') return [];
+    return Array.from(root.querySelectorAll(sel));
+  }
+  function _lkFindRerollBtn(ov, requireEnabled) {
+    if (!ov) return null;
+    const btn = _lkQ(ov, '#btnRerollLevel, #btnLvReroll, button[id*="reroll" i]', false);
+    if (btn && (!requireEnabled || !btn.disabled)) return btn;
+    return _lkQa(ov, 'button').find((b) => /(?:刷新|Reroll)/i.test(b.textContent || '') && b.offsetWidth > 0 && (!requireEnabled || !b.disabled)) || null;
+  }
   // M713 [红队·减法]: Fold module dynamic <style> tags into shared window.__svInjectCss
   function _svCss(css) {
     if (typeof window.__svInjectCss === 'function') { window.__svInjectCss(css); return; }
@@ -101,16 +130,8 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    body:is(:has(#marketOverlay.show), :has(#relicOverlay.show), :has(#curseOverlay.show), :has(#challengeOverlay.show), :has(#pauseOverlay.show), :has(#overOverlay.show), :has(#archiveOverlay.show), :has(#autoRulesOverlay.show), :has(#metaOverlay.show), :has(#cloudSaveOverlay.show), :has(#buildOverlay.show), :has(#lootModal.show), :has(#svFeedbackModal.open), :has(#ecoOverlay.show)) #svFeedbackBtn,
-    body:is(:has(#marketOverlay.show), :has(#relicOverlay.show), :has(#curseOverlay.show), :has(#challengeOverlay.show), :has(#pauseOverlay.show), :has(#overOverlay.show), :has(#archiveOverlay.show), :has(#autoRulesOverlay.show), :has(#metaOverlay.show), :has(#cloudSaveOverlay.show), :has(#buildOverlay.show), :has(#lootModal.show), :has(#svFeedbackModal.open), :has(#ecoOverlay.show)) #svFeedbackFab,
-    body:is(:has(#marketOverlay.show), :has(#relicOverlay.show), :has(#curseOverlay.show), :has(#challengeOverlay.show), :has(#pauseOverlay.show), :has(#overOverlay.show), :has(#archiveOverlay.show), :has(#autoRulesOverlay.show), :has(#metaOverlay.show), :has(#cloudSaveOverlay.show), :has(#buildOverlay.show), :has(#lootModal.show), :has(#svFeedbackModal.open), :has(#ecoOverlay.show)) .sv-fb-btn,
-    body:is(:has(#marketOverlay.show), :has(#relicOverlay.show), :has(#curseOverlay.show), :has(#challengeOverlay.show), :has(#pauseOverlay.show), :has(#overOverlay.show), :has(#archiveOverlay.show), :has(#autoRulesOverlay.show), :has(#metaOverlay.show), :has(#cloudSaveOverlay.show), :has(#buildOverlay.show), :has(#lootModal.show), :has(#svFeedbackModal.open), :has(#ecoOverlay.show)) #svClarityBtn,
-    body:is(:has(#marketOverlay.show), :has(#relicOverlay.show), :has(#curseOverlay.show), :has(#challengeOverlay.show), :has(#pauseOverlay.show), :has(#overOverlay.show), :has(#archiveOverlay.show), :has(#autoRulesOverlay.show), :has(#metaOverlay.show), :has(#cloudSaveOverlay.show), :has(#buildOverlay.show), :has(#lootModal.show), :has(#svFeedbackModal.open), :has(#ecoOverlay.show)) #svBuildHudBtn,
-    body:is(:has(#marketOverlay.show), :has(#relicOverlay.show), :has(#curseOverlay.show), :has(#challengeOverlay.show), :has(#pauseOverlay.show), :has(#overOverlay.show), :has(#archiveOverlay.show), :has(#autoRulesOverlay.show), :has(#metaOverlay.show), :has(#cloudSaveOverlay.show), :has(#buildOverlay.show), :has(#lootModal.show), :has(#svFeedbackModal.open), :has(#ecoOverlay.show)) #svBuildHudPanel,
-    body:is(:has(#marketOverlay.show), :has(#relicOverlay.show), :has(#curseOverlay.show), :has(#challengeOverlay.show), :has(#pauseOverlay.show), :has(#overOverlay.show), :has(#archiveOverlay.show), :has(#autoRulesOverlay.show), :has(#metaOverlay.show), :has(#cloudSaveOverlay.show), :has(#buildOverlay.show), :has(#lootModal.show), :has(#svFeedbackModal.open), :has(#ecoOverlay.show)) #svAutoIdlePill,
-    body:is(:has(#marketOverlay.show), :has(#relicOverlay.show), :has(#curseOverlay.show), :has(#challengeOverlay.show), :has(#pauseOverlay.show), :has(#overOverlay.show), :has(#archiveOverlay.show), :has(#autoRulesOverlay.show), :has(#metaOverlay.show), :has(#cloudSaveOverlay.show), :has(#buildOverlay.show), :has(#lootModal.show), :has(#svFeedbackModal.open), :has(#ecoOverlay.show)) #eventBanner,
-    body:is(:has(#marketOverlay.show), :has(#relicOverlay.show), :has(#curseOverlay.show), :has(#challengeOverlay.show), :has(#pauseOverlay.show), :has(#overOverlay.show), :has(#archiveOverlay.show), :has(#autoRulesOverlay.show), :has(#metaOverlay.show), :has(#cloudSaveOverlay.show), :has(#buildOverlay.show), :has(#lootModal.show), :has(#svFeedbackModal.open), :has(#ecoOverlay.show)) #bossWarnBanner,
-    body:is(:has(#marketOverlay.show), :has(#relicOverlay.show), :has(#curseOverlay.show), :has(#challengeOverlay.show), :has(#pauseOverlay.show), :has(#overOverlay.show), :has(#archiveOverlay.show), :has(#autoRulesOverlay.show), :has(#metaOverlay.show), :has(#cloudSaveOverlay.show), :has(#buildOverlay.show), :has(#lootModal.show), :has(#svFeedbackModal.open), :has(#ecoOverlay.show)) #toastBox {
+    body:is(:has(#marketOverlay.show), :has(#relicOverlay.show), :has(#curseOverlay.show), :has(#challengeOverlay.show), :has(#archiveOverlay.show), :has(#autoRulesOverlay.show), :has(#metaOverlay.show), :has(#cloudSaveOverlay.show), :has(#buildOverlay.show), :has(#lootModal.show), :has(#svFeedbackModal.open), :has(#ecoOverlay.show)) #svFeedbackBtn,
+    body:is(:has(#marketOverlay.show), :has(#relicOverlay.show), :has(#curseOverlay.show), :has(#challengeOverlay.show), :has(#pauseOverlay.show), :has(#overOverlay.show), :has(#archiveOverlay.show), :has(#autoRulesOverlay.show), :has(#metaOverlay.show), :has(#cloudSaveOverlay.show), :has(#buildOverlay.show), :has(#lootModal.show), :has(#svFeedbackModal.open), :has(#ecoOverlay.show)) :is(#svFeedbackFab, .sv-fb-btn, #svClarityBtn, #svBuildHudBtn, #svBuildHudPanel, #svAutoIdlePill, #eventBanner, #bossWarnBanner, #toastBox) {
       display: none !important;
       pointer-events: none !important;
     }
@@ -162,20 +183,9 @@
         padding-bottom: 8px !important;
         box-sizing: border-box;
       }
-      #startOverlay.show .ui-detail-toggle,
-      #startOverlay.show #btnStartReplayTut,
-      #startOverlay.show #btnShowMoreDiffs,
-      #startOverlay.show #btnRerollStartW,
-      #startOverlay.show .btn-sm {
-        min-height: 40px !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        box-sizing: border-box;
-      }
       #hud .hud-btn {
-        min-height: 40px !important;
-        min-width: 40px !important;
+        min-height: 44px !important;
+        min-width: 44px !important;
         padding-top: 4px !important;
         padding-bottom: 4px !important;
         display: inline-flex !important;
@@ -203,15 +213,11 @@
           gap: 3px !important;
         }
         #hud .hud-btn {
-          min-height: 40px !important;
-          min-width: 40px !important;
+          min-height: 44px !important;
+          min-width: 44px !important;
           padding: 2px 6px !important;
           font-size: 10.5px !important;
           white-space: nowrap !important;
-        }
-        #hud #btnPause {
-          min-height: 44px !important;
-          min-width: 44px !important;
         }
         #bossBarWrap {
           padding: 3px 10px !important;
@@ -226,6 +232,7 @@
           display: none !important;
         }
       }
+      /* R498 [红队·同步减法]: Unified >=44px touch floor across start/tut/pause/eco controls */
       #btnTutSkip,
       #btnTutNext,
       #pauseOverlay.show .pill-opt,
@@ -233,12 +240,16 @@
       #startOverlay.show .pill-opt,
       #startOverlay.show .ui-detail-toggle,
       #startOverlay.show .btn,
+      #startOverlay.show .btn-sm,
+      #startOverlay.show #btnStartReplayTut,
+      #startOverlay.show #btnShowMoreDiffs,
+      #startOverlay.show #btnRerollStartW,
       #startOverlay.show #svDiffCollapseBtn,
       #startOverlay.show .sv-starter-pill,
       #ecoOverlay.show button,
       #ecoOverlay.show .btn,
       #ecoOverlay.show .pill-opt {
-        min-height: 40px !important;
+        min-height: 44px !important;
         padding: 6px 12px !important;
         display: inline-flex !important;
         align-items: center !important;
@@ -344,7 +355,7 @@
   function getLevelCards() {
     const ov = _lkGetEl('levelOverlay');
     if (!ov || !ov.classList.contains('show')) return [];
-    return Array.from(ov.querySelectorAll('.grid-3 > .card')).filter((el) => {
+    return _lkQa(ov, '.grid-3 > .card').filter((el) => {
       const r = el.getBoundingClientRect();
       return r.width > 0 && r.height > 0;
     });
@@ -357,7 +368,7 @@
     const comboIdxs = [];
     cards.forEach((card, idx) => {
       if (idx > 2) return;
-      if (card.classList.contains('sv-synergy-card-ready') || card.querySelector('.sv-instant-fuse, .sv-synergy-chip')) {
+      if (card.classList.contains('sv-synergy-card-ready') || _lkQ(card, '.sv-instant-fuse, .sv-synergy-chip', true)) {
         comboIdxs.push(idx);
       }
     });
@@ -367,7 +378,7 @@
       if (getComputedStyle(card).position === 'static') {
         card.style.position = 'relative';
       }
-      let badge = card.querySelector('.sv-keycap-badge');
+      let badge = _lkQ(card, '.sv-keycap-badge', false);
       if (!badge) {
         badge = document.createElement('span');
         badge.className = 'sv-keycap-badge';
@@ -379,30 +390,29 @@
     });
     const ov = _lkGetEl('levelOverlay');
     if (ov && ov.classList.contains('show')) {
-      const rBtn = ov.querySelector('#btnRerollLevel, #btnLvReroll, button[id*="reroll" i]') ||
-        Array.from(ov.querySelectorAll('button')).find((b) => (b.textContent || '').includes('刷新') && b.offsetWidth > 0);
+      const rBtn = _lkFindRerollBtn(ov, false);
       if (rBtn) {
         const mLeft = (rBtn.textContent || '').match(/(\d+)/);
         const rLeft = rBtn.disabled ? 0 : (mLeft ? Number(mLeft[1]) : 1);
         rBtn.setAttribute('data-reroll-left', String(rLeft));
       }
-      if (rBtn && !rBtn.querySelector('.sv-keycap-inline')) {
+      if (rBtn && !_lkQ(rBtn, '.sv-keycap-inline', false)) {
         const kb = document.createElement('span');
         kb.className = 'sv-keycap-badge sv-keycap-inline';
         kb.style.cssText = 'position:static;margin-left:5px;vertical-align:middle;';
         kb.textContent = 'R';
         rBtn.appendChild(kb);
       }
-      const grid = ov.querySelector('.grid-3');
+      const grid = _lkQ(ov, '.grid-3', false);
       if (grid && grid.parentNode) {
-        let ft = ov.querySelector('#svLvKeyFooter');
+        let ft = _lkQ(ov, '#svLvKeyFooter', false);
         if (!ft) {
           ft = document.createElement('div');
           ft.id = 'svLvKeyFooter';
           grid.insertAdjacentElement('afterend', ft);
         }
         const _isEn = Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
-        let th = ov.querySelector('#svLvTouchHint');
+        let th = _lkQ(ov, '#svLvTouchHint', false);
         if (!th) {
           th = document.createElement('div');
           th.id = 'svLvTouchHint';
@@ -410,9 +420,9 @@
         }
         th.textContent = _isEn ? '👆 Tap card to pick' : '👆轻点卡片即选';
         if (focusedIdx < 0) {
-          const rerollAvail = Boolean(ov.querySelector('#btnRerollLevel:not(:disabled), #btnLvReroll:not(:disabled)') || Array.from(ov.querySelectorAll('button')).some((b) => /(?:刷新|Reroll)/i.test(b.textContent || '') && !b.disabled && b.offsetWidth > 0));
+          const rerollAvail = Boolean(_lkFindRerollBtn(ov, true));
           const lastRerollLeft = Boolean(rerollAvail && rBtn && /(?:剩余|剩|\(|\b)1(?:次|\)|\b)/.test(rBtn.textContent || ''));
-          const hasInstantFuseCard = cards.some((c) => Boolean(c.querySelector('.sv-instant-fuse')));
+          const hasInstantFuseCard = cards.some((c) => Boolean(_lkQ(c, '.sv-instant-fuse', true)));
           const enterFuseTag = hasInstantFuseCard ? (_isEn ? ' · ⚡Enter to Fuse' : ' · ⚡回车直融') : '';
           const dualRecTag = comboIdxs.length >= 2 ? (_isEn ? ' · ⚡Dual Picks' : ' · ⚡双推任选') : '';
           const finalGambleTag = (lastRerollLeft && uniqueBestIdx < 0 && comboIdxs.length === 0) ? (_isEn ? ' · 🎲Final Roll' : ' · 🎲放手一搏') : '';
@@ -441,9 +451,9 @@
     const target = cards[idx];
     if (!target) return false;
     target.classList.add('sv-keycap-pressed', 'sv-keycap-confirm-flash', 'sv-keycap-emerald-flash');
-    setTimeout(() => { try { target.classList.remove('sv-keycap-emerald-flash'); } catch (_) {} }, 180);
-    const kb = target.querySelector('.sv-keycap-badge'); if (kb) { kb.classList.add('sv-keycap-confirm'); setTimeout(() => { try { kb.classList.remove('sv-keycap-confirm'); } catch (_) {} }, 180); }
-    setTimeout(() => { try { target.classList.remove('sv-keycap-confirm-flash'); } catch (_) {} }, 180);
+    setTimeout(() => { try { target.classList.remove('sv-keycap-emerald-flash'); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_levelup_keys", _); } }, 180);
+    const kb = _lkQ(target, '.sv-keycap-badge', false); if (kb) { kb.classList.add('sv-keycap-confirm'); setTimeout(() => { try { kb.classList.remove('sv-keycap-confirm'); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_levelup_keys", _); } }, 180); }
+    setTimeout(() => { try { target.classList.remove('sv-keycap-confirm-flash'); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_levelup_keys", _); } }, 180);
     setTimeout(() => target.classList.remove('sv-keycap-pressed'), 120);
     focusedIdx = -1;
     cards.forEach((c) => c.classList.remove('sv-keycap-focus'));
@@ -458,7 +468,7 @@
       const _isEn = Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
       const ft = _lkGetEl('svLvKeyFooter');
       if (ft) ft.textContent = txt || (_isEn ? '⌨ [1/2/3] Pick · [←/→/A/D/Tab] Move · [Enter] Confirm · [R] Reroll' : '⌨ [1/2/3] 秒选 · [←/→/A/D/Tab] 切换 · [Enter] 确认 · [R] 刷新');
-    } catch (_) {}
+    } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_levelup_keys", _); }
   }
 
   function applyFocus(nextIdx) {
@@ -468,9 +478,9 @@
     cards.forEach((c, i) => c.classList.toggle('sv-keycap-focus', i === focusedIdx));
     const ovF = _lkGetEl('levelOverlay'); if (ovF) ovF.setAttribute('data-focused-idx', String(focusedIdx));
     const focusedCard = cards[focusedIdx];
-    const isFuseReadyCard = Boolean(focusedCard && (focusedCard.classList.contains('sv-synergy-card-ready') || focusedCard.classList.contains('sv-ready-fusion') || focusedCard.querySelector('.sv-synergy-pulse, .sv-instant-fuse')));
-    const isRecCard = Boolean(isFuseReadyCard || (focusedCard && (focusedCard.classList.contains('sv-synergy-card') || focusedCard.classList.contains('sv-synergy-best') || focusedCard.querySelector('.sv-synergy-badge'))));
-    try { const ftEl = _lkGetEl('svLvKeyFooter'); if (ftEl) ftEl.style.color = isFuseReadyCard ? '#fde047' : ''; } catch (_) {}
+    const isFuseReadyCard = Boolean(focusedCard && (focusedCard.classList.contains('sv-synergy-card-ready') || focusedCard.classList.contains('sv-ready-fusion') || _lkQ(focusedCard, '.sv-synergy-pulse, .sv-instant-fuse', true)));
+    const isRecCard = Boolean(isFuseReadyCard || (focusedCard && (focusedCard.classList.contains('sv-synergy-card') || focusedCard.classList.contains('sv-synergy-best') || _lkQ(focusedCard, '.sv-synergy-badge', true))));
+    try { const ftEl = _lkGetEl('svLvKeyFooter'); if (ftEl) ftEl.style.color = isFuseReadyCard ? '#fde047' : ''; } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_levelup_keys", _); }
     const _isEnF = Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
     syncFooterText(_isEnF
       ? ('⌨ Focus: #' + (focusedIdx + 1) + (isFuseReadyCard ? ' · ⏎ Enter to Fuse' : (isRecCard ? ' · ★Recommended' : '')) + ' · [Enter] Confirm · [Esc] Cancel')
@@ -522,18 +532,17 @@
         if (ft) {
           const prev = ft.textContent;
           ft.textContent = '已取消焦点 · 可继续点选或按 [1]-[3]';
-          setTimeout(() => { try { if (ft.textContent.startsWith('已取消焦点')) ft.textContent = prev; } catch (_) {} }, 1400);
+          setTimeout(() => { try { if (ft.textContent.startsWith('已取消焦点')) ft.textContent = prev; } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_levelup_keys", _); } }, 1400);
         }
-      } catch (_) {}
+      } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_levelup_keys", _); }
       e.preventDefault();
     } else if (e.key === 'r' || e.key === 'R') {
       const ov = _lkGetEl('levelOverlay');
       if (ov && ov.classList.contains('show')) {
-        const btn = ov.querySelector('#btnRerollLevel, #btnLvReroll, button[id*="reroll" i]') ||
-          Array.from(ov.querySelectorAll('button')).find((b) => (b.textContent || '').includes('刷新') && !b.disabled && b.offsetWidth > 0);
+        const btn = _lkFindRerollBtn(ov, true);
         if (btn && !btn.disabled) {
           btn.classList.remove('sv-reroll-pulse'); void btn.offsetWidth; btn.classList.add('sv-reroll-pulse');
-          setTimeout(() => { try { btn.classList.remove('sv-reroll-pulse'); } catch (_) {} }, 380);
+          setTimeout(() => { try { btn.classList.remove('sv-reroll-pulse'); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_levelup_keys", _); } }, 380);
           btn.click();
           focusedIdx = -1;
           cards.forEach((c) => c.classList.remove('sv-keycap-focus'));
@@ -553,7 +562,7 @@
     }, { passive: true });
     ov.addEventListener('touchmove', function (e) {
       const t = e.touches && e.touches[0];
-      if (t && Math.hypot(t.clientX - sx, t.clientY - sy) > 16) {
+      const _tdx = t ? (t.clientX - sx) : 0, _tdy = t ? (t.clientY - sy) : 0; if (t && (_tdx * _tdx + _tdy * _tdy) > 256) {
         draggedUntil = Date.now() + 220;
       }
     }, { passive: true });
@@ -606,7 +615,7 @@
         scheduleDecorate();
       } else if (focusedIdx >= 0) {
         focusedIdx = -1;
-        ov.querySelectorAll('.sv-keycap-focus').forEach((c) => c.classList.remove('sv-keycap-focus'));
+        _lkQa(ov, '.sv-keycap-focus').forEach((c) => c.classList.remove('sv-keycap-focus'));
       }
     });
     if (lvChoices) {
@@ -620,11 +629,29 @@
   (function injectLevelCompactStyle() {
     try {
       _svCss('@media (max-width:520px){#levelOverlay .panel{padding:6px 9px 7px!important;max-height:calc(100dvh - 14px)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;box-sizing:border-box!important;}#levelOverlay .grid-3{gap:4px!important;}#levelOverlay .card{padding:5px 8px!important;gap:2px!important;}#levelOverlay .card .wfx-wrap.wfx-sm{display:none!important;}#levelOverlay .card .card-desc-clamp{-webkit-line-clamp:2!important;font-size:11px!important;line-height:1.3!important;}#levelOverlay .card .combo-prev-full{font-size:10.5px!important;line-height:1.25!important;}#levelOverlay .card .lv-card-ops{margin-top:2px!important;gap:4px!important;}#levelOverlay .card .sv-synergy-chip:nth-of-type(n+2){display:none!important;}#levelOverlay .card .lv-op-btn{min-height:44px!important;padding:0 8px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;}}@media (max-height:460px){#levelOverlay .panel{padding:5px 10px 8px!important;max-height:calc(100dvh - 10px)!important;overflow-y:auto!important;box-sizing:border-box!important;}#levelOverlay .grid-3{gap:6px!important;}#levelOverlay .card{padding:5px 8px!important;gap:2px!important;}#levelOverlay .card .wfx-wrap.wfx-sm{display:none!important;}#levelOverlay .card .card-desc-clamp{-webkit-line-clamp:2!important;font-size:10.5px!important;line-height:1.25!important;}#levelOverlay .card .lv-card-ops{margin-top:2px!important;gap:4px!important;flex-wrap:nowrap!important;}#levelOverlay .card .lv-op-btn{padding:0 8px!important;font-size:10.5px!important;min-height:44px!important;}}');
-    } catch (_) {}
+    } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_levelup_keys", _); }
+  })();
+
+  // R475 Cut 5: 350ms 1-Tap Level-Up Mistap Guard (pointerdown + click interception)
+  window.__svTapGuardMs = 350;
+  let _svLvOpenAtMs = 0;
+  (function installLevelTapGuard350() {
+    const ov = document.getElementById('levelOverlay');
+    if (!ov) return;
+    const markOpen = function () { if (ov.classList.contains('show')) _svLvOpenAtMs = Date.now(); };
+    if (typeof window.__svObserveDom === 'function') window.__svObserveDom(ov, { attributes: true, attributeFilter: ['class'] }, markOpen);
+    const guardEv = function (e) {
+      if (!ov.classList.contains('show')) return;
+      if ((Date.now() - _svLvOpenAtMs) < 350 && e.target && e.target.closest && e.target.closest('.card, .choice-card, .level-card')) {
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      }
+    };
+    ov.addEventListener('pointerdown', guardEv, true);
+    ov.addEventListener('click', guardEv, true);
   })();
 
   function syncMobileHudFold() {
-    const hr = document.querySelector('.hud-right');
+    const hr = _lkQ(document, '.hud-right', false);
     if (hr && (window.innerWidth < 560 || (window.innerHeight <= 500 && window.innerWidth <= 960))) {
       hr.classList.add('mob-folded');
     }
@@ -638,7 +665,7 @@
 
   try {
     _svCss('@media (max-width:960px) and (max-height:460px){body #tutCard{top:auto!important;bottom:12px!important;left:auto!important;right:162px!important;transform:none!important;max-width:min(310px,calc(100vw - 494px))!important;padding:6px 10px!important;}body #tutCard .tut-body{margin:2px 0 4px!important;font-size:11px!important;line-height:1.25!important;}}');
-  } catch (_) {}
+  } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_levelup_keys", _); }
   // M459-C2: 180ms mis-tap guard on mobile/compact #levelOverlay.show for trusted user taps only (zero impact on auto-idle/programmatic selection)
   try {
     const lvOvGuard = _lkGetEl('levelOverlay');
@@ -653,7 +680,7 @@
         }
       }, true);
     }
-  } catch (_) {}
+  } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_levelup_keys", _); }
 
   window.__svLevelupKeys = { ready: true, mobileLevelupMistapGuardReady: true, startAllTouch40Ready: true, mobileHudBtnTouch40Ready: true, hudSingleRowLandscapeReady: true, landscapeTutCenterClearReady: true, landscapeTutSpriteClearReady: true, landscapeTutConsumablesClearReady: true, pcKeycapHeaderClearReady: true, pcHudSingleRowReady: true, highContrastBadges: true, touchScrollGuardReady: true, arrowConfirmReady: true, hotkeyRerollReady: true, rerollKeycapBadgeReady: true, levelCardKeycapReady: true, levelKeyPressFeedbackReady: true, mouseClearKeyFocusReady: true, levelOverlayCloseFocusResetReady: true, escClearKeyFocusReady: true, levelKeyConfirmFlashReady: true, levelRerollPulseReady: true, levelArrowNavReady: true, rerollFocusResetReady: true, keyPickConfirmFlashReady: true, escBlurHintReady: true, pickCleanFocusReady: true, keyPickBestComboGlowReady: true, keyFocusFooterSyncReady: true, keyPickFlashReceiptReady: true, keyFooterBestComboTipReady: true, keyFooterRerollHintReady: true, keyFooterSingleCardTipReady: true, keyFooterTwoCardTipReady: true, keyFooterFocusEscTipReady: true, keyFooterEnterRecTipReady: true, keyTabCycleFocusReady: true, keyEnterDirectRecPickReady: true, keyFocusRecHighlightTipReady: true, keyLastRerollWarnTipReady: true, keyFooterInstantFuseTipReady: true, keyFooterLastChanceRerollTipReady: true, keyFooterEnterFuseTipReady: true, keyFooterOverflowGuardReady: true, keyFooterDualRecTipReady: true, keyFooterFinalGambleTipReady: true, levelKeyObserverStormGuardReady: true, mobileTapSelectHintReady: true, marketMobileTouchCleanReady: true, modalSuiteHudCleanReady: true, lvPlanNoWrapReady: true, curseAutoBtnTouchReady: true, curseTitleBalanceReady: true, challengeHeaderWrapReady: true, marketAutoPrepGridReady: true, allModalsZeroBleedReady: true, metaCloudTouchReady: true, buildLootHudCleanReady: true, startMobileTouchCleanReady: true, feedbackModalHudCleanReady: true, hudBtnTouchLiftReady: true, evoCardActionCueReady: true, levelMobileKeycapCleanReady: true, cardTapFeedbackReady: true, quickStartModalZeroBleedReady: true, mobHudFoldRestoreReady: true, landscapeDashSubCleanReady: true, tutPauseTouchReady: true, rerollLeftAttrReady: true, ecoModalCleanTouchReady: true, levelupOpenAttrReady: true, levelFocusedIdxAttrReady: true, levelKbdHintsAttrReady: true, levelMobileCompactFitReady: true, triggerIndex, decorateCards, applyFocus };
 
@@ -689,7 +716,7 @@
         if (tip) tip.style.display = 'none';
         const confirmOv = _lkGetEl('svModalConfirmOverlay');
         if (confirmOv && confirmOv.classList.contains('show')) {
-          const cancelBtn = confirmOv.querySelector('[data-sv-confirm-cancel]');
+          const cancelBtn = _lkQ(confirmOv, '[data-sv-confirm-cancel]', false);
           if (cancelBtn) cancelBtn.click(); else confirmOv.remove();
           e.preventDefault();
           e.stopImmediatePropagation();
@@ -697,7 +724,7 @@
         }
         const promptOv = _lkGetEl('svModalPromptOverlay');
         if (promptOv && promptOv.classList.contains('show')) {
-          const cancelBtn = promptOv.querySelector('[data-sv-prompt-cancel]');
+          const cancelBtn = _lkQ(promptOv, '[data-sv-prompt-cancel]', false);
           if (cancelBtn) cancelBtn.click(); else promptOv.remove();
           e.preventDefault();
           e.stopImmediatePropagation();
@@ -710,7 +737,7 @@
           e.stopImmediatePropagation();
           return;
         }
-        const openOvs = Array.from(document.querySelectorAll('.overlay.show, #lootModal.show')).filter(function (el) {
+        const openOvs = _lkQa(document, '.overlay.show, #lootModal.show').filter(function (el) {
           return el.id !== 'startOverlay' && el.id !== 'overOverlay';
         });
         if (!openOvs.length) return;
@@ -735,20 +762,20 @@
           archiveOverlay: 'btnCloseArchive'
         };
         const btnId = closeMap[topOv.id];
-        const closeBtn = btnId ? document.getElementById(btnId) : topOv.querySelector('.btn-close, [id^="btnClose"]');
+        const closeBtn = btnId ? document.getElementById(btnId) : _lkQ(topOv, '.btn-close, [id^="btnClose"]', false);
         if (closeBtn && typeof closeBtn.click === 'function') {
           closeBtn.click();
         } else {
           topOv.classList.remove('show');
           if (typeof resumeNextPendingModal === 'function') {
-            try { resumeNextPendingModal(); } catch (_) {}
+            try { resumeNextPendingModal(); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_levelup_keys", _); }
           }
         }
         e.preventDefault();
         e.stopImmediatePropagation();
       }, true);
     }
-  } catch (_) {}
+  } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_levelup_keys", _); }
 
-  try { if (typeof window.__svInjectCss === 'function') window.__svInjectCss('#btnBuild{min-width:44px!important;min-height:44px!important;box-sizing:border-box!important;}'); } catch (_) {}
+  try { if (typeof window.__svInjectCss === 'function') window.__svInjectCss('#btnBuild{min-width:44px!important;min-height:44px!important;box-sizing:border-box!important;}'); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_levelup_keys", _); }
 })();

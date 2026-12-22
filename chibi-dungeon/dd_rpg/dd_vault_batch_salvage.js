@@ -96,7 +96,7 @@
 
     var o = opts || {};
     var eqById = o.eqById || global.DD_EQUIP_BY_ID || {};
-    var isEn = Boolean(G && G.lang === 'en');
+    var isEn = Boolean((G && G.lang === 'en') || ((!G || !G.lang) && global.__DD_LANG__ === 'en'));
     var tier = global._ddSalvageMaxTier || 'rare';
 
     var bar = document.getElementById('ddVaultSalvageBar');
@@ -105,6 +105,9 @@
       bar.id = 'ddVaultSalvageBar';
       grid.parentNode.insertBefore(bar, grid);
     }
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-live', 'polite');
+    bar.setAttribute('aria-label', isEn ? 'Batch salvage spare vault gear' : '仓库闲置装备一键批量分解');
 
     var prev = previewBatchSalvage(G, eqById, tier);
     bar.dataset.salvageCount = String(prev.count);
@@ -125,7 +128,7 @@
           '<option value="rare"' + (tier === 'rare' ? ' selected' : '') + '>' + (isEn ? 'Rare & below' : '稀有及以下') + '</option>' +
           '<option value="epic"' + (tier === 'epic' ? ' selected' : '') + '>' + (isEn ? 'Epic & below' : '史诗及以下') + '</option>' +
         '</select>' +
-        '<button type="button" id="btnBatchSalvageVault"' + (prev.count > 0 ? '' : ' disabled') + '>' +
+        '<button type="button" id="btnBatchSalvageVault" aria-label="' + (isEn ? ('Batch salvage ' + prev.count + ' spare items') : ('一键批量分解 ' + prev.count + ' 件闲置装备')) + '"' + (prev.count > 0 ? '' : ' disabled') + '>' +
           (isEn ? ('♻️ Salvage (' + prev.count + ')') : ('♻️ 一键分解 (' + prev.count + ')')) +
         '</button>' +
       '</div>';
@@ -134,7 +137,7 @@
     if (sel) {
       sel.onchange = function () {
         global._ddSalvageMaxTier = sel.value;
-        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.65 }); } catch (_) {}
+        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.65 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         renderVaultSalvageBar(G, o);
       };
     }
@@ -144,7 +147,7 @@
         var runSalvage = function () {
           var res = executeBatchSalvage(G, eqById, global._ddSalvageMaxTier || 'rare');
           if (res && res.count > 0) {
-            try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('chest_coin', { gainScale: 0.82 }); } catch (_) {}
+            try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('chest_coin', { gainScale: 0.82 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           }
           if (typeof o.onSalvaged === 'function') o.onSalvaged(res);
         };
@@ -158,6 +161,14 @@
           runSalvage();
         }
       };
+    }
+    if (typeof window !== 'undefined' && window.addEventListener && !global.__ddVaultSalvageLangBound) {
+      global.__ddVaultSalvageLangBound = true;
+      window.addEventListener('dd:lang-changed', function () {
+        if (document.getElementById('vaultGrid')) {
+          renderVaultSalvageBar((global.DDAppState && global.DDAppState.G) || G, o);
+        }
+      });
     }
     return prev;
   }

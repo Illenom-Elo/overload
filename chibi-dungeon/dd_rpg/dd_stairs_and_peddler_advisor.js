@@ -305,6 +305,8 @@
     const box = document.createElement('div');
     box.id = 'ddStairsAdvisorBox';
     box.className = 'dd-stairs-advisor is-' + assessment.verdict;
+    box.setAttribute('role', 'region');
+    box.setAttribute('aria-label', isEn ? 'Stairs descent risk advisor' : '阶梯下探风险评估');
     box.innerHTML =
       '<div class="dd-stairs-head">' +
         '<span class="dd-stairs-verdict">' + verdictLabel + '</span>' +
@@ -317,7 +319,8 @@
         '<span class="dd-stairs-chip">💰 ' + (isEn ? 'At Stake: ' : '撤离保底：') + lootAtStake + '</span>' +
       '</div>' +
       (assessment.canQuickEat && typeof (opts && opts.onQuickEat) === 'function'
-        ? '<div class="dd-stairs-quick-row"><button type="button" class="dd-stairs-quick-btn" id="btnStairsQuickEat">🍖 ' +
+        ? '<div class="dd-stairs-quick-row"><button type="button" class="dd-stairs-quick-btn" id="btnStairsQuickEat" aria-label="' +
+          esc(isEn ? ('Quick feed ' + (assessment.lowHpHero.en_name || assessment.lowHpHero.zh_name)) : ('阶梯补粮回血：' + assessment.lowHpHero.zh_name)) + '">🍖 ' +
             (isEn
               ? ('Quick Feed ' + esc(assessment.lowHpHero.en_name || assessment.lowHpHero.zh_name) + ' (-1 Food)')
               : ('阶梯补粮回血：' + esc(assessment.lowHpHero.zh_name) + '（消耗1🍖，余' + assessment.food + '）')) +
@@ -339,6 +342,7 @@
     const eatBtn = box.querySelector('#btnStairsQuickEat');
     if (eatBtn && typeof (opts && opts.onQuickEat) === 'function') {
       eatBtn.onclick = function () {
+        try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('heal', { gainScale: 0.8 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         opts.onQuickEat(assessment.lowHpHero);
       };
     }
@@ -361,6 +365,8 @@
     const bar = document.createElement('div');
     bar.id = 'ddPeddlerStockBar';
     bar.className = 'dd-peddler-stock';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', isEn ? 'Peddler supply stock summary' : '地牢行商补给库存概览');
     bar.innerHTML = inv.items.map(function (it) {
       return '<span class="dd-peddler-chip' + (it.low ? ' is-low' : '') + '" data-peddler-stock="' + it.id + '">' +
         it.icon + (isEn ? it.en : it.zh) + ' ×' + it.qty + (it.low ? (isEn ? ' (Low)' : ' 偏少') : '') +

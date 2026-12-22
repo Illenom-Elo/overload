@@ -9,6 +9,29 @@
  */
 (function () {
   'use strict';
+  // R464 BP-R464-RED-2 [红队·减法]: WeakMap DOM query cache for starter builds strip
+  const _sbSubCache = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function _sbQ(root, sel, live) {
+    if (!root || typeof root.querySelector !== 'function') return null;
+    if (!live && _sbSubCache) {
+      let m = _sbSubCache.get(root);
+      if (m) {
+        const c = m[sel];
+        if (c && c.isConnected && (root === document || root.contains(c))) return c;
+      }
+      const el = root.querySelector(sel);
+      if (el && el.isConnected) {
+        if (!m) { m = Object.create(null); _sbSubCache.set(root, m); }
+        m[sel] = el;
+      }
+      return el;
+    }
+    return root.querySelector(sel);
+  }
+  function _sbQa(root, sel) {
+    if (!root || typeof root.querySelectorAll !== 'function') return [];
+    return Array.from(root.querySelectorAll(sel));
+  }
   let _applyReplayPrefRef = null, _getReplayPrefRouteRef = null;
   // R369 BP-R369-2 [红队·减法]: Connected-node DOM cache for starter build lookups
   const _sbElCache = Object.create(null);
@@ -33,15 +56,33 @@
     try {
       if (window.__svLang === 'en' || document.documentElement.lang === 'en') return true;
       if (localStorage.getItem('survivor_lang_v1') === 'en') return true;
-    } catch (_) {}
+    } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_starter_builds", _); }
     return false;
   }
 
   const PRESETS = [
-    { id: 'rail', label: '⚡ 磁轨雷暴', labelEn: '⚡ Rail Storm', tip: '脉冲主炮 + 连锁电弧', tipEn: 'Pulse Cannon + Chain Arc', shortTip: '脉冲+电弧', target: '磁轨雷暴', targetEn: 'Rail Storm', keywords: ['脉冲主炮', '连锁电弧', 'Pulse Cannon', 'Pulse Repeater', 'Chain Arc', 'Rail'] },
-    { id: 'blade', label: '🔥 熔火蜂刃', labelEn: '🔥 Molten Swarm', tip: '环绕光刃 + 追踪蜂群', tipEn: 'Orbit Blades + Homing Swarm', shortTip: '光刃+蜂群', target: '熔火蜂刃', targetEn: 'Molten Swarm', keywords: ['环绕光刃', '追踪蜂群', 'Orbit', 'Blade', 'Swarm', 'Plasma'] },
-    { id: 'frost', label: '❄ 极寒碎冰', labelEn: '❄ Cryo Shatter', tip: '极寒冻光束 + 极寒冰核', tipEn: 'Cryo Beam + Frost Core', shortTip: '冻束+冰核', target: '极寒碎冰', targetEn: 'Cryo Shatter', keywords: ['极寒冻光束', '极寒冰核', 'Cryo', 'Frost', 'Ice'] },
+    { id: 'rail', label: '⚡ 磁轨雷暴', labelEn: '⚡ Rail Storm', tip: '脉冲主炮 + 连锁电弧', tipEn: 'Pulse Cannon + Chain Arc', shortTip: '脉冲+电弧', target: '磁轨雷暴', targetEn: 'Rail Storm', feelTagZh: '⚡ 连锁清屏 · 脉冲+电弧高覆盖推图', feelTagEn: '⚡ Chain Clear · High-tempo arc bursts', firstSpikeZh: '2分首质变 · 高频链电清屏', firstSpikeEn: '2m Spike · High-tempo chain clear', weaponTokens: ['pulse', 'chain', 'rail', 'tesla', 'laser', 'volt', 'arc'], keywords: ['脉冲主炮', '连锁电弧', 'Pulse Cannon', 'Pulse Repeater', 'Chain Arc', 'Rail'] },
+    { id: 'blade', label: '🔥 熔火蜂刃', labelEn: '🔥 Molten Swarm', tip: '环绕光刃 + 追踪蜂群', tipEn: 'Orbit Blades + Homing Swarm', shortTip: '光刃+蜂群', target: '熔火蜂刃', targetEn: 'Molten Swarm', feelTagZh: '🔥 贴脸旋风 · 光刃+蜂群高频割草', feelTagEn: '🔥 Close Cleave · Heavy orbit & swarm', firstSpikeZh: '近身割草 · 高击退旋风压场', firstSpikeEn: 'Melee Cleave · Heavy knockback orbit', weaponTokens: ['orbit', 'blade', 'swarm', 'flamer', 'hammer', 'scythe', 'plasma', 'mortar'], keywords: ['环绕光刃', '追踪蜂群', 'Orbit', 'Blade', 'Swarm', 'Plasma'] },
+    { id: 'frost', label: '❄ 极寒碎冰', labelEn: '❄ Cryo Shatter', tip: '极寒冻光束 + 极寒冰核', tipEn: 'Cryo Beam + Frost Core', shortTip: '冻束+冰核', target: '极寒碎冰', targetEn: 'Cryo Shatter', feelTagZh: '❄ 控场冰爆 · 冻束+冰核稳健推进', feelTagEn: '❄ Cryo Control · Crisp shatter waves', firstSpikeZh: '控场冰爆 · 减速冻结稳健破阵', firstSpikeEn: 'Cryo Control · Safe shatter freeze', weaponTokens: ['cryo', 'frost', 'ice', 'prism', 'nova', 'freeze', 'glacial'], keywords: ['极寒冻光束', '极寒冰核', 'Cryo', 'Frost', 'Ice'] },
   ];
+  function _matchKw(txt, kws) {
+    if (!txt || !kws) return null;
+    const low = txt.toLowerCase();
+    return kws.find((kw) => txt.includes(kw) || low.includes(kw.toLowerCase())) || null;
+  }
+  function _resolveStarterArchetype(st) {
+    try {
+      const s = st || (typeof state !== 'undefined' && state) || window.state;
+      const ws = s && s.player && s.player.weapons;
+      const ids = Array.isArray(ws) ? ws.map((w) => String((w && w.id) || '')).filter(Boolean) : (ws && typeof ws === 'object' ? Object.keys(ws) : []);
+      for (let i = 0; i < ids.length; i++) {
+        const low = ids[i].toLowerCase();
+        const found = PRESETS.find((pr) => pr.weaponTokens.some((tk) => low.includes(tk)));
+        if (found) return found.id;
+      }
+    } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_starter_builds", _); }
+    return (activePreset && activePreset.id) || 'rail';
+  }
 
   let activePreset = null;
 
@@ -115,7 +156,7 @@
         margin-bottom: 2px;
       }
       #svStarterStrip::-webkit-scrollbar { display: none; }
-      .sv-starter-pill { min-height: 38px; padding: 5px 10px; }
+      .sv-starter-pill { min-height: 44px; padding: 5px 10px; }
       #svStarterScrollArrow { display: none !important; }
     }
     #svStarterHint {
@@ -135,8 +176,8 @@
       display: none;
       align-items: center;
       justify-content: center;
-      min-width: 28px;
-      min-height: 36px;
+      min-width: 44px;
+      min-height: 44px;
       border-radius: 999px;
       border: 1px solid rgba(125, 211, 252, 0.45);
       background: rgba(15, 23, 48, 0.9);
@@ -166,7 +207,7 @@
         padding-bottom: 2px;
       }
       #svStarterStrip::-webkit-scrollbar { display: none; }
-      .sv-starter-pill { min-height: 36px; padding: 5px 10px; font-size: 11.5px; }
+      .sv-starter-pill { min-height: 44px; padding: 5px 10px; font-size: 11.5px; }
     }
 
     @media (max-width: 900px), (max-height: 500px) {
@@ -186,7 +227,7 @@
     if (!startOverlay) return null;
     const direct = _sbGetEl('btnRerollWeapons');
     if (direct) return direct;
-    const btns = startOverlay.querySelectorAll('button');
+    const btns = _sbQa(startOverlay, 'button');
     for (let i = 0; i < btns.length; i++) {
       const t = (btns[i].textContent || '').trim();
       if (t.includes('换一批') || /reroll|refresh/i.test(t)) return btns[i];
@@ -200,11 +241,9 @@
     const matchedNames = [];
     cards.forEach((c) => {
       c.classList.remove('sv-starter-match');
-      const oldEvoTag = c.querySelector('.sv-starter-evo-target'); if (oldEvoTag) oldEvoTag.remove();
-      const txt = c.innerText || c.textContent || '';
-      const txtLow = txt.toLowerCase();
+      const oldEvoTag = _sbQ(c, '.sv-starter-evo-target', true); if (oldEvoTag) oldEvoTag.remove();
       const en = _sbIsEn();
-      const hit = preset.keywords.find((kw) => txt.includes(kw) || txtLow.includes(kw.toLowerCase()));
+      const hit = _matchKw(c.innerText || c.textContent || '', preset.keywords);
       if (hit) {
         c.classList.add('sv-starter-match');
         if (preset && preset.target) {
@@ -212,7 +251,7 @@
           evoTag.className = 'sv-starter-evo-target';
           evoTag.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(250,204,21,0.18);border:1px solid rgba(250,204,21,0.55);color:#fef08a;font:700 10px/1.25 system-ui,sans-serif;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
           evoTag.textContent = '→ ' + (en ? (preset.targetEn || preset.target) : preset.target);
-          const hd = c.querySelector('.card-title, h4, b, strong') || c.firstElementChild;
+          const hd = _sbQ(c, '.card-title, h4, b, strong', false) || c.firstElementChild;
           if (hd) hd.appendChild(evoTag);
         }
         if (!matchedNames.includes(hit)) matchedNames.push(hit);
@@ -227,7 +266,7 @@
       if (shouldClickMatch && typeof firstMatch.click === 'function') {
         firstMatch.click();
         if (window.innerWidth <= 900 && typeof firstMatch.scrollIntoView === 'function') {
-          try { firstMatch.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+          try { firstMatch.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_starter_builds", _); }
         }
       }
       if (hintEl) {
@@ -284,19 +323,16 @@
       btn.setAttribute('aria-pressed', 'false');
       btn.addEventListener('click', function () {
         activePreset = preset;
-        strip.querySelectorAll('.sv-starter-pill').forEach((el) => { el.classList.remove('active'); el.setAttribute('aria-pressed', 'false'); });
+      if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playStarterArchetypeSelectCue === 'function') { window.__svAudioFeedback.playStarterArchetypeSelectCue(preset.id); }
+        _sbQa(strip, '.sv-starter-pill').forEach((el) => { el.classList.remove('active'); el.setAttribute('aria-pressed', 'false'); });
         btn.classList.add('active');
         btn.setAttribute('aria-pressed', 'true');
         const stOv = _sbGetEl('startOverlay'); if (stOv) stOv.setAttribute('data-selected-starter', preset.id);
-        applyPreset(preset, grid, hintEl, true);
-        const tagMap = {
-          railstorm: '⚡ 连锁清屏 · 脉冲+电弧高覆盖推图',
-          bladehive: '🔥 贴脸旋风 · 光刃+蜂群高频割草',
-          frostshatter: '❄ 控场冰爆 · 冻束+冰核稳健推进',
-        };
-        if (hintEl && tagMap[preset.id]) {
-          hintEl.setAttribute('data-starter-tagline', tagMap[preset.id]);
-          hintEl.textContent = tagMap[preset.id];
+        const matched = applyPreset(preset, grid, hintEl, true);
+        const feelTag = _sbIsEn() ? preset.feelTagEn : preset.feelTagZh;
+        if (hintEl && feelTag) {
+          hintEl.setAttribute('data-starter-tagline', feelTag);
+          if (!matched) hintEl.textContent = feelTag + ' · ' + hintEl.textContent;
         }
       });
       strip.appendChild(btn);
@@ -305,7 +341,7 @@
     // M358-C2: 10-Min Turbo Mode quick toggle pill inside starter strip
     const TURBO_KEY = 'sv_turbo_mode_v1';
     let turboEnabled = false;
-    try { turboEnabled = localStorage.getItem(TURBO_KEY) === '1'; } catch (_) {}
+    try { turboEnabled = localStorage.getItem(TURBO_KEY) === '1'; } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_starter_builds", _); }
     const turboBtn = document.createElement('button');
     turboBtn.type = 'button';
     turboBtn.id = 'svTurboModeBtn';
@@ -322,11 +358,11 @@
           st.settings = st.settings || {};
           st.settings.turbo10m = turboEnabled;
         }
-      } catch (_) {}
+      } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_starter_builds", _); }
     }
     turboBtn.addEventListener('click', function () {
       turboEnabled = !turboEnabled;
-      try { localStorage.setItem(TURBO_KEY, turboEnabled ? '1' : '0'); } catch (_) {}
+      try { localStorage.setItem(TURBO_KEY, turboEnabled ? '1' : '0'); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_starter_builds", _); }
       syncTurboUi();
     });
     syncTurboUi();
@@ -342,11 +378,11 @@
           st._svTurboScaledGoal = true;
           st.stageGoal = Math.max(40, Math.round(st.stageGoal * 0.58));
         }
-      } catch (_) {}
+      } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_starter_builds", _); }
     };
     window.__svTurboApi = {
       isTurboMode: function () { return turboEnabled; },
-      setTurboMode: function (v) { turboEnabled = Boolean(v); try { localStorage.setItem(TURBO_KEY, turboEnabled ? '1' : '0'); } catch (_) {} syncTurboUi(); }
+      setTurboMode: function (v) { turboEnabled = Boolean(v); try { localStorage.setItem(TURBO_KEY, turboEnabled ? '1' : '0'); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_starter_builds", _); } syncTurboUi(); }
     };
     strip.appendChild(hintEl);
     const wrap = document.createElement('div');
@@ -365,9 +401,9 @@
     function syncPillTextWidth() {
       const compact = window.innerWidth <= 520 || (window.innerWidth <= 920 && window.innerHeight <= 480);
       const enP = _sbIsEn();
-      strip.querySelectorAll('.sv-starter-pill').forEach((pill) => {
+      _sbQa(strip, '.sv-starter-pill').forEach((pill) => {
         const pr = PRESETS.find((x) => x.id === pill.dataset.presetId);
-        const span = pill.querySelector('.sv-pill-txt');
+        const span = _sbQ(pill, '.sv-pill-txt', false);
         if (pr && span) {
           const lbl = enP ? (pr.labelEn || pr.label) : pr.label;
           const tip = enP ? (pr.tipEn || pr.tip) : pr.tip;
@@ -409,28 +445,18 @@
         const prefSrc = (sessionStorage.getItem('sv_replay_weapon_pref_src') || '').trim();
         if (!pref || pref === '初始主武') return false;
         const route = _getReplayPrefRoute(pref);
-        const cards = Array.from(grid.children);
-        const prefLow = pref.toLowerCase();
-        const match = cards.find((c) => {
-          const txt = (c.innerText || c.textContent || '');
-          const low = txt.toLowerCase();
-          if (txt.includes(pref) || low.includes(prefLow)) return true;
-          return Boolean(route && route.keys.some((kw) => txt.includes(kw) || low.includes(kw.toLowerCase())));
-        });
+        const prefKws = route ? [pref].concat(route.keys) : [pref];
+        const findCard = (list) => list.find((c) => Boolean(_matchKw(c.innerText || c.textContent || '', prefKws)));
+        const match = findCard(Array.from(grid.children));
         if (match) {
           if (typeof match.click === 'function') match.click();
           const postCards = Array.from(grid.children);
-          const finalMatch = match.isConnected ? match : postCards.find((c) => {
-            const txt = (c.innerText || c.textContent || '');
-            const low = txt.toLowerCase();
-            if (txt.includes(pref) || low.includes(prefLow)) return true;
-            return Boolean(route && route.keys.some((kw) => txt.includes(kw) || low.includes(kw.toLowerCase())));
-          });
+          const finalMatch = match.isConnected ? match : findCard(postCards);
           postCards.forEach((c) => { c.classList.remove('sv-starter-match'); c.removeAttribute('data-sv-replay-pref-hit'); });
           if (finalMatch) {
             finalMatch.classList.add('sv-starter-match');
             finalMatch.setAttribute('data-sv-replay-pref-hit', '1');
-            try { if (typeof finalMatch.scrollIntoView === 'function') finalMatch.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (_) {}
+            try { if (typeof finalMatch.scrollIntoView === 'function') finalMatch.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_starter_builds", _); }
           }
           if (hintEl) {
             hintEl.style.color = '#6ef3c5';
@@ -447,7 +473,7 @@
           return true;
         }
       } catch (e) {
-        try { window.__svLastModuleError = 'sv_starter_builds:applyReplayPref:' + (e && e.message ? e.message : String(e)); } catch (_) {}
+        try { window.__svLastModuleError = 'sv_starter_builds:applyReplayPref:' + (e && e.message ? e.message : String(e)); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_starter_builds", _); }
       }
       return false;
     }
@@ -461,16 +487,14 @@
         const allTxt = cards.map((c) => c.innerText || c.textContent || '').join('\n');
         let poolHits = 0;
         const enM = _sbIsEn();
-        const selLow = selTxt.toLowerCase();
-        const allLow = allTxt.toLowerCase();
-        strip.querySelectorAll('.sv-starter-pill').forEach((pill) => {
+        _sbQa(strip, '.sv-starter-pill').forEach((pill) => {
           const pr = PRESETS.find((x) => x.id === pill.dataset.presetId);
-          const hit = Boolean(pr && selTxt && pr.keywords.some((kw) => selTxt.includes(kw) || selLow.includes(kw.toLowerCase())));
-          const inPool = Boolean(pr && allTxt && pr.keywords.some((kw) => allTxt.includes(kw) || allLow.includes(kw.toLowerCase())));
+          const hit = Boolean(pr && _matchKw(selTxt, pr.keywords));
+          const inPool = Boolean(pr && _matchKw(allTxt, pr.keywords));
           if (inPool) poolHits++;
           pill.classList.toggle('matched', hit);
           pill.classList.toggle('in-pool', inPool);
-          let dot = pill.querySelector('.sv-pill-dot');
+          let dot = _sbQ(pill, '.sv-pill-dot', true);
           if (inPool && !dot) {
             dot = document.createElement('span');
             dot.className = 'sv-pill-dot';
@@ -478,7 +502,7 @@
           } else if (!inPool && dot) {
             dot.remove();
           }
-          let alignedTag = pill.querySelector('.sv-starter-core-aligned');
+          let alignedTag = _sbQ(pill, '.sv-starter-core-aligned', true);
           if (hit && inPool) {
             if (!alignedTag) {
               alignedTag = document.createElement('span');
@@ -491,7 +515,7 @@
             alignedTag.remove();
           }
         });
-        const lbl = strip.querySelector('#svStarterLabel');
+        const lbl = _sbQ(strip, '#svStarterLabel', false);
         let isVetStarter = false;
         const rm = _readMetaSafeSb(); isVetStarter = Boolean((Array.isArray(rm.vaultGears) && rm.vaultGears.length > 0) || (Number(rm.runs) || 0) >= 3);
         if (lbl) {
@@ -501,7 +525,7 @@
             lbl.textContent = poolHits >= 3 ? `热门融合流派(${poolHits}/${PRESETS.length}·👑全流派天胡)：` : (poolHits >= 2 ? `热门融合流派(${poolHits}/${PRESETS.length}·${isVetStarter ? '⚔老兵双线开荒' : '✨新手直抄'})：` : (poolHits > 0 ? `热门融合流派(${poolHits}/${PRESETS.length}${!isVetStarter ? '·✨新手直抄' : ''})：` : '热门融合流派：'));
           }
         }
-      } catch (_) {}
+      } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_starter_builds", _); }
     }
     grid.addEventListener('click', function () { setTimeout(syncMatchedPresetPills, 20); });
     applyReplayPref();
@@ -517,7 +541,7 @@
         if (activePreset) applyPreset(activePreset, grid, hintEl, false);
         else if (hintEl && _sbIsEn() && /[\u4e00-\u9fff]/.test(hintEl.textContent || '')) hintEl.textContent = '';
         if (window.__svStarterBuilds && window.__svStarterBuilds.renderCareerMilestoneBar) window.__svStarterBuilds.renderCareerMilestoneBar();
-      } catch (_) {}
+      } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_starter_builds", _); }
     };
     if (typeof window.__svObserveDom === 'function') {
       window.__svObserveDom(grid, { childList: true }, function () {
@@ -533,7 +557,7 @@
     mountStrip();
   }
 
-  window.__svStarterBuilds = { applyReplayPref: function () { return _applyReplayPrefRef ? _applyReplayPrefRef() : false; }, getReplayPrefRoute: function (pref) { return _getReplayPrefRouteRef ? _getReplayPrefRouteRef(pref) : null; }, replayPrefFusionRouteReady: true, starterPillAriaReady: true, starterSelectedAttrReady: true, starterPresetCountAttrReady: true, starterMatchedWeaponsAttrReady: true, turboModeToggleReady: true, isTurboMode: function () { return Boolean(window.__svTurboApi && window.__svTurboApi.isTurboMode()); }, setTurboMode: function (v) { if (window.__svTurboApi) window.__svTurboApi.setTurboMode(v); },
+  window.__svStarterBuilds = { getActiveStarterArchetype: _resolveStarterArchetype, getArchetypeFeelSignature: function (id, en) { const pr = PRESETS.find((x) => x.id === id) || PRESETS[0]; const useEn = (typeof en === 'boolean') ? en : _sbIsEn(); return { id: pr.id, feelTag: useEn ? pr.feelTagEn : pr.feelTagZh, firstSpike: useEn ? pr.firstSpikeEn : pr.firstSpikeZh }; }, getPresetMeta: function (id) { return PRESETS.find((p) => p.id === id) || PRESETS[0]; }, applyReplayPref: function () { return _applyReplayPrefRef ? _applyReplayPrefRef() : false; }, getReplayPrefRoute: function (pref) { return _getReplayPrefRouteRef ? _getReplayPrefRouteRef(pref) : null; }, replayPrefFusionRouteReady: true, starterPillAriaReady: true, starterSelectedAttrReady: true, starterPresetCountAttrReady: true, starterMatchedWeaponsAttrReady: true, turboModeToggleReady: true, isTurboMode: function () { return Boolean(window.__svTurboApi && window.__svTurboApi.isTurboMode()); }, setTurboMode: function (v) { if (window.__svTurboApi) window.__svTurboApi.setTurboMode(v); },
     portraitSwipeReady: true, landscapeTouchReady: true, replayPrefSyncReady: true, prefSourceLabelReady: true, matchedPillHighlightReady: true, portraitFadeMaskReady: true, scrollArrowHintReady: true, starterFusionTargetReady: true, starterMatchBadgeReady: true, starterPoolHitCountReady: true, starterMatchScrollCueReady: true, starterPickCenterCueReady: true, starterPresetMatchNameCueReady: true, mobileCompactPillReady: true, landscapeCompactPillReady: true, starterCoreAlignedBadgeReady: true, starterMultiPresetPoolTagReady: true, starterAllPresetJackpotTagReady: true, starterVeteranDualPresetTagReady: true, starterStripOverflowGuardReady: true, starterNewbieCopyPresetTagReady: true, starterTargetEvoNameReady: true, starterStripPortraitNoClipReady: true, ready: true, startPanelNoTopClipReady: true, starterTaglineReady: true,
     recommendedArchetypeHighlightReady: true,
     rt273StartOverlayAndM547Ready: true,
@@ -565,7 +589,7 @@
     applyRecommendedArchetypeHighlight: function () {
       try {
         const rawRec = (localStorage.getItem('sv_recommended_next_archetype') || '').trim();
-        const cards = document.querySelectorAll('.sv-starter-pill,[data-preset-id],[data-starter-id],[data-preset],[data-weapon],[data-archetype],.starter-card,.preset-pill');
+        const cards = _sbQa(document, '.sv-starter-pill,[data-preset-id],[data-starter-id],[data-preset],[data-weapon],[data-archetype],.starter-card,.preset-pill');
         cards.forEach((el) => {
           if (el.dataset && el.dataset.svRecommended === '1') {
             el.style.outline = '';

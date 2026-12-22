@@ -48,6 +48,10 @@
   let grazeChainCount = 0;
   const EMPTY_ARR = [];
   let bestGrazeChain = 0;
+  let perfectDashGrazeCount = 0;
+  let bestPerfectDashGrazeChain = 0;
+  let dashCounterCount = 0;
+  let lastDashCounterTs = 0;
   let lastGrazeChainTs = 0;
   let lastGrazeHp = -1;
   let endFadeUntil = 0;
@@ -60,7 +64,7 @@
   function getGameState() {
     try {
       if (typeof state !== 'undefined' && state) return state;
-    } catch (_) {}
+    } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_graze_overdrive", _); }
     return window.state || null;
   }
 
@@ -73,7 +77,7 @@
       if (typeof window.gainXp === 'function') {
         window.gainXp(amt);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_graze_overdrive", _); }
   }
 
   _svCss(`
@@ -93,7 +97,7 @@
       color: #cffafe;
       font: 700 11px/1 system-ui, -apple-system, sans-serif;
       pointer-events: none;
-      backdrop-filter: blur(4px);
+      
       white-space: nowrap;
       max-width: calc(100vw - 24px);
       box-sizing: border-box;
@@ -207,7 +211,7 @@
   pill.id = 'svGrazePill';
   const _isEnInit = Boolean((window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en') || window.__svLang === 'en' || (document.documentElement && document.documentElement.lang === 'en'));
   pill.innerHTML = '<span id="svGrazeTxt">' + (_isEnInit ? '⚡ Graze 0%' : '⚡ 擦弹 0%') + '</span><span id="svGrazeBar"><span id="svGrazeFill"></span></span>';
-  document.body.appendChild(pill);
+  if (typeof window.__svMountHudPill === 'function') window.__svMountHudPill(pill); else document.body.appendChild(pill);
 
   function updateHud(active) {
     const inEndFade = active && overdriveLeft <= 0 && charge <= 0 && Date.now() < endFadeUntil;
@@ -322,7 +326,7 @@
       if (typeof window.recalcPlayerStats === 'function') {
         window.recalcPlayerStats();
       }
-    } catch (_) {}
+    } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_graze_overdrive", _); }
   }
   function applyOverdriveBonus(p, st) {
     if (!p || savedPickupBonus > 0 || savedDmgBonus > 0 || savedCritBonus > 0) return;
@@ -428,11 +432,55 @@
           grazeChainCount = (gNow - lastGrazeChainTs <= 2800) ? (grazeChainCount + 1) : 1;
           if (grazeChainCount > bestGrazeChain) bestGrazeChain = grazeChainCount;
           if (grazeChainCount >= 10 && grazeChainCount % 10 === 0 && window.__svAudioFeedback && typeof window.__svAudioFeedback.triggerGraze10ArcAudio === 'function') {
-            try { window.__svAudioFeedback.triggerGraze10ArcAudio(grazeChainCount); } catch (_) {}
+            try { window.__svAudioFeedback.triggerGraze10ArcAudio(grazeChainCount); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_graze_overdrive", _); }
+          }
+          // R459 BP-R459-BLUE-1: Real manual dash-graze triggers zero-DOM afterimage burst + ascending harmonic cue
+          if ((p.dashTimer > 0 || p.dashInvuln > 0) && _isManualPlay(st)) {
+            perfectDashGrazeCount += 1;
+            if (grazeChainCount > bestPerfectDashGrazeChain) bestPerfectDashGrazeChain = grazeChainCount;
+            st._perfectDashGrazeCount = Math.max(Number(st._perfectDashGrazeCount || 0) + 1, perfectDashGrazeCount);
+            st._bestPerfectDashGrazeChain = Math.max(Number(st._bestPerfectDashGrazeChain || 0), bestPerfectDashGrazeChain);
+            if (window.__svCombatVfx && typeof window.__svCombatVfx.triggerPerfectDashGrazeBurst === 'function') {
+              try { window.__svCombatVfx.triggerPerfectDashGrazeBurst(p.x, p.y, grazeChainCount); } catch (e) {
+                try { window.__svLastModuleError = 'sv_graze_overdrive:perfectDashGraze:vfx:' + (e && e.message ? e.message : String(e)); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_graze_overdrive", _); }
+              }
+            }
+            if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playPerfectDashGrazeCue === 'function') {
+              try { window.__svAudioFeedback.playPerfectDashGrazeCue(grazeChainCount); } catch (e) {
+                try { window.__svLastModuleError = 'sv_graze_overdrive:perfectDashGraze:sfx:' + (e && e.message ? e.message : String(e)); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_graze_overdrive", _); }
+              }
+            }
+            // R505 BP-R505-BLUE-2: Mid-run manual dash-through-bullet Boss counter zero-DOM highlight (1.4s cooldown, eco-gated inside triggerClimaxBeat)
+            const hasBoss = Array.isArray(st.enemies) && st.enemies.some(en => en && en.isBoss && en.hp > 0);
+            if ((hasBoss || grazeChainCount >= 3) && (gNow - lastDashCounterTs >= 1400)) {
+              lastDashCounterTs = gNow;
+              dashCounterCount += 1;
+              st._dashCounterCount = Math.max(Number(st._dashCounterCount || 0) + 1, dashCounterCount);
+              if (window.__svCombatVfx && typeof window.__svCombatVfx.triggerClimaxBeat === 'function') {
+                try { window.__svCombatVfx.triggerClimaxBeat('dash_counter', st, gNow); } catch (e) {
+                  try { window.__svLastModuleError = 'sv_graze_overdrive:dashCounter:' + (e && e.message ? e.message : String(e)); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_graze_overdrive", _); }
+                }
+              }
+            }
           }
           lastGrazeChainTs = gNow;
           if (grazeChainCount >= 3 && grazeChainCount % 3 === 0 && !st.ecoMode && (gNow - grazeSidePulseStart >= 450)) {
             grazeSidePulseStart = gNow;
+          }
+          // R512 [蓝队·增值] BP-R512-BLUE-1: Manual multi-graze streak 3x/4x pitch chime & 5x zero-DOM climax beat
+          if (_isManualPlay(st) && !st.ecoMode && grazeChainCount >= 3) {
+            if (grazeChainCount % 5 === 0 && (gNow - lastDashCounterTs >= 1200)) {
+              lastDashCounterTs = gNow;
+              if (window.__svCombatVfx && typeof window.__svCombatVfx.triggerClimaxBeat === 'function') {
+                try { window.__svCombatVfx.triggerClimaxBeat('graze_streak_5', st, gNow); } catch (e) {
+                  try { window.__svLastModuleError = 'sv_graze_overdrive:grazeStreak5:' + (e && e.message ? e.message : String(e)); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_graze_overdrive", _); }
+                }
+              }
+            } else if (grazeChainCount === 3 || grazeChainCount === 4) {
+              if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playGrazeStreakChime === 'function') {
+                try { window.__svAudioFeedback.playGrazeStreakChime(grazeChainCount); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_graze_overdrive", _); }
+              }
+            }
           }
           grantGrazeXp(3);
           if (overdriveLeft <= 0) {
@@ -442,18 +490,14 @@
               overdriveLeft = OVERDRIVE_SEC;
               if (!st.ecoMode && typeof document !== 'undefined') {
                 pill.classList.remove('burst-flash');
-                void pill.offsetWidth;
-                pill.classList.add('burst-flash');
+                requestAnimationFrame(function () { pill.classList.add('burst-flash'); });
                 setTimeout(function () { pill.classList.remove('burst-flash'); }, 400);
               }
               totalActivations++;
       if (totalActivations === 1 && window.__svGraze && window.__svGraze.triggerFirstGrazeOdTip) { window.__svGraze.triggerFirstGrazeOdTip(); }
-              // R431 BP-R431-2 [红队·减法]: Consolidated 4 overlapping Overdrive audio cues into single crisp 3-note electric-arc cue + O(1) swap-pop bullet clear
+              // R431 + R496 [蓝队·1.2s情绪峰值 + 同步减法]: Unified zero-DOM Graze Overdrive climax beat (52ms manual hitstop + Canvas shockwave + ascending arc cue, eco-gated)
               pulseFx = 1.0;
-              try { if (window.__svCombatVfx && typeof window.__svCombatVfx.spawnFlipbook === 'function') window.__svCombatVfx.spawnFlipbook('grazeArc'); } catch (_) {}
-              if (!st.ecoMode && window.__svCombatFeel && typeof window.__svCombatFeel.triggerClimaxRitual === 'function') { try { window.__svCombatFeel.triggerClimaxRitual('graze_overdrive'); } catch (_) {} }
-              if (window.__svCombatFeel && typeof window.__svCombatFeel.triggerGrazeOverdrivePulse === 'function') { try { window.__svCombatFeel.triggerGrazeOverdrivePulse(680); } catch (_) {} }
-              if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playGrazeOverdriveArcCue === 'function') { try { window.__svAudioFeedback.playGrazeOverdriveArcCue(); } catch (_) {} }
+              try { if (window.__svCombatVfx && typeof window.__svCombatVfx.triggerClimaxBeat === 'function') window.__svCombatVfx.triggerClimaxBeat('graze_overdrive'); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_graze_overdrive", _); }
               applyOverdriveBonus(p, st);
               // M723 + R431: Manual Graze Overdrive clears nearby enemy bullets within 150px using O(1) swap-pop (zero splice shift)
               if (_isManualPlay(st)) {
@@ -486,7 +530,7 @@
         if (canvas && (hasFlip || hasStatic)) {
           const ctx = canvas.getContext('2d');
           if (ctx && !st.ecoMode) {
-            const dpr = window.devicePixelRatio || 1;
+            const dpr = (window.__svGetDpr ? window.__svGetDpr() : 1);
             const vw = canvas.width / dpr;
             const vh = canvas.height / dpr;
             const clarityOn = Boolean(st.settings && st.settings.tacticalClarity);
@@ -520,7 +564,7 @@
           const c3 = _goGetCanvas();
           const x3 = c3 ? c3.getContext('2d') : null;
           if (x3) {
-            const dpr3 = window.devicePixelRatio || 1;
+            const dpr3 = (window.__svGetDpr ? window.__svGetDpr() : 1);
             const vw3 = c3.width / dpr3;
             const vh3 = c3.height / dpr3;
             const fade = Math.sin((1 - spElapsed / 250) * Math.PI * 0.5);
@@ -552,7 +596,7 @@
           window.__svLastModuleError = _k;
           window.__svLoopErrors = (Number(window.__svLoopErrors) || 0) + 1;
         }
-      } catch (_) {}
+      } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_graze_overdrive", _); }
     }
 
     requestAnimationFrame(tick);
@@ -637,7 +681,7 @@
               var pillEl = _goGetEl('svGrazePill');
               if (pillEl) {
                 pillEl.style.boxShadow = '0 0 18px rgba(56,189,248,0.92)';
-                setTimeout(function () { try { if (pillEl) pillEl.style.boxShadow = ''; } catch (_) {} }, 900);
+                setTimeout(function () { try { if (pillEl) pillEl.style.boxShadow = ''; } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_graze_overdrive", _); } }, 900);
               }
               return true;
             }
@@ -662,7 +706,7 @@
             safeTop = Math.max(safeTop, Math.min(window.innerHeight - 130, 192));
           }
         } catch (err) {
-          try { window.__svLastModuleError = 'sv_graze_overdrive:' + (err && err.message ? err.message : String(err)); } catch (_) {}
+          try { window.__svLastModuleError = 'sv_graze_overdrive:' + (err && err.message ? err.message : String(err)); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_graze_overdrive", _); }
         }
         tip.style.setProperty('height', 'auto', 'important');
         if (window.innerHeight <= 440) {
@@ -683,7 +727,7 @@
           tip.setAttribute('data-toast-slot', 'top-capsule');
           var _uToast = _goGetEl('svOnbUnifiedToast');
           if (_uToast && _uToast !== tip) { _uToast.style.opacity = '0'; _uToast.style.display = 'none'; }
-        } catch (_) {}
+        } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_graze_overdrive", _); }
         tip.style.display = 'block';
         tip.style.opacity = '1';
         window.__svFirstGrazeOdTipTimer = setTimeout(function () {
@@ -691,10 +735,10 @@
             if (tip) {
               tip.style.opacity = '0';
               window.__svFirstGrazeOdTipHideTimer = setTimeout(function () {
-                try { if (tip && Date.now() >= Number((tip.dataset && tip.dataset.grazeActiveUntil) || 0)) tip.style.display = 'none'; } catch (_) {}
+                try { if (tip && Date.now() >= Number((tip.dataset && tip.dataset.grazeActiveUntil) || 0)) tip.style.display = 'none'; } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_graze_overdrive", _); }
               }, 240);
             }
-          } catch (_) {}
+          } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_graze_overdrive", _); }
         }, 1450);
         return true;
       } catch (_) { return false; }
@@ -734,6 +778,9 @@
         totalGrazes,
         totalActivations,
         bestGrazeChain,
+        perfectDashGrazeCount: Math.max(perfectDashGrazeCount, Number((st && st._perfectDashGrazeCount) || 0)),
+        bestPerfectDashGrazeChain: Math.max(bestPerfectDashGrazeChain, Number((st && st._bestPerfectDashGrazeChain) || 0)),
+        dashCounterCount: Math.max(dashCounterCount, Number((st && st._dashCounterCount) || 0)),
         bonusGold: Number((st && st._grazeOdBonusGold) || 0),
       };
     },

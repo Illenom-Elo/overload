@@ -84,14 +84,14 @@
           };
         }
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return { step: 0, dismissed: true, seen: {} };
   }
 
   function saveState(st) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function isEnglish() {
@@ -114,7 +114,7 @@
         var rawSave = localStorage.getItem('overload_dd_rpg_save_v1');
         if (rawSave && rawSave.indexOf('"lang":"en"') !== -1) return true;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -246,7 +246,7 @@
           : (en ? 'Got it ✓' : '我懂了 ✓');
         reopen.textContent = en ? '💡 Tips' : '💡 引导';
 
-        var _dotSig = String(state.step) + '|' + String(STEPS.length);
+        var _dotSig = String(state.step) + '|' + String(STEPS.length) + '|' + (en ? 'en' : 'zh');
         if (elDots.getAttribute('data-coach-sig') !== _dotSig) {
           elDots.setAttribute('data-coach-sig', _dotSig);
           elDots.innerHTML = '';
@@ -255,8 +255,10 @@
             var d = document.createElement('button');
             d.type = 'button';
             d.className = 'dd-coach-dot' + (idx === state.step ? ' active' : '');
-            d.setAttribute('aria-label', 'Step ' + (idx + 1));
+            d.setAttribute('aria-label', en ? ('Step ' + (idx + 1)) : ('第 ' + (idx + 1) + ' 步'));
+            if (idx === state.step) d.setAttribute('aria-current', 'step');
             d.onclick = function () {
+              try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.58 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
               state.step = idx;
               saveState(state);
               render();
@@ -276,6 +278,7 @@
       }
 
       elSkip.onclick = function () {
+        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.88, gainScale: 0.62 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         state.dismissed = true;
         saveState(state);
         render();
@@ -283,6 +286,7 @@
 
       elPrev.onclick = function () {
         if (state.step > 0) {
+          try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.92, gainScale: 0.62 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           state.step -= 1;
           saveState(state);
           render();
@@ -291,9 +295,11 @@
 
       elNext.onclick = function () {
         if (state.step < STEPS.length - 1) {
+          try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.66 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           state.seen[STEPS[state.step].id] = true;
           state.step += 1;
         } else {
+          try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('virtue_chime', { gainScale: 0.72 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           state.seen[STEPS[state.step].id] = true;
           state.dismissed = true;
         }
@@ -302,6 +308,7 @@
       };
 
       reopen.onclick = function () {
+        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.66 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         var sm = document.getElementById('settingsModal'); if (sm) sm.classList.add('hidden');
         state.dismissed = false;
         saveState(state);
@@ -334,7 +341,7 @@
               '📜 Weekly Abyssal Bounty: complete the active contract to earn bonus Forge Ore & Gold!'
             );
           }
-        } catch (_) {}
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       }, true);
 
       var lastLang = isEnglish();
@@ -372,7 +379,7 @@
             saveState(state);
             render();
           }
-        } catch (_) {} finally { _coachTickBusy = false; }
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } finally { _coachTickBusy = false; }
       }, 900);
 
       var _sessionTipsSeen = Object.create(null);
@@ -395,8 +402,8 @@
       window.addEventListener('pagehide', _cleanupCoach);
 
       render();
-    if ((window.DDEvents || window.DDEventBus) && typeof (window.DDEvents || window.DDEventBus).on === 'function') { (window.DDEvents || window.DDEventBus).on('sanctuary:lang_change', function () { try { render(); } catch (_) {} }); }
-    } catch (_) {}
+    if ((window.DDEvents || window.DDEventBus) && typeof (window.DDEvents || window.DDEventBus).on === 'function') { (window.DDEvents || window.DDEventBus).on('sanctuary:lang_change', function () { try { render(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }); }
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   var CONTEXTUAL_PRO_TIPS = Object.freeze({
@@ -404,7 +411,7 @@
       id: 'first_veteran',
       titleZh: '老兵难度进阶提示',
       titleEn: 'Veteran Tier Tip',
-      bodyZh: '老兵起敌人抗性与压力伤害显著提升，出征前建议强化主力武器至 +2 并带齐区域解控补给。',
+      bodyZh: '老兵难度起敌人抗性与压力伤害提升，出征前建议强化主力武器至 +2 并带齐区域解控补给。',
       bodyEn: 'Veteran enemies hit harder on stress & resists — enhance key weapons to +2 and pack regional cures.'
     },
     first_champion: {

@@ -6,6 +6,16 @@
  * - Strictly read-only on vaultGears (NEVER auto-equips or overwrites equipped/vault gear)
  */
 (function () {
+  let _gxErrCount = 0;
+  function _reportGearErr(tag, err) {
+    try {
+      _gxErrCount++;
+      window.__svModuleErrCounts = window.__svModuleErrCounts || {};
+      window.__svModuleErrCounts.sv_gear_ux = _gxErrCount;
+      if (_gxErrCount <= 3) window.__svLastModuleError = 'sv_gear_ux:' + tag + ':' + String((err && err.message) || err || 'err');
+    } catch (e2) { if (typeof console !== 'undefined' && console.debug) console.debug('sv_gear_ux err', e2); }
+  }
+
   function _guIsEn() { return Boolean((window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en') || window.__svLang === 'en'); }
   function _gxVaultBadge(n) { return (_guIsEn() ? '🔒 Vault · ' : '🔒 神装保护 · ') + n; }
   // R452 [红队·减法]: Fold module dynamic <style> tags into shared window.__svInjectCss / #svSharedModuleCss
@@ -17,8 +27,28 @@
   }
   if (typeof window === 'undefined' || window.__SV_GEAR_UX_INIT__) return;
   window.__SV_GEAR_UX_INIT__ = true;
+  _svCss('.sv-gx-vault-badge{padding:4px 10px;border-radius:8px;background:rgba(6,78,59,0.28);border:1px solid rgba(52,211,153,0.42);color:#a7f3d0;font:600 11.5px/1.35 system-ui,sans-serif;max-width:100%;box-sizing:border-box;}');
   // R367 BP-R367-2 [红队·减法]: Connected-node DOM cache for gear/modal enhancers
   const _gxElCache = Object.create(null);
+  // R462 BP-R462-RED-1 [红队·减法]: WeakMap panel/modal selector cache for sv_gear_ux
+  const _gxSubCache = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function _gxQ(root, sel) {
+    if (!root || typeof root.querySelector !== 'function') return null;
+    if (_gxSubCache) {
+      let m = _gxSubCache.get(root);
+      if (m) {
+        const hit = m.get(sel);
+        if (hit && hit.isConnected && root.contains(hit)) return hit;
+      } else {
+        m = new Map();
+        _gxSubCache.set(root, m);
+      }
+      const el = root.querySelector(sel);
+      if (el) m.set(sel, el);
+      return el;
+    }
+    return root.querySelector(sel);
+  }
   function _gxGetEl(id) {
     const c = _gxElCache[id];
     if (c && c.isConnected) return c;
@@ -28,6 +58,8 @@
   }
   // M673 [红队·减法]: Shared read-only meta parser (zero writes, vaultGears strictly read-only)
   function _readMetaSafe() { try { return JSON.parse(localStorage.getItem('survivor_meta_v2') || '{}') || {}; } catch (_) { return {}; } }
+  // R493 [蓝队·减法]: Unified read-only vaultGears counter (zero mutations, replaces 12 inline checks)
+  function _getVaultCount(meta) { const m = meta || _readMetaSafe(); return Array.isArray(m.vaultGears) ? m.vaultGears.length : 0; }
 
   // RT306-S2 + M705 [红队·减法]: Route overlay watch through shared window.__svObserveDom (-1 MO)
   const _overlayWatchers = new Map();
@@ -42,13 +74,13 @@
         const cs = getComputedStyle(el);
         const vis = el.classList.contains('show') || (cs.display !== 'none' && cs.visibility !== 'hidden');
         if (vis && (('ontouchstart' in window) || (navigator.maxTouchPoints > 0))) {
-          try { stripTouchTitles(el); } catch (_) {}
+          try { stripTouchTitles(el); } catch (_) { _reportGearErr('gx1', _); }
         }
         for (let i = 0; i < entry.cbs.length; i++) {
           try {
             const item = entry.cbs[i];
             if (item.always || vis) item.fn(el);
-          } catch (_) {}
+          } catch (_) { _reportGearErr('gx2', _); }
         }
       });
       _overlayWatchers.set(overlayId, entry);
@@ -68,10 +100,10 @@
       '#levelOverlay button{white-space:nowrap!important;flex-shrink:0!important;}' +
       '@media (max-width: 900px), (pointer: coarse){' +
       '#buildOverlay button,#lootModal button,#pauseOverlay button{min-height:44px!important;padding-top:8px!important;padding-bottom:8px!important;touch-action:manipulation;}' +
-      '#levelOverlay button{min-height:40px!important;padding:6px 10px!important;touch-action:manipulation;white-space:nowrap!important;flex-shrink:0!important;}' +
+      '#levelOverlay button{min-height:44px!important;padding:6px 10px!important;touch-action:manipulation;white-space:nowrap!important;flex-shrink:0!important;}' +
       '#buildOverlay .ui-detail-toggle,#buildOverlay #btnBuildTabGear,#buildOverlay #btnBuildTabCodex,#buildOverlay #btnCloseBuild{min-height:44px!important;font-size:12.5px!important;padding:0 12px!important;white-space:nowrap!important;}' +
       '#buildOverlay .card, #lootModal .card{word-break:break-word;overflow-wrap:anywhere;}' +
-      '#autoRulesOverlay button,#autoRulesOverlay .pill-opt,#autoRulesOverlay .ui-detail-toggle,#archiveOverlay .ui-detail-toggle,#marketOverlay .ui-detail-toggle{min-height:40px!important;padding-top:6px!important;padding-bottom:6px!important;touch-action:manipulation;}' +
+      '#autoRulesOverlay button,#autoRulesOverlay .pill-opt,#autoRulesOverlay .ui-detail-toggle,#archiveOverlay .ui-detail-toggle,#marketOverlay .ui-detail-toggle{min-height:44px!important;padding-top:6px!important;padding-bottom:6px!important;touch-action:manipulation;}' +
       '#neonTooltip{display:none!important;opacity:0!important;pointer-events:none!important;}' +
       '}' +
       'body:has(.overlay.show) #neonTooltip{display:none!important;opacity:0!important;pointer-events:none!important;}' +
@@ -101,7 +133,7 @@
     try {
       const ov = _gxGetEl('buildOverlay');
       if (!ov || !ov.classList.contains('show')) return;
-      const title = ov.querySelector('.panel-title, h2, h3');
+      const title = _gxQ(ov, '.panel-title, h2, h3');
       if (!title) return;
       let vaultCount = 0;
       let lockedCount = 0;
@@ -119,7 +151,7 @@
           const wn = JSON.parse(window.name);
           if (wn && wn.io_v3_meta) rawMeta = JSON.parse(wn.io_v3_meta);
         }
-      } catch (_) {}
+      } catch (_) { _reportGearErr('gx3', _); }
       let raw = rawMeta;
 
         if (raw && raw.equipped && typeof raw.equipped === 'object') {
@@ -145,17 +177,17 @@
           highTierCount = raw.vaultGears.filter((g) => g && (Number(g.rarity) >= 4 || Number(g.tier) >= 4 || /mythic|legend|orange|red/i.test(String(g.rarity || g.quality || '')))).length;
           topNames = raw.vaultGears.slice(0, 2).map((g) => (g && (g.name || g.slot)) || '暗金').filter(Boolean);
         }
-      } catch (_) {}
-      let guardPill = ov.querySelector('#svVaultZeroOverwritePill');
+      } catch (_) { _reportGearErr('gx4', _); }
+      let guardPill = _gxQ(ov, '#svVaultZeroOverwritePill');
       if (!guardPill) {
         guardPill = document.createElement('div');
         guardPill.id = 'svVaultZeroOverwritePill';
-        guardPill.style.cssText = 'margin:2px 0 4px;padding:2px 8px;border-radius:7px;background:rgba(16,185,129,0.1);border:1px solid rgba(52,211,153,0.42);color:#a7f3d0;font:600 10.5px/1.3 system-ui,sans-serif;display:inline-flex;align-items:center;gap:4px;max-width:100%;flex-wrap:wrap;';
+        guardPill.style.cssText = 'margin:2px 0 4px;padding:2px 8px;border-radius:7px;background:rgba(16,185,129,0.1);font-size:10.5px;display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;';
         if (title.parentNode) title.parentNode.insertBefore(guardPill, title.nextSibling);
       }
-      guardPill.className = 'sv-vault-zero-pill';
+      guardPill.className = 'sv-gx-vault-badge sv-vault-zero-pill';
       guardPill.textContent = _guIsEn() ? ('🎒 Vault ' + vaultCount + ' / Equipped ' + eqCount) : ('🎒 仓库 ' + vaultCount + ' 件 / 已装 ' + eqCount + ' 件');
-      let b = title.querySelector('.sv-vault-badge');
+      let b = _gxQ(title, '.sv-vault-badge');
       if (!b) {
         b = document.createElement('span');
         b.id = 'svVaultGuardBadge';
@@ -165,13 +197,13 @@
       const resSafeTag = (vaultCount > 0 && lockedCount === vaultCount && eqSetResCount > 0) ? '·🛡套装共鸣护航' : '';
       const fullEqGuardTag = (eqCount >= 6 && lockedCount >= 1) ? '·👑满装护航' : '';
       b.textContent = '✨ 暗金收藏库 (' + vaultCount + '件' + (lockedCount > 0 ? ' · 已锁' + lockedCount : '') + (highTierCount > 0 ? ' · 高阶' + highTierCount : '') + resSafeTag + fullEqGuardTag + ')';
-      let prev = ov.querySelector('#svVaultPreviewLine');
+      let prev = _gxQ(ov, '#svVaultPreviewLine');
       if (vaultCount > 0) {
         if (!prev) {
           prev = document.createElement('div');
           prev.id = 'svVaultPreviewLine';
           prev.style.cssText = 'display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:11px;color:#fde68a;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.28);border-radius:8px;padding:4px 10px;margin:4px 0 6px;';
-          const head = ov.querySelector('.panel-head');
+          const head = _gxQ(ov, '.panel-head');
           if (head && head.parentNode) head.insertAdjacentElement('afterend', prev);
         }
         if (prev) {
@@ -187,16 +219,16 @@
             if (rawMeta && Array.isArray(rawMeta.vaultGears)) {
               rawMeta.vaultGears.filter((g) => g && g.locked).slice(0, 2).forEach((g) => lockedNames.push(g.name || g.slot || '暗金'));
             }
-          } catch (_) {}
+          } catch (_) { _reportGearErr('gx5', _); }
           const showNames = lockedOnly ? lockedNames : topNames;
           const cnt = lockedOnly ? lockedCount : vaultCount;
           const highTierSafe = (highTierCount >= 2 && vaultCount > 0 && lockedCount === vaultCount) ? '·💎多件高阶已锁·🔒已锁高配' : ((highTierCount > 0 && lockedCount > 0) ? '·🔒已锁高配' : '');
           const label = (lockedOnly ? '🔒 仅看已锁' : '📦 暗金库预览') + highTierSafe;
           prev.innerHTML =
             '<span style="line-height:1.5;flex:1 1 220px;">' + label + (upgradeGainCount > 0 ? ' · <em class="sv-vault-upgrade-gain" style="font-style:normal;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.2);border:1px solid rgba(52,211,153,0.62);color:#6ee7b7;">⬆️战力提升×' + upgradeGainCount + '</em>' : '') + '：' + (showNames.length ? showNames.join(' / ') : '无') + (cnt > 2 ? ' 等' + cnt + '件' : '') + (lockedCount === vaultCount && vaultCount > 0 ? ' · <em class="sv-vault-shield-badge" style="font-style:normal;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.55);color:#6ee7b7;">🛡全锁保底</em>' : (highTierCount > lockedCount ? ' · <em class="sv-vault-unlock-warn" style="font-style:normal;padding:1px 6px;border-radius:999px;background:rgba(245,158,11,0.18);border:1px solid rgba(251,191,36,0.55);color:#fde68a;">⚠待锁' + (highTierCount - lockedCount) + '件高阶</em>' : (vaultCount > lockedCount ? ' · <em class="sv-vault-unlocked-cue" style="font-style:normal;color:#94a3b8;">🔓待锁' + (vaultCount - lockedCount) + '件</em>' : ''))) + (eqCount > 0 ? ' · <em style="font-style:normal;color:#c084fc;">穿戴' + eqCount + '件' + (eqSetResCount > 0 ? '/' + eqSetResCount + '套共鸣' : '') + (eqSetOneAway ? '·✨差1件进阶共鸣' : '') + '</em>' : '') + '</span>' +
-            '<button type="button" id="svVaultFilterBtn" data-gear-filter="' + (lockedOnly ? 'locked' : 'all') + '" aria-pressed="' + (lockedOnly ? 'true' : 'false') + '"' + (lockedCount === 0 && !lockedOnly ? ' disabled' : '') + ' style="margin-left:0;min-height:32px;padding:4px 12px;border-radius:999px;border:1px solid rgba(253,230,138,0.45);background:rgba(15,23,48,0.88);color:#fde68a;font-size:11px;font-weight:700;white-space:nowrap;flex-shrink:0;' + (lockedCount === 0 && !lockedOnly ? 'opacity:0.48;cursor:not-allowed;' : 'cursor:pointer;') + '">' +
+            '<button type="button" id="svVaultFilterBtn" data-gear-filter="' + (lockedOnly ? 'locked' : 'all') + '" aria-pressed="' + (lockedOnly ? 'true' : 'false') + '"' + (lockedCount === 0 && !lockedOnly ? ' disabled' : '') + ' style="margin-left:0;min-height:44px;touch-action:manipulation;padding:6px 12px;border-radius:999px;border:1px solid rgba(253,230,138,0.45);background:rgba(15,23,48,0.88);color:#fde68a;font-size:11px;font-weight:700;white-space:nowrap;flex-shrink:0;' + (lockedCount === 0 && !lockedOnly ? 'opacity:0.48;cursor:not-allowed;' : 'cursor:pointer;') + '">' +
             (lockedOnly ? '切回全部 (' + vaultCount + ')' : '🔒 仅看已锁 (' + lockedCount + ')') + '</button>';
-          const fBtn = prev.querySelector('#svVaultFilterBtn');
+          const fBtn = _gxQ(prev, '#svVaultFilterBtn');
           if (fBtn) {
             fBtn.addEventListener('click', function () {
               prev.setAttribute('data-locked-only', lockedOnly ? '0' : '1');
@@ -207,7 +239,7 @@
       } else if (prev) {
         prev.remove();
       }
-    } catch (_) {}
+    } catch (_) { _reportGearErr('gx6', _); }
   }
 
   function init() {
@@ -239,7 +271,7 @@
             try {
               const obj = JSON.parse(localStorage.getItem(k) || 'null');
               if (obj && Array.isArray(obj.vaultGears)) { arr = obj.vaultGears; break; }
-            } catch (_) {}
+            } catch (_) { _reportGearErr('gx7', _); }
           }
         }
         const count = arr.length;
@@ -256,7 +288,7 @@
         const cap = Math.max(1, Number(o.capacity || 40));
         const ratio = used / cap;
         const warn = ratio >= 0.90;
-        const _bo = _guGetEl('buildOverlay'); const panel = _bo ? _bo.querySelector('.panel') : null;
+        const _bo = _gxGetEl('buildOverlay'); const panel = _bo ? _gxQ(_bo, '.panel') : null;
         if (panel) {
           let pill = _gxGetEl('svVaultCapWarnPill');
           if (!pill) {
@@ -264,7 +296,7 @@
             pill.id = 'svVaultCapWarnPill';
             pill.setAttribute('data-readonly', 'true');
             pill.style.cssText = 'margin:6px 0 4px;padding:6px 10px;border-radius:8px;background:rgba(120,53,15,0.42);border:1px solid rgba(251,191,36,0.72);color:#fef08a;font:700 11.5px/1.35 system-ui,sans-serif;max-width:100%;box-sizing:border-box;display:none;';
-            const head = panel.querySelector('.panel-head');
+            const head = _gxQ(panel, '.panel-head');
             if (head && head.nextSibling) panel.insertBefore(pill, head.nextSibling);
             else panel.appendChild(pill);
           }
@@ -278,10 +310,10 @@
     // M667 [红队·减法]: Shared read-only mobile overlay header helper replacing 4 duplicate DOM factories (preserves 44px back button & vaultGears read-only guard)
     _ensureMobileOverlayHeader: function (cfg) {
       try {
-        const ov = _guGetEl(cfg.overlayId);
-        const panel = ov ? (ov.querySelector('.panel') || ov.firstElementChild) : null;
+        const ov = _gxGetEl(cfg.overlayId);
+        const panel = ov ? (_gxQ(ov, '.panel') || ov.firstElementChild) : null;
         if (!panel) return null;
-        let hdr = _guGetEl(cfg.headerId);
+        let hdr = _gxGetEl(cfg.headerId);
         if (!hdr) {
           hdr = document.createElement('div');
           hdr.id = cfg.headerId;
@@ -297,18 +329,18 @@
           backBtn.textContent = _guIsEn() ? '← Back' : '← 返回';
           backBtn.addEventListener('click', function () {
             try {
-              const closeBtn = ov.querySelector(cfg.closeSel + ', .close-btn, [data-close]');
+              const closeBtn = _gxQ(ov, cfg.closeSel + ', .close-btn, [data-close]');
               if (closeBtn) closeBtn.click();
               else ov.classList.remove('show', 'active');
-            } catch (_) {}
+            } catch (_) { _reportGearErr('gx8', _); }
           });
           hdr.appendChild(sp);
           hdr.appendChild(backBtn);
-          const head = panel.querySelector('.panel-head');
+          const head = _gxQ(panel, '.panel-head');
           if (head && head.nextSibling) panel.insertBefore(hdr, head.nextSibling);
           else panel.insertBefore(hdr, panel.firstChild);
         }
-        const spEl = hdr.querySelector('.' + cfg.textClass);
+        const spEl = _gxQ(hdr, '.' + cfg.textClass);
         if (spEl) spEl.textContent = cfg.text;
         return hdr;
       } catch (_) { return null; }
@@ -317,7 +349,7 @@
     renderAutoRulesMobileSummaryHeader: function () {
       try {
         const meta = _readMetaSafe();
-        const vaultCnt = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
+        const vaultCnt = _getVaultCount(meta);
         const ok = Boolean(this._ensureMobileOverlayHeader({ overlayId: 'autoRulesOverlay', headerId: 'svAutoRulesMobileHeader', textClass: 'sv-autorules-summary-txt', backBtnId: 'svAutoRulesOneHandBackBtn', closeSel: '#btnCloseAutoRules', border: 'rgba(56,189,248,0.48)', color: '#bae6fd', text: (_guIsEn() ? '🤖 Auto Rules · ' : '🤖 挂机规则 · ') + _gxVaultBadge(vaultCnt) }));
         return { rendered: ok, readOnly: true, vaultCnt: vaultCnt };
       } catch (_) { return { rendered: false, readOnly: true }; }
@@ -328,7 +360,7 @@
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
         const activeCnt = Array.isArray(st.activeChallenges) ? st.activeChallenges.length : 0;
         const meta = _readMetaSafe();
-        const vaultCnt = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
+        const vaultCnt = _getVaultCount(meta);
         const ok = Boolean(this._ensureMobileOverlayHeader({ overlayId: 'challengeOverlay', headerId: 'svChallengeMobileHeader', textClass: 'sv-challenge-summary-txt', backBtnId: 'svChallengeOneHandBackBtn', closeSel: '#btnCloseChallenge', border: 'rgba(168,85,247,0.52)', color: '#f3e8ff', text: (_guIsEn() ? ('🏆 Trials ' + activeCnt + ' · ') : ('🏆 试炼 ' + activeCnt + ' · ')) + _gxVaultBadge(vaultCnt) }));
         return { rendered: ok, readOnly: true, activeCnt: activeCnt, vaultCnt: vaultCnt };
       } catch (_) { return { rendered: false, readOnly: true }; }
@@ -338,7 +370,7 @@
       try {
         const meta = _readMetaSafe();
         const shards = Number(meta.shards || meta.geneShards || 0);
-        const vaultCnt = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
+        const vaultCnt = _getVaultCount(meta);
         const ok = Boolean(this._ensureMobileOverlayHeader({ overlayId: 'metaOverlay', headerId: 'svMetaMobileHeader', textClass: 'sv-meta-summary-txt', backBtnId: 'svMetaOneHandBackBtn', closeSel: '#btnCloseMeta', border: 'rgba(192,132,252,0.45)', color: '#e9d5ff', text: (_guIsEn() ? ('🧬 Shards ' + shards + ' · ') : ('🧬 碎片 ' + shards + ' · ')) + _gxVaultBadge(vaultCnt) }));
         return { rendered: ok, readOnly: true, shards: shards, vaultCnt: vaultCnt };
       } catch (_) { return { rendered: false, readOnly: true }; }
@@ -346,7 +378,7 @@
     saveVaultIntegrityBarReady: true,
     renderSaveVaultIntegrityBar: function () {
       try {
-        const dup = _guGetEl('svSaveVaultIntegrityBar');
+        const dup = _gxGetEl('svSaveVaultIntegrityBar');
         if (dup && dup.parentNode) dup.parentNode.removeChild(dup);
         const mod = window.SurvivorModules && window.SurvivorModules.gearUx;
         const res = (mod && typeof mod.renderCloudSaveMobileHeader === 'function') ? mod.renderCloudSaveMobileHeader() : null;
@@ -357,7 +389,7 @@
       try {
         const meta = _readMetaSafe();
         const unlocked = Array.isArray(meta.unlockedWeapons) ? meta.unlockedWeapons.length : (Array.isArray(meta.archiveWeapons) ? meta.archiveWeapons.length : 0);
-        const vaultCnt = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
+        const vaultCnt = _getVaultCount(meta);
         const ok = Boolean(this._ensureMobileOverlayHeader({ overlayId: 'archiveOverlay', headerId: 'svArchiveMobileHeader', textClass: 'sv-archive-summary-txt', backBtnId: 'svArchiveOneHandBackBtn', closeSel: '#btnCloseArchive', border: 'rgba(147,197,253,0.42)', color: '#dbeafe', text: (_guIsEn() ? ('📚 Codex ' + unlocked + ' · ') : ('📚 图鉴 ' + unlocked + ' · ')) + _gxVaultBadge(vaultCnt) }));
         return { rendered: ok, readOnly: true, unlocked: unlocked, vaultCnt: vaultCnt };
       } catch (_) { return { rendered: false, readOnly: true }; }
@@ -365,7 +397,7 @@
     mobileBuildQuickFilterBarReady: true,
     renderMobileBuildFilterSummary: function (gears) {
       try {
-        const _bo = _guGetEl('buildOverlay'); const panel = _bo ? _bo.querySelector('.panel') : null;
+        const _bo = _gxGetEl('buildOverlay'); const panel = _bo ? _gxQ(_bo, '.panel') : null;
         if (!panel) return { rendered: false, readOnly: true, btnCount: 0 };
         const st = window.__SV_STATE__ || window.state;
         const list = Array.isArray(gears) ? gears : (st && Array.isArray(st.vaultGears) ? st.vaultGears : []);
@@ -377,7 +409,7 @@
           bar.id = 'svMobileBuildFilterBar';
           bar.setAttribute('data-readonly', 'true');
           bar.style.cssText = 'margin:6px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;box-sizing:border-box;';
-          const head = panel.querySelector('.panel-head');
+          const head = _gxQ(panel, '.panel-head');
           if (head && head.nextSibling) panel.insertBefore(bar, head.nextSibling);
           else panel.appendChild(bar);
         }
@@ -430,7 +462,7 @@
     watchOverlay('autoRulesOverlay', function () {
       if (window.SurvivorModules && window.SurvivorModules.gearUx) window.SurvivorModules.gearUx.renderAutoRulesMobileSummaryHeader();
     });
-  } catch (_) {}
+  } catch (_) { _reportGearErr('gx9', _); }
   // M534: Enforce >=44px mobile touch targets on Market, Gear/Build, and Pause overlay buttons
   try {
     if (!document.getElementById('svMobileOverlayTouchGuardCss')) {
@@ -439,7 +471,7 @@
       st44.textContent = '@media (max-width:640px),(max-height:460px),(pointer:coarse){html body #marketOverlay button,html body #marketOverlay button.ui-detail-toggle,html body #buildOverlay button,html body #pauseOverlay button,html body #pauseOverlay button.btn,html body #relicOverlay button,html body #curseOverlay button,html body #autoRulesOverlay button,html body #autoRulesOverlay button.ui-detail-toggle,html body #archiveOverlay button,html body #archiveOverlay button.ui-detail-toggle,html body #challengeOverlay button,html body #overOverlay button,html body #metaOverlay button,html body #ecoOverlay button,html body #startOverlay button,html body #startOverlay button.pill-opt,html body #startOverlay button.sv-starter-pill,html body #startOverlay button.ui-detail-toggle,html body #startOverlay button.btn,html body #startOverlay.show button,html body #startOverlay.show .btn,html body #startOverlay.show .pill-opt,html body #startOverlay.show .sv-starter-pill,html body #startOverlay.show .ui-detail-toggle,html body #startOverlay.show #btnStartReplayTut,html body #startOverlay.show #svDiffCollapseBtn,html body #startOverlay.show #btnShowMoreDiffs,html body #startOverlay.show #btnRerollStartW{min-height:44px!important;min-width:44px!important;height:auto!important;max-height:none!important;box-sizing:border-box!important;}}@media (max-width:640px){#levelOverlay,#relicOverlay,#curseOverlay{padding-bottom:max(24px,env(safe-area-inset-bottom,24px))!important;box-sizing:border-box!important;}}';
       document.head.appendChild(st44);
     }
-  } catch (_) {}
+  } catch (_) { _reportGearErr('gx10', _); }
 
   // M598: Market overlay (#marketOverlay) mobile >=44px one-hand back button & read-only gold/vaultGears summary header
   try {
@@ -447,10 +479,10 @@
     window.SurvivorModules.gearUx = window.SurvivorModules.gearUx || {};
     // RT313-S1 (M668) [红队·减法]: Unified Market/LootModal/Eco/CloudSave mobile summary bars via shared factory helper
     function _ensureCompactBar(cfg) {
-      const ov = _guGetEl(cfg.overlayId);
-      const panel = ov ? (ov.querySelector(cfg.panelSel || '.panel') || (cfg.fallbackSelf ? ov : ov.firstElementChild)) : null;
+      const ov = _gxGetEl(cfg.overlayId);
+      const panel = ov ? (_gxQ(ov, cfg.panelSel || '.panel') || (cfg.fallbackSelf ? ov : ov.firstElementChild)) : null;
       if (!panel) return false;
-      let bar = _guGetEl(cfg.barId);
+      let bar = _gxGetEl(cfg.barId);
       if (!bar) {
         bar = document.createElement('div');
         bar.id = cfg.barId;
@@ -467,18 +499,18 @@
         backBtn.textContent = cfg.backText || (_guIsEn() ? '← Back' : '← 返回');
         backBtn.addEventListener('click', function () {
           try {
-            const closeBtn = cfg.closeFn ? cfg.closeFn(ov) : ov.querySelector(cfg.closeSel);
+            const closeBtn = cfg.closeFn ? cfg.closeFn(ov) : _gxQ(ov, cfg.closeSel);
             if (closeBtn) closeBtn.click();
             else { ov.classList.remove('show'); ov.style.display = 'none'; }
-          } catch (_) {}
+          } catch (_) { _reportGearErr('gx11', _); }
         });
         bar.appendChild(info);
         bar.appendChild(backBtn);
-        const head = cfg.prependOnly ? null : panel.querySelector('.panel-head');
+        const head = cfg.prependOnly ? null : _gxQ(panel, '.panel-head');
         if (head && head.nextSibling) panel.insertBefore(bar, head.nextSibling);
         else panel.insertBefore(bar, panel.firstChild);
       }
-      const infoEl = _guGetEl(cfg.infoId);
+      const infoEl = _gxGetEl(cfg.infoId);
       if (infoEl) infoEl.textContent = cfg.text;
       return true;
     }
@@ -487,7 +519,7 @@
     gxApi.renderMarketMobileSummaryHeader = function () {
       try {
         const meta = _readMetaSafe();
-        const vaultCount = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
+        const vaultCount = _getVaultCount(meta);
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
         const gold = Math.floor(Number((st.player && st.player.gold) || st.gold || 0));
         const ok = _ensureCompactBar({ overlayId: 'marketOverlay', barId: 'svMarketMobileSummaryBar', infoId: 'svMarketMobileSummaryInfo', backBtnId: 'svMarketMobileBackBtn', backText: (window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en') ? '← Leave' : '← 离开', border: 'rgba(251,191,36,0.42)', color: '#fef3c7', btnBorder: 'rgba(251,191,36,0.65)', btnColor: '#fde68a', closeFn: () => document.getElementById('btnNextStage') || document.getElementById('btnCloseMarket'), text: '🪙 ¥' + gold + ' · ' + _gxVaultBadge(vaultCount) });
@@ -498,7 +530,7 @@
     gxApi.renderLootModalMobileHeader = function (mockDelta) {
       try {
         const meta = _readMetaSafe();
-        const vaultCount = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
+        const vaultCount = _getVaultCount(meta);
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
         const pend = st.pendingLoot || st.lootCandidate || null;
         let deltaVal = (typeof mockDelta === 'number') ? Math.round(mockDelta) : null;
@@ -518,18 +550,18 @@
       try {
         const meta = _readMetaSafe();
         const shards = Math.floor(Number(meta.shards || 0));
-        const vaultCount = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
-        const ok = _ensureCompactBar({ overlayId: 'ecoOverlay', barId: 'svEcoMobileSummaryBar', infoId: 'svEcoMobileSummaryInfo', backBtnId: 'svEcoMobileBackBtn', border: 'rgba(56,189,248,0.45)', color: '#e0f2fe', btnBorder: 'rgba(56,189,248,0.68)', btnColor: '#bae6fd', closeSel: '#btnCloseEco, .btn-close', text: (_guIsEn() ? ('💎 Shards ' + shards + ' · ') : ('💎 碎片 ' + shards + ' · ')) + _gxVaultBadge(vaultCount) });
-        return { rendered: ok, readOnly: true, shards: shards, vaultCount: vaultCount };
+        const vaultCount = _getVaultCount(meta);
+        const ok = _ensureCompactBar({ overlayId: 'ecoOverlay', barId: 'svEcoMobileSummaryBar', infoId: 'svEcoMobileSummaryInfo', backBtnId: 'svEcoMobileBackBtn', border: 'rgba(56,189,248,0.45)', color: '#e0f2fe', btnBorder: 'rgba(56,189,248,0.68)', btnColor: '#bae6fd', closeSel: '#btnCloseEco, .btn-close', text: (function () { const snap = (window.__svAutoIdlePro && window.__svAutoIdlePro.getEndlessThreatSnapshot) ? window.__svAutoIdlePro.getEndlessThreatSnapshot() : null; const eSuf = (snap && snap.endlessTier > 0) ? (' · E' + snap.endlessTier + (snap.bossTtkSec > 0 ? (' TTK ' + snap.bossTtkSec + 's') : '')) : ''; return (_guIsEn() ? ('🌙 Idle · 🔒 ' + vaultCount + ' · Manual +35%') : ('🌙 挂机 · 🔒 锁库 ' + vaultCount + ' · 手操 +35%')) + eSuf; })() });
+        return { rendered: ok, readOnly: true, shards: shards, vaultCount: vaultCount, dualTrackLabel: true };
       } catch (_) { return { rendered: false, readOnly: true }; }
     };
     gxApi.cloudSaveMobileSummaryReady = true;
     gxApi.renderCloudSaveMobileHeader = function () {
       try {
         const meta = _readMetaSafe();
-        const vaultCount = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
+        const vaultCount = _getVaultCount(meta);
         let lastSync = _guIsEn() ? 'Local Ready' : '本地就绪';
-        try { const ts = localStorage.getItem('survivor_cloud_last_sync'); if (ts) lastSync = ts; } catch (_) {}
+        try { const ts = localStorage.getItem('survivor_cloud_last_sync'); if (ts) lastSync = ts; } catch (_) { _reportGearErr('gx12', _); }
         const ok = _ensureCompactBar({ overlayId: 'cloudSaveOverlay', barId: 'svCloudSaveMobileHeader', infoId: 'svCloudSaveMobileInfo', backBtnId: 'svCloudSaveMobileBackBtn', border: 'rgba(125,211,252,0.45)', color: '#e0f2fe', btnBorder: 'rgba(125,211,252,0.7)', btnColor: '#bae6fd', closeFn: () => document.getElementById('btnCloseCloudSave'), text: (_guIsEn() ? ('☁ Sync: ' + lastSync + ' · ') : ('☁ 同步：' + lastSync + ' · ')) + _gxVaultBadge(vaultCount) });
         return { rendered: ok, readOnly: true, vaultCount: vaultCount, lastSync: lastSync };
       } catch (_) { return { rendered: false, readOnly: true }; }
@@ -538,7 +570,7 @@
     watchOverlay('lootModal', () => gxApi.renderLootModalMobileHeader());
     watchOverlay('ecoOverlay', () => gxApi.renderEcoMobileSummaryHeader());
     watchOverlay('cloudSaveOverlay', () => gxApi.renderCloudSaveMobileHeader());
-  } catch (_) {}
+  } catch (_) { _reportGearErr('gx13', _); }
 
   // RT296-A: #curseOverlay mobile 44px touch guard & read-only curse/vaultGears summary header
   try {
@@ -546,23 +578,23 @@
       try {
         const ov = _gxGetEl('curseOverlay');
         if (!ov) return { rendered: false };
-        const panel = ov.querySelector('.panel');
+        const panel = _gxQ(ov, '.panel');
         if (!panel) return { rendered: false };
-        let bar = _guGetEl('svRT296ACurseSummary');
+        let bar = _gxGetEl('svRT296ACurseSummary');
         if (!bar) {
           bar = document.createElement('div');
           bar.id = 'svRT296ACurseSummary';
           bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0 8px;padding:6px 10px;border-radius:10px;background:rgba(131,24,67,0.22);border:1px solid rgba(244,114,182,0.35);font:600 12px/1.35 system-ui,sans-serif;color:#fbcfe8;';
-          const head = panel.querySelector('.panel-head');
+          const head = _gxQ(panel, '.panel-head');
           if (head && head.parentNode === panel) head.insertAdjacentElement('afterend', bar);
           else panel.insertBefore(bar, panel.firstChild);
         }
-        const _mSafe = _readMetaSafe(); const vaultCount = Array.isArray(_mSafe.vaultGears) ? _mSafe.vaultGears.length : 0;
+        const vaultCount = _getVaultCount();
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
         const curseCnt = (st && Array.isArray(st.activeCurses)) ? st.activeCurses.length : 0;
         bar.textContent = _guIsEn() ? ('⚠ Active Curses: ' + curseCnt + ' · 🛡 Vault Locked: ' + vaultCount) : ('⚠ 已激活诅咒 ' + curseCnt + ' 项 · 🛡 仓库已锁 ' + vaultCount + ' 件');
         ['btnAutoAllCurses', 'btnCurseSelectAll', 'btnCurseConfirm'].forEach(function (id) {
-          const b = _guGetEl(id);
+          const b = _gxGetEl(id);
           if (b) {
             b.style.setProperty('min-height', '44px', 'important');
             b.style.flexShrink = '0';
@@ -575,7 +607,7 @@
     window.__svGearUx.curseMobileHeaderReady = true;
     window.__svGearUx.renderCurseMobileHeader = renderCurseMobileHeader;
     watchOverlay('curseOverlay', renderCurseMobileHeader);
-  } catch (_) {}
+  } catch (_) { _reportGearErr('gx14', _); }
 
 
   // M625: Read-only vault-protection micro-badge on #lootModal (strictly read-only, never mutates vaultGears)
@@ -584,14 +616,15 @@
       try {
         const ov = _gxGetEl('lootModal');
         if (!ov) return { rendered: false, readOnly: true, vaultCount: 0 };
-        const panel = ov.querySelector('.panel') || ov;
-        const _mSafe = _readMetaSafe(); const vaultCount = Array.isArray(_mSafe.vaultGears) ? _mSafe.vaultGears.length : 0;
-        let tag = _guGetEl('svM625VaultSafeBadge');
+        const panel = _gxQ(ov, '.panel') || ov;
+        const vaultCount = _getVaultCount();
+        let tag = _gxGetEl('svM625VaultSafeBadge');
         if (!tag) {
           tag = document.createElement('div');
           tag.id = 'svM625VaultSafeBadge';
           tag.setAttribute('data-readonly', 'true');
-          tag.style.cssText = 'margin:6px 0 0;padding:4px 9px;border-radius:8px;background:rgba(6,78,59,0.28);border:1px solid rgba(52,211,153,0.4);color:#a7f3d0;font:600 11.5px/1.35 system-ui,sans-serif;max-width:100%;box-sizing:border-box;';
+          tag.className = 'sv-gx-vault-badge';
+          tag.style.cssText = 'margin:6px 0 0;padding:4px 9px;';
           panel.appendChild(tag);
         }
         tag.textContent = _guIsEn() ? ('🛡 Vault Protected: ' + vaultCount + ' rare items locked (never overwritten)') : ('🛡 保险库保护中：已锁 ' + vaultCount + ' 件珍稀装备（绝不误拆或覆盖）');
@@ -602,7 +635,7 @@
     window.__svGearUx.vaultSafeBadgeReady = true;
     window.__svGearUx.renderVaultSafeBadgeStrip = renderVaultSafeBadgeStrip;
     watchOverlay('lootModal', renderVaultSafeBadgeStrip);
-  } catch (_) {}
+  } catch (_) { _reportGearErr('gx15', _); }
 
 
 
@@ -612,15 +645,16 @@
       try {
         const ov = _gxGetEl('metaOverlay');
         if (!ov) return { rendered: false, readOnly: true, vaultCount: 0 };
-        const panel = ov.querySelector('.panel') || ov;
-        const _mSafeG = _readMetaSafe(); const vaultCount = Array.isArray(_mSafeG.vaultGears) ? _mSafeG.vaultGears.length : 0; const metaGold = (typeof _mSafeG.gold === 'number' && isFinite(_mSafeG.gold)) ? Math.floor(_mSafeG.gold) : null;
-        let bar = _guGetEl('svM635MetaVaultSummary');
+        const panel = _gxQ(ov, '.panel') || ov;
+        const _mSafeG = _readMetaSafe(); const vaultCount = _getVaultCount(_mSafeG); const metaGold = (typeof _mSafeG.gold === 'number' && isFinite(_mSafeG.gold)) ? Math.floor(_mSafeG.gold) : null;
+        let bar = _gxGetEl('svM635MetaVaultSummary');
         if (!bar) {
           bar = document.createElement('div');
           bar.id = 'svM635MetaVaultSummary';
           bar.setAttribute('data-readonly', 'true');
-          bar.style.cssText = 'margin:6px 0 8px;padding:5px 10px;border-radius:8px;background:rgba(15,23,42,0.72);border:1px solid rgba(52,211,153,0.42);color:#d1fae5;font:600 11.5px/1.35 system-ui,sans-serif;max-width:100%;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:8px;align-items:center;';
-          const header = panel.querySelector('h2, h3, .panel-head, .modal-head');
+          bar.className = 'sv-gx-vault-badge';
+          bar.style.cssText = 'margin:6px 0 8px;padding:5px 10px;background:rgba(15,23,42,0.72);color:#d1fae5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;';
+          const header = _gxQ(panel, 'h2, h3, .panel-head, .modal-head');
           if (header && header.parentNode === panel) header.insertAdjacentElement('afterend', bar);
           else panel.insertBefore(bar, panel.firstChild);
         }
@@ -632,7 +666,7 @@
     window.__svGearUx.metaVaultSummaryReady = true;
     window.__svGearUx.renderMetaVaultSummaryStrip = renderMetaVaultSummaryStrip;
     watchOverlay('metaOverlay', renderMetaVaultSummaryStrip);
-  } catch (_) {}
+  } catch (_) { _reportGearErr('gx16', _); }
 
 
 
@@ -642,15 +676,16 @@
       try {
         const ov = _gxGetEl('marketOverlay');
         if (!ov) return { rendered: false, readOnly: true, vaultCount: 0 };
-        const panel = ov.querySelector('.panel') || ov;
-        const _mSafe = _readMetaSafe(); const vaultCount = Array.isArray(_mSafe.vaultGears) ? _mSafe.vaultGears.length : 0;
-        let tag = _guGetEl('svM642MarketVaultSafeTag');
+        const panel = _gxQ(ov, '.panel') || ov;
+        const vaultCount = _getVaultCount();
+        let tag = _gxGetEl('svM642MarketVaultSafeTag');
         if (!tag) {
           tag = document.createElement('div');
           tag.id = 'svM642MarketVaultSafeTag';
           tag.setAttribute('data-readonly', 'true');
-          tag.style.cssText = 'margin:4px 0 8px;padding:4px 10px;border-radius:8px;background:rgba(6,78,59,0.28);border:1px solid rgba(52,211,153,0.42);color:#a7f3d0;font:600 11.5px/1.35 system-ui,sans-serif;max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
-          const header = panel.querySelector('.panel-head, h2, h3');
+          tag.className = 'sv-gx-vault-badge';
+          tag.style.cssText = 'margin:4px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+          const header = _gxQ(panel, '.panel-head, h2, h3');
           if (header && header.parentNode === panel) header.insertAdjacentElement('afterend', tag);
           else panel.insertBefore(tag, panel.firstChild);
         }
@@ -662,17 +697,18 @@
     window.__svGearUx.marketVaultSafeTagReady = true;
     window.__svGearUx.renderMarketVaultSafeTag = renderMarketVaultSafeTag;
     watchOverlay('marketOverlay', renderMarketVaultSafeTag);
-  } catch (_) {}
+  } catch (_) { _reportGearErr('gx17', _); }
 
 
-  // R351+R450+R454 [红队·减法]: Single shared body-mounted modal shell + Esc capture (1 keydown listener, landscape-safe 92vh, zero native dialogs)
+  // R351+R450+R454+R520 [红队·减法]: Single shared body-mounted modal shell + Esc capture + zero listener leak + focus restore
   function _createModalShell(id, maxW, borderCol, onDismiss) {
     var old = document.getElementById(id);
-    if (old) old.remove();
+    if (old) { if (typeof old._svClose === 'function') old._svClose(); else old.remove(); }
+    var prevFocus = document.activeElement;
     var ov = document.createElement('div');
     ov.id = id;
     ov.className = 'overlay show';
-    ov.style.cssText = 'position:fixed;inset:0;z-index:9600!important;display:flex;align-items:center;justify-content:center;background:rgba(4,8,20,0.8);backdrop-filter:blur(4px);padding:12px;box-sizing:border-box;';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9600!important;display:flex;align-items:center;justify-content:center;background:rgba(4,8,20,0.8);padding:12px;box-sizing:border-box;';
     var box = document.createElement('div');
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
@@ -689,10 +725,12 @@
     var close = function (cb) {
       if (closed) return;
       closed = true;
-      try { document.removeEventListener('keydown', onKey, true); } catch (_) {}
-      try { ov.remove(); } catch (_) {}
+      try { document.removeEventListener('keydown', onKey, true); } catch (_) { _reportGearErr('gx18', _); }
+      try { ov.remove(); } catch (_) { _reportGearErr('gx19', _); }
+      try { if (prevFocus && typeof prevFocus.focus === 'function' && document.contains(prevFocus)) prevFocus.focus(); } catch (_) { _reportGearErr('gx24', _); }
       if (typeof cb === 'function') cb();
     };
+    ov._svClose = close;
     document.addEventListener('keydown', onKey, true);
     ov.addEventListener('click', function (ev) { if (ev.target === ov) close(onDismiss); });
     ov.appendChild(box);
@@ -729,7 +767,7 @@
         btnCancel.onclick = function () { sh.close(function () { resolve(null); }); };
         btnOk.onclick = function () {
           if (readonly) {
-            try { ta.select(); ta.setSelectionRange(0, ta.value.length); document.execCommand('copy'); } catch (_) {}
+            try { ta.select(); ta.setSelectionRange(0, ta.value.length); document.execCommand('copy'); } catch (_) { _reportGearErr('gx20', _); }
             if (typeof toast === 'function') toast(isEn ? 'Copied to clipboard' : '已复制到剪贴板', '#6ef3c5');
           }
           var val = ta.value;
@@ -741,7 +779,7 @@
         sh.box.appendChild(ta);
         sh.box.appendChild(row);
         document.body.appendChild(sh.ov);
-        setTimeout(function () { try { ta.focus(); if (readonly) ta.select(); } catch (_) {} }, 30);
+        setTimeout(function () { try { ta.focus(); if (readonly) ta.select(); } catch (_) { _reportGearErr('gx21', _); } }, 30);
       } catch (_) { resolve(null); }
     });
   };
@@ -776,7 +814,7 @@
         btnCancel.onclick = function () { sh.close(function () { resolve(false); }); };
         btnOk.onclick = function () {
           sh.close(function () {
-            if (typeof onOk === 'function') { try { onOk(); } catch (_) {} }
+            if (typeof onOk === 'function') { try { onOk(); } catch (_) { _reportGearErr('gx22', _); } }
             resolve(true);
           });
         };
@@ -786,7 +824,7 @@
         sh.box.appendChild(body);
         sh.box.appendChild(row);
         document.body.appendChild(sh.ov);
-        setTimeout(function () { try { btnCancel.focus(); } catch (_) {} }, 24);
+        setTimeout(function () { try { btnCancel.focus(); } catch (_) { _reportGearErr('gx23', _); } }, 24);
       } catch (_) { resolve(false); }
     });
   };

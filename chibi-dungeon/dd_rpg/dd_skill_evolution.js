@@ -2008,7 +2008,7 @@
           "onAct": "miss_and_mark"
         }
       },
-      "desc": "【结构突变】迷情香氛影在敌方后排铺设「迷香格(2回合)」，格内敌人出手前强制挂标记并大幅失准。",
+      "desc": "【结构突变】在敌方后排铺设「迷香格」(2回合)；格内敌人出手前强制挂标记并致盲(命中-25)。",
       "addEff": {
         "type": "struct_mimo_s1_perfume_tile",
         "structKind": "tile_zone",
@@ -2016,7 +2016,7 @@
       },
       "passive": {
         "zh": "迷香幻雾格·构型",
-        "desc": "【结构突变】迷情香氛影在敌方后排铺设「迷香格(2回合)」，格内敌人出手前强制挂标记并大幅失准。",
+        "desc": "【结构突变】在敌方后排铺设「迷香格」(2回合)；格内敌人出手前强制挂标记并致盲(命中-25)。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "void"
@@ -2972,7 +2972,7 @@
       "🌸 迷香格 2回合后排",
       "🎯 出手前强挂标记"
     ],
-    "loopShort": "【迷香失准】迷情香氛在敌后排铺设2回合迷香格，格内敌人出手前强制挂标记并大幅失准",
+    "loopShort": "【迷香失准】在敌后排铺设2回合迷香格；格内敌人出手前强制挂标记并致盲(命中-25)",
     "tradeoffShort": "代价：迷香幻格偏重扰乱，直伤-7%且最大生命-5%",
     "tradeoffMods": {
       "dmgPct": -7,
@@ -3130,7 +3130,7 @@
         var raw = localStorage.getItem('overload_dd_rpg_save_v1');
         if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -3350,7 +3350,7 @@
     whale_s1_backline_tea: { en: 'Tidal Purge', role: 'Tide Surge', loop: 'Tidal Surge reaches all ranks to cleanse and pressure backline targets.', trade: 'Cost: Vanguard rush, Armor -4', statuses: ['🌊 Full-Rank Reach', '✨ Tide Cleanse'] },
     dragon_s1_sky_stance: { en: 'Skyborne Breath', role: 'Aerial Breath', loop: 'Toggles Aerial Stance to rain Dragonfire across multiple ranks from above.', trade: 'Cost: Exposed aloft, Dodge -7', statuses: ['🐉 Aerial Stance', '🔥 Wide Breath'] },
     dragon_s1_meteor_dive: { en: 'Meteor Cataclysm', role: 'Meteor Slam', loop: 'Toggles Dive Stance to slam frontline foes with heavy stagger and AoE Burn.', trade: 'Cost: Cracked scales, Armor -5', statuses: ['☄️ Dive Stance', '💥 Frontline Slam'] },
-    dragon_s1_cinder_bomb: { en: 'Cinder Brand', role: 'Cinder Fuse', loop: 'Implants a delayed Cinder Core that erupts into heavy Burn across adjacent ranks.', trade: 'Cost: Slow ignition, SPD -1 & ACC -3', statuses: ['💣 Cinder Fuse (2rd)', '🔥 AoE Eruption'] },
+    dragon_s1_cinder_bomb: { en: 'Cinder Brand', role: 'Cinder Fuse', loop: 'Implants a delayed Cinder Core that erupts into Burn across adjacent ranks.', trade: 'Cost: Slow ignition, SPD -1 & ACC -3', statuses: ['💣 Cinder Fuse (2rd)', '🔥 AoE Eruption'] },
     dragon_s1_roar_scatter: { en: 'Shatter Roar', role: 'Scatter Roar', loop: 'Dragon Roar shatters enemy formation with forced Shuffle and Push.', trade: 'Cost: Heavy recovery, SPD -2', statuses: ['🐲 Formation Shuffle', '⬅️ Forced Push'] },
     dragon_s1_molten_tile: { en: 'Molten Carapace', role: 'Molten Zone', loop: 'Deploys a Molten Tile that sears attackers and vents Stress into Armor.', trade: 'Cost: Defensive posture, Direct DMG -6%', statuses: ['🌋 Molten Tile', '🛡️ Thorns Burn'] },
     flame_s1_torch_smite: { en: 'Torchburn Smite', role: 'Torch Smite', loop: 'Spends Torchlight to unleash Armor-Piercing radiant judgment.', trade: 'Cost: Self-scorch, Blight RES -15%', statuses: ['🔥 Torch Spend', '⚔️ Armor Pierce'] },
@@ -3367,7 +3367,7 @@
     vamp_s1_crimson_trap: { en: 'Crimson Mire', role: 'Blood Pool', loop: 'Floods an enemy tile with Crimson Blood that inflicts Bleed and heals self.', trade: 'Cost: Fears holy fire, Burn RES -15%', statuses: ['🩸 Crimson Tile', '💚 Blood Leech'] },
     vamp_s1_clot_bomb: { en: 'Coagulate Verdict', role: 'Clot Fuse', loop: 'Injects a delayed Blood Clot that detonates all Bleed stacks at once.', trade: 'Cost: Slow chant, SPD -1 & Burn RES -12%', statuses: ['💣 Clot Fuse (2rd)', '🩸 Bleed Detonate'] },
     vamp_s1_bat_stance: { en: 'Bat Swarm Veil', role: 'Bat Swarm', loop: 'Toggles Bat Form for ranged backline pierce and agile repositioning.', trade: 'Cost: Frail swarm, Armor -4 & Max HP -5%', statuses: ['🦇 Swarm Stance', '🎯 Backline Pierce'] },
-    vamp_s1_fang_pull: { en: 'Throatfang Drag', role: 'Fang Pull', loop: 'Hooks backline prey forward into melee range with guaranteed Bleed.', trade: 'Cost: Blood pact, Max HP -8%', statuses: ['🩸 Pull Forward', '🦷 Heavy Bleed'] },
+    vamp_s1_fang_pull: { en: 'Throatfang Drag', role: 'Fang Pull', loop: 'Hooks backline prey forward into melee range with guaranteed Bleed.', trade: 'Cost: Blood pact, Max HP -8%', statuses: ['🩸 Pull Forward', '🦷 Bleed'] },
     mmx_s1_sonic_zone: { en: 'Resonance Field', role: 'Sonic Zone', loop: 'Establishes a Sonic Zone that amplifies Freeze/Shock reactions on that tile.', trade: 'Cost: Vocal strain, Max HP -5%', statuses: ['🎵 Sonic Tile', '⚡ Reaction Amp'] },
     mmx_s1_duo_stance: { en: 'Forte-Piano Cadence', role: 'Tempo Stance', loop: 'Alternates Forte (Armor Break) and Piano (Stress Relief) stances each cast.', trade: 'Cost: Split cadence, Heal Power -16%', statuses: ['🎼 Dual Tempo', '🛡️ Sunder / Calm'] },
     mmx_s1_siren_pull: { en: 'Siren Undertow', role: 'Siren Pull', loop: 'Lures backline foes forward with hypnotic song and strips Dodge.', trade: 'Cost: Exposed pose, Armor -4 & Dodge -4', statuses: ['🌊 Siren Pull', '🎯 Dodge Break'] },
@@ -3397,11 +3397,11 @@
     lla_s1_hex_tile: { en: 'Blood-Hex Field', role: 'Hex Tile', loop: 'Curses an enemy tile to strip elemental resistances every round.', trade: 'Cost: Blood toll, Max HP -8% & Bleed RES -12%', statuses: ['🩸 Hex Tile', '⬇️ RES Strip'] },
     lla_s1_martyr_rewrite: { en: 'Full-Rank Siphon', role: 'Siphon Rite', loop: 'Extends soul-drain reach across all ranks to cleanse and leech vitality.', trade: 'Cost: Toxic load, Blight RES -16%', statuses: ['🌑 Full-Rank Drain', '💚 Soul Leech'] },
     lla_s1_pact_torch: { en: 'Blackout Bloodpact', role: 'Blackout Pact', loop: 'Extinguishes Torchlight to unleash catastrophic Curse/Blight amplification.', trade: 'Cost: Resolve toll, Stress RES -10', statuses: ['🌑 Torch Pact', '☠️ Curse Surge'] },
-    lla_s1_doom_bomb: { en: 'Doom Curse', role: 'Doom Fuse', loop: 'Plants a ticking Doom Curse that erupts into heavy Blight and Stress.', trade: 'Cost: Seals holy aid, Heal Power -14%', statuses: ['💣 Doom Fuse (2rd)', '☠️ Blight Eruption'] },
+    lla_s1_doom_bomb: { en: 'Doom Curse', role: 'Doom Fuse', loop: 'Plants a ticking Doom Curse that erupts into Blight and Stress.', trade: 'Cost: Seals holy aid, Heal Power -14%', statuses: ['💣 Doom Fuse (2rd)', '☠️ Blight Eruption'] },
     mimo_s1_charm_link: { en: 'Puppet Charm', role: 'Puppet Link', loop: 'Strings enemies together so debuffs and displacement echo between them.', trade: 'Cost: Light attire, Armor -5 & Stress RES -6', statuses: ['🎭 Puppet Link', '🔀 Echo Debuff'] },
     mimo_s1_encore_stance: { en: 'Spotlight Encore', role: 'Encore Stance', loop: 'Toggles Spotlight Stance to grant party CRIT/Stress buffs on every beat.', trade: 'Cost: Draws focus, Dodge -6 & Stress Taken +8%', statuses: ['🎪 Encore Stance', '✨ Party CRIT'] },
     mimo_s1_knife_shuffle: { en: 'Juggler Shuffle', role: 'Knife Shuffle', loop: 'Hurls juggling daggers that scramble enemy ranks and inflict Bleed.', trade: 'Cost: Wide scatter, ACC -5 & CRIT DMG -10%', statuses: ['🗡️ Rank Shuffle', '🩸 Bleed Volley'] },
-    mimo_s1_perfume_tile: { en: 'Mirage Perfume', role: 'Mirage Tile', loop: 'Shrouds an enemy tile in dizzying mist that lowers ACC and Dodge.', trade: 'Cost: Trickster bias, DMG -7% & Max HP -5%', statuses: ['🌫️ Mirage Tile', '😵 Blind / Daze'] },
+    mimo_s1_perfume_tile: { en: 'Mirage Perfume', role: 'Mirage Tile', loop: 'Deploys a 2T Mirage Perfume tile on enemy back ranks; enemies acting inside receive Mark & Blind (-25 ACC).', trade: 'Cost: Trickster bias, DMG -7% & Max HP -5%', statuses: ['🌫️ Mirage Tile (2T)', '🎯 Mark & -25 ACC'] },
     mimo_s1_finale_bomb: { en: 'Finale Pyre', role: 'Finale Fuse', loop: 'Primes a grand Finale charge that detonates in an explosive curtain call.', trade: 'Cost: Grand windup, SPD -1 & CRIT -5%', statuses: ['🎆 Finale Fuse', '💥 Curtain Burst'] },
   });
 
@@ -4153,7 +4153,7 @@
       const isBurst = /贯刺|星狙|月狙|斩印|突刺|死刑|贯阵|拽杀|集火|礼花|俯冲|神罚/.test(sig);
 
       let score = 50;
-      let reasonZh = `【${roleTag}】机制均衡独立，适合常规推进`;
+      let reasonZh = `【${roleTag}】机制均衡独立，均衡推进`;
       let reasonEn = `[${roleTag}] Balanced hero-specific loop for general progression`;
 
       if (!hasHeal && isSustain) {
@@ -4162,7 +4162,7 @@
         reasonEn = `Party lacks sustain — [${roleTag}] stabilizes HP and cleansing`;
       } else if (!hasStressHeal && isStress) {
         score += 36;
-        reasonZh = `队伍缺少减压手段，【${roleTag}】可有效缓解高压崩溃风险`;
+        reasonZh = `队伍缺少减压手段，【${roleTag}】可缓解高压崩溃风险`;
         reasonEn = `Party lacks stress relief — [${roleTag}] keeps sanity stable`;
       } else if ((!hasGuard || highTier) && isFrontline) {
         score += 33;
@@ -4553,7 +4553,7 @@
         var syn = evaluateDoctrineEquipmentSynergy(hero, bestDoc && bestDoc.doctrineId);
         var roadmap = computeEvolutionUnlockRoadmap(hero, st);
         if (ev && typeof ev.onResult === 'function') ev.onResult({ bestDoc: bestDoc, syn: syn, roadmap: roadmap });
-      } catch (_e) {}
+      } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     });
   }
 })(typeof window !== 'undefined' ? window : globalThis);

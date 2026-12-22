@@ -109,7 +109,7 @@
       '#ddGuildSquadUpgradeBar .dd-gu-info{flex:1 1 210px;min-width:0;font-size:12px;color:#f3e8ff;line-height:1.4;}' +
       '#ddGuildSquadUpgradeBar .dd-gu-sub{font-size:11px;color:#d8b4fe;margin-top:2px;}' +
       '#btnGuildSquadUpgrade{min-height:44px;min-width:156px;padding:6px 14px;border-radius:10px;font-size:12.5px;font-weight:800;cursor:pointer;border:1.5px solid #c084fc;background:linear-gradient(180deg,#581c87,#3b0764);color:#f5d0fe;white-space:nowrap;}' +
-      '#btnGuildSquadUpgrade:disabled{opacity:0.45;cursor:not-allowed;}';
+      '#btnGuildSquadUpgrade:disabled{opacity:0.86;cursor:not-allowed;}';
     document.head.appendChild(st);
   }
 
@@ -158,6 +158,7 @@
     if (btn) {
       btn.onclick = function () {
         var res = executeSquadSkillUpgrade(G);
+        if (res && res.count > 0) { try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('bounty_complete', { gainScale: 0.8 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }
         if (typeof o.onUpgraded === 'function') o.onUpgraded(res);
       };
     }

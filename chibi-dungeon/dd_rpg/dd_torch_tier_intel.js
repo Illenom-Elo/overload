@@ -69,10 +69,10 @@
 
   function isEn() {
     try {
+      if (typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
       if (global.G && global.G.lang) return String(global.G.lang).toLowerCase().indexOf('en') === 0;
       if (typeof global.DD_LANG === 'string') return /^en/i.test(global.DD_LANG);
       if (typeof global.__DD_LANG === 'string') return /^en/i.test(global.__DD_LANG);
-      if (typeof global.__DD_LANG__ === 'string') return /^en/i.test(global.__DD_LANG__);
       if (typeof document !== 'undefined') {
         var dl = document.documentElement && document.documentElement.lang;
         if (dl) return /^en/i.test(dl);
@@ -83,7 +83,7 @@
         var saved = global.localStorage.getItem('dd_lang') || global.localStorage.getItem('overload_dd_lang_v1');
         if (saved) return /^en/i.test(saved);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -97,7 +97,7 @@
         if (snap && snap.exp && typeof snap.exp.torch === 'number') {
           return Math.max(0, Math.min(100, Math.round(snap.exp.torch)));
         }
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     if (typeof document !== 'undefined') {
       var pill = document.getElementById('btnStageTorch');
@@ -174,11 +174,13 @@
     if (!pop) return null;
     var en = isEn();
     var info = getTorchTierInfo(customTorch, en);
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', en ? 'Torch light-tier modifiers' : '火把光阶效果说明');
     pop.style.borderColor = info.border;
     pop.innerHTML =
       '<div class="dd-ti-head">' +
         '<span style="color:' + info.color + ';">🔥 ' + info.torch + ' · ' + info.label + '</span>' +
-        '<button type="button" class="dd-ti-close" id="btnCloseTorchIntel"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' +
+        '<button type="button" class="dd-ti-close" id="btnCloseTorchIntel" aria-label="' + (en ? 'Close torch light-tier info' : '关闭火把光阶说明') + '" title="' + (en ? 'Close' : '关闭') + '"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' +
       '</div>' +
       '<div class="dd-ti-row dd-ti-buff">★ ' + info.buff + '</div>' +
       '<div class="dd-ti-row dd-ti-risk">⚠ ' + info.risk + '</div>' +
@@ -187,7 +189,10 @@
         : ('<div class="dd-ti-next">' + (en ? 'Minimum light tier (max loot / max danger)' : '已达最低光阶（战利品最高 / 高危状态）') + '</div>'));
     pop.classList.add('is-open');
     var clsBtn = document.getElementById('btnCloseTorchIntel');
-    if (clsBtn) clsBtn.onclick = hideIntel;
+    if (clsBtn) clsBtn.onclick = function () {
+      try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.62 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+      hideIntel();
+    };
     return info;
   }
 

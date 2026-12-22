@@ -13,7 +13,7 @@
       if (global && global.G && global.G.lang === 'en') return true;
       if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
       if (typeof localStorage !== 'undefined' && (localStorage.getItem('overload_dd_lang_v1') === 'en' || localStorage.getItem('dd_lang') === 'en')) return true;
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -173,7 +173,7 @@
   function safeGet(key) {
     try {
       if (global.localStorage) return global.localStorage.getItem(key);
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return _memStore[key] || null;
   }
 
@@ -181,7 +181,7 @@
     _memStore[key] = String(val);
     try {
       if (global.localStorage) global.localStorage.setItem(key, String(val));
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function loadFunnel() {
@@ -196,7 +196,7 @@
           base[k] = Number(parsed[k]);
         }
       });
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return base;
   }
 
@@ -296,10 +296,17 @@
     if (tabLog) {
       tabLog.className = 'q-btn ' + (_activeTab === 'changelog' ? 'q-btn-gold' : '');
       tabLog.textContent = en ? '📜 Changelog' : '📜 更新日志';
+      tabLog.setAttribute('aria-selected', _activeTab === 'changelog' ? 'true' : 'false');
     }
     if (tabFun) {
       tabFun.className = 'q-btn ' + (_activeTab === 'funnel' ? 'q-btn-gold' : '');
       tabFun.textContent = en ? '📊 Local Funnel' : '📊 本地漏斗统计';
+      tabFun.setAttribute('aria-selected', _activeTab === 'funnel' ? 'true' : 'false');
+    }
+    const closeBtnNow = document.getElementById('btnCloseChangelogFunnel');
+    if (closeBtnNow) {
+      closeBtnNow.setAttribute('aria-label', en ? 'Close' : '关闭');
+      closeBtnNow.setAttribute('title', en ? 'Close' : '关闭');
     }
 
     if (_activeTab === 'changelog') {
@@ -358,6 +365,7 @@
       const resetBtn = document.getElementById('btnResetLocalFunnel');
       if (resetBtn) {
         resetBtn.addEventListener('click', function () {
+          try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.68 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           const isEnNow = _isCfEn();
           const doReset = function () {
             resetFunnel();
@@ -388,27 +396,35 @@
     modal = document.createElement('div');
     modal.id = 'ddChangelogFunnelModal';
     modal.className = 'modal-backdrop hidden';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'ddChangelogModalTitle');
     modal.style.cssText = 'position:fixed;inset:0;z-index:1200;background:rgba(8,6,18,0.82);display:flex;align-items:center;justify-content:center;padding:12px;';
     modal.innerHTML =
       '<div style="width:min(560px,96vw);max-height:86vh;display:flex;flex-direction:column;border-radius:16px;background:linear-gradient(160deg,#1a1233 0%,#100b22 100%);border:1.5px solid rgba(168,85,247,0.55);color:#f8fafc;overflow:hidden;">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border-bottom:1px solid rgba(255,255,255,0.12);">' +
           '<strong id="ddChangelogModalTitle" style="font-size:15px;color:#fde68a;">' + (en ? ('📜 Changelog & Local Stats (' + CURRENT_VERSION + ')') : ('📜 版本日志 & 本地漏斗 (' + CURRENT_VERSION + ')')) + '</strong>' +
-          '<button type="button" id="btnCloseChangelogFunnel" class="q-btn q-btn-coral" style="min-height:44px;min-width:44px;padding:0 12px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' +
+          '<button type="button" id="btnCloseChangelogFunnel" class="q-btn q-btn-coral" aria-label="' + (en ? 'Close' : '关闭') + '" title="' + (en ? 'Close' : '关闭') + '" style="min-height:44px;min-width:44px;padding:0 12px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>' +
         '</div>' +
-        '<div style="display:flex;gap:8px;padding:10px 14px 6px;">' +
-          '<button type="button" id="ddTabChangelog" class="q-btn q-btn-gold" style="min-height:44px;flex:1;font-size:12.5px;">' + (en ? '📜 Changelog' : '📜 更新日志') + '</button>' +
-          '<button type="button" id="ddTabFunnel" class="q-btn" style="min-height:44px;flex:1;font-size:12.5px;">' + (en ? '📊 Local Funnel' : '📊 本地漏斗统计') + '</button>' +
+        '<div role="tablist" style="display:flex;gap:8px;padding:10px 14px 6px;">' +
+          '<button type="button" role="tab" aria-selected="true" id="ddTabChangelog" class="q-btn q-btn-gold" style="min-height:44px;flex:1;font-size:12.5px;">' + (en ? '📜 Changelog' : '📜 更新日志') + '</button>' +
+          '<button type="button" role="tab" aria-selected="false" id="ddTabFunnel" class="q-btn" style="min-height:44px;flex:1;font-size:12.5px;">' + (en ? '📊 Local Funnel' : '📊 本地漏斗统计') + '</button>' +
         '</div>' +
         '<div id="ddChangelogFunnelBody" style="padding:10px 14px 14px;overflow-y:auto;flex:1;"></div>' +
       '</div>';
     document.body.appendChild(modal);
 
-    document.getElementById('btnCloseChangelogFunnel').addEventListener('click', closeModal);
+    document.getElementById('btnCloseChangelogFunnel').addEventListener('click', function () {
+      try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.62 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+      closeModal();
+    });
     document.getElementById('ddTabChangelog').addEventListener('click', function () {
+      try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.65 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       _activeTab = 'changelog';
       renderModalContent();
     });
     document.getElementById('ddTabFunnel').addEventListener('click', function () {
+      try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.65 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       _activeTab = 'funnel';
       renderModalContent();
     });
@@ -446,7 +462,10 @@
     btn.id = 'btnOpenChangelogFunnel';
     btn.className = 'q-btn q-btn-gold';
     btn.style.cssText = 'min-height:44px;min-width:124px;font-size:12px;';
-    btn.addEventListener('click', function () { openModal('changelog'); });
+    btn.addEventListener('click', function () {
+      try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.7 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+      openModal('changelog');
+    });
     bar.appendChild(btn);
     updateBadgeVisual();
   }
@@ -466,6 +485,13 @@
       if (global.DDEvents && typeof global.DDEvents.on === 'function') {
         global.DDEvents.on('sanctuary:lang_change', function () {
           updateBadgeVisual();
+        });
+      }
+      if (typeof global.addEventListener === 'function') {
+        global.addEventListener('dd:lang-changed', function () {
+          updateBadgeVisual();
+          const m = document.getElementById('ddChangelogFunnelModal');
+          if (m && !m.classList.contains('hidden')) renderModalContent();
         });
       }
     }

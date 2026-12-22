@@ -6,8 +6,24 @@
  */
 (function () {
   'use strict';
+  let _afErrCount = 0;
+  function _reportAudioErr(tag, err) {
+    try {
+      _afErrCount++;
+      window.__svModuleErrCounts = window.__svModuleErrCounts || {};
+      window.__svModuleErrCounts.sv_audio_feedback = _afErrCount;
+      if (_afErrCount <= 3) window.__svLastModuleError = 'sv_audio_feedback:' + tag + ':' + String((err && err.message) || err || 'err');
+    } catch (e2) { if (typeof console !== 'undefined' && console.debug) console.debug('sv_audio_feedback err', e2); }
+  }
   if (typeof window === 'undefined' || window.__SV_AUDIO_FEEDBACK_INIT__) return;
   window.__SV_AUDIO_FEEDBACK_INIT__ = true;
+  // R456+R457 [红队·减法]: Unified module-level throttle map (replaces scattered _last* & 3 legacy window.__sv*LastTs globals)
+  const _afThrottleTs = Object.create(null);
+  function _afAllowThrottle(key, cdMs, now, forceBypass) {
+    if (!forceBypass && (now - (_afThrottleTs[key] || 0)) < cdMs) return false;
+    _afThrottleTs[key] = now;
+    return true;
+  }
 
   let ctx = null;
   let lastGrazeCount = 0;
@@ -28,18 +44,20 @@
         window.__svLastModuleError = key;
         window.__svLoopErrors = (Number(window.__svLoopErrors) || 0) + 1;
       }
-    } catch (_) {}
+    } catch (_) { _reportAudioErr('a1', _); }
   }
 
 
   function getState() {
     try {
       if (typeof state !== 'undefined' && state) return state;
-    } catch (_) {}
+    } catch (_) { _reportAudioErr('a2', _); }
     return window.state || null;
   }
 
-  // R437 [商业级 WebAudio 母线换血]: DynamicsCompressor + 0.35s Cyber-Space Convolver (85/15 Dry/Wet) + Soft-Clip WaveShaper + Polyphony Cap 12 + +-6% Pitch Jitter
+  // R474 [商业级 Q版手游 5 层音频深度重构]:
+  // 4 Sub-Buses (UI/Combat/Weapon/Ambient) + Sidechain Ducking + Master Soft-Clip/Compressor/-1.5dBFS Limiter
+  // + 22 Pre-Baked Multi-Layer Stereo AudioBuffers (Zero-GC Playback) + External Sample Override + Real Telemetry
   let _masterBus = null;
   let _sharedNoiseBuf = null;
   const MASTER_POLYPHONY_CAP = 12;
@@ -47,6 +65,45 @@
   const MASTER_DRY_LEVEL = 0.85;
   const MASTER_WET_LEVEL = 0.15;
   let _masterActiveVoices = 0;
+  let _polyphonyPeak = 0;
+  let _duckEvents = 0;
+  let _unknownKindCalls = 0;
+  let _ambientMode = 'off';
+  let _ambientNodes = null;
+  const _playedByKind = Object.create(null);
+  const _externalSamples = Object.create(null);
+  const _catVoices = { hit: 0, xp: 0, weapon: 0, ui: 0 };
+  const _catLastMs = Object.create(null);
+  const _PENTA_RATIOS = [1.0, 1.12246, 1.25992, 1.49831, 1.68179, 2.0, 2.24492, 2.51984]; // C5-D5-E5-G5-A5-C6-D6-E6
+  let _xpPentaIdx = 0;
+  let _xpLastPlayedMs = 0;
+
+  const _KIND_ALIAS = Object.freeze({
+    hit: 'hit', impact: 'hit',
+    crit: 'crit', multicrit: 'crit',
+    kill: 'kill', defeat: 'kill',
+    shield_break: 'shield_break', shieldbreak: 'shield_break', break: 'shield_break',
+    player_hurt: 'player_hurt', hurt: 'player_hurt', damage: 'player_hurt',
+    graze: 'graze', dash: 'graze', overdrive: 'graze',
+    enemy_warn: 'enemy_warn', warn: 'enemy_warn', boss_warn: 'boss_heartbeat',
+    xp: 'xp', pickup: 'xp', orb: 'xp', magnet: 'xp',
+    ui_tap: 'ui_tap', click: 'ui_tap', tap: 'ui_tap',
+    ui_cta_start: 'ui_cta_start', start: 'ui_cta_start',
+    card_deal: 'card_deal', deal: 'card_deal', fusion_pair_spark: 'card_deal',
+    card_pick: 'card_pick', levelup: 'card_pick',
+    evo_ready: 'evo_ready', fusion_ready: 'evo_ready',
+    evo_climax: 'evo_climax', evo: 'evo_climax', fusion: 'evo_climax',
+    boss_heartbeat: 'boss_heartbeat', boss: 'boss_heartbeat',
+    recap_slam: 'climax', climax: 'climax', victory: 'climax', recap: 'climax',
+    wpn_blade: 'wpn_blade', blade: 'wpn_blade', slash: 'wpn_blade',
+    wpn_rail: 'wpn_rail', rail: 'wpn_rail', laser: 'wpn_rail',
+    wpn_fire: 'wpn_fire', fire: 'wpn_fire', flame: 'wpn_fire',
+    wpn_lightning: 'wpn_lightning', lightning: 'wpn_lightning', thunder: 'wpn_lightning',
+    wpn_nova: 'wpn_nova', nova: 'wpn_nova', plasma: 'wpn_nova',
+    wpn_blood: 'wpn_blood', blood: 'wpn_blood', crystal: 'wpn_blood',
+    weapon: 'wpn_blade', shoot: 'wpn_rail', beam: 'wpn_rail',
+    fuse: 'evo_climax', boss_phase: 'boss_heartbeat', buy: 'ui_tap', mythic_drop: 'evo_ready',
+  });
 
   function _makeSoftClipCurve() {
     const n = 256;
@@ -86,40 +143,236 @@
     return buf;
   }
 
+  // Offline multi-layer stereo AudioBuffer baker (Zero Click/Pop >=3ms fade, transient + modal + noise + sub)
+  function _bakeStereoBuffer(ac, durSec, fn) {
+    const sr = ac.sampleRate || 44100;
+    const len = Math.max(256, Math.floor(sr * durSec));
+    const buf = ac.createBuffer(2, len, sr);
+    const L = buf.getChannelData(0);
+    const R = buf.getChannelData(1);
+    const fadeSamples = Math.max(132, Math.floor(sr * 0.0035)); // >= 3.5ms fade-in/out
+    let seed = 1337 + len;
+    const rand = function () { seed = (seed * 16807) % 2147483647; return (seed / 1073741823.5) - 1; };
+    for (let i = 0; i < len; i++) {
+      const t = i / sr;
+      const p = i / len;
+      let sL = 0, sR = 0;
+      const out = fn(t, p, rand);
+      if (typeof out === 'number') { sL = out; sR = out; }
+      else { sL = out[0]; sR = out[1]; }
+      let fade = 1.0;
+      if (i < fadeSamples) fade = i / fadeSamples;
+      else if (i > len - fadeSamples) fade = (len - i) / fadeSamples;
+      L[i] = Math.max(-0.98, Math.min(0.98, sL * fade));
+      R[i] = Math.max(-0.98, Math.min(0.98, sR * fade));
+    }
+    return buf;
+  }
+
+  function _bakePrebakedPool(ac) {
+    const pool = Object.create(null);
+    const PI2 = Math.PI * 2;
+    // 1. hit: punchy damped sub 95->42Hz + soft wood/metal click
+    pool.hit = _bakeStereoBuffer(ac, 0.09, (t, p, rnd) => {
+      const sub = Math.sin(PI2 * (95 - 53 * p) * t) * Math.exp(-t * 36) * 0.52;
+      const clk = (Math.sin(PI2 * 640 * t) * 0.22 + rnd() * 0.25) * Math.exp(-t * 95);
+      return [sub + clk * 1.04, sub + clk * 0.96];
+    });
+    // 2. crit: airy 4-8kHz sparkle + crisp sub punch
+    pool.crit = _bakeStereoBuffer(ac, 0.16, (t, p, rnd) => {
+      const sub = Math.sin(PI2 * (120 - 75 * p) * t) * Math.exp(-t * 24) * 0.55;
+      const bell = (Math.sin(PI2 * 1318.5 * t) + 0.55 * Math.sin(PI2 * 2637 * t)) * Math.exp(-t * 26) * 0.28;
+      const air = rnd() * Math.exp(-t * 60) * 0.22;
+      return [sub + bell * 1.06 + air, sub + bell * 0.94 - air * 0.8];
+    });
+    // 3. kill: bubbly pop + bright fifth overtone
+    pool.kill = _bakeStereoBuffer(ac, 0.14, (t, p) => {
+      const pop = Math.sin(PI2 * (180 + 260 * p) * t) * Math.exp(-t * 32) * 0.44;
+      const fifth = Math.sin(PI2 * 784 * t) * Math.exp(-t * 22) * 0.24;
+      return [pop + fifth, pop + fifth * 0.92];
+    });
+    // 4. shield_break: crystal shatter + sub drop
+    pool.shield_break = _bakeStereoBuffer(ac, 0.28, (t, p, rnd) => {
+      const sub = Math.sin(PI2 * (110 - 72 * p) * t) * Math.exp(-t * 14) * 0.55;
+      const glass = (Math.sin(PI2 * 2093 * t) + Math.sin(PI2 * 3136 * t) * 0.7) * Math.exp(-t * 18) * 0.25;
+      const noise = rnd() * Math.exp(-t * 24) * 0.28;
+      return [sub + glass + noise, sub + glass * 0.88 - noise * 0.85];
+    });
+    // 5. player_hurt: heavy <120Hz thud + low warning buzz (reserved slot)
+    pool.player_hurt = _bakeStereoBuffer(ac, 0.22, (t, p, rnd) => {
+      const thud = Math.sin(PI2 * (88 - 52 * p) * t) * Math.exp(-t * 16) * 0.72;
+      const grit = (Math.sin(PI2 * 145 * t) + rnd() * 0.2) * Math.exp(-t * 28) * 0.28;
+      return [thud + grit, thud + grit];
+    });
+    // 6. graze: silky high-air zip
+    pool.graze = _bakeStereoBuffer(ac, 0.11, (t, p, rnd) => {
+      const zip = Math.sin(PI2 * (1400 + 1800 * p) * t) * Math.exp(-t * 34) * 0.26;
+      const air = rnd() * Math.exp(-t * 48) * 0.18;
+      return [zip + air, zip * 0.92 - air];
+    });
+    // 7. enemy_warn: urgent dual-blip alert (reserved slot)
+    pool.enemy_warn = _bakeStereoBuffer(ac, 0.22, (t) => {
+      const gate = (t < 0.085 || (t > 0.115 && t < 0.205)) ? 1 : 0;
+      const tone = (Math.sin(PI2 * 880 * t) + 0.4 * Math.sin(PI2 * 1320 * t)) * gate * 0.36;
+      return [tone, tone];
+    });
+    // 8. xp: warm glockenspiel / marimba C5 base (pitch-shifted via playbackRate along pentatonic scale)
+    pool.xp = _bakeStereoBuffer(ac, 0.18, (t) => {
+      const f = 523.25;
+      const body = Math.sin(PI2 * f * t) * Math.exp(-t * 22) * 0.45;
+      const over = Math.sin(PI2 * f * 2.0 * t) * Math.exp(-t * 38) * 0.22 + Math.sin(PI2 * f * 3.0 * t) * Math.exp(-t * 55) * 0.10;
+      return [body + over * 1.05, body + over * 0.95];
+    });
+    // 9. ui_tap: warm rubbery toy button click-pop (synced to translateY(4px))
+    pool.ui_tap = _bakeStereoBuffer(ac, 0.065, (t, p) => {
+      const f = 420 + 220 * Math.exp(-t * 70);
+      const v = (Math.sin(PI2 * f * t) * 0.48 + Math.sin(PI2 * f * 2.2 * t) * 0.16) * Math.exp(-t * 58);
+      return [v, v * 0.98];
+    });
+    // 10. ui_cta_start: bright rising pop-arcade major triad
+    pool.ui_cta_start = _bakeStereoBuffer(ac, 0.34, (t) => {
+      const n1 = Math.sin(PI2 * 523.25 * t) * Math.exp(-t * 9);
+      const n2 = t > 0.055 ? Math.sin(PI2 * 659.25 * (t - 0.055)) * Math.exp(-(t - 0.055) * 9) : 0;
+      const n3 = t > 0.11 ? (Math.sin(PI2 * 783.99 * (t - 0.11)) + 0.5 * Math.sin(PI2 * 1046.5 * (t - 0.11))) * Math.exp(-(t - 0.11) * 7.5) : 0;
+      const v = (n1 + n2 + n3) * 0.28;
+      return [v * 1.03, v * 0.97];
+    });
+    // 11. card_deal: light fluttering card swipe
+    pool.card_deal = _bakeStereoBuffer(ac, 0.095, (t, p, rnd) => {
+      const air = rnd() * Math.sin(Math.PI * p) * 0.26;
+      const snap = Math.sin(PI2 * (560 + 380 * p) * t) * Math.exp(-t * 42) * 0.28;
+      return [air + snap, -air * 0.7 + snap];
+    });
+    // 12. card_pick: snappy click + ascending star-bell chime
+    pool.card_pick = _bakeStereoBuffer(ac, 0.24, (t) => {
+      const pop = Math.sin(PI2 * 520 * t) * Math.exp(-t * 55) * 0.34;
+      const b1 = Math.sin(PI2 * 880 * t) * Math.exp(-t * 16) * 0.26;
+      const b2 = t > 0.06 ? Math.sin(PI2 * 1318.5 * (t - 0.06)) * Math.exp(-(t - 0.06) * 14) * 0.30 : 0;
+      return [pop + b1 + b2, pop + b1 * 0.94 + b2 * 1.06];
+    });
+    // 13. evo_ready: golden shimmer arpeggio
+    pool.evo_ready = _bakeStereoBuffer(ac, 0.36, (t) => {
+      const notes = [659.25, 783.99, 1046.5, 1318.5];
+      let sum = 0;
+      for (let k = 0; k < notes.length; k++) {
+        const dt = t - k * 0.055;
+        if (dt > 0) sum += Math.sin(PI2 * notes[k] * dt) * Math.exp(-dt * 12) * 0.22;
+      }
+      return [sum * 1.04, sum * 0.96];
+    });
+    // 14. evo_climax: 70ms inhale vacuum -> sub hammer + anime power chord + shimmer tail
+    pool.evo_climax = _bakeStereoBuffer(ac, 0.62, (t, p, rnd) => {
+      if (t < 0.07) {
+        const suck = rnd() * (t / 0.07) * 0.16;
+        return [suck, -suck * 0.8];
+      }
+      const dt = t - 0.07;
+      const sub = Math.sin(PI2 * (105 - 65 * Math.min(1, dt * 3)) * dt) * Math.exp(-dt * 7.5) * 0.62;
+      const chord = (Math.sin(PI2 * 523.25 * dt) + 0.8 * Math.sin(PI2 * 783.99 * dt) + 0.7 * Math.sin(PI2 * 1046.5 * dt) + 0.5 * Math.sin(PI2 * 1567.98 * dt)) * Math.exp(-dt * 5.2) * 0.20;
+      return [sub + chord * 1.06, sub + chord * 0.94];
+    });
+    // 15. boss_heartbeat: 700ms dual-pulse 55Hz->38Hz thump-thump + distant cyber horn swell
+    pool.boss_heartbeat = _bakeStereoBuffer(ac, 0.72, (t) => {
+      const p1 = t < 0.28 ? Math.sin(PI2 * (55 - 17 * (t / 0.28)) * t) * Math.exp(-t * 11) * 0.68 : 0;
+      const p2 = (t > 0.30 && t < 0.62) ? Math.sin(PI2 * (58 - 20 * ((t - 0.30) / 0.32)) * (t - 0.30)) * Math.exp(-(t - 0.30) * 10) * 0.74 : 0;
+      const horn = Math.sin(PI2 * 146.83 * t) * Math.sin(Math.PI * Math.min(1, t / 0.70)) * 0.18;
+      return [p1 + p2 + horn, p1 + p2 + horn * 0.92];
+    });
+    // 16. climax (recap_slam): 150ms whoosh drop -> 40ms stamp thud + brass/glockenspiel triumph triad + sparkle
+    pool.climax = _bakeStereoBuffer(ac, 0.75, (t, p, rnd) => {
+      if (t < 0.15) {
+        const w = rnd() * (t / 0.15) * 0.20 + Math.sin(PI2 * (420 - 240 * (t / 0.15)) * t) * 0.15;
+        return [w, w * 0.9];
+      }
+      const dt = t - 0.15;
+      const slam = Math.sin(PI2 * (96 - 58 * Math.min(1, dt * 6)) * dt) * Math.exp(-dt * 15) * 0.70;
+      const ring = Math.sin(PI2 * 1760 * dt) * Math.exp(-dt * 14) * 0.20;
+      const triad = dt > 0.04 ? (Math.sin(PI2 * 523.25 * (dt - 0.04)) + 0.85 * Math.sin(PI2 * 659.25 * (dt - 0.04)) + 0.8 * Math.sin(PI2 * 783.99 * (dt - 0.04)) + 0.6 * Math.sin(PI2 * 1046.5 * (dt - 0.04))) * Math.exp(-(dt - 0.04) * 4.2) * 0.20 : 0;
+      return [slam + ring + triad * 1.05, slam + ring * 0.9 + triad * 0.95];
+    });
+    // 17-22. 6 Weapon Archetype Signatures (Bus C)
+    pool.wpn_blade = _bakeStereoBuffer(ac, 0.10, (t, p, rnd) => {
+      const sw = (Math.sin(PI2 * (1200 - 650 * p) * t) * 0.24 + rnd() * 0.22) * Math.exp(-t * 36);
+      return [sw, sw * 0.88];
+    });
+    pool.wpn_rail = _bakeStereoBuffer(ac, 0.14, (t, p, rnd) => {
+      const cr = rnd() * Math.exp(-t * 55) * 0.28;
+      const sub = Math.sin(PI2 * (140 - 90 * p) * t) * Math.exp(-t * 24) * 0.42;
+      return [cr + sub, -cr * 0.7 + sub];
+    });
+    pool.wpn_fire = _bakeStereoBuffer(ac, 0.16, (t, p, rnd) => {
+      const fl = (rnd() * 0.34 + Math.sin(PI2 * 180 * t) * 0.16) * Math.exp(-t * 18);
+      return [fl, fl * 0.95];
+    });
+    pool.wpn_lightning = _bakeStereoBuffer(ac, 0.12, (t, p, rnd) => {
+      const arc = (Math.sin(PI2 * (2200 + 800 * Math.sin(t * 90)) * t) * 0.22 + rnd() * 0.24) * Math.exp(-t * 32);
+      return [arc, -arc * 0.85];
+    });
+    pool.wpn_nova = _bakeStereoBuffer(ac, 0.22, (t, p) => {
+      const pl = Math.sin(PI2 * (150 - 105 * p) * t) * Math.exp(-t * 12) * 0.54;
+      return [pl, pl];
+    });
+    pool.wpn_blood = _bakeStereoBuffer(ac, 0.13, (t) => {
+      const cry = (Math.sin(PI2 * 987.77 * t) * 0.26 + Math.sin(PI2 * 1975.53 * t) * 0.14) * Math.exp(-t * 28);
+      return [cry * 1.04, cry * 0.96];
+    });
+    return pool;
+  }
+
   function ensureMasterBus(ac) {
     if (!ac) return null;
     if (_masterBus && _masterBus.ac === ac) return _masterBus;
     try {
-      const input = ac.createGain();
-      input.gain.value = 0.92;
+      const masterSum = ac.createGain();
+      masterSum.gain.value = 0.92;
+      const duckGain = ac.createGain();
+      duckGain.gain.value = 1.0;
+
+      // 4 Sub-Buses: Bus A (UI/Ceremony), Bus B (Combat/Threat with -3dB 3.5kHz anti-fatigue notch), Bus C (Weapon with 6.5kHz LP), Bus D (Ambient)
+      const busA = ac.createGain(); busA.gain.value = 1.0;
+      const busB = ac.createGain(); busB.gain.value = 0.92;
+      const eqFatigue = ac.createBiquadFilter();
+      eqFatigue.type = 'peaking'; eqFatigue.frequency.value = 3500; eqFatigue.Q.value = 1.2; eqFatigue.gain.value = -3.0;
+      const busC = ac.createGain(); busC.gain.value = 0.78;
+      const wpnLp = ac.createBiquadFilter();
+      wpnLp.type = 'lowpass'; wpnLp.frequency.value = 6500; wpnLp.Q.value = 0.7;
+      const busD = ac.createGain(); busD.gain.value = 0.18;
+
+      busA.connect(masterSum);
+      busB.connect(eqFatigue); eqFatigue.connect(duckGain);
+      busC.connect(wpnLp); wpnLp.connect(duckGain);
+      busD.connect(duckGain);
+      duckGain.connect(masterSum);
+
       const shaper = ac.createWaveShaper();
       shaper.curve = _makeSoftClipCurve();
       shaper.oversample = '2x';
-      const dryGain = ac.createGain();
-      dryGain.gain.value = MASTER_DRY_LEVEL;
-      const wetGain = ac.createGain();
-      wetGain.gain.value = MASTER_WET_LEVEL;
+      const dryGain = ac.createGain(); dryGain.gain.value = MASTER_DRY_LEVEL;
+      const wetGain = ac.createGain(); wetGain.gain.value = MASTER_WET_LEVEL;
       const convolver = ac.createConvolver();
       convolver.buffer = _makeCyberImpulse(ac, MASTER_REVERB_SEC);
       const compressor = ac.createDynamicsCompressor();
-      compressor.threshold.value = -14;
-      compressor.knee.value = 18;
-      compressor.ratio.value = 6;
-      compressor.attack.value = 0.003;
-      compressor.release.value = 0.14;
-      const masterOut = ac.createGain();
-      masterOut.gain.value = 0.95;
+      compressor.threshold.value = -14; compressor.knee.value = 18; compressor.ratio.value = 6; compressor.attack.value = 0.003; compressor.release.value = 0.14;
+      const limiter = ac.createDynamicsCompressor();
+      limiter.threshold.value = -1.5; limiter.knee.value = 0; limiter.ratio.value = 20; limiter.attack.value = 0.001; limiter.release.value = 0.05;
+      const masterOut = ac.createGain(); masterOut.gain.value = 0.95;
 
-      input.connect(shaper);
+      masterSum.connect(shaper);
       shaper.connect(dryGain);
-      shaper.connect(convolver);
-      convolver.connect(wetGain);
-      dryGain.connect(compressor);
-      wetGain.connect(compressor);
-      compressor.connect(masterOut);
+      shaper.connect(convolver); convolver.connect(wetGain);
+      dryGain.connect(compressor); wetGain.connect(compressor);
+      compressor.connect(limiter); limiter.connect(masterOut);
       masterOut.connect(ac.destination);
 
-      _masterBus = { ac, input, shaper, convolver, dryGain, wetGain, compressor, masterOut };
+      const prebaked = _bakePrebakedPool(ac);
+      _masterBus = {
+        ac, input: busB, masterSum, duckGain,
+        subBuses: { ui: busA, combat: busB, weapon: busC, ambient: busD },
+        subBusCount: 4,
+        prebaked: prebaked,
+        prebakedCount: Object.keys(prebaked).length,
+        shaper, convolver, dryGain, wetGain, compressor, limiter, masterOut
+      };
       return _masterBus;
     } catch (err) {
       _reportModErr('sv_audio_feedback', 'ensureMasterBus', err);
@@ -127,16 +380,45 @@
     }
   }
 
-  function _acquireMasterVoice(durSec) {
-    if (_masterActiveVoices >= MASTER_POLYPHONY_CAP) return false;
+  function _triggerSidechainDuck(bus, durMs) {
+    try {
+      if (!bus || !bus.duckGain || !bus.ac) return;
+      const now = bus.ac.currentTime;
+      const g = bus.duckGain.gain;
+      const holdSec = Math.max(0.18, Math.min(0.35, (durMs || 260) / 1000));
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(Math.max(0.45, g.value || 1.0), now);
+      g.linearRampToValueAtTime(0.56, now + 0.015); // -5 dB sidechain duck
+      g.linearRampToValueAtTime(1.0, now + holdSec);
+      _duckEvents++;
+    } catch (err) { _reportAudioErr('duck', err); }
+  }
+
+  function _acquireMasterVoice(durSec, reserved) {
+    if (!reserved && _masterActiveVoices >= MASTER_POLYPHONY_CAP) return false;
     _masterActiveVoices++;
-    setTimeout(function () { _masterActiveVoices = Math.max(0, _masterActiveVoices - 1); }, Math.max(40, Math.round((durSec + 0.06) * 1000)));
+    if (_masterActiveVoices > _polyphonyPeak) _polyphonyPeak = _masterActiveVoices;
+    setTimeout(function () { _masterActiveVoices = Math.max(0, _masterActiveVoices - 1); }, Math.max(40, Math.round((durSec + 0.05) * 1000)));
     return true;
   }
 
   function _jitter6() { return 0.94 + Math.random() * 0.12; }
 
-  // 6 Core Multi-Layer Physical SFX Synthesizer routed through Master Bus
+  function setAmbientMode(mode) {
+    try {
+      const m = String(mode || 'off');
+      _ambientMode = m;
+      const st = getState();
+      const allow = m !== 'off' && (!st || (st.settings && st.settings.sfxOn !== false && !st.settings.ecoMode));
+      if (!allow && _ambientNodes) {
+        try { _ambientNodes.osc.stop(); } catch (_) { _reportAudioErr('amb_stop', _); }
+        _ambientNodes = null;
+      }
+      return _ambientMode;
+    } catch (err) { _reportAudioErr('amb', err); return 'off'; }
+  }
+
+  // 5-Layer Pre-Baked Zero-GC Physical & Ceremony SFX Router
   function playPhysicalSfx(kind, opts) {
     const st = getState();
     const forceBypass = Boolean(opts && opts.forceBypass);
@@ -144,201 +426,79 @@
     const ac = ensureAudioCtx();
     if (!ac) return false;
     const bus = ensureMasterBus(ac);
-    const dest = bus ? bus.input : ac.destination;
-    if (ac.state === 'suspended' && !forceBypass) return true; // handled silently until gesture unlock
-    const k = String(kind || 'hit').toLowerCase();
-    const now = ac.currentTime;
-    const j = _jitter6();
-    const duck = _masterActiveVoices >= 8 ? 0.72 : 1.0;
+    if (!bus) return false;
+
+    const rawK = String(kind || 'hit').toLowerCase().trim();
+    const canonical = _KIND_ALIAS[rawK];
+    if (!canonical) {
+      _unknownKindCalls++;
+      return false;
+    }
+
+    const nowMs = Date.now();
+    // Per-category polyphony quota & cooldown gate (reserved priority slots for enemy_warn & player_hurt)
+    const isReserved = (canonical === 'enemy_warn' || canonical === 'player_hurt');
+    if (!forceBypass && canonical === 'hit') {
+      if ((nowMs - (_catLastMs.hit || 0)) < 35 || _catVoices.hit >= 3) return true;
+      _catLastMs.hit = nowMs;
+    } else if (!forceBypass && canonical === 'xp') {
+      if ((nowMs - (_catLastMs.xp || 0)) < 45 || _catVoices.xp >= 2) return true;
+      _catLastMs.xp = nowMs;
+    }
+
+    // Track real telemetry
+    _playedByKind[canonical] = (_playedByKind[canonical] || 0) + 1;
+    if (canonical === 'evo_climax' || canonical === 'boss_heartbeat' || canonical === 'climax') {
+      _triggerSidechainDuck(bus, canonical === 'boss_heartbeat' ? 320 : 260);
+    }
+
+    if ((ac.state === 'suspended' || ac.state === 'interrupted') && !forceBypass) return true;
+    const buf = _externalSamples[canonical] || (bus.prebaked && bus.prebaked[canonical]);
+    if (!buf) return false;
+    if (!_acquireMasterVoice(buf.duration || 0.16, isReserved)) return true;
 
     try {
-      // 1) Hit / Crit / Multicrit / Kill: 45-60ms bandpass metallic transient noise + 90Hz->38Hz sub-bass punch
-      if (k === 'hit' || k === 'crit' || k === 'multicrit' || k === 'kill') {
-        if (!_acquireMasterVoice(0.14)) return true;
-        const isCrit = (k === 'crit' || k === 'multicrit');
-        // Layer A: Sub-bass punch 90Hz -> 38Hz
-        const sub = ac.createOscillator();
-        const subG = ac.createGain();
-        sub.type = 'sine';
-        sub.frequency.setValueAtTime(90 * j, now);
-        sub.frequency.exponentialRampToValueAtTime(38, now + 0.085);
-        subG.gain.setValueAtTime(0.0001, now);
-        subG.gain.linearRampToValueAtTime((isCrit ? 0.16 : 0.11) * duck, now + 0.005);
-        subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
-        sub.connect(subG); subG.connect(dest);
-        sub.start(now); sub.stop(now + 0.10);
-        // Layer B: Metallic transient noise burst (50ms)
-        const ns = ac.createBufferSource();
-        ns.buffer = _getMasterNoiseBuf(ac);
-        const bp = ac.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.setValueAtTime((isCrit ? 3400 : 2100) * j, now);
-        bp.Q.value = isCrit ? 3.2 : 2.0;
-        const nsG = ac.createGain();
-        nsG.gain.setValueAtTime((isCrit ? 0.11 : 0.07) * duck, now);
-        nsG.gain.exponentialRampToValueAtTime(0.0001, now + (isCrit ? 0.058 : 0.045));
-        ns.connect(bp); bp.connect(nsG); nsG.connect(dest);
-        ns.start(now); ns.stop(now + 0.062);
-        // Layer C: Crit crystalline harmonic ping
-        if (isCrit) {
-          const cr = ac.createOscillator();
-          const crG = ac.createGain();
-          cr.type = 'triangle';
-          cr.frequency.setValueAtTime((k === 'multicrit' ? 1480 : 1180) * j, now);
-          cr.frequency.exponentialRampToValueAtTime((k === 'multicrit' ? 2220 : 1680) * j, now + 0.055);
-          crG.gain.setValueAtTime(0.055 * duck, now);
-          crG.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
-          cr.connect(crG); crG.connect(dest);
-          cr.start(now); cr.stop(now + 0.07);
-        }
-        return true;
+      const src = ac.createBufferSource();
+      src.buffer = buf;
+      const g = ac.createGain();
+      const now = ac.currentTime;
+      const vol = Number(opts && opts.gain) || 1.0;
+
+      // Pentatonic ascending XP dopamine chime (resets after 650ms idle)
+      if (canonical === 'xp') {
+        if ((nowMs - _xpLastPlayedMs) > 650) _xpPentaIdx = 0;
+        src.playbackRate.value = _PENTA_RATIOS[_xpPentaIdx % _PENTA_RATIOS.length];
+        _xpPentaIdx = Math.min(_PENTA_RATIOS.length - 1, _xpPentaIdx + 1);
+        _xpLastPlayedMs = nowMs;
+      } else if (canonical === 'hit' || canonical === 'crit' || canonical === 'kill' || canonical.startsWith('wpn_')) {
+        src.playbackRate.value = _jitter6();
+      } else {
+        src.playbackRate.value = Number(opts && opts.rate) || 1.0;
       }
 
-      // 2) Blood / Melee Slash / Dash: Bandpass wind-blade sweep + steel ring
-      if (k === 'slash' || k === 'dash' || k === 'melee') {
-        if (!_acquireMasterVoice(0.16)) return true;
-        const ns = ac.createBufferSource();
-        ns.buffer = _getMasterNoiseBuf(ac);
-        const bp = ac.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.setValueAtTime(k === 'dash' ? 950 * j : 2400 * j, now);
-        bp.frequency.exponentialRampToValueAtTime(k === 'dash' ? 320 * j : 620 * j, now + 0.13);
-        bp.Q.value = 2.4;
-        const g = ac.createGain();
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(0.12 * duck, now + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
-        ns.connect(bp); bp.connect(g); g.connect(dest);
-        ns.start(now); ns.stop(now + 0.145);
-        if (k !== 'dash') {
-          const stOsc = ac.createOscillator();
-          const stG = ac.createGain();
-          stOsc.type = 'sine';
-          stOsc.frequency.setValueAtTime(2850 * j, now);
-          stOsc.frequency.exponentialRampToValueAtTime(1920 * j, now + 0.08);
-          stG.gain.setValueAtTime(0.032 * duck, now);
-          stG.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
-          stOsc.connect(stG); stG.connect(dest);
-          stOsc.start(now); stOsc.stop(now + 0.09);
-        }
-        return true;
+      // Route to appropriate Sub-Bus (A: UI/Ceremony, B: Combat/Threat, C: Weapon)
+      let targetBus = bus.subBuses.combat;
+      if (canonical === 'ui_tap' || canonical === 'ui_cta_start' || canonical === 'card_deal' || canonical === 'card_pick' || canonical === 'evo_ready' || canonical === 'evo_climax' || canonical === 'climax') {
+        targetBus = bus.subBuses.ui;
+      } else if (canonical.startsWith('wpn_')) {
+        targetBus = bus.subBuses.weapon;
       }
 
-      // 3) Rail / Rainbow Super-Beam: Detuned Supersaw roar + highpass electric arc crackle + muzzle sub-thump
-      if (k === 'beam' || k === 'rail') {
-        if (!_acquireMasterVoice(0.32)) return true;
-        [-7, 7].forEach(function (det) {
-          const saw = ac.createOscillator();
-          const lp = ac.createBiquadFilter();
-          const g = ac.createGain();
-          saw.type = 'sawtooth';
-          saw.frequency.setValueAtTime(132 * j, now);
-          saw.frequency.exponentialRampToValueAtTime(64 * j, now + 0.28);
-          saw.detune.value = det;
-          lp.type = 'lowpass';
-          lp.frequency.setValueAtTime(1400, now);
-          lp.frequency.exponentialRampToValueAtTime(360, now + 0.28);
-          g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(0.065 * duck, now + 0.012);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.29);
-          saw.connect(lp); lp.connect(g); g.connect(dest);
-          saw.start(now); saw.stop(now + 0.30);
-        });
-        const ns = ac.createBufferSource();
-        ns.buffer = _getMasterNoiseBuf(ac);
-        const hp = ac.createBiquadFilter();
-        hp.type = 'highpass';
-        hp.frequency.value = 3600;
-        const ng = ac.createGain();
-        ng.gain.setValueAtTime(0.06 * duck, now);
-        ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
-        ns.connect(hp); hp.connect(ng); ng.connect(dest);
-        ns.start(now); ns.stop(now + 0.23);
-        return true;
-      }
+      // >= 3ms smooth fade-in guard (Zero Click/Pop)
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(Math.max(0.05, Math.min(1.25, vol)), now + 0.004);
+      src.connect(g);
+      g.connect(targetBus);
 
-      // 4) Shield Break / Frost Shatter: Multi-grain high-bandpass glass/crystal grains + transient low-end crack
-      if (k === 'shield_break' || k === 'frost') {
-        if (!_acquireMasterVoice(0.26)) return true;
-        const sub = ac.createOscillator();
-        const subG = ac.createGain();
-        sub.type = 'triangle';
-        sub.frequency.setValueAtTime(115 * j, now);
-        sub.frequency.exponentialRampToValueAtTime(36, now + 0.16);
-        subG.gain.setValueAtTime(0.14 * duck, now);
-        subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
-        sub.connect(subG); subG.connect(dest);
-        sub.start(now); sub.stop(now + 0.18);
-        [0, 0.028, 0.062].forEach(function (off, idx) {
-          const ns = ac.createBufferSource();
-          ns.buffer = _getMasterNoiseBuf(ac);
-          const bp = ac.createBiquadFilter();
-          bp.type = 'bandpass';
-          bp.frequency.value = (2800 + idx * 1250) * j;
-          bp.Q.value = 6.5;
-          const g = ac.createGain();
-          g.gain.setValueAtTime(0.075 * duck, now + off);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + off + 0.075);
-          ns.connect(bp); bp.connect(g); g.connect(dest);
-          ns.start(now + off); ns.stop(now + off + 0.08);
-        });
-        return true;
-      }
+      if (canonical === 'hit') { _catVoices.hit++; src.onended = function () { _catVoices.hit = Math.max(0, _catVoices.hit - 1); }; }
+      else if (canonical === 'xp') { _catVoices.xp++; src.onended = function () { _catVoices.xp = Math.max(0, _catVoices.xp - 1); }; }
 
-      // 5) XP / Coin / Buy: Warm lowpass marimba/crystal pluck + smooth pentatonic climb
-      if (k === 'xp' || k === 'coin' || k === 'buy') {
-        if (!_acquireMasterVoice(0.14)) return true;
-        const noteHz = k === 'buy' ? 880 : PENTATONIC_XP[xpStreakStep % PENTATONIC_XP.length];
-        if (k === 'xp' || k === 'coin') xpStreakStep = (xpStreakStep + 1) % PENTATONIC_XP.length;
-        const osc = ac.createOscillator();
-        const lp = ac.createBiquadFilter();
-        const g = ac.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(noteHz * (0.98 + Math.random() * 0.04), now);
-        lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(2600, now);
-        lp.frequency.exponentialRampToValueAtTime(900, now + 0.11);
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(0.075 * duck, now + 0.006);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
-        osc.connect(lp); lp.connect(g); g.connect(dest);
-        osc.start(now); osc.stop(now + 0.125);
-        return true;
-      }
-
-      // 6) Fusion / LevelUp / Boss / BossWarn / Mythic Drop: Sub-bass impact + wide chord pad + spatial reverb tail
-      if (k === 'fuse' || k === 'levelup' || k === 'boss' || k === 'boss_warn' || k === 'mythic_drop') {
-        if (!_acquireMasterVoice(0.42)) return true;
-        const sub = ac.createOscillator();
-        const subG = ac.createGain();
-        sub.type = 'sine';
-        sub.frequency.setValueAtTime(k === 'boss' ? 85 : 105, now);
-        sub.frequency.exponentialRampToValueAtTime(40, now + 0.28);
-        subG.gain.setValueAtTime(0.14 * duck, now);
-        subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.30);
-        sub.connect(subG); subG.connect(dest);
-        sub.start(now); sub.stop(now + 0.31);
-        const chord = k === 'boss' || k === 'boss_warn' ? [196, 233.08, 293.66] : (k === 'mythic_drop' ? [587.33, 880, 1174.66] : [523.25, 659.25, 783.99, 1046.5]);
-        chord.forEach(function (hz, idx) {
-          const o = ac.createOscillator();
-          const lp = ac.createBiquadFilter();
-          const g = ac.createGain();
-          o.type = (k === 'boss' || k === 'boss_warn') ? 'sawtooth' : 'triangle';
-          o.frequency.setValueAtTime(hz, now + idx * 0.032);
-          lp.type = 'lowpass';
-          lp.frequency.value = (k === 'boss' || k === 'boss_warn') ? 950 : 2800;
-          g.gain.setValueAtTime(0.0001, now + idx * 0.032);
-          g.gain.linearRampToValueAtTime(0.052 * duck, now + idx * 0.032 + 0.018);
-          g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.032 + 0.34);
-          o.connect(lp); lp.connect(g); g.connect(dest);
-          o.start(now + idx * 0.032); o.stop(now + idx * 0.032 + 0.35);
-        });
-        return true;
-      }
+      src.start(now);
+      return true;
     } catch (err) {
       _reportModErr('sv_audio_feedback', 'playPhysicalSfx', err);
+      return false;
     }
-    return false;
   }
 
   function ensureAudioCtx() {
@@ -348,13 +508,53 @@
     try {
       ctx = new AC();
       ensureMasterBus(ctx);
-    } catch (_) {
+    } catch (err) {
+      _reportAudioErr('ensureAudioCtx', err);
       ctx = null;
     }
     return ctx;
   }
 
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', function () {
+      try {
+        if (!ctx) return;
+        if (document.hidden && ctx.state === 'running') ctx.suspend().catch(function (e) { _reportAudioErr('vis_susp', e); });
+        else if (!document.hidden && (ctx.state === 'suspended' || ctx.state === 'interrupted')) {
+          const st = getState();
+          if (!st || !st.paused) ctx.resume().catch(function (e) { _reportAudioErr('vis_res', e); });
+        }
+      } catch (err) { _reportAudioErr('vis', err); }
+    });
+    // Delegated Q-Chibi UI physical micro-tap (ui_tap / ui_cta_start)
+    document.addEventListener('pointerdown', function (ev) {
+      try {
+        const t = ev && ev.target && ev.target.closest ? ev.target.closest('button, .card, .choice-card, .level-card') : null;
+        if (!t) return;
+        if (t.id === 'btnStartGame' || t.id === 'svRecapReplayBtn') playPhysicalSfx('ui_cta_start');
+        else playPhysicalSfx('ui_tap');
+      } catch (err) { _reportAudioErr('ui_tap', err); }
+    }, { passive: true });
+  }
+
   if (typeof window !== 'undefined') {
+    Object.defineProperty(window, '__svAudioStats', {
+      configurable: true,
+      get: function () {
+        const b = _masterBus;
+        return {
+          busReady: Boolean(b),
+          subBusCount: b ? b.subBusCount : 0,
+          prebakedBuffersCount: b ? b.prebakedCount : 0,
+          playedByKind: Object.assign({}, _playedByKind),
+          duckEvents: _duckEvents,
+          polyphonyPeak: _polyphonyPeak,
+          unknownKindCalls: _unknownKindCalls,
+          audioErrors: _afErrCount,
+          ambientMode: _ambientMode,
+        };
+      },
+    });
     window.__svAudioBus = {
       ready: true,
       polyphonyCap: MASTER_POLYPHONY_CAP,
@@ -366,7 +566,10 @@
         const b = ensureMasterBus(ac);
         return {
           ready: Boolean(b),
+          subBusCount: b ? b.subBusCount : 0,
+          prebakedBuffersCount: b ? b.prebakedCount : 0,
           hasCompressor: Boolean(b && b.compressor),
+          hasLimiter: Boolean(b && b.limiter),
           hasConvolver: Boolean(b && b.convolver && b.convolver.buffer),
           hasShaper: Boolean(b && b.shaper && b.shaper.curve),
           polyphonyCap: MASTER_POLYPHONY_CAP,
@@ -380,7 +583,10 @@
         const b = _masterBus || ensureMasterBus(ensureAudioCtx());
         return {
           ready: Boolean(b),
+          subBusCount: b ? b.subBusCount : 0,
+          prebakedBuffersCount: b ? b.prebakedCount : 0,
           hasCompressor: Boolean(b && b.compressor),
+          hasLimiter: Boolean(b && b.limiter),
           hasConvolver: Boolean(b && b.convolver && b.convolver.buffer),
           hasShaper: Boolean(b && b.shaper && b.shaper.curve),
           polyphonyCap: MASTER_POLYPHONY_CAP,
@@ -390,6 +596,12 @@
           reverbSec: MASTER_REVERB_SEC,
         };
       },
+      registerExternalSample: function (kind, audioBuffer) {
+        const c = _KIND_ALIAS[String(kind || '').toLowerCase()];
+        if (c && audioBuffer) { _externalSamples[c] = audioBuffer; return true; }
+        return false;
+      },
+      setAmbientMode: setAmbientMode,
       playPhysicalSfx: playPhysicalSfx,
     };
   }
@@ -414,7 +626,7 @@
 
   function playTone(freqStart, freqEnd, durSec, gainPeak, opts) {
     const ac = ensureAudioCtx();
-    if (!ac || ac.state === 'suspended') return;
+    if (!ac || ac.state === 'suspended' || ac.state === 'interrupted') return;
     const o = opts || _OPT_DEFAULT;
     const cat = o.category || 'combat';
     if (activeVoiceMap.global >= MAX_GLOBAL_VOICES || (activeVoiceMap[cat] || 0) >= MAX_CAT_VOICES) {
@@ -424,14 +636,18 @@
     try {
       const now = ac.currentTime;
       const jitter = o.noJitter ? 1 : (0.94 + Math.random() * 0.12);
+      const _fs = Number.isFinite(Number(freqStart)) ? Math.max(40, Number(freqStart)) : 440;
+      const _fe = Number.isFinite(Number(freqEnd)) ? Math.max(40, Number(freqEnd)) : _fs;
+      const _dur = (Number.isFinite(Number(durSec)) && Number(durSec) > 0.02) ? Number(durSec) : 0.12;
+      const _gp = Number.isFinite(Number(gainPeak)) ? Math.max(0.0005, Math.min(0.6, Number(gainPeak))) : 0.08;
       const osc = ac.createOscillator();
       const gain = ac.createGain();
       osc.type = o.wave || 'triangle';
-      osc.frequency.setValueAtTime(Math.max(40, freqStart * jitter), now);
-      osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd * jitter), now + durSec);
+      osc.frequency.setValueAtTime(Math.max(40, _fs * jitter), now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, _fe * jitter), now + _dur);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
+      gain.gain.linearRampToValueAtTime(_gp, now + Math.min(0.012, _dur * 0.4));
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + _dur);
       osc.connect(gain);
       const _mb = ensureMasterBus(ac); gain.connect(_mb ? _mb.input : ac.destination);
       activeVoiceMap.global++;
@@ -444,10 +660,10 @@
         activeVoiceMap[cat] = Math.max(0, (activeVoiceMap[cat] || 1) - 1);
       }
       osc.onended = releaseVoice;
-      setTimeout(releaseVoice, Math.round((durSec + 0.08) * 1000));
+      setTimeout(releaseVoice, Math.round((_dur + 0.08) * 1000));
       osc.start(now);
-      osc.stop(now + durSec + 0.015);
-    } catch (_) {}
+      osc.stop(now + _dur + 0.015);
+    } catch (_) { _reportAudioErr('a3', _); }
   }
 
   function playEvoFanfare() {
@@ -464,12 +680,12 @@
   // Unlock AudioContext on first user gesture
   function unlock() {
     const ac = ensureAudioCtx();
-    if (ac && ac.state === 'suspended') {
-      ac.resume().catch(function () {});
+    if (ac && (ac.state === 'suspended' || ac.state === 'interrupted')) {
+      ac.resume().catch(function (_e) { _reportAudioErr('p109', _e); });
     }
   }
-  window.addEventListener('pointerdown', unlock, { once: true, passive: true });
-  window.addEventListener('keydown', unlock, { once: true, passive: true });
+  window.addEventListener('pointerdown', unlock, { passive: true });
+  window.addEventListener('keydown', unlock, { passive: true });
   document.addEventListener('click', function (ev) {
     try {
       if (ev && ev.target && ev.target.closest && ev.target.closest('#lvChoices button, #lvChoices .card, #lvChoices .choice')) {
@@ -477,7 +693,7 @@
           window.__svAudioFeedback.playPickConfirm();
         }
       }
-    } catch (_) {}
+    } catch (_) { _reportAudioErr('a4', _); }
   }, { passive: true });
 
   // M720 [红队·减法]: Folded 150ms audio state poller into shared sv_combat_feel 120ms loop (-1 setInterval)
@@ -494,10 +710,10 @@
 
       if (ctx) {
         if ((!sfxOn || isPaused) && ctx.state === 'running') {
-          ctx.suspend().catch(function () {});
+          ctx.suspend().catch(function (_e) { _reportAudioErr('p110', _e); });
           activeVoiceMap.global = 0; activeVoiceMap.xp = 0; activeVoiceMap.combat = 0; activeVoiceMap.fanfare = 0;
-        } else if (sfxOn && !isPaused && ctx.state === 'suspended') {
-          ctx.resume().catch(function () {});
+        } else if (sfxOn && !isPaused && (ctx.state === 'suspended' || ctx.state === 'interrupted')) {
+          ctx.resume().catch(function (_e) { _reportAudioErr('p111', _e); });
         }
       }
 
@@ -686,7 +902,7 @@
           playTone(880, 1320, 0.075, 0.045);
         }
       }
-    } catch (_) {}
+    } catch (_) { _reportAudioErr('a5', _); }
   };
 
   function showMuteToast(muted) {
@@ -695,7 +911,7 @@
         showToast(muted ? '🔇 音效已静音 (M)' : '🔊 音效已开启 (M)');
         return;
       }
-    } catch (_) {}
+    } catch (_) { _reportAudioErr('a6', _); }
     // M725 [红队·减法]: Reuse shared #svOnbUnifiedToast instead of creating #svAudioMuteToast
     let el = document.getElementById('svOnbUnifiedToast');
     if (!el) {
@@ -726,8 +942,8 @@
     const nextOn = st.settings.sfxOn === false;
     st.settings.sfxOn = nextOn;
     if (ctx) {
-      if (!nextOn && ctx.state === 'running') ctx.suspend().catch(function () {});
-      else if (nextOn && !st.paused && ctx.state === 'suspended') ctx.resume().catch(function () {});
+      if (!nextOn && ctx.state === 'running') ctx.suspend().catch(function (_e) { _reportAudioErr('p112', _e); });
+      else if (nextOn && !st.paused && (ctx.state === 'suspended' || ctx.state === 'interrupted')) ctx.resume().catch(function (_e) { _reportAudioErr('p113', _e); });
     }
     showMuteToast(!nextOn);
     e.preventDefault();
@@ -901,7 +1117,7 @@
       if (kind === 'snare') {
         playTone(190, 92, 0.055, v * 0.72, { category: 'bgm', wave: 'triangle', noJitter: true });
       }
-    } catch (_) {}
+    } catch (_) { _reportAudioErr('a7', _); }
   }
   function tickProceduralBgm() {
     try {
@@ -952,7 +1168,22 @@
   }
   function startBgm() {
     bgmEnabled = true;
-    if (!bgmTimer) bgmTimer = setInterval(tickProceduralBgm, 260);
+    function _syncBgmTimerR474() {
+      const stB = getState();
+      const activeRun = Boolean(stB && stB.running && !stB.paused && !stB.over && !document.hidden);
+      if (activeRun) {
+        if (!bgmTimer) bgmTimer = setInterval(tickProceduralBgm, 260);
+      } else if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+      }
+    }
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', _syncBgmTimerR474);
+    if (typeof window !== 'undefined') {
+      window.addEventListener('pointerdown', _syncBgmTimerR474, { passive: true });
+      window.__svSyncBgmTimer = _syncBgmTimerR474;
+    }
+    _syncBgmTimerR474();
     return true;
   }
   function stopBgm() {
@@ -971,7 +1202,7 @@
       btn.setAttribute('aria-pressed', bgmEnabled ? 'true' : 'false');
       btn.style.borderColor = bgmEnabled ? 'rgba(110,243,197,0.55)' : 'rgba(148,163,184,0.35)';
       btn.style.color = bgmEnabled ? '#6ef3c5' : '#94a3b8';
-    } catch (_) {}
+    } catch (_) { _reportAudioErr('a8', _); }
   }
   function ensurePauseBgmBtn() {
     try {
@@ -986,19 +1217,19 @@
       btn.style.cssText = 'font-size:11px;display:inline-flex!important;visibility:visible!important;flex-shrink:0;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px!important;height:44px!important;max-height:none!important;min-width:84px!important;padding:6px 12px;cursor:pointer;line-height:1.2;white-space:nowrap;';
       btn.addEventListener('click', function () {
         const next = !bgmEnabled;
-        try { localStorage.setItem('sv_bgm_enabled', next ? '1' : '0'); } catch (_) {}
+        try { localStorage.setItem('sv_bgm_enabled', next ? '1' : '0'); } catch (_) { _reportAudioErr('a9', _); }
         if (next) startBgm(); else stopBgm();
         syncPauseBgmBtn();
       });
       replayBtn.parentNode.insertBefore(btn, replayBtn);
       syncPauseBgmBtn();
-    } catch (_) {}
+    } catch (_) { _reportAudioErr('a10', _); }
   }
   try {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ensurePauseBgmBtn, { once: true });
     else ensurePauseBgmBtn();
     setTimeout(ensurePauseBgmBtn, 600);
-  } catch (_) {}
+  } catch (_) { _reportAudioErr('a11', _); }
 
   window.__svAudioFeedback = {
     moduleErrMonitorReady: true,
@@ -1023,7 +1254,7 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(220, 329.63, 0.16, 0.036, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(329.63, 440, 0.18, 0.030, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(329.63, 440, 0.18, 0.030, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a12', _); }
       }, 65);
       return true;
     },
@@ -1074,7 +1305,7 @@
       playTone(130.81, 130.81, 0.24, 0.038, _OPT_FANFARE_SINE);
       playTone(523.25, 659.25, 0.16, 0.030, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(783.99, 1046.5, 0.20, 0.032, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(783.99, 1046.5, 0.20, 0.032, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a13', _); }
       }, 70);
       return true;
     },
@@ -1110,7 +1341,7 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(587.33, 880, 0.12, 0.028, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(880, 1174.66, 0.14, 0.024, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(880, 1174.66, 0.14, 0.024, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a14', _); }
       }, 55);
       return true;
     },
@@ -1121,10 +1352,10 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(523.25, 783.99, 0.13, 0.030, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(783.99, 1046.5, 0.14, 0.028, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(783.99, 1046.5, 0.14, 0.028, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a15', _); }
       }, 55);
       setTimeout(function () {
-        try { playTone(1046.5, 1567.98, 0.16, 0.026, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(1046.5, 1567.98, 0.16, 0.026, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a16', _); }
       }, 110);
       return true;
     },
@@ -1135,7 +1366,7 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(987.77, 1318.51, 0.10, 0.026, _OPT_FANFARE_SINE);
       setTimeout(function () {
-        try { playTone(1318.51, 1975.53, 0.13, 0.022, _OPT_FANFARE_TRI); } catch (_) {}
+        try { playTone(1318.51, 1975.53, 0.13, 0.022, _OPT_FANFARE_TRI); } catch (_) { _reportAudioErr('a17', _); }
       }, 50);
       return true;
     },
@@ -1146,10 +1377,10 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(587.33, 880, 0.13, 0.030, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(880, 1174.66, 0.14, 0.028, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(880, 1174.66, 0.14, 0.028, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a18', _); }
       }, 50);
       setTimeout(function () {
-        try { playTone(1174.66, 1760, 0.17, 0.026, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(1174.66, 1760, 0.17, 0.026, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a19', _); }
       }, 105);
       return true;
     },
@@ -1160,10 +1391,10 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(659.25, 987.77, 0.13, 0.030, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(987.77, 1318.51, 0.14, 0.028, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(987.77, 1318.51, 0.14, 0.028, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a20', _); }
       }, 48);
       setTimeout(function () {
-        try { playTone(1318.51, 1975.53, 0.18, 0.026, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(1318.51, 1975.53, 0.18, 0.026, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a21', _); }
       }, 100);
       return true;
     },
@@ -1174,7 +1405,7 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(523.25, 783.99, 0.12, 0.028, _OPT_FANFARE_SINE);
       setTimeout(function () {
-        try { playTone(783.99, 1046.5, 0.16, 0.026, _OPT_FANFARE_TRI); } catch (_) {}
+        try { playTone(783.99, 1046.5, 0.16, 0.026, _OPT_FANFARE_TRI); } catch (_) { _reportAudioErr('a22', _); }
       }, 55);
       return true;
     },
@@ -1185,10 +1416,10 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(783.99, 1174.66, 0.13, 0.030, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(1174.66, 1567.98, 0.14, 0.028, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(1174.66, 1567.98, 0.14, 0.028, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a23', _); }
       }, 45);
       setTimeout(function () {
-        try { playTone(1567.98, 2349.32, 0.18, 0.025, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(1567.98, 2349.32, 0.18, 0.025, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a24', _); }
       }, 95);
       return true;
     },
@@ -1199,7 +1430,7 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(880, 1318.51, 0.10, 0.026, { category: 'ui', wave: 'sine', noJitter: true });
       setTimeout(function () {
-        try { playTone(1318.51, 1760, 0.13, 0.024, { category: 'ui', wave: 'triangle', noJitter: true }); } catch (_) {}
+        try { playTone(1318.51, 1760, 0.13, 0.024, { category: 'ui', wave: 'triangle', noJitter: true }); } catch (_) { _reportAudioErr('a25', _); }
       }, 45);
       return true;
     },
@@ -1210,7 +1441,7 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(932.33, 783.99, 0.09, 0.024, { category: 'warn', wave: 'sine', noJitter: true });
       setTimeout(function () {
-        try { playTone(1046.5, 880, 0.09, 0.022, { category: 'warn', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(1046.5, 880, 0.09, 0.022, { category: 'warn', wave: 'sine', noJitter: true }); } catch (_) { _reportAudioErr('a26', _); }
       }, 70);
       return true;
     },
@@ -1233,7 +1464,7 @@
           const sNow = getState();
           if (!sNow || sNow.paused || (sNow.settings && sNow.settings.sfxOn === false) || sNow.ecoMode) return;
           playTone(783.99, 1318.5, 0.14, 0.044, _OPT_FANFARE_TRI);
-        } catch (_) {}
+        } catch (_) { _reportAudioErr('a27', _); }
       }, 65);
       return true;
     },
@@ -1247,7 +1478,7 @@
             const sNow = getState();
             if (!sNow || sNow.paused || (sNow.settings && sNow.settings.sfxOn === false) || sNow.ecoMode) return;
             playTone(freq, freq * 1.015, 0.26, 0.048, { category: 'fanfare', wave: idx === 3 ? 'triangle' : 'sine', noJitter: true });
-          } catch (_) {}
+          } catch (_) { _reportAudioErr('a28', _); }
         }, idx * 45);
       });
       return true;
@@ -1263,7 +1494,7 @@
             const sNow = getState();
             if (!sNow || sNow.paused || (sNow.settings && sNow.settings.sfxOn === false) || sNow.ecoMode) return;
             playTone(base * mul, base * mul * 1.04, 0.11, 0.045, _OPT_FANFARE_TRI);
-          } catch (_) {}
+          } catch (_) { _reportAudioErr('a29', _); }
         }, idx * 65);
       });
       return true;
@@ -1277,7 +1508,7 @@
           const sNow = getState();
           if (!sNow || sNow.paused || (sNow.settings && sNow.settings.sfxOn === false) || sNow.ecoMode) return;
           playTone(174.61, 130.81, 0.24, 0.06, { category: 'warn', wave: 'sawtooth', noJitter: true });
-        } catch (_) {}
+        } catch (_) { _reportAudioErr('a30', _); }
       }, 150);
       return true;
     },
@@ -1292,7 +1523,7 @@
           const st2 = getState();
           if (!st2 || st2.paused || (st2.settings && st2.settings.sfxOn === false) || st2.ecoMode) return;
           playTone(isEvo ? 1046.5 : 880, isEvo ? 1318.5 : 1046.5, 0.15, 0.048, _OPT_FANFARE_SINE);
-        } catch (_) {}
+        } catch (_) { _reportAudioErr('a31', _); }
       }, 75);
       return true;
     },
@@ -1311,7 +1542,7 @@
           const s2 = getState();
           if (!s2 || s2.paused || (s2.settings && s2.settings.sfxOn === false) || s2.ecoMode) return;
           playTone(659.25, 987.77, 0.14, 0.044, _OPT_FANFARE_SINE);
-        } catch (_) {}
+        } catch (_) { _reportAudioErr('a32', _); }
       }, 85);
       return true;
     },
@@ -1326,7 +1557,7 @@
           const s2 = getState();
           if (!s2 || s2.paused || (s2.settings && s2.settings.sfxOn === false) || s2.ecoMode) return;
           playTone(1567.98, 2349.32, 0.11, 0.036, _OPT_FANFARE_SINE);
-        } catch (_) {}
+        } catch (_) { _reportAudioErr('a33', _); }
       }, 55);
       return true;
     },
@@ -1346,10 +1577,10 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(130.8, 130.8, 0.34, 0.055, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(196.0, 196.0, 0.28, 0.045, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(196.0, 196.0, 0.28, 0.045, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a34', _); }
       }, 70);
       setTimeout(function () {
-        try { playTone(261.6, 261.6, 0.32, 0.042, _OPT_FANFARE_TRI); } catch (_) {}
+        try { playTone(261.6, 261.6, 0.32, 0.042, _OPT_FANFARE_TRI); } catch (_) { _reportAudioErr('a35', _); }
       }, 140);
       return true;
     },
@@ -1360,10 +1591,10 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(261.6, 261.6, 0.28, 0.05, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(329.6, 329.6, 0.28, 0.046, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(329.6, 329.6, 0.28, 0.046, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a36', _); }
       }, 65);
       setTimeout(function () {
-        try { playTone(523.3, 523.3, 0.36, 0.044, _OPT_FANFARE_TRI); } catch (_) {}
+        try { playTone(523.3, 523.3, 0.36, 0.044, _OPT_FANFARE_TRI); } catch (_) { _reportAudioErr('a37', _); }
       }, 135);
       return true;
     },
@@ -1374,7 +1605,7 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(92, 62, 0.11, 0.055, _OPT_FANFARE_SINE);
       setTimeout(function () {
-        try { playTone(110, 70, 0.10, 0.048, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(110, 70, 0.10, 0.048, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a38', _); }
       }, 130);
       return true;
     },
@@ -1389,7 +1620,7 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(587.3, 587.3, 0.16, 0.045, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(880.0, 880.0, 0.24, 0.042, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(880.0, 880.0, 0.24, 0.042, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a39', _); }
       }, 65);
       return true;
     },
@@ -1401,7 +1632,7 @@
       const base = milestone >= 500 ? 293.66 : (milestone >= 300 ? 246.94 : 220.0);
       playTone(base, base * 1.5, 0.14, 0.048, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(base * 2.0, base * 2.0, 0.18, 0.036, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(base * 2.0, base * 2.0, 0.18, 0.036, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a40', _); }
       }, 55);
       return true;
     },
@@ -1412,7 +1643,7 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(1046.5, 1568.0, 0.09, 0.038, _OPT_FANFARE_SINE);
       setTimeout(function () {
-        try { playTone(1318.5, 1760.0, 0.08, 0.030, _OPT_FANFARE_TRI); } catch (_) {}
+        try { playTone(1318.5, 1760.0, 0.08, 0.030, _OPT_FANFARE_TRI); } catch (_) { _reportAudioErr('a41', _); }
       }, 45);
       return true;
     },
@@ -1423,10 +1654,10 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(523.25, 523.25, 0.14, 0.044, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(659.25, 659.25, 0.15, 0.040, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(659.25, 659.25, 0.15, 0.040, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a42', _); }
       }, 60);
       setTimeout(function () {
-        try { playTone(783.99, 1046.5, 0.22, 0.042, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(783.99, 1046.5, 0.22, 0.042, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a43', _); }
       }, 125);
       return true;
     },
@@ -1437,7 +1668,7 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(880.0, 660.0, 0.08, 0.036, { category: 'hit', wave: 'triangle', noJitter: true });
       setTimeout(function () {
-        try { playTone(1318.5, 987.7, 0.09, 0.030, { category: 'hit', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(1318.5, 987.7, 0.09, 0.030, { category: 'hit', wave: 'sine', noJitter: true }); } catch (_) { _reportAudioErr('a44', _); }
       }, 42);
       return true;
     },
@@ -1448,7 +1679,7 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(330.0, 987.77, 0.24, 0.036, _OPT_FANFARE_SINE);
       setTimeout(function () {
-        try { playTone(659.25, 1318.5, 0.16, 0.028, _OPT_FANFARE_TRI); } catch (_) {}
+        try { playTone(659.25, 1318.5, 0.16, 0.028, _OPT_FANFARE_TRI); } catch (_) { _reportAudioErr('a45', _); }
       }, 90);
       return true;
     },
@@ -1459,10 +1690,10 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(587.33, 587.33, 0.14, 0.042, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(739.99, 880.0, 0.16, 0.038, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(739.99, 880.0, 0.16, 0.038, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a46', _); }
       }, 55);
       setTimeout(function () {
-        try { playTone(1174.66, 1174.66, 0.24, 0.036, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(1174.66, 1174.66, 0.24, 0.036, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a47', _); }
       }, 120);
       return true;
     },
@@ -1473,7 +1704,7 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(145.0, 52.0, 0.20, 0.052, { category: 'hit', wave: 'triangle', noJitter: true });
       setTimeout(function () {
-        try { playTone(1174.66, 880.0, 0.11, 0.032, { category: 'hit', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(1174.66, 880.0, 0.11, 0.032, { category: 'hit', wave: 'sine', noJitter: true }); } catch (_) { _reportAudioErr('a48', _); }
       }, 36);
       return true;
     },
@@ -1483,7 +1714,7 @@
       try {
         [523.25, 659.25, 783.99, 1046.5].forEach(function (freq, i) {
           setTimeout(function () {
-            try { playTone(freq, freq * 1.02, 0.14, 0.032, { category: 'reward', wave: 'triangle', noJitter: true }); } catch (_) {}
+            try { playTone(freq, freq * 1.02, 0.14, 0.032, { category: 'reward', wave: 'triangle', noJitter: true }); } catch (_) { _reportAudioErr('a49', _); }
           }, i * 55);
         });
         return true;
@@ -1493,12 +1724,11 @@
     playLowHpSoftAlert() {
       if (this.isMutedOrPaused()) return false;
       const now = Date.now();
-      if (window.__svLowHpAlertLastTs && now - window.__svLowHpAlertLastTs < 4000) return false;
-      window.__svLowHpAlertLastTs = now;
+      if (!_afAllowThrottle('lowHpAlert', 4000, now, false)) return false;
       try {
         playTone(392, 330, 0.12, 0.022, { category: 'warn', wave: 'sine', noJitter: true });
         setTimeout(function () {
-          try { playTone(330, 293.66, 0.14, 0.02, { category: 'warn', wave: 'sine', noJitter: true }); } catch (_) {}
+          try { playTone(330, 293.66, 0.14, 0.02, { category: 'warn', wave: 'sine', noJitter: true }); } catch (_) { _reportAudioErr('a50', _); }
         }, 160);
         return true;
       } catch (_) { return false; }
@@ -1510,7 +1740,7 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(520.0, 1040.0, 0.12, 0.032, _OPT_FANFARE_SINE);
       setTimeout(function () {
-        try { playTone(1318.5, 1568.0, 0.08, 0.022, _OPT_FANFARE_TRI); } catch (_) {}
+        try { playTone(1318.5, 1568.0, 0.08, 0.022, _OPT_FANFARE_TRI); } catch (_) { _reportAudioErr('a51', _); }
       }, 40);
       return true;
     },
@@ -1522,7 +1752,7 @@
       const hi = Number(tier) >= 150;
       playTone(hi ? 987.77 : 783.99, hi ? 1479.98 : 1174.66, 0.12, 0.036, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(hi ? 1567.98 : 1318.51, hi ? 1975.53 : 1567.98, 0.14, 0.028, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(hi ? 1567.98 : 1318.51, hi ? 1975.53 : 1567.98, 0.14, 0.028, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a52', _); }
       }, 48);
       return true;
     },
@@ -1534,7 +1764,7 @@
       const hi = Number(lv) >= 20;
       playTone(hi ? 659.25 : 523.25, hi ? 987.77 : 783.99, 0.16, 0.040, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(hi ? 1318.51 : 1046.5, hi ? 1567.98 : 1318.51, 0.20, 0.032, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(hi ? 1318.51 : 1046.5, hi ? 1567.98 : 1318.51, 0.20, 0.032, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a53', _); }
       }, 65);
       return true;
     },
@@ -1546,7 +1776,7 @@
       const boost = Math.min(4, Math.max(0, Number(cnt || 1) - 1)) * 35;
       playTone(698.46 + boost, 1046.5 + boost, 0.14, 0.036, { category: 'pickup', wave: 'sine', noJitter: true });
       setTimeout(function () {
-        try { playTone(1046.5 + boost, 1396.91 + boost, 0.16, 0.028, { category: 'pickup', wave: 'triangle', noJitter: true }); } catch (_) {}
+        try { playTone(1046.5 + boost, 1396.91 + boost, 0.16, 0.028, { category: 'pickup', wave: 'triangle', noJitter: true }); } catch (_) { _reportAudioErr('a54', _); }
       }, 55);
       return true;
     },
@@ -1557,7 +1787,7 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(164.81, 130.81, 0.15, 0.042, { category: 'boss', wave: 'sawtooth', noJitter: true });
       setTimeout(function () {
-        try { playTone(196.0, 146.83, 0.18, 0.038, { category: 'boss', wave: 'triangle', noJitter: true }); } catch (_) {}
+        try { playTone(196.0, 146.83, 0.18, 0.038, { category: 'boss', wave: 'triangle', noJitter: true }); } catch (_) { _reportAudioErr('a55', _); }
       }, 110);
       return true;
     },
@@ -1568,7 +1798,7 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(587.33, 880.0, 0.15, 0.038, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(880.0, 1174.66, 0.18, 0.030, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(880.0, 1174.66, 0.18, 0.030, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a56', _); }
       }, 60);
       return true;
     },
@@ -1580,7 +1810,7 @@
       const shift = Math.min(4, Math.max(0, Number(stageNum || 2) - 2)) * 28;
       playTone(440 + shift, 659.25 + shift, 0.14, 0.036, _OPT_FANFARE_TRI);
       setTimeout(function () {
-        try { playTone(659.25 + shift, 987.77 + shift, 0.18, 0.030, _OPT_FANFARE_SINE); } catch (_) {}
+        try { playTone(659.25 + shift, 987.77 + shift, 0.18, 0.030, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a57', _); }
       }, 65);
       return true;
     },
@@ -1599,7 +1829,7 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(523.25, 659.25, 0.14, 0.030, { category: 'pickup', wave: 'sine', noJitter: true });
       setTimeout(function () {
-        try { playTone(659.25, 783.99, 0.16, 0.026, { category: 'pickup', wave: 'triangle', noJitter: true }); } catch (_) {}
+        try { playTone(659.25, 783.99, 0.16, 0.026, { category: 'pickup', wave: 'triangle', noJitter: true }); } catch (_) { _reportAudioErr('a58', _); }
       }, 60);
       return true;
     },
@@ -1610,7 +1840,7 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(987.77, 440, 0.11, 0.032, { category: 'warn', wave: 'triangle', noJitter: true });
       setTimeout(function () {
-        try { playTone(392, 220, 0.10, 0.024, { category: 'warn', wave: 'sawtooth', noJitter: true }); } catch (_) {}
+        try { playTone(392, 220, 0.10, 0.024, { category: 'warn', wave: 'sawtooth', noJitter: true }); } catch (_) { _reportAudioErr('a59', _); }
       }, 40);
       return true;
     },
@@ -1627,7 +1857,7 @@
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
       playTone(587.33, 880, 0.14, 0.036, { category: 'warn', wave: 'triangle', noJitter: true });
       setTimeout(function () {
-        try { playTone(880, 1174.66, 0.18, 0.032, { category: 'warn', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(880, 1174.66, 0.18, 0.032, { category: 'warn', wave: 'sine', noJitter: true }); } catch (_) { _reportAudioErr('a60', _); }
       }, 95);
       return true;
     },
@@ -1636,7 +1866,7 @@
     stopBgm: stopBgm,
     setBgmEnabled: function (v) {
       const en = Boolean(v);
-      try { localStorage.setItem('sv_bgm_enabled', en ? '1' : '0'); } catch (_) {}
+      try { localStorage.setItem('sv_bgm_enabled', en ? '1' : '0'); } catch (_) { _reportAudioErr('a61', _); }
       const res = en ? startBgm() : stopBgm();
       syncPauseBgmBtn();
       return res;
@@ -1649,10 +1879,10 @@
       const base = (phaseNum >= 3) ? 146.83 : 130.81;
       playTone(base, base * 1.5, 0.22, 0.036, { category: 'warn', wave: 'sawtooth', noJitter: true });
       setTimeout(function () {
-        try { playTone(base * 2, base * 3, 0.24, 0.032, { category: 'warn', wave: 'triangle', noJitter: true }); } catch (_) {}
+        try { playTone(base * 2, base * 3, 0.24, 0.032, { category: 'warn', wave: 'triangle', noJitter: true }); } catch (_) { _reportAudioErr('a62', _); }
       }, 150);
       setTimeout(function () {
-        try { playTone(base * 3, base * 2.5, 0.28, 0.028, { category: 'warn', wave: 'sine', noJitter: true }); } catch (_) {}
+        try { playTone(base * 3, base * 2.5, 0.28, 0.028, { category: 'warn', wave: 'sine', noJitter: true }); } catch (_) { _reportAudioErr('a63', _); }
       }, 340);
       return true;
     },
@@ -1675,7 +1905,7 @@
         if (!st || st.paused || (st.settings && st.settings.sfxOn === false)) return true;
         [523.25, 659.25, 1046.5].forEach(function (hz, idx) {
           setTimeout(function () {
-            try { playTone(hz, hz * 1.03, 0.14, 0.026, { category: 'evo', wave: 'triangle', noJitter: true }); } catch (_) {}
+            try { playTone(hz, hz * 1.03, 0.14, 0.026, { category: 'evo', wave: 'triangle', noJitter: true }); } catch (_) { _reportAudioErr('a64', _); }
           }, idx * 45);
         });
         return true;
@@ -1695,7 +1925,7 @@
         const freqs = tier === 3 ? [523.25, 659.25, 783.99] : (tier === 2 ? [440, 554.37] : [392]);
         freqs.forEach(function (hz, idx) {
           setTimeout(function () {
-            try { playTone(hz, hz * 1.04, 0.09, 0.022, { category: 'streak', wave: 'triangle', noJitter: true }); } catch (_) {}
+            try { playTone(hz, hz * 1.04, 0.09, 0.022, { category: 'streak', wave: 'triangle', noJitter: true }); } catch (_) { _reportAudioErr('a65', _); }
           }, idx * 55);
         });
         return true;
@@ -1715,7 +1945,7 @@
         }
         [1480, 1108.73, 783.99].forEach(function (hz, idx) {
           setTimeout(function () {
-            try { playTone(hz, hz * 0.92, 0.06, 0.020, { category: 'shield', wave: 'triangle', noJitter: true }); } catch (_) {}
+            try { playTone(hz, hz * 0.92, 0.06, 0.020, { category: 'shield', wave: 'triangle', noJitter: true }); } catch (_) { _reportAudioErr('a66', _); }
           }, idx * 28);
         });
         return { played: true, throttled: false, muted: false };
@@ -1735,7 +1965,7 @@
         }
         playTone(196, 146.83, 0.38, 0.028, { category: 'evo', wave: 'sine', noJitter: true });
         setTimeout(function () {
-          try { playTone(392, 523.25, 0.24, 0.018, { category: 'evo', wave: 'triangle', noJitter: true }); } catch (_) {}
+          try { playTone(392, 523.25, 0.24, 0.018, { category: 'evo', wave: 'triangle', noJitter: true }); } catch (_) { _reportAudioErr('a67', _); }
         }, 70);
         return { played: true, throttled: false, muted: false };
       } catch (_) { return { played: false, throttled: false }; }
@@ -1757,7 +1987,7 @@
         }
         [1174.66, 1760].forEach(function (hz, idx) {
           setTimeout(function () {
-            try { playTone(hz, hz * 1.05, 0.07, 0.020, { category: 'crit', wave: idx === 0 ? 'triangle' : 'sine', noJitter: true }); } catch (_) {}
+            try { playTone(hz, hz * 1.05, 0.07, 0.020, { category: 'crit', wave: idx === 0 ? 'triangle' : 'sine', noJitter: true }); } catch (_) { _reportAudioErr('a68', _); }
           }, idx * 36);
         });
         return { played: true, throttled: false, muted: false, streak: s };
@@ -1767,10 +1997,7 @@
     triggerWeaponMaxBreakthroughAudio(weaponName) {
       try {
         const now = Date.now();
-        if (window.__svWeaponMaxAudioLastTs && (now - window.__svWeaponMaxAudioLastTs) < 1600) {
-          return { played: false, throttled: true, weapon: String(weaponName || '') };
-        }
-        window.__svWeaponMaxAudioLastTs = now;
+        if (!_afAllowThrottle('weaponMax', 1600, now, false)) return { played: false, throttled: true, weapon: String(weaponName || '') };
         const st = getState();
         const powerSave = Boolean(st && (st.powerSave || (st.settings && st.settings.powerSave)));
         if (!st || st.paused || (st.settings && st.settings.sfxOn === false)) {
@@ -1779,7 +2006,7 @@
         const vol = powerSave ? 0.012 : 0.024;
         [523.25, 659.25, 783.99, 1046.5].forEach(function (hz, idx) {
           setTimeout(function () {
-            try { playTone(hz, hz * 1.03, 0.09, vol, { category: 'levelup', wave: idx % 2 === 0 ? 'triangle' : 'sine', noJitter: true }); } catch (_) {}
+            try { playTone(hz, hz * 1.03, 0.09, vol, { category: 'levelup', wave: idx % 2 === 0 ? 'triangle' : 'sine', noJitter: true }); } catch (_) { _reportAudioErr('a69', _); }
           }, idx * 42);
         });
         return { played: true, throttled: false, muted: false, powerSave: powerSave, weapon: String(weaponName || '') };
@@ -1791,10 +2018,7 @@
         const c = Number(grazeChain) || 0;
         if (c < 10) return { played: false, throttled: false, chain: c };
         const now = Date.now();
-        if (window.__svGraze10ArcLastTs && (now - window.__svGraze10ArcLastTs) < 1400) {
-          return { played: false, throttled: true, chain: c };
-        }
-        window.__svGraze10ArcLastTs = now;
+        if (!_afAllowThrottle('graze10Arc', 1400, now, false)) return { played: false, throttled: true, chain: c };
         window.__svGraze10ArcPlayCount = (window.__svGraze10ArcPlayCount || 0) + 1;
         const st = getState();
         const powerSave = Boolean(st && (st.powerSave || (st.settings && st.settings.powerSave)));
@@ -1804,7 +2028,7 @@
         const vol = powerSave ? 0.011 : 0.022;
         [1567.98, 2093.0, 2637.02].forEach(function (hz, idx) {
           setTimeout(function () {
-            try { playTone(hz, hz * 1.06, 0.055, vol, { category: 'graze', wave: idx === 1 ? 'sine' : 'triangle', noJitter: true }); } catch (_) {}
+            try { playTone(hz, hz * 1.06, 0.055, vol, { category: 'graze', wave: idx === 1 ? 'sine' : 'triangle', noJitter: true }); } catch (_) { _reportAudioErr('a70', _); }
           }, idx * 28);
         });
         return { played: true, throttled: false, muted: false, powerSave: powerSave, chain: c };
@@ -1836,7 +2060,7 @@
         const vol = powerSave ? 0.012 : 0.024;
         [523.25, 659.25, 880.0, 1174.66].forEach(function (hz, i) {
           setTimeout(function () {
-            try { playTone(hz, hz * 1.12, 0.065, vol, { category: 'pickup', wave: i % 2 === 0 ? 'sine' : 'triangle', noJitter: true }); } catch (_) {}
+            try { playTone(hz, hz * 1.12, 0.065, vol, { category: 'pickup', wave: i % 2 === 0 ? 'sine' : 'triangle', noJitter: true }); } catch (_) { _reportAudioErr('a71', _); }
           }, i * 32);
         });
         return { played: true, throttled: false, muted: false, powerSave: powerSave };
@@ -1844,7 +2068,7 @@
     };
     window.__svAudioFeedback = api;
     window.__svM601MagnetWatchInit = true;
-  } catch (_) {}
+  } catch (_) { _reportAudioErr('a72', _); }
 
   // RT296-B (M619): Boss defeated low-frequency impact + golden resonance fanfare (>=2000ms throttle, honors sfxOn)
   try {
@@ -1864,9 +2088,9 @@
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
         if (st && st.settings && st.settings.sfxOn === false) return { played: true, muted: true };
         const vol = (st && st.settings && st.settings.powerSave) ? 0.016 : 0.034;
-        try { playTone(138, 46, 0.22, vol * 1.25, { category: 'boss', wave: 'sawtooth', noJitter: true }); } catch (_) {}
-        try { playNoisePerc('shatter', vol * 0.92); } catch (_) {}
-        setTimeout(function () { try { playTone(1046.5, 1567.98, 0.13, vol * 0.85, { category: 'boss', wave: 'triangle', noJitter: true }); } catch (_) {} }, 28);
+        try { playTone(138, 46, 0.22, vol * 1.25, { category: 'boss', wave: 'sawtooth', noJitter: true }); } catch (_) { _reportAudioErr('a73', _); }
+        try { playNoisePerc('shatter', vol * 0.92); } catch (_) { _reportAudioErr('a74', _); }
+        setTimeout(function () { try { playTone(1046.5, 1567.98, 0.13, vol * 0.85, { category: 'boss', wave: 'triangle', noJitter: true }); } catch (_) { _reportAudioErr('a75', _); } }, 28);
         return { played: true, throttled: false };
       } catch (_) { return { played: false }; }
     };
@@ -1882,17 +2106,17 @@
         const powerSave = Boolean(st && st.settings && st.settings.powerSave);
         if (muted) return { played: true, throttled: false, muted: true };
         const vol = powerSave ? 0.015 : 0.03;
-        try { playTone(110, 58, 0.14, vol * 1.1, { category: 'boss', wave: 'triangle', noJitter: true }); } catch (_) {}
+        try { playTone(110, 58, 0.14, vol * 1.1, { category: 'boss', wave: 'triangle', noJitter: true }); } catch (_) { _reportAudioErr('a76', _); }
         [392.0, 523.25, 659.25, 783.99].forEach(function (hz, i) {
           setTimeout(function () {
-            try { playTone(hz, hz * 1.03, 0.11, vol * 0.85, { category: 'boss', wave: 'sine', noJitter: true }); } catch (_) {}
+            try { playTone(hz, hz * 1.03, 0.11, vol * 0.85, { category: 'boss', wave: 'sine', noJitter: true }); } catch (_) { _reportAudioErr('a77', _); }
           }, 45 + i * 55);
         });
         return { played: true, throttled: false, muted: false, powerSave: powerSave };
       } catch (_) { return { played: false, throttled: false }; }
     };
     window.__svAudioFeedback = api;
-  } catch (_) {}
+  } catch (_) { _reportAudioErr('a78', _); }
 
 
   // M622: Super-weapon fusion crystalline chord chime (>=2000ms throttle, honors sfxOn & powerSave)
@@ -1914,14 +2138,14 @@
         const vol = powerSave ? 0.013 : 0.026;
         [587.33, 739.99, 880.0, 1174.66].forEach(function (hz, i) {
           setTimeout(function () {
-            try { playTone(hz, hz * 1.02, 0.12, vol, { category: 'fusion', wave: 'sine', noJitter: true }); } catch (_) {}
+            try { playTone(hz, hz * 1.02, 0.12, vol, { category: 'fusion', wave: 'sine', noJitter: true }); } catch (_) { _reportAudioErr('a79', _); }
           }, i * 42);
         });
         return { played: true, throttled: false, muted: false, powerSave: powerSave };
       } catch (_) { return { played: false, throttled: false }; }
     };
     window.__svAudioFeedback = apiF;
-  } catch (_) {}
+  } catch (_) { _reportAudioErr('a80', _); }
 
 
 
@@ -1944,14 +2168,14 @@
         const vol = powerSave ? 0.011 : 0.022;
         [523.25, 698.46, 1046.5].forEach(function (hz, i) {
           setTimeout(function () {
-            try { playTone(hz, hz * 1.06, 0.09, vol, { category: 'graze', wave: i === 2 ? 'sine' : 'triangle', noJitter: true }); } catch (_) {}
+            try { playTone(hz, hz * 1.06, 0.09, vol, { category: 'graze', wave: i === 2 ? 'sine' : 'triangle', noJitter: true }); } catch (_) { _reportAudioErr('a81', _); }
           }, i * 34);
         });
         return { played: true, throttled: false, muted: false, powerSave: powerSave };
       } catch (_) { return { played: false, throttled: false }; }
     };
     window.__svAudioFeedback = apiG;
-  } catch (_) {}
+  } catch (_) { _reportAudioErr('a82', _); }
 
 
   // M651 [蓝队·加法]: Zero-DOM Graze Overdrive climax harmonic fifth shimmer (honors sfxOn & powerSave)
@@ -1971,14 +2195,14 @@
         const vol = powerSave ? 0.009 : 0.019;
         [587.33, 880.0, 1174.66].forEach(function (hz, i) {
           setTimeout(function () {
-            try { playTone(hz, hz * 1.03, 0.11, vol, { category: 'graze', wave: 'sine', noJitter: true }); } catch (_) {}
+            try { playTone(hz, hz * 1.03, 0.11, vol, { category: 'graze', wave: 'sine', noJitter: true }); } catch (_) { _reportAudioErr('a83', _); }
           }, i * 28);
         });
         return { played: true, muted: false, powerSave: powerSave, zeroDom: true };
       } catch (_) { return { played: false, zeroDom: true }; }
     };
     window.__svAudioFeedback = apiH;
-  } catch (_) {}
+  } catch (_) { _reportAudioErr('a84', _); }
 
   // M656 [蓝队·加法]: Zero-DOM ascending pentatonic XP-magnet streak chime (honors sfxOn & powerSave)
   try {
@@ -2023,11 +2247,11 @@
           try {
             if (isEnrage) {
               playTone(622.25, 440, 0.16, hiVol, _OPT_ALERT_SAW);
-              setTimeout(function () { try { playTone(880, 587.33, 0.12, hiVol * 0.85, { category: 'alert', wave: 'triangle', noJitter: true }); } catch (_) {} }, 55);
+              setTimeout(function () { try { playTone(880, 587.33, 0.12, hiVol * 0.85, { category: 'alert', wave: 'triangle', noJitter: true }); } catch (_) { _reportAudioErr('a85', _); } }, 55);
             } else {
               playTone(isBreak ? 523.25 : 440, isBreak ? 783.99 : 659.25, 0.14, hiVol, { category: 'fanfare', wave: 'sawtooth', noJitter: true });
             }
-          } catch (_) {}
+          } catch (_) { _reportAudioErr('a86', _); }
         }, 32);
         return { played: true, muted: false, powerSave: powerSave, zeroDom: true };
       } catch (_) { return { played: false, zeroDom: true }; }
@@ -2050,7 +2274,7 @@
           : (arch === 'zone' ? { f1: 293.66, f2: 440.0, wave: 'triangle' } : { f1: 440.0, f2: 659.25, wave: 'triangle' });
         playTone(cfg.f1, cfg.f1 * 1.03, 0.09, vol, { category: 'fanfare', wave: cfg.wave, noJitter: true });
         setTimeout(function () {
-          try { playTone(cfg.f2, cfg.f2 * 1.04, 0.11, vol * 0.9, _OPT_FANFARE_SINE); } catch (_) {}
+          try { playTone(cfg.f2, cfg.f2 * 1.04, 0.11, vol * 0.9, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a87', _); }
         }, 36);
         return { played: true, arch: arch || 'summon', muted: false, zeroDom: true };
       } catch (_) { return { played: false, zeroDom: true }; }
@@ -2068,10 +2292,10 @@
         const vol = (st && st.settings && st.settings.powerSave) ? 0.009 : 0.022;
         playTone(880.0, 932.3, 0.065, vol, _OPT_FANFARE_SINE);
         setTimeout(function () {
-          try { playTone(1108.73, 1174.66, 0.075, vol * 0.9, _OPT_FANFARE_TRI); } catch (_) {}
+          try { playTone(1108.73, 1174.66, 0.075, vol * 0.9, _OPT_FANFARE_TRI); } catch (_) { _reportAudioErr('a88', _); }
         }, 32);
         setTimeout(function () {
-          try { playTone(1318.51, 1396.91, 0.095, vol * 0.85, _OPT_FANFARE_SINE); } catch (_) {}
+          try { playTone(1318.51, 1396.91, 0.095, vol * 0.85, _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a89', _); }
         }, 68);
         return { played: true, muted: false, zeroDom: true };
       } catch (_) { return { played: false, zeroDom: true }; }
@@ -2112,7 +2336,7 @@
           setTimeout(function () {
             try {
               playTone(hz, hz * 1.015, i === notes.length - 1 ? 0.24 : 0.11, vol * (i === notes.length - 1 ? 1.0 : 0.85), i % 2 === 0 ? _OPT_FANFARE_SINE : _OPT_FANFARE_TRI);
-            } catch (_) {}
+            } catch (_) { _reportAudioErr('a90', _); }
           }, delay);
         }
         // R417 BP-R417-1 [蓝队·增值]: Warm harmonic fifth-chord swell tail on weapon fusion completion (zero DOM)
@@ -2122,7 +2346,7 @@
             try {
               playTone(rootHz * 1.5, rootHz * 1.515, 0.34, vol * 0.52, _OPT_FANFARE_SINE);
               playTone(rootHz * 2.0, rootHz * 2.012, 0.38, vol * 0.42, _OPT_FANFARE_SINE);
-            } catch (_) {}
+            } catch (_) { _reportAudioErr('a91', _); }
           }, 220);
         }
         return { played: true, kind: kind || 'fusion', archetype: archetype || 'barrage', family: _famKey, notes: notes.length, chordSig: notes.join(','), harmonicSwell: (kind || 'fusion') === 'fusion', muted: false, zeroDom: true };
@@ -2147,7 +2371,7 @@
         for (let i = 0; i < notes.length; i++) {
           const hz = notes[i];
           setTimeout(function () {
-            try { playTone(hz, hz * 1.012, i === 2 ? 0.16 : 0.085, vol * (i === 2 ? 1.0 : 0.85), i === 1 ? _OPT_FANFARE_TRI : _OPT_FANFARE_SINE); } catch (_) {}
+            try { playTone(hz, hz * 1.012, i === 2 ? 0.16 : 0.085, vol * (i === 2 ? 1.0 : 0.85), i === 1 ? _OPT_FANFARE_TRI : _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a92', _); }
           }, i * 52);
         }
         return { played: true, muted: false, count: cnt, pitchMul: Number(pitchMul.toFixed(2)), notes: notes.length, zeroDom: true };
@@ -2173,7 +2397,7 @@
         for (let i = 0; i < seq.length; i++) {
           const hz = seq[i];
           setTimeout(function () {
-            try { playTone(hz, hz * (i === 3 ? 1.015 : 0.992), i === 3 ? 0.24 : 0.11, vol * (i === 3 ? 1.05 : 0.85), i < 2 ? _OPT_FANFARE_TRI : _OPT_FANFARE_SINE); } catch (_) {}
+            try { playTone(hz, hz * (i === 3 ? 1.015 : 0.992), i === 3 ? 0.24 : 0.11, vol * (i === 3 ? 1.05 : 0.85), i < 2 ? _OPT_FANFARE_TRI : _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a93', _); }
           }, i * 58);
         }
         return { played: true, muted: false, phase: ph, notes: seq.length, zeroDom: true };
@@ -2192,7 +2416,7 @@
         for (let i = 0; i < chord.length; i++) {
           const hz = chord[i];
           setTimeout(function () {
-            try { playTone(hz, hz * 1.012, i === 2 ? 0.22 : 0.13, vol * (i === 2 ? 1.05 : 0.88), _OPT_FANFARE_SINE); } catch (_) {}
+            try { playTone(hz, hz * 1.012, i === 2 ? 0.22 : 0.13, vol * (i === 2 ? 1.05 : 0.88), _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a94', _); }
           }, i * 36);
         }
         return { played: true, muted: false, reason: reason || 'expose', notes: chord.length, zeroDom: true };
@@ -2211,7 +2435,7 @@
         for (let i = 0; i < notes.length; i++) {
           const hz = notes[i];
           setTimeout(function () {
-            try { playTone(hz, hz * 1.025, i === 2 ? 0.16 : 0.09, vol * (i === 2 ? 1.0 : 0.85), _OPT_FANFARE_SINE); } catch (_) {}
+            try { playTone(hz, hz * 1.025, i === 2 ? 0.16 : 0.09, vol * (i === 2 ? 1.0 : 0.85), _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a95', _); }
           }, i * 32);
         }
         return { played: true, muted: false, notes: notes.length, zeroDom: true };
@@ -2231,7 +2455,7 @@
       }
       const tid = setTimeout(function () {
         _trackedAudioTimersR428.delete(tid);
-        try { fn(); } catch (_) {}
+        try { fn(); } catch (_) { _reportAudioErr('a96', _); }
       }, delayMs);
       _trackedAudioTimersR428.add(tid);
       return tid;
@@ -2277,15 +2501,13 @@
         for (let i = 0; i < notes.length; i++) {
           const hz = notes[i];
           setTimeout(function () {
-            try { playTone(hz, hz * 1.018, i === 2 ? 0.17 : 0.085, vol * (i === 2 ? 1.0 : 0.82), _OPT_FANFARE_SINE); } catch (_) {}
+            try { playTone(hz, hz * 1.018, i === 2 ? 0.17 : 0.085, vol * (i === 2 ? 1.0 : 0.82), _OPT_FANFARE_SINE); } catch (_) { _reportAudioErr('a97', _); }
           }, i * 36);
         }
         return { played: true, muted: false, notes: notes.length, zeroDom: true };
       } catch (_) { return { played: false, zeroDom: true }; }
     };
     // R441 BP-R441-BLUE-1 [蓝队·标杆突破]: Three-tier commercial harmonic climax envelopes + First-180s 3-Beat Arc (0 DOM, commercial bus routed)
-    let _lastTriTierAt = 0;
-    let _lastFirst3MinAt = 0;
     const _TRI_TIER_PROFILES = {
       boss_break: { notes: [110.0, 164.81, 220.0, 329.63], stepMs: 34, dur: 0.24, vol: 0.044, glide: 1.012 },
       fusion:     { notes: [523.25, 659.25, 783.99, 987.77, 1174.66], stepMs: 42, dur: 0.26, vol: 0.040, glide: 1.022 },
@@ -2302,8 +2524,7 @@
         const k = (tier === 'boss_break' || tier === 'fusion' || tier === 'streak_100') ? tier : 'fusion';
         const prof = _TRI_TIER_PROFILES[k];
         const now = Date.now();
-        if (!forceBypass && (now - _lastTriTierAt) < 420) return { played: false, throttled: true, tier: k, notes: prof.notes.length, zeroDom: true };
-        _lastTriTierAt = now;
+        if (!_afAllowThrottle('triTier', 420, now, forceBypass)) return { played: false, throttled: true, tier: k, notes: prof.notes.length, zeroDom: true };
         const st = getState();
         if (st && st.settings && st.settings.sfxOn === false) return { played: true, muted: true, tier: k, notes: prof.notes.length, zeroDom: true };
         const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
@@ -2317,7 +2538,7 @@
         }
         return { played: true, muted: false, tier: k, notes: prof.notes.length, baseHz: prof.notes[0], peakHz: prof.notes[prof.notes.length - 1], busRouted: true, zeroDom: true };
       } catch (e) {
-        try { window.__svLastModuleError = 'sv_audio_feedback:triTier:' + (e && e.message ? e.message : String(e)); } catch (_) {}
+        try { window.__svLastModuleError = 'sv_audio_feedback:triTier:' + (e && e.message ? e.message : String(e)); } catch (_) { _reportAudioErr('a98', _); }
         return { played: false, tier: String(tier || ''), zeroDom: true };
       }
     };
@@ -2332,14 +2553,11 @@
       }
       return Boolean(bus);
     }
-    let _lastFirst60sGoalAt = 0;
-    let _lastBossBreakSubAt = 0;
-    let _lastEndgame10sHbAt = 0;
+
     apiX.playBossBreakSubImpact = function (reason, forceBypass) {
       try {
         const now = Date.now();
-        if (!forceBypass && (now - _lastBossBreakSubAt) < 450) return { played: false, throttled: true, subHz: 55, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
-        _lastBossBreakSubAt = now;
+        if (!_afAllowThrottle('bossBreakSub', 450, now, forceBypass)) return { played: false, throttled: true, subHz: 55, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
         const st = getState();
         if (st && st.settings && st.settings.sfxOn === false) return { played: true, muted: true, subHz: 55, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
         const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
@@ -2351,17 +2569,15 @@
         ]);
         return { played: true, muted: false, ecoAttenuated: eco, subHz: 55, reason: String(reason || 'boss_break'), viaBus: viaBus, zeroDom: true };
       } catch (e) {
-        try { window.__svLastModuleError = 'sv_audio_feedback:playBossBreakSubImpact:' + (e && e.message ? e.message : String(e)); } catch (_) {}
+        try { window.__svLastModuleError = 'sv_audio_feedback:playBossBreakSubImpact:' + (e && e.message ? e.message : String(e)); } catch (_) { _reportAudioErr('a99', _); }
         return { played: false, subHz: 55, viaBus: false, zeroDom: true };
       }
     };
-    let _lastEliteCounterResAt = 0;
     apiX.playEliteCounterResonance = function (streakCount, forceBypass) {
       try {
         const now = Date.now();
         const sc = Math.max(1, Math.min(8, Number(streakCount) || 1));
-        if (!forceBypass && (now - _lastEliteCounterResAt) < 320) return { played: false, throttled: true, subHz: 62, streak: sc, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
-        _lastEliteCounterResAt = now;
+        if (!_afAllowThrottle('eliteCounterRes', 320, now, forceBypass)) return { played: false, throttled: true, subHz: 62, streak: sc, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
         const st = getState();
         if (st && st.settings && st.settings.sfxOn === false) return { played: true, muted: true, subHz: 62, streak: sc, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
         const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
@@ -2375,15 +2591,14 @@
         ]);
         return { played: true, muted: false, ecoAttenuated: eco, subHz: 62, streak: sc, viaBus: viaBus, zeroDom: true };
       } catch (e) {
-        try { window.__svLastModuleError = 'sv_audio_feedback:playEliteCounterResonance:' + (e && e.message ? e.message : String(e)); } catch (_) {}
+        try { window.__svLastModuleError = 'sv_audio_feedback:playEliteCounterResonance:' + (e && e.message ? e.message : String(e)); } catch (_) { _reportAudioErr('a100', _); }
         return { played: false, subHz: 62, streak: 1, viaBus: false, zeroDom: true };
       }
     };
     apiX.playFirst60sMicroGoalPulse = function (forceBypass) {
       try {
         const now = Date.now();
-        if (!forceBypass && (now - _lastFirst60sGoalAt) < 420) return { played: false, throttled: true, notes: 3, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
-        _lastFirst60sGoalAt = now;
+        if (!_afAllowThrottle('first60sGoal', 420, now, forceBypass)) return { played: false, throttled: true, notes: 3, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
         const st = getState();
         if (st && st.settings && st.settings.sfxOn === false) return { played: true, muted: true, notes: 3, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
         const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
@@ -2395,7 +2610,7 @@
         ]);
         return { played: true, muted: false, ecoAttenuated: eco, notes: 3, viaBus: viaBus, zeroDom: true };
       } catch (e) {
-        try { window.__svLastModuleError = 'sv_audio_feedback:playFirst60sMicroGoalPulse:' + (e && e.message ? e.message : String(e)); } catch (_) {}
+        try { window.__svLastModuleError = 'sv_audio_feedback:playFirst60sMicroGoalPulse:' + (e && e.message ? e.message : String(e)); } catch (_) { _reportAudioErr('a101', _); }
         return { played: false, notes: 0, viaBus: false, zeroDom: true };
       }
     };
@@ -2404,8 +2619,7 @@
       try {
         const now = Date.now();
         const s = Math.max(1, Math.min(10, Math.round(Number(secLeft) || 10)));
-        if (!forceBypass && (now - _lastEndgame10sHbAt) < 350) return { played: false, throttled: true, secLeft: s, subHz: 48, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
-        _lastEndgame10sHbAt = now;
+        if (!_afAllowThrottle('endgame10sHb', 350, now, forceBypass)) return { played: false, throttled: true, secLeft: s, subHz: 48, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
         const st = getState();
         if (st && st.settings && st.settings.sfxOn === false) return { played: true, muted: true, secLeft: s, subHz: 48, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
         const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
@@ -2419,8 +2633,108 @@
         const viaBus = _emitBusToneSeq(seq);
         return { played: true, muted: false, ecoAttenuated: eco, secLeft: s, subHz: 48, notes: seq.length, viaBus: viaBus, zeroDom: true };
       } catch (e) {
-        try { window.__svLastModuleError = 'sv_audio_feedback:playEndgame10sHeartbeat:' + (e && e.message ? e.message : String(e)); } catch (_) {}
+        try { window.__svLastModuleError = 'sv_audio_feedback:playEndgame10sHeartbeat:' + (e && e.message ? e.message : String(e)); } catch (_) { _reportAudioErr('a102', _); }
         return { played: false, secLeft: 10, subHz: 48, viaBus: false, zeroDom: true };
+      }
+    };
+    // R456 [蓝队·标杆突破] BP-R456-BLUE-1: 10m mid-boss last-5s war-drum pre-heat pulse (bus-routed, Eco-attenuated, unified throttle)
+    apiX.playMidBoss10mWarDrum = function (secLeft, forceBypass) {
+      try {
+        const now = Date.now();
+        const s = Math.max(1, Math.min(5, Math.round(Number(secLeft) || 5)));
+        if (!_afAllowThrottle('midBoss10mDrum', 350, now, forceBypass)) return { played: false, throttled: true, secLeft: s, subHz: 44, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        const st = getState();
+        if (st && st.settings && st.settings.sfxOn === false) return { played: true, muted: true, secLeft: s, subHz: 44, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        const pitch = 1 + (5 - s) * 0.04;
+        const subVol = eco ? 0.046 : 0.12;
+        const seq = [
+          [58 * pitch, 0.14, subVol, 'triangle', 0],
+          [44 * pitch, 0.19, subVol * 1.15, 'sine', 0.12]
+        ];
+        if (s <= 2) seq.push([392.0 * pitch, 0.13, eco ? 0.026 : 0.065, 'triangle', 0.16]);
+        const viaBus = _emitBusToneSeq(seq);
+        return { played: true, muted: false, ecoAttenuated: eco, secLeft: s, subHz: 44, notes: seq.length, viaBus: viaBus, zeroDom: true };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_audio_feedback:playMidBoss10mWarDrum:' + (e && e.message ? e.message : String(e)); } catch (_) { _reportAudioErr('a103', _); }
+        return { played: false, secLeft: 5, subHz: 44, viaBus: false, zeroDom: true };
+      }
+    };
+    // R459 BP-R459-BLUE-1 [蓝队·标杆突破]: Perfect Dash-Graze ascending pentatonic shimmer cue (bus-routed, throttled, 0 DOM)
+    apiX.perfectDashGrazeCueReady = true;
+    apiX.playPerfectDashGrazeCue = function (chainCount, forceBypass) {
+      try {
+        const ch = Math.max(1, Math.min(8, Math.round(Number(chainCount) || 1)));
+        const now = Date.now();
+        if (!_afAllowThrottle('perfectDashGraze', 220, now, forceBypass)) {
+          return { played: false, throttled: true, chain: ch, pitchHz: 0, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        const st = getState();
+        const scale = [659.25, 783.99, 987.77, 1174.66];
+        const baseHz = scale[(ch - 1) % scale.length] * (ch > 4 ? 1.122 : 1.0);
+        if (st && st.settings && st.settings.sfxOn === false) {
+          return { played: true, muted: true, chain: ch, pitchHz: Number(baseHz.toFixed(1)), viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        const vol = eco ? 0.042 : 0.072;
+        const viaBus = _emitBusToneSeq([
+          [baseHz, 0.11, vol, 'triangle', 0],
+          [baseHz * 1.5, 0.14, vol * 0.82, 'sine', 0.042]
+        ]);
+        return { played: true, muted: false, chain: ch, pitchHz: Number(baseHz.toFixed(1)), viaBus: viaBus, zeroDom: true };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_audio_feedback:playPerfectDashGrazeCue:' + (e && e.message ? e.message : String(e)); } catch (_) { _reportAudioErr('a104', _); }
+        return { played: false, chain: 1, pitchHz: 0, viaBus: false, zeroDom: true };
+      }
+    };
+    // R462 [蓝队·增值] BP-R460-BLUE-1: 15m endgame sprint 30s/10s 2-tier climax cue via shared _emitBusToneSeq & _afAllowThrottle
+    apiX.playEndgameTierCue = function (tier, forceBypass) {
+      try {
+        const t = (String(tier) === '10s' || Number(tier) === 10) ? '10s' : '30s';
+        const now = Date.now();
+        if (!_afAllowThrottle('endgameTier_' + t, 850, now, forceBypass)) {
+          return { played: false, throttled: true, tier: t, notes: t === '10s' ? 4 : 3, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        const st = getState();
+        const seq = t === '10s' ? [440.0, 554.4, 659.3, 880.0] : [329.6, 440.0, 523.3];
+        if (st && st.settings && st.settings.sfxOn === false) {
+          return { played: true, muted: true, tier: t, notes: seq.length, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        const vol = eco ? 0.04 : (t === '10s' ? 0.075 : 0.062);
+        const notesSpec = seq.map(function (hz, idx) {
+          return [hz, idx === seq.length - 1 ? 0.22 : 0.11, vol * (idx === seq.length - 1 ? 1.08 : 0.88), idx === 0 ? 'triangle' : 'sine', idx * 0.068];
+        });
+        const viaBus = _emitBusToneSeq(notesSpec);
+        return { played: true, muted: false, tier: t, notes: seq.length, viaBus: viaBus, zeroDom: true };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_audio_feedback:playEndgameTierCue:' + (e && e.message ? e.message : String(e)); } catch (_) { _reportAudioErr('a105', _); }
+        return { played: false, tier: '30s', notes: 0, viaBus: false, zeroDom: true };
+      }
+    };
+    // R464 [蓝队·增值] BP-R464-BLUE-1: Boss shield_break / phase_shift sub-bass + rising harmonic cue via shared _emitBusToneSeq & _afAllowThrottle
+    apiX.playBossPhaseBreakCue = function (kind, forceBypass) {
+      try {
+        const k = String(kind) === 'phase_shift' ? 'phase_shift' : 'shield_break';
+        const now = Date.now();
+        if (!_afAllowThrottle('bossPhaseBreak_' + k, 420, now, forceBypass)) {
+          return { played: false, throttled: true, kind: k, notes: k === 'phase_shift' ? 4 : 3, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        const st = getState();
+        const seq = k === 'phase_shift' ? [52.0, 196.0, 293.7, 440.0] : [58.0, 392.0, 587.3];
+        if (st && st.settings && st.settings.sfxOn === false) {
+          return { played: true, muted: true, kind: k, notes: seq.length, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        const vol = eco ? 0.04 : (k === 'phase_shift' ? 0.078 : 0.072);
+        const notesSpec = seq.map(function (hz, idx) {
+          return [hz, idx === 0 ? 0.18 : (idx === seq.length - 1 ? 0.24 : 0.11), vol * (idx === 0 ? 1.15 : (idx === seq.length - 1 ? 1.05 : 0.85)), idx === 0 ? 'triangle' : 'sine', idx * 0.055];
+        });
+        const viaBus = _emitBusToneSeq(notesSpec);
+        return { played: true, muted: false, kind: k, notes: seq.length, subHz: seq[0], viaBus: viaBus, zeroDom: true };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_audio_feedback:playBossPhaseBreakCue:' + (e && e.message ? e.message : String(e)); } catch (_) { _reportAudioErr('a106', _); }
+        return { played: false, kind: 'shield_break', notes: 0, subHz: 58, viaBus: false, zeroDom: true };
       }
     };
     apiX.playFirst3MinBeat = function (beat, forceBypass) {
@@ -2428,8 +2742,7 @@
         const b = (beat === 1 || beat === 2 || beat === 3) ? beat : 1;
         const prof = _FIRST3MIN_BEATS[b];
         const now = Date.now();
-        if (!forceBypass && (now - _lastFirst3MinAt) < 420) return { played: false, throttled: true, beat: b, key: prof.key, notes: prof.notes.length, zeroDom: true };
-        _lastFirst3MinAt = now;
+        if (!_afAllowThrottle('first3Min', 420, now, forceBypass)) return { played: false, throttled: true, beat: b, key: prof.key, notes: prof.notes.length, zeroDom: true };
         const st = getState();
         if (st && st.settings && st.settings.sfxOn === false) return { played: true, muted: true, beat: b, key: prof.key, notes: prof.notes.length, zeroDom: true };
         const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
@@ -2443,10 +2756,244 @@
         }
         return { played: true, muted: false, beat: b, key: prof.key, notes: prof.notes.length, busRouted: true, zeroDom: true };
       } catch (e) {
-        try { window.__svLastModuleError = 'sv_audio_feedback:first3min:' + (e && e.message ? e.message : String(e)); } catch (_) {}
+        try { window.__svLastModuleError = 'sv_audio_feedback:first3min:' + (e && e.message ? e.message : String(e)); } catch (_) { _reportAudioErr('a107', _); }
         return { played: false, beat: Number(beat) || 0, zeroDom: true };
       }
     };
+    // R468 [蓝队·增值] BP-R468-BLUE-1: Boss shockwave anticipation pitch-bend on WebAudio master bus (polyphony-capped, Eco-attenuated)
+    apiX.playBossShockwaveAnticipation = function (intensity, forceBypass) {
+      try {
+        const now = Date.now();
+        if (!_afAllowThrottle('bossShockwaveAnt', 380, now, forceBypass)) {
+          return { played: false, throttled: true, startHz: 132, peakHz: 312, steps: 4, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        const st = getState();
+        const scale = Math.max(0.85, Math.min(1.25, Number(intensity) || 1));
+        const startHz = Math.round(132 * scale);
+        const peakHz = Math.round(312 * scale);
+        if (st && st.settings && st.settings.sfxOn === false) {
+          return { played: true, muted: true, startHz: startHz, peakHz: peakHz, steps: 4, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        const vol = eco ? 0.042 : 0.088;
+        const viaBus = _emitBusToneSeq([
+          [startHz, 0.065, vol * 0.78, 'triangle', 0],
+          [Math.round(176 * scale), 0.065, vol * 0.88, 'triangle', 0.045],
+          [Math.round(234 * scale), 0.075, vol * 0.96, 'sine', 0.09],
+          [peakHz, 0.11, vol * 1.08, 'sine', 0.14]
+        ]);
+        return { played: true, muted: false, ecoAttenuated: eco, startHz: startHz, peakHz: peakHz, steps: 4, viaBus: viaBus, zeroDom: true };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_audio_feedback:playBossShockwaveAnticipation:' + (e && e.message ? e.message : String(e)); } catch (_) { return { played: false, startHz: 132, peakHz: 312, steps: 0, viaBus: false, zeroDom: true }; }
+        return { played: false, startHz: 132, peakHz: 312, steps: 0, viaBus: false, zeroDom: true };
+      }
+    };
+    // R504 [蓝队·增值] BP-R504-BLUE-2: Endless E1+ Boss shield-break sub-punch + harmonic shatter on WebAudio master bus (strictly eco-gated, zero-DOM)
+    apiX.playEndlessShieldBreakSubPulse = function (tier, forceBypass) {
+      try {
+        const st = getState();
+        const t = Math.max(1, Math.min(8, Math.round(Number(tier) || (st && Number(st.stage) >= 5 ? Number(st.stage) - 4 : 1))));
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        if (eco) return { played: false, ecoGated: true, tier: t, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        const now = Date.now();
+        if (!_afAllowThrottle('endlessShieldBreak', 320, now, forceBypass)) {
+          return { played: false, throttled: true, tier: t, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        if (st && st.settings && st.settings.sfxOn === false) {
+          return { played: true, muted: true, tier: t, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        const crestHz = Math.round(440 + Math.min(6, t) * 22);
+        const viaBus = _emitBusToneSeq([
+          [74, 0.085, 0.11, 'triangle', 0],
+          [148, 0.07, 0.095, 'sine', 0.028],
+          [crestHz, 0.115, 0.085, 'sine', 0.068]
+        ]);
+        return { played: true, muted: false, ecoGated: false, tier: t, crestHz: crestHz, viaBus: viaBus, zeroDom: true };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_audio_feedback:playEndlessShieldBreakSubPulse:' + (e && e.message ? e.message : String(e)); } catch (_) { _reportAudioErr('a109', _); }
+        return { played: false, tier: 1, viaBus: false, zeroDom: true };
+      }
+    };
+    // R505 [蓝队·增值] BP-R505-BLUE-2: Mid-run manual dash-through-bullet Boss counter snap on WebAudio master bus (strictly eco-gated, zero-DOM)
+    apiX.playDashCounterBossSnap = function (isBoss, forceBypass) {
+      try {
+        const st = getState();
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        if (eco) return { played: false, ecoGated: true, isBoss: Boolean(isBoss), viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        const now = Date.now();
+        if (!_afAllowThrottle('dashCounterSnap', 220, now, forceBypass)) {
+          return { played: false, throttled: true, isBoss: Boolean(isBoss), viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        if (st && st.settings && st.settings.sfxOn === false) {
+          return { played: true, muted: true, isBoss: Boolean(isBoss), viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        const crestHz = isBoss ? 784 : 659;
+        const viaBus = _emitBusToneSeq([
+          [330, 0.055, 0.085, 'triangle', 0],
+          [crestHz, 0.095, 0.09, 'sine', 0.036]
+        ]);
+        return { played: true, muted: false, ecoGated: false, isBoss: Boolean(isBoss), crestHz: crestHz, viaBus: viaBus, zeroDom: true };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_audio_feedback:playDashCounterBossSnap:' + (e && e.message ? e.message : String(e)); } catch (_) { _reportAudioErr('a110', _); }
+        return { played: false, isBoss: Boolean(isBoss), viaBus: false, zeroDom: true };
+      }
+    };
+    // R507 [蓝队·增值] BP-R507-BLUE-1: Mid-run Overload Beacon capture rising pentatonic step chimes (25/50/75/100%) on WebAudio master bus (eco-gated, zero-DOM)
+    apiX.playBeaconCaptureStep = function (stepPct, forceBypass) {
+      try {
+        const st = getState();
+        const pct = Math.max(25, Math.min(100, Math.round((Number(stepPct) || 25) / 25) * 25));
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        if (eco) return { played: false, ecoGated: true, stepPct: pct, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        const now = Date.now();
+        if (!_afAllowThrottle('beaconCaptureStep', 180, now, forceBypass)) {
+          return { played: false, throttled: true, stepPct: pct, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        const pitchMap = { 25: 523, 50: 659, 75: 784, 100: 1046 };
+        const baseHz = pitchMap[pct] || 523;
+        if (st && st.settings && st.settings.sfxOn === false) {
+          return { played: true, muted: true, stepPct: pct, baseHz: baseHz, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        const seq = pct >= 100
+          ? [[523, 0.055, 0.075, 'triangle', 0], [784, 0.065, 0.085, 'sine', 0.04], [1046, 0.12, 0.095, 'sine', 0.085]]
+          : [[baseHz, 0.075, 0.078, 'sine', 0], [Math.round(baseHz * 1.25), 0.065, 0.052, 'triangle', 0.032]];
+        const viaBus = _emitBusToneSeq(seq);
+        return { played: true, muted: false, ecoGated: false, stepPct: pct, baseHz: baseHz, viaBus: viaBus, zeroDom: true };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_audio_feedback:playBeaconCaptureStep:' + (e && e.message ? e.message : String(e)); } catch (_) { _reportAudioErr('a111', _); }
+        return { played: false, stepPct: 25, viaBus: false, zeroDom: true };
+      }
+    };
+    // R509 [蓝队·增值] BP-R509-BLUE-1: Mid-run Rift Surge kill milestone audio (50%/100%) on WebAudio master bus (eco-gated, zero-DOM)
+    apiX.playRiftSurgeMilestone = function (pctArg, forceBypass) {
+      try {
+        const st = getState();
+        const pct = Number(pctArg) >= 100 ? 100 : 50;
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        if (eco) return { played: false, ecoGated: true, pct: pct, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        const now = Date.now();
+        if (!_afAllowThrottle('riftSurgeMilestone', 180, now, forceBypass)) {
+          return { played: false, throttled: true, pct: pct, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        const crestHz = pct >= 100 ? 880 : 587;
+        if (st && st.settings && st.settings.sfxOn === false) {
+          return { played: true, muted: true, pct: pct, baseHz: 440, crestHz: crestHz, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        const seq = pct >= 100
+          ? [[440, 0.06, 0.08, 'triangle', 0], [659, 0.07, 0.088, 'sine', 0.042], [880, 0.125, 0.095, 'sine', 0.088]]
+          : [[440, 0.07, 0.078, 'triangle', 0], [587, 0.085, 0.072, 'sine', 0.038]];
+        const viaBus = _emitBusToneSeq(seq);
+        return { played: true, muted: false, ecoGated: false, pct: pct, baseHz: 440, crestHz: crestHz, viaBus: viaBus, zeroDom: true };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_audio_feedback:playRiftSurgeMilestone:' + (e && e.message ? e.message : String(e)); } catch (_) { _reportAudioErr('a112', _); }
+        return { played: false, pct: 50, viaBus: false, zeroDom: true };
+      }
+    };
+    // R512 [蓝队·增值] BP-R512-BLUE-1: Multi-graze chain streak pitch-stepped audio (3x=659Hz, 4x=784Hz, 5x+=988Hz) on WebAudio master bus (eco-gated, zero-DOM)
+    apiX.playGrazeStreakChime = function (streakArg, forceBypass) {
+      try {
+        const st = getState();
+        const streak = Math.max(3, Math.min(9, Math.round(Number(streakArg) || 3)));
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        if (eco) return { played: false, ecoGated: true, streak: streak, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        const now = Date.now();
+        if (!_afAllowThrottle('grazeStreakChime', 140, now, forceBypass)) {
+          return { played: false, throttled: true, streak: streak, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        const crestHz = streak >= 5 ? 988 : (streak === 4 ? 784 : 659);
+        if (st && st.settings && st.settings.sfxOn === false) {
+          return { played: true, muted: true, streak: streak, crestHz: crestHz, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        const seq = streak >= 5
+          ? [[523, 0.048, 0.075, 'triangle', 0], [784, 0.06, 0.082, 'sine', 0.032], [988, 0.11, 0.092, 'sine', 0.068]]
+          : [[crestHz, 0.068, 0.076, 'sine', 0], [Math.round(crestHz * 1.18), 0.062, 0.054, 'triangle', 0.03]];
+        const viaBus = _emitBusToneSeq(seq);
+        return { played: true, muted: false, ecoGated: false, streak: streak, crestHz: crestHz, viaBus: viaBus, zeroDom: true };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_audio_feedback:playGrazeStreakChime:' + (e && e.message ? e.message : String(e)); } catch (_) { _reportAudioErr('a113', _); }
+        return { played: false, streak: 3, viaBus: false, zeroDom: true };
+      }
+    };
+    // R513 [蓝队·增值] BP-R513-BLUE-1: Endless Boss Execute Window (<=15% HP) tier-scaled war-bell + ascending sting on WebAudio master bus (eco-gated, zero-DOM)
+    apiX.playEndlessExecuteCue = function (tierArg, forceBypass) {
+      try {
+        const st = getState();
+        const tier = Math.max(1, Math.min(12, Math.round(Number(tierArg) || 1)));
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        if (eco) return { played: false, ecoGated: true, tier: tier, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        const now = Date.now();
+        if (!_afAllowThrottle('endlessExecuteCue', 320, now, forceBypass)) {
+          return { played: false, throttled: true, tier: tier, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        const crestHz = 587 + Math.min(6, tier) * 28;
+        if (st && st.settings && st.settings.sfxOn === false) {
+          return { played: true, muted: true, tier: tier, baseHz: 110, crestHz: crestHz, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        const seq = [
+          [110, 0.085, 0.095, 'triangle', 0],
+          [crestHz, 0.072, 0.086, 'sine', 0.036],
+          [Math.round(crestHz * 1.25), 0.115, 0.082, 'sine', 0.078]
+        ];
+        const viaBus = _emitBusToneSeq(seq);
+        return { played: true, muted: false, ecoGated: false, tier: tier, baseHz: 110, crestHz: crestHz, viaBus: viaBus, zeroDom: true };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_audio_feedback:playEndlessExecuteCue:' + (e && e.message ? e.message : String(e)); } catch (_) { _reportAudioErr('a114', _); }
+        return { played: false, tier: 1, viaBus: false, zeroDom: true };
+      }
+    };
+    // R517 [蓝队·增值] BP-R517-BLUE-1: Archetype-distinct WebAudio preview timbre on starter build selection (rail=880Hz, blade=440Hz, frost=988Hz; eco-gated, zero-DOM)
+    apiX.playStarterArchetypeSelectCue = function (archId, forceBypass) {
+      try {
+        const st = getState();
+        const k = String(archId || 'rail').toLowerCase();
+        const arch = (k === 'blade' || k === 'frost') ? k : 'rail';
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        if (eco) return { played: false, ecoGated: true, arch: arch, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        const now = Date.now();
+        if (!_afAllowThrottle('starterArchCue', 180, now, forceBypass)) {
+          return { played: false, throttled: true, arch: arch, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        const crestHz = arch === 'frost' ? 988 : (arch === 'blade' ? 440 : 880);
+        if (st && st.settings && st.settings.sfxOn === false) {
+          return { played: true, muted: true, arch: arch, crestHz: crestHz, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        const seq = arch === 'frost'
+          ? [[659, 0.055, 0.072, 'sine', 0], [988, 0.095, 0.078, 'sine', 0.036]]
+          : (arch === 'blade'
+            ? [[220, 0.06, 0.088, 'triangle', 0], [330, 0.065, 0.082, 'triangle', 0.032], [440, 0.085, 0.076, 'sawtooth', 0.064]]
+            : [[587, 0.052, 0.075, 'sine', 0], [880, 0.09, 0.082, 'triangle', 0.034]]);
+        const viaBus = _emitBusToneSeq(seq);
+        return { played: true, muted: false, ecoGated: false, arch: arch, crestHz: crestHz, viaBus: viaBus, zeroDom: true };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_audio_feedback:playStarterArchetypeSelectCue:' + (e && e.message ? e.message : String(e)); } catch (_) { _reportAudioErr('a115', _); }
+        return { played: false, arch: 'rail', viaBus: false, zeroDom: true };
+      }
+    };
+    // R519 [蓝队·增值] BP-R519-BLUE-1: Lv.3-Lv.5 first 1-step fusion pair assembled micro-chord (523->659->784Hz, eco-gated, 450ms throttle, zero-DOM)
+    apiX.playEarlyPairAssembledChime = function (forceBypass) {
+      try {
+        const st = getState();
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        if (eco) return { played: false, ecoGated: true, crestHz: 784, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        const now = Date.now();
+        if (!_afAllowThrottle('earlyPairChime', 450, now, forceBypass)) {
+          return { played: false, throttled: true, crestHz: 784, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        if (st && st.settings && st.settings.sfxOn === false) {
+          return { played: true, muted: true, crestHz: 784, viaBus: Boolean(window.__svAudioBus), zeroDom: true };
+        }
+        const seq = [
+          [523, 0.055, 0.072, 'triangle', 0],
+          [659, 0.062, 0.078, 'sine', 0.036],
+          [784, 0.105, 0.085, 'sine', 0.074]
+        ];
+        const viaBus = _emitBusToneSeq(seq);
+        return { played: true, muted: false, ecoGated: false, baseHz: 523, crestHz: 784, viaBus: viaBus, zeroDom: true };
+      } catch (e) {
+        try { window.__svLastModuleError = 'sv_audio_feedback:playEarlyPairAssembledChime:' + (e && e.message ? e.message : String(e)); } catch (_) { _reportAudioErr('a116', _); }
+        return { played: false, crestHz: 784, viaBus: false, zeroDom: true };
+      }
+    };
     window.__svAudioFeedback = apiX;
-  } catch (_) {}
+  } catch (_) { _reportAudioErr('a108', _); }
 })();

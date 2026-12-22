@@ -1,5 +1,28 @@
 /* Overload Survivor Mode — Lightweight Player Feedback & Auto-Error Reporter (Plan B: Zero backend conflict) */
 (function () {
+  // R464 BP-R464-RED-2 [红队·减法]: WeakMap DOM query cache for feedback modal
+  const _fbSubCache = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function _fbQ(root, sel) {
+    if (!root || typeof root.querySelector !== 'function') return null;
+    if (_fbSubCache) {
+      let m = _fbSubCache.get(root);
+      if (m) {
+        const c = m[sel];
+        if (c && c.isConnected && (root === document || root.contains(c))) return c;
+      }
+      const el = root.querySelector(sel);
+      if (el && el.isConnected) {
+        if (!m) { m = Object.create(null); _fbSubCache.set(root, m); }
+        m[sel] = el;
+      }
+      return el;
+    }
+    return root.querySelector(sel);
+  }
+  function _fbQa(root, sel) {
+    if (!root || typeof root.querySelectorAll !== 'function') return [];
+    return Array.from(root.querySelectorAll(sel));
+  }
   // M719 [红队·减法]: Fold module dynamic <style> into shared #svSharedModuleCss
   function _svCss(css) {
     if (typeof window.__svInjectCss === 'function') { window.__svInjectCss(css); return; }
@@ -30,7 +53,7 @@
       mode: 'survivor',
       url: String((window.location && window.location.pathname) || '').slice(0, 120),
       viewport: window.innerWidth + 'x' + window.innerHeight,
-      dpr: Number(window.devicePixelRatio || 1).toFixed(2),
+      dpr: Number((window.__svGetDpr ? window.__svGetDpr() : 1)).toFixed(2),
       touch: ('ontouchstart' in window) || (navigator.maxTouchPoints > 0),
       stage: null,
       wave: null,
@@ -51,7 +74,7 @@
         info.autoIdle = Boolean(st.settings && (st.settings.lightAutoMove || st.settings.autoPickSkill));
         info.screen = (st.mode === 'play' || st.running) ? (st.paused ? 'paused' : 'combat') : (st.mode || 'menu');
       }
-    } catch (_) {}
+    } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_feedback", _); }
     return info;
   }
 
@@ -140,7 +163,7 @@
   function injectUI() {
     if (document.getElementById('svFeedbackBtn')) return;
     _svCss(
-      '#svFeedbackBtn{position:fixed;right:10px;bottom:10px;z-index:8800;min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid rgba(125,211,252,0.5);background:rgba(12,14,34,0.88);color:#e0f2fe;font:600 12px/1 system-ui,-apple-system,sans-serif;cursor:pointer;display:flex;align-items:center;gap:5px;box-shadow:0 4px 14px rgba(0,0,0,0.45);backdrop-filter:blur(6px);opacity:0.86;transition:opacity .15s,transform .15s;}' +
+      '#svFeedbackBtn{position:fixed;right:10px;bottom:10px;z-index:8800;min-width:44px;min-height:44px;max-width:calc(100vw - 12px);box-sizing:border-box;padding:0 12px;border-radius:999px;border:1px solid rgba(125,211,252,0.5);background:rgba(12,14,34,0.88);color:#e0f2fe;font:600 12px/1 system-ui,-apple-system,sans-serif;cursor:pointer;display:flex;align-items:center;gap:5px;box-shadow:0 4px 14px rgba(0,0,0,0.45);opacity:0.86;transition:opacity .15s,transform .15s;}' +
       '#svFeedbackBtn:hover,#svFeedbackBtn:focus-visible{opacity:1;}' +
       '#svFeedbackBtn:active{transform:scale(0.95);}' +
       '#svFeedbackModal{position:fixed;inset:0;z-index:9960;background:rgba(6,8,20,0.8);display:none;align-items:center;justify-content:center;padding:16px;}' +
@@ -161,7 +184,7 @@
       try {
         if (window.__svLang === 'en' || document.documentElement.lang === 'en') return true;
         if (localStorage.getItem('survivor_lang_v1') === 'en') return true;
-      } catch (_) {}
+      } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_feedback", _); }
       return false;
     }
 
@@ -198,8 +221,10 @@
     const _lvOv = document.getElementById('levelOverlay');
     const _bdOv = document.getElementById('buildOverlay');
     const _ltOv = document.getElementById('lootModal');
-    // R377 BP-R377-3 [红队·减法]: Cache static .overlay nodes once to eliminate per-tick document.querySelector('.overlay.show')
-    const _allOverlays = Array.from(document.querySelectorAll('.overlay'));
+    // R483 [红队·减法 / R481-P1-2]: Show #svFeedbackBtn ONLY on #startOverlay, #pauseOverlay, or #overOverlay (0px overlap with #btnDash in combat & eco)
+    const _startOv = document.getElementById('startOverlay');
+    const _pauseOv = document.getElementById('pauseOverlay');
+    const _overOv = document.getElementById('overOverlay');
     let _lastBtnDisp = '';
     window.__svFeedbackVisTick = function () {
       try {
@@ -208,22 +233,22 @@
           (_bdOv && _bdOv.classList.contains('show')) ||
           (_ltOv && _ltOv.classList.contains('show'))
         );
-        let anyOverlayOpen = false;
-        for (let oi = 0; oi < _allOverlays.length; oi++) {
-          if (_allOverlays[oi].classList.contains('show')) { anyOverlayOpen = true; break; }
-        }
-        const inActiveCombat = blockingHudModal || (typeof state !== 'undefined' && state && state.mode === 'play' && !anyOverlayOpen);
-        const nextDisp = inActiveCombat ? 'none' : 'flex';
+        const allowedOverlay = Boolean(
+          (_startOv && _startOv.classList.contains('show')) ||
+          (_pauseOv && _pauseOv.classList.contains('show')) ||
+          (_overOv && _overOv.classList.contains('show'))
+        );
+        const nextDisp = (!blockingHudModal && allowedOverlay) ? 'flex' : 'none';
         if (nextDisp !== _lastBtnDisp) {
           _lastBtnDisp = nextDisp;
           btn.style.display = nextDisp;
         }
-      } catch (_) {}
+      } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_feedback", _); }
     };
     window.__svFeedbackVisTick();
 
     let selectedCat = '手感与爽感';
-    const _catBtns = Array.from(modal.querySelectorAll('.sv-fb-cat'));
+    const _catBtns = _fbQa(modal, '.sv-fb-cat');
     _catBtns.forEach(function (el) {
       el.addEventListener('click', function () {
         for (let bi = 0; bi < _catBtns.length; bi++) _catBtns[bi].classList.remove('active');
@@ -232,19 +257,22 @@
       });
     });
 
-    const txt = modal.querySelector('#svFeedbackText');
-    const statusEl = modal.querySelector('#svFeedbackStatus');
-    const sendBtn = modal.querySelector('#svFeedbackSend');
+    const txt = _fbQ(modal, '#svFeedbackText');
+    const statusEl = _fbQ(modal, '#svFeedbackStatus');
+    const sendBtn = _fbQ(modal, '#svFeedbackSend');
 
+    let _prevFocusEl = null;
     function closeModal() {
       modal.classList.remove('open');
+      try { if (_prevFocusEl && typeof _prevFocusEl.focus === 'function' && document.contains(_prevFocusEl)) _prevFocusEl.focus(); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_feedback", _); }
+      _prevFocusEl = null;
     }
 
     function _applyFeedbackI18n() {
       const en = _fbIsEn();
       btn.setAttribute('aria-label', en ? 'Survivor Feedback & Suggestions' : '弹幕模式反馈与建议');
       btn.textContent = en ? '💬 Feedback' : '💬 反馈';
-      const h3 = modal.querySelector('h3');
+      const h3 = _fbQ(modal, 'h3');
       if (h3) h3.textContent = en ? 'Feedback & Suggestions (Survivor)' : '反馈与建议（弹幕生存）';
       const catLabels = en
         ? ['Game Feel', 'Readability', 'Lag / Bug', 'Guide & Copy']
@@ -255,7 +283,7 @@
       txt.setAttribute('placeholder', en
         ? 'Share bugs, lag moments, or weapon/balance ideas (no login needed; viewport & run context attached automatically)'
         : '说说你遇到的问题、卡顿场景或想要的武器/改动（无需登录，自动附带当前视口与局内环境）');
-      const cancelB = modal.querySelector('#svFeedbackCancel');
+      const cancelB = _fbQ(modal, '#svFeedbackCancel');
       if (cancelB) cancelB.textContent = en ? 'Cancel' : '取消';
       sendBtn.textContent = en ? 'Submit' : '提交反馈';
     }
@@ -263,12 +291,13 @@
     window.__svRefreshFeedbackI18n = _applyFeedbackI18n;
 
     btn.addEventListener('click', function () {
+      _prevFocusEl = document.activeElement || btn;
       _applyFeedbackI18n();
       statusEl.textContent = '';
       modal.classList.add('open');
-      setTimeout(function () { try { txt.focus(); } catch (_) {} }, 30);
+      setTimeout(function () { try { txt.focus(); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_feedback", _); } }, 30);
     });
-    modal.querySelector('#svFeedbackCancel').addEventListener('click', closeModal);
+    _fbQ(modal, '#svFeedbackCancel').addEventListener('click', closeModal);
     modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
     // R372 [红队·门禁2]: Capture-phase ESC closes only #svFeedbackModal when open
     document.addEventListener('keydown', function (e) {

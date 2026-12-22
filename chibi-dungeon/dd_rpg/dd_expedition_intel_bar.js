@@ -91,7 +91,7 @@
     var lenSel = document.getElementById('mapLengthSelect');
     var diffId = (diffSel && diffSel.value) || 'apprentice';
     var floors = Number((lenSel && lenSel.value) || 3);
-    var isEn = Boolean(G && G.lang === 'en');
+    var isEn = Boolean((G && G.lang === 'en') || ((!G || !G.lang) && global.__DD_LANG__ === 'en'));
 
     var info = computeExpeditionPreview(G, diffId, floors, o.difficulties || global.DD_DIFFICULTIES);
 
@@ -101,6 +101,9 @@
       bar.id = 'ddExpeditionIntelBar';
       grid.parentNode.insertBefore(bar, grid);
     }
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-live', 'polite');
+    bar.setAttribute('aria-label', isEn ? 'Expedition difficulty intel and supply cost estimate' : '远征难度情报与补给费用预估');
 
     var badgeText = info.matchupTier === 'ready'
       ? (isEn ? '✅ Squad Ready' : '✅ 战力稳健')
@@ -139,12 +142,21 @@
       if (el && !el.dataset.ddIntelBound) {
         el.dataset.ddIntelBound = '1';
         el.addEventListener('change', function () {
-          renderExpeditionIntelBar(G, o);
+          try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.58, pitchMul: 1.04 }); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
+          renderExpeditionIntelBar((global.DDAppState && global.DDAppState.G) || G, o);
         });
       }
     };
     bindRefresh(diffSel);
     bindRefresh(lenSel);
+    if (typeof window !== 'undefined' && window.addEventListener && !global.__ddExpeditionIntelLangBound) {
+      global.__ddExpeditionIntelLangBound = true;
+      window.addEventListener('dd:lang-changed', function () {
+        if (document.getElementById('regionMapGrid')) {
+          renderExpeditionIntelBar((global.DDAppState && global.DDAppState.G) || G, o);
+        }
+      });
+    }
     return info;
   }
 

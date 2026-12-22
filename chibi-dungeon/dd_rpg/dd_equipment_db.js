@@ -216,7 +216,7 @@
     set_nf_rune:      { id: 'p2_nf_rune',      icon: '💠', zh: '攻击冻结/减速目标伤害+10%', en: '+10% DMG vs Frozen/Slowed foes' },
     set_cm_balor:     { id: 'p2_cm_balor',     icon: '☠️', zh: '命中剧毒目标时向相邻敌扩散剧毒', en: 'Hitting Blighted foe spreads Blight to adjacent' },
     set_cm_druid:     { id: 'p2_cm_druid',     icon: '🌿', zh: '治疗同时赋予目标+5点护盾', en: 'Healing also grants target +5 Shield' },
-    set_cm_unseelie:  { id: 'p2_cm_unseelie',  icon: '🌙', zh: '高闪避态回合初回复4%生命并减压3', en: 'High DODGE (≥20): heal 4% HP & -3 Stress' },
+    set_cm_unseelie:  { id: 'p2_cm_unseelie',  icon: '🌙', zh: '闪避≥20时回合初回复4%生命并减压3', en: 'DODGE >=20: heal 4% HP & -3 Stress at turn start' },
     set_mh_olympus:   { id: 'p2_mh_olympus',   icon: '⚡', zh: '命中感电目标链式弹射4点真伤', en: 'Hitting Shocked foe chains 4 True DMG' },
     set_mh_duat:      { id: 'p2_mh_duat',      icon: '☀️', zh: '护盾承伤时暴击+8%(2回)', en: 'Shield absorbing a hit grants +8% CRIT (2t)' },
     set_mh_styx:      { id: 'p2_mh_styx',      icon: '⚖️', zh: '首次濒危(≤25%血)稳血+8%并获反击', en: 'First time ≤25% HP: heal 8% & gain Riposte' },
@@ -226,7 +226,7 @@
     set_yh_orochi:    { id: 'p2_yh_orochi',    icon: '🩸', zh: '攻击流血目标暴击+10%且伤害+8%', en: '+10% CRIT & +8% DMG vs Bleeding foes' },
     set_yh_kitsune:   { id: 'p2_yh_kitsune',   icon: '🦊', zh: '攻击残血(≤35%)目标斩杀增伤+14%', en: '+14% Execute DMG vs foes ≤35% HP' },
     set_yh_raijin:    { id: 'p2_yh_raijin',    icon: '🥁', zh: '击杀回复6%生命并提速+3(2回)', en: 'On Kill: heal 6% HP & +3 SPD (2t)' },
-    set_me_bloodsun:  { id: 'p2_me_bloodsun',  icon: '🩸', zh: '半血以上烧3%血换+12%爆发伤害', en: 'Above 50% HP: spend 3% HP for +12% DMG' },
+    set_me_bloodsun:  { id: 'p2_me_bloodsun',  icon: '🩸', zh: '生命>50%时消耗3%生命换取+12%伤害', en: 'HP >50%: spend 3% HP for +12% DMG' },
     set_me_mirror:    { id: 'p2_me_mirror',    icon: '🪞', zh: '命中灼烧目标提速+2(2回)', en: 'Hitting a Burning foe grants +2 SPD (2t)' },
     set_me_jade:      { id: 'p2_me_jade',      icon: '🔆', zh: '高亮火把(≥70)全伤害+10%', en: 'At Torch ≥70: deal +10% DMG' },
     set_ra_cthulhu:   { id: 'p2_ra_cthulhu',   icon: '👁️', zh: '低火把(≤40)暴击+10%且伤害+8%', en: 'At Torch ≤40: +10% CRIT & +8% DMG' },
@@ -710,11 +710,11 @@
     { id: 'thorns_counter',  zh: '荆棘反伤',   icon: '🌵', desc: '受击时反弹25%伤害并附加流血', en: "Thorns Counter", descEn: "Reflects 25% damage taken and inflicts Bleed" },
     { id: 'vanguard_wall',   zh: '前排铁壁',   icon: '🛡️', desc: '位于1~2号位时额外护甲+18%·抗压+15%', en: "Vanguard Wall", descEn: "In Rank 1-2: +18% PROT & +15% Stress Res" },
     { id: 'sniper_perch',    zh: '后排狙镜',   icon: '🎯', desc: '位于3~4号位时伤害+22%·暴击+12%·穿透40%护甲', en: "Sniper Perch", descEn: "In Rank 3-4: +22% DMG, +12% CRIT, 40% Armor Pierce" },
-    { id: 'dark_omen',       zh: '微光猎手',   icon: '🌑', desc: '火把≤50时伤害+32%·闪避+14%（暗流特化）', en: "Dark Omen", descEn: "At Torch <=50: +32% DMG & +14 DODGE" },
+    { id: 'dark_omen',       zh: '微光猎手',   icon: '🌑', desc: '火把≤50时伤害+32%·闪避+14（暗流特化）', en: "Dark Omen", descEn: "At Torch <=50: +32% DMG & +14 DODGE" },
     { id: 'radiant_grace',   zh: '圣光庇佑',   icon: '☀️', desc: '火把≥75时治疗+25%·护甲+12%·受压-20%', en: "Radiant Grace", descEn: "At Torch >=75: +25% Heal, +12% PROT, -20% Stress taken" },
     { id: 'dot_catalyst',    zh: '蚀骨催化',   icon: '🧪', desc: '元素反应伤害+35%·持续伤害(烧/血/毒)强化+35%', en: "Blight Catalyst", descEn: "Reaction DMG +35% · Burn/Bleed/Poison DMG +35%" },
     { id: 'riposte_master',  zh: '剑圣反噬',   icon: '⚔️', desc: '反击伤害+45%，攻击后35%概率自动进入反击架势', en: "Riposte Master", descEn: "Riposte DMG +45%; 35% chance to enter Riposte after attacking" },
-    { id: 'deaths_defiance', zh: '死门逆转',   icon: '🔥', desc: '生命≤35%或濒死时伤害+45%·闪避+25%·死门抗性+15%', en: "Death's Defiance", descEn: "At <=35% HP or Death Door: +45% DMG, +25 DODGE, +15% Deathblow Res" },
+    { id: 'deaths_defiance', zh: '死门逆转',   icon: '🔥', desc: '生命≤35%或濒死时伤害+45%·闪避+25·死门抗性+15%', en: "Death's Defiance", descEn: "At <=35% HP or Death Door: +45% DMG, +25 DODGE, +15% Deathblow Res" },
   ];
   const DD_TRAIT_BY_ID = Object.create(null);
   DD_EQUIP_TRAITS.forEach(tr => { DD_TRAIT_BY_ID[tr.id] = tr; });
@@ -1112,7 +1112,7 @@
       sigStats: { reactDmgPct: 22, dmgPct: 12, onHitElem: 'burn', prot: -5 },
       b2: { healPct: 24, reactDmgPct: 28, stressResist: 20 },
       classFx: 'cls_claude_radiance',
-      tradeoffZh: '代价：生命-6 / 护甲-5%（换取高额圣光治疗与美德率）',
+      tradeoffZh: '代价：生命-6 / 护甲-5%（换取圣光治疗+24%与美德率加成）',
       desc: '【向日葵圣焰专属2件】治疗+24%/元素反应+28%/抗压+20%，高光照下圣焰耀世'
     },
     {

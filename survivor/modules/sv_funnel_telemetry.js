@@ -38,14 +38,14 @@
   function getGameState() {
     try {
       if (typeof state !== 'undefined' && state) return state;
-    } catch (_) {}
+    } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_funnel_telemetry", _); }
     return window.state || null;
   }
 
   function getTelemetry() {
     try {
       if (typeof Telemetry !== 'undefined' && Telemetry) return Telemetry;
-    } catch (_) {}
+    } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_funnel_telemetry", _); }
     return window.Telemetry || null;
   }
 
@@ -73,8 +73,8 @@
   function emitStep(step, extra) {
     if (session.stepsSent[step]) return;
     session.stepsSent[step] = true;
-    try { if (typeof document !== 'undefined' && document.body) document.body.setAttribute('data-sv-milestones', String(['survive_3min', 'survive_5min', 'survive_10min', 'survive_20min'].filter((k) => Boolean(session.stepsSent[k])).length)); } catch (_) {}
-    try { const stT = getGameState(); session.milestoneTimings[step] = Math.max(0, Math.round(Number(stT && stT.time) || 0)); } catch (_) {}
+    try { if (typeof document !== 'undefined' && document.body) document.body.setAttribute('data-sv-milestones', String(['survive_3min', 'survive_5min', 'survive_10min', 'survive_20min'].filter((k) => Boolean(session.stepsSent[k])).length)); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_funnel_telemetry", _); }
+    try { const stT = getGameState(); session.milestoneTimings[step] = Math.max(0, Math.round(Number(stT && stT.time) || 0)); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_funnel_telemetry", _); }
     recordLocal(step, extra);
     try {
       const tel = getTelemetry();
@@ -123,7 +123,7 @@
       document.body.appendChild(mp);
       _activeMilestonePill = mp;
       setTimeout(function () { if (_activeMilestonePill === mp) clearMilestonePills(); }, ttlMs || 4500);
-    } catch (_) {}
+    } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_funnel_telemetry", _); }
   }
 
   if (typeof document !== 'undefined') { _svCss('body:has(.overlay.show) #svMilestone3mPill, body:has(.overlay.show) #svMilestone5mPill, body:has(.overlay.show) #svMilestone10mPill, body:has(.overlay.show) #svMilestone20mPill { display: none !important; pointer-events: none !important; }'); }
@@ -245,7 +245,7 @@
   }
 
   function clearCheckpoint() {
-    try { localStorage.removeItem(CKPT_KEY); } catch (_) {}
+    try { localStorage.removeItem(CKPT_KEY); } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_funnel_telemetry", _); }
     const bar = document.getElementById('svResumeCkptBar');
     if (bar) bar.remove();
   }
@@ -302,13 +302,13 @@
                   st.gold = (Number(st.gold) || 0) + s.gold;
                   if (typeof showToast === 'function') showToast(_enCk ? `🔄 Resumed Stage ${s.stage} (${mm}:${ss})` : `🔄 已恢复至第 ${s.stage} 关 (${mm}:${ss})`);
                 }
-              } catch (_) {}
+              } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_funnel_telemetry", _); }
             }, 180);
           }
         };
       }
       if (btnDis) btnDis.onclick = clearCheckpoint;
-    } catch (_) {}
+    } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_funnel_telemetry", _); }
   }
 
   // M680 [红队·减法]: Merged duplicate 1500ms checkpoint/resume setInterval into primary 1000ms loop (-1 setInterval)

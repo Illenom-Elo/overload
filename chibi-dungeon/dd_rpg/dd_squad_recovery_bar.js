@@ -186,6 +186,7 @@
     if (btn) {
       btn.onclick = function () {
         var res = executeSquadHeal(G, o.getHeroMaxHp);
+        if (res && res.count > 0) { try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('heal', { gainScale: 0.82 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }
         if (typeof o.onRecovered === 'function') o.onRecovered(res);
       };
     }
@@ -234,6 +235,7 @@
     if (btn) {
       btn.onclick = function () {
         var res = executeSquadAle(G);
+        if (res && res.count > 0) { try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('camp_rest', { gainScale: 0.82 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }
         if (typeof o.onRecovered === 'function') o.onRecovered(res);
       };
     }

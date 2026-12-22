@@ -99,6 +99,7 @@ function runBatch(heroIds, regionId, diffId, encType, week, prof, trials) {
       torch: (prof && Number.isFinite(prof.torch)) ? prof.torch : 85,
       seed,
       gameWeek: week,
+      nowMs: Date.UTC(2026, 11, 20, 12, 0, 0),
     });
     const res = C.simulateBattle(st, 35);
     if (res.status === 'victory') wins++;
@@ -810,11 +811,12 @@ const _r29MockUnit = { querySelector: (sel) => sel === '.unit-sprite-wrap' ? _r2
 const _r29Poses = [
   _r29Eng.RIG_ASSETS.pose_gpt_dragon_attack,
   _r29Eng.RIG_ASSETS.pose_boss_rlyeh_abyss,
-  _r29Eng.RIG_ASSETS.pose_hero_dodge_evade,
-  _r29Eng.RIG_ASSETS.pose_hero_virtue_rally,
-  _r29Eng.RIG_ASSETS.pose_hero_deaths_door_kneel
+  _r29Eng.RIG_ASSETS.pose_ds_whale_cast,
+  _r29Eng.RIG_ASSETS.pose_claude_flame_clash,
+  _r29Eng.RIG_ASSETS.pose_gemini_cat_clash
 ];
-const _r29AllRendered = _r29Poses.every(u => { const ov = _r29Eng.spawnKeyPoseOverlay(_r29MockUnit, u); return !!(ov && ov.src === u); });
+const _r29NoKnights = ['pose_hero_cast_heal','pose_hero_rally_buff','pose_hero_dodge_evade','pose_hero_deaths_door_kneel','pose_hero_virtue_rally','pose_hero_afflicted_panic'].every(k => !_r29Eng.RIG_ASSETS[k]);
+const _r29AllRendered = _r29NoKnights && _r29Poses.every(u => { const ov = _r29Eng.spawnKeyPoseOverlay(_r29MockUnit, u); return !!(ov && ov.src === u); });
 const _r29BadRejected = _r29Eng.spawnKeyPoseOverlay(_r29MockUnit, '../assets/dd_rig/fake.webp') === null;
 if (_r29AllRendered && _r29BadRejected) checks.push('s0_rig_parts_and_mobile_viewport_ok');
 else failures.push(`s0_r29_failed(rendered=${_r29AllRendered},badRej=${_r29BadRejected})`);

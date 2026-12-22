@@ -411,7 +411,7 @@
     if (!liveRect || liveRect.width < 4 || liveRect.height < 4 || (_csVx && (_csVx.display === 'none' || _csVx.visibility === 'hidden' || parseFloat(_csVx.opacity) < 0.08))) return;
     const snap = getStageRectSnap(), layer = (snap && snap.layer) || document.getElementById('stageCalloutLayer'), vRect = (layer && layer.getBoundingClientRect) ? layer.getBoundingClientRect() : (snap ? snap.vRect : null), uRect = liveRect, useLayer = !!(layer && vRect && uRect && uRect.width > 0);
     const _vfxHost = useLayer ? layer : el, _activeForUnit = _vfxHost.querySelectorAll ? _vfxHost.querySelectorAll(`.vfx-img-burst[data-vfx-uid="${String(unitUid).replace(/"/g, '')}"]`) : [];
-    if (_activeForUnit.length >= 2) { if (variant === 'status-burst' || variant === 'crit-overlay') return; try { if (_activeForUnit[0] && _activeForUnit[0].remove) _activeForUnit[0].remove(); } catch (_) {} }
+    if (_activeForUnit.length >= 2) { if (variant === 'status-burst' || variant === 'crit-overlay') return; try { if (_activeForUnit[0] && _activeForUnit[0].remove) _activeForUnit[0].remove(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }
     const isTargetHero = el.classList.contains('hero-unit'), fromEnemy = sideHint ? (sideHint === 'enemy') : isTargetHero, isStatus = variant === 'status-burst', isCritOv = variant === 'crit-overlay', isBig = variant === true, isSoftRing = isTargetHero && (isStatus || /coral_aria|conch|heal|stress_heal|buff/i.test(String(vfxName)));
     const cls = (isBig ? ' big' : (typeof variant === 'string' && variant ? (' ' + variant) : '')) + (isSoftRing ? ' vfx-soft-ring' : '') + (!isStatus ? (fromEnemy ? ' vfx-from-enemy' : ' vfx-from-hero') : '');
     const img = document.createElement('img'); img.className = 'vfx-img-burst' + cls; img.setAttribute('data-vfx-uid', String(unitUid)); img.src = resolveVfxPath(vfxName);
@@ -453,6 +453,7 @@
   }
 
   function spawnCastTag(unitUid, text, isEnemy) {
+    try { const _nb = document.getElementById('narrationBanner'); if (_nb && _nb.classList.contains('show')) _nb.classList.remove('show'); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     const snap = getStageRectSnap(), uEntry = snap && snap.units[unitUid];
     const el = (uEntry && uEntry.el) || document.querySelector(`[data-unit-uid="${unitUid}"]`);
     if (!el) return;
@@ -462,7 +463,7 @@
     const div = document.createElement('div');
     div.className = 'cast-skill-tag' + (isEnemy ? ' enemy' : '');
     div.textContent = text;
-    try { window.__DD_LAST_CAST_LABEL__ = { text: String(text || ''), isEnemy: !!isEnemy, ts: Date.now() }; } catch (_) {}
+    try { window.__DD_LAST_CAST_LABEL__ = { text: String(text || ''), isEnemy: !!isEnemy, ts: Date.now() }; } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     if (useLayer) {
       const cx = Math.min(Math.max(64, Math.round(uRect.left - vRect.left + uRect.width * 0.5)), Math.max(64, Math.round(vRect.width - 64)));
       div.style.left = `${cx}px`;
@@ -483,7 +484,7 @@
         const qt = window.DDVfxPerfGuard.resolveVfxQualityTier();
         if (qt && Number.isFinite(Number(qt.particleScale))) return Math.max(0.35, Math.min(1.2, Number(qt.particleScale)));
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return 1.0;
   }
 
@@ -603,7 +604,7 @@
         clone.style.transform = `translate3d(${Math.round(sr.left - vr.left + dx)}px, ${Math.round(sr.top - vr.top)}px, 0) scale(0.95)`;
         clone.style.opacity = '0';
       });
-      setTimeout(() => { try { clone.remove(); } catch (_) {} }, 210);
+      setTimeout(() => { try { clone.remove(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }, 210);
     }
   }
 
@@ -949,7 +950,7 @@
         }
         spawnCanvasElementVfx(u.uid, vfxSpec.elem || (usedSkill && usedSkill.element), targetIsCrit || !!vfxSpec.isBossVfx, triggeredRx, vfxSpec.heroId || (actor && actor.side === 'hero' ? actor.id : null), vfxSpec.bossRegion || null);
         if (triggeredRx) spawnVfxBurst(u.uid, (window.DDVfxPerfGuard && DDVfxPerfGuard.resolveDetonateVfx) ? DDVfxPerfGuard.resolveDetonateVfx(vfxSpec.elem || (usedSkill && usedSkill.element)) : 'vfx_reaction', true);
-        spawnCallout(u.uid, (targetIsCrit ? (isEn() ? 'CRIT! -' : '暴击! -') : '-') + val, targetIsCrit ? 'crit' : 'dmg'); try { const _huEl = document.querySelector(`[data-unit-uid="${u.uid}"]`); if (_huEl) { _huEl.classList.remove('dd-hit-flash'); void _huEl.offsetWidth; _huEl.classList.add('dd-hit-flash'); } if (targetIsCrit || val >= 20) { const _scEl = document.getElementById('stageCamera'); if (_scEl) { _scEl.classList.remove('dd-stage-shake'); void _scEl.offsetWidth; _scEl.classList.add('dd-stage-shake'); } } } catch (_) {}
+        spawnCallout(u.uid, (targetIsCrit ? (isEn() ? 'CRIT! -' : '暴击! -') : '-') + val, targetIsCrit ? 'crit' : 'dmg'); try { const _huEl = document.querySelector(`[data-unit-uid="${u.uid}"]`); if (_huEl) { _huEl.classList.remove('dd-hit-flash'); void _huEl.offsetWidth; _huEl.classList.add('dd-hit-flash'); } if (targetIsCrit || val >= 20) { const _scEl = document.getElementById('stageCamera'); if (_scEl) { _scEl.classList.remove('dd-stage-shake'); void _scEl.offsetWidth; _scEl.classList.add('dd-stage-shake'); } } } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         if (triggeredRx && u._rxJustTriggered) { u._rxJustTriggered = false; const _rxLbl = u.lastReactionName ? ('⚡ ' + u.lastReactionName) : (isEn() ? '⚡ REACTION!' : '⚡ 元素反应!'); spawnCallout(u.uid, _rxLbl, 'rx'); }
       });
 
@@ -1295,7 +1296,7 @@
       }
     }
     if (typeof updateHamletHud === 'function') {
-      try { updateHamletHud(); } catch (_) {}
+      try { updateHamletHud(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
   }
   function advanceWeekAndRecoverResting() {
@@ -1410,6 +1411,20 @@
       const cHero = combat.heroes.find(h => h.rosterUid === G.partyUids[i]) || combat.heroes[i];
       if (rHero && cHero) {
         if (cHero.dead) {
+          const _isCasualMode = (G.playMode === 'casual') || (typeof localStorage !== 'undefined' && localStorage.getItem('dd_play_mode_v3') === 'casual');
+          if (_isCasualMode) {
+            rHero.hp = Math.max(1, Math.round(getHeroMaxHp(rHero) * 0.35));
+            rHero.stress = Math.min(40, cHero.stress || 0);
+            rHero.resolveState = null;
+            addExpLog(
+              isEn()
+                ? `🛡️ [Storybook Casual] ${rHero.en_name || rHero.zh_name} retreated safely to camp (35% HP, gear & level preserved).`
+                : `🛡️ 【休闲绘本保护】${rHero.zh_name} 重伤撤回营地休养（保留全部装备与等级，无永久阵亡）！`,
+              `🛡️ 【休闲绘本保护】${rHero.zh_name} 重伤撤回营地休养（保留全部装备与等级，无永久阵亡）！`,
+              `🛡️ [Storybook Casual] ${rHero.en_name || rHero.zh_name} retreated safely to camp (35% HP, gear & level preserved).`
+            );
+            continue;
+          }
           fallenUids.push(rHero.uid);
           if (!Array.isArray(G.graveyard)) G.graveyard = [];
           const snap = JSON.parse(JSON.stringify(rHero));
@@ -1589,7 +1604,7 @@
           week: (G && G.week) || 1,
           fallenNames: _hs.filter(h => h && h.dead).map(h => (isEn() ? (h.en_name || h.zh_name) : h.zh_name) || h.id)
         };
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       autoMode = false; { const _ab = document.getElementById('btnAutoToggle'); if (_ab) { _ab.classList.remove('active'); _ab.setAttribute('aria-pressed', 'false'); _ab.textContent = I18N[G.lang || 'zh'].autoOff; } }
       const _abTxt = document.getElementById('btnAutoToggle'); if (_abTxt) _abTxt.textContent = T().autoOff;
       const _pendingBeforeDefeat = G.exp ? (G.exp.pendingGold || 0) : 0;
@@ -1806,7 +1821,7 @@
       if ((exp.supplies.food || 0) >= 4) {
         exp.supplies.food -= 4;
         G.partyUids.forEach(uid => { const h = G.roster.find(x => x.uid === uid); if (h) h.hp = Math.min(getHeroMaxHp(h), h.hp + Math.max(3, Math.round(getHeroMaxHp(h) * 0.06))); });
-        addExpLog(isEn() ? '🍖 [Hunger Check] Party consumed 4 Food to restore stamina and recover minor HP.' : '🍖 [饥饿检定] 小队消耗 4 份干粮补充体力，全员恢复少量生命。');
+        addExpLog(isEn() ? '🍖 [Hunger Check] Party consumed 4 Food to restore stamina and recover HP.' : '🍖 [饥饿检定] 小队消耗 4 份干粮补充体力并回复生命。');
       } else {
         G.partyUids.forEach(uid => { const h = G.roster.find(x => x.uid === uid); if (h) { h.hp = Math.max(1, h.hp - Math.round(getHeroMaxHp(h) * 0.12)); applyExploreStress(h, 12); } });
         addExpLog(isEn() ? '🍽️ [Starving] Not enough Food (need 4)! Party loses 12% HP and gains Stress!' : '🍽️ [饥饿折磨] 干粮不足（需 4 份），全队损失 12% 生命且压力上升！');
@@ -1831,7 +1846,7 @@
     if (!room.visited && room.type !== 'start') exp.roomsExplored = (exp.roomsExplored || 0) + 1;
     room.visited = true;
     { const _td2 = getModSettings().torchDrainMul; if (_td2 > 0) exp.torch = Math.max(0, exp.torch - Math.max(1, Math.round(4 * _td2))); }
-    if (room.type !== 'start') { try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('door_open', { gainScale: 0.72 }); } catch (_) {} }
+    if (room.type !== 'start') { try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('door_open', { gainScale: 0.72 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }
     persist(); renderDungeonAll();
     if (!room.cleared && (room.type === 'normal' || room.type === 'elite' || room.type === 'boss')) {
       window._pendingCombatStart = true;
@@ -1954,7 +1969,7 @@
     }
 
     document.getElementById('stageCamera').classList.toggle('combat-zoom', Boolean(combat && combat.status === 'ongoing'));
-    try { window.__DD_LIVE_COMBAT__ = combat; window.__DD_RENDER_STAGE_ONLY__ = renderStageUnitsOnly; window.__DD_CORRIDOR_BLOCK_API__ = { sanitizeCorridorState, getActiveCorridorBlocker, clearCurrentObstacle, useSupply, walkForward }; } catch (_) {}
+    try { window.__DD_LIVE_COMBAT__ = combat; window.__DD_RENDER_STAGE_ONLY__ = renderStageUnitsOnly; window.__DD_CORRIDOR_BLOCK_API__ = { sanitizeCorridorState, getActiveCorridorBlocker, clearCurrentObstacle, useSupply, walkForward }; } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
 
     if (combat && typeof combat.torch === 'number') exp.torch = combat.torch;
     const torch = combat ? combat.torch : exp.torch;
@@ -2051,29 +2066,44 @@
       let cls = 'dd-intent-pill intent-' + (it.type || 'attack');
       let svg = '';
       let txt = '';
+      const _tRanks = Array.isArray(it.targetRanks) ? it.targetRanks : (it.skill && Array.isArray(it.skill.targetRanks) ? it.skill.targetRanks : []);
+      const _isFrontOnly = _tRanks.length > 0 && _tRanks.every(r => r <= 2);
+      const _isBackOnly = _tRanks.length > 0 && _tRanks.every(r => r >= 3);
       if (it.type === 'stunned') {
         svg = '<svg viewBox="0 0 16 16" class="dd-intent-svg" aria-hidden="true"><path d="M8 1.5l1.6 4.2 4.4.3-3.4 2.8 1.1 4.3L8 10.7 4.3 13.1l1.1-4.3L2 6l4.4-.3z" fill="currentColor"/></svg>';
-        txt = it.isBroken ? (en ? 'BREAK' : '破防') : (en ? 'STUN' : '眩晕');
+        txt = it.isBroken ? (en ? 'BROKEN' : '已破防') : (en ? 'STUNNED' : '眩晕跳过');
         if (it.isBroken) cls += ' is-broken';
       } else if (it.type === 'attack') {
         svg = '<svg viewBox="0 0 16 16" class="dd-intent-svg" aria-hidden="true"><path d="M13.5 2.5L7.2 8.8l-1.5-1.5-1.2 1.2 1.4 1.4-2.6 2.6 1.2 1.2 2.6-2.6 1.4 1.4 1.2-1.2-1.5-1.5 6.3-6.3V2.5z" fill="currentColor"/></svg>';
-        txt = String(Math.max(1, it.estDmg || 1));
+        const _dmg = Math.max(1, it.estDmg || 1);
+        if (_isFrontOnly) txt = en ? ('Front ' + _dmg + ' DMG') : ('前排 ' + _dmg + '伤');
+        else if (_isBackOnly) txt = en ? ('Back ' + _dmg + ' DMG') : ('后排 ' + _dmg + '伤');
+        else txt = en ? ('Single ' + _dmg + ' DMG') : ('单体 ' + _dmg + '伤');
       } else if (it.type === 'aoe') {
         svg = '<svg viewBox="0 0 16 16" class="dd-intent-svg" aria-hidden="true"><path d="M2 12.5L11.5 3h2v2L4 14.5H2v-2zm3.5 1.5L13 6.5l1.5 1.5L7 15.5 5.5 14zM2.5 5.5L6 2l1.5 1.5L4 7 2.5 5.5z" fill="currentColor"/></svg>';
-        txt = String(Math.max(1, it.estDmg || 1)) + (en ? '×ALL' : '×全');
+        const _dmg = Math.max(1, it.estDmg || 1);
+        txt = en ? ('All ' + _dmg) : ('全体 ' + _dmg + '伤');
       } else if (it.type === 'stress') {
         svg = '<svg viewBox="0 0 16 16" class="dd-intent-svg" aria-hidden="true"><path d="M8 3C4.2 3 1.5 8 1.5 8s2.7 5 6.5 5 6.5-5 6.5-5S11.8 3 8 3zm0 7.6A2.6 2.6 0 1 1 8 5.4a2.6 2.6 0 0 1 0 5.2zm0-3.9a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z" fill="currentColor"/></svg>';
-        txt = en ? 'Stress' : '压力';
+        txt = en ? 'All Stress' : '全体压力';
       } else if (it.type === 'buff') {
         svg = '<svg viewBox="0 0 16 16" class="dd-intent-svg" aria-hidden="true"><path d="M8 1.5L2.5 3.8v4.1c0 3.3 2.3 5.8 5.5 6.6 3.2-.8 5.5-3.3 5.5-6.6V3.8L8 1.5z" fill="currentColor"/></svg>';
-        txt = en ? 'Charge' : '蓄力';
+        const _isUlt = Boolean(u.bossTelegraph || u.bossChargeArmed || (it.skillName && /蓄|大|充|毁|狂|charge|ult/i.test(String(it.skillName))));
+        txt = _isUlt ? (en ? '⚠️ ULT CHARGING' : '⚠️ 大招蓄力') : (en ? 'Self Guard' : '自身护甲');
       } else {
         svg = '<svg viewBox="0 0 16 16" class="dd-intent-svg" aria-hidden="true"><path d="M8 1.5l5.5 3.2v6.6L8 14.5l-5.5-3.2V4.7L8 1.5zm0 2.6L5 5.8v3.4l3 1.7 3-1.7V5.8L8 4.1z" fill="currentColor"/></svg>';
-        txt = en ? 'Hex' : '削弱';
+        txt = en ? 'All Curse' : '全体诅咒';
       }
+      const _aliveH = (combat && Array.isArray(combat.heroes)) ? combat.heroes.filter(h => h && !h.dead) : [];
+      const _minTargetHp = _aliveH.length ? Math.min(..._aliveH.map(h => Math.max(1, h.hp || h.maxHp || 40))) : 40;
+      const _isLethalSurge = Boolean(
+        ((it.type === 'attack' || it.type === 'aoe') && (Number(it.estDmg) || 0) >= _minTargetHp * 0.4) ||
+        it.type === 'buff' || u.bossTelegraph || u.bossChargeArmed
+      );
+      if (_isLethalSurge) cls += ' intent-lethal-surge';
       const tip = (window.DDCombat && typeof DDCombat.formatEnemyIntentText === 'function')
         ? DDCombat.formatEnemyIntentText(u, en) : '';
-      return `<div class="${cls}" title="${escapeHtml(tip)}" data-intent-type="${escapeHtml(it.type || 'attack')}">${svg}<span class="dd-intent-txt">${escapeHtml(txt)}</span></div>`;
+      return `<div class="${cls}" title="${escapeHtml(tip)}" data-intent-type="${escapeHtml(it.type || 'attack')}"${_isLethalSurge ? ' data-lethal-surge="1"' : ''}>${svg}<span class="dd-intent-txt">${escapeHtml(txt)}</span></div>`;
     }
 
     function renderEnemyBreakBadgeHtml(u) {
@@ -2114,8 +2144,15 @@
       if (activeActor && activeActor.uid === u.uid) cls += ' active-turn';
       if (isHero && inspectHeroUid === u.uid) cls += ' selected-inspect';
 
+      if (!u.dead && !u.isCorpse) {
+        if (hpPct <= 15 || u.deathsDoor) cls += ' hp-critical hp-low';
+        else if (hpPct <= 35) cls += ' hp-low';
+      }
       let arrow = '';
       if (combat && combat.status === 'ongoing' && selSkill) {
+        if (isHero && !u.dead && DDCombat.unitCoversAnyRank(u, selSkill.fromRanks)) {
+          cls += ' rank-cast-valid';
+        }
         if (!isSupSel && !isHero && !u.dead && DDCombat.unitCoversAnyRank(u, selSkill.targetRanks)) {
           cls += ' targetable'; arrow = '<div class="target-arrow enemy">▼</div>';
         } else if (isSupSel && isHero && !u.dead && (selSkill.targetScope !== 'self' || (activeActor && u.uid === activeActor.uid))) {
@@ -2126,7 +2163,9 @@
       if (isHero) {
         let p = '';
         for (let i = 1; i <= 10; i++) p += `<span class="spip ${st >= 100 + i * 10 ? 'over' : (st >= i * 10 ? 'filled' : '')}"></span>`;
-        stressHtml = `<div class="dd-stress-pips ${st >= 80 ? 'stress-crit' : ''}">${p}</div>`;
+        const stHighCls = st >= 70 ? 'stress-high stress-crit' : 'stress-quiet';
+        const crackIco = st >= 70 ? '<span class="dd-stress-crack" aria-hidden="true">⚡</span>' : '';
+        stressHtml = `<div class="dd-stress-pips ${stHighCls}" data-stress="${st}">${p}${crackIco}</div>`;
       } else { stressHtml = '<div class="dd-stress-pips dd-stress-spacer" aria-hidden="true"></div>'; }
       const activeStatuses = collectUnitStatuses(u);
       if (u.stealth > 0) cls += ' has-stealth';
@@ -2134,10 +2173,10 @@
       let auraHtml = '';
       if (activeStatuses.length > 0) {
         const primaryAura = activeStatuses[0];
-        auraHtml += `<img src="${resolveVfxPath(primaryAura.vfx)}" class="unit-status-aura aura-${primaryAura.mode}" alt="${primaryAura.zh}">`;
+        auraHtml += `<img src="${resolveVfxPath(primaryAura.vfx)}" class="unit-status-aura aura-${primaryAura.mode}" alt="${escapeHtml(isEn() ? (primaryAura.en || primaryAura.zh) : primaryAura.zh)}">`;
         const secondaryAura = activeStatuses.find((s, idx) => idx > 0 && s.mode !== primaryAura.mode);
         if (secondaryAura) {
-          auraHtml += `<img src="${resolveVfxPath(secondaryAura.vfx)}" class="unit-status-aura aura-${secondaryAura.mode}" alt="${secondaryAura.zh}">`;
+          auraHtml += `<img src="${resolveVfxPath(secondaryAura.vfx)}" class="unit-status-aura aura-${secondaryAura.mode}" alt="${escapeHtml(isEn() ? (secondaryAura.en || secondaryAura.zh) : secondaryAura.zh)}">`;
         }
       }
       const buildHpPreviewParts = (u, isTargetEnemy) => {
@@ -2168,18 +2207,18 @@
         return { barHtml, tagHtml, preview: pv };
       };
 
-      const visibleStatuses = activeStatuses.slice(0, 4);
+      const visibleStatuses = activeStatuses.slice(0, 3);
       const overflowCount = activeStatuses.length - visibleStatuses.length;
       const statusBadgesHtml = visibleStatuses.map(s => {
         const lbl = isEn() ? s.en : s.zh;
         const cntTag = s.cnt > 0 ? `<span class="st-cnt">${s.cnt}</span>` : '';
         const ic = s.icon ? `<span class="st-emoji-ic">${s.icon}</span>` : (s.vfx ? `<img src="${resolveVfxPath(s.vfx)}" alt="${lbl}" onerror="this.outerHTML='<span class=st-emoji-ic>★</span>'">` : '<span class="st-emoji-ic">★</span>'); const ds = isEn() ? (s.descEn || '') : (s.descZh || ''); return `<span class="st-vfx-badge st-${s.tone}" data-st-label="${lbl}${s.cnt > 0 ? ' (' + s.cnt + ')' : ''}" data-st-desc="${ds}" title="${lbl}${ds ? '：' + ds : ''}">${ic}${cntTag}</span>`;
-      }).join('') + (overflowCount > 0 ? `<span class="st-vfx-more" title="${activeStatuses.slice(4).map(s => isEn() ? s.en : s.zh).join(' / ')}">+${overflowCount}</span>` : '');
+      }).join('') + (overflowCount > 0 ? `<span class="st-vfx-more" title="${activeStatuses.slice(3).map(s => isEn() ? s.en : s.zh).join(' / ')}">+${overflowCount}</span>` : '');
 
       const intentPillHtml = (!isHero && !u.dead && !u.isCorpse) ? renderEnemyIntentPillHtml(u) : '';
       const breakBadgeHtml = (!isHero && !u.dead && !u.isCorpse) ? renderEnemyBreakBadgeHtml(u) : '';
       const hasStCls = visibleStatuses.length > 0 ? ' has-statuses' : '';
-      return `<div class="${cls}" data-unit-uid="${u.uid}">${arrow}<div class="unit-sprite-wrap${_ddoorWrapCls}${hasStCls}">${intentPillHtml}<div class="unit-statuses">${statusBadgesHtml}</div>${auraHtml}${(isHero && !u.isCorpse && window.DDChibiSvg) ? window.DDChibiSvg.renderHeroSvg(u) : `<img src="${u.isCorpse ? resolvePropPath('prop_corpse') : escapeHtml(u.sprite)}" class="unit-sprite" alt="${escapeHtml(u.zh_name)}">`}</div><div class="unit-pedestal"></div>${(() => { const _pv = buildHpPreviewParts(u, cls.includes('targetable') && !isHero); return `<div class="unit-bars">${_pv.tagHtml}<div class="u-name-tag">${escapeHtml(isEn() ? (u.en_name || u.zh_name) : u.zh_name)}</div><div class="dd-hp-row">${breakBadgeHtml}<div class="dd-hp-bar"><div class="dd-hp-trail" style="width:${hpPct}%"></div><div class="dd-hp-fill" style="width:${hpPct}%"></div>${_pv.barHtml}</div></div>${stressHtml}</div>`; })()}<div class="unit-footer-badges">${(!isHero && Array.isArray(u.affixes) && u.affixes.length && window.DDCombat && DDCombat.DD_ENEMY_AFFIXES) ? `<div class="enemy-affix-row">${u.affixes.map(aid => { const af = DDCombat.DD_ENEMY_AFFIXES[aid]; return af ? `<span class="enemy-affix-badge" title="${escapeHtml(af.desc)}">${af.icon}${escapeHtml(isEn() ? af.en : af.zh)}</span>` : ''; }).join('')}</div>` : ''}${isHero && window.DDCombatTooltip && window.DDCombatTooltip.renderHeroSignatureBadgeHtml ? `<div class="u-sig-mech-row">${window.DDCombatTooltip.renderHeroSignatureBadgeHtml(u, combat, isEn())}</div>` : ''}${(window.DDBattlefieldPrimitives && combat) ? `<div class="u-bf-prim-row">` + (window.DDBattlefieldPrimitives.renderTileZoneBadgeHtml(combat, isHero ? 'hero' : 'enemy', u.rank) || '') + (window.DDBattlefieldPrimitives.renderUnitStanceBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderDelayedBombsBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderUnitLinksBadgeHtml(combat, u) || '') + `</div>` : ''}</div></div>`;
+      return `<div class="${cls}" data-unit-uid="${u.uid}">${arrow}<div class="unit-sprite-wrap${_ddoorWrapCls}${hasStCls}">${intentPillHtml}<div class="unit-statuses">${statusBadgesHtml}</div>${!isHero && !u.isCorpse ? '<div class="enemy-backdrop-glow" aria-hidden="true"></div>' : ''}${auraHtml}${(isHero && !u.isCorpse && window.DDChibiSvg) ? window.DDChibiSvg.renderHeroSvg(u) : `<img src="${u.isCorpse ? resolvePropPath('prop_corpse') : escapeHtml(u.sprite)}" class="unit-sprite" alt="${escapeHtml(u.zh_name)}">`}</div><div class="unit-pedestal"></div>${(() => { const _pv = buildHpPreviewParts(u, cls.includes('targetable') && !isHero); return `<div class="unit-bars">${_pv.tagHtml}<div class="u-name-tag">${escapeHtml(isEn() ? (u.en_name || u.zh_name) : u.zh_name)}</div><div class="dd-hp-row">${breakBadgeHtml}<div class="dd-hp-bar"><div class="dd-hp-trail" style="width:${hpPct}%"></div><div class="dd-hp-fill" style="width:${hpPct}%"></div>${_pv.barHtml}</div>${(!u.dead && !u.isCorpse && hpPct <= 35) ? `<span class="dd-hp-crit-num">${(hpPct <= 15 || u.deathsDoor) ? '<span class="dd-hp-dd-ico" aria-hidden="true">💀</span>' : ''}${Math.max(0, Math.round(u.hp))}</span>` : ''}</div>${stressHtml}</div>`; })()}<div class="unit-footer-badges">${(!isHero && Array.isArray(u.affixes) && u.affixes.length && window.DDCombat && DDCombat.DD_ENEMY_AFFIXES) ? `<div class="enemy-affix-row">${u.affixes.map(aid => { const af = DDCombat.DD_ENEMY_AFFIXES[aid]; return af ? `<span class="enemy-affix-badge" title="${escapeHtml(af.desc)}">${af.icon}${escapeHtml(isEn() ? af.en : af.zh)}</span>` : ''; }).join('')}</div>` : ''}${isHero && window.DDCombatTooltip && window.DDCombatTooltip.renderHeroSignatureBadgeHtml ? `<div class="u-sig-mech-row">${window.DDCombatTooltip.renderHeroSignatureBadgeHtml(u, combat, isEn())}</div>` : ''}${(window.DDBattlefieldPrimitives && combat) ? `<div class="u-bf-prim-row">` + (window.DDBattlefieldPrimitives.renderTileZoneBadgeHtml(combat, isHero ? 'hero' : 'enemy', u.rank) || '') + (window.DDBattlefieldPrimitives.renderUnitStanceBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderDelayedBombsBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderUnitLinksBadgeHtml(combat, u) || '') + `</div>` : ''}</div></div>`;
     }
 
     const heroes = combat
@@ -2230,6 +2269,33 @@
         const inOngoing = Boolean(combat && combat.status === 'ongoing' && selSkill);
         const isEnTarget = Boolean(inOngoing && !isSupSel && !isHeroSide && !u.dead && DDCombat.unitCoversAnyRank(u, selSkill.targetRanks));
         const isAlTarget = Boolean(inOngoing && isSupSel && isHeroSide && !u.dead && (selSkill.targetScope !== 'self' || (activeActor && u.uid === activeActor.uid)));
+        const isLowHp = !u.dead && !u.isCorpse && hpPct <= 35;
+        const isCritHp = !u.dead && !u.isCorpse && (hpPct <= 15 || Boolean(u.deathsDoor));
+        el.classList.toggle('hp-low', isLowHp);
+        el.classList.toggle('hp-critical', isCritHp);
+        const _hpRowEl = el.querySelector('.dd-hp-row');
+        if (_hpRowEl) {
+          let _critNum = _hpRowEl.querySelector('.dd-hp-crit-num');
+          if (isLowHp) {
+            const _hHtml = `${isCritHp ? '<span class="dd-hp-dd-ico" aria-hidden="true">💀</span>' : ''}${Math.max(0, Math.round(u.hp))}`;
+            if (!_critNum) { _hpRowEl.insertAdjacentHTML('beforeend', `<span class="dd-hp-crit-num">${_hHtml}</span>`); }
+            else if (_critNum.innerHTML !== _hHtml) { _critNum.innerHTML = _hHtml; }
+          } else if (_critNum) {
+            _critNum.remove();
+          }
+        }
+        const _stEl = el.querySelector('.dd-stress-pips');
+        if (_stEl && isHeroSide) {
+          const _stV = u.stress || 0;
+          _stEl.classList.toggle('stress-high', _stV >= 70);
+          _stEl.classList.toggle('stress-crit', _stV >= 70);
+          _stEl.classList.toggle('stress-quiet', _stV < 70);
+          const _crk = _stEl.querySelector('.dd-stress-crack');
+          if (_stV >= 70 && !_crk) _stEl.insertAdjacentHTML('beforeend', '<span class="dd-stress-crack" aria-hidden="true">⚡</span>');
+          else if (_stV < 70 && _crk) _crk.remove();
+        }
+        const isRankCastValid = Boolean(inOngoing && isHeroSide && !u.dead && DDCombat.unitCoversAnyRank(u, selSkill.fromRanks));
+        el.classList.toggle('rank-cast-valid', isRankCastValid);
         el.classList.toggle('targetable', isEnTarget);
         el.classList.toggle('ally-targetable', isAlTarget);
         if (isEnTarget || isAlTarget) {
@@ -2341,10 +2407,10 @@
           wrap.querySelectorAll('.unit-status-aura').forEach(a => a.remove());
           if (activeStatuses.length > 0) {
             const primaryAura = activeStatuses[0];
-            wrap.insertAdjacentHTML('afterbegin', `<img src="${resolveVfxPath(primaryAura.vfx)}" class="unit-status-aura aura-${primaryAura.mode}" alt="${primaryAura.zh}">`);
+            wrap.insertAdjacentHTML('afterbegin', `<img src="${resolveVfxPath(primaryAura.vfx)}" class="unit-status-aura aura-${primaryAura.mode}" alt="${escapeHtml(isEn() ? (primaryAura.en || primaryAura.zh) : primaryAura.zh)}">`);
             const secondaryAura = activeStatuses.find((s, sIdx) => sIdx > 0 && s.mode !== primaryAura.mode);
             if (secondaryAura) {
-              wrap.insertAdjacentHTML('afterbegin', `<img src="${resolveVfxPath(secondaryAura.vfx)}" class="unit-status-aura aura-${secondaryAura.mode}" alt="${secondaryAura.zh}">`);
+              wrap.insertAdjacentHTML('afterbegin', `<img src="${resolveVfxPath(secondaryAura.vfx)}" class="unit-status-aura aura-${secondaryAura.mode}" alt="${escapeHtml(isEn() ? (secondaryAura.en || secondaryAura.zh) : secondaryAura.zh)}">`);
             }
           }
         }
@@ -2393,10 +2459,10 @@
           }
         }
       } else if (bossWrap) { bossWrap.classList.add('hidden'); }
-      try { const _staleOv = document.getElementById('ddSettlementOverlay'); if (_staleOv && _staleOv.parentNode) _staleOv.parentNode.removeChild(_staleOv); if (document.body) document.body.classList.remove('dd-settlement-open'); } catch (_) {}
+      try { const _staleOv = document.getElementById('ddSettlementOverlay'); if (_staleOv && _staleOv.parentNode) _staleOv.parentNode.removeChild(_staleOv); if (document.body) document.body.classList.remove('dd-settlement-open'); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     } else {
       if (bossWrap) bossWrap.classList.add('hidden');
-      try { const _ts2 = document.getElementById('ddTurnTacticalStrip'); if (_ts2) { _ts2.innerHTML = ''; _ts2.style.display = 'none'; } } catch (_) {}
+      try { const _ts2 = document.getElementById('ddTurnTacticalStrip'); if (_ts2) { _ts2.innerHTML = ''; _ts2.style.display = 'none'; } } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       const _clearHoverPopoversForSettlement = () => {
         try {
           if (window.DDCombatTooltip && typeof window.DDCombatTooltip.hideStatusPopover === 'function') window.DDCombatTooltip.hideStatusPopover(true);
@@ -2405,14 +2471,14 @@
             el.setAttribute('aria-hidden', 'true');
             el.style.display = 'none';
           });
-        } catch (_) {}
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       };
       const _clearSettlementOverlay = () => {
         try {
           const old = document.getElementById('ddSettlementOverlay');
           if (old && old.parentNode) old.parentNode.removeChild(old);
           if (document.body) document.body.classList.remove('dd-settlement-open');
-        } catch (_) {}
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       };
       window._ddClearSettlementOverlay = _clearSettlementOverlay;
       const _mountSettlementOverlay = (innerHtml) => {
@@ -2431,7 +2497,7 @@
         return ov;
       };
       if (combat && combat.status === 'victory') {
-      try { document.querySelectorAll('.dd-r91-link-beam,.dd-r91-tile-wave,.dd-r91-stage2-burst,.dd-r91-stance-flash,.dd-r91-bomb-blast,.vfx-img-burst').forEach(el => el.remove()); const _fs = document.getElementById('ddFormulaStrip'); if (_fs) { _fs.innerHTML = ''; } } catch(_eClr) {}
+      try { document.querySelectorAll('.dd-r91-link-beam,.dd-r91-tile-wave,.dd-r91-stage2-burst,.dd-r91-stance-flash,.dd-r91-bomb-blast,.vfx-img-burst').forEach(el => el.remove()); const _fs = document.getElementById('ddFormulaStrip'); if (_fs) { _fs.innerHTML = ''; } } catch (_eClr) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eClr); }
       const isBoss = combat._encType === 'boss';
       if (isBoss) {
         _vfxParticles.length = 0;
@@ -2474,7 +2540,7 @@
           if (el.id === 'ddResonancePill' || el.id === 'ddOverheatPill') el.style.display = 'none';
           else el.remove();
         });
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       enemyEl.innerHTML = '';
       const _ovD = _mountSettlementOverlay(`<div class="prop-card">
         <div class="prop-card-body">
@@ -2547,7 +2613,7 @@
     }
   }
 
-  function renderExplorationProp(container) { try { const _fs = document.getElementById('ddFormulaStrip'); if (_fs) { _fs.innerHTML = ''; } } catch(_eF) {}
+  function renderExplorationProp(container) { try { const _fs = document.getElementById('ddFormulaStrip'); if (_fs) { _fs.innerHTML = ''; } } catch (_eF) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eF); }
     const exp = G.exp, map = exp.map;
     if (map.inRoom) {
       const room = map.rooms[map.roomId];
@@ -2751,7 +2817,7 @@
               const maxHp = getHeroMaxHp(hero);
               const gain = Math.max(4, Math.round(maxHp * 0.25));
               hero.hp = Math.min(maxHp, (hero.hp || 0) + gain);
-              try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('heal', { gainScale: 0.78 }); } catch (_) {}
+              try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('heal', { gainScale: 0.78 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
               showBanner(isEn() ? `🍖 ${hero.en_name || hero.zh_name} ate rations at the stairs (+${gain} HP)!` : `🍖 ${hero.zh_name} 阶梯补粮恢复 +${gain} HP！`);
               persist(); renderDungeonAll();
             }
@@ -2835,23 +2901,30 @@
     const corr = _cst.corr;
     const tile = _cst.tile;
     if (!tile.resolved && tile.type === 'curio') {
+      if (window.DDEvents) DDEvents.emit('explore:curio_inspect', { curio: tile.curio, supplies: G && G.supplies, onResult: (r) => { (window.__ddLiveBusCache = window.__ddLiveBusCache || {}).curioInspect = r; } });
+      const _curioPrefs = (window.DDSystems && DDSystems.getCurioPreferredSupplies) ? DDSystems.getCurioPreferredSupplies(tile.curio) : [];
       const supPairs = [
         ['holywater', 'holy_water'],
         ['key', 'skeleton_key'],
         ['herbs', 'herb'],
         ['torch', 'torch'],
         ['bandage', 'bandage'],
-      ].filter(([sid]) => (exp.supplies[sid] || 0) > 0);
-      if (window.DDEvents) DDEvents.emit('explore:curio_inspect', { curio: tile.curio, supplies: G && G.supplies, onResult: (r) => { (window.__ddLiveBusCache = window.__ddLiveBusCache || {}).curioInspect = r; } }); const _curioPrefs = (window.DDSystems && DDSystems.getCurioPreferredSupplies) ? DDSystems.getCurioPreferredSupplies(tile.curio) : [];
+      ].filter(([sid, ikey]) => (exp.supplies[sid] || 0) > 0 || _curioPrefs.includes(ikey));
       const supBtns = (window.DDSystems ? supPairs.map(([sid, ikey]) => {
         const inter = DDSystems.DD_CURIO_SUPPLY_INTERACTIONS[ikey];
+        const qty = exp.supplies[sid] || 0;
         const _memRec = (G && G.curioMemory && tile.curio && tile.curio.id && Object.prototype.hasOwnProperty.call(G.curioMemory, tile.curio.id)) ? G.curioMemory[tile.curio.id] : null;
         const _memBadge = (_memRec && _memRec.optimal === ikey) ? (isEn() ? ' ✓Known' : ' ✓已记忆') : ((_memRec && Array.isArray(_memRec.wrongTried) && _memRec.wrongTried.includes(ikey)) ? (isEn() ? ' ✗Backfired' : ' ✗曾反噬') : '');
-        const _m = _curioPrefs.includes(ikey) ? ' data-curio-match="1"' : '';
+        const _m = (_curioPrefs.includes(ikey) && qty > 0) ? ' data-curio-match="1"' : '';
         const _recBadge = _memBadge || (_curioPrefs.includes(ikey) ? (isEn() ? ' ★Match' : ' ★推荐') : '');
         const _iLabel = (isEn() && inter && inter.en) ? inter.en : (inter ? inter.zh : '');
         const _iDesc = (isEn() && inter && inter.effectDescEn) ? inter.effectDescEn : (inter ? inter.effectDesc : '');
-        return inter ? `<button class="q-btn q-btn-gold curio-sup-btn" data-curio-sup="${sid}:${ikey}"${_m}><span>${escapeHtml(_iLabel)}(${exp.supplies[sid]})${_recBadge}</span><small>${escapeHtml(_iDesc)}</small></button>` : '';
+        if (!inter) return '';
+        if (qty <= 0) {
+          const missTxt = isEn() ? `Need:${_iLabel}` : `缺:${_iLabel}`;
+          return `<button class="q-btn curio-sup-btn is-missing-supply" disabled aria-disabled="true"><span>${escapeHtml(_iLabel)}(0)</span><span class="dd-curio-missing-badge">${escapeHtml(missTxt)}</span></button>`;
+        }
+        return `<button class="q-btn q-btn-gold curio-sup-btn" data-curio-sup="${sid}:${ikey}"${_m}><span>${escapeHtml(_iLabel)}(${qty})${_recBadge}</span><small>${escapeHtml(_iDesc)}</small></button>`;
       }).join('') : '');
       container.innerHTML = `<div class="corridor-prop-box"><div class="prop-card">
         ${renderPropArtHtml((exp.regionId === 'rlyeh_abyss' || exp.regionId === 'mesoamerica_eclipse') ? 'prop_eldrich_totem' : (exp.regionId === 'celtic_mists' || exp.regionId === 'ancient_cradle' ? 'prop_altar_mythic' : 'prop_curio'), 'curio', 'curio')}
@@ -2969,7 +3042,7 @@
         const drop = Math.random() < 0.35 ? rollLootDrop(exp.regionId, 'normal', null) : null;
         addPendingLoot(drop ? 28 : 45, 0, drop ? drop.id : null);
         const txtOutEn2 = (eff && eff.en) ? eff.en : txtOut;
-        try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx(drop ? 'relic_drop' : 'chest_coin', { gainScale: 0.84 }); } catch (_) {}
+        try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx(drop ? 'relic_drop' : 'chest_coin', { gainScale: 0.84 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         showBanner(isEn() ? `🎁 Curio reward (${txtOutEn2})${drop ? ' & ' + (drop.en_name || drop.name) : ''}!` : `🎁 奇物收获（${txtOut}）${drop ? ' & ' + drop.name : ''}！`);
         persist(); renderDungeonAll();
       };
@@ -3079,7 +3152,7 @@
     let html = `<span class="ctile ctile-room">${map.rooms[map.originRoomId].icon}</span>`;
     ordered.forEach(t => {
       const isCurr = t.idx === map.tileIdx, isNext = t.idx === map.tileIdx + map.dir;
-      html += `<div class="ctile ${isCurr ? 'curr' : (t.visited ? 'visited' : '')} ${isNext ? 'next-step' : ''}">${t.scouted || t.visited ? ico(t) : '?'}</div>`;
+      html += `<div class="ctile ${isCurr ? 'curr' : (t.visited ? 'visited' : '')} ${isNext ? 'next-step' : ''}" data-tile-idx="${t.idx}">${t.scouted || t.visited ? ico(t) : '?'}</div>`;
     });
     html += `<span class="ctile ctile-room" id="btnTrackEnterDest">${map.rooms[map.destRoomId].icon}</span>`;
     bar.innerHTML = html;
@@ -3526,6 +3599,12 @@
       s = s.replace(/(.+?)\s*倒下并化为尸体占位[。.]?/g, '$1 fell and left a corpse.');
       s = s.replace(/(.+?)\s*被彻底消灭[！!。.]?/g, '$1 was completely destroyed!');
       s = s.replace(/(.+?)\s*被彻底击碎消散[！!。.]?/g, '$1 was shattered and destroyed!');
+      s = s.replace(/\[持续(?:治疗|healed)\]\s*(.+?)\s*(?:恢复了?|回复了?|restored了?)\s*(\d+)\s*(?:点?生命|HP)[！!。.]?/gi, '[Regen] $1 restored $2 HP!');
+      s = s.replace(/\[持续(?:减压|Calm)\]\s*(.+?)\s*(?:减压|缓解了?|relieved)\s*(\d+)\s*(?:点?压力|Stress)[！!。.]?/gi, '[Calm] $1 relieved $2 Stress!');
+      s = s.replace(/(.+?)\s*(?:获得了?|获得)\s*(\d+)\s*(?:点?护盾|Shield)[！!。.]?/g, '$1 gained $2 Shield!');
+      s = s.replace(/(.+?)\s*带领(?:小队|Party)\s*成功逃离战斗[！!。.]?/gi, '$1 led the party to retreat safely!');
+      s = s.replace(/标记\s*(.+?)\s*[（(](\d+)\s*(?:回合|T)[）)][，,]?\s*(?:并为|&\s*为)\s*(.+?)\s*(?:减压|Stress\s*-\s*)\s*(\d+)[！!。.]?/gi, 'Marked $1 ($2T) & relieved $4 Stress on $3!');
+      s = s.replace(/([A-Za-z]+)\s*了\b/g, '$1');
       s = s.replace(/为\s*(.+?)\s*恢复了?\s*(\d+)\s*点?生命[，,。.]?\s*并减压\s*(\d+)[！!]?/g, 'restored $2 HP to $1 & -$3 Stress!');
       s = s.replace(/为\s*(.+?)\s*回复了?\s*(\d+)\s*点?生命[，,。.]?\s*并减压\s*(\d+)[！!]?/g, 'restored $2 HP to $1 & -$3 Stress!');
       s = s.replace(/为\s*(.+?)\s*恢复了?\s*(\d+)\s*点?生命[。.]?/g, 'restored $2 HP to $1.');
@@ -3554,7 +3633,8 @@
         ['命中', ' hit '], ['受到', ' took '], ['使用', ' used '], ['施放', ' cast '],
         ['对', ' on '], ['造成', ' dealt '], ['点伤害', ' DMG'], ['伤害', ' DMG'],
         ['暴击！', 'CRIT! '], ['暴击', 'CRIT'], ['未命中', 'MISS'], ['闪避', 'DODGE'],
-        ['治疗', 'healed'], ['回复', 'restored'], ['恢复', 'restored'], ['生命', 'HP'],
+        ['持续治疗', 'Regen'], ['持续减压', 'Calm'], ['恢复了', 'restored'], ['回复了', 'restored'], ['点生命', ' HP'],
+        ['生命', 'HP'], ['标记', 'Marked'],
         ['减压', 'Stress -'], ['压力', 'Stress'], ['灼烧', 'Burn'], ['流血', 'Bleed'],
         ['枯萎', 'Blight'], ['剧毒', 'Blight'], ['冻结', 'Freeze'], ['感电', 'Shock'],
         ['眩晕', 'Stun'], ['护盾', 'Shield'], ['反击', 'Riposte'], ['援护', 'Guard'],
@@ -3655,8 +3735,15 @@
     });
     const nodeR = large ? 19 : 11;
     const tileR = large ? 5 : 3;
-    let out = '';
-    (map.corridors || []).forEach(c => {
+    // M6_B195_R359: Storybook parchment treasure-map watermark (mountain ridge + ice crystal + compass)
+    let out = `<g opacity="0.16" fill="none" stroke="#5a3820" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 ${H - 12} L38 ${H - 34} L56 ${H - 20} L76 ${H - 38} L102 ${H - 12}"/>
+      <path d="M${W - 88} ${H - 12} L${W - 64} ${H - 32} L${W - 44} ${H - 18} L${W - 22} ${H - 36} L${W - 6} ${H - 12}"/>
+      <path d="M${W - 28} 16 L${W - 22} 28 L${W - 28} 36 L${W - 34} 28 Z M${W - 28} 16 L${W - 28} 36"/>
+      <circle cx="24" cy="22" r="9" stroke-dasharray="2 2"/><path d="M24 10 L26 22 L24 34 L22 22 Z"/>
+    </g>`;
+    let lanternPos = null;
+    (map.corridors || []).forEach((c, cIdx) => {
       const rA = rooms[c.from], rB = rooms[c.to];
       if (!rA || !rB) return;
       const a = xy(rA), b = xy(rB);
@@ -3665,34 +3752,50 @@
       const inset = Math.min(segLen * 0.28, nodeR + (large ? 4 : 2));
       const sx = a.x + (dx / segLen) * inset, sy = a.y + (dy / segLen) * inset;
       const ex = b.x - (dx / segLen) * inset, ey = b.y - (dy / segLen) * inset;
-      out += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#6c5ea8" stroke-width="${large ? 3.5 : 2.2}" />`;
+      // S-curve / arched footprint trail instead of rigid straight line
+      const bend = ((cIdx % 2 === 0 ? 1 : -1) * Math.min(14, segLen * 0.16));
+      const nx = -dy / segLen, ny = dx / segLen;
+      const cx = (a.x + b.x) / 2 + nx * bend, cy = (a.y + b.y) / 2 + ny * bend;
+      out += `<path d="M${a.x} ${a.y} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x} ${b.y}" fill="none" stroke="#5a3820" stroke-width="${large ? 3 : 2}" stroke-dasharray="${large ? '6 5' : '4 4'}" stroke-linecap="round" opacity="0.82" />`;
       const tiles = Array.isArray(c.tiles) ? c.tiles : [];
       tiles.forEach((t, idx) => {
         const f = tiles.length === 1 ? 0.5 : (idx + 0.5) / tiles.length;
-        const tx = sx + (ex - sx) * f, ty = sy + (ey - sy) * f;
+        const u = 1 - f;
+        const tx = u * u * sx + 2 * u * f * cx + f * f * ex;
+        const ty = u * u * sy + 2 * u * f * cy + f * f * ey;
         const here = !map.inRoom && map.corridorId === c.id && map.tileIdx === idx;
-        let fill = t.visited ? '#7566b8' : '#28204a', stroke = '#9d8ee0';
+        let fill = t.visited ? '#c8a56e' : '#e6d5b3', stroke = '#160f0d';
         if (!t.resolved && (t.scouted || t.visited)) {
-          if (t.type === 'battle') fill = '#e03a62';
-          else if (t.type === 'curio') fill = '#9c6ade';
-          else if (t.type === 'trap') fill = '#f0a524';
-          else if (t.type === 'obstacle') fill = '#756f85';
+          if (t.type === 'battle') fill = '#dc4c58';
+          else if (t.type === 'curio') fill = '#8b5cf6';
+          else if (t.type === 'trap') fill = '#f4b942';
+          else if (t.type === 'obstacle') fill = '#6c5243';
         }
-        if (here) { fill = '#ffe380'; stroke = '#fff'; }
-        out += `<rect x="${(tx - tileR).toFixed(1)}" y="${(ty - tileR).toFixed(1)}" width="${tileR*2}" height="${tileR*2}" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="${here ? 2 : 1}" />`;
+        if (here) { fill = '#f4b942'; stroke = '#160f0d'; lanternPos = { x: tx, y: ty }; }
+        out += `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="${(here ? tileR + 1.5 : tileR).toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${here ? 2 : 1.2}" />`;
       });
     });
     const adj = map.inRoom ? getAdjacentLinks(map, map.roomId).map(l => l.targetRoomId) : [];
     map.rooms.forEach(r => {
       const p = xy(r), here = map.inRoom && map.roomId === r.id, canGo = !combat && map.inRoom && adj.includes(r.id);
-      const fill = here ? '#e03a62' : (r.visited ? '#483b80' : '#211a3d');
-      const stroke = here ? '#ffe380' : (canGo ? '#52e09d' : (r.type === 'boss' || r.type === 'stairs' ? '#ff7090' : '#8574c9'));
+      if (here) lanternPos = { x: p.x, y: p.y };
+      const fill = here ? '#f4b942' : (r.visited ? '#d4b483' : '#f7ecd6');
+      const stroke = here ? '#160f0d' : (canGo ? '#62be82' : (r.type === 'boss' || r.type === 'stairs' ? '#dc4c58' : '#160f0d'));
       out += `<g data-map-room="${r.id}" style="cursor:${canGo ? 'pointer' : 'default'}">
-        <rect x="${p.x - nodeR}" y="${p.y - nodeR}" width="${nodeR*2}" height="${nodeR*2}" rx="${large ? 8 : 5}" fill="${fill}" stroke="${stroke}" stroke-width="${here || canGo ? 2.6 : 1.5}" />
-        <text x="${p.x}" y="${p.y + (large ? 6 : 4)}" text-anchor="middle" font-size="${large ? 17 : 10}">${r.icon}</text>
-        ${large ? `<text x="${p.x}" y="${p.y + nodeR + 13}" text-anchor="middle" font-size="10" fill="#dcd4f5">${escapeHtml(isEn() ? (r.en || roomLabel(r)) : r.zh)}</text>` : ''}
+        <rect x="${p.x - nodeR}" y="${p.y - nodeR}" width="${nodeR*2}" height="${nodeR*2}" rx="${large ? 8 : 6}" fill="${fill}" stroke="${stroke}" stroke-width="${here || canGo ? 2.4 : 1.8}" />
+        <text x="${p.x}" y="${p.y + (large ? 6 : 4)}" text-anchor="middle" font-size="${large ? 16 : 10}">${r.icon}</text>
+        ${large ? `<text x="${p.x}" y="${p.y + nodeR + 13}" text-anchor="middle" font-size="10" font-weight="700" fill="#231916">${escapeHtml(isEn() ? (r.en || roomLabel(r)) : r.zh)}</text>` : ''}
       </g>`;
     });
+    if (lanternPos) {
+      const lx = lanternPos.x.toFixed(1), ly = Math.max(large ? 18 : 15, lanternPos.y - nodeR - 2).toFixed(1);
+      out += `<g transform="translate(${lx},${ly})"><g class="dd-map-lantern">
+        <circle cx="0" cy="-6" r="8" fill="#f4b942" opacity="0.34"/>
+        <path d="M-4 -10 L4 -10 L5 -2 L-5 -2 Z" fill="#f4b942" stroke="#160f0d" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M-2 -12 L2 -12 M0 -12 L0 -10 M-5 -2 L5 -2" stroke="#160f0d" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="0" cy="-6" r="1.8" fill="#fff8e1"/>
+      </g></g>`;
+    }
     return out;
   }
 
@@ -3708,8 +3811,8 @@
       : (map.inRoom ? `F${fl}/${tot} · ${roomLabel(map.rooms[map.roomId])}` : (() => { const _ci = getCorridorStepInfo(map); return isEn() ? `F${fl}/${tot} · Corridor ${_ci.step}/${_ci.total}` : `F${fl}/${tot} · 走廊 ${_ci.step}/${_ci.total}`; })());
     updateTorchVignette(combat ? combat.torch : exp.torch);
     document.getElementById('mapProgressLabel').textContent = `${map.rooms.filter(r => r.visited).length}/${map.rooms.length}`;
-    svg.setAttribute('viewBox', '0 0 360 150'); svg.dataset.mapKey = `${exp.regionId || ''}:${fl}:${map.inRoom ? 'r' + map.roomId : 'c' + map.corridorId + ':' + map.tileIdx}`;
-    svg.innerHTML = buildDungeonSvgMarkup(map, 360, 150, false);
+    svg.setAttribute('viewBox', '0 0 360 106'); svg.dataset.mapKey = `${exp.regionId || ''}:${fl}:${map.inRoom ? 'r' + map.roomId : 'c' + map.corridorId + ':' + map.tileIdx}`;
+    svg.innerHTML = buildDungeonSvgMarkup(map, 360, 106, false);
     svg.querySelectorAll('[data-map-room]').forEach(g => { g.onclick = () => enterCorridorTo(Number(g.getAttribute('data-map-room'))); });
     if (fm && !fm.classList.contains('hidden')) renderFullMapModal(); else if (fsvg) fsvg.innerHTML = '';
     const inB = Boolean(combat || animBusy || window._pendingCombatStart);
@@ -3866,7 +3969,7 @@
   let _saveImportGuardFailed = false;
   if (window.DDEvents && typeof window.DDEvents.on === 'function') {
     window.DDEvents.on('audio:play', (ev) => {
-      try { if (ev && ev.cueKey && window.DDAudio && typeof window.DDAudio.playSfx === 'function') window.DDAudio.playSfx(ev.cueKey, ev); } catch (_eAudio) {}
+      try { if (ev && ev.cueKey && window.DDAudio && typeof window.DDAudio.playSfx === 'function') window.DDAudio.playSfx(ev.cueKey, ev); } catch (_eAudio) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eAudio); }
     });
     const _pushUnifiedMechToast = (dedupText, buildNode, ttlMs) => {
       if (typeof document === 'undefined') return;
@@ -3901,7 +4004,7 @@
           }
           badge.textContent = '×' + nextCnt;
           if (existing._rmTimer) clearTimeout(existing._rmTimer);
-          existing._rmTimer = setTimeout(() => { try { if (existing.parentNode) existing.parentNode.removeChild(existing); } catch (_e) {} }, ttlMs || 2000);
+          existing._rmTimer = setTimeout(() => { try { if (existing.parentNode) existing.parentNode.removeChild(existing); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); } }, ttlMs || 2000);
           return;
         }
       }
@@ -3916,7 +4019,7 @@
         if (first && first._rmTimer) clearTimeout(first._rmTimer);
         host.removeChild(first);
       }
-      node._rmTimer = setTimeout(() => { try { if (node.parentNode) node.parentNode.removeChild(node); } catch (_e) {} }, ttlMs || 2000);
+      node._rmTimer = setTimeout(() => { try { if (node.parentNode) node.parentNode.removeChild(node); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); } }, ttlMs || 2000);
     };
     window.DDEvents.on('ui:mech_toast', (payload) => {
       try {
@@ -3927,7 +4030,7 @@
           wrap.innerHTML = payload.html;
           return wrap.firstElementChild;
         }, 2100);
-      } catch (_eToast) {}
+      } catch (_eToast) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eToast); }
     });
     window.DDEvents.on('combat:boss_unique_mech', (ev) => {
       try {
@@ -3941,10 +4044,10 @@
             : `👑 ${nm}：${tg}${cp ? ' · 应对：' + cp : ''}`;
           window.DDEvents.emit('ui:primitive_callout', { cueKey: 'boss_unique_' + String(ev.mechId || ''), tier: 'high', text: txt });
         }
-      } catch (_eBossToast) {}
+      } catch (_eBossToast) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eBossToast); }
     });
-    window.DDEvents.on('ui:impact_tier_triggered', (sp) => { try { if (sp && sp.tier) (window.__ddLiveBusCache = window.__ddLiveBusCache || {}).lastImpactTier = sp.tier; } catch (_e) {} });
-    window.DDEvents.on('combat:tile_zone_triggered', (ev) => { try { if (ev && ev.zoneKind && typeof window.DDEvents.emit === 'function') { const en = isEn(); const txt = en ? ('⚡ Tile Zone: ' + (ev.labelEn || ev.zoneKind || 'Tactical Zone')) : ((window.DDM5PrimitivesHudAudio && DDM5PrimitivesHudAudio.formatTileZoneCalloutZh) ? DDM5PrimitivesHudAudio.formatTileZoneCalloutZh(ev) : ('⚡ 格区触发：' + (ev.label || '战术格区'))); window.DDEvents.emit('ui:primitive_callout', { cueKey: 'zone_' + ev.zoneKind, tier: 'medium', text: txt }); } } catch (_e) {} });
+    window.DDEvents.on('ui:impact_tier_triggered', (sp) => { try { if (sp && sp.tier) (window.__ddLiveBusCache = window.__ddLiveBusCache || {}).lastImpactTier = sp.tier; } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); } });
+    window.DDEvents.on('combat:tile_zone_triggered', (ev) => { try { if (ev && ev.zoneKind && typeof window.DDEvents.emit === 'function') { const en = isEn(); const txt = en ? ('⚡ Tile Zone: ' + (ev.labelEn || ev.zoneKind || 'Tactical Zone')) : ((window.DDM5PrimitivesHudAudio && DDM5PrimitivesHudAudio.formatTileZoneCalloutZh) ? DDM5PrimitivesHudAudio.formatTileZoneCalloutZh(ev) : ('⚡ 格区触发：' + (ev.label || '战术格区'))); window.DDEvents.emit('ui:primitive_callout', { cueKey: 'zone_' + ev.zoneKind, tier: 'medium', text: txt }); } } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); } });
     const _setProcThrottleMap = Object.create(null);
     window.DDEvents.on('combat:break_chip', (ev) => {
       try {
@@ -3956,7 +4059,7 @@
           spawnCallout(ev.unitUid, isEn() ? `🛡️ Break -${d}${prog}` : `🛡️ 破防 -${d}${prog}`, 'break-chip');
         }
         renderCombatHUD();
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     });
   window.DDEvents.on('combat:set_proc', (ev) => {
       try {
@@ -3975,7 +4078,7 @@
           : `${ev.icon || '✨'} [${sNm}·${tierNum}件]${fxTxt ? ' ' + fxTxt : ''}`;
         spawnCallout(ev.unitUid, label, tierCls);
         spawnGothicSupportVfx(ev.unitUid, 'trinket_proc');
-      } catch (_eSetProc) {}
+      } catch (_eSetProc) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eSetProc); }
     });
     window.DDEvents.on('combat:enemy_break', (ev) => {
       try {
@@ -3983,9 +4086,9 @@
         spawnGothicSupportVfx(ev.unitUid, 'break_shatter');
         spawnCallout(ev.unitUid, isEn() ? 'BREAK!' : '破防!', 'break');
         if (window.DDAudio && typeof window.DDAudio.playSfx === 'function') window.DDAudio.playSfx('break_shatter');
-      } catch (_eBrk) {}
+      } catch (_eBrk) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_eBrk); }
     });
-    window.DDEvents.on('combat:stage2_awaken', (ev) => { try { if (ev && ev.stage2Id && typeof window.DDEvents.emit === 'function') { const en = isEn(); const txt = en ? ('✨ Stage-2 Awakening: ' + (ev.nameEn || ev.stage2Id || 'Awakened')) : ((window.DDM5PrimitivesHudAudio && DDM5PrimitivesHudAudio.formatStage2AwakenCalloutZh) ? DDM5PrimitivesHudAudio.formatStage2AwakenCalloutZh(ev) : ('✨ 二阶觉醒：' + (ev.nameZh || '终极觉醒'))); window.DDEvents.emit('ui:primitive_callout', { cueKey: 'stage2_' + ev.stage2Id, tier: 'high', text: txt }); } } catch (_e) {} });
+    window.DDEvents.on('combat:stage2_awaken', (ev) => { try { if (ev && ev.stage2Id && typeof window.DDEvents.emit === 'function') { const en = isEn(); const txt = en ? ('✨ Stage-2 Awakening: ' + (ev.nameEn || ev.stage2Id || 'Awakened')) : ((window.DDM5PrimitivesHudAudio && DDM5PrimitivesHudAudio.formatStage2AwakenCalloutZh) ? DDM5PrimitivesHudAudio.formatStage2AwakenCalloutZh(ev) : ('✨ 二阶觉醒：' + (ev.nameZh || '终极觉醒'))); window.DDEvents.emit('ui:primitive_callout', { cueKey: 'stage2_' + ev.stage2Id, tier: 'high', text: txt }); } } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); } });
     window.DDEvents.on('ui:primitive_callout', (c) => {
       try {
         if (!c || !c.text) return;
@@ -3996,7 +4099,7 @@
           node.textContent = String(c.text);
           return node;
         }, 1900);
-      } catch (_ePrimCallout) {}
+      } catch (_ePrimCallout) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_ePrimCallout); }
     });
     window.DDEvents.on('save:import_done', (ev) => {
       if (ev && !ev.ok && ev.error && typeof showBanner === 'function') {
@@ -4043,7 +4146,7 @@
       () => {
         if (_persistTimer) { clearTimeout(_persistTimer); _persistTimer = null; }
         resetDungeonRuntimeTimers();
-        try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+        try { localStorage.removeItem(SAVE_KEY); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         G = loadSave(); combat = null;
         window._bsSelectedHeroUid = null; window._bsLockStatKey = null; eqSelectedHeroUid = null;
         if (typeof DD_EQUIP_BY_ID === 'object') { Object.keys(DD_EQUIP_BY_ID).forEach(k => { if (DD_EQUIP_BY_ID[k] && DD_EQUIP_BY_ID[k].isCrafted) delete DD_EQUIP_BY_ID[k]; }); }
@@ -4366,7 +4469,7 @@
           const nextEl = targets[nextIdx];
           nextEl.focus();
           if (typeof nextEl.scrollIntoView === 'function') nextEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-          try { nextEl.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false })); } catch (_e) {}
+          try { nextEl.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false })); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
           if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('ui_click', { gainScale: 0.55 });
         }
       } else if (e.key === 'Enter' || e.key === ' ') {
@@ -4409,9 +4512,11 @@
   // ===== WAVE 7: AMBIENT SCENE PARTICLES, TORCH VIGNETTE & 8-ELEMENT CANVAS VFX =====
   function updateTorchVignette(torch) {
     const tv = document.getElementById('torchVignetteOverlay');
+    const v = Number(torch ?? 100);
+    const tp = document.getElementById('btnStageTorch');
+    if (tp) tp.classList.toggle('torch-low-pulse', v <= 25);
     if (!tv) return;
     tv.className = '';
-    const v = Number(torch ?? 100);
     if (v <= 0) tv.classList.add('torch-blackout');
     else if (v <= 25) tv.classList.add('torch-dark');
     else if (v <= 50) tv.classList.add('torch-shadowy');

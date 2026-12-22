@@ -206,7 +206,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+20；命中-8(2回合)。",
         "en_name": "Star Eldritch Hex",
         "nameEn": "Star Eldritch Hex",
         "descEn": "Targets all ranks: 2-4 DMG, +20 Stress, ACC -8."
@@ -346,7 +346,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Shoggoth Tidal Dart",
         "nameEn": "Shoggoth Tidal Dart",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -499,7 +499,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+20；命中-8(2回合)。",
         "en_name": "Yellow Sunken Whisper",
         "nameEn": "Yellow Sunken Whisper",
         "descEn": "Targets all ranks: 2-4 DMG, +20 Stress, ACC -8."
@@ -640,7 +640,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Mi-Go Void Shot",
         "nameEn": "Mi-Go Void Shot",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -1205,7 +1205,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+20；命中-8(2回合)。",
         "en_name": "Abyssal Abyssal Wail",
         "nameEn": "Abyssal Abyssal Wail",
         "descEn": "Targets all ranks: 2-4 DMG, +20 Stress, ACC -8."
@@ -2319,7 +2319,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+20；命中-8(2回合)。",
         "en_name": "Serpent Abyssal Wail",
         "nameEn": "Serpent Abyssal Wail",
         "descEn": "Targets all ranks: 2-4 DMG, +20 Stress, ACC -8."
@@ -2746,7 +2746,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+20；命中-8(2回合)。",
         "en_name": "Colour Sunken Whisper",
         "nameEn": "Colour Sunken Whisper",
         "descEn": "Targets all ranks: 2-4 DMG, +20 Stress, ACC -8."
@@ -3178,7 +3178,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Leng Cyclopean Bolt",
         "nameEn": "Leng Cyclopean Bolt",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -3789,7 +3789,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+27；命中-8(2回合)。",
         "en_name": "Star-Spawn Tidal Weaken",
         "nameEn": "Star-Spawn Tidal Weaken",
         "descEn": "Targets all ranks: 3-5 DMG, +27 Stress, ACC -8."
@@ -4275,7 +4275,7 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "进入潜行状态并大幅提升下次攻击暴击率。",
+        "desc": "潜行(2回合)；暴击+12%(2回合)。",
         "en_name": "Carcosa Deep Roar",
         "nameEn": "Carcosa Deep Roar",
         "descEn": "Self-buffs: CRIT% +12."
@@ -4524,7 +4524,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+27；命中-8(2回合)。",
         "en_name": "Byakhee Cyclopean Shackle",
         "nameEn": "Byakhee Cyclopean Shackle",
         "descEn": "Targets all ranks: 3-5 DMG, +27 Stress, ACC -8."
@@ -4879,7 +4879,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+27；命中-8(2回合)。",
         "en_name": "Serpent-King Abyssal Blight",
         "nameEn": "Serpent-King Abyssal Blight",
         "descEn": "Targets all ranks: 3-5 DMG, +27 Stress, ACC -8."
@@ -5423,7 +5423,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+27；命中-8(2回合)。",
         "en_name": "Yithian Sunken Sunder",
         "nameEn": "Yithian Sunken Sunder",
         "descEn": "Targets all ranks: 3-5 DMG, +27 Stress, ACC -8."
@@ -5991,7 +5991,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎3/回合(3回合)。",
         "en_name": "Leng Cyclopean Bolt",
         "nameEn": "Leng Cyclopean Bolt",
         "descEn": "Targets all ranks: 6-9 DMG, Blight 3/T (3T)."
@@ -6451,7 +6451,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的不可名状凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+24；眩晕(1回合)；火把-12。",
         "en_name": "Father Tidal Cleave",
         "nameEn": "Father Tidal Cleave",
         "descEn": "Targets all ranks: 4-6 DMG, +24 Stress, Stun, Torch -12."
@@ -6541,7 +6541,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "desc": "生命≤50%：横扫1-2号位；护甲-10%(2回合)；击退1格。",
         "en_name": "Father Dagon's Abyssal Rift",
         "nameEn": "Father Dagon's Abyssal Rift",
         "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
@@ -6712,7 +6712,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的深渊凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+24；标记(3回合)；火把-12。",
         "en_name": "Mother Sunken Thrust",
         "nameEn": "Mother Sunken Thrust",
         "descEn": "Sweeps all ranks: 4-6 DMG, +24 Stress, Mark, Torch -12."
@@ -6793,7 +6793,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "desc": "生命≤50%：打击3-4号位；标记(2回合)；闪避-10(2回合)。",
         "en_name": "Mother Hydra's Eldritch Whisper",
         "nameEn": "Mother Hydra's Eldritch Whisper",
         "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
@@ -6961,7 +6961,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的虚空凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+24；标记(3回合)；火把-12。",
         "en_name": "King Void Strike",
         "nameEn": "King Void Strike",
         "descEn": "Sweeps all ranks: 4-6 DMG, +24 Stress, Mark, Torch -12."
@@ -7045,7 +7045,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "desc": "生命≤50%：单体穿甲；流血4/回合(3回合)；护甲-8%(2回合)。",
         "en_name": "King in Yellow Hastur's Non-Euclidean Collapse",
         "nameEn": "King in Yellow Hastur's Non-Euclidean Collapse",
         "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
@@ -7213,7 +7213,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的拉莱耶凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+24；眩晕(1回合)；火把-12。",
         "en_name": "Cthulhu Brine Rend",
         "nameEn": "Cthulhu Brine Rend",
         "descEn": "Targets all ranks: 4-6 DMG, +24 Stress, Stun, Torch -12."
@@ -7298,7 +7298,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "desc": "生命≤50%：全体攻击；火把-12；命中-8(2回合)。",
         "en_name": "Cthulhu Great Dreamer's Abyssal Maelstrom",
         "nameEn": "Cthulhu Great Dreamer's Abyssal Maelstrom",
         "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
@@ -7466,7 +7466,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的触须凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+24；眩晕(1回合)；火把-12。",
         "en_name": "Nyarlathotep Cyclopean Bash",
         "nameEn": "Nyarlathotep Cyclopean Bash",
         "descEn": "Targets all ranks: 4-6 DMG, +24 Stress, Stun, Torch -12."
@@ -7559,7 +7559,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "desc": "生命≤50%：全体枯萎3/回合(3回合)；闪避-9(2回合)。",
         "en_name": "Nyarlathotep Crawling Chaos's Tentacle Strangle",
         "nameEn": "Nyarlathotep Crawling Chaos's Tentacle Strangle",
         "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
@@ -7728,7 +7728,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的触须凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+24；眩晕(1回合)；火把-12。",
         "en_name": "Shub-Niggurath Deep Slash",
         "nameEn": "Shub-Niggurath Deep Slash",
         "descEn": "Targets all ranks: 4-6 DMG, +24 Stress, Stun, Torch -12."
@@ -7817,7 +7817,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "desc": "生命≤50%：全体拉近1格；火把-8。",
         "en_name": "Shub-Niggurath Black Goat's Void Gaze",
         "nameEn": "Shub-Niggurath Black Goat's Void Gaze",
         "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
@@ -7986,7 +7986,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的深渊凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+24；标记(3回合)；火把-12。",
         "en_name": "Yog-Sothoth Abyssal Maul",
         "nameEn": "Yog-Sothoth Abyssal Maul",
         "descEn": "Sweeps all ranks: 4-6 DMG, +24 Stress, Mark, Torch -12."
@@ -8067,7 +8067,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "desc": "生命≤50%：横扫1-2号位；护甲-10%(2回合)；击退1格。",
         "en_name": "Yog-Sothoth Gate-Keeper's Abyssal Rift",
         "nameEn": "Yog-Sothoth Gate-Keeper's Abyssal Rift",
         "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
@@ -8237,7 +8237,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的疯狂凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+24；标记(3回合)；火把-12。",
         "en_name": "Azathoth Eldritch Lunge",
         "nameEn": "Azathoth Eldritch Lunge",
         "descEn": "Sweeps all ranks: 4-6 DMG, +24 Stress, Mark, Torch -12."
@@ -8318,7 +8318,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "desc": "生命≤50%：打击3-4号位；标记(2回合)；闪避-10(2回合)。",
         "en_name": "Azathoth Nuclear Chaos's Eldritch Whisper",
         "nameEn": "Azathoth Nuclear Chaos's Eldritch Whisper",
         "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
@@ -8487,7 +8487,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的深渊凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+24；标记(3回合)；火把-12。",
         "en_name": "Tsathoggua Tidal Cleave",
         "nameEn": "Tsathoggua Tidal Cleave",
         "descEn": "Sweeps all ranks: 4-6 DMG, +24 Stress, Mark, Torch -12."
@@ -8571,7 +8571,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "desc": "生命≤50%：单体穿甲；流血4/回合(3回合)；护甲-8%(2回合)。",
         "en_name": "Tsathoggua Sleeper of Nkai's Non-Euclidean Collapse",
         "nameEn": "Tsathoggua Sleeper of Nkai's Non-Euclidean Collapse",
         "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
@@ -8737,7 +8737,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的深渊凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+24；标记(3回合)；火把-12。",
         "en_name": "Ithaqua Sunken Thrust",
         "nameEn": "Ithaqua Sunken Thrust",
         "descEn": "Sweeps all ranks: 4-6 DMG, +24 Stress, Mark, Torch -12."
@@ -8819,7 +8819,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "desc": "生命≤50%：全体攻击；火把-12；命中-8(2回合)。",
         "en_name": "Ithaqua Wind-Walker's Abyssal Maelstrom",
         "nameEn": "Ithaqua Wind-Walker's Abyssal Maelstrom",
         "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
@@ -9326,7 +9326,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Nidhogg Blizzard Gaze",
         "nameEn": "Nidhogg Blizzard Gaze",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -9520,7 +9520,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+12%(2回合)。",
         "en_name": "Helheim Wintry Aegis",
         "nameEn": "Helheim Wintry Aegis",
         "descEn": "Supports an ally: PROT% +12."
@@ -10405,7 +10405,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+12%(2回合)。",
         "en_name": "Troll Blizzard Pact",
         "nameEn": "Troll Blizzard Pact",
         "descEn": "Supports an ally: PROT% +12."
@@ -10517,7 +10517,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+14；命中-8(2回合)。",
         "en_name": "Seidr Blizzard Omen",
         "nameEn": "Seidr Blizzard Omen",
         "descEn": "Targets all ranks: 2-4 DMG, +14 Stress, ACC -8."
@@ -10812,7 +10812,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+14；命中-8(2回合)。",
         "en_name": "Mare Wintry Dread",
         "nameEn": "Mare Wintry Dread",
         "descEn": "Targets all ranks: 2-4 DMG, +14 Stress, ACC -8."
@@ -10999,7 +10999,7 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "desc": "压力+10；眩晕(1回合)；速度-4(2回合)。",
         "en_name": "Einherjar Permafrost Sunder",
         "nameEn": "Einherjar Permafrost Sunder",
         "descEn": "Targets all ranks: 3-4 DMG, +10 Stress, Stun, SPD -4."
@@ -11426,7 +11426,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+12%(2回合)。",
         "en_name": "Dvergr Frostbite Blessing",
         "nameEn": "Dvergr Frostbite Blessing",
         "descEn": "Supports an ally: PROT% +12."
@@ -11723,7 +11723,7 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "desc": "压力+10；眩晕(1回合)；速度-4(2回合)。",
         "en_name": "Ice-Wight Tundra Blight",
         "nameEn": "Ice-Wight Tundra Blight",
         "descEn": "Targets all ranks: 3-4 DMG, +10 Stress, Stun, SPD -4."
@@ -11834,7 +11834,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Ratatoskr Tundra Bolt",
         "nameEn": "Ratatoskr Tundra Bolt",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -12143,7 +12143,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+14；命中-8(2回合)。",
         "en_name": "Fossegrim Glacial Wail",
         "nameEn": "Fossegrim Glacial Wail",
         "descEn": "Targets all ranks: 2-4 DMG, +14 Stress, ACC -8."
@@ -12466,7 +12466,7 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "desc": "压力+10；眩晕(1回合)；速度-4(2回合)。",
         "en_name": "Norns Rime Corrupt",
         "nameEn": "Norns Rime Corrupt",
         "descEn": "Targets all ranks: 3-4 DMG, +10 Stress, Stun, SPD -4."
@@ -13829,7 +13829,7 @@
         ],
         "cooldown": 3,
         "weight": 30,
-        "desc": "为全体友军回复生命并大幅强化速度与暴击。",
+        "desc": "速度+3(3回合)；暴击+8%(3回合)；全队回血5-8。",
         "en_name": "Seidr Frostbite Surge",
         "nameEn": "Seidr Frostbite Surge",
         "descEn": "Targets all ranks: SPD +3, CRIT% +8, Heal 4 HP."
@@ -15132,7 +15132,7 @@
         ],
         "cooldown": 3,
         "weight": 30,
-        "desc": "为全体友军回复生命并大幅强化速度与暴击。",
+        "desc": "速度+3(3回合)；暴击+8%(3回合)；全队回血5-8。",
         "en_name": "Ice-Wight Rime Aegis",
         "nameEn": "Ice-Wight Rime Aegis",
         "descEn": "Targets all ranks: SPD +3, CRIT% +8, Heal 4 HP."
@@ -15253,7 +15253,7 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "desc": "压力+10；眩晕(1回合)；速度-4(2回合)。",
         "en_name": "Fenrir Boreal Shot",
         "nameEn": "Fenrir Boreal Shot",
         "descEn": "Targets all ranks: 4-6 DMG, +10 Stress, Stun, SPD -4."
@@ -16726,7 +16726,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的极北凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+17；眩晕(1回合)；火把-6。",
         "en_name": "Ymir Permafrost Lunge",
         "nameEn": "Ymir Permafrost Lunge",
         "descEn": "Targets all ranks: 4-6 DMG, +17 Stress, Stun, Torch -6."
@@ -16819,7 +16819,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "desc": "生命≤50%：全体枯萎3/回合(3回合)；闪避-9(2回合)。",
         "en_name": "Ymir Primeval-Giant's Blizzard Devour",
         "nameEn": "Ymir Primeval-Giant's Blizzard Devour",
         "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
@@ -16987,7 +16987,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的世界树凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+17；眩晕(1回合)；火把-6。",
         "en_name": "Corrupted Boreal Cleave",
         "nameEn": "Corrupted Boreal Cleave",
         "descEn": "Targets all ranks: 4-6 DMG, +17 Stress, Stun, Torch -6."
@@ -17076,7 +17076,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "desc": "生命≤50%：全体拉近1格；火把-8。",
         "en_name": "Corrupted Odin All-Father's Aurora Judgment",
         "nameEn": "Corrupted Odin All-Father's Aurora Judgment",
         "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
@@ -17245,7 +17245,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的英灵凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+17；标记(3回合)；火把-6。",
         "en_name": "Corrupted Rime Thrust",
         "nameEn": "Corrupted Rime Thrust",
         "descEn": "Sweeps all ranks: 4-6 DMG, +17 Stress, Mark, Torch -6."
@@ -17326,7 +17326,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "desc": "生命≤50%：横扫1-2号位；护甲-10%(2回合)；击退1格。",
         "en_name": "Corrupted Thor Thunderer's Permafrost Wrath",
         "nameEn": "Corrupted Thor Thunderer's Permafrost Wrath",
         "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
@@ -17495,7 +17495,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的极北凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+17；眩晕(1回合)；火把-6。",
         "en_name": "Loki Frostbite Strike",
         "nameEn": "Loki Frostbite Strike",
         "descEn": "Targets all ranks: 4-6 DMG, +17 Stress, Stun, Torch -6."
@@ -17585,7 +17585,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "desc": "生命≤50%：打击3-4号位；标记(2回合)；闪避-10(2回合)。",
         "en_name": "Loki Trickster-Fiend's Frostwolf Rend",
         "nameEn": "Loki Trickster-Fiend's Frostwolf Rend",
         "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
@@ -17757,7 +17757,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的诸神黄昏凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+17；标记(3回合)；火把-6。",
         "en_name": "Fafnir Blizzard Rend",
         "nameEn": "Fafnir Blizzard Rend",
         "descEn": "Sweeps all ranks: 4-6 DMG, +17 Stress, Mark, Torch -6."
@@ -17841,7 +17841,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "desc": "生命≤50%：单体穿甲；流血4/回合(3回合)；护甲-8%(2回合)。",
         "en_name": "Fafnir Cursed-Dragon's Glacier Shatter",
         "nameEn": "Fafnir Cursed-Dragon's Glacier Shatter",
         "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
@@ -17963,7 +17963,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+12%(2回合)。",
         "en_name": "Bronze Bronze Pact",
         "nameEn": "Bronze Bronze Pact",
         "descEn": "Supports an ally: PROT% +12."
@@ -18351,7 +18351,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+15；命中-8(2回合)。",
         "en_name": "Siren Underworld Dread",
         "nameEn": "Siren Underworld Dread",
         "descEn": "Targets all ranks: 2-4 DMG, +15 Stress, ACC -8."
@@ -19047,7 +19047,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Chimera Gorgon Shot",
         "nameEn": "Chimera Gorgon Shot",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -19204,7 +19204,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Hydra Bronze Gaze",
         "nameEn": "Hydra Bronze Gaze",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -19357,7 +19357,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+15；命中-8(2回合)。",
         "en_name": "Satyr Elysian Curse",
         "nameEn": "Satyr Elysian Curse",
         "descEn": "Targets all ranks: 2-4 DMG, +15 Stress, ACC -8."
@@ -19785,7 +19785,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Lamia Tartarus Lance",
         "nameEn": "Lamia Tartarus Lance",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -19980,7 +19980,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+12%(2回合)。",
         "en_name": "Sphinx Ashen Roar",
         "nameEn": "Sphinx Ashen Roar",
         "descEn": "Supports an ally: PROT% +12."
@@ -20233,7 +20233,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Manticore Gorgon Shot",
         "nameEn": "Manticore Gorgon Shot",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -20525,7 +20525,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+15；命中-8(2回合)。",
         "en_name": "Empusa Elysian Curse",
         "nameEn": "Empusa Elysian Curse",
         "descEn": "Targets all ranks: 2-4 DMG, +15 Stress, ACC -8."
@@ -21231,7 +21231,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Dryad Ashen Barrage",
         "nameEn": "Dryad Ashen Barrage",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -21386,7 +21386,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Arachne Gorgon Shot",
         "nameEn": "Arachne Gorgon Shot",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -21580,7 +21580,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+18%(2回合)。",
         "en_name": "Spartan Elysian Ward",
         "nameEn": "Spartan Elysian Ward",
         "descEn": "Supports an ally: PROT% +18."
@@ -22160,7 +22160,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+18%(2回合)。",
         "en_name": "Centaur Tartarus Rally",
         "nameEn": "Centaur Tartarus Rally",
         "descEn": "Supports an ally: PROT% +18."
@@ -22681,7 +22681,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+20；命中-8(2回合)。",
         "en_name": "Siren Ashen Sunder",
         "nameEn": "Siren Ashen Sunder",
         "descEn": "Targets all ranks: 3-5 DMG, +20 Stress, ACC -8."
@@ -23650,7 +23650,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+18%(2回合)。",
         "en_name": "Sphinx Tartarus Rally",
         "nameEn": "Sphinx Tartarus Rally",
         "descEn": "Supports an ally: PROT% +18."
@@ -23801,7 +23801,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎3/回合(3回合)。",
         "en_name": "Manticore Tartarus Lance",
         "nameEn": "Manticore Tartarus Lance",
         "descEn": "Targets all ranks: 6-9 DMG, Blight 3/T (3T)."
@@ -24214,7 +24214,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+18%(2回合)。",
         "en_name": "Tartarus Gorgon Blessing",
         "nameEn": "Tartarus Gorgon Blessing",
         "descEn": "Supports an ally: PROT% +18."
@@ -24451,7 +24451,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的冥河凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+18；标记(3回合)；火把-6。",
         "en_name": "Hades Elysian Bash",
         "nameEn": "Hades Elysian Bash",
         "descEn": "Sweeps all ranks: 4-6 DMG, +18 Stress, Mark, Torch -6."
@@ -24533,7 +24533,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "desc": "生命≤50%：全体攻击；火把-12；命中-8(2回合)。",
         "en_name": "Hades Lord of Underworld's Gorgon Petrify",
         "nameEn": "Hades Lord of Underworld's Gorgon Petrify",
         "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
@@ -24700,7 +24700,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的泰坦凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+18；眩晕(1回合)；火把-6。",
         "en_name": "Corrupted Underworld Slash",
         "nameEn": "Corrupted Underworld Slash",
         "descEn": "Targets all ranks: 4-6 DMG, +18 Stress, Stun, Torch -6."
@@ -24787,7 +24787,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "desc": "生命≤50%：全体枯萎3/回合(3回合)；闪避-9(2回合)。",
         "en_name": "Corrupted Zeus Sky-Tyrant's Tartarus Fury",
         "nameEn": "Corrupted Zeus Sky-Tyrant's Tartarus Fury",
         "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
@@ -24957,7 +24957,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的塔耳塔洛斯凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+18；标记(3回合)；火把-6。",
         "en_name": "Corrupted Stygian Maul",
         "nameEn": "Corrupted Stygian Maul",
         "descEn": "Sweeps all ranks: 4-6 DMG, +18 Stress, Mark, Torch -6."
@@ -25037,7 +25037,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "desc": "生命≤50%：全体拉近1格；火把-8。",
         "en_name": "Corrupted Poseidon Abyss-King's Soulfire Pyre",
         "nameEn": "Corrupted Poseidon Abyss-King's Soulfire Pyre",
         "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
@@ -25208,7 +25208,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的奥林匹斯凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+18；标记(3回合)；火把-6。",
         "en_name": "Typhon Tartarus Lunge",
         "nameEn": "Typhon Tartarus Lunge",
         "descEn": "Sweeps all ranks: 4-6 DMG, +18 Stress, Mark, Torch -6."
@@ -25289,7 +25289,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "desc": "生命≤50%：横扫1-2号位；护甲-10%(2回合)；击退1格。",
         "en_name": "Typhon Father of Monsters's Stygian Deluge",
         "nameEn": "Typhon Father of Monsters's Stygian Deluge",
         "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
@@ -25461,7 +25461,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的青铜凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+18；标记(3回合)；火把-6。",
         "en_name": "Kronos Chthonic Cleave",
         "nameEn": "Kronos Chthonic Cleave",
         "descEn": "Sweeps all ranks: 4-6 DMG, +18 Stress, Mark, Torch -6."
@@ -25542,7 +25542,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "desc": "生命≤50%：打击3-4号位；标记(2回合)；闪避-10(2回合)。",
         "en_name": "Kronos Time-Titan's Thanatos Reap",
         "nameEn": "Kronos Time-Titan's Thanatos Reap",
         "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
@@ -25712,7 +25712,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的奥林匹斯凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+18；标记(3回合)；火把-6。",
         "en_name": "Medusa Ashen Thrust",
         "nameEn": "Medusa Ashen Thrust",
         "descEn": "Sweeps all ranks: 4-6 DMG, +18 Stress, Mark, Torch -6."
@@ -25796,7 +25796,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "desc": "生命≤50%：单体穿甲；流血4/回合(3回合)；护甲-8%(2回合)。",
         "en_name": "Medusa Queen of Gorgons's Cerberus Maul",
         "nameEn": "Medusa Queen of Gorgons's Cerberus Maul",
         "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
@@ -25970,7 +25970,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的青铜凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+18；标记(3回合)；火把-6。",
         "en_name": "Cerberus Gorgon Strike",
         "nameEn": "Cerberus Gorgon Strike",
         "descEn": "Sweeps all ranks: 4-6 DMG, +18 Stress, Mark, Torch -6."
@@ -26052,7 +26052,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "desc": "生命≤50%：全体攻击；火把-12；命中-8(2回合)。",
         "en_name": "Cerberus Three-Headed Guardian's Gorgon Petrify",
         "nameEn": "Cerberus Three-Headed Guardian's Gorgon Petrify",
         "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
@@ -26224,7 +26224,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的泰坦凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+18；眩晕(1回合)；火把-6。",
         "en_name": "Lernaean Bronze Rend",
         "nameEn": "Lernaean Bronze Rend",
         "descEn": "Targets all ranks: 4-6 DMG, +18 Stress, Stun, Torch -6."
@@ -26311,7 +26311,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "desc": "生命≤50%：全体枯萎3/回合(3回合)；闪避-9(2回合)。",
         "en_name": "Lernaean Prime-Hydra's Tartarus Fury",
         "nameEn": "Lernaean Prime-Hydra's Tartarus Fury",
         "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
@@ -26478,7 +26478,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的泰坦凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+18；眩晕(1回合)；火把-6。",
         "en_name": "Ares Elysian Bash",
         "nameEn": "Ares Elysian Bash",
         "descEn": "Targets all ranks: 4-6 DMG, +18 Stress, Stun, Torch -6."
@@ -26561,7 +26561,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "desc": "生命≤50%：全体拉近1格；火把-8。",
         "en_name": "Ares Blood-God of War's Soulfire Pyre",
         "nameEn": "Ares Blood-God of War's Soulfire Pyre",
         "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
@@ -26730,7 +26730,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的塔耳塔洛斯凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+18；标记(3回合)；火把-6。",
         "en_name": "Thanatos Underworld Slash",
         "nameEn": "Thanatos Underworld Slash",
         "descEn": "Sweeps all ranks: 4-6 DMG, +18 Stress, Mark, Torch -6."
@@ -26811,7 +26811,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "desc": "生命≤50%：横扫1-2号位；护甲-10%(2回合)；击退1格。",
         "en_name": "Thanatos Angel of Death's Stygian Deluge",
         "nameEn": "Thanatos Angel of Death's Stygian Deluge",
         "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
@@ -27182,7 +27182,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Naga Solar Volley",
         "nameEn": "Naga Solar Volley",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -27683,7 +27683,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+12%(2回合)。",
         "en_name": "Yaksha Gilded Blessing",
         "nameEn": "Yaksha Gilded Blessing",
         "descEn": "Supports an ally: PROT% +12."
@@ -27794,7 +27794,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+16；命中-8(2回合)。",
         "en_name": "Kinnara Gilded Howl",
         "nameEn": "Kinnara Gilded Howl",
         "descEn": "Targets all ranks: 2-4 DMG, +16 Stress, ACC -8."
@@ -28260,7 +28260,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+12%(2回合)。",
         "en_name": "Yali Solar Surge",
         "nameEn": "Yali Solar Surge",
         "descEn": "Supports an ally: PROT% +12."
@@ -28674,7 +28674,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+16；命中-8(2回合)。",
         "en_name": "Gandharva Sandstorm Chant",
         "nameEn": "Gandharva Sandstorm Chant",
         "descEn": "Targets all ranks: 2-4 DMG, +16 Stress, ACC -8."
@@ -28964,7 +28964,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+16；命中-8(2回合)。",
         "en_name": "Bhuta Gilded Howl",
         "nameEn": "Bhuta Gilded Howl",
         "descEn": "Targets all ranks: 2-4 DMG, +16 Stress, ACC -8."
@@ -29657,7 +29657,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Vritra Ziggurat Lance",
         "nameEn": "Vritra Ziggurat Lance",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -29992,7 +29992,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+12%(2回合)。",
         "en_name": "Nandi Gilded Blessing",
         "nameEn": "Nandi Gilded Blessing",
         "descEn": "Supports an ally: PROT% +12."
@@ -30897,7 +30897,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎3/回合(3回合)。",
         "en_name": "Naga Ziggurat Lance",
         "nameEn": "Naga Ziggurat Lance",
         "descEn": "Targets all ranks: 6-9 DMG, Blight 3/T (3T)."
@@ -31310,7 +31310,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+18%(2回合)。",
         "en_name": "Yaksha Gilded Blessing",
         "nameEn": "Yaksha Gilded Blessing",
         "descEn": "Supports an ally: PROT% +18."
@@ -31657,7 +31657,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+21；命中-8(2回合)。",
         "en_name": "Kinnara Obelisk Corrupt",
         "nameEn": "Kinnara Obelisk Corrupt",
         "descEn": "Targets all ranks: 3-5 DMG, +21 Stress, ACC -8."
@@ -33474,7 +33474,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的业火凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+19；标记(3回合)；火把-6。",
         "en_name": "Ravana Solar Maul",
         "nameEn": "Ravana Solar Maul",
         "descEn": "Sweeps all ranks: 4-6 DMG, +19 Stress, Mark, Torch -6."
@@ -33555,7 +33555,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "desc": "生命≤50%：打击3-4号位；标记(2回合)；闪避-10(2回合)。",
         "en_name": "Ravana Ten-Headed King's Ziggurat Crush",
         "nameEn": "Ravana Ten-Headed King's Ziggurat Crush",
         "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
@@ -33728,7 +33728,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的血舞凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+19；标记(3回合)；火把-6。",
         "en_name": "Mahishasura Ziggurat Lunge",
         "nameEn": "Mahishasura Ziggurat Lunge",
         "descEn": "Sweeps all ranks: 4-6 DMG, +19 Stress, Mark, Torch -6."
@@ -33812,7 +33812,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "desc": "生命≤50%：单体穿甲；流血4/回合(3回合)；护甲-8%(2回合)。",
         "en_name": "Mahishasura Buffalo-Emperor's Sandstorm Entomb",
         "nameEn": "Mahishasura Buffalo-Emperor's Sandstorm Entomb",
         "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
@@ -33983,7 +33983,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的梵天咒凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+19；眩晕(1回合)；火把-6。",
         "en_name": "Vritra Sandstorm Cleave",
         "nameEn": "Vritra Sandstorm Cleave",
         "descEn": "Targets all ranks: 4-6 DMG, +19 Stress, Stun, Torch -6."
@@ -34074,7 +34074,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "desc": "生命≤50%：全体攻击；火把-12；命中-8(2回合)。",
         "en_name": "Vritra World-Drought Dragon's Karmic Conflagration",
         "nameEn": "Vritra World-Drought Dragon's Karmic Conflagration",
         "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
@@ -34243,7 +34243,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的须弥凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+19；眩晕(1回合)；火把-6。",
         "en_name": "Kali Karmic Thrust",
         "nameEn": "Kali Karmic Thrust",
         "descEn": "Targets all ranks: 4-6 DMG, +19 Stress, Stun, Torch -6."
@@ -34336,7 +34336,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "desc": "生命≤50%：全体枯萎3/回合(3回合)；闪避-9(2回合)。",
         "en_name": "Kali Wrathful-Destroyer's Sovereign Verdict",
         "nameEn": "Kali Wrathful-Destroyer's Sovereign Verdict",
         "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
@@ -34507,7 +34507,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的须弥凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+19；眩晕(1回合)；火把-6。",
         "en_name": "Yama Gilded Strike",
         "nameEn": "Yama Gilded Strike",
         "descEn": "Targets all ranks: 4-6 DMG, +19 Stress, Stun, Torch -6."
@@ -34596,7 +34596,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "desc": "生命≤50%：全体拉近1格；火把-8。",
         "en_name": "Yama Lord of Death's Lotus Miasma",
         "nameEn": "Yama Lord of Death's Lotus Miasma",
         "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
@@ -34766,7 +34766,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的轮回凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+19；眩晕(1回合)；火把-6。",
         "en_name": "Rahu Obelisk Rend",
         "nameEn": "Rahu Obelisk Rend",
         "descEn": "Targets all ranks: 4-6 DMG, +19 Stress, Stun, Torch -6."
@@ -34850,7 +34850,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "desc": "生命≤50%：横扫1-2号位；护甲-10%(2回合)；击退1格。",
         "en_name": "Rahu Eclipse-Devourer's Solar Scourge",
         "nameEn": "Rahu Eclipse-Devourer's Solar Scourge",
         "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
@@ -35019,7 +35019,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的修罗凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+19；标记(3回合)；火把-6。",
         "en_name": "Ketu Temple Bash",
         "nameEn": "Ketu Temple Bash",
         "descEn": "Sweeps all ranks: 4-6 DMG, +19 Stress, Mark, Torch -6."
@@ -35100,7 +35100,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "desc": "生命≤50%：打击3-4号位；标记(2回合)；闪避-10(2回合)。",
         "en_name": "Ketu Comet-Serpent's Ziggurat Crush",
         "nameEn": "Ketu Comet-Serpent's Ziggurat Crush",
         "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
@@ -35268,7 +35268,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的多臂凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+19；眩晕(1回合)；火把-6。",
         "en_name": "Hiranyakashipu Pharaoh Slash",
         "nameEn": "Hiranyakashipu Pharaoh Slash",
         "descEn": "Targets all ranks: 4-6 DMG, +19 Stress, Stun, Torch -6."
@@ -35355,7 +35355,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "desc": "生命≤50%：单体穿甲；流血4/回合(3回合)；护甲-8%(2回合)。",
         "en_name": "Hiranyakashipu Lion-Bane's Sandstorm Entomb",
         "nameEn": "Hiranyakashipu Lion-Bane's Sandstorm Entomb",
         "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
@@ -35526,7 +35526,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的轮回凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+19；眩晕(1回合)；火把-6。",
         "en_name": "Kumbhakarna Solar Maul",
         "nameEn": "Kumbhakarna Solar Maul",
         "descEn": "Targets all ranks: 4-6 DMG, +19 Stress, Stun, Torch -6."
@@ -35611,7 +35611,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "desc": "生命≤50%：全体攻击；火把-12；命中-8(2回合)。",
         "en_name": "Kumbhakarna Slumber-Titan's Karmic Conflagration",
         "nameEn": "Kumbhakarna Slumber-Titan's Karmic Conflagration",
         "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
@@ -35784,7 +35784,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的修罗凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+19；标记(3回合)；火把-6。",
         "en_name": "Vasuki Ziggurat Lunge",
         "nameEn": "Vasuki Ziggurat Lunge",
         "descEn": "Sweeps all ranks: 4-6 DMG, +19 Stress, Mark, Torch -6."
@@ -35868,7 +35868,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "desc": "生命≤50%：全体枯萎3/回合(3回合)；闪避-9(2回合)。",
         "en_name": "Vasuki King of Nagas's Sovereign Verdict",
         "nameEn": "Vasuki King of Nagas's Sovereign Verdict",
         "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
@@ -36089,7 +36089,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+18；命中-8(2回合)。",
         "en_name": "Banshee Briar Hex",
         "nameEn": "Banshee Briar Hex",
         "descEn": "Targets all ranks: 2-4 DMG, +18 Stress, ACC -8."
@@ -36368,7 +36368,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Kelpie Fomorian Barrage",
         "nameEn": "Kelpie Fomorian Barrage",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -36809,7 +36809,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Sluagh Sylvan Bolt",
         "nameEn": "Sluagh Sylvan Bolt",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -37106,7 +37106,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Cu Mistwood Volley",
         "nameEn": "Cu Mistwood Volley",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -38189,7 +38189,7 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "desc": "压力+12；眩晕(1回合)；速度-4(2回合)。",
         "en_name": "Clurichaun Mistwood Chant",
         "nameEn": "Clurichaun Mistwood Chant",
         "descEn": "Targets all ranks: 3-4 DMG, +12 Stress, Stun, SPD -4."
@@ -38483,7 +38483,7 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "desc": "压力+12；眩晕(1回合)；速度-4(2回合)。",
         "en_name": "Changeling Unseelie Howl",
         "nameEn": "Changeling Unseelie Howl",
         "descEn": "Targets all ranks: 3-4 DMG, +12 Stress, Stun, SPD -4."
@@ -38888,7 +38888,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Buggane Elderwood Shot",
         "nameEn": "Buggane Elderwood Shot",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -39224,7 +39224,7 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "desc": "压力+12；眩晕(1回合)；速度-4(2回合)。",
         "en_name": "Cailleach Moonlit Hex",
         "nameEn": "Cailleach Moonlit Hex",
         "descEn": "Targets all ranks: 3-4 DMG, +12 Stress, Stun, SPD -4."
@@ -39526,7 +39526,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+12%(2回合)。",
         "en_name": "Unseelie Briar Rally",
         "nameEn": "Unseelie Briar Rally",
         "descEn": "Supports an ally: PROT% +12."
@@ -39678,7 +39678,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+18%(2回合)。",
         "en_name": "Dullahan Unseelie Rite",
         "nameEn": "Dullahan Unseelie Rite",
         "descEn": "Supports an ally: PROT% +18."
@@ -39828,7 +39828,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+24；命中-8(2回合)。",
         "en_name": "Banshee Unseelie Weaken",
         "nameEn": "Banshee Unseelie Weaken",
         "descEn": "Targets all ranks: 3-5 DMG, +24 Stress, ACC -8."
@@ -40047,7 +40047,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+18%(2回合)。",
         "en_name": "Redcap Elderwood Blessing",
         "nameEn": "Redcap Elderwood Blessing",
         "descEn": "Supports an ally: PROT% +18."
@@ -40570,7 +40570,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎3/回合(3回合)。",
         "en_name": "Nuckelavee Sylvan Bolt",
         "nameEn": "Nuckelavee Sylvan Bolt",
         "descEn": "Targets all ranks: 6-9 DMG, Blight 3/T (3T)."
@@ -41068,7 +41068,7 @@
         ],
         "cooldown": 3,
         "weight": 30,
-        "desc": "为全体友军回复生命并大幅强化速度与暴击。",
+        "desc": "速度+3(3回合)；暴击+8%(3回合)；全队回血5-8。",
         "en_name": "Bog-Wight Fomorian Aegis",
         "nameEn": "Bog-Wight Fomorian Aegis",
         "descEn": "Targets all ranks: SPD +3, CRIT% +8, Heal 4 HP."
@@ -42120,7 +42120,7 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "desc": "压力+12；眩晕(1回合)；速度-4(2回合)。",
         "en_name": "Cailleach Moonlit Lance",
         "nameEn": "Cailleach Moonlit Lance",
         "descEn": "Targets all ranks: 4-6 DMG, +12 Stress, Stun, SPD -4."
@@ -42553,7 +42553,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的古冢凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；标记(3回合)；火把-6。",
         "en_name": "Balor Unseelie Cleave",
         "nameEn": "Balor Unseelie Cleave",
         "descEn": "Sweeps all ranks: 4-6 DMG, +22 Stress, Mark, Torch -6."
@@ -42633,7 +42633,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "desc": "生命≤50%：全体拉近1格；火把-8。",
         "en_name": "Balor of the Evil Eye's Unseelie Mirage",
         "nameEn": "Balor of the Evil Eye's Unseelie Mirage",
         "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
@@ -42802,7 +42802,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的荆棘凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；眩晕(1回合)；火把-6。",
         "en_name": "The Fomorian Thrust",
         "nameEn": "The Fomorian Thrust",
         "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -6."
@@ -42886,7 +42886,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "desc": "生命≤50%：横扫1-2号位；护甲-10%(2回合)；击退1格。",
         "en_name": "The Morrigan Phantom-Queen's Wild Hunt Surge",
         "nameEn": "The Morrigan Phantom-Queen's Wild Hunt Surge",
         "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
@@ -43053,7 +43053,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的迷雾凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；标记(3回合)；火把-6。",
         "en_name": "Cernunnos Elderwood Strike",
         "nameEn": "Cernunnos Elderwood Strike",
         "descEn": "Sweeps all ranks: 4-6 DMG, +22 Stress, Mark, Torch -6."
@@ -43134,7 +43134,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "desc": "生命≤50%：打击3-4号位；标记(2回合)；闪避-10(2回合)。",
         "en_name": "Cernunnos Horned-God's Elderwood Bind",
         "nameEn": "Cernunnos Horned-God's Elderwood Bind",
         "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
@@ -43305,7 +43305,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的古冢凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；标记(3回合)；火把-6。",
         "en_name": "Crom Mire Rend",
         "nameEn": "Crom Mire Rend",
         "descEn": "Sweeps all ranks: 4-6 DMG, +22 Stress, Mark, Torch -6."
@@ -43389,7 +43389,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "desc": "生命≤50%：单体穿甲；流血4/回合(3回合)；护甲-8%(2回合)。",
         "en_name": "Crom Cruach Blood-Idol's Balor Wither",
         "nameEn": "Crom Cruach Blood-Idol's Balor Wither",
         "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
@@ -43555,7 +43555,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的幽冥凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；眩晕(1回合)；火把-6。",
         "en_name": "Arawn Sylvan Bash",
         "nameEn": "Arawn Sylvan Bash",
         "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -6."
@@ -43646,7 +43646,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "desc": "生命≤50%：全体攻击；火把-12；命中-8(2回合)。",
         "en_name": "Arawn Lord of Annwn's Banshee Wail",
         "nameEn": "Arawn Lord of Annwn's Banshee Wail",
         "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
@@ -43812,7 +43812,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的幽冥凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；眩晕(1回合)；火把-6。",
         "en_name": "Cu Moonlit Slash",
         "nameEn": "Cu Moonlit Slash",
         "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -6."
@@ -43905,7 +43905,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "desc": "生命≤50%：全体枯萎3/回合(3回合)；闪避-9(2回合)。",
         "en_name": "Cu Chulainn Warp-Spasm's Briar Cataclysm",
         "nameEn": "Cu Chulainn Warp-Spasm's Briar Cataclysm",
         "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
@@ -44071,7 +44071,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的荆棘凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；眩晕(1回合)；火把-6。",
         "en_name": "Bres Mistwood Maul",
         "nameEn": "Bres Mistwood Maul",
         "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -6."
@@ -44154,7 +44154,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "desc": "生命≤50%：全体拉近1格；火把-8。",
         "en_name": "Bres Tyrant-King's Unseelie Mirage",
         "nameEn": "Bres Tyrant-King's Unseelie Mirage",
         "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
@@ -44321,7 +44321,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的血月凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；眩晕(1回合)；火把-6。",
         "en_name": "Cath Briar Lunge",
         "nameEn": "Cath Briar Lunge",
         "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -6."
@@ -44411,7 +44411,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "desc": "生命≤50%：横扫1-2号位；护甲-10%(2回合)；击退1格。",
         "en_name": "Cath Palug Cat-Monstrosity's Wild Hunt Surge",
         "nameEn": "Cath Palug Cat-Monstrosity's Wild Hunt Surge",
         "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
@@ -44577,7 +44577,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的幽冥凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；眩晕(1回合)；火把-6。",
         "en_name": "Lugh Unseelie Cleave",
         "nameEn": "Lugh Unseelie Cleave",
         "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -6."
@@ -44667,7 +44667,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "desc": "生命≤50%：打击3-4号位；标记(2回合)；闪避-10(2回合)。",
         "en_name": "Lugh Shadow-Spear's Elderwood Bind",
         "nameEn": "Lugh Shadow-Spear's Elderwood Bind",
         "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
@@ -44838,7 +44838,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的幽冥凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；眩晕(1回合)；火把-6。",
         "en_name": "Oillipheist Fomorian Thrust",
         "nameEn": "Oillipheist Fomorian Thrust",
         "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -6."
@@ -44931,7 +44931,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "desc": "生命≤50%：单体穿甲；流血4/回合(3回合)；护甲-8%(2回合)。",
         "en_name": "Oillipheist Lake-Dragon's Balor Wither",
         "nameEn": "Oillipheist Lake-Dragon's Balor Wither",
         "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
@@ -45287,7 +45287,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Kappa Raijin Shot",
         "nameEn": "Kappa Raijin Shot",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -45443,7 +45443,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+19；命中-8(2回合)。",
         "en_name": "Kitsune Kagura Omen",
         "nameEn": "Kitsune Kagura Omen",
         "descEn": "Targets all ranks: 2-4 DMG, +19 Stress, ACC -8."
@@ -45722,7 +45722,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Jorogumo Phantom Spear",
         "nameEn": "Jorogumo Phantom Spear",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -46059,7 +46059,7 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "desc": "压力+12；眩晕(1回合)；速度-4(2回合)。",
         "en_name": "Yuki-Onna Hyakki Howl",
         "nameEn": "Yuki-Onna Hyakki Howl",
         "descEn": "Targets all ranks: 3-4 DMG, +12 Stress, Stun, SPD -4."
@@ -46466,7 +46466,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Tsuchigumo Raijin Shot",
         "nameEn": "Tsuchigumo Raijin Shot",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -47637,7 +47637,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Ushi-Oni Raijin Shot",
         "nameEn": "Ushi-Oni Raijin Shot",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -47939,7 +47939,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+19；命中-8(2回合)。",
         "en_name": "Hone-Onna Nightparade Curse",
         "nameEn": "Hone-Onna Nightparade Curse",
         "descEn": "Targets all ranks: 2-4 DMG, +19 Stress, ACC -8."
@@ -48078,7 +48078,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+19；命中-8(2回合)。",
         "en_name": "Mokumokuren Phantom Dread",
         "nameEn": "Mokumokuren Phantom Dread",
         "descEn": "Targets all ranks: 2-4 DMG, +19 Stress, ACC -8."
@@ -48220,7 +48220,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+19；命中-8(2回合)。",
         "en_name": "Nurarihyon Yomi Wail",
         "nameEn": "Nurarihyon Yomi Wail",
         "descEn": "Targets all ranks: 2-4 DMG, +19 Stress, ACC -8."
@@ -49222,7 +49222,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎3/回合(3回合)。",
         "en_name": "Jorogumo Nightparade Bolt",
         "nameEn": "Jorogumo Nightparade Bolt",
         "descEn": "Targets all ranks: 6-9 DMG, Blight 3/T (3T)."
@@ -49661,7 +49661,7 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "desc": "压力+12；眩晕(1回合)；速度-4(2回合)。",
         "en_name": "Yuki-Onna Foxfire Barrage",
         "nameEn": "Yuki-Onna Foxfire Barrage",
         "descEn": "Targets all ranks: 4-6 DMG, +12 Stress, Stun, SPD -4."
@@ -50780,7 +50780,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+25；命中-8(2回合)。",
         "en_name": "Nurarihyon Nightparade Shackle",
         "nameEn": "Nurarihyon Nightparade Shackle",
         "descEn": "Targets all ranks: 3-5 DMG, +25 Stress, ACC -8."
@@ -51632,7 +51632,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的血樱凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；眩晕(1回合)；火把-12。",
         "en_name": "Yamata-no-Orochi Raijin Strike",
         "nameEn": "Yamata-no-Orochi Raijin Strike",
         "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
@@ -51723,7 +51723,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "desc": "生命≤50%：全体攻击；火把-12；命中-8(2回合)。",
         "en_name": "Yamata-no-Orochi's Hyakki Howl",
         "nameEn": "Yamata-no-Orochi's Hyakki Howl",
         "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
@@ -51892,7 +51892,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的黄泉凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；眩晕(1回合)；火把-12。",
         "en_name": "Shuten-Doji Kagura Rend",
         "nameEn": "Shuten-Doji Kagura Rend",
         "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
@@ -51985,7 +51985,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "desc": "生命≤50%：全体枯萎3/回合(3回合)；闪避-9(2回合)。",
         "en_name": "Shuten-Doji Oni-Emperor's Yomi Soul-Cleave",
         "nameEn": "Shuten-Doji Oni-Emperor's Yomi Soul-Cleave",
         "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
@@ -52153,7 +52153,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的妖炎凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；标记(3回合)；火把-12。",
         "en_name": "Tamamo-no-Mae Nightparade Bash",
         "nameEn": "Tamamo-no-Mae Nightparade Bash",
         "descEn": "Sweeps all ranks: 4-6 DMG, +22 Stress, Mark, Torch -12."
@@ -52233,7 +52233,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "desc": "生命≤50%：全体拉近1格；火把-8。",
         "en_name": "Tamamo-no-Mae's Onibi Vortex",
         "nameEn": "Tamamo-no-Mae's Onibi Vortex",
         "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
@@ -52402,7 +52402,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的怨念凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；标记(3回合)；火把-12。",
         "en_name": "Sutoku-Tenno Phantom Slash",
         "nameEn": "Sutoku-Tenno Phantom Slash",
         "descEn": "Sweeps all ranks: 4-6 DMG, +22 Stress, Mark, Torch -12."
@@ -52483,7 +52483,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "desc": "生命≤50%：横扫1-2号位；护甲-10%(2回合)；击退1格。",
         "en_name": "Sutoku-Tenno Great-Tengu's Orochi Sundering",
         "nameEn": "Sutoku-Tenno Great-Tengu's Orochi Sundering",
         "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
@@ -52652,7 +52652,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的血樱凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；眩晕(1回合)；火把-12。",
         "en_name": "Izanami Yomi Maul",
         "nameEn": "Izanami Yomi Maul",
         "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
@@ -52742,7 +52742,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "desc": "生命≤50%：打击3-4号位；标记(2回合)；闪避-10(2回合)。",
         "en_name": "Izanami Queen of Yomi's Kitsune Inferno",
         "nameEn": "Izanami Queen of Yomi's Kitsune Inferno",
         "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
@@ -52910,7 +52910,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的神隐凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；眩晕(1回合)；火把-12。",
         "en_name": "Corrupted Foxfire Lunge",
         "nameEn": "Corrupted Foxfire Lunge",
         "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
@@ -52997,7 +52997,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "desc": "生命≤50%：单体穿甲；流血4/回合(3回合)；护甲-8%(2回合)。",
         "en_name": "Corrupted Susanoo's Raijin Thunderclap",
         "nameEn": "Corrupted Susanoo's Raijin Thunderclap",
         "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
@@ -53169,7 +53169,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的怨念凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；标记(3回合)；火把-12。",
         "en_name": "Corrupted Hyakki Cleave",
         "nameEn": "Corrupted Hyakki Cleave",
         "descEn": "Sweeps all ranks: 4-6 DMG, +22 Stress, Mark, Torch -12."
@@ -53251,7 +53251,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "desc": "生命≤50%：全体攻击；火把-12；命中-8(2回合)。",
         "en_name": "Corrupted Amaterasu's Hyakki Howl",
         "nameEn": "Corrupted Amaterasu's Hyakki Howl",
         "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
@@ -53420,7 +53420,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的血樱凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；眩晕(1回合)；火把-12。",
         "en_name": "Raijin Onibi Thrust",
         "nameEn": "Raijin Onibi Thrust",
         "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
@@ -53513,7 +53513,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "desc": "生命≤50%：全体枯萎3/回合(3回合)；闪避-9(2回合)。",
         "en_name": "Raijin Thunder-Demon's Yomi Soul-Cleave",
         "nameEn": "Raijin Thunder-Demon's Yomi Soul-Cleave",
         "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
@@ -53681,7 +53681,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的居合凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；标记(3回合)；火把-12。",
         "en_name": "Fujin Raijin Strike",
         "nameEn": "Fujin Raijin Strike",
         "descEn": "Sweeps all ranks: 4-6 DMG, +22 Stress, Mark, Torch -12."
@@ -53761,7 +53761,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "desc": "生命≤50%：全体拉近1格；火把-8。",
         "en_name": "Fujin Wind-Demon's Onibi Vortex",
         "nameEn": "Fujin Wind-Demon's Onibi Vortex",
         "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
@@ -53930,7 +53930,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的百鬼凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；眩晕(1回合)；火把-12。",
         "en_name": "Otakemaru Kagura Rend",
         "nameEn": "Otakemaru Kagura Rend",
         "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
@@ -54014,7 +54014,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "desc": "生命≤50%：横扫1-2号位；护甲-10%(2回合)；击退1格。",
         "en_name": "Otakemaru Three-Sword Demon's Orochi Sundering",
         "nameEn": "Otakemaru Three-Sword Demon's Orochi Sundering",
         "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
@@ -54390,7 +54390,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Mushhushshu Temple Bolt",
         "nameEn": "Mushhushshu Temple Bolt",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -54864,7 +54864,7 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "desc": "压力+10；眩晕(1回合)；速度-4(2回合)。",
         "en_name": "Gallu Sandstorm Snare",
         "nameEn": "Gallu Sandstorm Snare",
         "descEn": "Targets all ranks: 3-4 DMG, +10 Stress, Stun, SPD -4."
@@ -55409,7 +55409,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Asag Obelisk Gaze",
         "nameEn": "Asag Obelisk Gaze",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -55757,7 +55757,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+12%(2回合)。",
         "en_name": "Kulullu Solar Surge",
         "nameEn": "Kulullu Solar Surge",
         "descEn": "Supports an ally: PROT% +12."
@@ -56008,7 +56008,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+16；命中-8(2回合)。",
         "en_name": "Lilu Ziggurat Hex",
         "nameEn": "Lilu Ziggurat Hex",
         "descEn": "Targets all ranks: 2-4 DMG, +16 Stress, ACC -8."
@@ -56577,7 +56577,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Bashmu Obelisk Gaze",
         "nameEn": "Bashmu Obelisk Gaze",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -56909,7 +56909,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+12%(2回合)。",
         "en_name": "Lahmu Solar Surge",
         "nameEn": "Lahmu Solar Surge",
         "descEn": "Supports an ally: PROT% +12."
@@ -57299,7 +57299,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+16；命中-8(2回合)。",
         "en_name": "Namtar Sandstorm Chant",
         "nameEn": "Namtar Sandstorm Chant",
         "descEn": "Targets all ranks: 2-4 DMG, +16 Stress, ACC -8."
@@ -57782,7 +57782,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+18%(2回合)。",
         "en_name": "Lamassu Temple Ward",
         "nameEn": "Lamassu Temple Ward",
         "descEn": "Supports an ally: PROT% +18."
@@ -57933,7 +57933,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎3/回合(3回合)。",
         "en_name": "Pazuzu Temple Bolt",
         "nameEn": "Pazuzu Temple Bolt",
         "descEn": "Targets all ranks: 6-9 DMG, Blight 3/T (3T)."
@@ -58133,7 +58133,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎3/回合(3回合)。",
         "en_name": "Mushhushshu Pharaoh Spear",
         "nameEn": "Mushhushshu Pharaoh Spear",
         "descEn": "Targets all ranks: 6-9 DMG, Blight 3/T (3T)."
@@ -58883,7 +58883,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎3/回合(3回合)。",
         "en_name": "Lamashtu Karmic Barrage",
         "nameEn": "Lamashtu Karmic Barrage",
         "descEn": "Targets all ranks: 6-9 DMG, Blight 3/T (3T)."
@@ -59122,7 +59122,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+18%(2回合)。",
         "en_name": "Humbaba Obelisk Pact",
         "nameEn": "Humbaba Obelisk Pact",
         "descEn": "Supports an ally: PROT% +18."
@@ -59388,7 +59388,7 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "进入潜行状态并大幅提升下次攻击暴击率。",
+        "desc": "潜行(2回合)；暴击+12%(2回合)。",
         "en_name": "Urmahlullu Solar Blessing",
         "nameEn": "Urmahlullu Solar Blessing",
         "descEn": "Self-buffs: CRIT% +12."
@@ -60681,7 +60681,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的库尔凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+19；标记(3回合)；火把-6。",
         "en_name": "Tiamat Temple Bash",
         "nameEn": "Tiamat Temple Bash",
         "descEn": "Sweeps all ranks: 4-6 DMG, +19 Stress, Mark, Torch -6."
@@ -60762,7 +60762,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "desc": "生命≤50%：打击3-4号位；标记(2回合)；闪避-10(2回合)。",
         "en_name": "Tiamat Primordial-Chaos's Ziggurat Crush",
         "nameEn": "Tiamat Primordial-Chaos's Ziggurat Crush",
         "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
@@ -60930,7 +60930,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的风暴凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+19；标记(3回合)；火把-6。",
         "en_name": "Kingu Pharaoh Slash",
         "nameEn": "Kingu Pharaoh Slash",
         "descEn": "Sweeps all ranks: 4-6 DMG, +19 Stress, Mark, Torch -6."
@@ -61014,7 +61014,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "desc": "生命≤50%：单体穿甲；流血4/回合(3回合)；护甲-8%(2回合)。",
         "en_name": "Kingu Tablet-Usurper's Sandstorm Entomb",
         "nameEn": "Kingu Tablet-Usurper's Sandstorm Entomb",
         "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
@@ -61183,7 +61183,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的风暴凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+19；标记(3回合)；火把-6。",
         "en_name": "Ereshkigal Solar Maul",
         "nameEn": "Ereshkigal Solar Maul",
         "descEn": "Sweeps all ranks: 4-6 DMG, +19 Stress, Mark, Torch -6."
@@ -61265,7 +61265,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "desc": "生命≤50%：全体攻击；火把-12；命中-8(2回合)。",
         "en_name": "Ereshkigal Queen of Kur's Karmic Conflagration",
         "nameEn": "Ereshkigal Queen of Kur's Karmic Conflagration",
         "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
@@ -61437,7 +61437,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的太古凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+19；标记(3回合)；火把-6。",
         "en_name": "Nergal Ziggurat Lunge",
         "nameEn": "Nergal Ziggurat Lunge",
         "descEn": "Sweeps all ranks: 4-6 DMG, +19 Stress, Mark, Torch -6."
@@ -61521,7 +61521,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "desc": "生命≤50%：全体枯萎3/回合(3回合)；闪避-9(2回合)。",
         "en_name": "Nergal Lord of Plague's Sovereign Verdict",
         "nameEn": "Nergal Lord of Plague's Sovereign Verdict",
         "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
@@ -61690,7 +61690,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的通天塔凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+19；眩晕(1回合)；火把-6。",
         "en_name": "Corrupted Sandstorm Cleave",
         "nameEn": "Corrupted Sandstorm Cleave",
         "descEn": "Targets all ranks: 4-6 DMG, +19 Stress, Stun, Torch -6."
@@ -61779,7 +61779,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "desc": "生命≤50%：全体拉近1格；火把-8。",
         "en_name": "Corrupted Marduk's Lotus Miasma",
         "nameEn": "Corrupted Marduk's Lotus Miasma",
         "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
@@ -61947,7 +61947,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的沙蚀凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+19；眩晕(1回合)；火把-6。",
         "en_name": "Corrupted Karmic Thrust",
         "nameEn": "Corrupted Karmic Thrust",
         "descEn": "Targets all ranks: 4-6 DMG, +19 Stress, Stun, Torch -6."
@@ -62037,7 +62037,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "desc": "生命≤50%：横扫1-2号位；护甲-10%(2回合)；击退1格。",
         "en_name": "Corrupted Ishtar's Solar Scourge",
         "nameEn": "Corrupted Ishtar's Solar Scourge",
         "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
@@ -62206,7 +62206,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的沙蚀凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+19；眩晕(1回合)；火把-6。",
         "en_name": "Corrupted Gilded Strike",
         "nameEn": "Corrupted Gilded Strike",
         "descEn": "Targets all ranks: 4-6 DMG, +19 Stress, Stun, Torch -6."
@@ -62296,7 +62296,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "desc": "生命≤50%：打击3-4号位；标记(2回合)；闪避-10(2回合)。",
         "en_name": "Corrupted Enlil's Ziggurat Crush",
         "nameEn": "Corrupted Enlil's Ziggurat Crush",
         "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
@@ -62470,7 +62470,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的太古凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+19；标记(3回合)；火把-6。",
         "en_name": "Gugalanna Obelisk Rend",
         "nameEn": "Gugalanna Obelisk Rend",
         "descEn": "Sweeps all ranks: 4-6 DMG, +19 Stress, Mark, Torch -6."
@@ -62554,7 +62554,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "desc": "生命≤50%：单体穿甲；流血4/回合(3回合)；护甲-8%(2回合)。",
         "en_name": "Gugalanna Bull of Heaven's Sandstorm Entomb",
         "nameEn": "Gugalanna Bull of Heaven's Sandstorm Entomb",
         "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
@@ -62725,7 +62725,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的通天塔凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+19；眩晕(1回合)；火把-6。",
         "en_name": "Apsu Temple Bash",
         "nameEn": "Apsu Temple Bash",
         "descEn": "Targets all ranks: 4-6 DMG, +19 Stress, Stun, Torch -6."
@@ -62816,7 +62816,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "desc": "生命≤50%：全体攻击；火把-12；命中-8(2回合)。",
         "en_name": "Apsu Primordial-Abyss's Karmic Conflagration",
         "nameEn": "Apsu Primordial-Abyss's Karmic Conflagration",
         "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
@@ -62987,7 +62987,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的天命凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+19；眩晕(1回合)；火把-6。",
         "en_name": "Humbaba Pharaoh Slash",
         "nameEn": "Humbaba Pharaoh Slash",
         "descEn": "Targets all ranks: 4-6 DMG, +19 Stress, Stun, Torch -6."
@@ -63074,7 +63074,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "desc": "生命≤50%：全体枯萎3/回合(3回合)；闪避-9(2回合)。",
         "en_name": "Humbaba Guardian of Cedar's Sovereign Verdict",
         "nameEn": "Humbaba Guardian of Cedar's Sovereign Verdict",
         "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
@@ -63197,7 +63197,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+12%(2回合)。",
         "en_name": "Anubis-Guard Underworld Aegis",
         "nameEn": "Anubis-Guard Underworld Aegis",
         "descEn": "Supports an ally: PROT% +12."
@@ -63508,7 +63508,7 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "desc": "压力+11；眩晕(1回合)；速度-4(2回合)。",
         "en_name": "Tomb-Mummy Tartarus Sunder",
         "nameEn": "Tomb-Mummy Tartarus Sunder",
         "descEn": "Targets all ranks: 3-4 DMG, +11 Stress, Stun, SPD -4."
@@ -63659,7 +63659,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+12%(2回合)。",
         "en_name": "Scarab Chthonic Rite",
         "nameEn": "Scarab Chthonic Rite",
         "descEn": "Supports an ally: PROT% +12."
@@ -63772,7 +63772,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Apep Chthonic Dart",
         "nameEn": "Apep Chthonic Dart",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -63966,7 +63966,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+12%(2回合)。",
         "en_name": "Ushabti Gorgon Blessing",
         "nameEn": "Ushabti Gorgon Blessing",
         "descEn": "Supports an ally: PROT% +12."
@@ -64079,7 +64079,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+16；命中-8(2回合)。",
         "en_name": "Ba-Bird Gorgon Howl",
         "nameEn": "Ba-Bird Gorgon Howl",
         "descEn": "Targets all ranks: 2-4 DMG, +16 Stress, ACC -8."
@@ -64221,7 +64221,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Serpopard Bronze Gaze",
         "nameEn": "Serpopard Bronze Gaze",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -64699,7 +64699,7 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "desc": "压力+11；眩晕(1回合)；速度-4(2回合)。",
         "en_name": "Medjed Tartarus Sunder",
         "nameEn": "Medjed Tartarus Sunder",
         "descEn": "Targets all ranks: 3-4 DMG, +11 Stress, Stun, SPD -4."
@@ -65240,7 +65240,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+16；命中-8(2回合)。",
         "en_name": "Uraeus Gorgon Howl",
         "nameEn": "Uraeus Gorgon Howl",
         "descEn": "Targets all ranks: 2-4 DMG, +16 Stress, ACC -8."
@@ -65380,7 +65380,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+16；命中-8(2回合)。",
         "en_name": "Akh Bronze Omen",
         "nameEn": "Akh Bronze Omen",
         "descEn": "Targets all ranks: 2-4 DMG, +16 Stress, ACC -8."
@@ -66285,7 +66285,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+12%(2回合)。",
         "en_name": "Duat Gorgon Blessing",
         "nameEn": "Duat Gorgon Blessing",
         "descEn": "Supports an ally: PROT% +12."
@@ -67221,7 +67221,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+22；命中-8(2回合)。",
         "en_name": "High-Mummy Tartarus Wither",
         "nameEn": "High-Mummy Tartarus Wither",
         "descEn": "Targets all ranks: 3-5 DMG, +22 Stress, ACC -8."
@@ -68353,7 +68353,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎3/回合(3回合)。",
         "en_name": "Serket Underworld Spear",
         "nameEn": "Serket Underworld Spear",
         "descEn": "Targets all ranks: 6-9 DMG, Blight 3/T (3T)."
@@ -68852,7 +68852,7 @@
         ],
         "cooldown": 3,
         "weight": 30,
-        "desc": "为全体友军回复生命并大幅强化速度与暴击。",
+        "desc": "速度+3(3回合)；暴击+8%(3回合)；全队回血5-8。",
         "en_name": "Medjed Gorgon Surge",
         "nameEn": "Medjed Gorgon Surge",
         "descEn": "Targets all ranks: SPD +3, CRIT% +8, Heal 4 HP."
@@ -69794,7 +69794,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的冥秤凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+20；眩晕(1回合)；火把-12。",
         "en_name": "Apophis Stygian Maul",
         "nameEn": "Apophis Stygian Maul",
         "descEn": "Targets all ranks: 4-6 DMG, +20 Stress, Stun, Torch -12."
@@ -69883,7 +69883,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "desc": "生命≤50%：全体拉近1格；火把-8。",
         "en_name": "Apophis Serpent of Chaos's Soulfire Pyre",
         "nameEn": "Apophis Serpent of Chaos's Soulfire Pyre",
         "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
@@ -70054,7 +70054,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的法老凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+20；标记(3回合)；火把-12。",
         "en_name": "Set Tartarus Lunge",
         "nameEn": "Set Tartarus Lunge",
         "descEn": "Sweeps all ranks: 4-6 DMG, +20 Stress, Mark, Torch -12."
@@ -70135,7 +70135,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "desc": "生命≤50%：横扫1-2号位；护甲-10%(2回合)；击退1格。",
         "en_name": "Set Lord of Storms's Stygian Deluge",
         "nameEn": "Set Lord of Storms's Stygian Deluge",
         "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
@@ -70304,7 +70304,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的黄金凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+20；眩晕(1回合)；火把-12。",
         "en_name": "Anubis Chthonic Cleave",
         "nameEn": "Anubis Chthonic Cleave",
         "descEn": "Targets all ranks: 4-6 DMG, +20 Stress, Stun, Torch -12."
@@ -70388,7 +70388,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "desc": "生命≤50%：打击3-4号位；标记(2回合)；闪避-10(2回合)。",
         "en_name": "Anubis Judge of the Dead's Thanatos Reap",
         "nameEn": "Anubis Judge of the Dead's Thanatos Reap",
         "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
@@ -70556,7 +70556,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的圣甲凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+20；眩晕(1回合)；火把-12。",
         "en_name": "Osiris Ashen Thrust",
         "nameEn": "Osiris Ashen Thrust",
         "descEn": "Targets all ranks: 4-6 DMG, +20 Stress, Stun, Torch -12."
@@ -70643,7 +70643,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "desc": "生命≤50%：单体穿甲；流血4/回合(3回合)；护甲-8%(2回合)。",
         "en_name": "Osiris Undying-Pharaoh's Cerberus Maul",
         "nameEn": "Osiris Undying-Pharaoh's Cerberus Maul",
         "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
@@ -70812,7 +70812,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的法老凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+20；标记(3回合)；火把-12。",
         "en_name": "Corrupted Gorgon Strike",
         "nameEn": "Corrupted Gorgon Strike",
         "descEn": "Sweeps all ranks: 4-6 DMG, +20 Stress, Mark, Torch -12."
@@ -70894,7 +70894,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "desc": "生命≤50%：全体攻击；火把-12；命中-8(2回合)。",
         "en_name": "Corrupted Ra Eclipse-Sun's Gorgon Petrify",
         "nameEn": "Corrupted Ra Eclipse-Sun's Gorgon Petrify",
         "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
@@ -71065,7 +71065,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的冥秤凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+20；眩晕(1回合)；火把-12。",
         "en_name": "Sekhmet Bronze Rend",
         "nameEn": "Sekhmet Bronze Rend",
         "descEn": "Targets all ranks: 4-6 DMG, +20 Stress, Stun, Torch -12."
@@ -71158,7 +71158,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "desc": "生命≤50%：全体枯萎3/回合(3回合)；闪避-9(2回合)。",
         "en_name": "Sekhmet Goddess of Slaughter's Tartarus Fury",
         "nameEn": "Sekhmet Goddess of Slaughter's Tartarus Fury",
         "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
@@ -71330,7 +71330,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的圣甲凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+20；眩晕(1回合)；火把-12。",
         "en_name": "Sobek Elysian Bash",
         "nameEn": "Sobek Elysian Bash",
         "descEn": "Targets all ranks: 4-6 DMG, +20 Stress, Stun, Torch -12."
@@ -71413,7 +71413,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "desc": "生命≤50%：全体拉近1格；火把-8。",
         "en_name": "Sobek Devourer of the Nile's Soulfire Pyre",
         "nameEn": "Sobek Devourer of the Nile's Soulfire Pyre",
         "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
@@ -71581,7 +71581,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的日蚀凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+20；眩晕(1回合)；火把-12。",
         "en_name": "Corrupted Underworld Slash",
         "nameEn": "Corrupted Underworld Slash",
         "descEn": "Targets all ranks: 4-6 DMG, +20 Stress, Stun, Torch -12."
@@ -71671,7 +71671,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "desc": "生命≤50%：横扫1-2号位；护甲-10%(2回合)；击退1格。",
         "en_name": "Corrupted Horus War-Falcon's Stygian Deluge",
         "nameEn": "Corrupted Horus War-Falcon's Stygian Deluge",
         "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
@@ -71845,7 +71845,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的杜阿特凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+20；标记(3回合)；火把-12。",
         "en_name": "Ammit Stygian Maul",
         "nameEn": "Ammit Stygian Maul",
         "descEn": "Sweeps all ranks: 4-6 DMG, +20 Stress, Mark, Torch -12."
@@ -71926,7 +71926,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "desc": "生命≤50%：打击3-4号位；标记(2回合)；闪避-10(2回合)。",
         "en_name": "Ammit Queen of the Pit's Thanatos Reap",
         "nameEn": "Ammit Queen of the Pit's Thanatos Reap",
         "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
@@ -72095,7 +72095,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的杜阿特凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+20；标记(3回合)；火把-12。",
         "en_name": "Thoth Tartarus Lunge",
         "nameEn": "Thoth Tartarus Lunge",
         "descEn": "Sweeps all ranks: 4-6 DMG, +20 Stress, Mark, Torch -12."
@@ -72179,7 +72179,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "desc": "生命≤50%：单体穿甲；流血4/回合(3回合)；护甲-8%(2回合)。",
         "en_name": "Thoth Forbidden-Scribe's Cerberus Maul",
         "nameEn": "Thoth Forbidden-Scribe's Cerberus Maul",
         "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
@@ -72301,7 +72301,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+12%(2回合)。",
         "en_name": "Jaguar-Warrior Obsidian Rally",
         "nameEn": "Jaguar-Warrior Obsidian Rally",
         "descEn": "Supports an ally: PROT% +12."
@@ -72983,7 +72983,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Feathered-Serpent Umbral Gaze",
         "nameEn": "Feathered-Serpent Umbral Gaze",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -73701,7 +73701,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+17；命中-8(2回合)。",
         "en_name": "Cihuateteo Bloodsun Chant",
         "nameEn": "Cihuateteo Bloodsun Chant",
         "descEn": "Targets all ranks: 2-4 DMG, +17 Stress, ACC -8."
@@ -73882,7 +73882,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+12%(2回合)。",
         "en_name": "Alux Jaguar Blessing",
         "nameEn": "Alux Jaguar Blessing",
         "descEn": "Supports an ally: PROT% +12."
@@ -73996,7 +73996,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Xiuhcoatl Jaguar Shot",
         "nameEn": "Xiuhcoatl Jaguar Shot",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -74287,7 +74287,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+17；命中-8(2回合)。",
         "en_name": "Tlahuelpuchi Sacrificial Curse",
         "nameEn": "Tlahuelpuchi Sacrificial Curse",
         "descEn": "Targets all ranks: 2-4 DMG, +17 Stress, ACC -8."
@@ -74578,7 +74578,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+17；命中-8(2回合)。",
         "en_name": "Wayob Eclipse Wail",
         "nameEn": "Wayob Eclipse Wail",
         "descEn": "Targets all ranks: 2-4 DMG, +17 Stress, ACC -8."
@@ -75021,7 +75021,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+17；命中-8(2回合)。",
         "en_name": "Mictlan Quetzal Whisper",
         "nameEn": "Mictlan Quetzal Whisper",
         "descEn": "Targets all ranks: 2-4 DMG, +17 Stress, ACC -8."
@@ -76003,7 +76003,7 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "进入潜行状态并大幅提升下次攻击暴击率。",
+        "desc": "潜行(2回合)；暴击+12%(2回合)。",
         "en_name": "Jaguar Jaguar Surge",
         "nameEn": "Jaguar Jaguar Surge",
         "descEn": "Self-buffs: CRIT% +12."
@@ -76823,7 +76823,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎3/回合(3回合)。",
         "en_name": "Xiuhcoatl Sacrificial Bolt",
         "nameEn": "Xiuhcoatl Sacrificial Bolt",
         "descEn": "Targets all ranks: 6-9 DMG, Blight 3/T (3T)."
@@ -77145,7 +77145,7 @@
         ],
         "cooldown": 3,
         "weight": 30,
-        "desc": "为全体友军回复生命并大幅强化速度与暴击。",
+        "desc": "速度+3(3回合)；暴击+8%(3回合)；全队回血5-8。",
         "en_name": "Obsidian Bloodsun Ward",
         "nameEn": "Obsidian Bloodsun Ward",
         "descEn": "Targets all ranks: SPD +3, CRIT% +8, Heal 4 HP."
@@ -78521,7 +78521,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+23；命中-8(2回合)。",
         "en_name": "Mictlan Jade Miasma",
         "nameEn": "Mictlan Jade Miasma",
         "descEn": "Targets all ranks: 3-5 DMG, +23 Stress, ACC -8."
@@ -78791,7 +78791,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的挖心凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；眩晕(1回合)；火把-12。",
         "en_name": "Quetzalcoatl Bloodsun Cleave",
         "nameEn": "Quetzalcoatl Bloodsun Cleave",
         "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
@@ -78876,7 +78876,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "desc": "生命≤50%：全体攻击；火把-12；命中-8(2回合)。",
         "en_name": "Quetzalcoatl Fallen-Serpent's Blood-Sun Flare",
         "nameEn": "Quetzalcoatl Fallen-Serpent's Blood-Sun Flare",
         "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
@@ -79046,7 +79046,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的羽蛇凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；标记(3回合)；火把-12。",
         "en_name": "Tezcatlipoca Quetzal Thrust",
         "nameEn": "Tezcatlipoca Quetzal Thrust",
         "descEn": "Sweeps all ranks: 4-6 DMG, +22 Stress, Mark, Torch -12."
@@ -79130,7 +79130,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "desc": "生命≤50%：全体枯萎3/回合(3回合)；闪避-9(2回合)。",
         "en_name": "Tezcatlipoca Smoking-Mirror's Camazotz Swarm",
         "nameEn": "Tezcatlipoca Smoking-Mirror's Camazotz Swarm",
         "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
@@ -79299,7 +79299,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的日蚀凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；标记(3回合)；火把-12。",
         "en_name": "Mictlantecuhtli Jaguar Strike",
         "nameEn": "Mictlantecuhtli Jaguar Strike",
         "descEn": "Sweeps all ranks: 4-6 DMG, +22 Stress, Mark, Torch -12."
@@ -79379,7 +79379,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "desc": "生命≤50%：全体拉近1格；火把-8。",
         "en_name": "Mictlantecuhtli Lord of Mictlan's Smoking Mirror Hex",
         "nameEn": "Mictlantecuhtli Lord of Mictlan's Smoking Mirror Hex",
         "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
@@ -79548,7 +79548,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的星历凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；标记(3回合)；火把-12。",
         "en_name": "Huitzilopochtli Umbral Rend",
         "nameEn": "Huitzilopochtli Umbral Rend",
         "descEn": "Sweeps all ranks: 4-6 DMG, +22 Stress, Mark, Torch -12."
@@ -79629,7 +79629,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "desc": "生命≤50%：横扫1-2号位；护甲-10%(2回合)；击退1格。",
         "en_name": "Huitzilopochtli Blood-Sun's Eclipse Sacrifice",
         "nameEn": "Huitzilopochtli Blood-Sun's Eclipse Sacrifice",
         "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
@@ -79804,7 +79804,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的黑曜凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；标记(3回合)；火把-12。",
         "en_name": "Coatlicue Sacrificial Bash",
         "nameEn": "Coatlicue Sacrificial Bash",
         "descEn": "Sweeps all ranks: 4-6 DMG, +22 Stress, Mark, Torch -12."
@@ -79885,7 +79885,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "desc": "生命≤50%：打击3-4号位；标记(2回合)；闪避-10(2回合)。",
         "en_name": "Coatlicue Serpent-Skirt's Obsidian Cleave",
         "nameEn": "Coatlicue Serpent-Skirt's Obsidian Cleave",
         "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
@@ -80054,7 +80054,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的血祭凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；眩晕(1回合)；火把-12。",
         "en_name": "Camazotz Jade Slash",
         "nameEn": "Camazotz Jade Slash",
         "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
@@ -80141,7 +80141,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "desc": "生命≤50%：单体穿甲；流血4/回合(3回合)；护甲-8%(2回合)。",
         "en_name": "Camazotz Lord of Xibalba's Quetzal Tempest",
         "nameEn": "Camazotz Lord of Xibalba's Quetzal Tempest",
         "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
@@ -80314,7 +80314,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的挖心凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；眩晕(1回合)；火把-12。",
         "en_name": "Kukulkan Eclipse Maul",
         "nameEn": "Kukulkan Eclipse Maul",
         "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
@@ -80399,7 +80399,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "desc": "生命≤50%：全体攻击；火把-12；命中-8(2回合)。",
         "en_name": "Kukulkan Abyssal-Serpent's Blood-Sun Flare",
         "nameEn": "Kukulkan Abyssal-Serpent's Blood-Sun Flare",
         "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
@@ -80567,7 +80567,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的挖心凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；眩晕(1回合)；火把-12。",
         "en_name": "Ah Obsidian Lunge",
         "nameEn": "Ah Obsidian Lunge",
         "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
@@ -80654,7 +80654,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "desc": "生命≤50%：全体枯萎3/回合(3回合)；闪避-9(2回合)。",
         "en_name": "Ah Puch Decay-King's Camazotz Swarm",
         "nameEn": "Ah Puch Decay-King's Camazotz Swarm",
         "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
@@ -80824,7 +80824,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的圣井凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；眩晕(1回合)；火把-12。",
         "en_name": "Tlaloc Bloodsun Cleave",
         "nameEn": "Tlaloc Bloodsun Cleave",
         "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
@@ -80913,7 +80913,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "desc": "生命≤50%：全体拉近1格；火把-8。",
         "en_name": "Tlaloc Storm-Tyrant's Smoking Mirror Hex",
         "nameEn": "Tlaloc Storm-Tyrant's Smoking Mirror Hex",
         "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
@@ -81083,7 +81083,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的血祭凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+22；眩晕(1回合)；火把-12。",
         "en_name": "Xipe Quetzal Thrust",
         "nameEn": "Xipe Quetzal Thrust",
         "descEn": "Targets all ranks: 4-6 DMG, +22 Stress, Stun, Torch -12."
@@ -81167,7 +81167,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "desc": "生命≤50%：横扫1-2号位；护甲-10%(2回合)；击退1格。",
         "en_name": "Xipe Totec Flayed-Lord's Eclipse Sacrifice",
         "nameEn": "Xipe Totec Flayed-Lord's Eclipse Sacrifice",
         "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
@@ -81524,7 +81524,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Vodyanoy Frostbite Shot",
         "nameEn": "Vodyanoy Frostbite Shot",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -81955,7 +81955,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+17；命中-8(2回合)。",
         "en_name": "Likho Wintry Dread",
         "nameEn": "Likho Wintry Dread",
         "descEn": "Targets all ranks: 2-4 DMG, +17 Stress, ACC -8."
@@ -82544,7 +82544,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+17；命中-8(2回合)。",
         "en_name": "Poludnitsa Rime Whisper",
         "nameEn": "Poludnitsa Rime Whisper",
         "descEn": "Targets all ranks: 2-4 DMG, +17 Stress, ACC -8."
@@ -82839,7 +82839,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Zmey Blizzard Gaze",
         "nameEn": "Zmey Blizzard Gaze",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -83144,7 +83144,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+17；命中-8(2回合)。",
         "en_name": "Sirin Wintry Dread",
         "nameEn": "Sirin Wintry Dread",
         "descEn": "Targets all ranks: 2-4 DMG, +17 Stress, ACC -8."
@@ -83287,7 +83287,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎2/回合(3回合)。",
         "en_name": "Bukavac Glacial Volley",
         "nameEn": "Bukavac Glacial Volley",
         "descEn": "Targets all ranks: 4-6 DMG, Blight 2/T (3T)."
@@ -83441,7 +83441,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+17；命中-8(2回合)。",
         "en_name": "Drekavac Permafrost Hex",
         "nameEn": "Drekavac Permafrost Hex",
         "descEn": "Targets all ranks: 2-4 DMG, +17 Stress, ACC -8."
@@ -83857,7 +83857,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+17；命中-8(2回合)。",
         "en_name": "Baba-Yaga Frostbite Howl",
         "nameEn": "Baba-Yaga Frostbite Howl",
         "descEn": "Targets all ranks: 2-4 DMG, +17 Stress, ACC -8."
@@ -84415,7 +84415,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+17；命中-8(2回合)。",
         "en_name": "Nocnitsa Glacial Wail",
         "nameEn": "Nocnitsa Glacial Wail",
         "descEn": "Targets all ranks: 2-4 DMG, +17 Stress, ACC -8."
@@ -84601,7 +84601,7 @@
         ],
         "cooldown": 1,
         "weight": 34,
-        "desc": "以古老咒印眩晕目标并大幅减速。",
+        "desc": "压力+12；眩晕(1回合)；速度-4(2回合)。",
         "en_name": "Morana Boreal Howl",
         "nameEn": "Morana Boreal Howl",
         "descEn": "Targets all ranks: 3-4 DMG, +12 Stress, Stun, SPD -4."
@@ -84888,7 +84888,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+18%(2回合)。",
         "en_name": "Leshy Frostbite Blessing",
         "nameEn": "Leshy Frostbite Blessing",
         "descEn": "Supports an ally: PROT% +18."
@@ -85038,7 +85038,7 @@
         ],
         "cooldown": 0,
         "weight": 44,
-        "desc": "喷吐强酸毒液，施加高额枯萎持续伤害。",
+        "desc": "枯萎3/回合(3回合)。",
         "en_name": "Vodyanoy Frostbite Shot",
         "nameEn": "Vodyanoy Frostbite Shot",
         "descEn": "Targets all ranks: 6-9 DMG, Blight 3/T (3T)."
@@ -85236,7 +85236,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+23；命中-8(2回合)。",
         "en_name": "Rusalka Blizzard Corrupt",
         "nameEn": "Rusalka Blizzard Corrupt",
         "descEn": "Targets all ranks: 3-5 DMG, +23 Stress, ACC -8."
@@ -85708,7 +85708,7 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "进入潜行状态并大幅提升下次攻击暴击率。",
+        "desc": "潜行(2回合)；暴击+12%(2回合)。",
         "en_name": "Volkolak Boreal Ward",
         "nameEn": "Volkolak Boreal Ward",
         "descEn": "Self-buffs: CRIT% +12."
@@ -86094,7 +86094,7 @@
         ],
         "cooldown": 3,
         "weight": 26,
-        "desc": "进入潜行状态并大幅提升下次攻击暴击率。",
+        "desc": "潜行(2回合)；暴击+12%(2回合)。",
         "en_name": "Poludnitsa Frostbite Surge",
         "nameEn": "Poludnitsa Frostbite Surge",
         "descEn": "Self-buffs: CRIT% +12."
@@ -86401,7 +86401,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+18%(2回合)。",
         "en_name": "Bukavac Frostbite Blessing",
         "nameEn": "Bukavac Frostbite Blessing",
         "descEn": "Supports an ally: PROT% +18."
@@ -86551,7 +86551,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+23；命中-8(2回合)。",
         "en_name": "Likho Frostbite Snare",
         "nameEn": "Likho Frostbite Snare",
         "descEn": "Targets all ranks: 3-5 DMG, +23 Stress, ACC -8."
@@ -86946,7 +86946,7 @@
         ],
         "cooldown": 2,
         "weight": 28,
-        "desc": "守护一名友军并大幅提升自身护甲减伤。",
+        "desc": "守护1名友军(2回合)；护甲+18%(2回合)。",
         "en_name": "Psoglav Wintry Aegis",
         "nameEn": "Psoglav Wintry Aegis",
         "descEn": "Supports an ally: PROT% +18."
@@ -87097,7 +87097,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+23；命中-8(2回合)。",
         "en_name": "Sirin Wintry Miasma",
         "nameEn": "Sirin Wintry Miasma",
         "descEn": "Targets all ranks: 3-5 DMG, +23 Stress, ACC -8."
@@ -87473,7 +87473,7 @@
         ],
         "cooldown": 0,
         "weight": 48,
-        "desc": "精准摧残单一英雄理智，造成高额压力伤害。",
+        "desc": "压力+23；命中-8(2回合)。",
         "en_name": "Morana Permafrost Wither",
         "nameEn": "Morana Permafrost Wither",
         "descEn": "Targets all ranks: 3-5 DMG, +23 Stress, ACC -8."
@@ -87739,7 +87739,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的严冬凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+21；眩晕(1回合)；火把-6。",
         "en_name": "Chernobog Frostbite Strike",
         "nameEn": "Chernobog Frostbite Strike",
         "descEn": "Targets all ranks: 4-6 DMG, +21 Stress, Stun, Torch -6."
@@ -87823,7 +87823,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "desc": "生命≤50%：打击3-4号位；标记(2回合)；闪避-10(2回合)。",
         "en_name": "Chernobog Black-God's Frostwolf Rend",
         "nameEn": "Chernobog Black-God's Frostwolf Rend",
         "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
@@ -87991,7 +87991,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的溺魂凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+21；标记(3回合)；火把-6。",
         "en_name": "Koschei Blizzard Rend",
         "nameEn": "Koschei Blizzard Rend",
         "descEn": "Sweeps all ranks: 4-6 DMG, +21 Stress, Mark, Torch -6."
@@ -88075,7 +88075,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "desc": "生命≤50%：单体穿甲；流血4/回合(3回合)；护甲-8%(2回合)。",
         "en_name": "Koschei the Deathless's Glacier Shatter",
         "nameEn": "Koschei the Deathless's Glacier Shatter",
         "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
@@ -88242,7 +88242,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的铁臼凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+21；眩晕(1回合)；火把-6。",
         "en_name": "Baba Tundra Bash",
         "nameEn": "Baba Tundra Bash",
         "descEn": "Targets all ranks: 4-6 DMG, +21 Stress, Stun, Torch -6."
@@ -88333,7 +88333,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "desc": "生命≤50%：全体攻击；火把-12；命中-8(2回合)。",
         "en_name": "Baba Yaga Iron-Crone's Helheim Requiem",
         "nameEn": "Baba Yaga Iron-Crone's Helheim Requiem",
         "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
@@ -88502,7 +88502,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的古沼凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+21；标记(3回合)；火把-6。",
         "en_name": "Corrupted Wintry Slash",
         "nameEn": "Corrupted Wintry Slash",
         "descEn": "Sweeps all ranks: 4-6 DMG, +21 Stress, Mark, Torch -6."
@@ -88586,7 +88586,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "desc": "生命≤50%：全体枯萎3/回合(3回合)；闪避-9(2回合)。",
         "en_name": "Corrupted Perun Thunder-God's Blizzard Devour",
         "nameEn": "Corrupted Perun Thunder-God's Blizzard Devour",
         "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."
@@ -88761,7 +88761,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的古沼凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+21；标记(3回合)；火把-6。",
         "en_name": "Veles Glacial Maul",
         "nameEn": "Veles Glacial Maul",
         "descEn": "Sweeps all ranks: 4-6 DMG, +21 Stress, Mark, Torch -6."
@@ -88841,7 +88841,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血错位：扭曲战阵打乱全队站位并引发持续恐慌。",
+        "desc": "生命≤50%：全体拉近1格；火把-8。",
         "en_name": "Veles Horned-Underworld's Aurora Judgment",
         "nameEn": "Veles Horned-Underworld's Aurora Judgment",
         "descEn": "Phase 2 Disruption: Scrambles party formation and inflicts rising panic."
@@ -89012,7 +89012,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的严冬凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+21；眩晕(1回合)；火把-6。",
         "en_name": "Zmey Permafrost Lunge",
         "nameEn": "Zmey Permafrost Lunge",
         "descEn": "Targets all ranks: 4-6 DMG, +21 Stress, Stun, Torch -6."
@@ -89096,7 +89096,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：横扫前排 1-2 号位造成重创并削甲击退。",
+        "desc": "生命≤50%：横扫1-2号位；护甲-10%(2回合)；击退1格。",
         "en_name": "Zmey Gorynych Mountain-Dragon's Permafrost Wrath",
         "nameEn": "Zmey Gorynych Mountain-Dragon's Permafrost Wrath",
         "descEn": "Phase 2 Fury: Cleaves Ranks 1-2 for heavy DMG, Sunder, and knockback."
@@ -89264,7 +89264,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的狼嚎凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+21；眩晕(1回合)；火把-6。",
         "en_name": "Viy Boreal Cleave",
         "nameEn": "Viy Boreal Cleave",
         "descEn": "Targets all ranks: 4-6 DMG, +21 Stress, Stun, Torch -6."
@@ -89348,7 +89348,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血狂暴：直击后排 3-4 号位并施加标记与高额压力。",
+        "desc": "生命≤50%：打击3-4号位；标记(2回合)；闪避-10(2回合)。",
         "en_name": "Viy King of Gnomes's Frostwolf Rend",
         "nameEn": "Viy King of Gnomes's Frostwolf Rend",
         "descEn": "Phase 2 Snipe: Strikes Ranks 3-4 with Mark and heavy Stress."
@@ -89518,7 +89518,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的狼嚎凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+21；眩晕(1回合)；火把-6。",
         "en_name": "Morana Rime Thrust",
         "nameEn": "Morana Rime Thrust",
         "descEn": "Targets all ranks: 4-6 DMG, +21 Stress, Stun, Torch -6."
@@ -89605,7 +89605,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血处决：锁定单体发动高暴击穿甲重击并引发深度流血。",
+        "desc": "生命≤50%：单体穿甲；流血4/回合(3回合)；护甲-8%(2回合)。",
         "en_name": "Morana Goddess of Winter-Death's Glacier Shatter",
         "nameEn": "Morana Goddess of Winter-Death's Glacier Shatter",
         "descEn": "Phase 2 Execution: High-CRIT single-target strike inflicting deep Bleed."
@@ -89773,7 +89773,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的狼嚎凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+21；眩晕(1回合)；火把-6。",
         "en_name": "Triglav Frostbite Strike",
         "nameEn": "Triglav Frostbite Strike",
         "descEn": "Targets all ranks: 4-6 DMG, +21 Stress, Stun, Torch -6."
@@ -89858,7 +89858,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血灾变：吞噬火炬并席卷全队，造成范围伤害与压力震荡。",
+        "desc": "生命≤50%：全体攻击；火把-12；命中-8(2回合)。",
         "en_name": "Triglav Three-Headed God's Helheim Requiem",
         "nameEn": "Triglav Three-Headed God's Helheim Requiem",
         "descEn": "Phase 2 Cataclysm: Drains Torch and sweeps the entire party with Stress."
@@ -90033,7 +90033,7 @@
         ],
         "cooldown": 2,
         "weight": 22,
-        "desc": "直击心智的黑森凝视，造成高额压力伤害并削弱火把光照。",
+        "desc": "压力+21；标记(3回合)；火把-6。",
         "en_name": "Svarog Blizzard Rend",
         "nameEn": "Svarog Blizzard Rend",
         "descEn": "Sweeps all ranks: 4-6 DMG, +21 Stress, Mark, Torch -6."
@@ -90117,7 +90117,7 @@
         "cooldown": 3,
         "weight": 45,
         "phaseReq": 2,
-        "desc": "半血瘴气：释放全队持续剧毒/灼烧并削弱闪避与命中。",
+        "desc": "生命≤50%：全体枯萎3/回合(3回合)；闪避-9(2回合)。",
         "en_name": "Svarog Forge-Titan's Blizzard Devour",
         "nameEn": "Svarog Forge-Titan's Blizzard Devour",
         "descEn": "Phase 2 Miasma: Inflicts party-wide DoT while crippling DODGE and ACC."

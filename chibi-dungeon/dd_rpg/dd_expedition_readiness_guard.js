@@ -13,7 +13,7 @@
       try {
         var v = Number(getMaxHpFn(hero));
         if (v > 0 && isFinite(v)) return v;
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     return Math.max(1, Number(hero.maxHp || (hero.stats && (hero.stats.maxHp || hero.stats.hp)) || 40));
   }
@@ -160,6 +160,7 @@
     var btnSan = document.getElementById('btnQuickGoSanitarium');
     if (btnSan) {
       btnSan.onclick = function () {
+        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.7 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         if (typeof o.onSwitchTab === 'function') o.onSwitchTab('secSanitarium');
         else {
           var t = document.getElementById('tabSanitarium');
@@ -170,6 +171,7 @@
     var btnTav = document.getElementById('btnQuickGoTavern');
     if (btnTav) {
       btnTav.onclick = function () {
+        try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.7 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         if (typeof o.onSwitchTab === 'function') o.onSwitchTab('secTavern');
         else {
           var t = document.getElementById('tabTavern');

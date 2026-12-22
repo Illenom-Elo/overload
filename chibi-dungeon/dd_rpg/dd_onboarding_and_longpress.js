@@ -31,7 +31,7 @@
       if (document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
       var btn = document.getElementById('btnLangHamlet');
       if (btn && /(中文|中\s*$)/.test((btn.textContent || '').trim())) return true;
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -308,7 +308,7 @@
   function isFreshOnboarding() {
     try {
       if (localStorage.getItem(EXPAND_KEY) === '1') return false;
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     try {
       var api = window.__DD_M5_R37_API__;
       var g = api && typeof api.getGameState === 'function' ? api.getGameState() : null;
@@ -318,7 +318,7 @@
         if (g.clearedRegions && Object.keys(g.clearedRegions).length > 0) return false;
         if (g.stats && ((g.stats.battlesWon || 0) > 0 || (g.stats.runsCompleted || 0) > 0)) return false;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return true;
   }
 
@@ -326,15 +326,14 @@
     var sec = document.getElementById('secStagecoach');
     if (!sec) return;
     var card = document.getElementById('ddQuickStartCard');
+    var en = isEn();
     if (!card) {
       card = document.createElement('div');
       card.id = 'ddQuickStartCard';
       card.setAttribute('role', 'region');
-      card.setAttribute('aria-label', '新手快速出征');
       sec.insertBefore(card, sec.firstChild);
     }
-
-    var en = isEn();
+    card.setAttribute('aria-label', en ? 'Quick start first battle' : '新手快速出征');
     var heroes = [];
     try {
       var api = window.__DD_M5_R37_API__;
@@ -344,7 +343,7 @@
           return g.roster.find(function (h) { return h.uid === uid; });
         }).filter(Boolean);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
 
     var squadHtml = heroes.slice(0, 4).map(function (h) {
       var def = (window.DD_HERO_BY_ID && window.DD_HERO_BY_ID[h.id]) || (window.DDHeroesDB && window.DDHeroesDB.DD_HERO_BY_ID && window.DDHeroesDB.DD_HERO_BY_ID[h.id]) || {};
@@ -405,7 +404,7 @@
 
   function expandHamlet(persistFlag) {
     if (persistFlag !== false) {
-      try { localStorage.setItem(EXPAND_KEY, '1'); } catch (_) {}
+      try { localStorage.setItem(EXPAND_KEY, '1'); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     document.body.classList.remove('dd-m5r37-onboarding');
     return true;
@@ -414,7 +413,7 @@
   function triggerQuickFirstBattle() {
     var api = window.__DD_M5_R37_API__;
     if (api && typeof api.launchQuickFirstBattle === 'function') {
-      try { localStorage.setItem(EXPAND_KEY, '1'); } catch (_) {}
+      try { localStorage.setItem(EXPAND_KEY, '1'); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       document.body.classList.remove('dd-m5r37-onboarding');
       return api.launchQuickFirstBattle();
     }
@@ -627,7 +626,7 @@
       if (unit.tempShield > 0) chips.push((en ? 'Shield ' : '护盾 ') + Math.round(unit.tempShield));
       if (!isEnemy && unit.stress != null) chips.push((en ? 'Stress ' : '压力 ') + Math.round(unit.stress) + '/200');
       if (unit.spd != null) chips.push('SPD ' + unit.spd);
-      if (unit.prot) chips.push((en ? 'PROT ' : '护甲 ') + Math.round(unit.prot * 100) + '%');
+      if (unit.prot) chips.push((en ? 'PROT ' : '护甲 ') + Math.round(unit.prot > 1 ? unit.prot : unit.prot * 100) + '%');
       if (unit.isBoss) chips.push(en ? '👑 BOSS' : '👑 关底 Boss');
 
       var stList = [];
@@ -652,13 +651,13 @@
           try {
             var bInfo = window.DD_BOSS_AI_MECHS.describeBossForUi(unit);
             if (bInfo && (bInfo.telegraphZh || bInfo.summaryZh)) extraLines.push(bInfo.telegraphZh || bInfo.summaryZh);
-          } catch (_) {}
+          } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
         if (window.DD_M5_R13_APEX_BOSS && typeof window.DD_M5_R13_APEX_BOSS.getApexSummaryZh === 'function') {
           try {
             var apex = window.DD_M5_R13_APEX_BOSS.getApexSummaryZh(unit.id);
             if (apex) extraLines.push('👑 ' + apex);
-          } catch (_) {}
+          } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
       }
     } else {
@@ -698,7 +697,7 @@
     var extra = '';
     var setId = el.getAttribute('data-set-id') || '';
     if (setId && window.DD_SET_MECHS && typeof window.DD_SET_MECHS.describeSetZh === 'function') {
-      try { extra = window.DD_SET_MECHS.describeSetZh(setId) || ''; } catch (_) {}
+      try { extra = window.DD_SET_MECHS.describeSetZh(setId) || ''; } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
 
     return {
@@ -750,7 +749,7 @@
         if (payload && openLongPressDrawer(payload)) {
           _lpFired = true;
           _suppressClickUntil = Date.now() + 500;
-          try { if (navigator.vibrate) navigator.vibrate(14); } catch (_) {}
+          try { if (navigator.vibrate) navigator.vibrate(14); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
       }, LONG_PRESS_MS);
     }, true);
@@ -792,6 +791,12 @@
     applyOnboardingState();
     wireAutoExpandTriggers();
     bindLongPressHandlers();
+    if (typeof window !== 'undefined' && window.addEventListener && !window.__ddOnboardingLangBound) {
+      window.__ddOnboardingLangBound = true;
+      window.addEventListener('dd:lang-changed', function () {
+        if (document.getElementById('ddQuickStartCard')) renderQuickStartCard();
+      });
+    }
   }
 
   window.DDOnboardingAndLongPress = {

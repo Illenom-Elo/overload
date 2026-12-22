@@ -68,9 +68,9 @@
         ['站位点（Rank 1–4 & 技能圆点）', '英雄从右到左为前排 1 号位至后排 4 号位；敌人从左到右为 1–4 号位。技能图标下方「金色圆点 → 红色/绿色圆点」分别代表该技能可释放站位与可命中的目标站位。'],
         ['火把光照（Torchlight 0–100）', '每走一格走廊基础消耗约 4 点光照（随区域与迷雾浮动，进入新房间消耗 4 点）。光照高时我方更安全、侦查率高；光照低（昏暗/幽影/永夜）时敌方更凶猛，但掉落与暴击更高（GLM 狐狸享有低亮额外加成）。点击顶部火把或按 T 可 +25 光照。'],
         ['压力 / 决心 / 死门（Stress & Death\'s Door）', '英雄压力满 100 时触发决心检定（美德增益或折磨减益），达 200 触发心脏病。生命归 0 时不会立刻阵亡，而是进入「死门」状态，再次受击才会进行致死检定。'],
-        ['48 种元素反应（Elemental Reactions）', '完整继承《无限超载》8 元素体系（灼烧/冻结/感电/剧毒/流血/破甲/衰变/虚空）。敌方同时附着 2 种或 3 种元素时立即引爆双元素/三元素共鸣反应，造成巨额伤害或强力控制。'],
+        ['48 种元素反应（Elemental Reactions）', '完整继承《无限超载》8 元素体系（灼烧/冻结/感电/剧毒/流血/破甲/衰变/虚空）。敌方同时附着 2 种或 3 种元素时立即引爆双元素/三元素共鸣反应，触发元素伤害与控制效果。'],
         ['10 格装备、2/4/6 区域套装与职业圣物', '每位英雄可佩戴主副手/防具/饰品共 10 格装备（帽子与武器专注命中/伤害，不提供暴击率；暴击由护腕、饰品、套装与职业圣物提供）。怪物掉落装备作为淬炼强化素材；城镇铁匠铺可定向锻造区域 2/4/6 套装与职业先祖圣物，并支持锁词条洗练。'],
-        ['走廊走格子（奇物 / 陷阱 / 瓦砾 / 扎营）', '通过键盘 A/D、底部步进条或地牢地图在房间与动态长度走廊（2–6 格）间移动。遇到奇物可用圣水/药草安全净化，遇到瓦砾可用铁铲无伤清除，篝火房间可大幅回血减压。'],
+        ['走廊走格子（奇物 / 陷阱 / 瓦砾 / 扎营）', '通过键盘 A/D、底部步进条或地牢地图在房间与动态长度走廊（2–6 格）间移动。遇到奇物可用圣水/药草安全净化，遇到瓦砾可用铁铲无伤清除，篝火房间可扎营回血并减压。'],
         ['驿站马车（Stagecoach）', '参考暗黑地牢每周机制：马车每周随机带来 5 位冒险者，招募后编入 4 人小队即可出征；通关或点击「刷新马车」将推进一周并迎来新一批来客。'],
       ],
     },
@@ -340,12 +340,12 @@
         map[saveId] = seq;
         localStorage.setItem(HWM_KEY, JSON.stringify(map));
       }
-    } catch (e) {}
+    } catch (e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(e); }
   }
   function loadSave() {
     try {
       localStorage.setItem('__dd_ls_probe__', '1'); localStorage.removeItem('__dd_ls_probe__'); } catch (_) {
-      try { setTimeout(() => { if (typeof showBanner === 'function') showBanner(isEn() ? '⚠️ Browser storage is disabled (Private Mode/WebView). Progress will not persist after refresh.' : '⚠️ 检测到当前浏览器处于无痕模式或禁用了本地存储，刷新后进度无法保留，请切换普通窗口或导出存档备份！', true); }, 400); } catch (_) {}
+      try { setTimeout(() => { if (typeof showBanner === 'function') showBanner(isEn() ? '⚠️ Browser storage is disabled (Private Mode/WebView). Progress will not persist after refresh.' : '⚠️ 检测到当前浏览器处于无痕模式或禁用了本地存储，刷新后进度无法保留，请切换普通窗口或导出存档备份！', true); }, 400); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     try {
       const raw = localStorage.getItem(SAVE_KEY);
@@ -374,7 +374,7 @@
             parsed.saveSeq = Math.max(Number(parsed.saveSeq || 0), Number(readHwmMap()[parsed.saveId] || 0)) + 1;
             parsed._integrity = { v: 4, id: parsed.saveId, seq: parsed.saveSeq, sig: '' };
             parsed._integrity.sig = computeSaveSig(parsed);
-            try { localStorage.setItem(SAVE_KEY, JSON.stringify(parsed)); writeHwmSeq(parsed.saveId, parsed.saveSeq); } catch (_) {}
+            try { localStorage.setItem(SAVE_KEY, JSON.stringify(parsed)); writeHwmSeq(parsed.saveId, parsed.saveSeq); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           }
           if (Array.isArray(parsed.graveyard) && parsed.graveyard.length > 30) parsed.graveyard = parsed.graveyard.slice(0, 30);
           if (parsed.exp && !parsed.exp.map) parsed.exp = null;
@@ -730,12 +730,12 @@
       _saveDirty = false;
     } catch (e) {
       if (e && (e.name === 'QuotaExceededError' || e.code === 22)) {
-        try { showBanner(isEn() ? '⚠️ Browser storage is full. Salvage low-tier gear or export a save backup!' : '⚠️ 浏览器本地存储空间已满，请先清理低阶装备或导出存档备份！', true); } catch (_) {}
+        try { showBanner(isEn() ? '⚠️ Browser storage is full. Salvage low-tier gear or export a save backup!' : '⚠️ 浏览器本地存储空间已满，请先清理低阶装备或导出存档备份！', true); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       }
     }
   }
   function flushRealtimeSave() {
-    if ((combat && combat.status === 'ongoing') || _saveDirty || _persistTimer) { try { persist(false); } catch (e) {} }
+    if ((combat && combat.status === 'ongoing') || _saveDirty || _persistTimer) { try { persist(false); } catch (e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(e); } }
   }
   window.addEventListener('beforeunload', flushRealtimeSave);
   window.addEventListener('pagehide', flushRealtimeSave);
@@ -750,6 +750,10 @@
   // ===== APPLY STATIC UI TRANSLATIONS =====
   function applyLanguageUI() {
     const t = T();
+    try {
+      window.__DD_LANG__ = isEn() ? 'en' : 'zh';
+      document.documentElement.lang = isEn() ? 'en' : 'zh-CN';
+    } catch (_) {}
     document.getElementById('txtAppTitle').textContent = t.appTitle;
     document.getElementById('tabStagecoach').textContent = isEn() ? '🏕️ Camp' : '🏕️ 营地';
     document.getElementById('tabBlacksmith').textContent = isEn() ? '⚒️ Forge' : '⚒️ 锻造';
@@ -785,6 +789,8 @@
     document.getElementById('btnAutoToggle').textContent = autoMode ? t.autoOn : t.autoOff;
     const _fullMapBtn = document.getElementById('btnOpenFullMap');
     if (_fullMapBtn) _fullMapBtn.textContent = isEn() ? '🔍 Full Map' : '🔍 大图';
+    const _drawerLogBtn = document.getElementById('btnStageDrawerLog');
+    if (_drawerLogBtn) _drawerLogBtn.textContent = isEn() ? '📜 Log' : '📜 战报';
     const _facSum = document.querySelector('#ddMobFacFold > summary');
     if (_facSum) _facSum.textContent = isEn() ? '🏰 Town Upgrades & Filters (Tap to expand)' : '🏰 城镇设施升级与招募筛选（点击展开）';
     const _rtSum = document.querySelector('#ddMobRosterToolsFold > summary');
@@ -794,7 +800,7 @@
     window.DD_LANG = _curLang;
     window.__DD_LANG = _curLang;
     window.__DD_LANG__ = _curLang;
-    try { localStorage.setItem('dd_lang', _curLang); localStorage.setItem('overload_dd_lang_v1', _curLang); } catch (_) {}
+    try { localStorage.setItem('dd_lang', _curLang); localStorage.setItem('overload_dd_lang_v1', _curLang); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     if (window.DDEmbarkReadinessBanner && typeof window.DDEmbarkReadinessBanner.renderReadiness === 'function') window.DDEmbarkReadinessBanner.renderReadiness();
 
     // Filters & Difficulty dropdowns
@@ -839,9 +845,9 @@
     _setTxt('btnCloseFullMap', '关闭地图', 'Close Map');
     const mlSel = document.getElementById('mapLengthSelect');
     if (mlSel && mlSel.options.length >= 3) {
-      mlSel.options[0].textContent = isEn() ? '1F Short (~15m)' : '1层 短途试炼 (约15分钟)';
-      mlSel.options[1].textContent = isEn() ? '2F Standard (~35m)' : '2层 标准远征 (约35分钟)';
-      mlSel.options[2].textContent = isEn() ? '3F Deep Abyss (~60m+)' : '3层 深度绝境 (约60分钟+)';
+      mlSel.options[0].textContent = isEn() ? '1F Quick Skirmish' : '1层 轻装试炼';
+      mlSel.options[1].textContent = isEn() ? '2F Standard Run' : '2层 标准远征';
+      mlSel.options[2].textContent = isEn() ? '3F Deep Abyss' : '3层 深度绝境';
     }
     _setTxt('btnSettingsHamlet', '⚙️ 设置', '⚙️ Settings');
     _setTxt('btnExportSave', '💾 导出', '💾 Export');
@@ -913,6 +919,10 @@
     _setTxt('pdForgeMilestoneHint', '💡 部位专属副属性分工（爆伤/破甲/元素反应/抗压），前往工坊按部位一键锻造与强化', '💡 Slot-specific affixes (Crit DMG / Armor Pen / Reaction / Stress Res) — open Workbench to forge & enhance');
     _setTxt('eqActiveSetsTitle', '✨ 已激活套装效果（职业专属 2 件套 · 区域 2 / 4 / 6 件套）', '✨ Active Set Bonuses (Class 2pc · Regional 2 / 4 / 6pc)');
     _setTxt('fullMapTitle', '🗺️ 全层深渊大地图（点击相邻绿色房间直接走格子前往）', '🗺️ Full Floor Abyssal Map (Tap adjacent green rooms to march)');
+    const _tbEl = document.getElementById('stageTorchBracket');
+    if (_tbEl && /^(炽耀|Radiant)$/.test((_tbEl.textContent || '').trim())) _tbEl.textContent = isEn() ? 'Radiant' : '炽耀';
+    const _pdTitleEl = document.getElementById('pdHeroTitle');
+    if (_pdTitleEl && /^(英雄|Hero)$/.test((_pdTitleEl.textContent || '').trim())) _pdTitleEl.textContent = isEn() ? 'Hero' : '英雄';
     const _fml = document.getElementById('fullMapLegend');
     if (_fml) {
       _fml.innerHTML = isEn()
@@ -967,6 +977,14 @@
     df.innerHTML = Object.entries(t.diffs).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
     df.value = prevD;
 
+    // Broadcast live language change to all modular UI polish widgets
+    try {
+      const _curLg = isEn() ? 'en' : 'zh';
+      window.__DD_LANG__ = _curLg;
+      if (document.documentElement) document.documentElement.lang = _curLg;
+      window.dispatchEvent(new CustomEvent('dd:lang-changed', { detail: { lang: _curLg } }));
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+
     // Glossary content
     document.getElementById('glossaryTitle').textContent = t.glossaryTitle;
     if (window.DDCodexBrowser && typeof window.DDCodexBrowser.mountCodex === 'function') {
@@ -977,7 +995,7 @@
   }
 
   function toggleLanguage() {
-    try { const _nb = document.getElementById('narrationBanner'); if (_nb) { _nb.classList.remove('show'); _nb.textContent = ''; } } catch (_) {}
+    try { const _nb = document.getElementById('narrationBanner'); if (_nb) { _nb.classList.remove('show'); _nb.textContent = ''; } } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     G.lang = G.lang === 'en' ? 'zh' : 'en';
     persist();
     applyLanguageUI(); if (window.DDEvents) DDEvents.emit('sanctuary:lang_change', { lang: G.lang });
@@ -1242,7 +1260,7 @@
     hero.equipment[targetSlotId] = eqId; if ((it.enhanceLv || 0) > (hero.enhanceMap[eqId] || 0)) hero.enhanceMap[eqId] = it.enhanceLv; else if ((hero.enhanceMap[eqId] || 0) > (it.enhanceLv || 0)) it.enhanceLv = hero.enhanceMap[eqId];
     clampHeroHp(hero);
     eqSelectedSlotId = targetSlotId;
-    try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('equip', { gainScale: 0.85 }); } catch (_) {}
+    try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('equip', { gainScale: 0.85 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     persist();
     renderEquipScreen();
   }
@@ -1259,7 +1277,7 @@
     if ((it.isCrafted || it.isInstance) && Array.isArray(G.craftedItems)) G.craftedItems = G.craftedItems.filter(c => c && c.id !== eqId);
     G.forgeOre = (G.forgeOre || 0) + ore;
     G.gold += gold;
-    try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('chest_coin', { gainScale: 0.78 }); } catch (_) {}
+    try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('chest_coin', { gainScale: 0.78 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     persist();
     renderEquipScreen();
   }
@@ -1346,7 +1364,7 @@
       if (ci) ci.enhanceLv = curLv + 1;
     }
     hero.hp = Math.min(getHeroMaxHp(hero), hero.hp + 4);
-    try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx((curLv + 1) >= 5 ? 'virtue_chime' : 'equip', { gainScale: 0.94 }); } catch (_) {}
+    try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx((curLv + 1) >= 5 ? 'virtue_chime' : 'equip', { gainScale: 0.94 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     showBanner(isEn() ? `🔨 Enhanced [${eqIt.en_name || eqIt.name}] to +${curLv + 1} (cost ${goldCost}G${totalOreNeed > 0 ? ` + ${totalOreNeed}⚒️` : ''}${sacIt ? ` + fodder [${sacIt.en_name || sacIt.name}]` : ' (Ore substitute)'})` : `🔨 强化成功！【${eqIt.name}】升至 +${curLv + 1}（消耗 ${goldCost}G${totalOreNeed > 0 ? ` + ${totalOreNeed}⚒️` : ''}${sacIt ? ` + 素材「${sacIt.name}」` : '（精铁替代素材）'}）`);
     persist();
     if (!document.getElementById('equipScreenView').classList.contains('hidden')) renderEquipScreen();
@@ -1386,7 +1404,7 @@
       G.vault.unshift(crafted.id);
     }
     eqCatFilter = DD_SLOT_BY_ID[slotId].category;
-    try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('equip', { gainScale: 0.96 }); } catch (_) {}
+    try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('equip', { gainScale: 0.96 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     showBanner(_autoEquipped
       ? (isEn() ? `⚒️ Forged & equipped [${crafted.en_name || crafted.name}] into [${DD_SLOT_BY_ID[slotId].en || DD_SLOT_BY_ID[slotId].zh}]!` : `⚒️ 打造并直接穿戴成功！【${crafted.name}】已装备至【${DD_SLOT_BY_ID[slotId].zh}】！`)
       : (isEn() ? `⚒️ Region Set Gear forged! [${crafted.en_name || crafted.name}] added to Vault!` : `⚒️ 区域套装锻造成功！【${crafted.name}】已入库（部位特色词条+套装共鸣）！`));
@@ -1439,7 +1457,7 @@
     G.craftedItems.push(crafted);
     G.vault.unshift(crafted.id);
     eqCatFilter = 'all';
-    try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('relic_drop', { gainScale: 0.95 }); } catch (_) {}
+    try { if (window.DDAudioSfx && typeof window.DDAudioSfx.playSfx === 'function') window.DDAudioSfx.playSfx('relic_drop', { gainScale: 0.95 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     showBanner(isEn() ? `👑 Ancestral Class Relic forged: [${crafted.en_name || crafted.name}] (${cs.en || cs.zh} 2pc set) added to Vault!` : `👑 先祖职业圣物锻造成功！【${crafted.name}】（${cs.zh} 2件套组件）已入库！`);
     persist();
     if (!document.getElementById('equipScreenView').classList.contains('hidden')) renderEquipScreen();
@@ -1522,7 +1540,7 @@
       ensureHeroRpgFields(h);
       const eqCnt = Object.values(h.equipment).filter(Boolean).length;
       return `<button class="eq-hero-pill ${h.uid === hero.uid ? 'active' : ''}" data-eq-hero="${h.uid}">
-        <img src="${escapeHtml(h.sprite)}" alt="${escapeHtml(h.zh_name)}">
+        <img src="${escapeHtml(h.sprite)}" alt="${escapeHtml(isEn() ? (h.en_name || h.zh_name) : h.zh_name)}">
         <span>${escapeHtml(isEn() ? (h.en_name || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].en_name) || h.zh_name) : h.zh_name)} <small style="opacity:.85">Lv.${h.level} (${eqCnt}/10)</small></span>
       </button>`;
     }).join('');
@@ -1810,12 +1828,14 @@
             const evoTags = Array.isArray(sk.evoChanges) && sk.evoChanges.length
               ? `<div class="pd-sk-evo-tags">${sk.evoChanges.map(c => `<span class="pd-sk-evo-tag">${escapeHtml(c)}</span>`).join('')}</div>`
               : '';
-            return `<div class="pd-sk-card ${evoStage === 2 ? 'evo-s2' : (evoStage === 1 ? 'evo-s1' : '')}" data-pd-demo-idx="${idx}" title="${_pdEn ? 'Click to preview skill animation & VFX on stage' : '点击在上方展示台实时演示该技能动作与特效'}">
+            const pdRoleCls = (window.DDGetSkillRoleClass ? window.DDGetSkillRoleClass(sk) : '');
+            const pdPips = (window.DDRenderRankPips ? window.DDRenderRankPips(sk) : ranksTxt);
+            return `<div class="pd-sk-card ${pdRoleCls} ${evoStage === 2 ? 'evo-s2' : (evoStage === 1 ? 'evo-s1' : '')}" data-pd-demo-idx="${idx}" title="${_pdEn ? 'Click to preview skill animation & VFX on stage' : '点击在上方展示台实时演示该技能动作与特效'}">
               <div class="pd-sk-top">
                 <div class="pd-sk-name" style="display:inline-flex;align-items:center;gap:5px;" title="${escapeHtml(skTitle)}">${skIcoHtml}<span>${escapeHtml(skTitle)}</span></div>
                 <span class="pd-sk-demo-pill"><svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:-1px;margin-right:2px"><path d="M4 2.5L13.5 8 4 13.5V2.5z"/></svg>${_pdEn ? 'Demo' : '演示'}</span>
               </div>
-              <div class="pd-sk-meta"><span>${dmgTxt} · ${ranksTxt}</span><span style="color:#7dd3fc;">${evoStage >= 2 ? (_pdEn ? '👑 Max · ' + uses : '👑 满阶 · ' + uses) : (_pdEn ? 'Uses ' + uses + '/' + nextReq : '熟练 ' + uses + '/' + nextReq)}</span></div>
+              <div class="pd-sk-meta"><span style="display:inline-flex;align-items:center;gap:5px;"><b>${dmgTxt}</b> ${pdPips}</span><span style="color:#d8b268;">${evoStage >= 2 ? (_pdEn ? 'Max · ' + uses : '满阶 · ' + uses) : (_pdEn ? uses + '/' + nextReq : '熟练 ' + uses + '/' + nextReq)}</span></div>
               ${evoTags}
               <div class="pd-sk-desc" title="${escapeHtml(skDesc)}">${_pdEn ? escapeHtml(skDesc) : formatSkillDescHtml(skDesc)}</div>
               <div class="pd-sk-bar"><i style="width:${pct}%"></i></div>
@@ -1861,7 +1881,7 @@
         }
         if (vfxLayer) {
           const vfxUrl = resolveVfxPath(spec.vfx || 'vfx_slash');
-          vfxLayer.innerHTML = `<img class="pd-demo-vfx-img" src="${vfxUrl}" alt="${sk.name}">`;
+          vfxLayer.innerHTML = `<img class="pd-demo-vfx-img" src="${vfxUrl}" alt="${escapeHtml(isEn() ? (sk.en_name || sk.name) : sk.name)}">`;
         }
         if (banner && bName && bMeta) {
           const _demoEn = isEn();

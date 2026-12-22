@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-20T17:27:18Z",
+  "generated_at_utc": "2026-12-21T11:48:44Z",
   "passed": true,
   "total_cases": 21,
   "cases": [
@@ -153,27 +153,27 @@
   ],
   "screenshots": {
     "edge_pc_town.webp": {
-      "kb": 43.6,
+      "kb": 45.4,
       "src": "new_player_pc_1440x900.png"
     },
     "edge_pc_combat.webp": {
-      "kb": 58.4,
+      "kb": 62.8,
       "src": "e2e_frame2_clash.png"
     },
     "edge_mobile_town.webp": {
-      "kb": 35.9,
+      "kb": 34.1,
       "src": "qa_mobile_hamlet.png"
     },
     "edge_mobile_combat.webp": {
-      "kb": 38.7,
+      "kb": 39.7,
       "src": "qa_mobile_combat_375x812.png"
     },
     "edge_mobile_equip.webp": {
-      "kb": 51.4,
+      "kb": 49.3,
       "src": "qa_mobile_equip.png"
     },
     "edge_mobile_landscape.webp": {
-      "kb": 60.0,
+      "kb": 52.1,
       "src": "qa_mobile_landscape_844x390.png"
     }
   },
@@ -229,11 +229,11 @@
         "avgDmgTaken": 101
       },
       "champion": {
-        "winPct": 18.8,
-        "avgTtk": 7,
-        "rngSpread": 1.32,
-        "afflictPct": 82.8,
-        "avgDmgTaken": 445
+        "winPct": 37.5,
+        "avgTtk": 7.13,
+        "rngSpread": 1.24,
+        "afflictPct": 81.3,
+        "avgDmgTaken": 412
       },
       "darkest": {
         "winPct": 6.3,
@@ -261,11 +261,11 @@
         "avgDmgTaken": 30
       },
       "w20_champion": {
-        "winPct": 60,
-        "avgTtk": 6.9,
-        "rngSpread": 1.15,
-        "afflictPct": 87.5,
-        "avgDmgTaken": 473
+        "winPct": 70,
+        "avgTtk": 7.8,
+        "rngSpread": 1.36,
+        "afflictPct": 85,
+        "avgDmgTaken": 484
       }
     },
     "dim3": {
@@ -312,7 +312,7 @@
     },
     "dim4": {
       "winRateGap": 0,
-      "ttkSpread": 1.32,
+      "ttkSpread": 1.28,
       "builds": {
         "DirectCrit": {
           "winPct": 100,
@@ -331,9 +331,9 @@
         "DotBleedBlight": {
           "winPct": 100,
           "avgTtk": 6.88,
-          "rngSpread": 1.88,
+          "rngSpread": 2,
           "afflictPct": 40.6,
-          "avgDmgTaken": 109
+          "avgDmgTaken": 76
         },
         "RiposteGuard": {
           "winPct": 100,
@@ -344,10 +344,10 @@
         },
         "SummonSustain": {
           "winPct": 100,
-          "avgTtk": 7.75,
-          "rngSpread": 1.48,
-          "afflictPct": 78.1,
-          "avgDmgTaken": 103
+          "avgTtk": 7.5,
+          "rngSpread": 1.45,
+          "afflictPct": 75,
+          "avgDmgTaken": 83
         }
       },
       "coldEdge": {
@@ -359,62 +359,62 @@
           "avgDmgTaken": 119
         },
         "CatFoxAntiqueConch": {
-          "winPct": 100,
-          "avgTtk": 7.88,
-          "rngSpread": 1.46,
+          "winPct": 87.5,
+          "avgTtk": 7.75,
+          "rngSpread": 1.43,
           "afflictPct": 78.1,
           "avgDmgTaken": 211
         }
       },
       "chpRegions": {
         "northern_frost": {
-          "winPct": 87.5,
-          "avgTtk": 6.25,
-          "rngSpread": 1.38,
-          "afflictPct": 71.9,
-          "avgDmgTaken": 333
+          "winPct": 100,
+          "avgTtk": 5.75,
+          "rngSpread": 1.41,
+          "afflictPct": 68.8,
+          "avgDmgTaken": 251
         },
         "celtic_mists": {
           "winPct": 100,
-          "avgTtk": 6,
-          "rngSpread": 1.28,
-          "afflictPct": 62.5,
-          "avgDmgTaken": 181
+          "avgTtk": 6.38,
+          "rngSpread": 1.48,
+          "afflictPct": 65.6,
+          "avgDmgTaken": 177
         },
         "mediterranean_hades": {
-          "winPct": 75,
-          "avgTtk": 5.5,
-          "rngSpread": 1.16,
-          "afflictPct": 78.1,
-          "avgDmgTaken": 338
+          "winPct": 87.5,
+          "avgTtk": 5.88,
+          "rngSpread": 1.12,
+          "afflictPct": 75,
+          "avgDmgTaken": 323
         },
         "ancient_cradle": {
-          "winPct": 62.5,
-          "avgTtk": 6.38,
-          "rngSpread": 1.38,
+          "winPct": 100,
+          "avgTtk": 6.13,
+          "rngSpread": 1.32,
           "afflictPct": 75,
-          "avgDmgTaken": 361
+          "avgDmgTaken": 338
         },
         "yomi_hyakki": {
-          "winPct": 50,
-          "avgTtk": 7,
-          "rngSpread": 1.24,
-          "afflictPct": 87.5,
-          "avgDmgTaken": 471
+          "winPct": 75,
+          "avgTtk": 7.5,
+          "rngSpread": 1.17,
+          "afflictPct": 84.4,
+          "avgDmgTaken": 463
         },
         "mesoamerica_eclipse": {
-          "winPct": 50,
-          "avgTtk": 9.13,
-          "rngSpread": 1.21,
-          "afflictPct": 87.5,
-          "avgDmgTaken": 489
+          "winPct": 75,
+          "avgTtk": 7.75,
+          "rngSpread": 1.26,
+          "afflictPct": 93.8,
+          "avgDmgTaken": 470
         },
         "rlyeh_abyss": {
           "winPct": 62.5,
-          "avgTtk": 8,
-          "rngSpread": 1.23,
-          "afflictPct": 84.4,
-          "avgDmgTaken": 478
+          "avgTtk": 6,
+          "rngSpread": 1.39,
+          "afflictPct": 87.5,
+          "avgDmgTaken": 424
         }
       },
       "darkestW20": {
@@ -468,7 +468,7 @@
           "avgDmgTaken": 516
         }
       },
-      "p16StressMul": 4.6,
+      "p16StressMul": 4.5,
       "p16ApDmg": 100,
       "torchTension": {
         "radiant95": {
@@ -489,16 +489,16 @@
     },
     "s1_stats": {
       "battles": 100,
-      "shufflePct": 50,
-      "endgameAvgStress": 26,
+      "shufflePct": 49,
+      "endgameAvgStress": 25.6,
       "rankDist": {
         "1": 104,
-        "2": 101,
+        "2": 100,
         "3": 100,
-        "4": 95
+        "4": 96
       },
-      "deathsDoorTriggered": 28,
-      "deathsDoorRecovered": 11,
+      "deathsDoorTriggered": 26,
+      "deathsDoorRecovered": 12,
       "formLe2Pct": 45,
       "formEq4Pct": 6.7
     },
@@ -610,10 +610,10 @@
       "m960": 4.0,
       "m480": 4.0
     },
-    "effective_foot_px": 70.8,
-    "floor_band_px": 78.0,
+    "effective_foot_px": 71.8,
+    "floor_band_px": 82.2,
     "checks_ok": [
-      "pixel_geometry_mobile_grounding_ok(foot=70.8px<=band=78.0px,pad=3.91%)"
+      "pixel_geometry_mobile_grounding_ok(foot=71.8px<=band=82.2px,pad=3.91%)"
     ],
     "failures": []
   }

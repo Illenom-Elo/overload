@@ -3,6 +3,20 @@
  * - Converts OnboardingGuide into a compact, non-blocking HUD pill with fast auto-advance (never blocks auto-idle)
  */
 (function () {
+  var _onbErrCount = 0;
+  function _reportOnbErr(tag, e) {
+    _onbErrCount++;
+    try {
+      var msg = 'sv_onboarding:' + tag + ':' + (e && e.message ? e.message : String(e || 'err'));
+      if (_onbErrCount <= 6) {
+        if (!window.__svModuleErrCounts) window.__svModuleErrCounts = {};
+        window.__svModuleErrCounts.sv_onboarding = _onbErrCount;
+        window.__svLastModuleError = msg;
+      }
+    } catch (_ignored) {
+      return;
+    }
+  }
   const _onbQsCache = Object.create(null);
   function _onbQs(sel, bypassCache) {
     if (!bypassCache) {
@@ -14,6 +28,23 @@
     return el;
   }
   function _onbQsa(sel) { return document.querySelectorAll(sel); }
+  // R460 BP-R460-RED-1 [红队·减法]: WeakMap-cached scoped DOM selector helper
+  const _onbSubCache = (typeof WeakMap !== 'undefined') ? new WeakMap() : null;
+  function _onbQ(root, sel) {
+    if (!root || typeof root.querySelector !== 'function') return null;
+    if (_onbSubCache) {
+      let map = _onbSubCache.get(root);
+      const c = map && map[sel];
+      if (c && c.isConnected && root.contains(c) && (!c.matches || c.matches(sel))) return c;
+      const hit = root.querySelector(sel);
+      if (hit) {
+        if (!map) { map = Object.create(null); _onbSubCache.set(root, map); }
+        map[sel] = hit;
+      }
+      return hit;
+    }
+    return root.querySelector(sel);
+  }
 
   // R435 BP-R435-4 [红队·同步减法]: Connected-node DOM query cache for tutorial card & overlay checks
   let _cachedTutCardEl = null;
@@ -56,6 +87,7 @@
 
   // R365 Red Team (ADV-R364-P2-02): Connected-node DOM cache for hot-path onboarding lookups
   const _obElCache = Object.create(null);
+  function _obMountBanner(n) { if (window.__svMountHudBanner) return window.__svMountHudBanner(n); return document.body.appendChild(n); }
   function _obGetEl(id) {
     const c = _obElCache[id];
     if (c && c.isConnected) return c;
@@ -97,7 +129,7 @@
             if (!targetMatch) continue;
             fired.add(ww);
             ww.running = true;
-            try { ww.cb(); } catch (_) {} finally { ww.running = false; }
+            try { ww.cb(); } catch (_) { _reportOnbErr('c1', _); } finally { ww.running = false; }
           }
         }
       });
@@ -141,7 +173,7 @@
     if (_onbCssInjected) return;
     _onbCssInjected = true;
     window.__svInjectCss(
-      '#svQuickStartBar{display:none;position:fixed;left:12px;right:78px;bottom:10px;z-index:8850;gap:8px;align-items:center;padding:8px 10px;border-radius:14px;background:rgba(12,16,38,0.94);border:1px solid rgba(110,243,197,0.5);box-shadow:0 8px 28px rgba(0,0,0,0.6);backdrop-filter:blur(8px);}' +
+      '#svQuickStartBar{display:none;position:fixed;left:12px;right:78px;bottom:10px;z-index:8850;gap:8px;align-items:center;padding:8px 10px;border-radius:14px;background:rgba(12,16,38,0.94);border:1px solid rgba(110,243,197,0.5);box-shadow:0 8px 28px rgba(0,0,0,0.6);}' +
       '#svQuickStartBar.visible{display:flex;}' +
       '#svQuickStartBtn{flex:1;min-width:0;min-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:none;border-radius:10px;background:linear-gradient(90deg,#38bdf8,#6ef3c5);color:#061224;font:800 14px/1.1 system-ui,-apple-system,sans-serif;cursor:pointer;padding:0 14px;box-shadow:0 4px 14px rgba(56,189,248,0.35);}' +
       '#svQuickStartBtn:active{transform:scale(0.97);}' +
@@ -151,13 +183,13 @@
       'body.ui-compact #startDiffGrid .diff-desc-txt{-webkit-line-clamp:3;line-clamp:3;}' +
       '@media (min-width: 900px) and (min-height: 760px){#svQuickStartBar{display:none!important;}}' +
       '#tutRoot{pointer-events:none!important;}' +
-      '#tutCard{pointer-events:auto;max-width:min(360px,calc(100vw - 24px))!important;padding:10px 12px!important;border-radius:12px!important;backdrop-filter:blur(8px);opacity:0.94;}' +
+      '#tutCard{pointer-events:auto;max-width:min(360px,calc(100vw - 24px))!important;padding:10px 12px!important;border-radius:12px!important;opacity:0.94;}' +
       '#tutCard .tut-body{font-size:12px!important;line-height:1.45!important;}' +
-      '#svDiffCollapseBtn{margin-left:8px;padding:3px 10px;border-radius:999px;border:1px solid rgba(125,211,252,0.4);background:#172042;color:#bae6fd;font:600 11px/1.3 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;}@media (pointer:coarse),(max-width:900px){#svDiffCollapseBtn{min-height:36px;padding:6px 12px;font-size:12px;}}' +
+      '#svDiffCollapseBtn{margin-left:8px;padding:3px 10px;border-radius:999px;border:1px solid rgba(125,211,252,0.4);background:#172042;color:#bae6fd;font:600 11px/1.3 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;}@media (pointer:coarse),(max-width:900px){#svDiffCollapseBtn{min-height:44px;min-width:44px;padding:6px 12px;font-size:12px;}}' +
       '@media (max-width:480px){html body #startOverlay #svDiffCollapseBtn{display:none!important;}#startOverlay .panel{padding:10px 10px 78px!important;gap:4px!important;}#startHeroBanner{padding:8px 10px!important;margin-bottom:4px!important;gap:6px!important;}#startHeroBanner .start-hero-sub{font-size:11px!important;}#startDiffGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;margin:2px 0!important;}#startDiffGrid .card,#startDiffGrid .diff-card{padding:5px 6px!important;min-height:0!important;}#startDiffGrid .card>div:first-child,#startDiffGrid .diff-card>div:first-child{flex-direction:column!important;align-items:flex-start!important;gap:2px!important;}#startDiffGrid .card b,#startDiffGrid .card strong,#startDiffGrid .diff-card b{white-space:nowrap!important;font-size:12px!important;}#startDiffGrid .card .tag,#startDiffGrid .diff-card .tag,#startDiffGrid .badge{font-size:9.5px!important;padding:1px 4px!important;}#startDiffGrid #btnShowMoreDiffs{grid-column:1/-1!important;margin:2px 0 0!important;}.sv-starter-wrap{gap:4px!important;margin:2px 0 4px!important;}.sv-starter-wrap .sv-starter-pill{padding:4px 7px!important;font-size:10.5px!important;}.sv-starter-wrap [id*="Career"],.sv-starter-wrap [class*="career"]{max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:10px!important;}}' +
       '#startDiffGrid.sv-diff-compact .diff-desc-txt,#startDiffGrid.sv-diff-compact .diff-desc,#startDiffGrid.sv-diff-compact p,#startDiffGrid.sv-diff-compact small{display:none!important;}' +
       '#startDiffGrid.sv-diff-compact .card,#startDiffGrid.sv-diff-compact .diff-card{padding-top:6px!important;padding-bottom:6px!important;}' + '@keyframes svRerollCuePulse{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,0.1);}50%{box-shadow:0 0 0 3px rgba(250,204,21,0.75),0 0 14px rgba(250,204,21,0.5);}}' + '.sv-reroll-cue{animation:svRerollCuePulse 0.85s ease-in-out 1;}' + '.sv-starter-match{position:relative;}' + '@keyframes svDiffActiveGlow{0%,100%{box-shadow:0 0 0 1px rgba(110,243,197,0.45),0 0 10px rgba(110,243,197,0.2);}50%{box-shadow:0 0 0 1.5px rgba(110,243,197,0.85),0 0 16px rgba(110,243,197,0.42);}}' + '#startDiffGrid .diff-card.active,#startDiffGrid .card.active{animation:svDiffActiveGlow 2.4s ease-in-out infinite;}' + '.sv-preset-corner-tag{position:absolute;top:4px;right:6px;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.65);color:#6ee7b7;font-size:10px;line-height:1.2;pointer-events:none;z-index:2;}.sv-preset-full-crown{display:inline-flex;align-items:center;margin-left:4px;padding:0 5px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.72);color:#fef08a;font-size:9.5px;font-weight:800;line-height:1.3;white-space:nowrap;}.sv-reroll-hit-chip{display:inline-flex;align-items:center;margin-left:6px;padding:2px 7px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.7);color:#6ee7b7;font:700 10.5px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none;}.sv-preset-applied-toast{display:inline-flex;align-items:center;margin-left:6px;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.72);color:#6ee7b7;font:700 10.5px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none;}@keyframes svStartReadyPulse{0%,100%{box-shadow:0 4px 14px rgba(56,189,248,0.38);}50%{box-shadow:0 0 0 3px rgba(110,243,197,0.45),0 0 20px rgba(56,189,248,0.65);}}.sv-start-ready-pulse{animation:svStartReadyPulse 2s ease-in-out infinite;}' +
-      '@media (max-width: 540px){[id^="svFirst"],#svOnbUnifiedToast{top:max(114px,calc(env(safe-area-inset-top,0px) + 110px))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:calc(100vw - 24px)!important;width:max-content!important;white-space:normal!important;text-align:center!important;height:auto!important;max-height:48px!important;line-height:1.3!important;padding:5px 12px!important;font-size:11px!important;box-sizing:border-box!important;}}' +
+      '@media (max-width: 560px){[id^="svFirst"],#svOnbUnifiedToast{top:max(108px,calc(env(safe-area-inset-top,0px) + 108px))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:calc(100vw - 24px)!important;width:max-content!important;white-space:normal!important;text-align:center!important;height:auto!important;max-height:48px!important;line-height:1.3!important;padding:5px 12px!important;font-size:11px!important;box-sizing:border-box!important;}}' +
       '@media (max-height: 460px) and (min-width: 541px){[id^="svFirst"],#svOnbUnifiedToast{top:auto!important;bottom:max(54px,calc(env(safe-area-inset-bottom,0px) + 50px))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:min(440px,calc(100vw - 260px))!important;height:auto!important;line-height:1.3!important;padding:4px 12px!important;font-size:11px!important;}}');
   }
 
@@ -170,8 +202,8 @@
       '<button type="button" id="svQuickScrollBtn">选武器</button>';
     document.body.appendChild(bar);
 
-    const startBtn = bar.querySelector('#svQuickStartBtn');
-    const scrollBtn = bar.querySelector('#svQuickScrollBtn');
+    const startBtn = _onbQ(bar, '#svQuickStartBtn');
+    const scrollBtn = _onbQ(bar, '#svQuickScrollBtn');
 
     startBtn.addEventListener('click', function () {
       const nativeBtn = _obGetEl('btnStartGame');
@@ -224,9 +256,9 @@
     window.addEventListener('resize', syncBarVisibility);
     window.addEventListener('scroll', syncBarVisibility, { passive: true });
     if (overlay) overlay.addEventListener('scroll', syncBarVisibility, { passive: true });
-    const panelEl = overlay ? overlay.querySelector('.panel') : null;
+    const panelEl = overlay ? _onbQ(overlay, '.panel') : null;
     if (panelEl && typeof ResizeObserver !== 'undefined') {
-      try { new ResizeObserver(syncBarVisibility).observe(panelEl); } catch (_) {}
+      try { new ResizeObserver(syncBarVisibility).observe(panelEl); } catch (_) { _reportOnbErr('c2', _); }
     }
     setTimeout(syncBarVisibility, 120);
     setTimeout(syncBarVisibility, 450);
@@ -265,10 +297,10 @@
                       if (OnboardingGuide.steps && OnboardingGuide.steps.length > 1) OnboardingGuide.next();
                       else OnboardingGuide.hide();
                     }
-                  } catch (_) {}
+                  } catch (_) { _reportOnbErr('c3', _); }
                 }, 450);
               }
-            } catch (_) {}
+            } catch (_) { _reportOnbErr('c4', _); }
           };
           window.addEventListener('keydown', onFirstMove, { passive: true });
           const joy = _obGetEl('gameCanvas');
@@ -282,12 +314,12 @@
             }
             if (this.active && typeof state !== 'undefined' && state && (state.time || 0) <= 180 && Array.isArray(state.activeCombos) && state.activeCombos.length > 0) {
               const tc = _obGetEl('tutCard');
-              if (tc && !tc.querySelector('.sv-tut-synergy-launch')) {
+              if (tc && !_onbQ(tc, '.sv-tut-synergy-launch')) {
                 const tag = document.createElement('span');
                 tag.className = 'sv-tut-synergy-launch';
                 tag.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(56,189,248,0.2);border:1px solid rgba(56,189,248,0.55);color:#bae6fd;font-size:10px;font-weight:700;';
                 tag.textContent = '🚀流派启航';
-                const hdr = tc.querySelector('.tut-head, h4, b') || tc;
+                const hdr = _onbQ(tc, '.tut-head, h4, b') || tc;
                 hdr.appendChild(tag);
               }
             }
@@ -295,12 +327,12 @@
             const _obLv = (typeof state !== 'undefined' && state) ? Number((state.player && state.player.lv) || state.lv || 1) : 1;
             if (this.active && typeof state !== 'undefined' && state && (state.time || 0) <= 60 && _obLv >= 2 && state.player && _obMaxHp > 0 && (Number(state.player.hp) / _obMaxHp) >= 0.7) {
               const tc2 = _obGetEl('tutCard');
-              if (tc2 && !tc2.querySelector('.sv-tut-early-momentum')) {
+              if (tc2 && !_onbQ(tc2, '.sv-tut-early-momentum')) {
                 const mTag = document.createElement('span');
                 mTag.className = 'sv-tut-early-momentum';
                 mTag.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.2);border:1px solid rgba(52,211,153,0.58);color:#6ee7b7;font-size:10px;font-weight:700;';
                 mTag.textContent = '✨开局顺风';
-                const hdr2 = tc2.querySelector('.tut-head, h4, b') || tc2;
+                const hdr2 = _onbQ(tc2, '.tut-head, h4, b') || tc2;
                 hdr2.appendChild(mTag);
               }
             }
@@ -311,11 +343,11 @@
               else this.next();
               return;
             }
-          } catch (_) {}
+          } catch (_) { _reportOnbErr('c5', _); }
           return origTick.apply(this, arguments);
         };
       }
-    } catch (_) {}
+    } catch (_) { _reportOnbErr('c6', _); }
   }
 
 
@@ -337,10 +369,10 @@
       try {
         const savedCompact = localStorage.getItem('sv_diff_compact_v1');
         compact = savedCompact === null ? (window.innerWidth <= 430 && window.innerHeight > window.innerWidth) : (savedCompact === '1');
-      } catch (_) {}
+      } catch (_) { _reportOnbErr('c7', _); }
       function getSelectedDiffLabel() {
         try {
-          const sel = grid.querySelector('.selected, .active, [aria-pressed="true"], [data-selected="1"]');
+          const sel = _onbQ(grid, '.selected, .active, [aria-pressed="true"], [data-selected="1"]');
           if (sel) {
             const raw = (sel.dataset && (sel.dataset.diff || sel.dataset.id)) || (sel.innerText || '').trim();
             const tok = raw.split(/[\s\n·]+/).filter(Boolean)[0] || '';
@@ -350,7 +382,7 @@
           }
           const st = (typeof state !== 'undefined' && state) ? state : window.state;
           if (st && (st.selectedDiffId || st.diffId)) return String(st.selectedDiffId || st.diffId).toUpperCase().slice(0, 8);
-        } catch (_) {}
+        } catch (_) { _reportOnbErr('c8', _); }
         return '';
       }
       function applyState() {
@@ -385,18 +417,18 @@
             const rawM = localStorage.getItem('overload_survivor_meta_v1');
             const parsedM = rawM ? JSON.parse(rawM) : (typeof meta !== 'undefined' ? meta : window.meta);
             isVeteranSave = Boolean(parsedM && Array.isArray(parsedM.vaultGears) && parsedM.vaultGears.length >= 1);
-          } catch (_) {}
+          } catch (_) { _reportOnbErr('c9', _); }
           const isMidDiff = /^N[2-3]/i.test(shortLabel);
           const isN1Short = /^N1\b/i.test(shortLabel);
           let vetLockedCnt = 0;
-          try { const rmv = JSON.parse(localStorage.getItem('survivor_meta_v2') || '{}'); if (Array.isArray(rmv.vaultGears)) vetLockedCnt = rmv.vaultGears.filter((g) => g && g.locked).length; } catch (_) {}
+          try { const rmv = JSON.parse(localStorage.getItem('survivor_meta_v2') || '{}'); if (Array.isArray(rmv.vaultGears)) vetLockedCnt = rmv.vaultGears.filter((g) => g && g.locked).length; } catch (_) { _reportOnbErr('c10', _); }
           const extraTag = isHighDiff ? ((isVeteranSave && hasRecMatch) ? '·🔥高难流派直冲' : (hasStartWeapon ? '·高难·高收益' : '·高难就绪')) : ((isVeteranSave && isMidDiff) ? '·⚔老兵进阶' : ((isVeteranSave && vetLockedCnt >= 2 && isN1Short) ? '·🛡神装就绪' : ((!isVeteranSave && isMidDiff && hasRecMatch) ? '·⚔进阶流派开荒' : ((!isVeteranSave && isN1Short && hasRecMatch) ? '·★黄金开局' : (hasRecMatch ? '·推荐开局' : '')))));
           qsBtn.textContent = (window.innerWidth <= 480) ? (shortLabel ? ('⚡ 立即开爽 (' + shortLabel + ')') : '⚡ 立即开爽') : (shortLabel ? ('⚡ 立即开爽 (' + shortLabel + extraTag + ') · 启动超载') : '⚡ 立即开爽 · 启动超载');
         }
         try {
           const sbBar = _onbQs('#svStarterPresetBar, .sv-starter-bar');
           if (sbBar && shortLabel) {
-            let sdPill = sbBar.querySelector('#svStarterDiffSyncPill');
+            let sdPill = _onbQ(sbBar, '#svStarterDiffSyncPill');
             if (!sdPill) {
               sdPill = document.createElement('span');
               sdPill.id = 'svStarterDiffSyncPill';
@@ -405,11 +437,11 @@
             }
             sdPill.textContent = shortLabel + (isHighDiff ? '·高难' : '·推荐');
           }
-        } catch (_) {}
+        } catch (_) { _reportOnbErr('c11', _); }
       }
       btn.addEventListener('click', function () {
         compact = !compact;
-        try { localStorage.setItem('sv_diff_compact_v1', compact ? '1' : '0'); } catch (_) {}
+        try { localStorage.setItem('sv_diff_compact_v1', compact ? '1' : '0'); } catch (_) { _reportOnbErr('c12', _); }
         applyState();
       });
       grid.addEventListener('click', function () {
@@ -428,7 +460,7 @@
       }
       header.appendChild(btn);
       applyState();
-    } catch (_) {}
+    } catch (_) { _reportOnbErr('c13', _); }
   }
 
   function injectN1Badge() {
@@ -437,17 +469,17 @@
       if (!grid) return;
       function apply() {
         const firstCard = grid.firstElementChild;
-        if (!firstCard || firstCard.querySelector('.sv-n1-rec')) return;
+        if (!firstCard || _onbQ(firstCard, '.sv-n1-rec')) return;
         const badge = document.createElement('span');
         badge.className = 'sv-n1-rec';
         badge.textContent = '新手首选';
         badge.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(110,243,197,0.16);border:1px solid rgba(110,243,197,0.5);color:#6ef3c5;font:700 10.5px/1.3 system-ui,sans-serif;vertical-align:middle;';
-        const titleEl = firstCard.querySelector('strong, b, .diff-name, .card-title, span') || firstCard.firstElementChild || firstCard;
+        const titleEl = _onbQ(firstCard, 'strong, b, .diff-name, .card-title, span') || firstCard.firstElementChild || firstCard;
         if (titleEl) titleEl.appendChild(badge);
       }
       apply();
       grid.__svN1Apply = apply;
-    } catch (_) {}
+    } catch (_) { _reportOnbErr('c14', _); }
   }
 
   function init() {
@@ -466,7 +498,7 @@
         if (pill) {
           const stripEl = _obGetEl('svStarterStrip');
           if (stripEl) {
-            const oldToast = stripEl.querySelector('.sv-preset-applied-toast');
+            const oldToast = _onbQ(stripEl, '.sv-preset-applied-toast');
             if (oldToast) oldToast.remove();
             const pToast = document.createElement('span');
             pToast.className = 'sv-preset-applied-toast';
@@ -478,7 +510,7 @@
               ? (isN1Sel ? '✓ Build Ready · Beginner Pick' : (isHighDiffSel ? '✓ Build Ready · 🔥 High-Diff Core' : '✓ Build Applied'))
               : (isN1Sel ? '✓ 已应用流派 · ✓新手稳推' : (isHighDiffSel ? '✓ 已应用流派 · 🔥高难速通核' : '✓ 已应用流派'));
             stripEl.appendChild(pToast);
-            setTimeout(function () { try { pToast.remove(); } catch (_) {} }, 2000);
+            setTimeout(function () { try { pToast.remove(); } catch (_) { _reportOnbErr('c15', _); } }, 2000);
           }
           ['btnStartGame', 'svQuickStartBtn'].forEach(function (id) {
             const b = _obGetEl(id);
@@ -488,7 +520,7 @@
             const grid = _obGetEl('startWeaponGrid');
             if (!grid) return;
             grid.querySelectorAll('.sv-starter-match').forEach(function (card) {
-              if (!card.querySelector('.sv-preset-corner-tag')) {
+              if (!_onbQ(card, '.sv-preset-corner-tag')) {
                 const tag = document.createElement('span');
                 tag.className = 'sv-preset-corner-tag';
                 tag.textContent = isEn ? '🎯Core' : '🎯流派起点';
@@ -498,7 +530,7 @@
             _onbQsa('#svStarterStrip .sv-preset-full-crown').forEach(function (el) { el.remove(); });
             const matchedLen = grid.querySelectorAll('.sv-starter-match').length;
             const reqLen = Number(pill.getAttribute('data-req-len')) || 2;
-            if (matchedLen >= reqLen && !pill.querySelector('.sv-preset-full-crown')) {
+            if (matchedLen >= reqLen && !_onbQ(pill, '.sv-preset-full-crown')) {
               const crown = document.createElement('span');
               crown.className = 'sv-preset-full-crown';
               crown.textContent = isEn ? '★God Roll' : '★天胡开局';
@@ -511,7 +543,7 @@
               if (qsb && !qsb.textContent.includes(readyMark)) {
                 const prevTxt = qsb.textContent;
                 qsb.textContent = isEn ? '⚡ ✓Ready · Start Overload' : '⚡ ✓流派就绪 · 启动超载';
-                setTimeout(function () { try { if (qsb.textContent.includes(readyMark)) qsb.textContent = prevTxt; } catch (_) {} }, 1800);
+                setTimeout(function () { try { if (qsb.textContent.includes(readyMark)) qsb.textContent = prevTxt; } catch (_) { _reportOnbErr('c16', _); } }, 1800);
               }
               return;
             }
@@ -533,7 +565,7 @@
           if (!grid) return;
           const hits = grid.querySelectorAll('.sv-starter-match, .sv-starter-pick').length;
           if (hits > 0 && btn.parentNode) {
-            const old = btn.parentNode.querySelector('.sv-reroll-hit-chip');
+            const old = _onbQ(btn.parentNode, '.sv-reroll-hit-chip');
             if (old) old.remove();
             const chip = document.createElement('span');
             chip.className = 'sv-reroll-hit-chip';
@@ -541,10 +573,10 @@
               ? (hits >= 2 ? '⚡ Dual Core · Meta Match' : '✨ Meta Match')
               : (hits >= 2 ? '⚡双核齐聚 · 命中热门流派' : '✨命中热门流派');
             btn.insertAdjacentElement('afterend', chip);
-            setTimeout(function () { try { chip.remove(); } catch (_) {} }, 1600);
+            setTimeout(function () { try { chip.remove(); } catch (_) { _reportOnbErr('c17', _); } }, 1600);
           }
         }, 60);
-      } catch (_) {}
+      } catch (_) { _reportOnbErr('c18', _); }
     }, { passive: true });
   }
 
@@ -556,12 +588,21 @@
       tip.setAttribute('data-toast-slot', 'top-capsule');
       const _gEl = _obGetEl('svFirstGrazeOdTip');
       if (_gEl && _gEl !== tip) { _gEl.style.opacity = '0'; _gEl.style.display = 'none'; }
-    } catch (_) {}
+    } catch (_) { _reportOnbErr('c19', _); }
     clearTimeout(window.__svOnbUnifiedTimer);
     clearTimeout(window.__svFirstGrazeTipTimer);
     clearTimeout(window.__svFirst90sFusionTimer);
+    const _isCompactMob = (typeof window !== 'undefined' && window.innerWidth <= 560);
+    const _safeTopPx = _isCompactMob ? Math.max(108, Math.round(Number(topPx) || 108)) : Math.max(40, Math.round(Number(topPx) || 56));
+    try {
+      const _mgBar = _obGetEl('svMicroGoalBar');
+      if (_mgBar && _isCompactMob) {
+        _mgBar.dataset.mutedByUnifiedToast = '1';
+        _mgBar.style.setProperty('display', 'none', 'important');
+      }
+    } catch (_) { _reportOnbErr('c19m', _); }
     tip.style.setProperty('bottom', 'auto', 'important');
-    tip.style.setProperty('top', Math.max(40, Math.round(Number(topPx) || 56)) + 'px', 'important');
+    tip.style.setProperty('top', _safeTopPx + 'px', 'important');
     tip.style.setProperty('height', 'auto', 'important');
     tip.style.setProperty('max-height', '44px', 'important');
     tip.style.visibility = 'visible';
@@ -572,13 +613,23 @@
     const h = Math.round(_onbGetRect(tip).height || 34);
     window.__svOnbUnifiedTimer = setTimeout(function () {
       try {
+        const _restoreMg = function () {
+          try {
+            const _mg = _obGetEl('svMicroGoalBar');
+            if (_mg && _mg.dataset && _mg.dataset.mutedByUnifiedToast === '1') {
+              delete _mg.dataset.mutedByUnifiedToast;
+              if (!microGoalState.done) _mg.style.removeProperty('display');
+            }
+          } catch (_) { _reportOnbErr('c20m', _); }
+        };
         if (fadeOut) {
           tip.style.opacity = '0';
-          window.__svOnbUnifiedTimer = setTimeout(function () { try { tip.style.display = 'none'; } catch (_) {} }, 220);
+          window.__svOnbUnifiedTimer = setTimeout(function () { try { tip.style.display = 'none'; _restoreMg(); } catch (_) { _reportOnbErr('c20', _); } }, 220);
         } else {
           tip.style.display = 'none';
+          _restoreMg();
         }
-      } catch (_) {}
+      } catch (_) { _reportOnbErr('c21', _); }
     }, Math.max(800, Number(durationMs) || 1800));
     return h;
   }
@@ -594,7 +645,7 @@
             barEl.style.borderColor = 'rgba(110,243,197,0.55)';
             barEl.style.boxShadow = 'none';
             barEl.style.color = '#a7f3d0';
-          } catch (_) {}
+          } catch (_) { _reportOnbErr('c22', _); }
         }, 650);
       }
       ['svFirstChestEvoTip', 'svFirstGrazeTip', 'svFirstEvoRouteTip'].forEach(function (id) {
@@ -605,8 +656,8 @@
       if (!tip) {
         tip = document.createElement('div');
         tip.id = 'svOnbUnifiedToast'; // M725 [红队·减法]: consolidated svLv2GoalCongratsTip
-        tip.style.cssText = 'position:fixed;top:64px;bottom:auto;height:auto;max-height:40px;left:50%;transform:translateX(-50%);z-index:42;padding:4px 12px;border-radius:999px;background:rgba(24,20,6,0.92);border:1px solid rgba(250,204,21,0.82);color:#fef08a;font:700 11px/1.25 system-ui,-apple-system,sans-serif;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 120px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(250,204,21,0.28);display:none;';
-        document.body.appendChild(tip);
+        tip.style.cssText = 'position:fixed;top:' + (window.innerWidth <= 560 ? '108px' : '64px') + ';bottom:auto;height:auto;max-height:40px;left:50%;transform:translateX(-50%);z-index:42;padding:4px 12px;border-radius:999px;background:rgba(24,20,6,0.92);border:1px solid rgba(250,204,21,0.82);color:#fef08a;font:700 11px/1.25 system-ui,-apple-system,sans-serif;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 120px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(250,204,21,0.28);display:none;';
+        _obMountBanner(tip);
       }
       let lv2Top = window.innerWidth <= 560 ? 108 : 64;
       try {
@@ -621,7 +672,7 @@
         }
         const mgEl = _obGetEl('svMicroGoalBar');
         if (mgEl) mgEl.style.display = 'none';
-      } catch (_) {}
+      } catch (_) { _reportOnbErr('c23', _); }
       const _lv2Txt = (window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en') ? '✨ First Goal Clear! Harvest XP for Your 1st Fusion' : '✨ 首目标达成！收割经验直冲首把超武';
       _showUnifiedTopToast(tip, _lv2Txt, lv2Top, 2500, false);
       return true;
@@ -632,7 +683,7 @@
     const bar = document.createElement('div');
     bar.id = 'svMicroGoalBar';
     bar.style.cssText = 'position:fixed;bottom:max(62px,calc(env(safe-area-inset-bottom,0px) + 58px));left:50%;transform:translateX(-50%);z-index:41;height:auto;max-height:38px;padding:4px 12px;border-radius:999px;background:rgba(12,18,40,0.88);border:1px solid rgba(110,243,197,0.55);color:#a7f3d0;font:700 11px/1.25 system-ui,-apple-system,sans-serif;pointer-events:none;white-space:nowrap;max-width:min(92vw,330px);overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;display:none;transition:opacity 0.25s ease;';
-    document.body.appendChild(bar);
+    _obMountBanner(bar);
     window.__svInjectCss('body:has(.overlay.show) #svMicroGoalBar,body:has(#tutCard.show) #svMicroGoalBar,body.sv-boss-active #svMicroGoalBar,body.sv-streak-banner-active #svMicroGoalBar{display:none!important;}#svOnbUnifiedToast,#svMicroGoalBar,#svBottomOnbToast,#svFirstGrazeOdTip,[id^="svFirst"]{height:auto!important;max-height:44px!important;box-sizing:border-box!important;}#svMicroGoalBar{height:auto!important;max-height:40px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}@media(max-width:560px){#svMicroGoalBar{top:max(108px,calc(env(safe-area-inset-top,0px) + 104px))!important;bottom:auto!important;height:auto!important;max-height:40px!important;max-width:min(92vw,330px)!important;}}');
 
     // M691 [红队·减法]: Folded microGoalBar 350ms poller into unified onboarding loop (-1 setInterval)
@@ -673,7 +724,7 @@
           bar.textContent = _enMg ? '🎯 Goal 2/3: Defeat Elite for 1st Relic' : '🎯 微目标 2/3：击杀精英拾取首件遗物';
         } else if (grazes < 1) {
           microGoalState.step = 3;
-          bar.textContent = _enMg ? '🎯 Goal 3/3: Graze 1 bullet for Overdrive' : '🎯 微目标 3/3：贴边擦弹 1 次充能超载';
+          bar.textContent = (sec < 180) ? (_enMg ? '🎯 Goal 3/3: Dash waves & level up toward Fusion' : '🎯 微目标 3/3：冲刺走位并升级凑齐首组融合') : (_enMg ? '🎯 Goal 3/3: Graze 1 bullet for Overdrive' : '🎯 微目标 3/3：贴边擦弹 1 次充能超载');
         } else {
           microGoalState.step = 4;
           microGoalState.done = true;
@@ -719,7 +770,7 @@
         }
         bar.setAttribute('data-toast-cleared', toastCleared);
         bar.style.display = 'block';
-      } catch (_) {}
+      } catch (_) { _reportOnbErr('c24', _); }
     };
   }
   setTimeout(startMicroGoalTracker, 250);
@@ -743,9 +794,10 @@
       const b = _obGetEl('svBottomOnbToast');
       if (b) b.style.display = 'none';
       const _gTip = _getGrazeOdTip(); if (_gTip && Date.now() >= Number((_gTip.dataset && _gTip.dataset.grazeActiveUntil) || 0)) _gTip.style.display = 'none';
+      const _uTip = _obGetEl('svOnbUnifiedToast'); if (_uTip && Date.now() >= Number((_uTip.dataset && _uTip.dataset.unifiedActiveUntil) || 0)) _uTip.style.display = 'none';
       const mk = _obGetEl('svFirstMarketTip');
       if (mk) mk.style.display = 'none';
-    } catch (_) {}
+    } catch (_) { _reportOnbErr('c25', _); }
     return true;
   }
 
@@ -768,7 +820,7 @@
     fullSlot: '🔥 Weapon slots full (6/6)! Focus levels on core Fusion pairs',
     essence: '💎 Essence Core looted! All stats amplified—hunt Elite drops',
     setBonus: '✨ 2-Piece Set Bonus active! Collect matching gear for bigger spikes',
-    relic: '🏛 First Core Relic active! Build weapons & sets around its synergy',
+    relic: '🏛 First Relic active! Pair matching weapons & sets',
     autoIdle50: '🤖 Auto-Idle hit 50 kills! Take manual control anytime for ×1.35 ceiling',
     stage2: '🚀 Stage 2! Higher-tier Elites & Set drops—rush your Relic Fusion',
     bossDef: '🏆 Boss defeated! Sweep drops and prepare for the Market',
@@ -788,21 +840,27 @@
       el.id = 'svBottomOnbToast';
       el.setAttribute('data-readonly', 'true');
       el.style.cssText = 'position:fixed;bottom:max(98px,calc(env(safe-area-inset-bottom,0px) + 92px));left:50%;transform:translateX(-50%);z-index:116;display:none;pointer-events:none;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.92);font:700 11px/1.35 system-ui,sans-serif;max-width:min(345px,calc(100vw - 24px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
-      document.body.appendChild(el);
+      _obMountBanner(el);
     }
     // R398 P1-4: Mutually exclusive bottom toast slot & anti-overlap offset against #toastBox/#hudLifeInvuln/#svAutoIdlePill
     const _uniTip = _obGetEl('svOnbUnifiedToast');
     if (_uniTip && _uniTip !== el) { if (Date.now() < Number((_uniTip.dataset && _uniTip.dataset.unifiedActiveUntil) || 0)) return false; _uniTip.style.display = 'none'; }
+    // R464 BP-R464-RED-1 [红队·减法]: Strict single-slot bottom toast mutex — yield when #svFirstGrazeOdTip is actively visible so two bottom pills never stack
+    const _grzTip = _getGrazeOdTip();
+    if (_grzTip && _grzTip !== el && getComputedStyle(_grzTip).display !== 'none') {
+      if (Date.now() < Number((_grzTip.dataset && _grzTip.dataset.grazeActiveUntil) || 0)) return false;
+      _grzTip.style.display = 'none';
+    }
     // RED-R409-1: Portrait single-slot bottom warning mutex — yield when #toastBox already displays an active toast
     if (window.innerWidth <= 640) {
       const tbM = _obGetEl('toastBox');
-      if (tbM && tbM.querySelector && tbM.querySelector('.toast')) {
+      if (tbM && _onbQ(tbM, '.toast')) {
         el.style.display = 'none';
         return false;
       }
     }
     let safeBot = 98;
-    ['svMicroGoalBar', 'svAutoIdlePill', 'toastBox', 'hudLifeInvuln'].forEach(function (bid) {
+    ['svMicroGoalBar', 'svAutoIdlePill', 'toastBox', 'hudLifeInvuln', 'svZoneAlertBar', 'svRiftChallengeBar', 'svRiftSurgeBar', 'svBossTideBar'].forEach(function (bid) {
       const elB = _obGetEl(bid);
       if (elB && getComputedStyle(elB).display !== 'none') {
         const r = _onbGetRect(elB);
@@ -857,7 +915,7 @@
   function showFirstFullSlotTip() { return _showBottomTip('fullSlot', '🔥 武器槽位已满(6/6)！优先拉满核心武器等级，冲击融合超武', 'rgba(250,204,21,0.88)', '#fef9c3', 2200); }
   function showFirstEssenceTip() { return _showBottomTip('essence', '💎 拾取异能晶核！所有增益同步增幅，优先抢夺精英掉落', 'rgba(199,125,255,0.58)', '#e9d5ff', 2200); }
   function showFirstSetBonusTip() { return _showBottomTip('setBonus', '✨ 激活 2 件套装羁绊！继续收集同套装触发强力质变效果', 'rgba(56,189,248,0.58)', '#bae6fd', 2200); }
-  function showFirstRelicTip() { return _showBottomTip('relic', '🏛 激活首个核心圣物！围绕圣物特性挑选武器与套装事半功倍', 'rgba(251,191,36,0.58)', '#fef08a', 2200); }
+  function showFirstRelicTip() { return _showBottomTip('relic', '🏛 激活首个圣物！优先配对同流派武器与套装', 'rgba(251,191,36,0.58)', '#fef08a', 2200); }
   function showFirstAutoIdle50KillTip() { return _showBottomTip('autoIdle50', '🤖 自动挂机已稳健斩获 50 杀！随时可手动接管走位或调整选牌偏好', 'rgba(52,211,153,0.58)', '#a7f3d0', 2200); }
   function showFirstStage2Tip() { return _showBottomTip('stage2', '🚀 挺进第 2 关！精英与套装掉落升级，优先冲击超武融合与圣物联动', 'rgba(56,189,248,0.62)', '#bae6fd', 2200); }
   function showFirstBossEncounterTip() {
@@ -881,7 +939,7 @@
       mkTip = document.createElement('div');
       mkTip.id = 'svFirstMarketTip';
       mkTip.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom,0px));top:auto;z-index:260;padding:4px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(250,204,21,0.68);color:#fef08a;font-size:11px;font-weight:700;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
-      document.body.appendChild(mkTip);
+      _obMountBanner(mkTip);
     }
     mkTip.textContent = '🛒 欢迎来到黑市！优先选购补齐套装词缀与核心属性的暗金装备';
     mkTip.style.display = 'block';
@@ -896,7 +954,7 @@
         if (_mkOv.classList.contains('show') && !firstMarketTipShown) showFirstMarketTip();
       });
     }
-  } catch (_) {}
+  } catch (_) { _reportOnbErr('c26', _); }
 
   // M701 [红队·减法]: Export onboarding/milestone loop into unified combat-feel clock (-1 setInterval)
   window.__svOnboardingTick = function () {
@@ -984,7 +1042,7 @@
           window.__svLastModuleError = _k;
           window.__svLoopErrors = (Number(window.__svLoopErrors) || 0) + 1;
         }
-      } catch (_) {}
+      } catch (_) { _reportOnbErr('c27', _); }
     }
   };
 
@@ -1010,14 +1068,14 @@
         tip = document.createElement('div');
         tip.id = 'svOnbUnifiedToast';
         tip.setAttribute('data-readonly', 'true');
-        tip.style.cssText = 'position:fixed;top:64px;bottom:auto;height:auto;max-height:40px;left:50%;transform:translateX(-50%);z-index:8459;padding:5px 12px;border-radius:999px;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(2,6,23,0.45);transition:opacity 0.2s ease;';
-        document.body.appendChild(tip);
+        tip.className = 'sv-ob-float-pill'; tip.style.cssText = 'top:' + (window.innerWidth <= 560 ? '108px' : '64px') + ';z-index:8459;padding:5px 12px;font:700 12px/1.3 system-ui,sans-serif;max-width:92vw;box-shadow:0 4px 14px rgba(2,6,23,0.45);transition:opacity 0.2s ease;';
+        _obMountBanner(tip);
       }
       tip.style.background = 'rgba(15,23,42,0.92)';
       tip.style.border = '1px solid ' + m.border;
       tip.style.color = m.color;
       const isEn = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en');
-      _showUnifiedTopToast(tip, isEn ? (m.textEn || m.text) : m.text, 64, 2200, true);
+      _showUnifiedTopToast(tip, isEn ? (m.textEn || m.text) : m.text, (window.innerWidth <= 560 ? 108 : 64), 2200, true);
       _endgameShown[m.key] = true;
       return true;
     } catch (_) { return false; }
@@ -1026,8 +1084,9 @@
 
   // M516-C1 + M707 [红队·减法]: Fold PC #tutCard style into shared window.__svInjectCss (-1 <style>)
   try {
+    window.__svInjectCss('.sv-ob-float-pill{position:fixed;left:50%;transform:translateX(-50%);bottom:auto;height:auto;max-height:42px;border-radius:999px;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;}');
     window.__svInjectCss('@media (min-width:768px){#tutCard{width:min(508px,calc(100vw - 24px))!important;}#tutCard .tut-head{flex-wrap:nowrap!important;}#tutTitle{white-space:nowrap!important;}}');
-  } catch (_) {}
+  } catch (_) { _reportOnbErr('c28', _); }
 
   // M689 [红队·减法]: Removed duplicate 44px touchSt stylesheet (already enforced by sv_gear_ux.js st44)
 
@@ -1043,7 +1102,7 @@
           el = document.createElement('div');
           el.id = 'svFirstFusionBadge';
           el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:128px;bottom:auto!important;height:auto!important;max-height:42px!important;line-height:1.25!important;z-index:35;pointer-events:none;padding:5px 13px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(251,191,36,0.85);color:#fde68a;font-size:12px;font-weight:800;box-shadow:0 0 16px rgba(251,191,36,0.38);transition:opacity 0.22s ease;white-space:nowrap;';
-          document.body.appendChild(el);
+          _obMountBanner(el);
         }
         var safeTop = 128;
         try {
@@ -1055,7 +1114,7 @@
               safeTop = Math.min(window.innerHeight - 130, Math.ceil(tr.bottom + 10));
             }
           }
-        } catch (_) {}
+        } catch (_) { _reportOnbErr('c29', _); }
         el.style.setProperty('bottom', 'auto', 'important');
         el.style.setProperty('height', 'auto', 'important');
         el.style.setProperty('bottom', 'auto', 'important');
@@ -1069,7 +1128,7 @@
         }
         clearTimeout(window.__svFirstFusionBadgeTimer);
         window.__svFirstFusionBadgeTimer = setTimeout(function () {
-          try { if (el) { el.style.opacity = '0'; setTimeout(function () { if (el) el.style.display = 'none'; }, 240); } } catch (_) {}
+          try { if (el) { el.style.opacity = '0'; setTimeout(function () { if (el) el.style.display = 'none'; }, 240); } } catch (_) { _reportOnbErr('c30', _); }
         }, 1750);
         return true;
       } catch (_) { return false; }
@@ -1083,7 +1142,7 @@
           tip = document.createElement('div');
           tip.id = 'svFirstGearEquipTip';
           tip.style.cssText = 'position:fixed;right:12px;top:98px;z-index:34;pointer-events:none;padding:5px 11px;border-radius:999px;background:rgba(15,23,42,0.88);border:1px solid rgba(110,243,197,0.75);color:#a7f3d0;font-size:11.5px;font-weight:700;box-shadow:0 0 14px rgba(16,185,129,0.35);transition:opacity 0.25s ease;white-space:nowrap;';
-          document.body.appendChild(tip);
+          _obMountBanner(tip);
         }
         var safeTop = 98;
         try {
@@ -1095,12 +1154,12 @@
               safeTop = Math.min(window.innerHeight - 120, Math.ceil(tr.bottom + 10));
             }
           }
-        } catch (_) {}
+        } catch (_) { _reportOnbErr('c31', _); }
         tip.style.bottom = 'auto'; tip.style.height = 'auto'; tip.style.top = safeTop + 'px';
         tip.textContent = '✨ 装备已入手 · 点【配装】即刻穿戴';
         tip.style.display = 'block'; tip.style.opacity = '1';
         clearTimeout(window.__svFirstGearHookTimer);
-        window.__svFirstGearHookTimer = setTimeout(function () { try { if (tip) { tip.style.opacity = '0'; setTimeout(function () { if (tip) tip.style.display = 'none'; }, 260); } } catch (_) {} }, 1600);
+        window.__svFirstGearHookTimer = setTimeout(function () { try { if (tip) { tip.style.opacity = '0'; setTimeout(function () { if (tip) tip.style.display = 'none'; }, 260); } } catch (_) { _reportOnbErr('c32', _); } }, 1600);
         return true;
       } catch (_) { return false; }
     },
@@ -1124,7 +1183,7 @@
           tip.id = 'svOnbUnifiedToast'; // M725 [红队·减法]: consolidated svFirstGrazeOverdriveTip
           tip.setAttribute('data-readonly', 'true');
           tip.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);height:34px;max-height:40px;line-height:34px;padding:0 14px;border-radius:999px;pointer-events:none;z-index:33;background:linear-gradient(90deg,rgba(15,23,42,0.92),rgba(14,116,144,0.9));border:1px solid rgba(56,189,248,0.82);color:#e0f2fe;font:700 12px/34px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(92vw,360px);box-shadow:0 4px 16px rgba(15,23,42,0.45);opacity:0;transition:opacity 0.2s ease;';
-          document.body.appendChild(tip);
+          _obMountBanner(tip);
         }
         let safeTop = 56;
         try {
@@ -1134,7 +1193,7 @@
               if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
             });
           }
-        } catch (_) {}
+        } catch (_) { _reportOnbErr('c33', _); }
         const _isEnFg = _isEnOnb();
         const _fgTxt = _isEnFg ? '⚡ Graze Overdrive! Skim bullets to charge & boost DMG' : '⚡ 擦弹超载激活！贴近弹幕自动充能并触发增伤';
         const rectH = _showUnifiedTopToast(tip, _fgTxt, safeTop, 1800, true);
@@ -1163,7 +1222,7 @@
           el.id = 'svOnbUnifiedToast'; // M725 [红队·减法]: consolidated svFirst90sFusionBanner
           el.setAttribute('data-readonly', 'true');
           el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:56px;height:34px;max-height:40px;line-height:34px;padding:0 14px;border-radius:999px;pointer-events:none;z-index:33;background:linear-gradient(90deg,rgba(15,23,42,0.92),rgba(88,28,135,0.9));border:1px solid rgba(250,204,21,0.82);color:#fef08a;font:700 12px/34px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(92vw,380px);box-shadow:0 4px 16px rgba(15,23,42,0.45);opacity:0;transition:opacity 0.22s ease;';
-          document.body.appendChild(el);
+          _obMountBanner(el);
         }
         let safeTop = 56;
         try {
@@ -1176,7 +1235,7 @@
               }
             });
           }
-        } catch (_) {}
+        } catch (_) { _reportOnbErr('c34', _); }
         const _isEn90 = _isEnOnb();
         const _wDisp90 = (_isEn90 && window.__svI18n && typeof window.__svI18n.translateText === 'function') ? window.__svI18n.translateText(String(weaponName || 'Main Weapon')) : String(weaponName || (_isEn90 ? 'Main Weapon' : '主武器'));
         const _fusTxt = _isEn90 ? ('⚡ ' + _wDisp90 + ' Maxed · Tap [★ Fusion] to Evolve!') : ('⚡ ' + _wDisp90 + ' 已满级 · 立即点【★融合神器】解锁质变');
@@ -1202,8 +1261,8 @@
           el = document.createElement('div');
           el.id = 'svOnbUnifiedToast';
           el.setAttribute('data-readonly', 'true');
-          el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:58px;bottom:auto;height:auto;max-height:40px;line-height:1.35;padding:5px 14px;border-radius:999px;pointer-events:none;z-index:33;font:700 11.5px/1.35 system-ui,sans-serif;white-space:nowrap;max-width:min(90vw,340px);overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity 0.18s ease;';
-          document.body.appendChild(el);
+          el.className = 'sv-ob-float-pill'; el.style.cssText = 'top:58px;line-height:1.35;padding:5px 14px;z-index:33;font:700 11.5px/1.35 system-ui,sans-serif;max-width:min(90vw,340px);opacity:0;transition:opacity 0.18s ease;';
+          _obMountBanner(el);
         }
         let safeTop = window.innerHeight < 480 ? 52 : 58;
         try {
@@ -1213,7 +1272,7 @@
               if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
             });
           }
-        } catch (_) {}
+        } catch (_) { _reportOnbErr('c35', _); }
         el.style.background = 'linear-gradient(90deg,rgba(15,23,42,0.92),rgba(6,95,70,0.9))';
         el.style.border = '1px solid rgba(52,211,153,0.85)';
         el.style.color = '#d1fae5';
@@ -1241,8 +1300,8 @@
           el = document.createElement('div');
           el.id = 'svOnbUnifiedToast';
           el.setAttribute('data-readonly', 'true');
-          el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:58px;bottom:auto;height:auto;max-height:40px;line-height:1.35;padding:5px 14px;border-radius:999px;pointer-events:none;z-index:33;font:700 11.5px/1.35 system-ui,sans-serif;white-space:nowrap;max-width:min(90vw,340px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(14,165,233,0.32);opacity:0;transition:opacity 0.18s ease;';
-          document.body.appendChild(el);
+          el.className = 'sv-ob-float-pill'; el.style.cssText = 'top:58px;line-height:1.35;padding:5px 14px;z-index:33;font:700 11.5px/1.35 system-ui,sans-serif;max-width:min(90vw,340px);box-shadow:0 4px 14px rgba(14,165,233,0.32);opacity:0;transition:opacity 0.18s ease;';
+          _obMountBanner(el);
         }
         let safeTop = window.innerHeight < 480 ? 52 : 58;
         try {
@@ -1252,7 +1311,7 @@
               if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
             });
           }
-        } catch (_) {}
+        } catch (_) { _reportOnbErr('c36', _); }
         el.style.background = 'linear-gradient(90deg,rgba(15,23,42,0.92),rgba(14,116,144,0.9))';
         el.style.border = '1px solid rgba(56,189,248,0.85)';
         el.style.color = '#e0f2fe';
@@ -1277,7 +1336,7 @@
             if (invulnActive && !window.__svFirstDashDodgeShown && window.SurvivorModules && window.SurvivorModules.onboarding && window.SurvivorModules.onboarding.triggerFirstDashInvulnDodgePill) {
               window.SurvivorModules.onboarding.triggerFirstDashInvulnDodgePill();
             }
-          } catch (_) {}
+          } catch (_) { _reportOnbErr('c37', _); }
         }, 45);
       };
       const dashBtn = _obGetEl('btnDash');
@@ -1286,7 +1345,7 @@
         if (ev && (ev.code === 'Space' || ev.key === ' ')) checkFirstDashDodge();
       });
     }
-  } catch (_) {}
+  } catch (_) { _reportOnbErr('c38', _); }
 
   // RT306-S1: Unified single-slot mobile-safe onboarding toast dispatcher (replaces 4 duplicate M607/M618/M629/M641 pill blocks)
   try {
@@ -1300,7 +1359,7 @@
             node.style.display = 'none';
           }
         });
-      } catch (_) {}
+      } catch (_) { _reportOnbErr('c39', _); }
     }
     function showUnifiedOnbToast(key, text, bg, border, color, durationMs, forceTrigger) {
       try {
@@ -1318,11 +1377,20 @@
           pill = document.createElement('div');
           pill.id = 'svOnbUnifiedToast';
           pill.setAttribute('data-readonly', 'true');
-          pill.style.cssText = 'position:fixed;top:64px;bottom:auto;height:auto;max-height:40px;left:50%;transform:translateX(-50%);z-index:8459;padding:5px 12px;border-radius:999px;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(2,6,23,0.45);transition:opacity 0.2s ease;';
-          document.body.appendChild(pill);
+          pill.className = 'sv-ob-float-pill'; pill.style.cssText = 'top:' + (window.innerWidth <= 560 ? '108px' : '64px') + ';z-index:8459;padding:5px 12px;font:700 12px/1.3 system-ui,sans-serif;max-width:92vw;box-shadow:0 4px 14px rgba(2,6,23,0.45);transition:opacity 0.2s ease;';
+          _obMountBanner(pill);
         }
+        const _isMob560 = (typeof window !== 'undefined' && window.innerWidth <= 560);
+        const _safeTopU = _isMob560 ? 108 : 64;
+        try {
+          const _mgU = _obGetEl('svMicroGoalBar');
+          if (_mgU && _isMob560) {
+            _mgU.dataset.mutedByUnifiedToast = '1';
+            _mgU.style.setProperty('display', 'none', 'important');
+          }
+        } catch (_) { _reportOnbErr('c39m', _); }
         pill.style.setProperty('bottom', 'auto', 'important');
-        pill.style.setProperty('top', '64px', 'important');
+        pill.style.setProperty('top', _safeTopU + 'px', 'important');
         pill.style.setProperty('height', 'auto', 'important');
         pill.style.background = bg;
         pill.style.border = '1px solid ' + border;
@@ -1332,7 +1400,19 @@
         pill.style.opacity = '1';
         clearTimeout(unifiedTimer);
         unifiedTimer = setTimeout(function () {
-          try { if (pill) { pill.style.opacity = '0'; setTimeout(function () { if (pill) pill.style.display = 'none'; }, 200); } } catch (_) {}
+          try {
+            if (pill) {
+              pill.style.opacity = '0';
+              setTimeout(function () {
+                if (pill) pill.style.display = 'none';
+                const _mgR = _obGetEl('svMicroGoalBar');
+                if (_mgR && _mgR.dataset && _mgR.dataset.mutedByUnifiedToast === '1') {
+                  delete _mgR.dataset.mutedByUnifiedToast;
+                  if (!microGoalState.done) _mgR.style.removeProperty('display');
+                }
+              }, 200);
+            }
+          } catch (_) { _reportOnbErr('c40', _); }
         }, durationMs);
         return { shown: true, durationMs: durationMs, unifiedSlot: true };
       } catch (_) { return { shown: false }; }
@@ -1358,5 +1438,5 @@
     window.__svOnboarding.triggerFirstBossDodgeHint = function (f) {
       return showUnifiedOnbToast('m641', _isEnOnb() ? '⚠ Boss incoming · Watch red telegraphs & save Dash i-frames!' : '⚠ 首领降临 · 留意红线预警，留好冲刺无敌帧横向走位！', 'rgba(45,10,20,0.92)', 'rgba(251,191,36,0.8)', '#fef3c7', 1500, f);
     };
-  } catch (_) {}
+  } catch (_) { _reportOnbErr('c41', _); }
 })();

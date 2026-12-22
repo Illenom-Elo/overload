@@ -78,7 +78,7 @@
   function getState() {
     try {
       if (typeof state !== 'undefined' && state) return state;
-    } catch (_) {}
+    } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_boss_xp_opt", _); }
     return window.state || null;
   }
 
@@ -164,7 +164,7 @@
       if (st && st.mode === 'play' && !st.paused && Array.isArray(st.pickups)) {
         compactXpPickups(st.pickups, st.player);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof console !== "undefined" && console.debug) console.debug("sv_boss_xp_opt", _); }
   };
 
   window.__svBossXpOpt = {

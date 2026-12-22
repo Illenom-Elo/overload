@@ -63,7 +63,7 @@
         var raw = localStorage.getItem('overload_dd_rpg_save_v1');
         if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -75,7 +75,7 @@
     crimson_pool:       { label: 'Crimson Pool',      desc: 'Inflicts Bleed at round end & heals caster' },
     superconduct_tile:  { label: 'Superconduct Tile', desc: 'Applies Shock + Freeze on entry' },
     resonance_stage:    { label: 'Resonance Stage',   desc: 'Allies acting here heal Stress + Echo' },
-    iron_bear_trap:     { label: 'Iron Bear Trap',    desc: 'Heavy Bleed + Mark on entry or push' },
+    iron_bear_trap:     { label: 'Iron Bear Trap',    desc: 'Bleed + Mark on entry or push' },
     porcelain_caltrops: { label: 'Porcelain Caltrops', desc: 'Inflicts Bleed on movement entry' },
     charm_perfume_tile: { label: 'Charm Mist',        desc: 'Actions here apply Vulnerable' },
     crescent_killzone:  { label: 'Crescent Killzone', desc: 'Triggers follow-up shot on move in/out' }
@@ -121,7 +121,7 @@
 
   function emitEv(name, payload) {
     if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
-      try { global.DDEvents.emit(name, payload); } catch (_e) {}
+      try { global.DDEvents.emit(name, payload); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     }
   }
 

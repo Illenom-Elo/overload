@@ -92,32 +92,176 @@
   const ENEMY_BULLET_ORB_IMG = loadImg('../assets/survivor_vfx/enemy_bullet_orb.webp');
   // R437 [宣传片级 16/16 最终无死角全量特效 v3]: 16 true-RGBA transparent PNG textures (async preload, silent fallback)
   const TRAILER_TEX = {
-    shieldBubble: loadImg('../assets/survivor_vfx/vfx_shield_bubble.png?v=r455'),
-    rainbowBeam:  loadImg('../assets/survivor_vfx/vfx_rainbow_beam.png?v=r455'),
-    muzzleFlare:  loadImg('../assets/survivor_vfx/vfx_muzzle_flare.png?v=r455'),
-    shieldCrack:  loadImg('../assets/survivor_vfx/vfx_shield_crack.png?v=r455'),
-    slashArc:     loadImg('../assets/survivor_vfx/vfx_slash_arc.png?v=r455'),
-    novaBurst:    loadImg('../assets/survivor_vfx/vfx_nova_burst.png?v=r455'),
-    lightningArc: loadImg('../assets/survivor_vfx/vfx_lightning_arc.png?v=r455'),
-    frostShatter: loadImg('../assets/survivor_vfx/vfx_frost_shatter.png?v=r455'),
-    fireVortex:   loadImg('../assets/survivor_vfx/vfx_fire_vortex.png?v=r455'),
-    toxicCloud:   loadImg('../assets/survivor_vfx/vfx_toxic_cloud.png?v=r455'),
-    voidRift:     loadImg('../assets/survivor_vfx/vfx_void_rift.png?v=r455'),
-    magicCircle:  loadImg('../assets/survivor_vfx/vfx_magic_circle.png?v=r455'),
-    projEnergy:   loadImg('../assets/survivor_vfx/vfx_proj_energy.png?v=r455'),
-    critShatter:  loadImg('../assets/survivor_vfx/vfx_crit_shatter.png?v=r455'),
-    dashTrail:    loadImg('../assets/survivor_vfx/vfx_dash_trail.png?v=r455'),
-    enemyHazard:  loadImg('../assets/survivor_vfx/vfx_enemy_hazard.png?v=r455'),
+    shieldBubble: loadImg('../assets/survivor_vfx/vfx_shield_bubble.png?v=r520'),
+    rainbowBeam:  loadImg('../assets/survivor_vfx/vfx_rainbow_beam.png?v=r520'),
+    muzzleFlare:  loadImg('../assets/survivor_vfx/vfx_muzzle_flare.png?v=r520'),
+    shieldCrack:  loadImg('../assets/survivor_vfx/vfx_shield_crack.png?v=r520'),
+    slashArc:     loadImg('../assets/survivor_vfx/vfx_slash_arc.png?v=r520'),
+    novaBurst:    loadImg('../assets/survivor_vfx/vfx_nova_burst.png?v=r520'),
+    lightningArc: loadImg('../assets/survivor_vfx/vfx_lightning_arc.png?v=r520'),
+    frostShatter: loadImg('../assets/survivor_vfx/vfx_frost_shatter.png?v=r520'),
+    fireVortex:   loadImg('../assets/survivor_vfx/vfx_fire_vortex.png?v=r520'),
+    toxicCloud:   loadImg('../assets/survivor_vfx/vfx_toxic_cloud.png?v=r520'),
+    voidRift:     loadImg('../assets/survivor_vfx/vfx_void_rift.png?v=r520'),
+    magicCircle:  loadImg('../assets/survivor_vfx/vfx_magic_circle.png?v=r520'),
+    projEnergy:   loadImg('../assets/survivor_vfx/vfx_proj_energy.png?v=r520'),
+    critShatter:  loadImg('../assets/survivor_vfx/vfx_crit_shatter.png?v=r520'),
+    dashTrail:    loadImg('../assets/survivor_vfx/vfx_dash_trail.png?v=r520'),
+    enemyHazard:  loadImg('../assets/survivor_vfx/vfx_enemy_hazard.png?v=r520'),
   };
+  function _swapPop(a, i) { const l = a.length - 1; if (i !== l) a[i] = a[l]; a.pop(); }
   const _trailerFullBursts = []; // bounded pool (max 16) for slash/nova/frost/fire/toxic/void/magicCircle/critShatter/enemyHazard
   const _trailerBolts = [];      // bounded pool (max 10) for lightningArc chains
   const _trailerDashTrails = []; // bounded pool (max 8) for dash/magnet energy trails
+  let _softRainbowBeamCanvas = null;
+  function _getSoftRainbowBeamTex() {
+    const src = TRAILER_TEX.rainbowBeam;
+    if (_softRainbowBeamCanvas) return _softRainbowBeamCanvas;
+    if (!_isTexReady(src)) return src;
+    try {
+      const w = src.naturalWidth || src.width || 512;
+      const h = src.naturalHeight || src.height || 128;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const g = c.getContext('2d');
+      if (g) {
+        g.drawImage(src, 0, 0, w, h);
+        g.globalCompositeOperation = 'destination-in';
+        const grad = g.createLinearGradient(0, 0, w, 0);
+        grad.addColorStop(0, 'rgba(255,255,255,1)');
+        grad.addColorStop(0.72, 'rgba(255,255,255,1)');
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, w, h);
+        _softRainbowBeamCanvas = c;
+        return c;
+      }
+    } catch (e) { _reportVfxErr('rb_soft', e); }
+    return src;
+  }
   function _isTexReady(img) {
     return Boolean(img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0);
   }
   const _trailerBeams = [];      // capped at 6 concurrent rainbow beams
   const _trailerShieldHits = []; // capped at 12 concurrent boss/elite shield hit star-flares
   let _trailerDrawCount = 0;
+  // R457 P1 + Perf: Per-texture real draw counts, per-frame draw budget cap, & real combat auto-trigger state
+  const _TRAILER_FRAME_CAP = 32;
+  const _FIRE_VORTEX_FRAME_CAP = 6;
+  const _PROJ_ENERGY_FRAME_CAP = 10;
+  const _FIRE_VORTEX_ALPHA_CAP = 0.36;
+  const _trailerTexDrawCounts = {
+    shieldBubble: 0, rainbowBeam: 0, muzzleFlare: 0, shieldCrack: 0,
+    slashArc: 0, novaBurst: 0, lightningArc: 0, frostShatter: 0,
+    fireVortex: 0, toxicCloud: 0, voidRift: 0, magicCircle: 0,
+    projEnergy: 0, critShatter: 0, dashTrail: 0, enemyHazard: 0,
+  };
+  try { window.__svTrailerVfxDrawCounts = _trailerTexDrawCounts; } catch (err) { void err; }
+  function _incTexDraw(k) {
+    _trailerDrawCount++;
+    if (_trailerTexDrawCounts[k] !== undefined) _trailerTexDrawCounts[k]++;
+  }
+  const _autoFxState = {
+    lastCrits: -1, lastEliteKills: -1, lastKills: -1,
+    lastCritTs: 0, lastSlashTs: 0, lastBoltTs: 0, lastDashTs: 0,
+    prevPx: NaN, prevPy: NaN,
+  };
+  function _autoTriggerCombatTrailerFx(st, now) {
+    if (!st || st.mode !== 'play' || st.ecoMode || (st.settings && st.settings.powerSave)) return;
+    const p = st.player;
+    if (!p || p.dead) return;
+    const enemies = Array.isArray(st.enemies) ? st.enemies : null;
+    // Find nearest living enemy (zero-alloc scan)
+    let nearE = null, nearD2 = 1e12;
+    if (enemies) {
+      for (let i = 0; i < enemies.length; i++) {
+        const e = enemies[i];
+        if (!e || e.dead) continue;
+        const dx = e.x - p.x, dy = e.y - p.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < nearD2) { nearD2 = d2; nearE = e; }
+      }
+    }
+    const aimAng = nearE ? Math.atan2(nearE.y - p.y, nearE.x - p.x) : (Number(p.aimAng) || 0);
+
+    // 1) critShatter: auto-trigger on real crits, elite kills, or crit floating numbers
+    const curCrits = Number((st.stats && (st.stats.crits || st.stats.critHits)) || st.critCount || 0);
+    const curElites = Number((st.stats && st.stats.eliteKills) || st.eliteKills || 0);
+    const curKills = Number((st.stats && st.stats.kills) || st.kills || 0);
+    if (_autoFxState.lastCrits < 0) {
+      _autoFxState.lastCrits = curCrits;
+      _autoFxState.lastEliteKills = curElites;
+      _autoFxState.lastKills = curKills;
+    } else if (now - _autoFxState.lastCritTs >= 110) {
+      let critHit = (curCrits > _autoFxState.lastCrits) || (curElites > _autoFxState.lastEliteKills);
+      let cx = nearE ? nearE.x : (p.x + Math.cos(aimAng) * 90);
+      let cy = nearE ? nearE.y : (p.y + Math.sin(aimAng) * 90);
+      if (!critHit && curKills > _autoFxState.lastKills) {
+        const fl = st.floats || st.dmgNums;
+        if (Array.isArray(fl)) {
+          for (let i = fl.length - 1; i >= Math.max(0, fl.length - 8); i--) {
+            const f = fl[i];
+            if (f && (f.isCrit || f.crit || String(f.color || '').toLowerCase() === '#fde047')) {
+              critHit = true; cx = Number(f.x) || cx; cy = Number(f.y) || cy; break;
+            }
+          }
+        }
+      }
+      _autoFxState.lastCrits = curCrits;
+      _autoFxState.lastEliteKills = curElites;
+      _autoFxState.lastKills = curKills;
+      if (critHit) {
+        _autoFxState.lastCritTs = now;
+        _spawnTrailerBurst('critShatter', cx, cy, 88, aimAng, 280);
+      }
+    }
+
+    // 2) slashArc: auto-trigger on blood_reaver / melee slash zones or active melee weapon swings
+    if (now - _autoFxState.lastSlashTs >= 140) {
+      let slashTriggered = false;
+      const zList = st.zones || st.groundZones;
+      if (Array.isArray(zList)) {
+        for (let i = zList.length - 1; i >= 0; i--) {
+          const z = zList[i];
+          if (z && !z.dead && (z.kind === 'slash' || z.style === 'blood')) {
+            _autoFxState.lastSlashTs = now;
+            _spawnTrailerBurst('slashArc', Number(z.x) || p.x, Number(z.y) || p.y, Math.min(130, Number(z.r) || 108), Number(z.ang) || aimAng, 250);
+            slashTriggered = true;
+            break;
+          }
+        }
+      }
+      if (!slashTriggered && p.weapons && (p.weapons.blood_reaver || p.weapons.orbit_blade || p.weapons.aegis_hammer) && nearE && nearD2 <= 360 * 360) {
+        _autoFxState.lastSlashTs = now;
+        _spawnTrailerBurst('slashArc', p.x + Math.cos(aimAng) * 48, p.y + Math.sin(aimAng) * 48, 108, aimAng, 250);
+      }
+    }
+
+    // 3) lightningArc: auto-trigger on lightning chains / tesla / rail-storm weapons near enemies
+    if (now - _autoFxState.lastBoltTs >= 160) {
+      const weps = p.weapons || {};
+      const hasZap = Boolean(weps.chain_arc || weps.tesla_coil || weps.combo_rail_storm || weps.combo_blood_arc || (Array.isArray(st.activeCombos) && st.activeCombos.some(function (c) { return /storm|arc|volt|thunder|lightning/i.test(String(c || '')); })));
+      if (hasZap && nearE && nearD2 <= 520 * 520) {
+        _autoFxState.lastBoltTs = now;
+        _spawnTrailerLightning(p.x, p.y, nearE.x, nearE.y);
+      }
+    }
+
+    // 4) dashTrail: auto-trigger on dash i-frames, dash movement jump, or magnet surge
+    const px = Number(p.x) || 0, py = Number(p.y) || 0;
+    const hasPrev = Number.isFinite(_autoFxState.prevPx) && Number.isFinite(_autoFxState.prevPy);
+    const mdx = hasPrev ? (px - _autoFxState.prevPx) : 0, mdy = hasPrev ? (py - _autoFxState.prevPy) : 0;
+    const movedSq = hasPrev ? (mdx * mdx + mdy * mdy) : 0;
+    const isDashing = Boolean((Number(p.dashTimer) || 0) > 0 || (Number(p.dashInvuln) || 0) > 0 || p.dashing || (Number(st.magnetTimer) || 0) > 0 || movedSq >= 1296);
+    if (isDashing && now - _autoFxState.lastDashTs >= 120) {
+      _autoFxState.lastDashTs = now;
+      const sx = hasPrev && movedSq >= 64 ? _autoFxState.prevPx : (px - Math.cos(aimAng) * 90);
+      const sy = hasPrev && movedSq >= 64 ? _autoFxState.prevPy : (py - Math.sin(aimAng) * 90);
+      _spawnTrailerDashTrail(sx, sy, px, py);
+    }
+    _autoFxState.prevPx = px;
+    _autoFxState.prevPy = py;
+  }
 
   function _spawnTrailerBeam(wx, wy, ang, len, isOverdrive) {
     const st = (typeof state !== 'undefined' && state) ? state : window.state;
@@ -204,6 +348,104 @@
     return { triggered: true, ecoGated: false, family: fam, color: color, zeroDom: true, activeCount: _fusionStarbursts.length };
   }
 
+  // R487 + R496 BP-R496-BLUE-1: Unified zero-DOM Climax Beat (fusion / relic / graze_overdrive / mythic_drop: Canvas shockwave + 45-55ms manual hitstop + ascending arpeggio, strictly eco-gated)
+  function _triggerClimaxBeatInternal(kind, stArg, nowArg, family) {
+    const st = stArg || getState();
+    const now = Number.isFinite(nowArg) ? nowArg : performance.now();
+    const k = (kind === 'relic' || kind === 'graze_overdrive' || kind === 'mythic_drop' || kind === 'boss_kill' || kind === 'endless_shield_break' || kind === 'dash_counter' || kind === 'beacon_clear' || kind === 'rift_surge_clear' || kind === 'graze_streak_5' || kind === 'endless_boss_execute') ? kind : 'fusion';
+    if (!st) return { ok: false, kind: k, zeroDom: true };
+    const eco = Boolean(st.ecoMode || (st.settings && st.settings.powerSave));
+    const px = st.player ? st.player.x : 0;
+    const py = st.player ? st.player.y : 0;
+    if (k === 'fusion') spawnFlipbook('fusion');
+    else if (k === 'graze_overdrive') spawnFlipbook('grazeArc');
+    if (eco) {
+      return { ok: true, kind: k, ecoGated: true, starburst: false, ritual: false, audio: false, hitstopMs: 0, zeroDom: true };
+    }
+    const isManual = !(st.settings && (st.settings.lightAutoMove || st.settings.autoPlay));
+    let starburst = false, ritual = false, audio = false, hitstopMs = 0;
+    try {
+      const cf = window.__svCombatFeel;
+      const af = window.__svAudioFeedback;
+      if (k === 'fusion') {
+        fusionFlashUntil = now + 380;
+        const sb = _spawnFusionBirthStarburst(px, py, family || 'rapid');
+        starburst = Boolean(sb && sb.triggered);
+        if (isManual) { st.hitstop = Math.max(Number(st.hitstop) || 0, 0.055); hitstopMs = 55; }
+        if (cf && typeof cf.triggerClimaxRitual === 'function') ritual = Boolean((cf.triggerClimaxRitual('fusion') || {}).triggered);
+        if (af && typeof af.playFusionTriadChime === 'function') audio = Boolean(af.playFusionTriadChime());
+      } else if (k === 'boss_kill') {
+        _spawnTrailerBurst('novaBurst', px, py, 132, 0, 520);
+        _spawnTrailerBurst('critShatter', px, py, 118, 0.4, 420);
+        starburst = true;
+        if (isManual) { st.hitstop = Math.max(Number(st.hitstop) || 0, 0.062); hitstopMs = 62; }
+        if (cf && typeof cf.triggerClimaxRitual === 'function') ritual = Boolean((cf.triggerClimaxRitual('boss_kill') || {}).triggered);
+        if (af && typeof af.playBossKillVictoryTail === 'function') audio = Boolean(af.playBossKillVictoryTail());
+      } else if (k === 'endless_shield_break') {
+        const tier = Math.max(1, (Number(st.stage) || 5) - 4);
+        _spawnTrailerBurst('shieldCrack', px, py, 114, 0, 400);
+        _spawnTrailerBurst('novaBurst', px, py, 102, 0.3, 360);
+        starburst = true;
+        if (isManual) { st.hitstop = Math.max(Number(st.hitstop) || 0, 0.054); hitstopMs = 54; }
+        if (cf && typeof cf.triggerClimaxRitual === 'function') ritual = Boolean((cf.triggerClimaxRitual('shield_break') || {}).triggered);
+        if (af && typeof af.playEndlessShieldBreakSubPulse === 'function') audio = Boolean((af.playEndlessShieldBreakSubPulse(tier, true) || {}).played);
+      } else if (k === 'dash_counter') {
+        const hasBoss = Boolean(Array.isArray(st.enemies) && st.enemies.some(en => en && en.isBoss && en.hp > 0));
+        _spawnTrailerBurst('critShatter', px, py, hasBoss ? 104 : 92, 0.2, 320);
+        _spawnTrailerBurst('slashArc', px, py, hasBoss ? 116 : 102, 0, 340);
+        starburst = true;
+        if (isManual) { st.hitstop = Math.max(Number(st.hitstop) || 0, 0.044); hitstopMs = 44; }
+        if (cf && typeof cf.triggerClimaxRitual === 'function') ritual = Boolean((cf.triggerClimaxRitual('graze_overdrive') || {}).triggered);
+        if (af && typeof af.playDashCounterBossSnap === 'function') audio = Boolean((af.playDashCounterBossSnap(hasBoss, true) || {}).played);
+      } else if (k === 'beacon_clear') {
+        _spawnTrailerBurst('novaBurst', px, py, 108, 0, 380);
+        _spawnTrailerBurst('critShatter', px, py, 96, 0.25, 320);
+        starburst = true;
+        if (isManual) { st.hitstop = Math.max(Number(st.hitstop) || 0, 0.048); hitstopMs = 48; }
+        if (cf && typeof cf.triggerClimaxRitual === 'function') ritual = Boolean((cf.triggerClimaxRitual('relic_drop') || {}).triggered);
+        if (af && typeof af.playBeaconCaptureStep === 'function') audio = Boolean((af.playBeaconCaptureStep(100, true) || {}).played);
+      } else if (k === 'rift_surge_clear') {
+        _spawnTrailerBurst('fireVortex', px, py, 106, 0, 380);
+        _spawnTrailerBurst('critShatter', px, py, 98, 0.3, 330);
+        starburst = true;
+        if (isManual) { st.hitstop = Math.max(Number(st.hitstop) || 0, 0.050); hitstopMs = 50; }
+        if (cf && typeof cf.triggerClimaxRitual === 'function') ritual = Boolean((cf.triggerClimaxRitual('graze_overdrive') || {}).triggered);
+        if (af && typeof af.playRiftSurgeMilestone === 'function') audio = Boolean((af.playRiftSurgeMilestone(100, true) || {}).played);
+      } else if (k === 'graze_streak_5') {
+        _spawnTrailerBurst('slashArc', px, py, 112, 0.15, 340);
+        _spawnTrailerBurst('novaBurst', px, py, 96, 0, 320);
+        starburst = true;
+        if (isManual) { st.hitstop = Math.max(Number(st.hitstop) || 0, 0.046); hitstopMs = 46; }
+        if (cf && typeof cf.triggerClimaxRitual === 'function') ritual = Boolean((cf.triggerClimaxRitual('graze_overdrive') || {}).triggered);
+        if (af && typeof af.playGrazeStreakChime === 'function') audio = Boolean((af.playGrazeStreakChime(5, true) || {}).played);
+      } else if (k === 'endless_boss_execute') {
+        const tier = Math.max(1, (Number(st.stage) || 5) - 4);
+        _spawnTrailerBurst('critShatter', px, py, 116, 0.25, 360);
+        _spawnTrailerBurst('slashArc', px, py, 124, 0.08, 340);
+        starburst = true;
+        if (isManual) { st.hitstop = Math.max(Number(st.hitstop) || 0, 0.045); hitstopMs = 45; }
+        if (cf && typeof cf.triggerClimaxRitual === 'function') ritual = Boolean((cf.triggerClimaxRitual('boss_kill') || {}).triggered);
+        if (af && typeof af.playEndlessExecuteCue === 'function') audio = Boolean((af.playEndlessExecuteCue(tier, true) || {}).played);
+      } else if (k === 'graze_overdrive') {
+        _spawnTrailerBurst('novaBurst', px, py, 108, 0, 380);
+        starburst = true;
+        if (isManual) { st.hitstop = Math.max(Number(st.hitstop) || 0, 0.052); hitstopMs = 52; }
+        if (cf && typeof cf.triggerClimaxRitual === 'function') ritual = Boolean((cf.triggerClimaxRitual('graze_overdrive') || {}).triggered);
+        if (cf && typeof cf.triggerGrazeOverdrivePulse === 'function') cf.triggerGrazeOverdrivePulse(680);
+        if (af && typeof af.playGrazeOverdriveArcCue === 'function') audio = Boolean(af.playGrazeOverdriveArcCue());
+      } else {
+        relicAcquireUntil = now + (k === 'mythic_drop' ? 440 : 420);
+        _spawnTrailerBurst('novaBurst', px, py, k === 'mythic_drop' ? 112 : 96, 0, k === 'mythic_drop' ? 440 : 420);
+        starburst = true;
+        const hs = k === 'mythic_drop' ? 0.048 : 0.045;
+        if (isManual) { st.hitstop = Math.max(Number(st.hitstop) || 0, hs); hitstopMs = Math.round(hs * 1000); }
+        if (cf && typeof cf.triggerClimaxRitual === 'function') ritual = Boolean((cf.triggerClimaxRitual('relic_drop') || {}).triggered);
+        if (af && typeof af.playRelicAcquireChime === 'function') audio = Boolean(af.playRelicAcquireChime());
+      }
+    } catch (err) { _reportVfxErr('vfx_climax', err); }
+    return { ok: true, kind: k, ecoGated: false, starburst, ritual, audio, hitstopMs, zeroDom: true };
+  }
+
   function _spawnTrailerBurst(texKey, wx, wy, radius, ang, durMs) {
     const st = (typeof state !== 'undefined' && state) ? state : window.state;
     if (!st || st.ecoMode || (st.settings && st.settings.powerSave)) {
@@ -272,12 +514,15 @@
       const eco = Boolean(st.ecoMode || (st.settings && st.settings.powerSave));
       const W = ctx.canvas ? ctx.canvas.width : window.innerWidth;
       const H = ctx.canvas ? ctx.canvas.height : window.innerHeight;
-      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      const dpr = Math.max(1, (window.__svGetDpr ? window.__svGetDpr() : 1));
       const vw = W / dpr, vh = H / dpr;
       const cam = st.cam || { x: 0, y: 0 };
       const zoom = Number(st.cam && st.cam.zoom) || Number(window.__svLiveZoom) || 0.86;
       const clarityOn = Boolean(window.__svTacticalClarityOn);
 
+      if (!eco) _autoTriggerCombatTrailerFx(st, now);
+      let _frameDraws = 0;
+      let _fireVortexDraws = 0;
       ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
@@ -293,11 +538,11 @@
           ctx.save();
           ctx.translate(px, py);
           ctx.rotate(rot);
-          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalCompositeOperation = (window.__svVfxCrowdBudget && window.__svVfxCrowdBudget.allowLighter === false) ? 'source-over' : 'lighter';
           ctx.globalAlpha = clarityOn ? 0.42 : 0.62;
           ctx.drawImage(TRAILER_TEX.shieldBubble, -sz * 0.5, -sz * 0.5, sz, sz);
           ctx.restore();
-          _trailerDrawCount++;
+          _incTexDraw('shieldBubble'); _frameDraws++;
         } else {
           _drawSoftBloom(ctx, px, py, sz * 0.48, 'cyan', clarityOn ? 0.22 : 0.34, 0, 0);
         }
@@ -310,14 +555,14 @@
         for (let i = _fusionStarbursts.length - 1; i >= 0; i--) {
           const sb = _fusionStarbursts[i];
           const age = now - sb.born;
-          if (age >= sb.dur || age < 0) { _fusionStarbursts.splice(i, 1); continue; }
+          if (age >= sb.dur || age < 0) { _swapPop(_fusionStarbursts, i); continue; }
           const t = age / sb.dur;
           const fade = Math.sin(t * Math.PI);
           const sx = (sb.wx - cam.x) * zoom + vw * 0.5;
           const sy = (sb.wy - cam.y) * zoom + vh * 0.5;
           const sz = (120 + t * 140) * zoom;
           ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalCompositeOperation = (window.__svVfxCrowdBudget && window.__svVfxCrowdBudget.allowLighter === false) ? 'source-over' : 'lighter';
           ctx.translate(sx, sy);
           const grad = ctx.createRadialGradient(0, 0, sz * 0.06, 0, 0, sz * 0.58);
           grad.addColorStop(0, sb.color);
@@ -360,7 +605,7 @@
                   ctx.save();
                   ctx.translate(ex, ey);
                   ctx.rotate(((now * 0.00035) + i * 0.7) % (Math.PI * 2));
-                  ctx.globalCompositeOperation = 'lighter';
+                  ctx.globalCompositeOperation = (window.__svVfxCrowdBudget && window.__svVfxCrowdBudget.allowLighter === false) ? 'source-over' : 'lighter';
                   ctx.globalAlpha = alpha;
                   ctx.drawImage(TRAILER_TEX.shieldCrack, -sz * 0.5, -sz * 0.5, sz, sz);
                   ctx.restore();
@@ -378,7 +623,7 @@
         for (let i = _trailerShieldHits.length - 1; i >= 0; i--) {
           const sh = _trailerShieldHits[i];
           const prog = (now - sh.born) / sh.dur;
-          if (prog >= 1) { _trailerShieldHits.splice(i, 1); continue; }
+          if (prog >= 1) { _swapPop(_trailerShieldHits, i); continue; }
           const sx = (sh.wx - cam.x) * zoom + vw * 0.5;
           const sy = (sh.wy - cam.y) * zoom + vh * 0.5;
           const scale = (sh.isBreak ? (1.25 + prog * 1.45) : (0.75 + prog * 0.65));
@@ -388,7 +633,7 @@
             ctx.save();
             ctx.translate(sx, sy);
             ctx.rotate(sh.rot + prog * (sh.isBreak ? 1.8 : 0.9));
-            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalCompositeOperation = (window.__svVfxCrowdBudget && window.__svVfxCrowdBudget.allowLighter === false) ? 'source-over' : 'lighter';
             ctx.globalAlpha = alpha;
             ctx.drawImage(TRAILER_TEX.muzzleFlare, -sz * 0.5, -sz * 0.5, sz, sz);
             ctx.restore();
@@ -410,7 +655,7 @@
         for (let i = _trailerBeams.length - 1; i >= 0; i--) {
           const bm = _trailerBeams[i];
           const prog = (now - bm.born) / bm.dur;
-          if (prog >= 1) { _trailerBeams.splice(i, 1); continue; }
+          if (prog >= 1) { _swapPop(_trailerBeams, i); continue; }
           const bx = (bm.wx - cam.x) * zoom + vw * 0.5;
           const by = (bm.wy - cam.y) * zoom + vh * 0.5;
           const fade = Math.sin(Math.min(1, prog * 3.5) * Math.PI * 0.5) * Math.pow(1 - prog, 1.15);
@@ -421,11 +666,11 @@
             ctx.save();
             ctx.translate(bx, by);
             ctx.rotate(bm.ang);
-            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalCompositeOperation = (window.__svVfxCrowdBudget && window.__svVfxCrowdBudget.allowLighter === false) ? 'source-over' : 'lighter';
             ctx.globalAlpha = beamAlpha;
-            ctx.drawImage(TRAILER_TEX.rainbowBeam, 0, -drawH * 0.5, drawLen, drawH);
+            ctx.drawImage(_getSoftRainbowBeamTex(), 0, -drawH * 0.5, drawLen, drawH);
             ctx.restore();
-            _trailerDrawCount++;
+            _incTexDraw('rainbowBeam'); _frameDraws++;
           } else {
             _drawSoftBloom(ctx, bx + Math.cos(bm.ang) * drawLen * 0.4, by + Math.sin(bm.ang) * drawLen * 0.4, drawH * 0.6, 'cyan', beamAlpha * 0.6, 0, 0);
           }
@@ -434,11 +679,23 @@
             ctx.save();
             ctx.translate(bx, by);
             ctx.rotate(bm.ang + prog * 2.2);
-            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalCompositeOperation = (window.__svVfxCrowdBudget && window.__svVfxCrowdBudget.allowLighter === false) ? 'source-over' : 'lighter';
             ctx.globalAlpha = fade * (clarityOn ? 0.38 : 0.58);
             ctx.drawImage(TRAILER_TEX.muzzleFlare, -flareSz * 0.5, -flareSz * 0.5, flareSz, flareSz);
             ctx.restore();
-            _trailerDrawCount++;
+            _incTexDraw('muzzleFlare'); _frameDraws++;
+            // R457 P2-3: Right-tip impact flare cap eliminates hard right-edge beam cutoff
+            const tipX = bx + Math.cos(bm.ang) * drawLen;
+            const tipY = by + Math.sin(bm.ang) * drawLen;
+            const tipSz = flareSz * 0.86;
+            ctx.save();
+            ctx.translate(tipX, tipY);
+            ctx.rotate(-bm.ang - prog * 1.8);
+            ctx.globalCompositeOperation = (window.__svVfxCrowdBudget && window.__svVfxCrowdBudget.allowLighter === false) ? 'source-over' : 'lighter';
+            ctx.globalAlpha = fade * (clarityOn ? 0.34 : 0.52);
+            ctx.drawImage(TRAILER_TEX.muzzleFlare, -tipSz * 0.5, -tipSz * 0.5, tipSz, tipSz);
+            ctx.restore();
+            _incTexDraw('muzzleFlare'); _frameDraws++;
           }
         }
       }
@@ -447,7 +704,7 @@
       const zList = st.zones || st.groundZones;
       if (!eco && Array.isArray(zList) && zList.length > 0) {
         let zDrawn = 0;
-        for (let i = 0; i < zList.length && zDrawn < 12; i++) {
+        for (let i = 0; i < zList.length && zDrawn < 8 && _frameDraws < _TRAILER_FRAME_CAP; i++) {
           const z = zList[i];
           if (!z || z.dead) continue;
           const zx = (z.x - cam.x) * zoom + vw * 0.5;
@@ -462,16 +719,20 @@
           else if (/frost|ice|blizz|cryo|freez/.test(kind)) tKey = 'frostShatter';
           else if (/summon|bounty|beacon|holy|sacred|aura/.test(kind)) tKey = 'magicCircle';
           if (!tKey) continue;
+          if (tKey === 'fireVortex' && _fireVortexDraws >= _FIRE_VORTEX_FRAME_CAP) continue;
           const zTex = TRAILER_TEX[tKey];
           if (_isTexReady(zTex)) {
+            const zCrowdScale = zList.length > 3 ? Math.max(0.45, 2.4 / zList.length) : 1.0;
+            const zAllowLighter = tKey !== 'toxicCloud' && zList.length < 6 && !(window.__svVfxCrowdBudget && window.__svVfxCrowdBudget.allowLighter === false);
             ctx.save();
             ctx.translate(zx, zy);
             ctx.rotate(((now * (tKey === 'toxicCloud' ? 0.00035 : 0.00095)) + i * 0.8) % (Math.PI * 2));
-            ctx.globalCompositeOperation = tKey === 'toxicCloud' ? 'source-over' : 'lighter';
-            ctx.globalAlpha = (clarityOn ? 0.24 : 0.40);
+            ctx.globalCompositeOperation = zAllowLighter ? 'lighter' : 'source-over';
+            ctx.globalAlpha = (tKey === 'fireVortex' ? (clarityOn ? 0.14 : 0.22) : (clarityOn ? 0.20 : 0.30)) * zCrowdScale;
             ctx.drawImage(zTex, -zr, -zr, zr * 2, zr * 2);
             ctx.restore();
-            _trailerDrawCount++;
+            _incTexDraw(tKey); _frameDraws++;
+            if (tKey === 'fireVortex') _fireVortexDraws++;
             zDrawn++;
           }
         }
@@ -480,19 +741,25 @@
       // 6) Active 12-Pack Burst Pool (slashArc, novaBurst, frostShatter, fireVortex, toxicCloud, voidRift, magicCircle)
       if (!eco && _trailerFullBursts.length > 0) {
         // Softly cap alpha when multiple bursts overlap so 4-nova peak stays well under 15% overexposure
-        const crowdScale = _trailerFullBursts.length > 3 ? (3 / _trailerFullBursts.length) : 1.0;
+        // R509 [红队·减法] BP-R509-RED-1: Auto-dampen friendly lighter bursts when >=16 enemy bullets are active for 3-layer contrast
+        const bulletDensityDamp = (Array.isArray(st.enemyBullets) && st.enemyBullets.length >= 16) ? 0.78 : 1.0;
+        const crowdScale = (_trailerFullBursts.length > 3 ? (3 / _trailerFullBursts.length) : 1.0) * bulletDensityDamp;
+        let bDrawn = 0;
         for (let i = _trailerFullBursts.length - 1; i >= 0; i--) {
           const b = _trailerFullBursts[i];
           const prog = (now - b.born) / b.dur;
-          if (prog >= 1 || prog < 0) { _trailerFullBursts.splice(i, 1); continue; }
+          if (prog >= 1 || prog < 0) { _swapPop(_trailerFullBursts, i); continue; }
+          if (bDrawn >= 10 || _frameDraws >= _TRAILER_FRAME_CAP) continue;
+          if (b.texKey === 'fireVortex' && _fireVortexDraws >= _FIRE_VORTEX_FRAME_CAP) continue;
           const tex = TRAILER_TEX[b.texKey];
           if (!_isTexReady(tex)) continue;
           const bx = (b.wx - cam.x) * zoom + vw * 0.5;
           const by = (b.wy - cam.y) * zoom + vh * 0.5;
           const scale = b.texKey === 'novaBurst' ? (0.55 + prog * 1.15) : (b.texKey === 'magicCircle' ? (0.85 + Math.sin(prog * Math.PI) * 0.2) : (0.75 + prog * 0.45));
           const sz = Math.max(40, b.r * 2 * zoom * scale);
+          if (bx < -sz || bx > vw + sz || by < -sz || by > vh + sz) continue;
           const fade = Math.sin(Math.min(1, prog * 3) * Math.PI * 0.5) * Math.pow(1 - prog, 1.15);
-          const baseAlpha = (b.texKey === 'novaBurst' ? 0.50 : (b.texKey === 'magicCircle' ? 0.44 : 0.56)) * crowdScale;
+          const baseAlpha = (b.texKey === 'fireVortex' ? _FIRE_VORTEX_ALPHA_CAP : (b.texKey === 'novaBurst' ? 0.50 : (b.texKey === 'magicCircle' ? 0.44 : 0.56))) * crowdScale;
           ctx.save();
           ctx.translate(bx, by);
           ctx.rotate(b.ang + prog * b.spin);
@@ -500,7 +767,8 @@
           ctx.globalAlpha = fade * baseAlpha * (clarityOn ? 0.65 : 1.0);
           ctx.drawImage(tex, -sz * 0.5, -sz * 0.5, sz, sz);
           ctx.restore();
-          _trailerDrawCount++;
+          _incTexDraw(b.texKey); _frameDraws++; bDrawn++;
+          if (b.texKey === 'fireVortex') _fireVortexDraws++;
         }
       }
 
@@ -510,7 +778,7 @@
         for (let i = _trailerBolts.length - 1; i >= 0; i--) {
           const lt = _trailerBolts[i];
           const prog = (now - lt.born) / lt.dur;
-          if (prog >= 1 || prog < 0) { _trailerBolts.splice(i, 1); continue; }
+          if (prog >= 1 || prog < 0) { _swapPop(_trailerBolts, i); continue; }
           const sx = (lt.x1 - cam.x) * zoom + vw * 0.5;
           const sy = (lt.y1 - cam.y) * zoom + vh * 0.5;
           const ex = (lt.x2 - cam.x) * zoom + vw * 0.5;
@@ -522,11 +790,13 @@
           ctx.save();
           ctx.translate(sx, sy);
           ctx.rotate(ang);
-          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalCompositeOperation = (window.__svVfxCrowdBudget && window.__svVfxCrowdBudget.allowLighter === false) ? 'source-over' : 'lighter';
           ctx.globalAlpha = Math.pow(1 - prog, 1.2) * (clarityOn ? 0.42 : 0.62);
-          ctx.drawImage(lTex, 0, -h * 0.5, dist, h);
+          if (Math.max(sx, ex) >= -60 && Math.min(sx, ex) <= vw + 60 && Math.max(sy, ey) >= -60 && Math.min(sy, ey) <= vh + 60 && _frameDraws < _TRAILER_FRAME_CAP) {
+            ctx.drawImage(lTex, 0, -h * 0.5, dist, h);
+            _incTexDraw('lightningArc'); _frameDraws++;
+          }
           ctx.restore();
-          _trailerDrawCount++;
         }
       }
 
@@ -535,8 +805,8 @@
       if (!eco && Array.isArray(pList) && pList.length > 0 && _isTexReady(TRAILER_TEX.projEnergy)) {
         const pTex = TRAILER_TEX.projEnergy;
         let pDrawn = 0;
-        const step = pList.length > 24 ? Math.ceil(pList.length / 24) : 1;
-        for (let i = 0; i < pList.length && pDrawn < 24; i += step) {
+        const step = pList.length > _PROJ_ENERGY_FRAME_CAP ? Math.ceil(pList.length / _PROJ_ENERGY_FRAME_CAP) : 1;
+        for (let i = 0; i < pList.length && pDrawn < _PROJ_ENERGY_FRAME_CAP && _frameDraws < _TRAILER_FRAME_CAP; i += step) {
           const b = pList[i];
           if (!b || b.dead || b.fromEnemy) continue;
           const bx = (b.x - cam.x) * zoom + vw * 0.5;
@@ -546,11 +816,11 @@
           ctx.save();
           ctx.translate(bx, by);
           ctx.rotate(((now * 0.008) + i * 0.6) % (Math.PI * 2));
-          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalCompositeOperation = (window.__svVfxCrowdBudget && window.__svVfxCrowdBudget.allowLighter === false) ? 'source-over' : 'lighter';
           ctx.globalAlpha = clarityOn ? 0.30 : 0.48;
           ctx.drawImage(pTex, -sz * 0.5, -sz * 0.5, sz, sz);
           ctx.restore();
-          _trailerDrawCount++;
+          _incTexDraw('projEnergy'); _frameDraws++;
           pDrawn++;
         }
       }
@@ -561,7 +831,7 @@
         for (let i = _trailerDashTrails.length - 1; i >= 0; i--) {
           const dt = _trailerDashTrails[i];
           const prog = (now - dt.born) / dt.dur;
-          if (prog >= 1 || prog < 0) { _trailerDashTrails.splice(i, 1); continue; }
+          if (prog >= 1 || prog < 0) { _swapPop(_trailerDashTrails, i); continue; }
           const sx = (dt.x1 - cam.x) * zoom + vw * 0.5;
           const sy = (dt.y1 - cam.y) * zoom + vh * 0.5;
           const ex = (dt.x2 - cam.x) * zoom + vw * 0.5;
@@ -573,11 +843,13 @@
           ctx.save();
           ctx.translate(sx, sy);
           ctx.rotate(ang);
-          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalCompositeOperation = (window.__svVfxCrowdBudget && window.__svVfxCrowdBudget.allowLighter === false) ? 'source-over' : 'lighter';
           ctx.globalAlpha = Math.pow(1 - prog, 1.3) * (clarityOn ? 0.36 : 0.56);
-          ctx.drawImage(dTex, 0, -h * 0.5, dist, h);
+          if (Math.max(sx, ex) >= -80 && Math.min(sx, ex) <= vw + 80 && Math.max(sy, ey) >= -80 && Math.min(sy, ey) <= vh + 80 && _frameDraws < _TRAILER_FRAME_CAP) {
+            ctx.drawImage(dTex, 0, -h * 0.5, dist, h);
+            _incTexDraw('dashTrail'); _frameDraws++;
+          }
           ctx.restore();
-          _trailerDrawCount++;
         }
       }
 
@@ -601,7 +873,7 @@
           ctx.globalAlpha = clarityOn ? 0.78 : 0.68;
           ctx.drawImage(hTex, -hr * pulse, -hr * pulse, hr * 2 * pulse, hr * 2 * pulse);
           ctx.restore();
-          _trailerDrawCount++;
+          _incTexDraw('enemyHazard'); _frameDraws++;
           hDrawn++;
         }
       }
@@ -666,7 +938,7 @@
   const pool = new Array(POOL_CAP);
   // R378 BP-R378-3 [红队·减法]: Cached canvas & .overlay list to eliminate 120 DOM queries/sec inside 60fps stepAndRenderVfx
   let _vfxCanvasEl = null;
-  let _vfxOverlays = null;
+  const _vfxEdgeTexCache = Object.create(null);
   for (let i = 0; i < POOL_CAP; i++) {
     pool[i] = {
       active: false,
@@ -775,7 +1047,7 @@
           // 4-point feathered lens-flare cross baked once offscreen (zero arc stroke, zero per-frame alloc)
           const spikes = [[48, 4, 48, 92, 43, 48, 53, 48], [4, 48, 92, 48, 48, 43, 48, 53]];
           gctx.save();
-          gctx.globalCompositeOperation = 'lighter';
+          gctx.globalCompositeOperation = (window.__svVfxCrowdBudget && window.__svVfxCrowdBudget.allowLighter === false) ? 'source-over' : 'lighter';
           for (let si = 0; si < spikes.length; si++) {
             const sp = spikes[si];
             const lg = gctx.createLinearGradient(sp[0], sp[1], sp[2], sp[3]);
@@ -829,7 +1101,7 @@
         window.__svLoopErrors = (Number(window.__svLoopErrors) || 0) + 1;
         window.__svLastVfxError = key;
       }
-    } catch (_) {}
+    } catch (err) { void err; }
   }
   let lastDashTimer496 = 0;
   let dashReadyUntil496 = 0;
@@ -863,7 +1135,7 @@
   function getState() {
     try {
       if (typeof state !== 'undefined' && state) return state;
-    } catch (_) {}
+    } catch (err) { _reportVfxErr('vfx_state', err); }
     return window.state || null;
   }
 
@@ -977,15 +1249,9 @@
       if (!st.paused) {
         const comboLen = Array.isArray(st.activeCombos) ? st.activeCombos.length : 0;
         if (comboLen > lastComboCount) {
-          spawnFlipbook('fusion');
-          if (!st.ecoMode) {
-            fusionFlashUntil = now + 350;
-            try {
-              if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playFusionTriadChime === 'function') {
-                window.__svAudioFeedback.playFusionTriadChime();
-              }
-            } catch (_) {}
-          }
+          const newestCb = st.activeCombos[comboLen - 1];
+          const cbFam = (newestCb && typeof newestCb === 'object' && newestCb.family) ? newestCb.family : 'rapid';
+          _triggerClimaxBeatInternal('fusion', st, now, cbFam);
         }
         lastComboCount = comboLen;
 
@@ -1026,7 +1292,7 @@
             if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playEliteArmorBreak === 'function') {
               window.__svAudioFeedback.playEliteArmorBreak();
             }
-          } catch (_) {}
+          } catch (err) { _reportVfxErr('vfx_hot', err); }
         }
         lastEliteKills = curEliteKills;
 
@@ -1071,7 +1337,7 @@
             if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playMagnetPullSweep === 'function') {
               window.__svAudioFeedback.playMagnetPullSweep();
             }
-          } catch (_) {}
+          } catch (err) { _reportVfxErr('vfx_hot', err); }
         }
         lastMagnetTimer = curMagT;
         lastMagnetsPicked = curMagCnt;
@@ -1089,13 +1355,13 @@
               if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playReviveSaveChord === 'function') {
                 window.__svAudioFeedback.playReviveSaveChord();
               }
-            } catch (_) {}
+            } catch (err) { _reportVfxErr('vfx_hot', err); }
           }
           try {
             if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playRevivePurifyChord === 'function') {
               window.__svAudioFeedback.playRevivePurifyChord();
             }
-          } catch (_) {}
+          } catch (err) { _reportVfxErr('vfx_hot', err); }
         }
         lastReviveInvuln = curRevInv;
         lastReviveSlots = curRevSlots;
@@ -1110,7 +1376,7 @@
               if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playBossShieldBreakThump === 'function') {
                 window.__svAudioFeedback.playBossShieldBreakThump();
               }
-            } catch (_) {}
+            } catch (err) { _reportVfxErr('vfx_hot', err); }
           }
           lastBossShieldRef = actBoss;
           lastBossShieldVal = curBShd;
@@ -1129,7 +1395,7 @@
             if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playDashWindChime === 'function') {
               window.__svAudioFeedback.playDashWindChime();
             }
-          } catch (_) {}
+          } catch (err) { _reportVfxErr('vfx_hot', err); }
         }
         lastDashActive = curDashAct;
         lastDodgeReact = curDodgeReact;
@@ -1145,7 +1411,7 @@
             if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playStreakMetalChime === 'function') {
               window.__svAudioFeedback.playStreakMetalChime(nextStreakTier);
             }
-          } catch (_) {}
+          } catch (err) { _reportVfxErr('vfx_hot', err); }
         }
 
         // M476-C1: Level 10 / 20 breakthrough 0.38s emerald-gold ring + dual-tone chord
@@ -1159,7 +1425,7 @@
             if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playLvBreakthroughChord === 'function') {
               window.__svAudioFeedback.playLvBreakthroughChord(lvTier);
             }
-          } catch (_) {}
+          } catch (err) { _reportVfxErr('vfx_hot', err); }
         }
 
         // M476-C2: Boss HP < 75% first phase break 0.30s armor-shatter shock ring at Boss world coords
@@ -1189,7 +1455,7 @@
             if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playEssencePickupChime === 'function') {
               window.__svAudioFeedback.playEssencePickupChime(curEss);
             }
-          } catch (_) {}
+          } catch (err) { _reportVfxErr('vfx_hot', err); }
         }
 
         // M479-C2: Boss HP <= 30% enrage 0.45s thin crimson edge pulse + low-freq alert
@@ -1206,7 +1472,7 @@
               if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playBossEnrageAlert === 'function') {
                 window.__svAudioFeedback.playBossEnrageAlert();
               }
-            } catch (_) {}
+            } catch (err) { _reportVfxErr('vfx_hot', err); }
           }
         } else {
           lastBoss30Ref = null;
@@ -1217,14 +1483,9 @@
         const rObj = (st.player && st.player.relics && typeof st.player.relics === 'object') ? st.player.relics : null;
         let curRelicCnt = 0; if (rObj) { for (const _rk in rObj) { if (rObj[_rk]) curRelicCnt++; } }
         if ((st.time || 0) < 4 || curRelicCnt < lastRelicCount) lastRelicCount = curRelicCnt;
-        if (curRelicCnt > lastRelicCount && !st.ecoMode) {
+        if (curRelicCnt > lastRelicCount) {
           lastRelicCount = curRelicCnt;
-          relicAcquireUntil = now + 360;
-          try {
-            if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playRelicAcquireChime === 'function') {
-              window.__svAudioFeedback.playRelicAcquireChime();
-            }
-          } catch (_) {}
+          _triggerClimaxBeatInternal('relic', st, now);
         }
 
         // M484-C2: Stage advance (>=2) 0.40s neon horizontal shimmer sweep + transition chime
@@ -1237,7 +1498,7 @@
             if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playStageAdvanceChord === 'function') {
               window.__svAudioFeedback.playStageAdvanceChord(curStg);
             }
-          } catch (_) {}
+          } catch (err) { _reportVfxErr('vfx_hot', err); }
         }
 
         // M487-C1: Player shield recharged to full (shield >= maxShield after drop) 0.30s ice-blue ring + chime
@@ -1254,7 +1515,7 @@
             if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playShieldFullChime === 'function') {
               window.__svAudioFeedback.playShieldFullChime();
             }
-          } catch (_) {}
+          } catch (err) { _reportVfxErr('vfx_hot', err); }
         }
         // M493-C1: Player shield shatter (shield >0 -> 0) 0.28s ice-crimson crack ring + cue
         if ((st.time || 0) < 4) {
@@ -1266,7 +1527,7 @@
               if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playShieldBreakCue === 'function') {
                 window.__svAudioFeedback.playShieldBreakCue();
               }
-            } catch (_) {}
+            } catch (err) { _reportVfxErr('vfx_hot', err); }
           }
           lastPlayerShield493 = curSh487;
         }
@@ -1286,7 +1547,7 @@
               if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playBossHalfHpChord === 'function') {
                 window.__svAudioFeedback.playBossHalfHpChord();
               }
-            } catch (_) {}
+            } catch (err) { _reportVfxErr('vfx_hot', err); }
           }
         } else {
           lastBoss50Ref496 = null;
@@ -1316,7 +1577,7 @@
               if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playRegularLvChime === 'function') {
                 window.__svAudioFeedback.playRegularLvChime();
               }
-            } catch (_) {}
+            } catch (err) { _reportVfxErr('vfx_hot', err); }
           }
         }
 
@@ -1338,7 +1599,7 @@
               if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playEliteSpawnPing === 'function') {
                 window.__svAudioFeedback.playEliteSpawnPing();
               }
-            } catch (_) {}
+            } catch (err) { _reportVfxErr('vfx_hot', err); }
           }
           lastAliveElites502 = aliveElites502;
         }
@@ -1357,7 +1618,7 @@
                 if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playKillMilestoneChord === 'function') {
                   window.__svAudioFeedback.playKillMilestoneChord();
                 }
-              } catch (_) {}
+              } catch (err) { _reportVfxErr('vfx_hot', err); }
             }
           }
         }
@@ -1373,7 +1634,7 @@
               if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playKill1000Chord === 'function') {
                 window.__svAudioFeedback.playKill1000Chord();
               }
-            } catch (_) {}
+            } catch (err) { _reportVfxErr('vfx_hot', err); }
           }
         }
 
@@ -1389,7 +1650,7 @@
               if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playMythicLootChime === 'function') {
                 window.__svAudioFeedback.playMythicLootChime();
               }
-            } catch (_) {}
+            } catch (err) { _reportVfxErr('vfx_hot', err); }
           }
         } else {
           lastLootCount508 = curLootCnt508;
@@ -1406,7 +1667,7 @@
               if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playKill2000Chord === 'function') {
                 window.__svAudioFeedback.playKill2000Chord();
               }
-            } catch (_) {}
+            } catch (err) { _reportVfxErr('vfx_hot', err); }
           }
         }
 
@@ -1421,7 +1682,7 @@
               if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playKill3000Chord === 'function') {
                 window.__svAudioFeedback.playKill3000Chord();
               }
-            } catch (_) {}
+            } catch (err) { _reportVfxErr('vfx_hot', err); }
           }
         }
 
@@ -1438,7 +1699,7 @@
                 if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playKill5000Chord === 'function') {
                   window.__svAudioFeedback.playKill5000Chord();
                 }
-              } catch (_) {}
+              } catch (err) { _reportVfxErr('vfx_hot', err); }
             }
           }
           // M517-C2: First max-level weapon (Lv>=5) 0.34s cyan-gold readiness pulse ring + chime
@@ -1452,7 +1713,7 @@
                   if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playWeaponMaxReadyChime === 'function') {
                     window.__svAudioFeedback.playWeaponMaxReadyChime();
                   }
-                } catch (_) {}
+                } catch (err) { _reportVfxErr('vfx_hot', err); }
               }
             }
           }
@@ -1475,7 +1736,7 @@
                 if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playCriticalHpPing === 'function') {
                   window.__svAudioFeedback.playCriticalHpPing();
                 }
-              } catch (_) {}
+              } catch (err) { _reportVfxErr('vfx_hot', err); }
             }
           }
         }
@@ -1496,7 +1757,7 @@
               if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playHpRecoveryChime === 'function') {
                 window.__svAudioFeedback.playHpRecoveryChime();
               }
-            } catch (_) {}
+            } catch (err) { _reportVfxErr('vfx_hot', err); }
           }
         }
 
@@ -1512,7 +1773,7 @@
                 if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playKillMilestoneResonance === 'function') {
                   window.__svAudioFeedback.playKillMilestoneResonance(ms);
                 }
-              } catch (_) {}
+              } catch (err) { _reportVfxErr('vfx_milestone_audio', err); }
             }
             break;
           }
@@ -1532,13 +1793,13 @@
               }
             }
           }
-        } catch (_) {}
+        } catch (err) { _reportVfxErr('vfx_milestone_loop', err); }
       }
 
       if (!_vfxCanvasEl || !_vfxCanvasEl.isConnected) _vfxCanvasEl = document.getElementById('gameCanvas') || document.querySelector('canvas');
       const canvas = _vfxCanvasEl;
       const ctx = canvas ? canvas.getContext('2d') : null;
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = (window.__svGetDpr ? window.__svGetDpr() : 1);
       const vw = canvas ? (canvas.width / dpr) : 0;
       const vh = canvas ? (canvas.height / dpr) : 0;
       const clarityOn = Boolean(st.settings && st.settings.tacticalClarity);
@@ -1626,9 +1887,9 @@
           // Pick flank closer to screen center for safe mobile clearance
           const ax = px + Math.cos(optA) * 44, ay = py + Math.sin(optA) * 44;
           const bx2 = px + Math.cos(optB) * 44, by2 = py + Math.sin(optB) * 44;
-          const dA = Math.hypot(ax - vw * 0.5, ay - vh * 0.5);
-          const dB = Math.hypot(bx2 - vw * 0.5, by2 - vh * 0.5);
-          const escAng = dA <= dB ? optA : optB;
+          const _dax = ax - vw * 0.5, _day = ay - vh * 0.5;
+          const _dbx = bx2 - vw * 0.5, _dby = by2 - vh * 0.5;
+          const escAng = (_dax * _dax + _day * _day) <= (_dbx * _dbx + _dby * _dby) ? optA : optB;
           const ex = px + Math.cos(escAng) * 44;
           const ey = py + Math.sin(escAng) * 44;
           ctx.save();
@@ -1651,48 +1912,49 @@
         }
       }
 
-      if (!_vfxOverlays) _vfxOverlays = Array.from(document.querySelectorAll('.overlay'));
-      let modalOpen = false;
-      for (let _oi = 0; _oi < _vfxOverlays.length; _oi++) { if (_vfxOverlays[_oi].classList.contains('show')) { modalOpen = true; break; } }
-      if (modalOpen) return;
+      if (typeof window.__svHasAnyOverlayOpen === 'function' && window.__svHasAnyOverlayOpen(false)) return;
 
-      // M458-C1: 0.35s golden edge flash on super-weapon fusion (tacticalClarity softened, ecoMode skipped)
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && now < fusionFlashUntil) {
-        const rem = Math.max(0, (fusionFlashUntil - now) / 350);
+      // R458 BP-R458-RED-1 [红队·减法]: Cached 128x128 edge-vignette pool (eliminates 3 per-frame full-viewport radial gradients)
+      const _vfxDrawCachedEdgeVignette = function (key, rgb, alpha) {
+        if (alpha <= 0.004 || !ctx || vw <= 0 || vh <= 0) return;
+        let tex = _vfxEdgeTexCache[key];
+        if (!tex && typeof document !== 'undefined') {
+          tex = document.createElement('canvas');
+          tex.width = 128; tex.height = 128;
+          const g = tex.getContext('2d');
+          if (g) {
+            const gr = g.createRadialGradient(64, 64, 46, 64, 64, 90.5);
+            gr.addColorStop(0, 'rgba(' + rgb + ',0)');
+            gr.addColorStop(1, 'rgba(' + rgb + ',1)');
+            g.fillStyle = gr;
+            g.fillRect(0, 0, 128, 128);
+          }
+          _vfxEdgeTexCache[key] = tex;
+        }
+        if (!tex) return;
         ctx.save();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const grad = ctx.createRadialGradient(vw * 0.5, vh * 0.5, Math.min(vw, vh) * 0.34, vw * 0.5, vh * 0.5, Math.hypot(vw, vh) * 0.56);
-        grad.addColorStop(0, 'rgba(250,204,21,0)');
-        grad.addColorStop(1, 'rgba(250,204,21,' + ((clarityOn ? 0.08 : 0.14) * rem).toFixed(3) + ')');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, vw, vh);
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(tex, 0, 0, vw, vh);
         ctx.restore();
+      };
+
+      // M458-C1: 0.35s golden edge flash on super-weapon fusion (tacticalClarity softened, ecoMode skipped)
+      if (!st.ecoMode && now < fusionFlashUntil) {
+        const rem = Math.max(0, (fusionFlashUntil - now) / 350);
+        _vfxDrawCachedEdgeVignette('fusionGold', '250,204,21', (clarityOn ? 0.08 : 0.14) * rem);
       }
 
       // M458-C2: Low HP (<=25%) corner crimson pulse + shield-full recovery emerald micro-flash
       const _vfxMaxHp = (st.player) ? Number((st.player.stats && st.player.stats.maxHp) || st.player.maxHp || 0) : 0;
-        if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.player && _vfxMaxHp > 0) {
+      if (!st.ecoMode && st.player && _vfxMaxHp > 0) {
         const hpRatio = st.player.hp / _vfxMaxHp;
         if (hpRatio > 0 && hpRatio <= 0.25) {
           const hpPulse = 0.55 + 0.45 * Math.sin(now * 0.0085);
-          ctx.save();
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          const rGrad = ctx.createRadialGradient(vw * 0.5, vh * 0.5, Math.min(vw, vh) * 0.36, vw * 0.5, vh * 0.5, Math.hypot(vw, vh) * 0.55);
-          rGrad.addColorStop(0, 'rgba(244,63,94,0)');
-          rGrad.addColorStop(1, 'rgba(244,63,94,' + ((clarityOn ? 0.09 : 0.15) * hpPulse).toFixed(3) + ')');
-          ctx.fillStyle = rGrad;
-          ctx.fillRect(0, 0, vw, vh);
-          ctx.restore();
+          _vfxDrawCachedEdgeVignette('lowHpRed', '244,63,94', (clarityOn ? 0.09 : 0.15) * hpPulse);
         } else if (now < shieldFullFlashUntil) {
           const sRem = Math.max(0, (shieldFullFlashUntil - now) / 320);
-          ctx.save();
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          const gGrad = ctx.createRadialGradient(vw * 0.5, vh * 0.5, Math.min(vw, vh) * 0.38, vw * 0.5, vh * 0.5, Math.hypot(vw, vh) * 0.55);
-          gGrad.addColorStop(0, 'rgba(52,211,153,0)');
-          gGrad.addColorStop(1, 'rgba(52,211,153,' + ((clarityOn ? 0.06 : 0.11) * sRem).toFixed(3) + ')');
-          ctx.fillStyle = gGrad;
-          ctx.fillRect(0, 0, vw, vh);
-          ctx.restore();
+          _vfxDrawCachedEdgeVignette('shieldGreen', '52,211,153', (clarityOn ? 0.06 : 0.11) * sRem);
         }
       }
 
@@ -2028,7 +2290,7 @@
         const rot = (now * 0.0022) % (Math.PI * 2);
         ctx.save();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        if (!st.ecoMode) ctx.globalCompositeOperation = 'lighter';
+        if (!st.ecoMode) ctx.globalCompositeOperation = (window.__svVfxCrowdBudget && window.__svVfxCrowdBudget.allowLighter === false) ? 'source-over' : 'lighter';
         ctx.globalAlpha = (clarityOn ? 0.20 : 0.30) + pulse * 0.06;
         ctx.strokeStyle = pulse > 0.5 ? '#fb7185' : '#fbbf24';
         ctx.lineWidth = st.ecoMode ? 1.8 : 2.6;
@@ -2060,7 +2322,7 @@
         window.render = wrapped;
         return true;
       }
-    } catch (_) {}
+    } catch (err) { _reportVfxErr('vfx_guard', err); }
     return false;
   }
 
@@ -2202,10 +2464,8 @@
       const er = Math.max(12, Number(e.r) || 18);
       const dx = (Number.isFinite(fromX) ? fromX : (st.player ? st.player.x : e.x)) - e.x;
       const dy = (Number.isFinite(fromY) ? fromY : (st.player ? st.player.y : e.y)) - e.y;
-      const d = Math.hypot(dx, dy) || 1;
-      const nx = dx / d, ny = dy / d;
       // Impact sits on the enemy's facing surface rim (+ slight natural scatter, lower torso so face stays clear)
-      const scatterA = Math.atan2(ny, nx) + (Math.random() - 0.5) * 0.55;
+      const scatterA = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.55;
       const surfDist = er * (0.62 + Math.random() * 0.16);
       const ix = e.x + Math.cos(scatterA) * surfDist;
       const iy = e.y + Math.sin(scatterA) * surfDist + er * 0.10;
@@ -2245,14 +2505,14 @@
         startMs: now,
         durMs: isCrit ? 190 : 145,
       });
-    } catch (_) {}
+    } catch (err) { _reportVfxErr('vfx_slash', err); }
   };
 
   function renderEnemyHitFlashes(ctx, st, now) {
     if (hitFlashes.length === 0 || !st || st.ecoMode) return;
     const W = ctx.canvas ? ctx.canvas.width : window.innerWidth;
     const H = ctx.canvas ? ctx.canvas.height : window.innerHeight;
-    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const dpr = Math.max(1, (window.__svGetDpr ? window.__svGetDpr() : 1));
     const vw = W / dpr, vh = H / dpr;
     const cam = st.cam || { x: 0, y: 0 };
     const zoom = Number(st.cam && st.cam.zoom) || Number(window.__svLiveZoom) || 0.86;
@@ -2262,7 +2522,7 @@
     for (let i = hitFlashes.length - 1; i >= 0; i--) {
       const hf = hitFlashes[i];
       const p = (now - hf.startMs) / hf.durMs;
-      if (p >= 1) { hitFlashes.splice(i, 1); continue; }
+      if (p >= 1) { _swapPop(hitFlashes, i); continue; }
       const ease = 1 - Math.pow(1 - p, 2.5);
       const sx = (hf.wx - cam.x) * zoom + vw * 0.5;
       const sy = (hf.wy - cam.y) * zoom + vh * 0.5;
@@ -2418,7 +2678,7 @@
           for (let bi = st.enemyBullets.length - 1; bi >= 0; bi--) {
             const b = st.enemyBullets[bi];
             const dx = b.x - e.x, dy = b.y - e.y;
-            if (dx * dx + dy * dy <= 14400) st.enemyBullets.splice(bi, 1);
+            if (dx * dx + dy * dy <= 14400) _swapPop(st.enemyBullets, bi);
           }
         }
         counterLabel = _isEnCounter ? 'Bullet Clear & Heal' : '清弹回血';
@@ -2521,18 +2781,35 @@
           ctx.stroke();
         }
       }
-      // 6) Curse: slowly contracting dark-violet rune ring on ground plane
+      // 6) Curse: slowly contracting 3-arc dark-violet rune ring (0 setLineDash)
       if ((es.curse || 0) > 0) {
         const ph = (t * 0.9 + seed) % 1;
         const sc = 1.52 - ph * 0.36;
+        const rotC = -t * 1.6 + seed;
         ctx.strokeStyle = '#a855f7';
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.6;
         ctx.globalAlpha = Math.sin(ph * Math.PI) * 0.72;
-        ctx.beginPath();
-        ctx.ellipse(0, footY, er * sc, er * sc * 0.36, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        for (let ci = 0; ci < 3; ci++) {
+          const a0 = rotC + ci * 2.094;
+          ctx.beginPath();
+          ctx.ellipse(0, footY, er * sc, er * sc * 0.36, 0, a0, a0 + 1.05);
+          ctx.stroke();
+        }
+      }
+      const _sbNow = Date.now();
+      const _sbEco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+      if (!_sbEco && window.__svShieldBreakEdgeUntil > _sbNow) {
+        const _sbDpr = (typeof window !== 'undefined' && (window.__svGetDpr ? window.__svGetDpr() : 1)) || 1;
+        const _sbW = (ctx.canvas && ctx.canvas.width ? ctx.canvas.width / _sbDpr : (window.innerWidth || 360));
+        const _sbH = (ctx.canvas && ctx.canvas.height ? ctx.canvas.height / _sbDpr : (window.innerHeight || 800));
+        const sbAlpha = Math.max(0, Math.min(1, (window.__svShieldBreakEdgeUntil - _sbNow) / 260)) * 0.34;
+        ctx.save();
+        ctx.setTransform(_sbDpr, 0, 0, _sbDpr, 0, 0);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = 'rgba(125,211,252,' + sbAlpha.toFixed(3) + ')';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(3, 3, Math.max(10, _sbW - 6), Math.max(10, _sbH - 6));
+        ctx.restore();
       }
       ctx.restore();
     } catch (err) { _reportVfxErr('vfxCanvasPass', err); }
@@ -2549,7 +2826,7 @@
     // Spatial dedup to avoid muddy overlap
     for (let i = decals.length - 1; i >= 0; i--) {
       const d = decals[i];
-      if (d.kind === kind && Math.hypot(d.x - x, d.y - y) < 38) {
+      const _ddx = d.x - x, _ddy = d.y - y; if (d.kind === kind && (_ddx * _ddx + _ddy * _ddy) < 1444) {
         d.life = Math.max(d.life, d.maxLife * 0.85);
         return;
       }
@@ -2660,7 +2937,7 @@
       for (let i = decals.length - 1; i >= 0; i--) {
         const d = decals[i];
         d.life -= dt;
-        if (d.life <= 0) { decals.splice(i, 1); continue; }
+        if (d.life <= 0) { _swapPop(decals, i); continue; }
         if (Math.abs(d.x - camX) > cullW + d.r || Math.abs(d.y - camY) > cullH + d.r) continue;
         const fade = Math.min(1, d.life / (d.maxLife * 0.45));
         const tex = texCache[d.kind];
@@ -2711,7 +2988,7 @@
         durMs: Math.max(180, Math.min(450, duration || 280)),
       });
       darkDipUntil = Math.max(darkDipUntil, now + 135);
-    } catch (_) {}
+    } catch (err) { _reportVfxErr('vfx_dip', err); }
   }
   window.__svTriggerDarkRimImpact = spawnDarkRimImpact;
 
@@ -2732,7 +3009,7 @@
       if (!st || st.ecoMode || st.mode !== 'play') return;
       const W = ctx.canvas ? ctx.canvas.width : window.innerWidth;
       const H = ctx.canvas ? ctx.canvas.height : window.innerHeight;
-      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      const dpr = Math.max(1, (window.__svGetDpr ? window.__svGetDpr() : 1));
       const vw = W / dpr, vh = H / dpr;
       const cam = st.cam || { x: 0, y: 0 };
       const zoom = Number(st.cam && st.cam.zoom) || Number(window.__svLiveZoom) || 0.86;
@@ -2753,7 +3030,7 @@
         for (let i = darkRimImpacts.length - 1; i >= 0; i--) {
           const imp = darkRimImpacts[i];
           const p = (now - imp.startMs) / imp.durMs;
-          if (p >= 1) { darkRimImpacts.splice(i, 1); continue; }
+          if (p >= 1) { _swapPop(darkRimImpacts, i); continue; }
           const ease = 1 - Math.pow(1 - p, 3);
           const sx = (imp.wx - cam.x) * zoom + vw * 0.5;
           const sy = (imp.wy - cam.y) * zoom + vh * 0.5;
@@ -2868,6 +3145,8 @@
     triggerTrailerBossShieldHit: _spawnTrailerShieldHit,
     fusionStarburst8FamilyReady: true,
     triggerFusionBirthStarburst: _spawnFusionBirthStarburst,
+    triggerClimaxBeat: function (kind, family) { return _triggerClimaxBeatInternal(kind, getState(), performance.now(), family); },
+    getActiveBurstCount: function () { return _trailerFullBursts.length; },
     getFusionStarburstPalette: function () { return Object.assign({}, FUSION_STARBURST_PALETTE); },
     getTrailerVfxStatus: function () {
       const st = (typeof state !== 'undefined' && state) ? state : window.state;
@@ -2912,7 +3191,7 @@
         if (ok) loaded++;
         textures[k] = { ready: ok, w: img ? img.naturalWidth : 0, h: img ? img.naturalHeight : 0 };
       }
-      return { ready: loaded === 16, loaded: loaded, total: 16, textures: textures, ecoGated: Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave))), drawCalls: _trailerDrawCount };
+      return { ready: loaded === 16, loaded: loaded, total: 16, textures: textures, texDrawCounts: Object.assign({}, _trailerTexDrawCounts), beamTipCapReady: true, fireVortexAlphaCap: _FIRE_VORTEX_ALPHA_CAP, frameDrawBudgetCap: _TRAILER_FRAME_CAP, projEnergyFrameCap: _PROJ_ENERGY_FRAME_CAP, fireVortexFrameCap: _FIRE_VORTEX_FRAME_CAP, ecoGated: Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave))), drawCalls: _trailerDrawCount };
     },
     postRenderHooked: true,
     zoneFlipbooksReady: true,
@@ -3058,7 +3337,7 @@
         beam.style.opacity = '0.92';
         clearTimeout(window.__svBossLootBeamTimer);
         window.__svBossLootBeamTimer = setTimeout(function () {
-          try { if (beam) beam.style.opacity = '0'; } catch (_) {}
+          try { if (beam) beam.style.opacity = '0'; } catch (err) { _reportVfxErr('vfx_beam_hide', err); }
         }, 950);
         return true;
       } catch (_) { return false; }
@@ -3123,6 +3402,32 @@
         return true;
       } catch (_) { return false; }
     },
+    // R459 BP-R459-BLUE-1 [蓝队·标杆突破]: Perfect Dash-Graze zero-DOM afterimage burst (reuses 16-PNG dashTrail + critShatter pools, eco-gated, 0 .arc)
+    perfectDashGrazeBurstReady: true,
+    triggerPerfectDashGrazeBurst(wx, wy, chainCount, forceBypass) {
+      try {
+        const st = getState();
+        const eco = Boolean(st && (st.ecoMode || (st.settings && st.settings.powerSave)));
+        const ch = Math.max(1, Math.min(8, Math.round(Number(chainCount) || 1)));
+        if (eco && !forceBypass) {
+          return { triggered: false, ecoGated: true, chain: ch, zeroDom: true, active: false };
+        }
+        const px = Number(wx) || (st && st.player ? st.player.x : 0);
+        const py = Number(wy) || (st && st.player ? st.player.y : 0);
+        const ang = (st && st.player && Number.isFinite(st.player.aimAng)) ? st.player.aimAng : 0;
+        const api = window.__svCombatVfx;
+        if (api && typeof api.triggerTrailerDashTrail === 'function') {
+          api.triggerTrailerDashTrail(px - Math.cos(ang) * 44, py - Math.sin(ang) * 44, px + Math.cos(ang) * 44, py + Math.sin(ang) * 44, { forceBypass: Boolean(forceBypass) });
+        }
+        if (api && typeof api.triggerTrailerCritShatter === 'function') {
+          api.triggerTrailerCritShatter(px, py, 0.72 + Math.min(0.28, ch * 0.05), { forceBypass: Boolean(forceBypass) });
+        }
+        return { triggered: true, ecoGated: false, chain: ch, zeroDom: true, active: true };
+      } catch (e) {
+        try { window.__svLastVfxError = 'triggerPerfectDashGrazeBurst:' + (e && e.message ? e.message : String(e)); } catch (err) { void err; }
+        return { triggered: false, ecoGated: false, chain: 1, zeroDom: true, active: false };
+      }
+    },
     bossConeBurstReady: true,
     getStats() {
       return { ...triggeredCounts, active: activeCount };
@@ -3132,5 +3437,12 @@
     return window.__svCombatVfx && typeof window.__svCombatVfx.spawnBossConeBurst === 'function'
       ? window.__svCombatVfx.spawnBossConeBurst(bx, by, px, py, color, count)
       : false;
+  };
+
+  // R477 Pillar 5: Area-Alpha Inverse Law (r > 60px ally AoE fill alpha <= 0.28) modulated by live __svAllyVfxAlpha slider
+  window.__svComputeAllyAlpha = function (radiusPx, baseAlpha) {
+    const userMul = Math.max(0.15, Math.min(1.0, Number(window.__svAllyVfxAlpha != null ? window.__svAllyVfxAlpha : 0.72)));
+    const raw = (Number(baseAlpha) || 0.45) * userMul;
+    return (Number(radiusPx) > 60) ? Math.min(0.28, raw) : Math.min(0.85, raw);
   };
 })();

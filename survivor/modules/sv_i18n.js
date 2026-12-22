@@ -1,5 +1,15 @@
 /* Overload Survivor — Lightweight CN<->EN Bilingual Switcher (single shared observer) */
 (function () {
+  let _i18nErrCount = 0;
+  function _reportI18nErr(tag, err) {
+    try {
+      _i18nErrCount++;
+      window.__svModuleErrCounts = window.__svModuleErrCounts || {};
+      window.__svModuleErrCounts.sv_i18n = _i18nErrCount;
+      if (_i18nErrCount <= 3) window.__svLastModuleError = 'sv_i18n:' + tag + ':' + String((err && err.message) || err || 'err');
+    } catch (e2) { if (typeof console !== 'undefined' && console.debug) console.debug('sv_i18n err', e2); }
+  }
+
   if (window.__svI18n && window.__svI18n.ready) return;
   const _i18nElC = Object.create(null);
   function _i18nGetEl(id) { const c = _i18nElC[id]; if (c && c.isConnected) return c; const e = document.getElementById(id); return (e && e.isConnected) ? (_i18nElC[id] = e) : e; }
@@ -12,7 +22,7 @@
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved === 'en' || saved === 'zh') currentLang = saved;
-  } catch (_) {}
+  } catch (_) { _reportI18nErr('i1', _); }
 
   // Exact ID -> English text map (original Chinese is snapshotted in dataset.svI18nZh on first switch)
   const ID_TEXT_EN = {
@@ -147,11 +157,11 @@
     const target = lang === 'en' ? 'en' : 'zh';
     const toEn = target === 'en';
     currentLang = target;
-    try { document.documentElement.lang = toEn ? 'en' : 'zh-CN'; } catch (_) {}
-    try { window.__svLang = target; } catch (_) {}
-    try { if (typeof window.__svRefreshStarterBuildsI18n === 'function') window.__svRefreshStarterBuildsI18n(); } catch (_) {}
-    try { if (typeof window.__svRefreshFeedbackI18n === 'function') window.__svRefreshFeedbackI18n(); } catch (_) {}
-    try { if (typeof window.__svRefreshFunnelI18n === 'function') window.__svRefreshFunnelI18n(); } catch (_) {}
+    try { document.documentElement.lang = toEn ? 'en' : 'zh-CN'; } catch (_) { _reportI18nErr('i2', _); }
+    try { window.__svLang = target; } catch (_) { _reportI18nErr('i3', _); }
+    try { if (typeof window.__svRefreshStarterBuildsI18n === 'function') window.__svRefreshStarterBuildsI18n(); } catch (_) { _reportI18nErr('i4', _); }
+    try { if (typeof window.__svRefreshFeedbackI18n === 'function') window.__svRefreshFeedbackI18n(); } catch (_) { _reportI18nErr('i5', _); }
+    try { if (typeof window.__svRefreshFunnelI18n === 'function') window.__svRefreshFunnelI18n(); } catch (_) { _reportI18nErr('i6', _); }
     // R432 BP-R432-P2 (P2-1): Zero residual CJK in EN #hud (#pcDmgEta, #pcDmgList, #pcDmgFoot, hidden #svGrazePill)
     try {
       const _eta = _i18nGetEl('pcDmgEta');
@@ -160,9 +170,11 @@
       }
       const _lst = _i18nGetEl('pcDmgList');
       if (_lst && toEn) {
-        if (/等待造成伤害/.test(_lst.textContent || '')) {
-          const _d0 = _lst.firstElementChild;
-          if (_d0) _d0.textContent = 'Waiting for damage...';
+        const _d0 = _lst.firstElementChild;
+        const _hasVisRow = Array.from(_lst.querySelectorAll('.dmg-p-item')).some(function (it) { return it.style.display !== 'none'; });
+        if (_d0) {
+          if (_hasVisRow) { _d0.textContent = ''; _d0.style.display = 'none'; }
+          else if (/等待造成伤害/.test(_d0.textContent || '')) { _d0.textContent = 'Waiting for damage...'; }
         }
         _lst.querySelectorAll('.dmg-p-name').forEach(function (ne) {
           const raw = ne.textContent || '';
@@ -170,18 +182,52 @@
         });
       }
       const _ft = _i18nGetEl('pcDmgFoot');
-      if (_ft && toEn && /[一-鿿]/.test(_ft.textContent || '')) {
+      if (_ft) { _ft.style.display = 'flex'; _ft.style.gap = '6px'; _ft.style.flexWrap = 'wrap'; }
+      if (_ft && toEn) {
         const _sp = _ft.querySelectorAll('span');
-        if (_sp[0]) _sp[0].textContent = (_sp[0].textContent || '').replace(/减伤/g, 'DR').replace(/闪避/g, 'Dodge').replace(/减(\d+%)/g, 'DR $1').replace(/闪(\d+%)/g, 'Dodge $1').replace(/基因/g, 'Gene ');
-        if (_sp[1]) _sp[1].textContent = (_sp[1].textContent || '').replace(/暴率/g, 'Crit').replace(/暴(\d+%)/g, 'Crit $1').replace(/穿(\d+%)/g, 'Pen $1').replace(/共鸣/g, 'Res ');
+        if (_sp.length >= 2 && _sp[0].nextSibling === _sp[1]) {
+          _ft.insertBefore(document.createTextNode(' '), _sp[1]);
+        }
+        if (/[一-鿿]/.test(_ft.textContent || '')) {
+          if (_sp[0]) _sp[0].textContent = (_sp[0].textContent || '').replace(/减伤/g, 'DR').replace(/闪避/g, 'Dodge').replace(/减(\d+%)/g, 'DR $1').replace(/闪(\d+%)/g, 'Dodge $1').replace(/基因/g, 'Gene ');
+          if (_sp[1]) _sp[1].textContent = (_sp[1].textContent || '').replace(/暴率/g, 'Crit').replace(/暴(\d+%)/g, 'Crit $1').replace(/穿(\d+%)/g, 'Pen $1').replace(/共鸣/g, 'Res ');
+        }
       }
       window.__svHudForceRefresh = true;
       if (typeof window.__svUpdateHud === 'function') window.__svUpdateHud();
       if (typeof window.__svRenderPcDmgPanel === 'function') window.__svRenderPcDmgPanel(true);
       if (window.__svGraze && typeof window.__svGraze.refreshUi === 'function') window.__svGraze.refreshUi();
       if (!(opts && opts.skipOnboardingRender) && window.__svOnboardingGuide && window.__svOnboardingGuide.active && typeof window.__svOnboardingGuide.render === 'function') window.__svOnboardingGuide.render();
-    } catch (_) {}
-    try { document.documentElement.dataset.svLang = target; } catch (_) {}
+    
+      // R488: Scrub or translate #hud-mounted dynamic combat banners immediately on EN switch
+      if (toEn) {
+        const _hudRootB = _i18nGetEl('hud');
+        const _hudBanners = _hudRootB ? Array.from(_hudRootB.children) : [];
+        for (let _bi = 0; _bi < _hudBanners.length; _bi++) {
+          const _be = _hudBanners[_bi];
+          if (!_be || !_be.id || !_be.id.startsWith('sv') || _be.id === 'svHudLeftSlot') continue;
+          const _bt = _be.textContent || '';
+          if (!/[\u4e00-\u9fff]/.test(_bt)) continue;
+          const _bHidden = _be.style.display === 'none' || _be.style.opacity === '0' || getComputedStyle(_be).display === 'none';
+          if (_bHidden) {
+            _be.textContent = '';
+          } else {
+            _be.textContent = _translateOverlayText(
+              _bt.replace(/智能托管中/g, 'Auto-Idle Active')
+                 .replace(/优先合神器/g, 'Auto-Fusion')
+                 .replace(/微目标/g, 'Goal')
+                 .replace(/击杀精英拾取首件遗物/g, 'Defeat Elite for 1st Relic')
+                 .replace(/破韧虚弱/g, 'Staggered')
+                 .replace(/贴脸全力爆发输出/g, 'Close-Range Burst!')
+                 .replace(/击破/g, 'Defeated')
+                 .replace(/全图战利品磁吸清场/g, 'Full-Map Loot Sweep')
+                 .replace(/秒/g, 's')
+            );
+          }
+        }
+      }
+    } catch (_) { _reportI18nErr('i7', _); }
+    try { document.documentElement.dataset.svLang = target; } catch (_) { _reportI18nErr('i8', _); }
 
     Object.keys(ID_TEXT_EN).forEach(function (id) {
       swapTextNode(_i18nGetEl(id), ID_TEXT_EN[id], toEn);
@@ -761,6 +807,7 @@
         if (el) el.textContent = toEn ? enTxt : zhTxt;
       };
       _syncPair('svCopyRecapBtn', '📋 Copy Summary', '📋 复制战报摘要');
+      _syncPair('svAllyVfxSliderLbl', 'Ally VFX Opacity', '我方特效透明度');
       _syncPair('svRecapMetaBtn', '🧬 Gene Lab', '🧬 强化基因');
       _syncPair('svRecapReplayBtn', '⚡ Replay Same Build', '⚡ 一键再来同流派');
       const nxBtn = _i18nGetEl('svRecapNextArchetypeBtn');
@@ -859,10 +906,10 @@
         if (_i18nGetEl('svM642MarketVaultSafeTag') && window.__svGearUx && window.__svGearUx.renderMarketVaultSafeTag) {
           window.__svGearUx.renderMarketVaultSafeTag();
         }
-      } catch (_) {}
+      } catch (_) { _reportI18nErr('i9', _); }
 
       const _overOv = _i18nGetEl('overOverlay');
-      try { if (window.SurvivorModules && window.SurvivorModules.postrunRecap && typeof window.SurvivorModules.postrunRecap.renderNextMetaMilestone === 'function') window.SurvivorModules.postrunRecap.renderNextMetaMilestone(); } catch (_) {}
+      try { if (window.SurvivorModules && window.SurvivorModules.postrunRecap && typeof window.SurvivorModules.postrunRecap.renderNextMetaMilestone === 'function') window.SurvivorModules.postrunRecap.renderNextMetaMilestone(); } catch (_) { _reportI18nErr('i10', _); }
       if (_overOv && _overOv.classList.contains('show') && window.__svPostRunRecap) {
         try {
           if (typeof window.__svPostRunRecap.render === 'function') window.__svPostRunRecap.render();
@@ -873,10 +920,10 @@
           if (typeof window.__svPostRunRecap.renderOverDpsChampionStrip === 'function') {
             window.__svPostRunRecap.renderOverDpsChampionStrip();
           }
-        } catch (_) {}
+        } catch (_) { _reportI18nErr('i11', _); }
       }
       _syncAllOverlaysEn(toEn);
-    } catch (_) {}
+    } catch (_) { _reportI18nErr('i12', _); }
     updateToggleButtons();
     return currentLang;
     } finally {
@@ -991,6 +1038,43 @@
     'startOverlay', 'pauseOverlay', 'overOverlay', 'metaOverlay', 'buildOverlay',
     'marketOverlay', 'cloudSaveOverlay', 'levelOverlay', 'archiveOverlay', 'ecoOverlay', 'autoRulesOverlay', 'lootModal'
   ];
+  // R493 [蓝队·闭环R491-P2-1]: Exact 24 Weapons + 48 Passives run BEFORE _translateEcoText & short tokens
+  const _EN_ENTITY_PAIRS = [
+    // All 24 Weapons (exact GAME_DATA.WEAPONS names)
+    ['脉冲主炮', 'Pulse Cannon'], ['连锁电弧', 'Chain Arc'], ['环绕光刃', 'Orbit Blades'],
+    ['追踪蜂群', 'Homing Swarm'], ['坍缩黑洞', 'Collapse Blackhole'], ['浮游炮台', 'Float Turret'],
+    ['献祭血刃', 'Blood Reaver'], ['棱镜折射激光', 'Prism Laser'], ['极寒冰核', 'Cryo Core'],
+    ['腐蚀毒炮', 'Venom Spitter'], ['量子光矛', 'Chrono Lance'], ['轨道重炮', 'Gravity Mortar'],
+    ['相位星轮', 'Phase Chakram'], ['聚变霰弹炮', 'Nova Shotgun'], ['电磁狙击枪', 'Rail Sniper'],
+    ['炼狱喷火器', 'Inferno Flamer'], ['特斯拉雷塔', 'Tesla Turret'], ['极寒冻光束', 'Cryo Beam'],
+    ['虚空死神镰', 'Void Scythe'], ['纳米蚀云器', 'Nanite Cloud'], ['离子轨道炮', 'Ion Cannon'],
+    ['等离子星环炮', 'Plasma Nova'], ['圣盾脉冲锤', 'Aegis Hammer'], ['奇点裂解炮', 'Singularity Cannon'],
+    // 48 Passive Upgrades
+    ['超频火力核心', 'Overclock Firepower Core'], ['神经反射加速', 'Neural Reflex Boost'],
+    ['异能共振矩阵', 'Arcane Resonance Matrix'], ['幻影超暴引擎', 'Phantom Crit Engine'],
+    ['超导雷电核心', 'Superconduct Bolt Core'], ['极寒碎冰超载', 'Cryo Shatter Overdrive'],
+    ['量子崩甲协议', 'Quantum Sunder Protocol'], ['纳米修复装甲', 'Nano Repair Armor'],
+    ['多元素共振', 'Multi-Element Resonance'], ['炼狱燃爆核心', 'Inferno Detonate Core'],
+    ['终焉处决协议', 'Final Execute Protocol'], ['力场超频矩阵', 'Field Overclock Matrix'],
+    ['超维贯通核心', 'Hyper-Pierce Core'], ['弑神猎手核心', 'Godslayer Hunter Core'],
+    ['三维超导映射', 'Tri-Stat Mapping'], ['火力护盾熔炉', 'Firepower Shield Forge'],
+    ['剧毒灾厄涂层', 'Venom Plague Coating'], ['猩红撕裂刃口', 'Crimson Rend Edge'],
+    ['超维羁绊核芯', 'Hyper-Bond Core'], ['暗金共鸣核心', 'Unique Resonance Core'],
+    ['相变减伤装甲', 'Phase DR Armor'], ['纳米再生矩阵', 'Nano Regen Matrix'],
+    ['不朽绝境壁垒', 'Immortal Bulwark'], ['相变反震护板', 'Phase Thorns Plate'],
+    ['相位冲刺矩阵', 'Phase Dash Matrix'], ['深渊血盾虹吸', 'Abyssal Blood Siphon'],
+    ['熵减抗性矩阵', 'Entropy Resist Matrix'], ['相变巨盾核心', 'Phase Greatshield Core'],
+    ['力场聚能炮', 'Field Focus Cannon'], ['等离子脉冲盾阵', 'Plasma Pulse Aegis'],
+    ['护盾虹吸矩阵', 'Shield Siphon Matrix'], ['异常过载容器', 'Status Overdrive Vessel'],
+    ['潮油催化矩阵', 'Oil Catalyst Matrix'], ['量子绝对屏障', 'Quantum Absolute Barrier'],
+    ['超载应急协议', 'Overload Failsafe'], ['超频致命棱镜', 'Overclock Lethal Prism'],
+    ['量子护盾再生', 'Quantum Shield Regen'], ['绝对穿甲弹芯', 'Absolute AP Core'],
+    ['元素反伤力场', 'Elemental Thorns Field'], ['元素亲和矩阵', 'Elemental Affinity Matrix'],
+    ['超载狂战脉动', 'Berserk Overload Pulse'], ['弱点析构矩阵', 'Weakpoint Analysis Matrix'],
+    ['超频暴击回响', 'Overclock Crit Echo'], ['召唤同频芯片', 'Summon Sync Chip'],
+    ['量子冷却加速', 'Quantum CDR Boost'], ['黄金超载财阀', 'Golden Overload Tycoon'],
+    ['绝对零度力场', 'Absolute Zero Field'], ['超导反应奇点', 'Superconduct Singularity'],
+  ];
   const _EN_DICT_PAIRS = [
     // R412 [红队·减法]: 48 Fusion/Combo weapon EN titles (prevents generic fallback clobber)
     ['齐射火力网', 'Salvo Firegrid'],
@@ -1016,7 +1100,7 @@
     ['电磁狙击标记弱点后瞬间降下天基离子光柱灭杀', 'Railgun marks weakpoints then drops an orbital ion pillar for an instant finisher'],
     ['电磁狙击锁定高血弱点并令环绕光刃迸发穿透剑气收割', 'Railgun locks high-HP targets and unleashes piercing sword waves from Orbit Blades'],
     ['⛔ 互斥武器：', '⛔ Exclusive Pair: '], ['（拥有后不再刷出）', ' (Locked once owned)'],
-    ['★可激活', '★ Ready'], ['★可立即融合', '★ Fusion Ready'], ['🎯预选', '🎯 Planned'],
+    ['★可激活', '★ Ready'], ['★可立即融合', '★ Fusion Ready'], ['✦可配对', '✦ Pairs'], ['🎯预选', '🎯 Planned'],
     ['组合超频·递减', 'Combo Overclock'], ['双武器羁绊', 'Dual-Weapon Synergy'], ['组合技', 'Combo'],
     ['✨ 适配当前主武', '✨ Fits Main Build'], ['🎯 补齐短板·清杂', '🎯 Fill Gap · AoE'], ['🎯 补齐短板·破甲', '🎯 Fill Gap · Boss'],
     ['⚡ 直通超武', '⚡ Evo Path'], ['✨ 补齐融合', '✨ Completes Fusion'], ['⚡ 满槽冲融合', '⚡ Sprint Fusion'],
@@ -1065,6 +1149,7 @@
     ['全部分解', 'Salvage All'], ['低战力', 'Lower Power'], ['自动分解:', 'Auto-Salvage:'],
     ['分解换金币', 'Salvage for Gold'], ['存入保险箱', 'Store in Vault'],
     ['献祭入图鉴(永久光环)', 'Sacrifice (Perm Aura)'], ['重复献祭(+碎片)', 'Dup Sacrifice (+Shards)'],
+    ['⚙ 进阶操作（自动分解 / 保险箱 / 图鉴）▾', '⚙ Advanced (Auto-Salvage / Vault / Codex) ▾'],
     ['献祭入图鉴', 'Sacrifice'], ['装入扩展槽', 'Equip Extra Slot'], ['一键装备', 'Equip Now'],
     ['唯一特效重复(换上将失效)', 'Dup Unique (Will Not Stack)'], ['唯一特效重复(失效)', 'Dup Unique (Inactive)'],
     ['未收录暗金', 'Uncollected Mythic'], ['预设词条', 'Preset Affix'],
@@ -1072,51 +1157,18 @@
     ['武器核心', 'Weapon Core'], ['战术芯片', 'Tactical Chip'], ['驱动引擎', 'Drive Engine'],
     ['护甲模块', 'Armor Module'], ['扩展槽', 'Extra Slot'], ['全能槽', 'Flex Slot'],
     ['白装', 'Common'], ['蓝装', 'Rare'], ['紫装', 'Epic'], ['金装', 'Legendary'], ['暗金', 'Mythic'],
-    ['精锐', 'Elite'], ['曲率推进', 'Warp Drive'], ['量子', 'Quantum'], ['纳米', 'Nano'],
-    ['超导', 'Supercond'], ['脉冲', 'Pulse'], ['极光', 'Aurora'], ['星核', 'Starcore'],
-    ['战力', 'Power'], ['分解', 'Salvage'], ['装入', 'Equip '], ['件待处理', 'Pending'],
-    ['队列还剩', 'Queue: '], ['件', 'pcs'], ['（空）', '(Empty)'], ['(空)', '(Empty)'],
     // Card Prefixes & Upgrade Banners (must match before generic nouns)
     ['被动组合超频：', 'Passive Combo+: '], ['组合技超频：', 'Fusion+: '],
     ['新武器：', 'New Weapon: '], ['升级：', 'Upgrade: '], ['被动：', 'Passive: '],
     ['【下级触发三选一形态质变】', '[Next Lv: Choose 1 of 3 Morphs] '],
     ['可叠·递减', 'Stackable'], ['满级被动组合升级', 'Max Passive Combo+'], ['组合超频·递减', 'Fusion+'],
     ['被动槽 ', 'Passive Slot '], ['锁定下级', 'Lock Next'], ['★已锁定', '★ Locked'],
-    // All 24 Weapons (exact GAME_DATA.WEAPONS names)
-    ['脉冲主炮', 'Pulse Cannon'], ['连锁电弧', 'Chain Arc'], ['环绕光刃', 'Orbit Blades'],
-    ['追踪蜂群', 'Homing Swarm'], ['坍缩黑洞', 'Collapse Blackhole'], ['浮游炮台', 'Float Turret'],
-    ['献祭血刃', 'Blood Reaver'], ['棱镜折射激光', 'Prism Laser'], ['极寒冰核', 'Cryo Core'],
-    ['腐蚀毒炮', 'Venom Spitter'], ['量子光矛', 'Chrono Lance'], ['轨道重炮', 'Gravity Mortar'],
-    ['相位星轮', 'Phase Chakram'], ['聚变霰弹炮', 'Nova Shotgun'], ['电磁狙击枪', 'Rail Sniper'],
-    ['炼狱喷火器', 'Inferno Flamer'], ['特斯拉雷塔', 'Tesla Turret'], ['极寒冻光束', 'Cryo Beam'],
-    ['虚空死神镰', 'Void Scythe'], ['纳米蚀云器', 'Nanite Cloud'], ['离子轨道炮', 'Ion Cannon'],
-    ['等离子星环炮', 'Plasma Nova'], ['圣盾脉冲锤', 'Aegis Hammer'], ['奇点裂解炮', 'Singularity Cannon'],
-    // 48 Passive Upgrades
-    ['超频火力核心', 'Overclock Firepower Core'], ['神经反射加速', 'Neural Reflex Boost'],
-    ['异能共振矩阵', 'Arcane Resonance Matrix'], ['幻影超暴引擎', 'Phantom Crit Engine'],
-    ['超导雷电核心', 'Superconduct Bolt Core'], ['极寒碎冰超载', 'Cryo Shatter Overdrive'],
-    ['量子崩甲协议', 'Quantum Sunder Protocol'], ['纳米修复装甲', 'Nano Repair Armor'],
-    ['多元素共振', 'Multi-Element Resonance'], ['炼狱燃爆核心', 'Inferno Detonate Core'],
-    ['终焉处决协议', 'Final Execute Protocol'], ['力场超频矩阵', 'Field Overclock Matrix'],
-    ['超维贯通核心', 'Hyper-Pierce Core'], ['弑神猎手核心', 'Godslayer Hunter Core'],
-    ['三维超导映射', 'Tri-Stat Mapping'], ['火力护盾熔炉', 'Firepower Shield Forge'],
-    ['剧毒灾厄涂层', 'Venom Plague Coating'], ['猩红撕裂刃口', 'Crimson Rend Edge'],
-    ['超维羁绊核芯', 'Hyper-Bond Core'], ['暗金共鸣核心', 'Unique Resonance Core'],
-    ['相变减伤装甲', 'Phase DR Armor'], ['纳米再生矩阵', 'Nano Regen Matrix'],
-    ['不朽绝境壁垒', 'Immortal Bulwark'], ['相变反震护板', 'Phase Thorns Plate'],
-    ['相位冲刺矩阵', 'Phase Dash Matrix'], ['深渊血盾虹吸', 'Abyssal Blood Siphon'],
-    ['熵减抗性矩阵', 'Entropy Resist Matrix'], ['相变巨盾核心', 'Phase Greatshield Core'],
-    ['力场聚能炮', 'Field Focus Cannon'], ['等离子脉冲盾阵', 'Plasma Pulse Aegis'],
-    ['护盾虹吸矩阵', 'Shield Siphon Matrix'], ['异常过载容器', 'Status Overdrive Vessel'],
-    ['潮油催化矩阵', 'Oil Catalyst Matrix'], ['量子绝对屏障', 'Quantum Absolute Barrier'],
-    ['超载应急协议', 'Overload Failsafe'], ['超频致命棱镜', 'Overclock Lethal Prism'],
-    ['量子护盾再生', 'Quantum Shield Regen'], ['绝对穿甲弹芯', 'Absolute AP Core'],
-    ['元素反伤力场', 'Elemental Thorns Field'], ['元素亲和矩阵', 'Elemental Affinity Matrix'],
-    ['超载狂战脉动', 'Berserk Overload Pulse'], ['弱点析构矩阵', 'Weakpoint Analysis Matrix'],
-    ['超频暴击回响', 'Overclock Crit Echo'], ['召唤同频芯片', 'Summon Sync Chip'],
-    ['量子冷却加速', 'Quantum CDR Boost'], ['黄金超载财阀', 'Golden Overload Tycoon'],
-    ['绝对零度力场', 'Absolute Zero Field'], ['超导反应奇点', 'Superconduct Singularity'],
-    ['伤害与弹幕/频率全面强化', 'DMG, Barrage & Fire Rate Upgraded'], ['【下级触发三选一质变！】', '[Next Lv: 1-of-3 Evolution Choice!]'], ['可叠·递减', 'Stackable · Diminishing'], ['被动槽 ', 'Passive Slots '],
+    ['伤害与弹幕/频率全面强化', 'DMG, Barrage & Fire Rate Upgraded'], ['【下级触发三选一质变！】', '[Next Lv: 1-of-3 Evolution Choice!]'],
+    // R489: Short loot affix tokens moved below full 24 Weapons & 48 Passives to prevent substring truncation
+    ['精锐', 'Elite'], ['曲率推进', 'Warp Drive'], ['量子', 'Quantum'], ['纳米', 'Nano'],
+    ['超导', 'Supercond'], ['脉冲', 'Pulse'], ['极光', 'Aurora'], ['星核', 'Starcore'],
+    ['战力', 'Power'], ['分解', 'Salvage'], ['装入', 'Equip '], ['件待处理', 'Pending'],
+    ['队列还剩', 'Queue: '], ['件', 'pcs'], ['（空）', '(Empty)'], ['(空)', '(Empty)'],
     // Common Combat & Card Tag Terms
     ['穿透', 'Pierce'], ['高频', 'Rapid'], ['爆发', 'Burst'], ['单体', 'Single'],
     ['群攻', 'AoE'], ['持续', 'DoT'], ['减速', 'Slow'], ['控制', 'CC'],
@@ -1181,6 +1233,7 @@
     ['毒', 'Poison'], ['冻', 'Frost'], ['燃', 'Burn'], ['灼', 'Burn'], ['电', 'Shock'], ['减', 'DR'], ['闪', 'Dodge']
   ];
   let _allOvSyncing = false;
+  _EN_DICT_PAIRS.sort((a, b) => b[0].length - a[0].length);
   function _sanitizeEnCopy(str) {
     if (!str) return str;
     return String(str)
@@ -1200,8 +1253,14 @@
     if (!s) return s;
     if (String(s).trim() === '关') return 'Off';
     if (!/[\u4e00-\u9fff]/.test(s)) return _sanitizeEnCopy(s);
-    let out = _translateEcoText(s);
-    if (!/[\u4e00-\u9fff]/.test(out)) return out;
+    let out = s;
+    for (let i = 0; i < _EN_ENTITY_PAIRS.length; i++) {
+      const pair = _EN_ENTITY_PAIRS[i];
+      if (out.indexOf(pair[0]) !== -1) out = out.split(pair[0]).join(pair[1]);
+    }
+    if (!/[\u4e00-\u9fff]/.test(out)) return _sanitizeEnCopy(out);
+    out = _translateEcoText(out);
+    if (!/[\u4e00-\u9fff]/.test(out)) return _sanitizeEnCopy(out);
     for (let i = 0; i < _EN_DICT_PAIRS.length; i++) {
       const pair = _EN_DICT_PAIRS[i];
       if (out.indexOf(pair[0]) !== -1) out = out.split(pair[0]).join(pair[1]);
@@ -1262,17 +1321,17 @@
   }
 
   function _syncArtBadgeLang() {
-    try { if (typeof window.__svUpdateArtBadge === 'function') window.__svUpdateArtBadge(); } catch (_) {}
-    try { if (typeof window.__svRefreshStarterBuildsI18n === 'function') window.__svRefreshStarterBuildsI18n(); } catch (_) {}
-    try { if (typeof window.__svRefreshFeedbackI18n === 'function') window.__svRefreshFeedbackI18n(); } catch (_) {}
-    try { if (typeof window.__svRefreshFunnelI18n === 'function') window.__svRefreshFunnelI18n(); } catch (_) {}
+    try { if (typeof window.__svUpdateArtBadge === 'function') window.__svUpdateArtBadge(); } catch (_) { _reportI18nErr('i13', _); }
+    try { if (typeof window.__svRefreshStarterBuildsI18n === 'function') window.__svRefreshStarterBuildsI18n(); } catch (_) { _reportI18nErr('i14', _); }
+    try { if (typeof window.__svRefreshFeedbackI18n === 'function') window.__svRefreshFeedbackI18n(); } catch (_) { _reportI18nErr('i15', _); }
+    try { if (typeof window.__svRefreshFunnelI18n === 'function') window.__svRefreshFunnelI18n(); } catch (_) { _reportI18nErr('i16', _); }
   }
   function setLang(lang) {
     const next = lang === 'en' ? 'en' : 'zh';
-    try { localStorage.setItem(STORAGE_KEY, next); } catch (_) {}
+    try { localStorage.setItem(STORAGE_KEY, next); } catch (_) { _reportI18nErr('i17', _); }
     window.__svHudForceRefresh = true;
     const r = applyLang(next); _syncArtBadgeLang();
-    try { if (typeof window.__svUpdateHud === 'function') window.__svUpdateHud(); if (window.__svGraze && typeof window.__svGraze.refreshUi === 'function') window.__svGraze.refreshUi(); else if (typeof updateHud === 'function') updateHud(); } catch (_) {}
+    try { if (typeof window.__svUpdateHud === 'function') window.__svUpdateHud(); if (window.__svGraze && typeof window.__svGraze.refreshUi === 'function') window.__svGraze.refreshUi(); else if (typeof updateHud === 'function') updateHud(); if (window.__svCombatFeel && typeof window.__svCombatFeel.syncKillStreakLang === 'function') window.__svCombatFeel.syncKillStreakLang(); } catch (_) { _reportI18nErr('i18', _); }
     return r;
   }
 
@@ -1367,7 +1426,50 @@
     });
   }
 
+  function initDualModeHud() {
+    window.__svAllyVfxAlpha = Number(window.__svAllyVfxAlpha || 0.72);
+    window.__svSetAllyVfxAlpha = function (v) {
+      const clamped = Math.max(0.15, Math.min(1.0, Number(v) || 0.72));
+      window.__svAllyVfxAlpha = clamped;
+      return clamped;
+    };
+    window.__svSyncDualModeHud = function (overrideSt) {
+      try {
+        const st = overrideSt || (typeof state !== 'undefined' && state) || window.state || null;
+        const b = document.body;
+        if (!b) return null;
+        const isIdle = Boolean(st && (st.autoMove || st.ecoMode || Number(st.endlessTier || 0) >= 1));
+        const curses = st && Array.isArray(st.stageCurses) ? st.stageCurses.length : 0;
+        const isThreat = Boolean(st && (curses >= 1 || Number(st.stage || 1) >= 10));
+        const fpsNow = Number((st && st.fps) || 60);
+        const isLowFps = Boolean((fpsNow > 0 && fpsNow < 50) || (typeof location !== 'undefined' && /debug=1/.test(location.search || '')));
+        const isFast = Boolean(st && (st.ecoMode || Number(st.gameSpeed || 1) >= 4));
+        const isYield = Boolean(!isIdle && st && st.input && st.input.joy && st.input.joy.active && st.enemyBullets && st.enemyBullets.length >= 25);
+        b.classList.toggle('sv-mode-idle', isIdle);
+        b.classList.toggle('sv-threat-high', isThreat);
+        b.classList.toggle('sv-fps-low', isLowFps);
+        b.classList.toggle('sv-fast-mode', isFast);
+        b.classList.toggle('sv-hud-yield', isYield);
+        // Iron Law 3: 0-count Invuln / Revive cores take 0px footprint until acquired
+        ['hudLifeInvuln', 'hudLifeRevive'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const txt = (el.textContent || '').trim();
+          el.classList.toggle('sv-zero-hide', /x\s*0(?:\D|$)/i.test(txt));
+        });
+        return { isIdle: isIdle, isThreat: isThreat, isLowFps: isLowFps, isFast: isFast, isYield: isYield };
+      } catch (err) { _reportI18nErr('dual_hud', err); return null; }
+    };
+    if (!window.__svDualHudTimer) {
+      window.__svDualHudTimer = setInterval(function () {
+        if (!document.hidden && typeof window.__svSyncDualModeHud === 'function') window.__svSyncDualModeHud();
+      }, 450);
+    }
+    window.__svSyncDualModeHud();
+  }
+
   function boot() {
+    initDualModeHud();
     ensureStyleAndButtons();
     bindOverlaySync();
   }
@@ -1398,6 +1500,7 @@
   };
 
   window.__svI18n = {
+    translateOverlayText: _translateOverlayText,
     translateDynamicText: _translateOverlayText,
     translateText: _translateOverlayText,
     ready: true,
@@ -1406,4 +1509,220 @@
     toggleLang: toggleLang,
     applyLang: applyLang,
   };
+
+  // R472 Phase 1 (UI Art Direction): Unified Cyber-Mecha Chamfer Design Tokens + Inline Monochrome SVG Icon Helper
+  const _SV_UI_SVG_PATHS = {
+    target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+    fire: '<path d="M12 2c2.5 3.5 5 6.2 5 10a5 5 0 1 1-10 0c0-2.4 1.3-4.6 3-6.5.2 1.6 1 2.5 2 2.5 0-2.5.4-4.2 0-6z"/>',
+    bolt: '<polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/>',
+    trophy: '<path d="M6 4h12v4a6 6 0 0 1-12 0V4zM6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8"/>',
+    chart: '<path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/>',
+    eye: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/>',
+    bot: '<rect x="5" y="7" width="14" height="11" rx="1"/><path d="M12 3v4M9 12h.01M15 12h.01M9 15h6"/>',
+    list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+    medal: '<circle cx="12" cy="14" r="5"/><path d="M8.5 9L6 3h4l2 4 2-4h4l-2.5 6"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1 2.1h5c0-.9.3-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    compass: '<circle cx="12" cy="12" r="9"/><polygon points="16 8 13.5 13.5 8 16 10.5 10.5 16 8"/>',
+    sparkle: '<path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/>',
+    sword: '<path d="M14.5 4.5L19.5 9.5 9 20H4v-5L14.5 4.5zM13 6l5 5"/>',
+    shield: '<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/>',
+    skull: '<path d="M12 3a7 7 0 0 0-7 7c0 2.5 1.2 4.5 3 5.5V19h8v-3.5c1.8-1 3-3 3-5.5a7 7 0 0 0-7-7zM9.5 11h.01M14.5 11h.01M10 19v-2M14 19v-2"/>',
+    crown: '<path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4L3 18z"/>',
+    star: '<polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.2 5.8 21 7.5 14 2 9.5 9 9 12 2"/>'
+  };
+  const _SV_EMOJI_TO_ICON = {
+    '🎯': 'target', '🔥': 'fire', '⚡': 'bolt', '🏆': 'trophy', '📊': 'chart',
+    '👁': 'eye', '👁️': 'eye', '🤖': 'bot', '📋': 'list', '🏅': 'medal',
+    '💡': 'bulb', '🧭': 'compass', '✨': 'sparkle', '🌟': 'star', '⚔': 'sword',
+    '⚔️': 'sword', '🛡': 'shield', '🛡️': 'shield', '💀': 'skull', '👹': 'skull', '👑': 'crown', '★': 'star'
+  };
+  window.__svUiIcon = function (name, size) {
+    const px = Number(size) || 13;
+    const p = _SV_UI_SVG_PATHS[name] || _SV_UI_SVG_PATHS.sparkle;
+    return '<svg class="sv-ui-svg" width="' + px + '" height="' + px + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" style="display:inline-block;vertical-align:-0.16em;flex-shrink:0;">' + p + '</svg>';
+  };
+  window.__svSwapEmojiIcons = function (root) {
+    try {
+      const target = root || document.body;
+      if (!target || typeof document.createTreeWalker !== 'function') return 0;
+      const emojiRe = /(?:👁️|⚔️|🛡️|[🎯🔥⚡🏆📊👁🤖📋🏅💡🧭✨🌟⚔🛡💀👹👑★])/g;
+      let swapped = 0;
+      const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT, null);
+      const nodes = [];
+      let cur;
+      while ((cur = walker.nextNode())) {
+        if (!cur.nodeValue || !emojiRe.test(cur.nodeValue)) continue;
+        const pe = cur.parentElement;
+        if (!pe || pe.tagName === 'SCRIPT' || pe.tagName === 'STYLE' || pe.closest('svg')) continue;
+        nodes.push(cur);
+      }
+      nodes.forEach(function (tn) {
+        const raw = tn.nodeValue;
+        emojiRe.lastIndex = 0;
+        const frag = document.createDocumentFragment();
+        let lastIdx = 0;
+        let m;
+        while ((m = emojiRe.exec(raw)) !== null) {
+          if (m.index > lastIdx) frag.appendChild(document.createTextNode(raw.slice(lastIdx, m.index)));
+          const key = _SV_EMOJI_TO_ICON[m[0]];
+          if (key) {
+            const wrap = document.createElement('span');
+            wrap.className = 'sv-ui-svg-wrap';
+            wrap.innerHTML = window.__svUiIcon(key, 12);
+            frag.appendChild(wrap);
+            swapped++;
+          } else {
+            frag.appendChild(document.createTextNode(m[0]));
+          }
+          lastIdx = m.index + m[0].length;
+        }
+        if (lastIdx < raw.length) frag.appendChild(document.createTextNode(raw.slice(lastIdx)));
+        if (tn.parentNode) tn.parentNode.replaceChild(frag, tn);
+      });
+      return swapped;
+    } catch (_) { return 0; }
+  };
+  (function injectPopArcadeDesignSystem() {
+    try {
+      if (typeof window.__svInjectCss !== 'function') return;
+      window.__svInjectCss(
+        ':root{' +
+          '--sv-ink:#1A1033;' +
+          '--sv-stage-plum:#2A1E47;' +
+          '--sv-card-plum:#23183D;' +
+          '--sv-card-plum-hi:#35265D;' +
+          '--sv-candy-gold:#FFCA28;' +
+          '--sv-candy-gold-hi:#FFE066;' +
+          '--sv-candy-amber:#FF9F1C;' +
+          '--sv-coral-boss:#FF3366;' +
+          '--sv-mint-safe:#34D399;' +
+          '--sv-spring:cubic-bezier(0.34,1.56,0.64,1);' +
+        '}' +
+        '@keyframes svCandySheen{0%,68%{transform:translateX(-160%) skewX(-25deg);}100%{transform:translateX(260%) skewX(-25deg);}}' +
+        '@keyframes svPopCardDeal{0%{opacity:0;transform:translateY(26px) scale(0.86) rotate(-2deg);}100%{opacity:1;transform:translateY(0) scale(1) rotate(0deg);}}' +
+        '@keyframes svRankStampSlam{0%{opacity:0;transform:scale(2.6) rotate(-18deg);}55%{opacity:1;transform:scale(0.94) rotate(-6deg);}72%{transform:scale(1.18,0.84) rotate(-8deg);}100%{opacity:1;transform:scale(1) rotate(-7deg);}}' +
+        '@keyframes svStarPipPulse{0%,100%{transform:scale(1);opacity:0.95;}50%{transform:scale(1.32);opacity:1;}}' +
+        '.sv-ui-svg-wrap{display:inline-flex;align-items:center;margin-right:3px;vertical-align:middle;}' +
+        /* Craft 5: Stroked Game Numerals & Frameless Floating HUD */
+        '.sv-game-num,#hpTxt,#lvTxt,#xpTxt,#stageTxt,#waveTxt,#killTxt,#stGold,#pcDmgEta,.sv-recap-grade,.sv-podium-kpi-val{' +
+          'font-variant-numeric:tabular-nums!important;font-weight:900!important;letter-spacing:-0.02em!important;' +
+          '-webkit-text-stroke:2.2px var(--sv-ink)!important;paint-order:stroke fill!important;' +
+          'text-shadow:0 2.5px 0 var(--sv-ink)!important;' +
+        '}' +
+        /* Craft 1 + Craft 6: 60-30-10 Plum Panels with Deep-Purple Ink Border & Solid Toy Pedestal */
+        '.overlay .panel,#tutCard,#lootModal,#svPostRunRecap{' +
+          'border-radius:18px!important;clip-path:none!important;' +
+          'background:radial-gradient(rgba(255,255,255,0.045) 1.2px,transparent 1.3px),linear-gradient(180deg,#332459 0%,#21163A 100%)!important;' +
+          'background-size:12px 12px,100% 100%!important;' +
+          'border:3px solid var(--sv-ink)!important;' +
+          'box-shadow:inset 0 2px 0 rgba(255,255,255,0.22),inset 0 -4px 0 rgba(14,8,30,0.68),0 6px 0 var(--sv-ink),0 14px 28px rgba(10,5,24,0.58)!important;' +
+        '}' +
+        '.grid-3>.card,.choice-card,.level-card,#startDiffGrid .card,#startDiffGrid .diff-card{' +
+          'border-radius:16px!important;clip-path:none!important;position:relative!important;' +
+          'background:linear-gradient(175deg,var(--sv-card-plum-hi) 0%,var(--sv-card-plum) 100%)!important;' +
+          'border:3px solid var(--sv-ink)!important;' +
+          'box-shadow:inset 0 2px 0 rgba(255,255,255,0.20),inset 0 -4px 0 rgba(14,8,30,0.65),0 5px 0 var(--sv-ink)!important;' +
+          'transition:transform 160ms var(--sv-spring),box-shadow 120ms ease!important;' +
+        '}' +
+        '.grid-3>.card:active,.choice-card:active,.level-card:active,#hud button:active,.hud-btn:active,.top-btn:active,#btnStartGame:active,#svRecapReplayBtn:active{' +
+          'transform:translateY(4px) scale(0.98)!important;' +
+          'box-shadow:inset 0 2px 0 rgba(255,255,255,0.16),0 1px 0 var(--sv-ink)!important;' +
+        '}' +
+        /* Staggered 3-Card Spring Deal & Asymmetric Featured Evo Card (Craft 2) */
+        '.sv-pop-card-deal{animation:svPopCardDeal 160ms var(--sv-spring) both!important;}' +
+        'body.sv-fast-mode .sv-pop-card-deal{animation-duration:90ms!important;}' +
+        '.sv-pop-card-deal:nth-child(2){animation-delay:40ms!important;}' +
+        '.sv-pop-card-deal:nth-child(3){animation-delay:80ms!important;}' +
+        '.sv-evo-featured{' +
+          'transform:rotate(-1.2deg) scale(1.02)!important;' +
+          'border:3px solid #FFFFFF!important;outline:2.5px solid var(--sv-ink)!important;' +
+          'background:radial-gradient(rgba(255,224,102,0.14) 1.4px,transparent 1.5px),linear-gradient(175deg,#4C337E 0%,#2B1A4E 100%)!important;' +
+          'background-size:10px 10px,100% 100%!important;' +
+          'box-shadow:inset 0 2px 0 rgba(255,236,153,0.45),0 6px 0 var(--sv-ink),0 0 18px rgba(255,202,40,0.34)!important;' +
+        '}' +
+        '.sv-star-pips{display:inline-flex;align-items:center;gap:4px;margin:4px 0 2px;padding:3px 7px;border-radius:10px;background:rgba(16,9,34,0.58);border:1.5px solid var(--sv-ink);}' +
+        '.sv-star-pip{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--sv-ink);background:rgba(255,255,255,0.16);box-shadow:inset 0 1px 0 rgba(255,255,255,0.22);}' +
+        '.sv-star-pip.filled{background:linear-gradient(180deg,#FFE066,#FF9F1C);box-shadow:0 0 5px rgba(255,202,40,0.65);}' +
+        '.sv-star-pip.next{background:#FFF3B0;animation:svStarPipPulse 900ms var(--sv-spring) infinite;}' +
+        /* Chunky Pop-Arcade HUD Buttons (No 999px SaaS pills) */
+        '#hud button:not(#btnDash):not(.dash-btn):not(#btnDashTouch):not(#touchDashBtn):not(.touch-dash),.hud-btn,.top-btn,.pill-opt,.sv-synergy-chip,.sv-owned-lv-chip,#svOnbUnifiedToast,#svMicroGoalBar,#svBuildHudBtn,#svAutoIdlePill,#svGrazePill,#svSlotSummaryPill,#svSlotDetailsBtn,.sv-starter-pill,#bossBarWrap{' +
+          'border-radius:12px!important;clip-path:none!important;' +
+          'border:2.5px solid var(--sv-ink)!important;' +
+          'box-shadow:inset 0 2px 0 rgba(255,255,255,0.22),0 3px 0 var(--sv-ink)!important;' +
+        '}' +
+        '#bossBarWrap{background:repeating-linear-gradient(-45deg,rgba(255,51,102,0.18) 0 8px,rgba(35,16,48,0.88) 8px 16px)!important;border-color:var(--sv-ink)!important;}' +
+        '#btnDash,.dash-btn,#touchDashBtn,#btnDashTouch,.touch-dash{border-radius:50%!important;clip-path:none!important;min-width:58px!important;min-height:58px!important;width:62px!important;height:62px!important;border:3px solid var(--sv-ink)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,0.34),0 4px 0 var(--sv-ink)!important;}' +
+        '#hud{padding-top:max(6px,env(safe-area-inset-top,0px))!important;padding-left:max(6px,env(safe-area-inset-left,0px))!important;padding-right:max(6px,env(safe-area-inset-right,0px))!important;}' +
+        '.event-banner,#eventBanner,.beacon-bar,#svBeaconBar,.sv-event-pill{border-radius:12px!important;border:2.5px solid var(--sv-ink)!important;box-shadow:0 3px 0 var(--sv-ink)!important;}' +
+        '#btnCloseArmory,.tiny-circle-toggle,.hud-circle-btn,.round-sticker-btn{min-width:44px!important;min-height:44px!important;}' +
+        '@media (max-width:560px){.hud-bottom .mobile-actions{margin-left:auto!important;}.weapon-bar,#weaponBar{position:fixed!important;left:50%!important;transform:translateX(-50%)!important;bottom:max(8px,env(safe-area-inset-bottom,0px))!important;max-width:calc(100vw - 156px)!important;z-index:25!important;}}' +
+        /* Craft 3: Candy Gloss Primary CTA with 3.5s 115deg Glass Sheen */
+        '#btnStartGame,#svRecapReplayBtn{' +
+          'position:relative!important;overflow:hidden!important;border-radius:16px!important;clip-path:none!important;' +
+          'background:linear-gradient(180deg,var(--sv-candy-gold-hi) 0%,var(--sv-candy-gold) 52%,var(--sv-candy-amber) 100%)!important;' +
+          'color:var(--sv-ink)!important;border:3px solid var(--sv-ink)!important;font-weight:900!important;letter-spacing:0.04em!important;' +
+          'box-shadow:inset 0 3px 0 rgba(255,255,255,0.68),inset 0 -3px 0 rgba(180,83,9,0.45),0 5px 0 var(--sv-ink)!important;' +
+          'text-shadow:0 1px 0 rgba(255,255,255,0.55)!important;' +
+        '}' +
+        '#btnStartGame::after,#svRecapReplayBtn::after{' +
+          'content:"";position:absolute;top:-20%;left:0;width:36%;height:140%;pointer-events:none;' +
+          'background:linear-gradient(115deg,transparent 0%,rgba(255,255,255,0.62) 50%,transparent 100%);' +
+          'animation:svCandySheen 3.5s ease-in-out infinite;' +
+        '}' +
+        /* Post-Run Commercial Podium & S-Rank Stamp (Craft 2 + Craft 4 + Craft 5) */
+        '.sv-podium-stage{' +
+          'position:relative;overflow:hidden;padding:10px 12px;margin:0 0 8px;border-radius:14px;box-sizing:border-box;max-width:100%;' +
+          'background:repeating-conic-gradient(from 0deg at 50% 45%,rgba(255,202,40,0.14) 0deg 15deg,transparent 15deg 30deg),radial-gradient(rgba(255,255,255,0.08) 1.3px,transparent 1.4px),linear-gradient(180deg,#3D2B6B 0%,#241840 100%);' +
+          'background-size:100% 100%,10px 10px,100% 100%;border:2.5px solid var(--sv-ink);box-shadow:inset 0 2px 0 rgba(255,255,255,0.22),0 4px 0 var(--sv-ink);' +
+          'display:flex;align-items:center;justify-content:space-between;gap:10px;' +
+        '}' +
+        '#svRecapGradeStamp{' +
+          'flex:0 0 auto;width:54px;height:54px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;' +
+          'background:linear-gradient(180deg,#FFE066 0%,#FF9F1C 100%);color:var(--sv-ink);font:900 30px/1 system-ui,sans-serif;' +
+          'border:3px solid #FFFFFF;outline:2.5px solid var(--sv-ink);box-shadow:0 4px 0 var(--sv-ink),0 8px 18px rgba(10,5,24,0.48);' +
+          'animation:svRankStampSlam 410ms var(--sv-spring) both;' +
+        '}' +
+        '#overOverlay .panel,#svPostRunRecap{overflow-x:hidden!important;box-sizing:border-box!important;max-width:100%!important;}' +
+        '.sv-podium-ribbon{' +
+          'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 8px;padding:8px 10px;border-radius:13px;box-sizing:border-box;max-width:100%;' +
+          'background:repeating-linear-gradient(-45deg,rgba(255,202,40,0.08) 0 10px,transparent 10px 20px),linear-gradient(180deg,#2C1E4F 0%,#1B1233 100%);' +
+          'border:2.5px solid var(--sv-ink);box-shadow:inset 0 2px 0 rgba(255,255,255,0.16),0 4px 0 var(--sv-ink);' +
+        '}' +
+        '.sv-podium-kpi{display:flex;flex-direction:column;align-items:center;min-width:0;gap:1px;}' +
+        '.sv-podium-kpi-lbl{font-size:10px;font-weight:800;color:#C4B5FD;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}' +
+        '.sv-podium-kpi-val{font-size:17px;line-height:1.15;color:#FFFBEB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}' +
+        /* Hide Programmer Debug Nodes on Combat HUD */
+        '/* R476 Iron Laws 1-3: Dual-Mode Auto-Shifting HUD + Zero-Trigger 0px + Topbar Dedup */' +
+        '#stFp,#stAg,#stEn,#hudFps,#enemyModPill,#bossSkillDrawerWrap{display:none!important;}' +
+        'body.sv-mode-idle #hud #stFp,body.sv-mode-idle #hud #stAg,body.sv-mode-idle #hud #stEn{display:inline-flex!important;opacity:0.94!important;}' +
+        'body.sv-mode-idle #hud #pcDmgPanel{opacity:0.94!important;}' +
+        'body.sv-threat-high #hud #enemyModPill,body.sv-threat-high #hud #curseActiveBar{display:inline-flex!important;}' +
+        'body.sv-fps-low #hud #hudFps{display:inline-flex!important;color:#FCA5A5!important;}' +
+        'body.sv-hud-yield #svBuildHudBtn,body.sv-hud-yield #svClarityBtn{opacity:0.60!important;transition:opacity 180ms ease!important;}' +
+        '.sv-zero-hide{display:none!important;}' +
+        '#hud #btnAutoPause,#hud #btnCodexHud,#hud #btnView,#hud #btnAim,#hud #btnChallenge{display:none!important;}' +
+        '#svBuildHudBtn{gap:5px!important;padding:5px 10px!important;max-width:118px!important;white-space:nowrap!important;}' +
+        '.sv-bh-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;background:var(--sv-coral-boss);color:#fff;font:900 10.5px/1 system-ui,sans-serif;border-radius:8px;border:2px solid var(--sv-ink);}' +
+        '#svClarityBtn{padding:4px 9px!important;font-size:11px!important;border-radius:10px!important;}' +
+        '#svSlotDetailsBtn{display:inline-flex;align-items:center;gap:5px;min-height:44px;min-width:44px;padding:6px 12px;margin:0 0 6px 0;background:linear-gradient(180deg,#3D2B6B,#251842);border:2.5px solid var(--sv-ink);color:#FEF9C3;font:800 11.5px/1.2 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;}'
+      );
+      setTimeout(function () {
+        const _refreshTutBottom = function () {
+          let tb = 0;
+          ['tutCard', 'svGrazePill'].forEach(function (id) {
+            const el = document.getElementById(id);
+            if (el) { const r = el.getBoundingClientRect(); if (r && r.height > 0 && r.bottom > 0) tb = Math.max(tb, r.bottom + 24); }
+          });
+          window.__svCachedTutBottom = tb;
+        };
+        _refreshTutBottom();
+        window.addEventListener('resize', _refreshTutBottom, { passive: true });
+        const hudEl = document.getElementById('hud');
+        if (hudEl) window.__svSwapEmojiIcons(hudEl);
+        const startEl = document.getElementById('startOverlay');
+        if (startEl) window.__svSwapEmojiIcons(startEl);
+      }, 350);
+    } catch (_) { _reportI18nErr('i19', _); }
+  })();
+
 })();

@@ -69,9 +69,9 @@
         border-radius: 999px;
         font-size: 11px;
         font-weight: 700;
-        background: rgba(255, 214, 112, 0.16);
-        border: 1px solid rgba(255, 214, 112, 0.38);
-        color: #ffe7a0;
+        background: rgba(35, 26, 21, 0.12);
+        border: 1px solid rgba(90, 66, 49, 0.48);
+        color: #231a15;
         white-space: nowrap;
       }
     `;
@@ -193,7 +193,7 @@
   function enhanceObstacleCard(container, G, exp, opts) {
     if (typeof document === 'undefined' || !container || !G || !exp) return null;
     injectStyles();
-    const isEn = Boolean(opts && opts.isEn);
+    const isEn = (opts && typeof opts.isEn === 'boolean') ? opts.isEn : Boolean((G && G.lang === 'en') || root.__DD_LANG__ === 'en');
     const info = analyzeObstacleImpact(G, exp, opts && opts.getHeroMaxHp);
     const card = container.querySelector('.prop-card');
     if (!card) return info;
@@ -204,6 +204,9 @@
     const strip = document.createElement('div');
     strip.id = 'ddObstacleIntelStrip';
     strip.className = 'dd-hazard-intel';
+    strip.setAttribute('role', 'status');
+    strip.setAttribute('aria-live', 'polite');
+    strip.setAttribute('aria-label', isEn ? 'Obstacle shovel and hand-dig impact intel' : '路障铁铲与徒手清理代价情报');
     const chips = [];
     if (info.recommendShovel) {
       chips.push('<span class="dd-hazard-chip is-ok">⛏️ ' + (isEn ? ('Shovels: ' + info.shovels + ' (Zero Loss)') : ('铁铲库存 ×' + info.shovels + ' · 零伤清理')) + '</span>');
@@ -229,7 +232,7 @@
   function enhanceTrapCard(container, G, opts) {
     if (typeof document === 'undefined' || !container || !G) return null;
     injectStyles();
-    const isEn = Boolean(opts && opts.isEn);
+    const isEn = (opts && typeof opts.isEn === 'boolean') ? opts.isEn : Boolean((G && G.lang === 'en') || root.__DD_LANG__ === 'en');
     const info = analyzeTrapOdds(G, opts && opts.getHeroMaxHp);
     const card = container.querySelector('.prop-card');
     if (!card) return info;
@@ -240,6 +243,9 @@
     const strip = document.createElement('div');
     strip.id = 'ddTrapIntelStrip';
     strip.className = 'dd-hazard-intel';
+    strip.setAttribute('role', 'status');
+    strip.setAttribute('aria-live', 'polite');
+    strip.setAttribute('aria-label', isEn ? 'Trap disarm odds and failure impact intel' : '陷阱拆除概率与失手代价情报');
     const heroNm = esc(isEn ? info.frontHeroNameEn : info.frontHeroName);
     strip.innerHTML =
       '<span class="dd-hazard-chip is-ok">✅ ' + (isEn ? '70% Disarm: Party -10 Stress' : '70% 拆除：全队压力 -10') + '</span>' +
@@ -258,7 +264,7 @@
   function enhanceCorridorTrackBar(barEl, map, opts) {
     if (typeof document === 'undefined' || !barEl || !map || map.inRoom) return null;
     injectStyles();
-    const isEn = Boolean(opts && opts.isEn);
+    const isEn = (opts && typeof opts.isEn === 'boolean') ? opts.isEn : Boolean(root.__DD_LANG__ === 'en');
     const info = summarizeCorridorProgress(map, opts && opts.roomLabelFn);
     if (info.inRoom) return info;
 
@@ -268,12 +274,17 @@
     const pill = document.createElement('span');
     pill.id = 'ddCorridorProgressPill';
     pill.className = 'dd-corridor-progress-pill';
-    const hazTxt = info.scoutedHazards > 0
-      ? (isEn ? (' · ⚠️ ' + info.scoutedHazards + ' Ahead') : (' · ⚠️ 前方 ' + info.scoutedHazards + ' 险'))
-      : '';
+    pill.setAttribute('role', 'status');
+    pill.setAttribute('aria-live', 'polite');
+    pill.setAttribute('aria-label', isEn ? 'Corridor steps remaining to next room' : '走廊距下个房间剩余步数');
+    const _torchVal = (root.G && root.G.exp && typeof root.G.exp.torch === 'number') ? root.G.exp.torch : 100;
+    const _tTier = _torchVal > 75 ? (isEn ? 'Radiant' : '炽耀')
+      : (_torchVal > 50 ? (isEn ? 'Dim' : '微光')
+      : (_torchVal > 25 ? (isEn ? 'Shadowy' : '幽暗') : (isEn ? 'Blackout' : '漆黑')));
+    const _ambPct = _torchVal > 75 ? 5 : (_torchVal > 50 ? 15 : (_torchVal > 25 ? 25 : 40));
     pill.textContent = isEn
-      ? ('→ ' + info.stepsRemaining + ' step(s) to ' + info.destIcon + info.destLabel + hazTxt)
-      : ('→ 距 ' + info.destIcon + info.destLabel + ' ' + info.stepsRemaining + ' 步' + hazTxt);
+      ? ('🔥 ' + _tTier + ' · Ambush ' + _ambPct + '% → ' + info.destIcon + info.stepsRemaining + 's')
+      : ('🔥 ' + _tTier + ' · 奇袭 ' + _ambPct + '% → ' + info.destIcon + info.stepsRemaining + '步');
     barEl.appendChild(pill);
     return info;
   }

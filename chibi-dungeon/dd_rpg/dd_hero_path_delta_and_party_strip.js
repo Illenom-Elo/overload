@@ -122,7 +122,8 @@
 
     var pills = summary.members.map(function (m) {
       var cls = 'dd-hp-member-btn' + (m.isSelected ? ' active' : '') + (m.isSpecialized ? ' spec' : '');
-      return '<button type="button" class="' + cls + '" data-path-hero-uid="' + escHtml(m.uid) + '">' +
+      var mAria = 'R' + m.rank + ' ' + m.name + ' · ' + m.pathName;
+      return '<button type="button" class="' + cls + '" data-path-hero-uid="' + escHtml(m.uid) + '" aria-pressed="' + (m.isSelected ? 'true' : 'false') + '" aria-label="' + escHtml(mAria) + '">' +
         '<span class="dd-hp-m-rank">R' + m.rank + '</span>' +
         '<span class="dd-hp-m-name">' + escHtml(m.name) + '</span>' +
         '<span class="dd-hp-m-path">' + m.pathIcon + ' ' + escHtml(m.pathName) + '</span>' +
@@ -130,7 +131,7 @@
     }).join('');
 
     return (
-      '<div id="ddPathPartyStrip" class="dd-hp-strip">' +
+      '<div id="ddPathPartyStrip" class="dd-hp-strip" role="region" aria-label="' + escHtml(en ? 'Party hero path quick switch' : '出战小队道途快速切换') + '">' +
         '<div class="dd-hp-strip-head">' +
           '<span class="dd-hp-sum-pill ' + statusCls + '">' + statusTxt + '</span>' +
           '<span class="dd-hp-tip">' + (en ? 'Tap hero to compare stat deltas' : '点选出战英雄直看道途属性差值') + '</span>' +
@@ -197,7 +198,7 @@
     var liveG = state || (root.DDAppState && root.DDAppState.G) || null;
     if (!liveG || !Array.isArray(liveG.roster)) return 0;
     var ddSystems = opts.ddSystems || root.DDSystems;
-    var lang = liveG.lang === 'en' ? 'en' : 'zh';
+    var lang = (liveG.lang === 'en' || (!liveG.lang && root.__DD_LANG__ === 'en')) ? 'en' : 'zh';
     var selectedUid = sel.value;
     var hero = liveG.roster.find(function (h) { return h && h.uid === selectedUid; }) || liveG.roster[0];
     if (!hero) return 0;
@@ -217,6 +218,7 @@
           var targetUid = btn.getAttribute('data-path-hero-uid');
           var liveSel = document.getElementById('campPathHeroSelect');
           if (liveSel && targetUid && liveSel.value !== targetUid) {
+            try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.68, pitchMul: 1.04 }); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
             liveSel.value = targetUid;
             if (typeof liveSel.onchange === 'function') liveSel.onchange();
             else liveSel.dispatchEvent(new Event('change'));
@@ -262,6 +264,14 @@
         enhanceCampHeroPaths((root.DDAppState && root.DDAppState.G) || null, {});
       }
     };
+    if (typeof window !== 'undefined' && window.addEventListener && !root.__ddHeroPathDeltaLangBound) {
+      root.__ddHeroPathDeltaLangBound = true;
+      window.addEventListener('dd:lang-changed', function () {
+        if (document.getElementById('campHeroPathsSection') && document.getElementById('campPathHeroSelect')) {
+          enhanceCampHeroPaths((root.DDAppState && root.DDAppState.G) || null, {});
+        }
+      });
+    }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _bootPathDelta);
     else _bootPathDelta();
   }

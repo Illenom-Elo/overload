@@ -141,7 +141,9 @@
         '<div class="dd-ct-plan-row">' +
           '<div class="dd-ct-plan-txt">💡 ' + (en ? 'Suggested: ' : '推荐方案：') + names +
             ' <span class="dd-ct-cost">(' + plan.totalCost + '/' + plan.pointsLeft + (en ? ' pts)' : '点)') + '</span></div>' +
-          '<button type="button" id="btnApplySmartCampPlan" class="q-btn q-btn-gold dd-ct-btn">⚡ ' +
+          '<button type="button" id="btnApplySmartCampPlan" class="q-btn q-btn-gold dd-ct-btn" aria-label="' +
+            escHtml(en ? ('Apply ' + plan.recommendedSkills.length + ' recommended camp skills') : ('一键执行 ' + plan.recommendedSkills.length + ' 项推荐扎营技能')) +
+            '" title="' + escHtml(en ? ('Apply ' + plan.recommendedSkills.length + ' recommended camp skills') : ('一键执行 ' + plan.recommendedSkills.length + ' 项推荐扎营技能')) + '">⚡ ' +
             (en ? ('Apply Smart Camp (' + plan.recommendedSkills.length + ')') : ('一键智能扎营 (' + plan.recommendedSkills.length + '项)')) +
           '</button>' +
         '</div>';
@@ -155,7 +157,7 @@
     }
 
     return (
-      '<div id="ddCampTriageBar" class="dd-ct-bar">' +
+      '<div id="ddCampTriageBar" class="dd-ct-bar" role="region" aria-label="' + escHtml(en ? 'Campfire triage advisor' : '营火休整建议条') + '">' +
         '<div class="dd-ct-pills">' +
           '<span class="dd-ct-pill ' + hpCls + '">❤️ ' + (en ? 'Avg HP ' : '均血 ') + plan.avgHpPct + '% (' + (en ? 'Min ' : '最低 ') + plan.minHpPct + '%)</span>' +
           '<span class="dd-ct-pill ' + stCls + '">🧠 ' + (en ? 'Max Stress ' : '最高压 ') + plan.maxStress + '</span>' +
@@ -202,7 +204,7 @@
       ? opts.campSkills
       : ((root.DDSystems && Array.isArray(root.DDSystems.DD_CAMP_SKILLS)) ? root.DDSystems.DD_CAMP_SKILLS : []);
     var plan = computeCampTriagePlan(state, campSkills, opts);
-    var lang = (state && state.lang === 'en') ? 'en' : 'zh';
+    var lang = ((state && state.lang === 'en') || root.__DD_LANG__ === 'en') ? 'en' : 'zh';
 
     var prev = container.querySelector('#ddCampTriageBar');
     if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
@@ -225,6 +227,7 @@
     var applyBtn = container.querySelector('#btnApplySmartCampPlan');
     if (applyBtn && plan.recommendedIds.length > 0) {
       applyBtn.onclick = function () {
+        try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('camp_rest', { gainScale: 0.84 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         if (typeof opts.onApplyPlan === 'function') {
           opts.onApplyPlan(plan.recommendedIds.slice());
         }

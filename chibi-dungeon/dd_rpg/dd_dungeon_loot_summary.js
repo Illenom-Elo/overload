@@ -183,7 +183,7 @@
       : '';
 
     const summaryCard = `
-      <div class="dd-loot-summary-card" id="ddLootSummaryCard">
+      <div class="dd-loot-summary-card" id="ddLootSummaryCard" role="region" aria-label="${esc(isEn ? 'Expedition loot summary' : '本次远征战利品摘要')}">
         <div class="dd-loot-summary-row">
           <span class="dd-loot-pill dd-loot-gold">🪙 +${s.gold}G <em class="dd-loot-live-tag">${liveCredTag}</em></span>
           ${liveBalPill}
@@ -259,7 +259,8 @@
       } else if (inVault && partyHeroes.length > 0) {
         const cls = inCombat ? 'dd-loot-equip-btn dd-loot-equip-locked' : 'dd-loot-equip-btn';
         const lbl = isEn ? 'Equip' : '穿戴';
-        actionBtnHtml = `<button type="button" class="${cls}" data-loot-equip-toggle="${rowIdx}" data-loot-item-id="${esc(entry.id)}" data-loot-in-combat="${inCombat ? '1' : '0'}">🛡️ ${lbl}</button>`;
+        const eqAria = isEn ? ('Equip ' + name) : ('穿戴 ' + name);
+        actionBtnHtml = `<button type="button" class="${cls}" aria-label="${esc(eqAria)}" data-loot-equip-toggle="${rowIdx}" data-loot-item-id="${esc(entry.id)}" data-loot-in-combat="${inCombat ? '1' : '0'}">🛡️ ${lbl}</button>`;
       }
 
       // Build inline 4-hero quick-equip picker
@@ -273,7 +274,8 @@
           const curLbl = curIt ? (isEn ? (curIt.en_name || curIt.name) : curIt.name) : (isEn ? 'Empty' : '空槽');
           return `<button type="button" class="dd-loot-hero-pick-btn${compat ? '' : ' disabled'}" ${compat ? '' : 'disabled'} data-loot-equip-hero="${esc(h.uid)}" data-loot-equip-item="${esc(entry.id)}"><b>${esc(hName)}</b><small>${esc(curLbl)}</small></button>`;
         }).join('');
-        heroPickerHtml = `<div class="dd-loot-hero-picker" data-loot-picker-for="${rowIdx}">${heroBtns}</div>`;
+        const pickerAria = isEn ? ('Choose hero to equip ' + name) : ('选择穿戴英雄：' + name);
+        heroPickerHtml = `<div class="dd-loot-hero-picker" role="group" aria-label="${esc(pickerAria)}" data-loot-picker-for="${rowIdx}">${heroBtns}</div>`;
       }
 
       // Expandable detail drawer
@@ -313,7 +315,7 @@
       `;
     }).join('');
 
-    return `${summaryCard}<div class="dd-loot-list">${listHtml}</div>`;
+    return `${summaryCard}<div class="dd-loot-list" role="list" aria-label="${esc(isEn ? 'Looted gear list' : '已拾取装备列表')}">${listHtml}</div>`;
   }
 
   function syncLootTabBadge(exp, isEn) {
@@ -322,6 +324,7 @@
     const n = (exp && Array.isArray(exp.lootItems)) ? exp.lootItems.length : 0;
     const base = isEn ? '🎁 Loot' : '🎁 战利品';
     btn.textContent = n > 0 ? `${base} (${n})` : base;
+    btn.setAttribute('aria-label', isEn ? (n > 0 ? `Expedition loot (${n} items)` : 'Expedition loot') : (n > 0 ? `远征战利品（${n}件）` : '远征战利品'));
   }
 
   global.DDDungeonLootSummary = {

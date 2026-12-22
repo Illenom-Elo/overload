@@ -58,7 +58,7 @@
           snap[i](payload);
           called++;
         } catch (err) {
-          try { if (typeof console !== 'undefined' && console.warn) console.warn('[DDEvents]', eventName, err); } catch (_) {}
+          try { if (typeof console !== 'undefined' && console.warn) console.warn('[DDEvents]', eventName, err); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
       }
     } finally {
@@ -144,4 +144,43 @@
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDEvents = api;
+  var _trackedDomListeners = [];
+  var DDLifecycle = {
+    listen: function (target, type, handler, opts) {
+      if (!target || typeof target.addEventListener !== 'function' || typeof handler !== 'function') return function () {};
+      target.addEventListener(type, handler, opts);
+      var entry = { target: target, type: type, handler: handler, opts: opts, active: true };
+      _trackedDomListeners.push(entry);
+      return function dispose() {
+        if (!entry.active) return;
+        entry.active = false;
+        try { target.removeEventListener(type, handler, opts); } catch (_ddErr) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_ddErr); }
+      };
+    },
+    disposeAll: function () {
+      var removed = 0;
+      while (_trackedDomListeners.length) {
+        var e = _trackedDomListeners.pop();
+        if (e && e.active && e.target && typeof e.target.removeEventListener === 'function') {
+          e.active = false;
+          try { e.target.removeEventListener(e.type, e.handler, e.opts); removed++; } catch (_ddErr) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_ddErr); }
+        }
+      }
+      return removed;
+    },
+    count: function () {
+      return _trackedDomListeners.filter(function (e) { return e && e.active; }).length;
+    }
+  };
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    var _onLifecycleUnload = function () {
+      DDLifecycle.disposeAll();
+      window.removeEventListener('pagehide', _onLifecycleUnload);
+      window.removeEventListener('beforeunload', _onLifecycleUnload);
+    };
+    window.addEventListener('pagehide', _onLifecycleUnload);
+    window.addEventListener('beforeunload', _onLifecycleUnload);
+  }
+  if (global) global.DDLifecycle = DDLifecycle;
+
 })(typeof window !== 'undefined' ? window : globalThis);

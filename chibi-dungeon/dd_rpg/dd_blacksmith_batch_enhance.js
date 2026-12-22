@@ -34,7 +34,7 @@
       '.dd-bs-be-chip.warn{color:#fca5a5;border-color:rgba(248,113,113,0.45);}',
       '#' + BTN_ID + '{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:9px;border:1px solid rgba(250,204,21,0.55);background:linear-gradient(135deg,rgba(180,83,9,0.88),rgba(146,64,14,0.92));color:#fef08a;font-size:12.5px;font-weight:900;cursor:pointer;box-sizing:border-box;white-space:nowrap;}',
       '#' + BTN_ID + ':hover:not(:disabled){filter:brightness(1.12);}',
-      '#' + BTN_ID + ':disabled{opacity:0.48;cursor:not-allowed;filter:none;}'
+      '#' + BTN_ID + ':disabled{opacity:0.86;cursor:not-allowed;filter:none;}'
     ].join('');
     document.head.appendChild(st);
   }
@@ -215,10 +215,13 @@
     var btnLabel = plan.affordableCount > 0
       ? (en ? ('⚡ Enhance All +1 (' + plan.affordableCount + ')') : ('⚡ 一键全套+1 (' + plan.affordableCount + '件)'))
       : (en ? '⚡ Enhance All +1' : '⚡ 一键全套+1');
+    var btnAria = plan.affordableCount > 0
+      ? (en ? ('Batch enhance ' + plan.affordableCount + ' crafted items +1') : ('一键批量强化 ' + plan.affordableCount + ' 件镇锻装备 +1'))
+      : (en ? 'Batch enhance all crafted gear +1 (unavailable)' : '一键全套强化（当前不可用）');
 
     return (
       '<div class="dd-bs-be-info">' + chips.join('') + '</div>' +
-      '<button type="button" id="' + BTN_ID + '"' + (plan.affordableCount <= 0 ? ' disabled' : '') + '>' + escHtml(btnLabel) + '</button>'
+      '<button type="button" id="' + BTN_ID + '" aria-label="' + escHtml(btnAria) + '" title="' + escHtml(btnAria) + '"' + (plan.affordableCount <= 0 ? ' disabled' : '') + '>' + escHtml(btnLabel) + '</button>'
     );
   }
 
@@ -237,12 +240,20 @@
     }
 
     var plan = computeBatchEnhancePlan(gState, hero, equipById, maxEnh);
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', isEn ? 'Blacksmith batch enhance' : '铁匠批量强化');
     bar.innerHTML = renderBarHtml(plan, isEn);
 
     var btn = document.getElementById(BTN_ID);
     if (btn && plan.affordableCount > 0) {
       btn.onclick = function () {
         var res = executeBatchEnhance(gState, hero, equipById, maxEnh, getHeroMaxHpFn);
+        try {
+          if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') {
+            if (res && res.upgraded > 0) global.DDAudioSfx.playSfx('equip', { gainScale: 0.86, pitchMul: 1.06 });
+            else global.DDAudioSfx.playSfx('ui_click', { pitchMul: 0.72, gainScale: 0.6 });
+          }
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         if (typeof onAfterEnhance === 'function') onAfterEnhance(res);
       };
     }

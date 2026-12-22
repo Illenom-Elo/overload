@@ -1,0 +1,2441 @@
+/* M6_B194_R358: Q-Chibi Dark Storybook Theme Layer (@layer chibi-theme, zero forced overrides) */
+@layer chibi-theme {
+  :root {
+    --ink: #160f0d;
+    --ink-deep: #120b09;
+    --wood-dark: #231916;
+    --wood-mid: #32241f;
+    --wood-hi: #47342d;
+    --panel: #231916;
+    --panel-hi: #32241f;
+    --parchment: #f7ecd6;
+    --card-bg: #f7ecd6;
+    --card-bg-2: #ebd9b8;
+    --card-ink: #231916;
+    --card-muted: #6c5243;
+    --border: #160f0d;
+    --border-hi: #f4b942;
+    --honey: #f4b942;
+    --gold: #f4b942;
+    --gold-hi: #ffcf6e;
+    --berry: #dc4c58;
+    --coral: #dc4c58;
+    --mint: #62be82;
+    --mint-hi: #7ed99b;
+    --muted: #c9b59c;
+    --text: #f7ecd6;
+    --rim-enemy: drop-shadow(0 0 5px rgba(220, 76, 88, 0.55)) drop-shadow(0 5px 5px rgba(22, 15, 13, 0.85));
+    --ribbon-clip: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%);
+    --parchment-edge: inset 0 0 20px rgba(128, 82, 42, 0.18), inset 0 2px 0 rgba(255, 255, 255, 0.55);
+  }
+
+  /* Global warm dark-wood storybook canvas */
+  html, body {
+    background-color: var(--ink-deep);
+    color: var(--parchment);
+  }
+
+  /* Tactile thick ink border + press base on buttons & interactive cards */
+  .q-btn,
+  .skill-btn,
+  .hero-detail-sk,
+  .region-card,
+  .modal-box {
+    border: 2px solid var(--ink);
+    box-shadow: 0 4px 0 var(--ink);
+  }
+
+  .q-btn {
+    background: var(--wood-mid);
+    color: var(--parchment);
+    border-radius: 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+  }
+
+  .q-btn:hover {
+    background: var(--wood-hi);
+  }
+
+  .q-btn:active,
+  .skill-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 var(--ink);
+  }
+
+  .q-btn-gold {
+    background: var(--honey);
+    color: var(--ink);
+  }
+
+  .q-btn-coral {
+    background: var(--berry);
+    color: var(--parchment);
+  }
+
+  .q-btn-cream {
+    background: var(--parchment);
+    color: var(--ink);
+  }
+
+  /* Warm ink-stroked SVG UI icons */
+  .dd-ui-svg {
+    width: 18px;
+    height: 18px;
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+
+  /* Parchment stitching + 4-corner brass rivets on detail cards & modals */
+  .modal-box,
+  .hero-detail-sk,
+  .skill-tooltip-card,
+  #unitDetailModal .modal-box {
+    background-color: var(--parchment);
+    background-image:
+      radial-gradient(circle at 8px 8px, var(--honey) 2px, var(--ink) 2.5px, transparent 3px),
+      radial-gradient(circle at calc(100% - 8px) 8px, var(--honey) 2px, var(--ink) 2.5px, transparent 3px),
+      radial-gradient(circle at 8px calc(100% - 8px), var(--honey) 2px, var(--ink) 2.5px, transparent 3px),
+      radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), var(--honey) 2px, var(--ink) 2.5px, transparent 3px);
+    color: var(--card-ink);
+    outline: 1.5px dashed rgba(90, 56, 32, 0.25);
+    outline-offset: -5px;
+    border-radius: 12px;
+  }
+
+  /* Readable typography floor >= 10.5px, descriptions >= 11.5px */
+  .hero-detail-sk,
+  .hero-detail-sk .sk-desc,
+  .skill-desc-text,
+  .dd-sk-desc {
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--card-ink);
+  }
+
+  .hero-detail-sk .sk-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  /* 4+4 Rank Dot Matrix & Single-Line Stat Strip (Zero Emoji Pill Walls) */
+  .dd-rank-matrix {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 7px;
+    background: var(--wood-dark);
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    vertical-align: middle;
+  }
+
+  .dd-pip-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    position: relative;
+  }
+
+  .dd-pip-group.is-aoe::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    top: 50%;
+    height: 2px;
+    background: var(--berry);
+    transform: translateY(-50%);
+    z-index: 0;
+  }
+
+  .dd-pip-group.is-aoe.is-ally::before {
+    background: var(--mint);
+  }
+
+  .dd-pip {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(247, 236, 214, 0.18);
+    border: 1.5px solid var(--ink);
+    display: inline-block;
+    position: relative;
+    z-index: 1;
+  }
+
+  .dd-pip.is-from,
+  .dd-pip.on-from {
+    background: var(--honey);
+  }
+
+  .dd-pip.is-enemy,
+  .dd-pip.on-enemy {
+    background: var(--berry);
+  }
+
+  .dd-pip.is-ally,
+  .dd-pip.on-ally {
+    background: var(--mint);
+  }
+
+  .dd-pip-arrow {
+    font-size: 10.5px;
+    color: var(--muted);
+    line-height: 1;
+  }
+
+  .dd-stat-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 4px 8px;
+    background: rgba(35, 25, 22, 0.08);
+    border-top: 1.5px dashed rgba(90, 56, 32, 0.28);
+    border-radius: 6px;
+    font-size: 11px;
+  }
+
+  .dd-stat-cell {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+    padding-right: 6px;
+    border-right: 1px solid rgba(90, 56, 32, 0.22);
+  }
+
+  .dd-stat-cell:last-child {
+    border-right: none;
+    padding-right: 0;
+  }
+
+  .dd-stat-k {
+    font-size: 10.5px;
+    color: var(--card-muted);
+    font-weight: 700;
+  }
+
+  .dd-stat-v {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .dd-stat-v.v-dmg {
+    color: #a82934;
+  }
+
+  .dd-stat-v.v-heal {
+    color: #267a44;
+  }
+
+  .dd-stat-v.v-crit {
+    color: #9e6508;
+  }
+
+  .dd-stat-v.v-str {
+    color: #6b3b8c;
+  }
+
+  .dd-stat-v.v-cd {
+    color: var(--card-muted);
+  }
+
+  /* Battle Stage Storybook Atmosphere & Cobblestone/Wood Floor Trim */
+  #stageViewport {
+    background-color: var(--wood-dark);
+    border-bottom: 3px solid var(--ink);
+    position: relative;
+  }
+
+  #stageBg {
+    filter: saturate(0.58) brightness(0.60) sepia(0.16);
+  }
+
+  #torchVignetteOverlay {
+    background: radial-gradient(
+      ellipse at 50% 44%,
+      rgba(244, 185, 66, 0.08) 0%,
+      rgba(35, 25, 22, 0.28) 58%,
+      rgba(22, 15, 13, 0.72) 100%
+    );
+  }
+
+  #stageViewport::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 10px;
+    pointer-events: none;
+    z-index: 6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='10' viewBox='0 0 64 10'%3E%3Cpath d='M0 10V4l6-3 7 3 8-3 7 2 9-2 8 3 9-3 10 3v6H0z' fill='%23231916' stroke='%23160f0d' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M5 3l6 1M21 2l6 1.5M40 3l7-1' stroke='%23f7ecd6' stroke-opacity='0.28' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+  }
+
+  /* Enemy Warm Brown-Black Shadow, Soft Jelly Idle & Chibi Bonk */
+  @keyframes chibiJellyIdle {
+    0%, 100% {
+      transform: scaleY(1) scaleX(1);
+    }
+    50% {
+      transform: scaleY(1.03) scaleX(0.98);
+    }
+  }
+
+  @keyframes chibiBonk {
+    0% {
+      transform: scale(1, 1);
+    }
+    28% {
+      transform: scale(1.14, 0.84) translateY(4px);
+    }
+    65% {
+      transform: scale(0.94, 1.07) translateY(-3px);
+    }
+    100% {
+      transform: scale(1, 1);
+    }
+  }
+
+  #enemyFormation .unit-sprite-wrap .unit-sprite {
+    will-change: transform, opacity;
+    transform-origin: center bottom;
+    animation: chibiJellyIdle 2.8s ease-in-out infinite;
+  }
+
+  .dd-unit.dd-hit-flash .unit-sprite-wrap .unit-sprite,
+  .dd-unit.dd-hit-flash .unit-sprite-wrap svg {
+    animation: chibiBonk 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Comic Ink-Outlined Floating Damage Text */
+  .callout,
+  .dmg-float,
+  .dd-float-num {
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    text-shadow:
+      -2px -2px 0 var(--ink),
+       2px -2px 0 var(--ink),
+      -2px  2px 0 var(--ink),
+       2px  2px 0 var(--ink),
+       0px  3px 0 var(--ink);
+  }
+
+  /* Overhead Buffs Capped Sticker Badge (+N) */
+  .unit-statuses .st-vfx-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--honey);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    box-shadow: 0 2px 0 var(--ink);
+    font-size: 10.5px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  /* Pure Avatar + SPD Turn Order Strip */
+  .turn-order-bar,
+  #turnOrderBar {
+    background: rgba(35, 25, 22, 0.88);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+
+  /* Translucent Floating Dark-Wood Topbar & Drawer Toggle */
+  .stage-topbar {
+    background: rgba(35, 25, 22, 0.84);
+    border-bottom: 2px solid var(--ink);
+    box-shadow: 0 3px 0 rgba(22, 15, 13, 0.65);
+  }
+
+  .stage-topbar .region-plate {
+    background: rgba(50, 36, 31, 0.9);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+  }
+
+  .stage-topbar .torch-pill {
+    background: rgba(50, 36, 31, 0.92);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+  }
+
+  .stage-tools-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    font-size: 16px;
+    font-weight: 900;
+    background: var(--wood-mid);
+    color: var(--parchment);
+  }
+
+  /* Combat HUD Bottom Panel Warm Wood Styling */
+  .combat-hud,
+  .dungeon-hud,
+  #combatPanel {
+    background: var(--wood-dark);
+    border-top: 2px solid var(--ink);
+  }
+
+  .skill-btn {
+    background: var(--wood-mid);
+    color: var(--parchment);
+    border-radius: 10px;
+  }
+
+  .skill-btn.selected,
+  .skill-btn.active {
+    background: var(--wood-hi);
+    border-color: var(--honey);
+    box-shadow: 0 4px 0 var(--ink), 0 0 0 1px var(--honey);
+  }
+
+  /* First-Screen Mobile Portrait Geometry (390x844): <=44px Topbar + 52-54% Stage + Drawer */
+  @media (max-width: 620px) {
+    #stageViewport {
+      height: 51dvh;
+      min-height: 50dvh;
+      max-height: 53dvh;
+    }
+
+    #stageViewport .stage-topbar {
+      height: 42px;
+      min-height: 38px;
+      max-height: 44px;
+      padding: 3px 8px;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      position: relative;
+      z-index: 30;
+    }
+
+    #stageViewport .stage-topbar .region-plate {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 2px 6px;
+      max-height: 34px;
+      overflow: hidden;
+    }
+
+    #stageViewport .stage-topbar .region-plate .r-name {
+      font-size: 11.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #stageViewport .stage-topbar .region-plate .r-mech {
+      display: none;
+    }
+
+    #stageViewport .stage-topbar .torch-pill {
+      flex: 0 0 auto;
+      padding: 2px 6px;
+      max-height: 34px;
+    }
+
+    #stageViewport .stage-topbar .stage-tools-toggle {
+      display: inline-flex;
+      flex: 0 0 auto;
+      min-width: 34px;
+      height: 34px;
+    }
+
+    #stageViewport .stage-topbar .stage-tools {
+      display: none;
+      position: absolute;
+      top: 44px;
+      right: 8px;
+      width: auto;
+      max-width: calc(100vw - 16px);
+      padding: 8px;
+      background: rgba(35, 25, 22, 0.96);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 0 6px 0 var(--ink);
+      flex-wrap: wrap;
+      gap: 6px;
+      z-index: 60;
+    }
+
+    #stageViewport .stage-topbar .stage-tools.is-open {
+      display: flex;
+    }
+
+    #stageViewport .stage-topbar .stage-tools .q-btn {
+      min-width: 40px;
+      min-height: 36px;
+      height: 36px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+    }
+  }
+
+  /* Warm Dark-Wood Bottom Combat HUD (Eliminating Purple Dashboard Styling) */
+  #dungeonView,
+  #hudPanel,
+  .hud-col,
+  .mobile-hud-tabs {
+    background: var(--wood-dark);
+    border-color: var(--ink);
+  }
+
+  .m-hud-tab {
+    background: var(--wood-mid);
+    color: var(--parchment);
+    border: 2px solid var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
+    border-radius: 10px;
+  }
+
+  .m-hud-tab.active {
+    background: var(--honey);
+    color: var(--ink);
+  }
+
+  .hud-trait-bar,
+  .skill-desc-strip {
+    background: var(--wood-mid);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    color: var(--parchment);
+  }
+
+  .dd-skill-btn,
+  .dd-action-btn,
+  .hud-action-btn,
+  .skill-tray-wrap .q-btn {
+    background: var(--wood-mid);
+    color: var(--parchment);
+    border: 2px solid var(--ink);
+    box-shadow: 0 4px 0 var(--ink);
+    border-radius: 10px;
+  }
+
+  .dd-skill-btn.selected,
+  .dd-skill-btn.active {
+    background: var(--wood-hi);
+    border-color: var(--honey);
+  }
+
+  /* Hero/Enemy Detail Modal: Warm Dark-Wood Frame + Parchment Stitched Skill Cards */
+  .detail-modal-card,
+  .confirm-modal-card,
+  .modal-sheet {
+    background: linear-gradient(180deg, var(--wood-mid), var(--wood-dark));
+    border: 2.5px solid var(--ink);
+    box-shadow: 0 8px 0 var(--ink), 0 18px 42px rgba(0, 0, 0, 0.72);
+    color: var(--parchment);
+    border-radius: 16px;
+  }
+
+  .detail-hero-img {
+    background: var(--wood-dark);
+    border: 2px solid var(--honey);
+    box-shadow: 0 3px 0 var(--ink);
+  }
+
+  .detail-skill-card {
+    background-color: var(--parchment);
+    background-image:
+      radial-gradient(circle at 8px 8px, var(--honey) 2px, var(--ink) 2.5px, transparent 3px),
+      radial-gradient(circle at calc(100% - 8px) 8px, var(--honey) 2px, var(--ink) 2.5px, transparent 3px),
+      radial-gradient(circle at 8px calc(100% - 8px), var(--honey) 2px, var(--ink) 2.5px, transparent 3px),
+      radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), var(--honey) 2px, var(--ink) 2.5px, transparent 3px);
+    color: var(--card-ink);
+    border: 2px solid var(--ink);
+    box-shadow: 0 4px 0 var(--ink);
+    outline: 1.5px dashed rgba(90, 56, 32, 0.25);
+    outline-offset: -5px;
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+
+  .detail-skill-card * {
+    color: var(--card-ink);
+  }
+
+  .detail-skill-card .dd-rank-matrix,
+  .detail-skill-card .dd-rank-matrix * {
+    color: var(--parchment);
+  }
+
+  .detail-skill-card .dd-stat-v.v-dmg { color: #a82934; }
+  .detail-skill-card .dd-stat-v.v-heal { color: #267a44; }
+  .detail-skill-card .dd-stat-v.v-crit { color: #9e6508; }
+  .detail-skill-card .dd-stat-v.v-str { color: #6b3b8c; }
+  .detail-skill-card .dd-stat-v.v-cd { color: var(--card-muted); }
+
+
+  /* === M6_B195_R359: P0 Figure-Ground Separation, Treasure Map & Curio Compact Cards === */
+  #enemyFormation {
+    position: relative;
+  }
+
+  #enemyFormation::before {
+    content: "";
+    position: absolute;
+    inset: -14px -10px -6px -10px;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(
+      ellipse at 50% 62%,
+      rgba(220, 76, 88, 0.22) 0%,
+      rgba(247, 236, 214, 0.08) 44%,
+      transparent 72%
+    );
+  }
+
+  #enemyFormation > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Compact Treasure Map Card (~30% shorter) + Baked Parchment Vignette + Swaying Lantern */
+  #dungeonMapWrap {
+    background: var(--parchment);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: var(--parchment-edge), 0 4px 0 var(--ink);
+    padding: 4px 6px;
+    height: 104px;
+    max-height: 108px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #dungeonMapSvg {
+    width: 100%;
+    height: 94px;
+    display: block;
+  }
+
+  @keyframes chibiLanternSway {
+    0%, 100% { transform: rotate(-6deg); }
+    50% { transform: rotate(6deg); }
+  }
+
+  .dd-map-lantern {
+    transform-box: fill-box;
+    transform-origin: center top;
+    animation: chibiLanternSway 2.2s ease-in-out infinite;
+  }
+
+  /* Compact Curio Event Card (Cut ~35% Dead Whitespace + Top Break-Out Art + Candlelight Glow) */
+  .corridor-prop-box {
+    overflow: visible;
+    padding-top: 16px;
+  }
+
+  .corridor-prop-box .prop-card {
+    background: var(--parchment);
+    height: auto;
+    min-height: 0;
+    align-self: center;
+    color: var(--card-ink);
+    border: 2.5px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: var(--parchment-edge), 0 5px 0 var(--ink);
+    outline: 1.5px dashed rgba(90, 56, 32, 0.28);
+    outline-offset: -6px;
+    padding: 10px 14px 12px;
+    max-width: 344px;
+    width: 94%;
+    overflow: visible;
+    position: relative;
+  }
+
+  .corridor-prop-box .prop-card * {
+    color: var(--card-ink);
+  }
+
+  .corridor-prop-box .prop-art-img {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    margin: -26px auto 4px;
+    display: block;
+    filter: drop-shadow(0 4px 0 rgba(22, 15, 13, 0.78)) drop-shadow(0 0 12px rgba(244, 185, 66, 0.52));
+    position: relative;
+    z-index: 3;
+  }
+
+  .corridor-prop-box .prop-title {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--ink);
+    margin: 2px 0 4px;
+    text-wrap: balance;
+  }
+
+  .corridor-prop-box .prop-lore {
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--card-muted);
+    margin: 0 0 5px;
+    text-wrap: balance;
+  }
+
+  .corridor-prop-box .prop-desc {
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.38;
+    color: var(--card-ink);
+    margin: 0 0 8px;
+    text-wrap: balance;
+  }
+
+  .corridor-prop-box .prop-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .corridor-prop-box .prop-actions .q-btn {
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+
+  .corridor-prop-box .prop-actions .q-btn-gold {
+    color: var(--ink);
+  }
+
+  .corridor-prop-box .prop-actions .q-btn-coral {
+    color: var(--parchment);
+  }
+
+  /* P0.3 Anti-Orphan Wrapping & Compact Stat/CD Spacing */
+  .skill-desc-strip,
+  .hud-trait-bar,
+  .detail-skill-card .sk-desc {
+    text-wrap: balance;
+  }
+
+  .dd-stat-strip {
+    gap: 10px;
+  }
+
+  .dd-stat-cell,
+  .sk-cd,
+  .dd-cd-badge {
+    white-space: nowrap;
+  }
+
+  /* === P1.1 Breaking the Box: Skill Corner Badges & Swallowtail Ribbons === */
+  .skill-tray-wrap,
+  .skill-icon-row {
+    overflow: visible;
+  }
+
+  .dd-skill-btn {
+    position: relative;
+    overflow: visible;
+  }
+
+  .dd-skill-btn .sk-cd,
+  .dd-skill-btn .sk-cd-tag,
+  .dd-skill-btn .cd-pill,
+  .dd-skill-btn .cd-badge {
+    position: absolute;
+    top: -7px;
+    right: -6px;
+    z-index: 5;
+    background: var(--berry);
+    color: var(--parchment);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    padding: 1px 6px;
+    font-size: 10.5px;
+    font-weight: 900;
+    line-height: 1.15;
+    box-shadow: 0 2px 0 var(--ink);
+    white-space: nowrap;
+  }
+
+  .dd-skill-btn .sk-dmg {
+    display: inline-block;
+    background: var(--wood-dark);
+    color: var(--honey);
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    padding: 0 5px;
+    font-size: 10.5px;
+    font-weight: 900;
+    box-shadow: 0 2px 0 var(--ink);
+    white-space: nowrap;
+  }
+
+  /* Swallowtail Ribbon on Narration, Round & Settlement Titles */
+  #narrationBanner,
+  .dd-settlement-modal .prop-title,
+  .round-banner {
+    clip-path: var(--ribbon-clip);
+    background: linear-gradient(180deg, #b8333f, #8f222c);
+    color: var(--parchment);
+    border: none;
+    padding: 6px 22px;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+  }
+
+  /* === P1.2 Hamlet Warm Wood Frame & 6px Pop-Up Bookmark Nav Tabs === */
+  #hamletView {
+    background-color: var(--wood-dark);
+    color: var(--parchment);
+    position: relative;
+  }
+
+  #hamletView header.hamlet-header {
+    background: var(--wood-mid);
+    border-bottom: 2px solid var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
+  }
+
+  #hamletMainNav.estate-nav {
+    background: var(--wood-dark);
+    border-bottom: 2.5px solid var(--ink);
+    padding: 10px 6px 0;
+    gap: 5px;
+    overflow: visible;
+  }
+
+  #hamletMainNav .nav-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: var(--wood-mid);
+    color: var(--parchment);
+    border: 2px solid var(--ink);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    box-shadow: 0 3px 0 var(--ink);
+    font-weight: 800;
+    font-size: 11.5px;
+    white-space: nowrap;
+    transition: transform 0.14s ease, background-color 0.14s ease;
+  }
+
+  #hamletMainNav .nav-pill.active {
+    transform: translateY(-6px);
+    background: var(--parchment);
+    color: var(--ink);
+    box-shadow: 0 6px 0 var(--ink), var(--parchment-edge);
+    z-index: 4;
+  }
+
+  .dd-nav-svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Warm Parchment Vignette on Hamlet Roster & Region Cards */
+  .detail-skill-card,
+  .modal-box,
+  #stagecoachGrid .hero-card,
+  #rosterGrid .hero-card,
+  .region-card {
+    box-shadow: var(--parchment-edge), 0 4px 0 var(--ink);
+  }
+
+  /* === P2.2 Single Outer-Shell Paper-Grain Noise (<=1KB SVG) & Zero Frosted Blur === */
+  .modal-backdrop,
+  .stage-topbar,
+  .detail-modal-card,
+  .prop-card {
+
+  }
+
+  #hamletView::after,
+  #dungeonView::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='96' height='96' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* === P2.3 Camp Heroes Warm Golden Torch Rim Light + Staggered Idle === */
+  #partyDock .dock-slot img,
+  #rosterGrid .hero-art,
+  #stagecoachGrid .hero-art {
+    will-change: transform, opacity;
+    transform-origin: center bottom;
+    animation: chibiJellyIdle 3s ease-in-out infinite;
+  }
+
+  #partyDock .dock-slot:nth-child(1) img,
+  #rosterGrid .hero-card:nth-child(4n+1) .hero-art { animation-delay: 0s; }
+  #partyDock .dock-slot:nth-child(2) img,
+  #rosterGrid .hero-card:nth-child(4n+2) .hero-art { animation-delay: 0.55s; }
+  #partyDock .dock-slot:nth-child(3) img,
+  #rosterGrid .hero-card:nth-child(4n+3) .hero-art { animation-delay: 1.1s; }
+  #partyDock .dock-slot:nth-child(4) img,
+  #rosterGrid .hero-card:nth-child(4n+4) .hero-art { animation-delay: 1.65s; }
+
+  /* === P2.3 Overhead Buff Stickers: Shape + Color Dual Encoding === */
+  .unit-statuses .st-vfx-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    border: 2px solid var(--ink);
+    box-shadow: 0 2px 0 var(--ink);
+    background: var(--wood-mid);
+  }
+
+  .unit-statuses .st-vfx-badge.st-buff {
+    background: #2f7d4d;
+    border-radius: 6px 6px 10px 10px;
+  }
+
+  .unit-statuses .st-vfx-badge.st-dot {
+    background: #b8333f;
+    border-radius: 50% 50% 50% 4px;
+  }
+
+  .unit-statuses .st-vfx-badge.st-debuff {
+    background: #92400e;
+    border-radius: 4px;
+  }
+
+  .unit-statuses .st-vfx-badge.st-mark {
+    background: #c28511;
+    border-radius: 3px;
+  }
+
+  .unit-statuses .st-vfx-badge .st-cnt {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    min-width: 12px;
+    height: 12px;
+    padding: 0 2px;
+    background: var(--ink);
+    color: var(--parchment);
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 900;
+    line-height: 12px;
+    text-align: center;
+  }
+
+
+  /* === M6_B196_R360: Mobile Web Viewport Trio, Safe Area & Touch Hygiene === */
+  #dungeonView,
+  #hamletView {
+    height: 100dvh;
+    min-height: 100dvh;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    box-sizing: border-box;
+  }
+
+  /* 60fps Zero-Filter Static Enemy Backdrop Glow + Pure Gradient Ground Shadow */
+  #enemyFormation .unit-sprite-wrap {
+    position: relative;
+  }
+
+  .enemy-backdrop-glow {
+    position: absolute;
+    inset: -8px -10px -4px -10px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(ellipse at 50% 60%, rgba(220, 76, 88, 0.28) 0%, rgba(244, 185, 66, 0.08) 42%, transparent 70%);
+  }
+
+  #enemyFormation .unit-sprite-wrap .unit-sprite {
+    position: relative;
+    z-index: 1;
+  }
+
+  .unit-pedestal {
+    background: radial-gradient(ellipse at 50% 50%, rgba(22, 15, 13, 0.78) 0%, rgba(22, 15, 13, 0.35) 55%, transparent 78%);
+  }
+
+  /* Visual Compact, Hitbox >= 44x44px (.tap-target-compact::after) & >=8px Anti-Misclick Gap */
+  .tap-target-compact {
+    position: relative;
+  }
+
+  .tap-target-compact::after {
+    content: "";
+    position: absolute;
+    inset: -8px -6px;
+  }
+
+  .hud-action-row,
+  .skill-action-row,
+  .map-controls-row {
+    gap: 8px;
+  }
+
+  /* Selected Target 1.08x Scale + 360px Target Cycle Bar (‹ / ›) */
+  .dd-unit.target-selected .unit-sprite-wrap,
+  .dd-unit.dd-tgt-focus .unit-sprite-wrap {
+    transform: scale(1.05);
+    transition: transform 0.14s ease;
+  }
+
+  .dd-unit.dd-tgt-focus .unit-pedestal {
+    background: radial-gradient(ellipse at 50% 50%, rgba(244, 185, 66, 0.72) 0%, rgba(220, 76, 88, 0.42) 55%, transparent 80%);
+  }
+
+  .dd-tgt-cycle-bar {
+    display: none;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  @media (max-width: 620px) {
+    .dd-tgt-cycle-bar {
+      display: flex;
+    }
+  }
+
+  .dd-tgt-btn,
+  .dd-tgt-confirm {
+    min-width: 34px;
+    height: 30px;
+    padding: 0 10px;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .dd-tgt-confirm {
+    background: var(--honey);
+    color: var(--ink);
+    font-size: 11px;
+  }
+
+  /* 320ms Long-Press Parchment Inspect Bubble */
+  .dd-lp-bubble {
+    position: fixed;
+    z-index: 950;
+    max-width: 260px;
+    padding: 8px 12px;
+    background: var(--parchment);
+    color: var(--card-ink);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    box-shadow: var(--parchment-edge), 0 4px 0 var(--ink);
+    pointer-events: auto;
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+
+  .dd-lp-bubble.hidden {
+    display: none;
+  }
+
+  .dd-lp-title {
+    font-size: 12.5px;
+    font-weight: 900;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+
+  .dd-lp-body {
+    color: var(--card-ink);
+    text-wrap: balance;
+  }
+
+  /* 360x740 Narrow-Screen Guard: Anti-Badge Collision & 30-32px Turn-Order Avatars */
+  @media (max-width: 374px) {
+    #hudSkillRow {
+      gap: 3px;
+    }
+
+    .dd-skill-btn {
+      padding: 4px 2px;
+    }
+
+    .dd-skill-btn .sk-dmg {
+      font-size: 9.5px;
+      padding: 0 3px;
+    }
+
+    .dd-skill-btn .sk-cd,
+    .dd-skill-btn .sk-cd-tag,
+    .dd-skill-btn .cd-pill,
+    .dd-skill-btn .cd-badge {
+      top: -6px;
+      right: -3px;
+      padding: 0 4px;
+      font-size: 9.5px;
+    }
+
+    .turn-order-bar .to-chip,
+    #turnOrderBar .to-chip {
+      position: relative;
+      padding-bottom: 10px;
+    }
+
+    .turn-order-bar .to-chip img,
+    #turnOrderBar .to-chip img {
+      width: 31px;
+      height: 31px;
+    }
+
+    .turn-order-bar .to-spd,
+    #turnOrderBar .to-spd {
+      position: absolute;
+      left: 50%;
+      bottom: -2px;
+      transform: translateX(-50%);
+      font-size: 9.5px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+  }
+
+  /* 375x667 Short-Screen Auto-Degrade (<= 680px viewport height) */
+  @media (max-width: 620px) and (max-height: 680px) {
+    #stageViewport {
+      flex: 0 0 44dvh;
+      height: 44dvh;
+      min-height: 284px;
+      max-height: 46dvh;
+    }
+
+    .turn-order-bar,
+    #turnOrderBar {
+      height: 34px;
+      min-height: 34px;
+    }
+
+    .skill-desc-strip {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .skill-desc-strip.is-expanded {
+      white-space: normal;
+      overflow: visible;
+    }
+
+    .m-hud-tab,
+    .dd-action-btn,
+    .cast-cta {
+      height: 42px;
+      min-height: 40px;
+    }
+  }
+
+
+  /* === M6_B197_R361: Hamlet Screen 2 Full Storybook Cohesion (0 forced overrides) === */
+  #hamletView .hamlet-body,
+  #secStagecoach,
+  #secBlacksmith,
+  #secGuild,
+  #secTavern,
+  #secSanitarium,
+  #secExpedition {
+    background: var(--wood-dark);
+    color: var(--parchment);
+  }
+
+  .dd-mob-fold {
+    background: var(--wood-mid);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    box-shadow: 0 3px 0 var(--ink);
+    color: var(--parchment);
+  }
+
+  .dd-mob-fold-sum {
+    color: var(--parchment);
+    font-weight: 800;
+  }
+
+  #stagecoachGrid .hero-card,
+  #rosterGrid .hero-card,
+  .q-card,
+  .region-card {
+    background: var(--wood-mid);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: 0 4px 0 var(--ink);
+    color: var(--parchment);
+  }
+
+  #stagecoachGrid .hero-card .stat-row,
+  #rosterGrid .hero-card .stat-row,
+  .hero-card .hc-stats {
+    background: rgba(22, 15, 13, 0.45);
+    border: 1.5px solid var(--ink);
+    border-radius: 8px;
+  }
+
+  .hero-card .sk-tag,
+  .hero-card .skill-chip,
+  .hero-card .hc-skill-pill {
+    background: var(--wood-dark);
+    border: 1.5px solid var(--ink);
+    color: var(--parchment);
+  }
+
+  /* Warm Dark-Wood Party Dock at Bottom of Hamlet */
+  .party-dock,
+  #partyDock,
+  .hamlet-footer {
+    background: var(--wood-dark);
+    border-top: 2.5px solid var(--ink);
+    box-shadow: 0 -4px 12px rgba(22, 15, 13, 0.72);
+  }
+
+  .dock-slot {
+    background: var(--wood-mid);
+    border: 2px solid var(--honey);
+    border-radius: 10px;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+
+  .dock-slot .dock-mini-btn {
+    background: var(--wood-hi);
+    color: var(--parchment);
+    border: 1.5px solid var(--ink);
+    box-shadow: 0 2px 0 var(--ink);
+  }
+
+  .dock-slot .dock-mini-btn.rm,
+  .dock-slot .dock-mini-btn.danger {
+    background: var(--berry);
+    color: var(--parchment);
+  }
+
+
+  /* === M6_B198_R362: Expedition, Blacksmith, Prep Facilities & Modals Storybook Cohesion === */
+  .prep-subnav {
+    background: var(--wood-dark);
+    border-bottom: 2px solid var(--ink);
+    padding: 6px 8px;
+    gap: 6px;
+  }
+
+  .prep-sub-pill {
+    background: var(--wood-mid);
+    color: var(--parchment);
+    border: 2px solid var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
+    border-radius: 9px;
+    font-weight: 800;
+  }
+
+  .prep-sub-pill.active {
+    background: var(--honey);
+    color: var(--ink);
+  }
+
+  /* Expedition Region Cards, Difficulty Pills & Supply Bar */
+  .dd-diff-btn,
+  .dd-supply-preset-btn,
+  .supply-card,
+  .exp-supply-item {
+    background: var(--wood-mid);
+    color: var(--parchment);
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+
+  .dd-diff-btn.active,
+  .dd-supply-preset-btn.active {
+    background: var(--honey);
+    color: var(--ink);
+  }
+
+  /* Blacksmith, Guild, Tavern & Sanitarium Cards */
+  .q-select {
+    background: var(--wood-mid);
+    color: var(--parchment);
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    box-shadow: 0 2px 0 var(--ink);
+  }
+
+  .bs-slot-card,
+  .eq-slot-card,
+  .vault-card,
+  .guild-hero-card,
+  .tavern-slot,
+  .sanitarium-slot,
+  .camp-paths-box,
+  .graveyard-box {
+    background: var(--wood-mid);
+    color: var(--parchment);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: 0 4px 0 var(--ink);
+  }
+
+  /* Glossary & Settings Modal Sheets */
+  .modal-head {
+    background: var(--wood-dark);
+    border-bottom: 2px solid var(--ink);
+    color: var(--honey);
+  }
+
+  .settings-save-bar {
+    background: var(--wood-mid);
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .modal-body .gloss-card,
+  .modal-body .glossary-item,
+  .modal-body .setting-row {
+    background: var(--wood-mid);
+    border: 1.5px solid var(--ink);
+    border-radius: 10px;
+    color: var(--parchment);
+  }
+
+
+  /* =========================================================================
+     M6_B199_R363: V3 Three-Panel Arbitration Final Calibration
+     - Dual-track Smoked Surface (#2a232e, 12.87:1 white text) + 1.5px warm brown rim
+     - Coral danger text (#ff8fab, 8.26:1), zero dark-red text, <=18% Aged Parchment (#d8c7a8)
+     - Zero non-active unit opacity dimming + 5 Threshold Surge encodings
+     - 4-Screen IA Prune (<=3 T1 focal points, 0 badge overlap, >=44px tap targets)
+     - Strict Zero Forced Overrides & Zero Frosted Blur
+     ========================================================================= */
+  :root {
+    --canvas-bg: #130f16;
+    --smoked-surface: #2a232e;
+    --smoked-surface-hi: #342c39;
+    --smoked-rim: #6b5347;
+    --smoked-text: #f5efe6;
+    --smoked-muted: #c8bccd;
+    --coral-danger: #ff8fab;
+    --aged-parchment: #d8c7a8;
+    --aged-ink: #231a15;
+    --panel: #2a232e;
+    --panel-hi: #342c39;
+    --card-bg: #2a232e;
+    --card-bg-2: #342c39;
+    --card-ink: #f5efe6;
+    --card-muted: #c8bccd;
+    --text: #f5efe6;
+    --muted: #c8bccd;
+  }
+
+  html, body, #hamletView, #dungeonView {
+    background-color: var(--canvas-bg);
+    color: var(--smoked-text);
+  }
+
+  /* Track A: All Large Container Panels -> Smoked #2a232e + 1.5px Warm Brown Rim */
+  .modal-box,
+  .detail-modal-card,
+  #unitDetailModal .modal-box,
+  #glossaryModal .modal-box,
+  #settingsModal .modal-box,
+  .hero-detail-sk,
+  .detail-skill-card,
+  .skill-tooltip-card,
+  .corridor-prop-box .prop-card,
+  #stagecoachGrid .hero-card,
+  #rosterGrid .hero-card,
+  #secExpedition .region-card,
+  .region-card,
+  #secBlacksmith .equip-slot-card,
+  #secBlacksmith .equip-inv-item,
+  #secBlacksmith .bs-panel,
+  #secBlacksmith .forge-card,
+  #secGuild .guild-card,
+  #secTavern .facility-card,
+  #secSanitarium .facility-card,
+  #hudPanel,
+  #partyDock,
+  .dd-mob-fold,
+  .camp-paths-box,
+  .graveyard-box,
+  .dd-bounty-strip,
+  .dd-bounty-card {
+    background: var(--smoked-surface);
+    background-image: none;
+    color: var(--smoked-text);
+    border: 1.5px solid var(--smoked-rim);
+    box-shadow: 0 4px 0 #110d14, inset 0 1px 0 rgba(245, 239, 230, 0.08);
+  }
+
+  .corridor-prop-box .prop-title,
+  .hero-detail-sk .sk-name,
+  #stagecoachGrid .hero-card .h-name,
+  #rosterGrid .hero-card .h-name,
+  #secExpedition .region-card .reg-title,
+  .modal-box h2,
+  .modal-box h3 {
+    color: var(--smoked-text);
+  }
+
+  .corridor-prop-box .prop-lore,
+  .corridor-prop-box .prop-desc,
+  #stagecoachGrid .hero-card .h-sub,
+  #rosterGrid .hero-card .h-sub,
+  #secExpedition .region-card .reg-desc,
+  .modal-box .c-sub {
+    color: var(--smoked-muted);
+  }
+
+  /* Brightened Coral Danger / Cost Text (#ff8fab, 8.26:1 on #2a232e) */
+  .text-danger,
+  .is-danger,
+  .dd-hazard-chip.is-danger,
+  .sk-cost-danger,
+  .dd-hp-crit-num,
+  .dd-stress-crack,
+  .sd-hl-break,
+  .dd-hp-preview-tag.is-lethal,
+  .q-tag.qt-danger,
+  .quirk-neg {
+    color: var(--coral-danger);
+  }
+
+  /* Track B: Aged Parchment (#d8c7a8 + #231a15 = 10.29:1) STRICTLY <= 18% area:
+     ONLY Corridor Treasure Map Core & Long-Press Tooltip Bubble */
+  #corridorTrackBar {
+    background: linear-gradient(180deg, #dfd0b4 0%, var(--aged-parchment) 100%);
+    color: var(--aged-ink);
+    border: 1.5px solid #6b5347;
+    box-shadow: 0 3px 0 #110d14, inset 0 0 14px rgba(82, 54, 28, 0.22);
+    max-height: 92px;
+  }
+
+  #corridorTrackBar .ctile,
+  #corridorTrackBar .dd-corridor-progress-pill {
+    color: var(--aged-ink);
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  #ddLongPressBubble {
+    background: var(--aged-parchment);
+    color: var(--aged-ink);
+    border: 1.5px solid #5a4231;
+    box-shadow: 0 5px 14px rgba(10, 8, 12, 0.55);
+  }
+
+  #ddLongPressBubble .dd-lp-title,
+  #ddLongPressBubble .dd-lp-body {
+    color: var(--aged-ink);
+    font-size: 11.5px;
+  }
+
+  /* === 2. HARD BAN: Zero opacity < 1 dimming on active/non-active living units === */
+  .dd-unit:not(.corpse):not(.has-stealth) {
+    opacity: 1;
+    transition: transform 0.16s ease;
+  }
+
+  /* Active Turn Spotlight + 1.06x Scale Lift (replaces dimming others) */
+  .dd-unit.active-turn {
+    transform: scale(1.05);
+    z-index: 6;
+  }
+
+  .dd-unit.active-turn .unit-pedestal {
+    background: radial-gradient(ellipse at center, rgba(244, 185, 66, 0.62) 0%, rgba(244, 185, 66, 0.18) 55%, transparent 78%);
+    border: 1.5px solid #f4b942;
+    box-shadow: 0 0 14px rgba(244, 185, 66, 0.55);
+  }
+
+  /* === Threshold Surge 1: HP 5px Solid Bar (Quiet >35%, Pulse+Num <=35%, Critical <=15%) === */
+  .dd-unit .dd-hp-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .dd-unit .dd-hp-bar {
+    height: 5px;
+    border-radius: 3px;
+    background: #17121b;
+    border: 1px solid #4c3b36;
+    overflow: hidden;
+  }
+
+  .dd-unit .dd-hp-fill {
+    background: linear-gradient(90deg, #d9465f, #f06278);
+  }
+
+  .dd-unit.hp-low .dd-hp-bar {
+    border-color: var(--coral-danger);
+    animation: ddHpSurgePulse 1.1s ease-in-out infinite;
+  }
+
+  .dd-unit.hp-low .dd-hp-fill {
+    background: linear-gradient(90deg, #ff4d6d, #ff8fab);
+  }
+
+  .dd-unit .dd-hp-crit-num {
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--coral-danger);
+    text-shadow: 0 1px 2px #130f16;
+    white-space: nowrap;
+  }
+
+  .dd-unit.hp-critical .dd-hp-dd-ico {
+    display: inline-block;
+    margin-right: 1px;
+    animation: ddCriticalBlink 0.75s ease-in-out infinite;
+  }
+
+  @keyframes ddHpSurgePulse {
+    0%, 100% { box-shadow: 0 0 0 rgba(255, 143, 171, 0); }
+    50% { box-shadow: 0 0 9px rgba(255, 143, 171, 0.85); }
+  }
+
+  @keyframes ddCriticalBlink {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.25); }
+  }
+
+  /* === Threshold Surge 2: Stress 3px Segmented Bar (Quiet <70, Purple-Red Surge + Crack >=70) === */
+  .dd-unit .dd-stress-pips {
+    display: flex;
+    align-items: center;
+    gap: 1.5px;
+    height: 3px;
+    margin-top: 2px;
+    position: relative;
+  }
+
+  .dd-unit .dd-stress-pips .spip {
+    flex: 1;
+    height: 3px;
+    border-radius: 1px;
+    background: rgba(200, 188, 205, 0.16);
+  }
+
+  .dd-unit .dd-stress-pips.stress-quiet .spip.filled {
+    background: #8a7c96;
+  }
+
+  .dd-unit .dd-stress-pips.stress-high .spip.filled,
+  .dd-unit .dd-stress-pips.stress-high .spip.over {
+    background: linear-gradient(90deg, #c026d3, #ff8fab);
+    animation: ddStressPulse 0.95s ease-in-out infinite;
+  }
+
+  .dd-unit .dd-stress-crack {
+    font-size: 11px;
+    line-height: 1;
+    margin-left: 2px;
+    color: #f0abfc;
+    text-shadow: 0 0 6px rgba(232, 121, 249, 0.9);
+  }
+
+  @keyframes ddStressPulse {
+    0%, 100% { box-shadow: 0 0 0 rgba(232, 121, 249, 0); }
+    50% { box-shadow: 0 0 8px rgba(232, 121, 249, 0.85); }
+  }
+
+  /* === Threshold Surge 3: Torch Pill Pulse <=25 + Tighter Corner Vignette === */
+  #btnStageTorch.torch-low-pulse {
+    border-color: var(--coral-danger);
+    animation: ddTorchLowPulse 1.05s ease-in-out infinite;
+  }
+
+  @keyframes ddTorchLowPulse {
+    0%, 100% { box-shadow: 0 0 0 rgba(255, 143, 171, 0.1); }
+    50% { box-shadow: 0 0 14px rgba(255, 143, 171, 0.78); }
+  }
+
+  #torchVignetteOverlay.torch-dark {
+    background: radial-gradient(ellipse at center, transparent 42%, rgba(12, 8, 16, 0.72) 100%);
+  }
+
+  #torchVignetteOverlay.torch-blackout {
+    background: radial-gradient(ellipse at center, transparent 28%, rgba(8, 5, 12, 0.88) 100%);
+  }
+
+  /* === Threshold Surge 4: 4-Rank Footprints (Quiet default, Gold Cast-Valid, Red Targetable) === */
+  .dd-unit .unit-pedestal {
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(200, 188, 205, 0.08);
+    border: 1px solid rgba(107, 83, 71, 0.35);
+    transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+  }
+
+  .dd-unit.rank-cast-valid .unit-pedestal {
+    background: radial-gradient(ellipse at center, rgba(244, 185, 66, 0.45) 0%, transparent 78%);
+    border-color: #f4b942;
+    box-shadow: 0 0 10px rgba(244, 185, 66, 0.48);
+  }
+
+  .dd-unit.targetable .unit-pedestal {
+    background: radial-gradient(ellipse at center, rgba(255, 143, 171, 0.48) 0%, transparent 78%);
+    border-color: var(--coral-danger);
+    box-shadow: 0 0 10px rgba(255, 143, 171, 0.58);
+  }
+
+  /* === Threshold Surge 5: Enemy Intent Anchored +24px Above Head + Shape Encoding + 1.3x Lethal Surge === */
+  .dd-unit.enemy-unit .unit-sprite-wrap {
+    position: relative;
+    overflow: visible;
+  }
+
+  .dd-unit.enemy-unit .dd-intent-pill {
+    position: absolute;
+    bottom: calc(100% + 24px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 12;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 7px;
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1.2;
+    white-space: nowrap;
+    background: #2a232e;
+    color: #f5efe6;
+    border: 1.5px solid #6b5347;
+    box-shadow: 0 3px 0 #110d14;
+  }
+
+  .dd-unit.enemy-unit .dd-intent-pill.intent-attack,
+  .dd-unit.enemy-unit .dd-intent-pill.intent-aoe {
+    border-radius: 4px 10px 4px 10px;
+    border-color: #ff8fab;
+    color: #ff8fab;
+  }
+
+  .dd-unit.enemy-unit .dd-intent-pill.intent-buff {
+    border-radius: 999px;
+    border: 2px double #f4b942;
+    color: #ffcf6e;
+  }
+
+  .dd-unit.enemy-unit .dd-intent-pill.intent-stress {
+    border-radius: 999px;
+    border-color: #e879f9;
+    color: #f0abfc;
+  }
+
+  .dd-unit.enemy-unit .dd-intent-pill.intent-debuff {
+    border-radius: 3px;
+    border-color: #a78bfa;
+    color: #ddd6fe;
+  }
+
+  .dd-unit.enemy-unit .dd-intent-pill.intent-lethal-surge {
+    transform: translateX(-50%) scale(1.3);
+    border: 2px solid #ff4d6d;
+    background: #3a1826;
+    color: #ff8fab;
+    box-shadow: 0 0 12px rgba(255, 77, 109, 0.72), 0 3px 0 #110d14;
+  }
+
+  /* === 3. Four-Screen IA Prune === */
+  /* Screen 1 (Battle): Remove duplicate rank pips in skill bar; <=2 corner badges with 0 text overlap; move persistent Log tab into ≡ drawer on mobile */
+  #hudSkillRow .dd-skill-btn {
+    padding-top: 20px;
+    min-height: 58px;
+    background: var(--smoked-surface);
+    color: var(--smoked-text);
+    border: 1.5px solid var(--smoked-rim);
+  }
+
+  #hudSkillRow .dd-skill-btn.selected {
+    background: var(--smoked-surface-hi);
+    border-color: #f4b942;
+  }
+
+  #hudSkillRow .dd-skill-btn .sk-pips-row {
+    display: none;
+  }
+
+  #hudSkillRow .dd-skill-btn .sk-nm,
+  #hudSkillRow .dd-skill-btn .sk-dmg,
+  #hudSkillDesc {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  #hudSkillRow .dd-skill-btn .sk-weak-badge {
+    position: absolute;
+    top: -7px;
+    left: -4px;
+    font-size: 11px;
+    padding: 1px 5px;
+    z-index: 4;
+  }
+
+  #hudSkillRow .dd-skill-btn .sk-cd-badge,
+  #hudSkillRow .dd-skill-btn .sk-cd-meta {
+    position: absolute;
+    top: -7px;
+    right: -4px;
+    font-size: 11px;
+    padding: 1px 5px;
+    z-index: 4;
+  }
+
+  /* Keep >= 44x44px hitboxes on key controls & target cycle buttons */
+  .stage-topbar #btnStageToolsMenu.stage-tools-toggle,
+  .hamlet-header #btnHamletToolsMenu.hamlet-tools-toggle,
+  .dd-target-cycle-btn,
+  #mobileWalkFloat #btnMobWalkFwd,
+  #mobileWalkFloat #btnMobWalkBack {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #mobileWalkFloat #btnMobWalkFwd {
+    width: auto;
+    padding: 0 14px;
+  }
+
+  /* Screen 2 (Hamlet): Compress top whitespace to 30-35%, scale 4 Chibi Heroes +15-20%, collapse 18px header tools into 44px ≡ menu on mobile */
+  .hamlet-header {
+    padding: 6px 10px;
+    background: var(--smoked-surface);
+    border-bottom: 1.5px solid var(--smoked-rim);
+  }
+  @media (max-width: 960px) {
+    .hamlet-header { padding: 1px 4px; height: 26px; min-height: 24px; overflow: hidden; }
+    .hamlet-header .q-btn,
+    .hamlet-header button,
+    .hamlet-header .res-pill {
+      padding: 0 3px;
+      border-width: 1px;
+      line-height: 1.05;
+      height: 18px;
+      min-height: 0;
+      box-shadow: none;
+    }
+  }
+
+  @media (min-width: 641px) {
+    .hamlet-header #btnHamletToolsMenu.hamlet-tools-toggle { display: none; }
+  }
+
+  #partyDock .dock-slot img {
+    width: 64px;
+    height: 64px;
+    transform: scale(1.16);
+  }
+
+  #rosterGrid .hero-art,
+  #stagecoachGrid .hero-art {
+    transform: scale(1.18);
+  }
+
+  /* Subdue Bounty / Pact Banner (no glaring white card cutting heroes & primary CTA) */
+  .dd-bounty-strip,
+  .dd-bounty-card {
+    background: #231d27;
+    color: var(--smoked-text);
+    border: 1.5px solid #59463e;
+  }
+
+  /* Screen 4 (Curio Event Card): Hide low-contrast solid dots; dashed border badge for probability effects */
+  .curio-dot,
+  .dd-curio-dot {
+    display: none;
+  }
+
+  .dd-curio-prob-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    margin: 0 3px;
+    border-radius: 6px;
+    border: 1.5px dashed #f4b942;
+    background: rgba(244, 185, 66, 0.12);
+    color: #ffcf6e;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  /* Mobile <= 640px: collapse Hamlet 18px tools into 44px ≡ menu & hide persistent Battle Log tab (accessible via ≡ drawer) */
+  @media (max-width: 640px) {
+    #cTabLog {
+      display: none;
+    }
+
+    .hamlet-tools-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      padding: 0;
+    }
+
+    .hamlet-header .header-right-tools {
+      position: static;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 2px;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+    }
+
+    .hamlet-header .header-right-tools.is-open {
+      display: flex;
+    }
+
+    .hamlet-body {
+      padding-top: 6px;
+    }
+  }
+
+
+  .hamlet-header button#btnHamletToolsMenu.hamlet-tools-toggle.q-btn { display: none; }
+  .stage-topbar button#btnStageToolsMenu.stage-tools-toggle.q-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    line-height: 42px;
+    padding: 0;
+    margin: 0;
+    font-size: 20px;
+    flex: 0 0 44px;
+  }
+
+
+  #glossaryModal > div,
+  #settingsModal > div,
+  #unitDetailModal > div,
+  .modal-card {
+    background: var(--smoked-surface);
+    color: var(--smoked-text);
+    border: 1.5px solid var(--smoked-rim);
+    box-shadow: 0 6px 0 #110d14, inset 0 1px 0 rgba(245, 239, 230, 0.08);
+  }
+
+
+  /* === M6_B201_R365: Lethal Split, Humanized Intents (+24px), FTUE Quick Launch, Poke Bubbles & Mobile P0 Fixes === */
+  .tactical-badge.kind-kill-guaranteed {
+    background: #f4b942;
+    color: #160f0d;
+    border: 1.5px solid #160f0d;
+    font-weight: 900;
+    box-shadow: 0 2px 0 #160f0d;
+  }
+
+  .tactical-badge.kind-kill-likely {
+    background: rgba(244, 185, 66, 0.14);
+    color: #ffcf6e;
+    border: 1.5px dashed #f4b942;
+    font-weight: 800;
+  }
+
+  .enemy-unit .dd-intent-pill {
+    transform: translateY(-24px);
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+  }
+
+  @media (max-height: 460px) {
+    #ddModeSwitchBar.dd-ftue-quick-bar {
+      display: none;
+    }
+  }
+  .dd-ftue-quick-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0 6px;
+  }
+
+  .dd-quick-launch-btn {
+    background: linear-gradient(180deg, #f4b942, #d48e1c);
+    color: #160f0d;
+    border: 2px solid #160f0d;
+    border-radius: 10px;
+    font-weight: 900;
+    padding: 8px 16px;
+    min-height: 44px;
+    box-shadow: 0 3px 0 #160f0d;
+    cursor: pointer;
+  }
+
+  .dd-mode-toggle-btn,
+  .dd-bs-equip-best-btn {
+    background: #2a232e;
+    color: #f4ecde;
+    border: 1.5px solid #6b574d;
+    border-radius: 9px;
+    font-weight: 800;
+    padding: 6px 12px;
+    min-height: 40px;
+    cursor: pointer;
+  }
+
+  .dd-mode-toggle-btn[data-play-mode="casual"] {
+    border-color: #62be82;
+    color: #b7f5ca;
+  }
+
+  @keyframes ddChibiBonk {
+    0% { transform: scale(1) translateY(0); }
+    35% { transform: scale(1.14, 0.88) translateY(4px); }
+    70% { transform: scale(0.95, 1.08) translateY(-6px); }
+    100% { transform: scale(1) translateY(0); }
+  }
+
+  .dd-chibi-bonk {
+    animation: ddChibiBonk 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .dd-hero-poke-bubble {
+    position: fixed;
+    z-index: 1600;
+    max-width: 260px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: #d8c7a8;
+    color: #231a15;
+    border: 2px solid #231a15;
+    box-shadow: 0 4px 0 #160f0d, 0 8px 18px rgba(10, 8, 12, 0.45);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.35;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+
+  .dd-hero-poke-bubble.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* P0 Fix #1 & #4: Prevent mobile hamlet-header from wrapping onto 2 rows & keep narrationBanner safely below top bar */
+  #narrationBanner {
+    top: 52px;
+  }
+
+  @media (max-width: 640px) {
+    #hamletView header.hamlet-header {
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      max-height: 52px;
+      padding: 4px 10px;
+      gap: 6px;
+      overflow: visible;
+    }
+
+    #hamletView header.hamlet-header .brand-row {
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    #hamletView header.hamlet-header .brand-row h1 {
+      font-size: 14px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* P0 Fix #3: Keep portrait 375x812 & 390x844 HUD bottom strictly inside viewport */
+    #dungeonView {
+      box-sizing: border-box;
+      height: 100dvh;
+      max-height: 100dvh;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      overflow: hidden;
+    }
+
+    #dungeonView #hudPanel {
+      box-sizing: border-box;
+      flex: 1 1 0;
+      min-height: 0;
+      max-height: calc(100dvh - 360px);
+      margin-bottom: 0;
+      overflow-y: auto;
+      padding-bottom: 4px;
+    }
+  }
+
+
+  /* M6_B202_R366: Progressive disclosure during dd-m5r37-onboarding (mobile <= 960px only; keep desktop footer embark CTA visible) */
+  @media (max-width: 960px) {
+    body.dd-m5r37-onboarding #ddModeSwitchBar,
+    body.dd-m5r37-onboarding #btnAutoSortPartyRanks,
+    body.dd-m5r37-onboarding .hamlet-header #btnHamletToolsMenu.hamlet-tools-toggle,
+    body.dd-m5r37-onboarding #hamletFacilitiesBar,
+    body.dd-m5r37-onboarding .hamlet-fac-grid,
+    body.dd-m5r37-onboarding #stagecoachGrid,
+    body.dd-m5r37-onboarding #rosterGrid,
+    body.dd-m5r37-onboarding #secStagecoach .q-grid,
+    body.dd-m5r37-onboarding #partyDock .dock-mini-btn,
+    body.dd-m5r37-onboarding #partyDock .q-btn,
+    body.dd-m5r37-onboarding .hamlet-footer {
+      display: none;
+    }
+  }
+
+  /* Guarantee .u-sig-badge height >= 15px on mobile portrait <= 520px only (zero clip, zero landscape push) */
+  @media (max-width: 520px) {
+    #stageFloor .dd-unit .u-sig-badge {
+      min-height: 16px;
+      line-height: 1.25;
+    }
+  }
+
+
+  /* M6_B204_R368: High-contrast Tactical Preview Badges (Reaction, Element, Cooldown Warn) */
+  .tactical-badge.kind-rx {
+    background: rgba(155, 114, 242, 0.22);
+    color: #e6d6ff;
+    border: 1.5px solid #b58cff;
+    font-weight: 800;
+  }
+
+  .tactical-badge.kind-elem {
+    background: rgba(98, 190, 130, 0.16);
+    color: #b7f5ca;
+    border: 1.5px solid #62be82;
+    font-weight: 800;
+  }
+
+  .tactical-badge.kind-warn {
+    background: rgba(255, 143, 171, 0.16);
+    color: #ff8fab;
+    border: 1.5px solid #ff8fab;
+    font-weight: 800;
+  }
+
+  /* M6_B205_R369: Combat Log & Loot Pane Readability on Smoked #2a232e Surface */
+  #cPaneLog,
+  #cPaneLoot {
+    line-height: 1.44;
+    color: var(--smoked-text);
+  }
+
+  #cPaneLog > div,
+  #cPaneLog .log-line,
+  #cPaneLoot > div {
+    padding: 3px 6px;
+    border-bottom: 1px solid rgba(201, 181, 156, 0.14);
+  }
+
+  #cPaneLog > div:nth-child(even),
+  #cPaneLog .log-line:nth-child(even) {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  /* Mobile landscape <= 500px height: keep .u-sig-badge strictly inside #stageViewport bottom */
+  @media (orientation: landscape) and (max-height: 500px) {
+    #stageFloor .dd-unit .u-sig-badge {
+      bottom: 2px;
+      min-height: 15px;
+      line-height: 1.2;
+    }
+  }
+
+  /* === M6_B206_R370: Visual 3-Defect Fix (Zero -8… Capsule Clip, Hero Modal Role Cards, #hudSkillDesc Bottom Clearance) === */
+  .dd-hp-preview-tag {
+    max-width: none;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: nowrap;
+    font-size: 10.5px;
+    padding: 1px 6px;
+    line-height: 1.25;
+    position: relative;
+    z-index: 8;
+  }
+
+  #hudPanel .skill-tray-wrap {
+    padding-bottom: 4px;
+    overflow: visible;
+  }
+
+  #hudPanel #hudSkillDesc {
+    line-height: 1.34;
+    padding: 3px 6px 4px;
+    margin-bottom: 1px;
+    overflow: visible;
+    max-height: none;
+    height: auto;
+  }
+
+  @media (min-width: 600px) {
+    #hudPanel .skill-tray-wrap {
+      padding-bottom: 8px;
+    }
+    #hudPanel #hudSkillDesc {
+      line-height: 1.38;
+      padding: 5px 8px 8px;
+      margin-bottom: 2px;
+    }
+  }
+
+  /* Hero Detail Modal Skill Cards: Left Role Accent Bar + 4+4 Graphical Dots + Emoji-Free Stat Strip */
+  #unitDetailModal .detail-skill-card {
+    background: #231d27;
+    border: 1.5px solid #59463e;
+    border-left: 4px solid #c9b59c;
+    border-radius: 10px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+  }
+
+  #unitDetailModal .detail-skill-card.role-attack { border-left-color: #ff8fab; }
+  #unitDetailModal .detail-skill-card.role-heal   { border-left-color: #62be82; }
+  #unitDetailModal .detail-skill-card.role-buff   { border-left-color: #f4b942; }
+  #unitDetailModal .detail-skill-card.role-control { border-left-color: #b58cff; }
+
+  #unitDetailModal .detail-skill-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 5px;
+  }
+
+  #unitDetailModal .dd-stat-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    margin: 4px 0 6px;
+    border-radius: 6px;
+    background: rgba(22, 15, 13, 0.55);
+    border: 1px solid rgba(201, 181, 156, 0.22);
+    font-size: 11.5px;
+    font-weight: 800;
+  }
+
+  #unitDetailModal .dd-stat-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+  }
+
+  #unitDetailModal .dd-stat-k {
+    color: #c9b59c;
+    font-weight: 700;
+  }
+
+  #unitDetailModal .dd-stat-v { color: #f4ecde; }
+  #unitDetailModal .dd-stat-v.v-dmg { color: #ff8fab; }
+  #unitDetailModal .dd-stat-v.v-heal { color: #86efac; }
+  #unitDetailModal .dd-stat-v.v-crit { color: #f4b942; }
+  #unitDetailModal .dd-stat-v.v-str { color: #d8b4fe; }
+
+  #unitDetailModal .dd-sk-desc-body {
+    font-size: 12px;
+    line-height: 1.45;
+    color: #e8decb;
+  }
+
+  /* === M6_B207_R371: Compact 3x2 / 6x1 Resistance Pill Grid in #unitDetailModal === */
+  #unitDetailModal .dd-res-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    margin: 6px 0 10px;
+  }
+
+  @media (min-width: 720px) {
+    #unitDetailModal .dd-res-strip {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  #unitDetailModal .dd-res-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 7px;
+    background: #231d27;
+    border: 1px solid #59463e;
+    font-size: 11.5px;
+    line-height: 1.2;
+  }
+
+  #unitDetailModal .dd-res-k {
+    color: #c9b59c;
+    font-weight: 700;
+  }
+
+  #unitDetailModal .dd-res-v {
+    color: #f4ecde;
+    font-weight: 900;
+  }
+
+
+  /* M6_B210_R374: Harmonize header tool buttons (#btnQuickMuteHamlet/#btnSettingsHamlet/#btnGlossaryHamlet) with smoked dark surface */
+  .hamlet-header .header-right-tools .q-btn.q-btn-cream {
+    background: #352b3c;
+    color: #f5efe6;
+    border: 1.5px solid #6b564a;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .hamlet-header .header-right-tools .q-btn.q-btn-cream:hover {
+    background: #43364c;
+    border-color: #f4b942;
+    color: #fff6e0;
+  }
+
+  /* M6_B211_R375: Zero-clip #btnHamletToolsMenu + High-contrast disabled Guild/Prep buttons + Compact <=640px Guild hero tabs */
+  .hamlet-header button#btnHamletToolsMenu.hamlet-tools-toggle.q-btn,
+  .stage-topbar button#btnStageToolsMenu.stage-tools-toggle.q-btn {
+    padding: 0;
+    font-size: 18px;
+    line-height: 1;
+    letter-spacing: 0;
+    overflow: hidden;
+  }
+
+  #hamletView .q-btn:disabled,
+  #hamletView .guild-hero-banner button:disabled {
+    background: #2f2735;
+    color: #cfc0ae;
+    border: 1.5px solid #59463e;
+    opacity: 0.92;
+  }
+
+  @media (max-width: 640px) {
+    .guild-hero-tab {
+      gap: 6px;
+      padding: 6px 8px;
+    }
+    .guild-hero-tab img {
+      width: 30px;
+      height: 30px;
+    }
+    .guild-hero-tab .ght-name {
+      font-size: 11.5px;
+    }
+  }
+
+  /* M6_B212_R376: Unclip #btnSettingsPlayMode in #settingsSaveActions + Full-width odd last Codex category pill */
+  #settingsSaveActions {
+    flex-shrink: 0;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .dd-cdx-tabs .dd-cdx-tab:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  /* M6_B213_R377: High-contrast equipment rarity pills (.tag.t-*) & readable disabled Tavern/Sanitarium buttons */
+  .tag.t-mythic, .tag.t-imperial {
+    background: #5c1f35;
+    color: #ffd1df;
+    border: 1px solid #ff8fab;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-weight: 800;
+  }
+  .tag.t-legendary {
+    background: #4d3716;
+    color: #ffe294;
+    border: 1px solid #f4b942;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-weight: 800;
+  }
+  .tag.t-epic {
+    background: #372559;
+    color: #e4d4ff;
+    border: 1px solid #b58cff;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-weight: 800;
+  }
+  .tag.t-rare {
+    background: #1b3654;
+    color: #bfe4ff;
+    border: 1px solid #6cb8ff;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-weight: 800;
+  }
+  .tag.t-uncommon {
+    background: #1d3d2c;
+    color: #b7f5cf;
+    border: 1px solid #62be82;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-weight: 800;
+  }
+  .tag.t-common {
+    background: #352d3c;
+    color: #d9cec0;
+    border: 1px solid #6b5d56;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+
+  #hamletView button.q-btn.q-btn-gold:disabled,
+  #hamletView button.q-btn:disabled {
+    background: #2f2735;
+    color: #cfc0ae;
+    border: 1.5px solid #59463e;
+    opacity: 0.9;
+  }
+
+  /* M6_B214_R378: Mobile <=520px staggered enemy intent pills (zero horizontal overlap & zero right-edge clip) */
+  @media (max-width: 520px) {
+    .dd-unit.enemy-unit:nth-child(even) .dd-intent-pill {
+      bottom: calc(100% + 46px);
+      left: 36%;
+    }
+    .dd-unit.enemy-unit:last-child .dd-intent-pill {
+      left: auto;
+      right: -4px;
+      transform: none;
+    }
+  }
+
+  /* M6_B215_R379: Restore 4-col compact supply grid on #cPaneSupplies + Full Map parchment canvas & modal z-index above stage banners */
+  #cPaneSupplies.supply-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-content: start;
+    gap: 5px;
+  }
+
+  #cPaneSupplies.supply-grid > :not(.supply-item) {
+    grid-column: 1 / -1;
+  }
+
+  #fullMapModal {
+    z-index: 10050;
+  }
+
+  #fullMapSvg {
+    background: linear-gradient(180deg, #f3e7ce 0%, #e5d4b1 100%);
+    border: 2px solid #6b5347;
+    border-radius: 12px;
+  }
+
+  /* M6_B216_R380: Modal z-index above stage banners (10050 / confirm 10060) + PC stage-topbar cream button harmonization */
+  .modal-backdrop,
+  #unitDetailModal,
+  #glossaryModal,
+  #settingsModal {
+    z-index: 10050;
+  }
+
+  #confirmActionModal {
+    z-index: 10060;
+  }
+
+  .stage-topbar .stage-tools .q-btn.q-btn-cream {
+    background: #352b3c;
+    color: #f5efe6;
+    border: 1.5px solid #6b564a;
+    box-shadow: 0 2px 0 #1e1722;
+  }
+
+  .stage-topbar .stage-tools .q-btn.q-btn-cream:hover {
+    background: #463950;
+    border-color: #e0a957;
+  }
+
+  .stage-topbar .stage-tools .q-btn.q-btn-cream .dd-ui-svg path,
+  .stage-topbar .stage-tools .q-btn.q-btn-cream .dd-ui-svg circle {
+    stroke: #f5efe6;
+  }
+
+  @media (min-width: 1024px) {
+    #dungeonView #hudPanel #hudTraitBar {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 6px;
+      max-height: 34px;
+      overflow: hidden;
+    }
+
+    #dungeonView #hudPanel #hudTraitBar .hud-trait-chip {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      flex: 0 1 auto;
+    }
+  }
+
+  /* M6_B217_R381: High-contrast disabled buttons across Hamlet/Guild/Sanctuary */
+  #hamletView button:disabled,
+  #hamletView button[disabled] {
+    background: #2f2735;
+    color: #d6c8b8;
+    border: 1.5px solid #59463e;
+    opacity: 0.92;
+  }
+}

@@ -171,8 +171,10 @@
     if (!hasDoc) return;
     try {
       var muted = isMuted();
-      var isEn = (document.documentElement && /^en/i.test(document.documentElement.lang || '')) ||
-        (global && global.G && /^en/i.test(String(global.G.lang || '')));
+      var isEn = (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__)
+        ? /^en/i.test(global.__DD_LANG__)
+        : ((document.documentElement && /^en/i.test(document.documentElement.lang || '')) ||
+           (global && global.G && /^en/i.test(String(global.G.lang || ''))));
       var icon = muted ? '🔇' : '🔊';
       var tip = muted
         ? (isEn ? 'Unmute Audio (SFX & BGM) [M]' : '恢复音效与原声音乐 (M)')
@@ -183,9 +185,10 @@
         if (!b) continue;
         b.textContent = icon;
         b.title = tip;
+        b.setAttribute('aria-label', tip);
         b.setAttribute('aria-pressed', muted ? 'true' : 'false');
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function syncBusGains() {
@@ -204,7 +207,7 @@
           bgmMasterGain.gain.setValueAtTime(targetBgm, now);
         }
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function setMuted(flag) {
@@ -235,7 +238,7 @@
       if (global.DDEvents && typeof global.DDEvents.emit === 'function') {
         global.DDEvents.emit('audio:mute_changed', { muted: muted });
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function getVolume() {
@@ -251,7 +254,7 @@
           }
         }
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     cachedVolume = 1;
     return cachedVolume;
   }
@@ -265,7 +268,7 @@
         localStorage.setItem(VOLUME_STORAGE_KEY, String(cachedVolume));
       }
       syncBusGains();
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return cachedVolume;
   }
 
@@ -282,7 +285,7 @@
           }
         }
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     cachedBgmVolume = 1;
     return cachedBgmVolume;
   }
@@ -296,7 +299,7 @@
         localStorage.setItem(BGM_VOLUME_STORAGE_KEY, String(cachedBgmVolume));
       }
       syncBusGains();
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return cachedBgmVolume;
   }
 
@@ -454,8 +457,8 @@
     if ((ctx.state === 'suspended' || ctx.state === 'interrupted') && typeof ctx.resume === 'function') {
       try {
         var p = ctx.resume();
-        if (p && typeof p.catch === 'function') p.catch(function () {});
-      } catch (_) {}
+        if (p && typeof p.catch === 'function') p.catch(function (_ddErr) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_ddErr); });
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     return masterBus;
   }
@@ -577,7 +580,7 @@
         g.setValueAtTime(g.value, now);
         g.linearRampToValueAtTime(1.0, now + Math.max(0.05, fadeInSec || 1.0));
         return true;
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     try {
       var src = ctx.createBufferSource();
@@ -611,13 +614,13 @@
       g.setValueAtTime(Math.max(0.0001, g.value), now);
       g.linearRampToValueAtTime(0.0001, now + dur);
       var _stopFade = function () {
-        try { entry.source.stop(); } catch (_) {}
-        try { entry.source.disconnect(); } catch (_) {}
-        try { entry.gain.disconnect(); } catch (_) {}
+        try { entry.source.stop(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+        try { entry.source.disconnect(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+        try { entry.gain.disconnect(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       };
       if (typeof setTimeout === 'function') setTimeout(_stopFade, Math.ceil((dur + 0.12) * 1000));
       else _stopFade();
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function setBgmMode(mode, crossfadeSec) {
@@ -675,7 +678,7 @@
         send.gain.setValueAtTime(Math.min(0.45, Math.max(0, wetAmt)), ctx.currentTime);
         node.connect(send);
         send.connect(wetBus);
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
   }
 
@@ -752,7 +755,7 @@
           ws.gain.setValueAtTime(Math.min(0.42, _activeWet), now);
           g.connect(ws);
           ws.connect(wetBus);
-        } catch (_) {}
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       }
       src.start(now);
       src.stop(now + dur);
@@ -1430,12 +1433,12 @@
 
       var _pauseBgAudio = function () {
         if (ctx && ctx.state === 'running' && typeof ctx.suspend === 'function') {
-          try { ctx.suspend().catch(function () {}); } catch (_) {}
+          try { ctx.suspend().catch(function (_ddErr) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_ddErr); }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
       };
       var _resumeBgAudio = function () {
         if (!document.hidden && !isMuted() && ctx && (ctx.state === 'suspended' || ctx.state === 'interrupted') && typeof ctx.resume === 'function') {
-          try { ctx.resume().catch(function () {}); } catch (_) {}
+          try { ctx.resume().catch(function (_ddErr) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_ddErr); }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
       };
       document.addEventListener('visibilitychange', function () {
@@ -1459,6 +1462,12 @@
 
       // Sync quick-mute buttons on startup and language toggle
       syncQuickMuteButtons();
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('dd:lang-changed', syncQuickMuteButtons);
+      }
+      if (global.DDEvents && typeof global.DDEvents.on === 'function') {
+        global.DDEvents.on('sanctuary:lang_change', syncQuickMuteButtons);
+      }
       document.addEventListener('keydown', function (ev) {
         if (!ev || ev.isComposing || ev.ctrlKey || ev.metaKey || ev.altKey) return;
         if (ev.key !== 'm' && ev.key !== 'M') return;
@@ -1560,8 +1569,8 @@
         global.DDEvents.on('combat:support', function (ev) { playSfx(ev && ev.isBuff ? 'shield_block' : 'heal'); });
         global.DDEvents.on('combat:resolve', function (ev) { playSfx(ev && ev.isVirtue ? 'virtue_chime' : 'affliction_toll'); });
         global.DDEvents.on('combat:victory', function () { setBgmMode('explore', 1.5); playSfx('victory'); });
-        global.DDEvents.on('combat:walk', function () { setBgmMode('explore', 1.5); });
-        global.DDEvents.on('explore:curio_inspect', function () { setBgmMode('explore', 1.5); });
+        global.DDEvents.on('combat:walk', function () { setBgmMode('explore', 1.5); playSfx('corridor_step', { gainScale: 0.45 }); });
+        global.DDEvents.on('explore:curio_inspect', function () { setBgmMode('explore', 1.5); playSfx('curio_inspect', { gainScale: 0.68 }); });
         global.DDEvents.on('combat:boss_telegraph_broken', function () { playSfx('rx_triple', { gainScale: 1.05 }); });
         global.DDEvents.on('combat:unit_displaced', function () { playSfx('dodge'); });
         global.DDEvents.on('combat:virtue_rally', function () { playSfx('virtue_chime'); });
@@ -1580,7 +1589,7 @@
           if (cue) playSfx(cue);
         });
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   var HERO_SIG_AUDIO_CUES = Object.freeze({
@@ -1702,19 +1711,19 @@
   if (global) { global.DDAudioSfx = api; global.DDAudioSFX = api; }
   if (global && global.DDEvents && typeof global.DDEvents.on === 'function') {
     global.DDEvents.on('audio:set_volume', function (ev) {
-      try { api.setVolume(ev && ev.volume); } catch (_e) {}
+      try { api.setVolume(ev && ev.volume); } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     });
     global.DDEvents.on('audio:unlock', function () {
       try {
         if (!api.isGestureUnlocked()) api.unlockAudio();
-      } catch (_e) {}
+      } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     });
     global.DDEvents.on('combat:sig_mechanic', function (ev) {
       try {
         if (!ev || !ev.heroId) return;
         var cue = selectHeroSignatureAudioCue(ev.heroId, ev.kind);
         if (cue && cue.ok) playSfx(cue.cueKey, { gainScale: (ev.kind && Object.prototype.hasOwnProperty.call(SIG_BURST_KINDS, ev.kind)) ? 0.92 : 0.72, pitchMul: cue.pitchMul });
-      } catch (_e) {}
+      } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     });
     global.DDEvents.on('audio:status', function (ev) {
       try {

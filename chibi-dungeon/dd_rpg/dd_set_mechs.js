@@ -109,7 +109,7 @@
         var raw = localStorage.getItem('overload_dd_rpg_save_v1');
         if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -200,7 +200,7 @@
           if (!target || target.dead || !target.elements || !(target.elements.freeze >= 2)) return null;
           if ((state.torch == null ? 60 : state.torch) > 45 || (unit.shield || 0) > 0 || (unit.hp || 0) > Math.round((unit.maxHp || 50) * 0.5)) return null;
           unit.shield = Math.min(Math.round((unit.maxHp || 50) * 0.6), (unit.shield || 0) + 6);
-          logMech(state, '❄️ [诸神黄昏4件] 半血无盾命中深冻目标凝霜获 +6 护盾！');
+          logMech(state, '❄️ [诸神黄昏4件] 生命≤50%且无盾命中深冻目标，获 +6 护盾！');
           return { triggered: true };
         }
       },

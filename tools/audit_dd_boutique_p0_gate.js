@@ -820,6 +820,49 @@ const report = {
   },
 };
 
+
+// M6_B194_R358: Full-Repo Darkest Dungeon Pure-Mechanics Copy, <=42c Length & ZH<->EN Numeric Parity Gate
+const _copyDir = path.resolve(__dirname, '..', 'chibi-dungeon/dd_rpg');
+const _ZH_FLUFF_RE = /可顺势|顺势(?!横斩)|高额|大幅|巨额|微回|微量|少量|大量|极佳|堪称|轻松|低血时|残血时|残血目标|部分护甲|一定几率|一定概率|显著提升|显著提高|关键时刻|半血|强拍激昂态/;
+const _EN_FLUFF_RE = /\b(huge DMG|heavy Armor|heavy Bleed|heavy Blight|heavy Burn|scaling Regen|wounded foe|pierce defenses|heavily heal|minor heal|massive DMG|massive damage|greatly)\b/i;
+const _fluffViolations = [];
+for (const _fn of fs.readdirSync(_copyDir).filter(f => f.endsWith('.js') && !f.includes('bundle'))) {
+  const _lines = fs.readFileSync(path.join(_copyDir, _fn), 'utf8').split('\n');
+  _lines.forEach((l, idx) => {
+    const t = l.trim();
+    if (t.startsWith('//') || t.startsWith('*') || t.startsWith('/*')) return;
+    if (_ZH_FLUFF_RE.test(t) || _EN_FLUFF_RE.test(t)) {
+      _fluffViolations.push(`${_fn}:L${idx + 1}:${(t.match(_ZH_FLUFF_RE) || t.match(_EN_FLUFF_RE))[0]}`);
+    }
+  });
+}
+const _numParityViolations = [];
+const _heroDescOver42 = [];
+const _extPct = (s) => [...new Set((String(s || '').match(/\d+(?:\.\d+)?%/g) || []))].sort().join(',');
+const _hCtx = {}; try { new Function('window','globalThis', fs.readFileSync(path.join(_copyDir, 'dd_heroes_db.js'),'utf8'))(_hCtx, _hCtx); } catch(_) {}
+if (_hCtx.DD_HEROES) {
+  for (const h of (Array.isArray(_hCtx.DD_HEROES) ? _hCtx.DD_HEROES : Object.values(_hCtx.DD_HEROES))) {
+    if (h.fixedPassive && h.fixedPassive.desc && h.fixedPassive.desc.length > 42) {
+      _heroDescOver42.push(`passive:${h.id}(${h.fixedPassive.desc.length})`);
+    }
+    for (const sk of (h.skills || [])) {
+      if (sk.desc && sk.desc.length > 42) _heroDescOver42.push(`skill:${h.id}.${sk.id}(${sk.desc.length})`);
+      const zp = _extPct(sk.desc), ep = _extPct(sk.en_desc);
+      if (zp !== ep) _numParityViolations.push(`hero:${h.id}.${sk.id} (${zp} vs ${ep})`);
+    }
+  }
+}
+report.fullRepoCopyGate = {
+  fluffViolationsCount: _fluffViolations.length,
+  fluffSample: _fluffViolations.slice(0, 10),
+  heroPctParityViolationsCount: _numParityViolations.length,
+  heroPctParitySample: _numParityViolations.slice(0, 10),
+  heroDescOver42Count: _heroDescOver42.length,
+  heroDescOver42Sample: _heroDescOver42.slice(0, 10),
+  pass: _fluffViolations.length === 0 && _numParityViolations.length === 0 && _heroDescOver42.length === 0,
+};
+if (!report.fullRepoCopyGate.pass) report.passed = false;
+
 console.log(JSON.stringify(report, null, 2));
 if (process.argv.includes('--strict') && !report.passed) {
   process.exit(1);

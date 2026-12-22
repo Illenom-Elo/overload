@@ -5,8 +5,9 @@
   function isEnLocale(opts) {
     if (opts && typeof opts.forceEn === 'boolean') return opts.forceEn;
     try {
-      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
       if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global && global.DDI18n && typeof global.DDI18n.getLang === 'function') return /^en/i.test(String(global.DDI18n.getLang() || ''));
+      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
       if (global && typeof global.DD_LANG === 'string' && global.DD_LANG) return /^en/i.test(global.DD_LANG);
       if (global && typeof global.__DD_LANG === 'string' && global.__DD_LANG) return /^en/i.test(global.__DD_LANG);
       if (global && global.DDLang && typeof global.DDLang.getLang === 'function') {
@@ -20,7 +21,7 @@
         var saved = localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('dd_lang') || localStorage.getItem('overload_dd_lang');
         if (saved) return /^en/i.test(saved);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -83,6 +84,7 @@
       out.push({
         uid: u.uid,
         name: dispName,
+        sprite: u.sprite || '',
         isHero: isHero,
         isCurrent: out.length === 0,
         spd: spd,
@@ -101,12 +103,12 @@
     if (!strip) {
       strip = document.createElement('div');
       strip.id = 'ddTurnOrderStrip';
-      strip.style.cssText = 'display:none;align-items:center;gap:4px;flex-wrap:nowrap;overflow-x:auto;padding:4px 18px 4px 6px;margin-bottom:4px;border-radius:8px;background:rgba(15,10,32,0.88);border:1px solid rgba(168,85,247,0.34);font-size:11px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 90%,transparent 100%);mask-image:linear-gradient(90deg,#000 0%,#000 90%,transparent 100%);';
+      strip.style.cssText = 'display:none;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;padding:4px 6px;margin-bottom:4px;border-radius:8px;background:#2a232e;border:1.5px solid #59463e;font-size:11px;scrollbar-width:none;';
       host.insertBefore(strip, host.firstChild);
     }
 
     const en = isEnLocale(opts);
-    const entries = buildTurnOrderEntries(combat, 6, opts);
+    const entries = buildTurnOrderEntries(combat, 4, opts);
     if (!entries.length) {
       strip.style.display = 'none';
       strip.innerHTML = '';
@@ -114,15 +116,22 @@
     }
 
     strip.style.display = 'flex';
+    strip.setAttribute('role', 'region');
+    strip.setAttribute('aria-live', 'polite');
+    strip.setAttribute('aria-label', en ? 'Upcoming combat turn order' : '战斗行动顺位预览');
     const spdLbl = en ? 'SPD ' : '速度 ';
     const pills = entries.map(function (e, idx) {
       const bg = e.isHero ? 'rgba(59,130,246,0.24)' : 'rgba(225,29,72,0.26)';
       const bd = e.isCurrent ? '#fde047' : (e.isHero ? 'rgba(96,165,250,0.55)' : 'rgba(251,113,133,0.55)');
       const tag = e.isCurrent ? '<svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:-1px;margin-right:2px"><path d="M4 2.5L13.5 8 4 13.5V2.5z"/></svg>' : (idx + 1) + '.';
+      const curAttr = e.isCurrent ? 'aria-current="step" ' : '';
+      const avHtml = e.sprite
+        ? '<img src="' + e.sprite.replace(/"/g, '&quot;') + '" alt="" style="width:18px;height:18px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid ' + bd + ';background:#160f0d;">'
+        : '<span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;font-size:9px;font-weight:900;background:#160f0d;color:' + (e.isHero ? '#93c5fd' : '#fda4af') + ';">' + (e.isHero ? 'H' : 'E') + '</span>';
       return (
-        '<span title="' + e.name + ' · ' + spdLbl + e.spd + ' · HP ' + e.hpPct + '%" ' +
-        'style="display:inline-flex;align-items:center;gap:3px;white-space:nowrap;padding:2px 6px;border-radius:99px;background:' + bg + ';border:1.5px solid ' + bd + ';color:#f8fafc;font-weight:' + (e.isCurrent ? '900' : '700') + ';">' +
-        tag + '<span style="display:inline-block;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;">' + e.name + '</span> <em style="font-style:normal;color:#fde68a;font-size:10px;flex-shrink:0;">⚡' + e.spd + '</em></span>'
+        '<span class="dd-turn-chip' + (e.isCurrent ? ' is-current' : '') + '" ' + curAttr + 'title="' + e.name + ' · ' + spdLbl + e.spd + ' · HP ' + e.hpPct + '%" ' +
+        'style="display:inline-flex;align-items:center;gap:3px;white-space:nowrap;flex-shrink:0;padding:2px 6px 2px 3px;border-radius:99px;background:' + bg + ';border:1.5px solid ' + bd + ';color:#f8fafc;font-weight:' + (e.isCurrent ? '900' : '700') + ';">' +
+        avHtml + '<span style="font-size:10px;opacity:0.9;">' + tag + '</span><em style="font-style:normal;color:#fde68a;font-size:10.5px;font-weight:900;flex-shrink:0;">⚡' + e.spd + '</em></span>'
       );
     }).join('');
     strip.innerHTML = '<span style="color:#c4b5fd;font-weight:800;white-space:nowrap;margin-right:2px;">' + (en ? '⏱️ Order' : '⏱️ 顺位') + '</span>' + pills;

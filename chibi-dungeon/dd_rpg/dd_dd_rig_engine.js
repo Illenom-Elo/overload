@@ -28,51 +28,51 @@
     pose_minimax_conch_cast:      '../assets/dd_heroes/rig_parts/pose_minimax_conch_cast.webp',
     pose_claude_flame_clash:      '../assets/dd_heroes/rig_parts/pose_claude_flame_clash.webp',
     pose_gemini_cat_clash:        '../assets/dd_heroes/rig_parts/pose_gemini_cat_clash.webp',
-    pose_qwen_summon_clash:       '../assets/dd_heroes/rig_parts/pose_qwen_summon_clash.webp',
-    pose_grok_vamp_clash:         '../assets/dd_heroes/rig_parts/pose_grok_vamp_clash.webp',
+    pose_qwen_summon_clash:       '../assets/dd_heroes/4k/qwen_summon.webp',
+    pose_grok_vamp_clash:         '../assets/dd_heroes/4k/grok_vamp.webp',
     pose_mistral_baguette_clash:  '../assets/dd_heroes/rig_parts/pose_mistral_baguette_clash.webp',
-    pose_llama_alpaca_clash:      '../assets/dd_heroes/rig_parts/pose_llama_alpaca_clash.webp',
+    pose_llama_alpaca_clash:      '../assets/dd_heroes/4k/llama_alpaca.webp',
     pose_kimi_moon_clash:         '../assets/dd_heroes/rig_parts/pose_kimi_moon_clash.webp',
     pose_mimo_jester_clash:       '../assets/dd_heroes/rig_parts/pose_mimo_jester_clash.webp',
     // Phase M1-1: Starter-4 2-frame Darkest Dungeon side-profile march sprites
-    pose_gpt_dragon_walk_a:       '../assets/dd_heroes/rig_parts/pose_gpt_dragon_walk_a.webp',
-    pose_gpt_dragon_walk_b:       '../assets/dd_heroes/rig_parts/pose_gpt_dragon_walk_b.webp',
-    pose_mistral_baguette_walk_a: '../assets/dd_heroes/rig_parts/pose_mistral_baguette_walk_a.webp',
-    pose_mistral_baguette_walk_b: '../assets/dd_heroes/rig_parts/pose_mistral_baguette_walk_b.webp',
-    pose_minimax_conch_walk_a:    '../assets/dd_heroes/rig_parts/pose_minimax_conch_walk_a.webp',
-    pose_minimax_conch_walk_b:    '../assets/dd_heroes/rig_parts/pose_minimax_conch_walk_b.webp',
+    pose_gpt_dragon_walk_a:       '../assets/dd_heroes/4k/gpt_dragon.webp',
+    pose_gpt_dragon_walk_b:       '../assets/dd_heroes/4k/gpt_dragon.webp',
+    pose_mistral_baguette_walk_a: '../assets/dd_heroes/4k/mistral_baguette.webp',
+    pose_mistral_baguette_walk_b: '../assets/dd_heroes/4k/mistral_baguette.webp',
+    pose_minimax_conch_walk_a:    '../assets/dd_heroes/4k/minimax_conch.webp',
+    pose_minimax_conch_walk_b:    '../assets/dd_heroes/4k/minimax_conch.webp',
     // Phase M1-2: 4 additional heroes 2-frame Darkest Dungeon side-profile march sprites
     pose_claude_flame_walk_a:     '../assets/dd_heroes/4k/claude_flame.webp',
     pose_claude_flame_walk_b:     '../assets/dd_heroes/4k/claude_flame.webp',
-    pose_gemini_cat_walk_a:       '../assets/dd_heroes/rig_parts/pose_gemini_cat_walk_a.webp',
-    pose_gemini_cat_walk_b:       '../assets/dd_heroes/rig_parts/pose_gemini_cat_walk_b.webp',
-    pose_ds_whale_walk_a:         '../assets/dd_heroes/rig_parts/pose_ds_whale_walk_a.webp',
-    pose_ds_whale_walk_b:         '../assets/dd_heroes/rig_parts/pose_ds_whale_walk_b.webp',
-    pose_glm_fox_walk_a:          '../assets/dd_heroes/rig_parts/pose_glm_fox_walk_a.webp',
-    pose_glm_fox_walk_b:          '../assets/dd_heroes/rig_parts/pose_glm_fox_walk_b.webp',
+    pose_gemini_cat_walk_a:       '../assets/dd_heroes/4k/gemini_cat.webp',
+    pose_gemini_cat_walk_b:       '../assets/dd_heroes/4k/gemini_cat.webp',
+    pose_ds_whale_walk_a:         '../assets/dd_heroes/4k/ds_whale.webp',
+    pose_ds_whale_walk_b:         '../assets/dd_heroes/4k/ds_whale.webp',
+    pose_glm_fox_walk_a:          '../assets/dd_heroes/4k/glm_fox.webp',
+    pose_glm_fox_walk_b:          '../assets/dd_heroes/4k/glm_fox.webp',
     // Phase M1-3: 4 additional heroes 2-frame Darkest Dungeon side-profile march sprites (12/15)
-    pose_qwen_summon_walk_a:      '../assets/dd_heroes/rig_parts/pose_qwen_summon_walk_a.webp',
-    pose_qwen_summon_walk_b:      '../assets/dd_heroes/rig_parts/pose_qwen_summon_walk_b.webp',
-    pose_grok_vamp_walk_a:        '../assets/dd_heroes/rig_parts/pose_grok_vamp_walk_a.webp',
-    pose_grok_vamp_walk_b:        '../assets/dd_heroes/rig_parts/pose_grok_vamp_walk_b.webp',
-    pose_llama_alpaca_walk_a:     '../assets/dd_heroes/rig_parts/pose_llama_alpaca_walk_a.webp',
-    pose_llama_alpaca_walk_b:     '../assets/dd_heroes/rig_parts/pose_llama_alpaca_walk_b.webp',
-    pose_kimi_moon_walk_a:        '../assets/dd_heroes/rig_parts/pose_kimi_moon_walk_a.webp',
-    pose_kimi_moon_walk_b:        '../assets/dd_heroes/rig_parts/pose_kimi_moon_walk_b.webp',
-    pose_mimo_jester_walk_a:      '../assets/dd_heroes/rig_parts/pose_mimo_jester_walk_a.webp',
-    pose_mimo_jester_walk_b:      '../assets/dd_heroes/rig_parts/pose_mimo_jester_walk_b.webp',
+    pose_qwen_summon_walk_a:      '../assets/dd_heroes/4k/qwen_summon.webp',
+    pose_qwen_summon_walk_b:      '../assets/dd_heroes/4k/qwen_summon.webp',
+    pose_grok_vamp_walk_a:        '../assets/dd_heroes/4k/grok_vamp.webp',
+    pose_grok_vamp_walk_b:        '../assets/dd_heroes/4k/grok_vamp.webp',
+    pose_llama_alpaca_walk_a:     '../assets/dd_heroes/4k/llama_alpaca.webp',
+    pose_llama_alpaca_walk_b:     '../assets/dd_heroes/4k/llama_alpaca.webp',
+    pose_kimi_moon_walk_a:        '../assets/dd_heroes/4k/kimi_moon.webp',
+    pose_kimi_moon_walk_b:        '../assets/dd_heroes/4k/kimi_moon.webp',
+    pose_mimo_jester_walk_a:      '../assets/dd_heroes/4k/mimo_jester.webp',
+    pose_mimo_jester_walk_b:      '../assets/dd_heroes/4k/mimo_jester.webp',
     pose_gpt_dragon_hurt:         '../assets/dd_heroes/rig_parts/pose_gpt_dragon_hurt.webp',
     pose_mistral_baguette_hurt:   '../assets/dd_heroes/4k/mistral_baguette.webp',
-    pose_minimax_conch_hurt:      '../assets/dd_heroes/rig_parts/pose_minimax_conch_hurt.webp',
+    pose_minimax_conch_hurt:      '../assets/dd_heroes/4k/minimax_conch.webp',
     pose_claude_flame_hurt:       '../assets/dd_heroes/4k/claude_flame.webp',
     pose_gemini_cat_hurt:         '../assets/dd_heroes/4k/gemini_cat.webp',
-    pose_ds_whale_hurt:           '../assets/dd_heroes/rig_parts/pose_ds_whale_hurt.webp',
-    pose_glm_fox_hurt:            '../assets/dd_heroes/rig_parts/pose_glm_fox_hurt.webp',
-    pose_qwen_summon_hurt:        '../assets/dd_heroes/rig_parts/pose_qwen_summon_hurt.webp',
-    pose_grok_vamp_hurt:          '../assets/dd_heroes/rig_parts/pose_grok_vamp_hurt.webp',
-    pose_llama_alpaca_hurt:       '../assets/dd_heroes/rig_parts/pose_llama_alpaca_hurt.webp',
-    pose_kimi_moon_hurt:          '../assets/dd_heroes/rig_parts/pose_kimi_moon_hurt.webp',
-    pose_mimo_jester_hurt:        '../assets/dd_heroes/rig_parts/pose_mimo_jester_hurt.webp',
+    pose_ds_whale_hurt:           '../assets/dd_heroes/4k/ds_whale.webp',
+    pose_glm_fox_hurt:            '../assets/dd_heroes/4k/glm_fox.webp',
+    pose_qwen_summon_hurt:        '../assets/dd_heroes/4k/qwen_summon.webp',
+    pose_grok_vamp_hurt:          '../assets/dd_heroes/4k/grok_vamp.webp',
+    pose_llama_alpaca_hurt:       '../assets/dd_heroes/4k/llama_alpaca.webp',
+    pose_kimi_moon_hurt:          '../assets/dd_heroes/4k/kimi_moon.webp',
+    pose_mimo_jester_hurt:        '../assets/dd_heroes/4k/mimo_jester.webp',
     pose_gpt_dragon_charge:       '../assets/dd_heroes/rig_parts/pose_gpt_dragon_charge.webp',
     pose_claude_flame_charge:     '../assets/dd_heroes/rig_parts/pose_claude_flame_charge.webp',
     pose_gemini_cat_charge:       '../assets/dd_heroes/rig_parts/pose_gemini_cat_charge.webp',
@@ -88,24 +88,8 @@
     pose_melee_knight_attack:     '../assets/dd_heroes/rig_parts/pose_melee_knight_attack.webp',
     pose_caster_robe_cast:        '../assets/dd_heroes/rig_parts/pose_caster_robe_cast.webp',
     pose_agile_striker_attack:    '../assets/dd_heroes/rig_parts/pose_agile_striker_attack.webp',
-    pose_hero_hurt_guard:         '../assets/dd_heroes/rig_parts/pose_hero_hurt_guard.webp',
     pose_caster_hurt_brace:       '../assets/dd_heroes/rig_parts/pose_caster_hurt_brace.webp',
     pose_striker_hurt_evade:      '../assets/dd_heroes/rig_parts/pose_striker_hurt_evade.webp',
-    pose_hero_dodge_evade:        '../assets/dd_heroes/rig_parts/pose_hero_dodge_evade.webp',
-    pose_hero_deaths_door_kneel:  '../assets/dd_heroes/rig_parts/pose_hero_deaths_door_kneel.webp',
-    pose_hero_afflicted_panic:    '../assets/dd_heroes/rig_parts/pose_hero_afflicted_panic.webp',
-    pose_hero_virtue_rally:       '../assets/dd_heroes/rig_parts/pose_hero_virtue_rally.webp',
-    pose_hero_cast_heal:          '../assets/dd_heroes/rig_parts/pose_hero_cast_heal.webp',
-    pose_hero_rally_buff:         '../assets/dd_heroes/rig_parts/pose_hero_rally_buff.webp',
-    // Standard monster archetype key-poses (W4-1: 400/400 standard mobs)
-    pose_mob_humanoid_attack:     '../assets/dd_monsters/rig_parts/pose_mob_humanoid_attack.webp',
-    pose_mob_beast_pounce:        '../assets/dd_monsters/rig_parts/pose_mob_beast_pounce.webp',
-    pose_mob_eldritch_cast:       '../assets/dd_monsters/rig_parts/pose_mob_eldritch_cast.webp',
-    pose_mob_hurt_stagger:        '../assets/dd_monsters/rig_parts/pose_mob_hurt_stagger.webp',
-    pose_mob_beast_hurt:          '../assets/dd_monsters/rig_parts/pose_mob_beast_hurt.webp',
-    pose_mob_eldritch_hurt:       '../assets/dd_monsters/rig_parts/pose_mob_eldritch_hurt.webp',
-    pose_boss_colossus_hurt:      '../assets/dd_monsters/rig_parts/pose_boss_colossus_hurt.webp',
-    pose_mob_telegraph_charge:    '../assets/dd_monsters/rig_parts/pose_mob_telegraph_charge.webp',
     // 7-Region Champion Boss bespoke key-poses (Phase 3: 100/100 Bosses)
     pose_boss_rlyeh_abyss:        '../assets/dd_monsters/rig_parts/pose_boss_rlyeh_abyss.webp',
     pose_boss_northern_frost:     '../assets/dd_monsters/rig_parts/pose_boss_northern_frost.webp',
@@ -215,8 +199,8 @@
       en: 'Humanoid Foe Key-Pose',
       clashZoom: 1.22,
       holdMs: 500,
-      defaultPose: RIG_ASSETS.pose_mob_humanoid_attack,
-      hurtPose:    RIG_ASSETS.pose_mob_hurt_stagger
+      defaultPose: null,
+      hurtPose:    null
     },
     beast_quadruped: {
       id: 'beast_quadruped',
@@ -224,8 +208,8 @@
       en: 'Quadruped Beast Key-Pose',
       clashZoom: 1.24,
       holdMs: 490,
-      defaultPose: RIG_ASSETS.pose_mob_beast_pounce,
-      hurtPose:    RIG_ASSETS.pose_mob_beast_hurt
+      defaultPose: null,
+      hurtPose:    null
     },
     eldritch_float: {
       id: 'eldritch_float',
@@ -233,8 +217,8 @@
       en: 'Eldritch Floating Key-Pose',
       clashZoom: 1.23,
       holdMs: 540,
-      defaultPose: RIG_ASSETS.pose_mob_eldritch_cast,
-      hurtPose:    RIG_ASSETS.pose_mob_eldritch_hurt
+      defaultPose: null,
+      hurtPose:    null
     },
     boss_colossus: {
       id: 'boss_colossus',
@@ -243,7 +227,7 @@
       clashZoom: 1.28,
       holdMs: 580,
       defaultPose: RIG_ASSETS.pose_boss_rlyeh_abyss,
-      hurtPose:    RIG_ASSETS.pose_boss_colossus_hurt
+      hurtPose:    null
     }
   });
 
@@ -324,7 +308,7 @@
       bespoke: bossProf ? bossProf.bespoke : null,
       clashTint: bossProf ? bossProf.clashTint : '#ef4444',
       poseAsset: bossProf ? bossProf.poseAsset : arch.defaultPose,
-      hurtPoseAsset: arch.hurtPose || RIG_ASSETS.pose_mob_hurt_stagger,
+      hurtPoseAsset: arch.hurtPose || null,
       impactAsset: (archId === 'boss_colossus') ? RIG_ASSETS.comic_boss_smash : ((archId === 'eldritch_float') ? RIG_ASSETS.comic_spell_burst : (bossProf ? bossProf.impactAsset : RIG_ASSETS.comic_slash)),
       clashZoom: arch.clashZoom,
       holdMs: arch.holdMs
@@ -420,13 +404,14 @@
       '\n.walking-fwd .dd-unit.dd-has-walk-pose .dd-rig-walk-b,.walking-back .dd-unit.dd-has-walk-pose .dd-rig-walk-b,' +
       '.dd-unit.dd-has-walk-pose.act-move-fwd .dd-rig-walk-b,.dd-unit.dd-has-walk-pose.act-move-back .dd-rig-walk-b{animation:ddWalkFrameB 0.52s steps(1,end) infinite;}' +
       '\n@keyframes ddWalkFrameA{0%,49.9%{opacity:1;}50%,100%{opacity:0;}}' +
-      '\n@keyframes ddWalkFrameB{0%,49.9%{opacity:0;}50%,100%{opacity:1;}}' +'\n.dd-rig-walk-layer.dd-walk-4k-bob .dd-rig-walk-a{transform:translateY(6.5%) rotate(-2deg) scale(0.99,1.015);}' +'\n.dd-rig-walk-layer.dd-walk-4k-bob .dd-rig-walk-b{transform:translateY(2.5%) rotate(2.4deg) scale(1.015,0.985);}' +'\n.dd-rig-keypose-overlay.dd-keypose-4k-kinetic{filter:drop-shadow(0 0 10px var(--hero-glow,rgba(251,191,36,0.75))) contrast(1.08) brightness(1.06);}';
+      '\n@keyframes ddWalkFrameB{0%,49.9%{opacity:0;}50%,100%{opacity:1;}}' +'\n.dd-rig-walk-layer.dd-walk-4k-bob .dd-rig-walk-a{transform:translateY(6.5%) rotate(-2deg) scale(0.99,1.015);}' +'\n.dd-rig-walk-layer.dd-walk-4k-bob .dd-rig-walk-b{transform:translateY(2.5%) rotate(2.4deg) scale(1.015,0.985);}' +'\n.dd-rig-keypose-overlay.dd-keypose-4k-kinetic{filter:drop-shadow(0 0 10px var(--hero-glow,rgba(251,191,36,0.75))) contrast(1.08) brightness(1.06);}'+'\n@keyframes ddUnifiedWalkHop{0%,100%{transform:translate3d(0,6.5%,0) rotate(-2.4deg) scale(0.985,1.02);}25%{transform:translate3d(0,1.5%,0) rotate(0deg) scale(1.01,0.99);}50%{transform:translate3d(0,6.5%,0) rotate(2.4deg) scale(0.985,1.02);}75%{transform:translate3d(0,1.5%,0) rotate(0deg) scale(1.01,0.99);}}'+'\n.walking-fwd .dd-unit.dd-has-walk-pose .dd-rig-walk-layer.dd-walk-4k-bob .dd-rig-walk-a,.walking-back .dd-unit.dd-has-walk-pose .dd-rig-walk-layer.dd-walk-4k-bob .dd-rig-walk-a{opacity:1!important;animation:ddUnifiedWalkHop 0.48s ease-in-out infinite!important;}'+'\n.walking-fwd .dd-unit.dd-has-walk-pose .dd-rig-walk-layer.dd-walk-4k-bob .dd-rig-walk-b,.walking-back .dd-unit.dd-has-walk-pose .dd-rig-walk-layer.dd-walk-4k-bob .dd-rig-walk-b{opacity:0!important;animation:none!important;}'+'\n.walking-fwd .dd-unit.hero-unit:nth-child(2n) .dd-walk-4k-bob .dd-rig-walk-a,.walking-back .dd-unit.hero-unit:nth-child(2n) .dd-walk-4k-bob .dd-rig-walk-a{animation-delay:-0.24s!important;}'+'\n.walking-fwd .dd-unit.hero-unit:nth-child(3n) .dd-walk-4k-bob .dd-rig-walk-a,.walking-back .dd-unit.hero-unit:nth-child(3n) .dd-walk-4k-bob .dd-rig-walk-a{animation-delay:-0.12s!important;}'+'\n.walking-fwd .dd-unit.dd-has-walk-pose .dd-walk-4k-bob::after,.walking-back .dd-unit.dd-has-walk-pose .dd-walk-4k-bob::after{content:"";position:absolute;left:50%;bottom:2px;width:28px;height:6px;margin-left:-14px;border-radius:50%;background:radial-gradient(ellipse,rgba(226,232,240,0.52) 0%,rgba(148,163,184,0) 75%);pointer-events:none;animation:ddWalkDustPulse 0.48s ease-in-out infinite;}'+'\n@keyframes ddWalkDustPulse{0%,100%{transform:scaleX(0.65);opacity:0.25;}50%{transform:scaleX(1.35);opacity:0.7;}}'+'\n@keyframes ddHeroHurtSnap{0%{transform:translate3d(0,0,0) scale(1);}18%{transform:translate3d(-12px,2px,0) rotate(-7deg) scale(0.95,1.04);filter:brightness(2.0) contrast(1.25) drop-shadow(0 0 8px rgba(248,113,113,0.85));}50%{transform:translate3d(-6px,1px,0) rotate(-3deg) scale(0.98,1.02);filter:brightness(1.25);}100%{transform:translate3d(0,0,0) scale(1);filter:none;}}'+'\n.dd-unit.hero-unit.dd-hero-hurt-snap .unit-sprite-wrap{animation:ddHeroHurtSnap calc(0.36s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards!important;}'+'\n@keyframes ddSupportHealPop{0%{transform:translate3d(0,0,0) scale(1);}28%{transform:translate3d(0,-10px,0) scale(1.06);filter:brightness(1.32) drop-shadow(0 0 14px rgba(52,211,153,0.95)) drop-shadow(0 -12px 18px rgba(16,185,129,0.55));}100%{transform:translate3d(0,0,0) scale(1);filter:none;}}'+'\n@keyframes ddSupportBuffPop{0%{transform:translate3d(0,0,0) scale(1);}28%{transform:translate3d(0,-10px,0) scale(1.06);filter:brightness(1.35) drop-shadow(0 0 14px rgba(251,191,36,0.95)) drop-shadow(0 -12px 18px rgba(245,158,11,0.55));}100%{transform:translate3d(0,0,0) scale(1);filter:none;}}'+'\n.dd-unit.dd-support-heal-pop .unit-sprite-wrap{animation:ddSupportHealPop calc(0.48s / var(--anim-speed,1)) ease-out forwards!important;}'+'\n.dd-unit.dd-support-buff-pop .unit-sprite-wrap{animation:ddSupportBuffPop calc(0.48s / var(--anim-speed,1)) ease-out forwards!important;}'+'\n@keyframes ddDeathsDoorKneel{0%{transform:translate3d(0,0,0) scale(1);}22%{transform:translate3d(0,7px,0) rotate(-7deg) scale(1.04,0.85);filter:saturate(0.42) brightness(0.86) drop-shadow(0 0 12px rgba(220,38,38,0.95));}76%{transform:translate3d(0,6px,0) rotate(-5deg) scale(1.03,0.88);filter:saturate(0.55) brightness(0.9) drop-shadow(0 0 8px rgba(185,28,28,0.8));}100%{transform:translate3d(0,0,0) scale(1);filter:none;}}'+'\n.dd-unit.dd-deaths-door-kneel .unit-sprite-wrap{animation:ddDeathsDoorKneel calc(0.86s / var(--anim-speed,1)) ease-out forwards!important;}'+'\n@keyframes ddResolveVirtuePop{0%{transform:translate3d(0,0,0) scale(1);}26%{transform:translate3d(0,-12px,0) scale(1.12);filter:brightness(1.45) drop-shadow(0 0 18px rgba(251,191,36,0.98));}80%{transform:translate3d(0,-8px,0) scale(1.08);filter:brightness(1.25) drop-shadow(0 0 12px rgba(251,191,36,0.8));}100%{transform:translate3d(0,0,0) scale(1);filter:none;}}'+'\n@keyframes ddResolveAfflictPop{0%{transform:translate3d(0,0,0);}18%{transform:translate3d(-6px,2px,0) rotate(-5deg);filter:saturate(0.55) drop-shadow(0 0 14px rgba(126,34,206,0.95));}36%{transform:translate3d(6px,2px,0) rotate(5deg);}54%{transform:translate3d(-4px,1px,0) rotate(-3deg);}72%{transform:translate3d(4px,1px,0) rotate(3deg);}100%{transform:translate3d(0,0,0);filter:none;}}'+'\n.dd-unit.dd-resolve-virtue-pop .unit-sprite-wrap{animation:ddResolveVirtuePop calc(0.88s / var(--anim-speed,1)) ease-out forwards!important;}'+'\n.dd-unit.dd-resolve-afflict-pop .unit-sprite-wrap{animation:ddResolveAfflictPop calc(0.88s / var(--anim-speed,1)) ease-out forwards!important;}'+'\n@keyframes ddMobTelegraphPulse{0%{transform:scale(1);}25%{transform:translateX(-4px) scale(1.08,0.95);filter:brightness(1.38) drop-shadow(0 0 12px rgba(239,68,68,0.9));}50%{transform:translateX(4px) scale(1.04,0.98);}75%{transform:translateX(-3px) scale(1.07,0.96);filter:brightness(1.3) drop-shadow(0 0 10px rgba(245,158,11,0.85));}100%{transform:scale(1);filter:none;}}'+'\n.dd-unit.dd-mob-telegraph-pulse .unit-sprite-wrap{animation:ddMobTelegraphPulse calc(0.58s / var(--anim-speed,1)) ease-in-out forwards!important;}';
     document.head.appendChild(style);
   }
 
   var _spotlightWatchdog = null;
   var _activeKeyPoseCleanups = [];
   var _resolveCrownTimer = null;
+  var _resolvePopTimer = null;
 
   function getAnimSpeed() {
     if (!hasDoc || typeof getComputedStyle !== 'function') return 1;
@@ -704,7 +689,14 @@
     var spd = getAnimSpeed();
     _spotlightWatchdog = setTimeout(function () { _spotlightWatchdog = null; clearClashSpotlight(true); }, Math.max(380, Math.round(1150 / spd)));
 
-    spawnKeyPoseOverlay(unitEl, isVirtue ? RIG_ASSETS.pose_hero_virtue_rally : RIG_ASSETS.pose_hero_afflicted_panic);
+    if (unitEl.classList) {
+      var _rCls = isVirtue ? 'dd-resolve-virtue-pop' : 'dd-resolve-afflict-pop';
+      unitEl.classList.remove('dd-resolve-virtue-pop', 'dd-resolve-afflict-pop');
+      void unitEl.offsetWidth;
+      unitEl.classList.add(_rCls);
+      if (_resolvePopTimer) { clearTimeout(_resolvePopTimer); _resolvePopTimer = null; }
+      _resolvePopTimer = setTimeout(function () { _resolvePopTimer = null; try { if (unitEl && unitEl.classList) unitEl.classList.remove(_rCls); } catch (_) {} }, Math.max(260, Math.round(920 / spd)));
+    }
     var crown = document.createElement('img');
     crown.className = 'dd-rig-resolve-crown';
     crown.alt = '';
@@ -715,6 +707,7 @@
     unitEl.appendChild(crown);
 
     if (_resolveCrownTimer) { clearTimeout(_resolveCrownTimer); _resolveCrownTimer = null; }
+    if (_resolvePopTimer) { clearTimeout(_resolvePopTimer); _resolvePopTimer = null; }
     _resolveCrownTimer = setTimeout(function () {
       _resolveCrownTimer = null;
       try {
@@ -768,7 +761,7 @@
 
   function resolveMonsterHurtAsset(monsterId, regionId) {
     var mrig = resolveMonsterRig(monsterId, regionId);
-    return (mrig && mrig.hurtPoseAsset) || RIG_ASSETS.pose_mob_hurt_stagger;
+    return (mrig && mrig.hurtPoseAsset) || null;
   }
 
   function resolveImpactBurstAsset(attackerEl, rig, isBoss, targetEl) {
@@ -898,10 +891,16 @@
         var _hidAct = resolveVerifiedHeroId(attackerEl);
         var _chargePose = _own(VERIFIED_CHARGE_POSES, _hidAct);
         var poseUrl = (isHealAct || isBuffAct || isCast) && _chargePose ? _chargePose
-          : (isHealAct ? RIG_ASSETS.pose_hero_cast_heal
-          : (isBuffAct ? RIG_ASSETS.pose_hero_rally_buff
-          : ((isCast && rig.keyPoses.cast) || rig.keyPoses.attack || null)));
+          : ((isHealAct || isBuffAct) ? null
+          : ((isCast && rig.keyPoses.cast) || rig.keyPoses.attack || null));
         if (poseUrl) spawnKeyPoseOverlay(attackerEl, poseUrl);
+        if ((isHealAct || isBuffAct) && attackerEl.classList) {
+          var _sCls = isHealAct ? 'dd-support-heal-pop' : 'dd-support-buff-pop';
+          attackerEl.classList.remove('dd-support-heal-pop', 'dd-support-buff-pop');
+          void attackerEl.offsetWidth;
+          attackerEl.classList.add(_sCls);
+          setTimeout(function () { try { if (attackerEl && attackerEl.classList) attackerEl.classList.remove(_sCls); } catch (_) {} }, Math.max(220, Math.round(520 / getAnimSpeed())));
+        }
         if (_hidAct && global.DDHeroMotionVfxOverhaul && typeof global.DDHeroMotionVfxOverhaul.triggerHeroAttackMotion === 'function') {
           global.DDHeroMotionVfxOverhaul.triggerHeroAttackMotion(attackerEl, _hidAct);
         }
@@ -978,6 +977,12 @@
     var hid = resolveVerifiedHeroId(unitEl);
     var hurtAsset = _own(VERIFIED_HURT_POSES, hid);
     if (!hurtAsset) return false;
+    if (unitEl.classList) {
+      unitEl.classList.remove('dd-hero-hurt-snap');
+      void unitEl.offsetWidth;
+      unitEl.classList.add('dd-hero-hurt-snap');
+      setTimeout(function () { try { if (unitEl && unitEl.classList) unitEl.classList.remove('dd-hero-hurt-snap'); } catch (_) {} }, Math.max(180, Math.round((durMs || 380) / getAnimSpeed())));
+    }
     if (unitEl._ddHurtPoseTimer) { clearTimeout(unitEl._ddHurtPoseTimer); unitEl._ddHurtPoseTimer = null; }
     var ov = spawnKeyPoseOverlay(unitEl, hurtAsset);
     if (!ov) return false;
@@ -995,31 +1000,49 @@
   }
 
   function triggerHeroDodgePose(unitEl) {
-    if (!hasDoc || !unitEl) return null;
-    return spawnKeyPoseOverlay(unitEl, RIG_ASSETS.pose_hero_dodge_evade);
+    if (!hasDoc || !unitEl || !unitEl.classList) return null;
+    unitEl.classList.remove('dd-dodge-evade-pose');
+    void unitEl.offsetWidth;
+    unitEl.classList.add('dd-dodge-evade-pose');
+    setTimeout(function () { try { if (unitEl && unitEl.classList) unitEl.classList.remove('dd-dodge-evade-pose'); } catch (_) {} }, Math.max(200, Math.round(460 / getAnimSpeed())));
+    return unitEl;
   }
 
   function triggerDeathsDoorKneel(unitEl) {
-    if (!hasDoc || !unitEl) return null;
-    return spawnKeyPoseOverlay(unitEl, RIG_ASSETS.pose_hero_deaths_door_kneel);
+    if (!hasDoc || !unitEl || !unitEl.classList) return null;
+    unitEl.classList.remove('dd-deaths-door-kneel');
+    void unitEl.offsetWidth;
+    unitEl.classList.add('dd-deaths-door-kneel');
+    setTimeout(function () { try { if (unitEl && unitEl.classList) unitEl.classList.remove('dd-deaths-door-kneel'); } catch (_) {} }, Math.max(300, Math.round(900 / getAnimSpeed())));
+    return unitEl;
   }
 
   function triggerHeroSupportPose(unitEl, isBuff) {
-    if (!hasDoc || !unitEl) return null;
+    if (!hasDoc || !unitEl || !unitEl.classList) return null;
+    var _supCls = isBuff ? 'dd-support-buff-pop' : 'dd-support-heal-pop';
+    unitEl.classList.remove('dd-support-heal-pop', 'dd-support-buff-pop');
+    void unitEl.offsetWidth;
+    unitEl.classList.add(_supCls);
+    setTimeout(function () { try { if (unitEl && unitEl.classList) unitEl.classList.remove(_supCls); } catch (_) {} }, Math.max(220, Math.round(520 / getAnimSpeed())));
     var hid = resolveVerifiedHeroId(unitEl);
     var _supCharge = _own(VERIFIED_CHARGE_POSES, hid);
     if (_supCharge) return spawnKeyPoseOverlay(unitEl, _supCharge);
-    return spawnKeyPoseOverlay(unitEl, isBuff ? RIG_ASSETS.pose_hero_rally_buff : RIG_ASSETS.pose_hero_cast_heal);
+    return unitEl;
   }
 
   function triggerMobTelegraphCharge(unitEl) {
-    if (!hasDoc || !unitEl) return null;
-    return spawnKeyPoseOverlay(unitEl, RIG_ASSETS.pose_mob_telegraph_charge);
+    if (!hasDoc || !unitEl || !unitEl.classList) return null;
+    unitEl.classList.remove('dd-mob-telegraph-pulse');
+    void unitEl.offsetWidth;
+    unitEl.classList.add('dd-mob-telegraph-pulse');
+    setTimeout(function () { try { if (unitEl && unitEl.classList) unitEl.classList.remove('dd-mob-telegraph-pulse'); } catch (_) {} }, Math.max(240, Math.round(620 / getAnimSpeed())));
+    return unitEl;
   }
 
   function clearClashSpotlight(forceFull) {
     if (_spotlightWatchdog) { clearTimeout(_spotlightWatchdog); _spotlightWatchdog = null; }
     if (_resolveCrownTimer) { clearTimeout(_resolveCrownTimer); _resolveCrownTimer = null; }
+    if (_resolvePopTimer) { clearTimeout(_resolvePopTimer); _resolvePopTimer = null; }
     if (forceFull && _activeKeyPoseCleanups.length) {
       while (_activeKeyPoseCleanups.length) {
         var _kc = _activeKeyPoseCleanups.pop();
@@ -1139,7 +1162,12 @@
         }
       });
       if (hasWindow && typeof window.addEventListener === 'function') {
-        var _onRigTeardown = function () { clearClashSpotlight(true); };
+        var _onRigTeardown = function () {
+          if (_resolvePopTimer) { clearTimeout(_resolvePopTimer); _resolvePopTimer = null; }
+          if (_resolveCrownTimer) { clearTimeout(_resolveCrownTimer); _resolveCrownTimer = null; }
+          try { if (hasDoc && document.querySelectorAll) { document.querySelectorAll(".dd-rig-resolve-crown").forEach(function (n) { if (n && n.remove) n.remove(); }); } } catch (_) {}
+          clearClashSpotlight(true);
+        };
         window.addEventListener('beforeunload', _onRigTeardown);
         window.addEventListener('pagehide', _onRigTeardown);
       }

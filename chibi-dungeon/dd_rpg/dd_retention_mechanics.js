@@ -101,6 +101,7 @@
 
   function detectIsEnglish() {
     try {
+      if (root && typeof root.__DD_LANG__ === 'string' && root.__DD_LANG__) return /^en/i.test(root.__DD_LANG__);
       if (root && root.G && typeof root.G.lang === 'string') return root.G.lang === 'en';
       if (typeof document !== 'undefined') {
         const ids = ['btnLangHamlet', 'btnLangEquip', 'btnLangStage'];
@@ -119,7 +120,7 @@
           if (parsed && typeof parsed.lang === 'string') return parsed.lang === 'en';
         }
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -248,12 +249,12 @@
           }
           root.G.weeklyBountyDone[wk] = doneList;
         }
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       if (root && root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') {
-        try { root.DDAudioSfx.playSfx('bounty_complete'); } catch (_) {}
+        try { root.DDAudioSfx.playSfx('bounty_complete'); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       }
       if (root && root.DDVfxPerfGuard && typeof root.DDVfxPerfGuard.spawnEventVfx === 'function') {
-        try { root.DDVfxPerfGuard.spawnEventVfx('bounty_seal'); } catch (_) {}
+        try { root.DDVfxPerfGuard.spawnEventVfx('bounty_seal'); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       }
     }
     return out;
@@ -293,8 +294,8 @@
       }
       state.resonanceChain = RESONANCE_CONFIG.resetAfterCascade;
       if (state.stats) state.stats.resonanceCascades = (state.stats.resonanceCascades || 0) + 1;
-      if (root && root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') { try { root.DDAudioSfx.playSfx('resonance_burst'); } catch (_) {} }
-      if (root && root.DDVfxPerfGuard && typeof root.DDVfxPerfGuard.spawnEventVfx === 'function') { try { root.DDVfxPerfGuard.spawnEventVfx('overload_resonance_burst'); } catch (_) {} }
+      if (root && root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') { try { root.DDAudioSfx.playSfx('resonance_burst'); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }
+      if (root && root.DDVfxPerfGuard && typeof root.DDVfxPerfGuard.spawnEventVfx === 'function') { try { root.DDVfxPerfGuard.spawnEventVfx('overload_resonance_burst'); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }
       if (typeof document !== 'undefined') {
         try {
           const pill = document.getElementById('ddResonancePill');
@@ -303,7 +304,7 @@
             pill.textContent = formatResonancePillLabel(RESONANCE_CONFIG.cascadeThreshold, detectIsEnglish(), true);
             setTimeout(() => pill.classList.remove('is-burst'), 520);
           }
-        } catch (_) {}
+        } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       }
     } else if (state.resonanceChain >= RESONANCE_CONFIG.tier1Threshold && baseRxDmg > 0) {
       bonusDmg = Math.max(1, Math.round((Number(baseRxDmg) || 0) * RESONANCE_CONFIG.tier1ReactDmgPct / 100));
@@ -388,6 +389,8 @@
       const sig = `${wk}|${G.saveId || 'local'}|${curId || ''}|${doneArr.join(',')}|${doneTotal}|${diffId}|${abyssDepth}|${recId}|${isEn ? 'en' : 'zh'}`;
       if (strip.dataset && strip.dataset.bountySig === sig) return;
       if (strip.dataset) strip.dataset.bountySig = sig;
+      strip.setAttribute('role', 'region');
+      strip.setAttribute('aria-label', isEn ? 'Weekly abyssal bounty contracts' : '每周深渊悬赏契约');
       const totalTag = doneTotal > 0 ? ` · 🏆${doneTotal}` : '';
       strip.innerHTML = `<div class="dd-bounty-head"><span>📜 ${isEn ? 'Weekly Abyssal Bounty (Optional Risk-Reward)' : '每周深渊悬赏契约（可选高风险高回报）'} · W${wk}${totalTag}</span><span>${curId ? (isEn ? '✓ Active' : '✓ 已接取') : (isEn ? '○ None' : '○ 未接取')}</span></div>` +
         list.map(b => {
@@ -408,15 +411,16 @@
           strip.dataset.ddBountyLock = String(_now + 260);
           const bid = btn.getAttribute('data-bounty-id');
           const nextId = (G.activeBountyId === bid) ? null : bid;
+          try { if (root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') root.DDAudioSfx.playSfx('ui_click', { gainScale: 0.7, pitchMul: nextId ? 1.08 : 0.92 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           if (root.G) {
             root.G.activeBountyId = nextId;
-            if (typeof root.persist === 'function') { try { root.persist(); } catch (_) {} }
+            if (typeof root.persist === 'function') { try { root.persist(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }
           } else {
             try {
               const saved = readFallbackSave() || {};
               saved.activeBountyId = nextId;
               localStorage.setItem(SAVE_KEY, JSON.stringify(saved));
-            } catch (_) {}
+            } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           }
           syncBountyStrip();
         };
@@ -446,6 +450,8 @@
       if (pill.dataset && pill.dataset.resSig === rSig) return;
       if (pill.dataset) pill.dataset.resSig = rSig;
       pill.style.display = 'inline-flex';
+      pill.setAttribute('role', 'status');
+      pill.setAttribute('aria-live', 'polite');
       pill.className = 'dd-resonance-pill' + (ch >= 3 ? ' is-hot' : '') + (isBurst ? ' is-burst' : '');
       pill.textContent = formatResonancePillLabel(ch, isEn, isBurst);
       pill.title = isEn
@@ -455,12 +461,15 @@
 
     document.addEventListener('click', (ev) => {
       const tgt = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet,#btnLangEquip,#btnLangStage') : null;
-      if (tgt) setTimeout(() => { try { syncBountyStrip(); syncResonancePill(); } catch (_) {} }, 30);
+      if (tgt) setTimeout(() => { try { syncBountyStrip(); syncResonancePill(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }, 30);
     }, true);
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('dd:lang-changed', () => { try { syncBountyStrip(); syncResonancePill(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } });
+    }
 
     const _retSyncTimer = setInterval(() => {
       if (typeof document !== 'undefined' && document.hidden) return;
-      try { syncBountyStrip(); syncResonancePill(); } catch (_) {}
+      try { syncBountyStrip(); syncResonancePill(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }, 900);
     if (typeof window !== 'undefined') {
       const _cleanupRet = () => { clearInterval(_retSyncTimer); };
@@ -874,7 +883,7 @@
     { id: 'abyssal_chill', zh: '深渊极寒', en: 'Abyssal Permafrost', effectZh: '每回合全队压力 +4，元素反应伤害 +20%', effectEn: 'Party +4 Stress/turn, Reaction DMG +20%', counterZh: '带稳定减压与高频反应队', counterEn: 'Pair Stress Heal with Reaction Detonators' },
     { id: 'iron_carapace', zh: '黑曜硬壳', en: 'Obsidian Carapace', effectZh: '敌方护甲 +20%，破甲/持续伤害收益提升', effectEn: 'Enemy DEF +20%, Sunder/DoT amplified', counterZh: '推荐破甲、流血或瘟疫流派', counterEn: 'Use Sunder, Bleed, or Blight builds' },
     { id: 'void_echo', zh: '虚空回响', en: 'Void Echo', effectZh: '首领 2 阶段速度 +3，圣物掉落 +20%', effectEn: 'Boss Phase 2 SPD +3, Relic Drop +20%', counterZh: '预留眩晕与死门急救技能', counterEn: 'Hold Stun & emergency heal for Phase 2' },
-    { id: 'golden_vault', zh: '黄金密室', en: 'Gilded Vault', effectZh: '金币与锻造矿 +35%，敌方血量 +15%', effectEn: 'Gold & Ore +35%, Enemy HP +15%', counterZh: '极佳刷资层，建议满补给推进', counterEn: 'Prime farming floor; bring full supplies' }
+    { id: 'golden_vault', zh: '黄金密室', en: 'Gilded Vault', effectZh: '金币与锻造矿 +35%，敌方血量 +15%', effectEn: 'Gold & Ore +35%, Enemy HP +15%', counterZh: '高收益资源层，建议满补给推进', counterEn: 'Prime farming floor; bring full supplies' }
   ]);
 
   function computeAbyssFloorForecast(currentDepth, opts) {
@@ -1059,7 +1068,7 @@
         var forecast = computeAbyssFloorForecast(depth);
         var bountyRec = recommendBestWeeklyBountyForParty(st.week || 1, party);
         if (ev && typeof ev.onResult === 'function') ev.onResult({ pushInfo: pushInfo, forecast: forecast, bountyRec: bountyRec });
-      } catch (_e) {}
+      } catch (_e) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_e); }
     });
   }
 })(typeof window !== 'undefined' ? window : globalThis);

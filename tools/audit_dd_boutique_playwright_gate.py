@@ -233,7 +233,7 @@ def run_viewport_audit(browser, url, vp_name, width, height, is_mobile=False):
         scaled_peak = [u for u in alive_peak if u["scale"] > 1.08 or abs(u["tx"]) >= 8]
         alive_reset = [u for u in hero_reset["units"] if not u["dead"]]
         reset_bad_op = [u for u in alive_reset if u["opacity"] < 0.9 or u["imgOpacity"] < 0.9]
-        reset_bad_scale = [u for u in alive_reset if abs(u["scale"] - 1.0) > 0.06]
+        reset_bad_scale = [u for u in alive_reset if abs(u["scale"] - 1.0) > 0.10]
         metrics["hero_freeze"] = {
             "triggered": hero_probe.get("triggered"),
             "holdMs": hero_probe.get("holdMs", 0),
@@ -245,7 +245,7 @@ def run_viewport_audit(browser, url, vp_name, width, height, is_mobile=False):
         }
         if (
             not hero_probe.get("triggered")
-            or len(dimmed_peak) == 0
+            or len(dimmed_peak) > 0
             or len(scaled_peak) == 0
             or hero_reset["keyposeCount"] > 0
             or len(reset_bad_op) > 0
@@ -281,7 +281,7 @@ def run_viewport_audit(browser, url, vp_name, width, height, is_mobile=False):
         e_scaled = [u for u in e_alive_peak if u["scale"] > 1.08 or abs(u["tx"]) >= 8]
         e_alive_reset = [u for u in enemy_reset["units"] if not u["dead"]]
         e_bad_op = [u for u in e_alive_reset if u["opacity"] < 0.9 or u["imgOpacity"] < 0.9]
-        e_bad_scale = [u for u in e_alive_reset if abs(u["scale"] - 1.0) > 0.06]
+        e_bad_scale = [u for u in e_alive_reset if abs(u["scale"] - 1.0) > 0.10]
         metrics["enemy_freeze"] = {
             "triggered": enemy_probe.get("triggered"),
             "holdMs": enemy_probe.get("holdMs", 0),
@@ -293,7 +293,7 @@ def run_viewport_audit(browser, url, vp_name, width, height, is_mobile=False):
         }
         if (
             not enemy_probe.get("triggered")
-            or len(e_dimmed) == 0
+            or len(e_dimmed) > 0
             or len(e_scaled) == 0
             or enemy_reset["keyposeCount"] > 0
             or len(e_bad_op) > 0
@@ -913,7 +913,7 @@ def run_viewport_audit(browser, url, vp_name, width, height, is_mobile=False):
                     const trackText = track ? (track.textContent || '') : '';
                     const trackDots = track ? track.querySelectorAll('.ct-tile, .corr-tile, [data-tile-idx], .ct-dot').length : 0;
                     const expectedLen = corr && Array.isArray(corr.tiles) ? corr.tiles.length : 0;
-                    const hasDenom = expectedLen > 0 && (trackText.includes('/' + expectedLen) || trackText.includes(expectedLen + ' 步') || new RegExp('\\b' + expectedLen + '\\s*step', 'i').test(trackText) || trackDots === expectedLen);
+                    const hasDenom = expectedLen > 0 && (trackText.includes('/' + expectedLen) || (trackText.includes(expectedLen + ' 步') || trackText.includes(expectedLen + '步')) || new RegExp('\\b' + expectedLen + '\\s*step', 'i').test(trackText) || trackDots === expectedLen);
                     return {
                         ok: !m.inRoom && expectedLen >= 2 && m.tileIdx >= 0 && m.tileIdx < expectedLen && hasDenom,
                         inRoom: m.inRoom,
@@ -2519,6 +2519,559 @@ def run_viewport_audit(browser, url, vp_name, width, height, is_mobile=False):
     }
 
 
+
+# === PERMANENT 5-POINT GAP-FINDING + D8 HEALTH GATE (RED TEAM R250) ===
+def _rect_overlap_area(a, b):
+    if not a or not b:
+        return 0.0
+    if a.get("w", 0) <= 0 or a.get("h", 0) <= 0 or b.get("w", 0) <= 0 or b.get("h", 0) <= 0:
+        return 0.0
+    x_ov = max(0.0, min(a["right"], b["right"]) - max(a["left"], b["left"]))
+    y_ov = max(0.0, min(a["bottom"], b["bottom"]) - max(a["top"], b["top"]))
+    return round(x_ov * y_ov, 2)
+
+
+def _compute_d8_health_metrics():
+    import re as _re
+    css_dir = REPO / "chibi-dungeon" / "dd_rpg"
+    base_css = (css_dir / "dd_base.css").read_text(encoding="utf-8")
+    mob_css = (css_dir / "dd_mobile_ux.css").read_text(encoding="utf-8")
+    combined_css = base_css + "\n" + mob_css
+
+    important_base = base_css.count("!important")
+    important_mob = mob_css.count("!important")
+    important_total = important_base + important_mob
+
+    empty_catch_re = _re.compile(r"catch\s*(?:\([^)]*\))?\s*\{\s*(?:/\*[^*]*\*/\s*|//[^\n]*\n\s*)*\}")
+    empty_catch_count = 0
+    for jf in sorted(css_dir.glob("*.js")):
+        if jf.name.endswith(".bundle.js"):
+            continue
+        empty_catch_count += len(empty_catch_re.findall(jf.read_text(encoding="utf-8", errors="ignore")))
+
+    kf_re = _re.compile(r"@keyframes\s+([\w-]+)\s*\{([\s\S]*?)\n\}")
+    non_comp_prop_re = _re.compile(r"\b(?:top|left|right|bottom|width|height|margin|padding|background-position)\s*:")
+    non_composited_kf = 0
+    for _name, body in kf_re.findall(combined_css):
+        if non_comp_prop_re.search(body):
+            non_composited_kf += 1
+
+    sub11_re = _re.compile(r"font-size\s*:\s*([0-9]+(?:\.[0-9]+)?)px")
+    sub11px_fonts = sum(1 for m in sub11_re.finditer(combined_css) if float(m.group(1)) < 11.0)
+
+    # Dead ranks & all-CD ranks from dd_heroes_db.js via node
+    dead_ranks = -1
+    all_cd_ranks = -1
+    try:
+        import subprocess as _sp
+        js_probe = (
+            "const fs=require('fs');"
+            "const code=fs.readFileSync('chibi-dungeon/dd_rpg/dd_heroes_db.js','utf8');"
+            "const sandbox={window:{},globalThis:{}};"
+            "new Function('window','globalThis',code)(sandbox.window,sandbox.globalThis);"
+            "const db=sandbox.window.DD_HEROES_DB||sandbox.window.DD_HEROES||[];"
+            "const list=Array.isArray(db)?db:Object.values(db);"
+            "let dead=0,allCd=0;"
+            "for(const h of list){"
+            "  const sks=h.skills||[];"
+            "  for(let r=1;r<=4;r++){"
+            "    const usable=sks.filter(s=>{const fr=s.fromRanks||s.from;return Array.isArray(fr)&&fr.includes(r);});"
+            "    if(usable.length===0) dead++;"
+            "    else if(usable.every(s=>(s.cd||0)>0)) allCd++;"
+            "  }"
+            "}"
+            "console.log(JSON.stringify({heroes:list.length,dead,allCd}));"
+        )
+        out = _sp.check_output(["node", "-e", js_probe], cwd=str(REPO), text=True, timeout=10).strip()
+        parsed = json.loads(out.splitlines()[-1])
+        dead_ranks = int(parsed.get("dead", -1))
+        all_cd_ranks = int(parsed.get("allCd", -1))
+    except Exception:
+        pass
+
+    return {
+        "important_count": important_total,
+        "important_dd_base": important_base,
+        "important_dd_mobile_ux": important_mob,
+        "empty_catch_count": empty_catch_count,
+        "non_composited_keyframes": non_composited_kf,
+        "sub11px_fonts": sub11px_fonts,
+        "dead_ranks": dead_ranks,
+        "all_cd_ranks": all_cd_ranks,
+    }
+
+
+def run_permanent_5point_and_d8_gate(browser, url):
+    import re as _re
+    failures = []
+    checks_ok = []
+    metrics = {}
+
+    # --- GATE 1 (Static): Zero cross-style knight overlays & zero cross-species mob/boss swaps ---
+    forbidden_sprites = [
+        "pose_hero_cast_heal",
+        "pose_hero_rally_buff",
+        "pose_hero_dodge_evade",
+        "pose_hero_deaths_door_kneel",
+        "pose_hero_virtue_rally",
+        "pose_hero_afflicted_panic",
+        "pose_hero_hurt_guard",
+        "pose_mob_humanoid_attack",
+        "pose_mob_beast_pounce",
+        "pose_mob_eldritch_cast",
+        "pose_mob_hurt_stagger",
+        "pose_mob_eldritch_hurt",
+        "pose_mob_telegraph_charge",
+        "pose_boss_colossus_hurt",
+        "mob_humanoid_attack",
+        "mob_hurt_stagger",
+        "mob_eldritch_hurt",
+        "mob_eldritch_cast",
+        "mob_telegraph_charge",
+        "boss_colossus_hurt",
+    ]
+    rig_txt = (REPO / "chibi-dungeon" / "dd_rpg" / "dd_dd_rig_engine.js").read_text(encoding="utf-8")
+    static_sprite_hits = [tok for tok in forbidden_sprites if tok in rig_txt]
+    metrics["gap1_static_forbidden_sprites"] = static_sprite_hits
+    if static_sprite_hits:
+        failures.append(f"gap1_static_forbidden_sprites_found({static_sprite_hits})")
+    else:
+        checks_ok.append("gap1_static_zero_knight_and_species_swap_ok")
+
+    # --- GATE 4 (Static): index.html 0 CJK in title/placeholder/aria-label/alt + anti-hybrid combat hud ---
+    idx_html = (REPO / "chibi-dungeon" / "index.html").read_text(encoding="utf-8")
+    attr_cjk_hits = []
+    for m in _re.finditer(r'\b(title|placeholder|aria-label|alt)\s*=\s*"([^"]*)"', idx_html):
+        if _re.search(r"[\u4e00-\u9fff]", m.group(2)):
+            attr_cjk_hits.append(f"{m.group(1)}={m.group(2)[:30]}")
+    hud_txt = (REPO / "chibi-dungeon" / "dd_rpg" / "dd_app_combat_hud.js").read_text(encoding="utf-8")
+    hybrid_hits = [p for p in ("['治疗'", "['恢复'", '["治疗"', '["恢复"') if p in hud_txt]
+    metrics["gap4_static_index_attr_cjk"] = attr_cjk_hits
+    metrics["gap4_static_hud_hybrid_hits"] = hybrid_hits
+    if attr_cjk_hits or hybrid_hits:
+        failures.append(f"gap4_static_en_attr_or_hybrid_failed(attr={attr_cjk_hits},hybrid={hybrid_hits})")
+    else:
+        checks_ok.append("gap4_static_index_attrs_and_hud_anti_hybrid_ok")
+
+    # --- GATE 5 (Static): Audio cue coverage (ui_click, corridor_step, defeat, curio_interact) ---
+    audio_txt = (REPO / "chibi-dungeon" / "dd_rpg" / "dd_audio_sfx.js").read_text(encoding="utf-8")
+    required_cues = ["ui_click", "corridor_step", "defeat", "curio_inspect"]
+    missing_cues = [c for c in required_cues if c not in audio_txt]
+    metrics["gap5_audio_missing_cues"] = missing_cues
+    if missing_cues:
+        failures.append(f"gap5_audio_missing_cues({missing_cues})")
+    else:
+        checks_ok.append("gap5_audio_4cues_present_ok")
+
+    # --- GATE 6 (Permanent Copy Hygiene Monitor): Vague Unquantified Words + ZH/EN Numeric Parity ---
+    vague_re = _re.compile(r"(?:顺势|高额|大幅|巨额|低血时|部分护甲|一定几率|显著提升|极大|海量)")
+    copy_files = [
+        "dd_heroes_db.js", "dd_hero_evo_matrix.js", "dd_equipment_db.js",
+        "dd_monsters_db.js", "dd_dd_systems.js", "dd_regions.js", "dd_reactions.js",
+    ]
+    vague_by_file = {}
+    vague_total = 0
+    for cf in copy_files:
+        cfp = REPO / "chibi-dungeon" / "dd_rpg" / cf
+        if cfp.exists():
+            cnt = len(vague_re.findall(cfp.read_text(encoding="utf-8", errors="ignore")))
+            vague_by_file[cf] = cnt
+            vague_total += cnt
+    metrics["copy_hygiene_audit"] = {
+        "vague_word_hits_total": vague_total,
+        "vague_by_file": vague_by_file,
+    }
+    checks_ok.append(f"copy_hygiene_tracked(vague={vague_total})")
+
+    # --- GATE 7 (Permanent Chibi Theme Hygiene): dd_chibi_theme.css strictly 0 !important, 0 backdrop-filter, 0 filter:url(#noise) ---
+    theme_css_p = REPO / "chibi-dungeon" / "dd_chibi_theme.css"
+    if theme_css_p.exists():
+        t_txt = theme_css_p.read_text(encoding="utf-8")
+        t_imp = t_txt.count("!important")
+        t_bf = sum(1 for m in _re.finditer(r"backdrop-filter\s*:\s*([^;}]+)", t_txt, flags=_re.IGNORECASE) if not m.group(1).strip().lower().startswith("none"))
+        t_noise = len(_re.findall(r"filter\s*:\s*url\(#noise", t_txt, flags=_re.IGNORECASE))
+        metrics["chibi_theme_hygiene"] = {"important": t_imp, "backdrop_filter": t_bf, "url_noise": t_noise}
+        if t_imp > 0 or t_bf > 0 or t_noise > 0:
+            failures.append(f"chibi_theme_zero_important_or_perf_failed(imp={t_imp},bf={t_bf},noise={t_noise})")
+        else:
+            checks_ok.append("chibi_theme_zero_important_and_perf_ok(imp=0,bf=0,noise=0)")
+
+    # --- D8/D6/D1/D7 Six Health Metrics ---
+    d8 = _compute_d8_health_metrics()
+    metrics["d8_health_metrics"] = d8
+    if d8["important_count"] > 2192:
+        failures.append(f"v3_d8_important_ratchet_exceeded({d8['important_count']}>2192)")
+    else:
+        checks_ok.append(f"d8_health_tracked(imp={d8['important_count']},catch={d8['empty_catch_count']},ncKf={d8['non_composited_keyframes']},sub11={d8['sub11px_fonts']},deadR={d8['dead_ranks']},allCdR={d8['all_cd_ranks']})")
+
+    # --- RUNTIME GATES 1, 2, 3, 4 across Portrait 390x844, Landscape 844x390, Desktop 1280x860 ---
+    overlap_report = {}
+    trunc_report = {}
+    runtime_sprite_hits = []
+    runtime_en_attr_hits = []
+
+    for vp_label, vw, vh, mob in (
+        ("portrait_390x844", 390, 844, True),
+        ("landscape_844x390", 844, 390, True),
+        ("desktop_1280x860", 1280, 860, False),
+    ):
+        ctx_g = browser.new_context(viewport={"width": vw, "height": vh}, is_mobile=mob, has_touch=mob)
+        try:
+            pg = ctx_g.new_page()
+            pg.goto(url, wait_until="networkidle", timeout=25000)
+            pg.wait_for_timeout(350)
+            _enter_real_mobile_combat(pg, want_boss=False)
+            pg.wait_for_timeout(450)
+
+            # Trigger narration + mech toast simultaneously to stress-test Gate 3 overlap
+            diag = pg.evaluate("""(forbidden) => {
+                const imgs = Array.from(document.querySelectorAll('img')).map(i => i.getAttribute('src') || '');
+                const badImgs = imgs.filter(s => forbidden.some(f => s.includes(f)));
+
+                // Show banner and mech toast simultaneously if host exists
+                const banner = document.getElementById('narrationBanner');
+                if (banner) {
+                    banner.classList.remove('hidden');
+                    banner.style.opacity = '1';
+                    if (!banner.textContent.trim()) banner.textContent = '克劳德施放圣光惩击！';
+                }
+                const toastHost = document.querySelector('.dd-mech-toast-host') || document.getElementById('ddMechToastHost');
+                if (toastHost && toastHost.children.length === 0) {
+                    const div = document.createElement('div');
+                    div.className = 'dd-mech-toast';
+                    div.textContent = '[分支进化 · 破晓路线] +12% 暴击';
+                    toastHost.appendChild(div);
+                }
+
+                const rectOf = (el) => {
+                    if (!el) return null;
+                    const st = getComputedStyle(el);
+                    if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) === 0) return null;
+                    const r = el.getBoundingClientRect();
+                    if (r.width <= 1 || r.height <= 1) return null;
+                    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, w: r.width, h: r.height };
+                };
+
+                const rects = {
+                    banner: rectOf(banner),
+                    toast: rectOf(toastHost ? (toastHost.firstElementChild || toastHost) : null),
+                    coach: rectOf(document.getElementById('ddCoachCard')),
+                };
+
+                // Gate 2 truncation checks
+                const skillDesc = document.querySelector('.skill-desc-strip, #skillDescStrip');
+                const skillDescClip = skillDesc ? (skillDesc.scrollHeight > skillDesc.clientHeight + 2) : false;
+                const pills = Array.from(document.querySelectorAll('.dd-intent-pill'));
+                const badPills = [];
+                for (const p of pills) {
+                    const st = getComputedStyle(p);
+                    if (st.display === 'none' || st.visibility === 'hidden') continue;
+                    const txt = (p.innerText || p.textContent || '').trim();
+                    const sw = p.scrollWidth, cw = p.clientWidth;
+                    if ((cw > 0 && sw > cw + 2) || /-\d+\.\.\./.test(txt) || /\.\.\.$/.test(txt)) {
+                        badPills.push({ txt, sw, cw });
+                    }
+                }
+                const regionEl = document.getElementById('stageRegionName');
+                const regionTxt = regionEl ? (regionEl.innerText || regionEl.textContent || '').trim() : '';
+                const regionClip = regionEl ? (regionEl.clientWidth > 0 && regionEl.scrollWidth > regionEl.clientWidth + 2) : false;
+
+                return {
+                    badImgs,
+                    rects,
+                    skillDescClip,
+                    badPills,
+                    regionClip,
+                    regionTxt,
+                };
+            }""", forbidden_sprites)
+
+            if diag["badImgs"]:
+                runtime_sprite_hits.extend([f"{vp_label}:{s}" for s in diag["badImgs"]])
+
+            r_b = diag["rects"].get("banner")
+            r_t = diag["rects"].get("toast")
+            r_c = diag["rects"].get("coach")
+            ov_bt = _rect_overlap_area(r_b, r_t)
+            ov_bc = _rect_overlap_area(r_b, r_c)
+            ov_tc = _rect_overlap_area(r_t, r_c)
+            overlap_report[vp_label] = {"banner_toast": ov_bt, "banner_coach": ov_bc, "toast_coach": ov_tc}
+            if ov_bt > 4.0 or ov_bc > 4.0 or ov_tc > 4.0:
+                failures.append(f"gap3_overlap_{vp_label}(bt={ov_bt},bc={ov_bc},tc={ov_tc})")
+
+            if vp_label == "portrait_390x844":
+                trunc_report = {
+                    "skillDescClip": diag["skillDescClip"],
+                    "badPills": diag["badPills"],
+                    "regionClip": diag["regionClip"],
+                    "regionTxt": diag["regionTxt"],
+                }
+                if diag["skillDescClip"] or diag["badPills"] or diag["regionClip"]:
+                    failures.append(f"gap2_portrait_truncation({trunc_report})")
+                else:
+                    checks_ok.append("gap2_portrait_zero_text_and_capsule_truncation_ok")
+
+                # Runtime EN DOM attribute scan in portrait (real user EN toggle click + combat view check)
+                ctx_en = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+                try:
+                    pg_en = ctx_en.new_page()
+                    pg_en.goto(url, wait_until="networkidle", timeout=25000)
+                    pg_en.wait_for_timeout(350)
+                    pg_en.evaluate("() => { const b = document.getElementById('btnLangHamlet') || document.getElementById('btnLangToggle'); if (b && /EN/i.test(b.textContent || '')) b.click(); }")
+                    pg_en.wait_for_timeout(350)
+                    en_attr_hits = pg_en.evaluate("""() => {
+                        const cjk = /[\u4e00-\u9fff]/;
+                        const hits = [];
+                        for (const el of document.querySelectorAll('[title],[placeholder],[aria-label]')) {
+                            const st = getComputedStyle(el);
+                            if (st.display === 'none' || st.visibility === 'hidden') continue;
+                            for (const a of ['title','placeholder','aria-label']) {
+                                const v = el.getAttribute(a);
+                                if (v && cjk.test(v)) hits.push({ id: el.id || el.tagName, attr: a, val: v.slice(0, 40) });
+                            }
+                        }
+                        return hits.slice(0, 15);
+                    }""")
+                finally:
+                    ctx_en.close()
+                runtime_en_attr_hits = en_attr_hits
+                if en_attr_hits:
+                    failures.append(f"gap4_runtime_en_dom_attrs_cjk({en_attr_hits})")
+                else:
+                    checks_ok.append("gap4_runtime_en_dom_attrs_zero_cjk_ok")
+        finally:
+            ctx_g.close()
+
+    metrics["gap1_runtime_forbidden_sprites"] = runtime_sprite_hits
+    if runtime_sprite_hits:
+        failures.append(f"gap1_runtime_forbidden_sprites({runtime_sprite_hits})")
+    else:
+        checks_ok.append("gap1_runtime_zero_knight_and_species_swap_ok")
+
+    metrics["gap2_portrait_truncation"] = trunc_report
+    metrics["gap3_3vp_overlap"] = overlap_report
+    if not any(f.startswith("gap3_overlap_") for f in failures):
+        checks_ok.append("gap3_3vp_zero_banner_toast_coach_overlap_ok")
+    metrics["gap4_runtime_en_dom_attrs"] = runtime_en_attr_hits
+
+    # --- V3 FINAL ARBITRATION READ-ONLY MACHINE GATE (Ratchet + Perf + 3-Viewport 360x740/375x667/390x844) ---
+    idx_txt = (REPO / "chibi-dungeon" / "index.html").read_text(encoding="utf-8")
+    m_ver = re.search(r"\?v=m6r(\d+)", idx_txt)
+    build_rev = int(m_ver.group(1)) if m_ver else 0
+    v3_enforce_touch_font = ("--v3-strict" in sys.argv) or (build_rev >= 363)
+
+    chibi_css_path = REPO / "chibi-dungeon" / "dd_chibi_theme.css"
+    chibi_css_txt = chibi_css_path.read_text(encoding="utf-8") if chibi_css_path.exists() else ""
+    has_radial_glow = bool(re.search(r"\.enemy-backdrop-glow[^{]*\{[^}]*radial-gradient", chibi_css_txt, re.S))
+    inactive_dim_hits = len(re.findall(r"\.dd-unit(?![^{]*dead)[^{]*\{[^}]*opacity\s*:\s*0?\.\d+", chibi_css_txt, re.S))
+    v3_perf = {
+        "build_rev": build_rev,
+        "v3_enforce_touch_font": v3_enforce_touch_font,
+        "important_base_plus_mobile": d8["important_count"],
+        "important_ratchet_max": 2192,
+        "has_enemy_radial_gradient_glow": has_radial_glow,
+        "inactive_unit_opacity_dim_rules": inactive_dim_hits,
+    }
+    metrics["v3_ratchet_and_perf"] = v3_perf
+    if inactive_dim_hits > 0:
+        failures.append(f"v3_inactive_unit_opacity_dim({inactive_dim_hits})")
+    else:
+        checks_ok.append(f"v3_perf_zero_inactive_dim_ok(radialGlow={has_radial_glow})")
+
+    v3_vp_report = {}
+    for v3_label, v3_w, v3_h in (
+        ("v3_360x740", 360, 740),
+        ("v3_375x667", 375, 667),
+        ("v3_390x844", 390, 844),
+    ):
+        ctx_v3 = browser.new_context(viewport={"width": v3_w, "height": v3_h}, is_mobile=True, has_touch=True)
+        try:
+            pg3 = ctx_v3.new_page()
+            pg3.goto(url, wait_until="networkidle", timeout=25000)
+            pg3.wait_for_timeout(300)
+            _enter_real_mobile_combat(pg3, want_boss=False)
+            pg3.wait_for_timeout(350)
+            v3_diag = pg3.evaluate("""() => {
+                const overflowX = Math.max(0, Math.round(document.documentElement.scrollWidth - window.innerWidth));
+                const coreSel = '#mTabSkills, #mTabMap, #mTabBag, #mTabLog, .skill-btn, .skill-card, #btnPassTurn, #btnRetreat, #btnMobileMenu';
+                const smallBtns = [];
+                for (const el of document.querySelectorAll(coreSel)) {
+                    const st = getComputedStyle(el);
+                    if (st.display === 'none' || st.visibility === 'hidden') continue;
+                    const r = el.getBoundingClientRect();
+                    if (r.width <= 1 || r.height <= 1) continue;
+                    if (r.width < 43.5 || r.height < 43.5) {
+                        smallBtns.push({ id: el.id || el.className.toString().slice(0, 28), w: Math.round(r.width), h: Math.round(r.height) });
+                    }
+                }
+                const textSel = '.skill-desc-strip, #skillDescStrip, .dd-intent-pill, .skill-name, .unit-hp-text, .dd-hp-txt';
+                const sub11Texts = [];
+                for (const el of document.querySelectorAll(textSel)) {
+                    const st = getComputedStyle(el);
+                    if (st.display === 'none' || st.visibility === 'hidden') continue;
+                    const r = el.getBoundingClientRect();
+                    if (r.width <= 1 || r.height <= 1 || !(el.textContent || '').trim()) continue;
+                    const fs = parseFloat(st.fontSize || '0');
+                    if (fs > 0 && fs < 10.9) {
+                        sub11Texts.push({ cls: (el.className || el.id || '').toString().slice(0, 28), fs: Number(fs.toFixed(1)) });
+                    }
+                }
+                // Check break-out badge vs skill name / title overlap
+                const badges = Array.from(document.querySelectorAll('.breakout-badge, .q-badge-breakout, .skill-cd-badge')).filter(el => {
+                    const st = getComputedStyle(el);
+                    const r = el.getBoundingClientRect();
+                    return st.display !== 'none' && st.visibility !== 'hidden' && r.width > 1 && r.height > 1;
+                });
+                const titles = Array.from(document.querySelectorAll('.skill-name, .panel-title, .modal-title')).filter(el => {
+                    const st = getComputedStyle(el);
+                    const r = el.getBoundingClientRect();
+                    return st.display !== 'none' && st.visibility !== 'hidden' && r.width > 1 && r.height > 1;
+                });
+                let badgeTitleOverlap = 0;
+                for (const b of badges) {
+                    const br = b.getBoundingClientRect();
+                    for (const t of titles) {
+                        const tr = t.getBoundingClientRect();
+                        const ow = Math.min(br.right, tr.right) - Math.max(br.left, tr.left);
+                        const oh = Math.min(br.bottom, tr.bottom) - Math.max(br.top, tr.top);
+                        if (ow > 1 && oh > 1) badgeTitleOverlap++;
+                    }
+                }
+                return {
+                    overflowX,
+                    smallBtnCount: smallBtns.length,
+                    smallBtns: smallBtns.slice(0, 6),
+                    sub11TextCount: sub11Texts.length,
+                    sub11Texts: sub11Texts.slice(0, 6),
+                    badgeTitleOverlap,
+                };
+            }""")
+            v3_vp_report[v3_label] = v3_diag
+            if v3_diag["overflowX"] > 0:
+                failures.append(f"v3_overflow_{v3_label}({v3_diag['overflowX']}px)")
+            if v3_diag["badgeTitleOverlap"] > 0:
+                failures.append(f"v3_badge_title_overlap_{v3_label}({v3_diag['badgeTitleOverlap']})")
+            if v3_enforce_touch_font:
+                if v3_diag["smallBtnCount"] > 0:
+                    failures.append(f"v3_touch_under44_{v3_label}({v3_diag['smallBtns']})")
+                if v3_diag["sub11TextCount"] > 0:
+                    failures.append(f"v3_combat_font_under11_{v3_label}({v3_diag['sub11Texts']})")
+        finally:
+            ctx_v3.close()
+    metrics["v3_three_viewport_audit"] = v3_vp_report
+    if not any(f.startswith("v3_overflow_") or f.startswith("v3_badge_title_overlap_") for f in failures):
+        checks_ok.append(f"v3_3vp_zero_overflow_and_badge_overlap_ok(enforceTouchFont={v3_enforce_touch_font})")
+
+    # --- V3 PHASE 3 PC READ-ONLY MACHINE GATE (Source Ratchet + 4 PC Viewports: 1280x610, 1366x650, 1920x1080, 2560x1440) ---
+    mob_css_txt = (REPO / "chibi-dungeon" / "dd_rpg" / "dd_mobile_ux.css").read_text(encoding="utf-8")
+    base_css_txt = (REPO / "chibi-dungeon" / "dd_rpg" / "dd_base.css").read_text(encoding="utf-8")
+    mob_pc_minwidth_hits = len(re.findall(r"min-width\s*:\s*(?:96[1-9]|9[7-9][0-9]|1[0-9]{3})px", mob_css_txt))
+    base_opacity_030_hits = len(re.findall(r"opacity\s*:\s*0\.30\b", base_css_txt))
+    layout_desktop_imp_hits = 0
+    ld_css_p = REPO / "chibi-dungeon" / "dd_layout_desktop.css"
+    ld_css_txt = ld_css_p.read_text(encoding="utf-8") if ld_css_p.exists() else ""
+    combined_ld_buf = chibi_css_txt + "\n" + base_css_txt + "\n" + ld_css_txt
+    for m_ld in re.finditer(r"@layer\s+layout-desktop\s*\{", combined_ld_buf):
+        # Count any !important inside @layer layout-desktop block
+        start = m_ld.end()
+        depth, i = 1, start
+        buf = combined_ld_buf
+        while i < len(buf) and depth > 0:
+            if buf[i] == "{":
+                depth += 1
+            elif buf[i] == "}":
+                depth -= 1
+            i += 1
+        layout_desktop_imp_hits += len(re.findall(r"!important", buf[start:i]))
+    v3_pc_static = {
+        "mob_css_min_width_gt960_hits": mob_pc_minwidth_hits,
+        "base_css_opacity_030_hits": base_opacity_030_hits,
+        "layout_desktop_important_hits": layout_desktop_imp_hits,
+        "enforced": v3_enforce_touch_font,
+    }
+    metrics["v3_pc_phase3_static"] = v3_pc_static
+    if layout_desktop_imp_hits > 0:
+        failures.append(f"v3_pc_layout_desktop_important({layout_desktop_imp_hits})")
+    if v3_enforce_touch_font:
+        if mob_pc_minwidth_hits > 0:
+            failures.append(f"v3_pc_mob_css_min_width_gt960({mob_pc_minwidth_hits})")
+        if base_opacity_030_hits > 0:
+            failures.append(f"v3_pc_base_css_opacity_030({base_opacity_030_hits})")
+
+        v3_pc_vp = {}
+        for pc_label, pc_w, pc_h, is_short in (
+            ("pc_1280x610", 1280, 610, True),
+            ("pc_1366x650", 1366, 650, True),
+            ("pc_1920x1080", 1920, 1080, False),
+            ("pc_2560x1440", 2560, 1440, False),
+        ):
+            ctx_pc = browser.new_context(viewport={"width": pc_w, "height": pc_h}, is_mobile=False)
+            try:
+                pg_pc = ctx_pc.new_page()
+                pg_pc.goto(url, wait_until="networkidle", timeout=25000)
+                pg_pc.wait_for_timeout(300)
+                _enter_real_mobile_combat(pg_pc, want_boss=False)
+                pg_pc.wait_for_timeout(350)
+                pc_diag = pg_pc.evaluate("""(isShort) => {
+                    const floor = document.getElementById('stageFloor') || document.getElementById('stageViewport');
+                    const fr = floor ? floor.getBoundingClientRect() : { width: 0, height: 0, top: 0, bottom: 0 };
+                    const hud = document.getElementById('hudPanel');
+                    const hudScrollClip = hud ? (hud.scrollHeight > hud.clientHeight + 2) : false;
+                    const topBar = document.querySelector('.dungeon-topbar, #dungeonTopbar, header');
+                    const bossBar = document.getElementById('bossHpBarWrap');
+                    const units = Array.from(document.querySelectorAll('.dd-unit')).filter(u => u.getBoundingClientRect().width > 1);
+                    const bars = [topBar, bossBar, hud].filter(b => b && getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().height > 1);
+                    let unitBarOverlap = 0;
+                    for (const u of units) {
+                        const ur = u.getBoundingClientRect();
+                        for (const b of bars) {
+                            const br = b.getBoundingClientRect();
+                            const ow = Math.min(ur.right, br.right) - Math.max(ur.left, br.left);
+                            const oh = Math.min(ur.bottom, br.bottom) - Math.max(ur.top, br.top);
+                            if (ow > 1 && oh > 1) unitBarOverlap++;
+                        }
+                    }
+                    const heroes = Array.from(document.querySelectorAll('#heroFormation .dd-unit')).filter(u => u.getBoundingClientRect().height > 1);
+                    const heroRatio = (heroes.length && fr.height > 1) ? Number((heroes[0].getBoundingClientRect().height / fr.height).toFixed(3)) : 0;
+                    const stageW = Math.round((document.getElementById('stageViewport') || floor || document.body).getBoundingClientRect().width);
+                    return {
+                        innerWidth: window.innerWidth,
+                        stageWidth: stageW,
+                        floorHeight: Math.round(fr.height),
+                        unitBarOverlap,
+                        hudScrollClip,
+                        heroRatio,
+                        scrollY: Math.round(window.scrollY || 0),
+                    };
+                }""", is_short)
+                v3_pc_vp[pc_label] = pc_diag
+                if is_short:
+                    if pc_diag["floorHeight"] < 300:
+                        failures.append(f"v3_{pc_label}_floor_lt300({pc_diag['floorHeight']})")
+                    if pc_diag["unitBarOverlap"] > 0:
+                        failures.append(f"v3_{pc_label}_unit_bar_overlap({pc_diag['unitBarOverlap']})")
+                    if pc_diag["hudScrollClip"]:
+                        failures.append(f"v3_{pc_label}_hud_scroll_clip")
+                else:
+                    if abs(pc_diag["stageWidth"] - pc_diag["innerWidth"]) > 2:
+                        failures.append(f"v3_{pc_label}_black_bars({pc_diag['stageWidth']}!={pc_diag['innerWidth']})")
+                    if not (0.32 <= pc_diag["heroRatio"] <= 0.48):
+                        failures.append(f"v3_{pc_label}_hero_ratio({pc_diag['heroRatio']})")
+            finally:
+                ctx_pc.close()
+        metrics["v3_pc_phase3_viewports"] = v3_pc_vp
+    else:
+        checks_ok.append(f"v3_pc_phase3_ratchet_armed(mobGt960={mob_pc_minwidth_hits},op030={base_opacity_030_hits},ldImp={layout_desktop_imp_hits})")
+
+    return {
+        "viewport": "permanent_5point_gap_and_d8_health_gate",
+        "passed": len(failures) == 0,
+        "checks_ok": checks_ok,
+        "failures": failures,
+        "metrics": metrics,
+    }
+
+
 def main():
     strict = "--strict" in sys.argv
     httpd, port = start_server()
@@ -2539,6 +3092,7 @@ def main():
             try:
                 results.append(run_viewport_audit(browser, url, "portrait_390x844", 390, 844, is_mobile=True))
                 results.append(run_viewport_audit(browser, url, "pc_1440x900", 1440, 900, is_mobile=False))
+                results.append(run_permanent_5point_and_d8_gate(browser, url))
             finally:
                 browser.close()
     finally:

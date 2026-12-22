@@ -112,6 +112,9 @@
     }
     var r = computeReadiness(customSnap);
     var en = isEn(customSnap);
+    bar.setAttribute('role', 'status');
+    bar.setAttribute('aria-live', 'polite');
+    bar.setAttribute('aria-label', en ? 'Pre-embark squad readiness' : '出征前小队整备状态');
     var pills = [];
     pills.push({
       cls: r.slotsFilled >= 8 ? 'is-ok' : 'is-info',
@@ -149,6 +152,9 @@
         var t = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet, #btnLangStage, [data-sec="secExpedition"]') : null;
         if (t) setTimeout(function () { renderReadiness(); }, 30);
       }, true);
+      if (typeof global.addEventListener === 'function') {
+        global.addEventListener('dd:lang-changed', function () { renderReadiness(); });
+      }
     }
   }
 

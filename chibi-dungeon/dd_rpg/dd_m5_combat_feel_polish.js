@@ -120,7 +120,7 @@
         var raw = global.localStorage.getItem('overload_dd_rpg_save_v1');
         if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -143,8 +143,8 @@
       : (en ? '⚡ EXECUTED!' : '⚡ 斩杀!');
     host.appendChild(pill);
     setTimeout(function () {
-      try { fx.remove(); } catch (_) {}
-      try { pill.remove(); } catch (_) {}
+      try { fx.remove(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+      try { pill.remove(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }, isCharge ? 920 : 600);
     return true;
   }

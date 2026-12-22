@@ -136,7 +136,7 @@
       if (sfxKey && global && global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') {
         return global.DDAudioSfx.playSfx(sfxKey);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 
@@ -148,7 +148,7 @@
         var st = window.getComputedStyle(el);
         if (st && (st.display === 'none' || st.visibility === 'hidden')) return false;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return true;
   }
 
@@ -174,7 +174,7 @@
       var existingHalos = document.querySelectorAll('.dd-vfx-l1-halo');
       if (existingHalos && existingHalos.length >= 3) {
         for (var hi = 0; hi <= existingHalos.length - 3; hi++) {
-          try { if (existingHalos[hi] && existingHalos[hi].remove) existingHalos[hi].remove(); } catch (_) {}
+          try { if (existingHalos[hi] && existingHalos[hi].remove) existingHalos[hi].remove(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
       }
       // Layer 1: Ground Perspective Halo (scaleY(0.38) flattened ellipse at character feet)
@@ -186,13 +186,13 @@
       var haloY = Math.round(cy + Math.min(22, (baseSz || 80) * 0.24));
       halo.style.cssText = 'position:' + posMode + ';left:' + Math.round(cx) + 'px;top:' + haloY + 'px;width:' + haloW + 'px;height:' + haloW + 'px;--vfx-col:' + col + ';z-index:32;pointer-events:none;';
       host.appendChild(halo);
-      setTimeout(function () { try { if (halo && halo.parentNode) halo.remove(); } catch (_) {} }, Math.max(180, Math.round(420 / speed)));
+      setTimeout(function () { try { if (halo && halo.parentNode) halo.remove(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }, Math.max(180, Math.round(420 / speed)));
 
       // Layer 3: 7 Lightweight Pure-GPU Sparks / Slash Particles (<= 400ms auto-cleanup, zero DOM leak)
       var existingSparks = document.querySelectorAll('.dd-vfx-l3-spark');
       if (existingSparks && existingSparks.length >= 12) {
         for (var xi = 0; xi < existingSparks.length - 11; xi++) {
-          try { if (existingSparks[xi] && existingSparks[xi].remove) existingSparks[xi].remove(); } catch (_) {}
+          try { if (existingSparks[xi] && existingSparks[xi].remove) existingSparks[xi].remove(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
         }
       }
       var sparkCount = 7;
@@ -209,7 +209,7 @@
         sp.style.cssText = 'position:' + posMode + ';left:' + Math.round(cx) + 'px;top:' + Math.round(cy) + 'px;--tx:' + tx + 'px;--ty:' + ty + 'px;--rot:' + deg + 'deg;--vfx-col:' + col + ';z-index:36;pointer-events:none;';
         host.appendChild(sp);
         (function (node) {
-          setTimeout(function () { try { if (node && node.parentNode) node.remove(); } catch (_) {} }, Math.max(150, Math.round(400 / speed)));
+          setTimeout(function () { try { if (node && node.parentNode) node.remove(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }, Math.max(150, Math.round(400 / speed)));
         })(sp);
       }
       return { halo: halo, sparkCount: sparkCount };
@@ -224,7 +224,7 @@
     if (!name) return null;
     var spd = 1;
     if (hasDoc && typeof getComputedStyle === 'function') {
-      try { var _sv = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--anim-speed')); if (isFinite(_sv) && _sv >= 1 && _sv <= 4) spd = _sv; } catch (_) {}
+      try { var _sv = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--anim-speed')); if (isFinite(_sv) && _sv >= 1 && _sv <= 4) spd = _sv; } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     var now = Date.now();
     var coolMs = Math.max(140, Math.round(EVENT_COOLDOWN_MS / spd));
@@ -243,7 +243,7 @@
       img.setAttribute('aria-hidden', 'true');
       img.setAttribute('data-vfx-event', k);
       img.setAttribute('data-vfx-ts', String(now));
-      img.onerror = function () { try { if (img && img.remove) img.remove(); } catch (_) {} };
+      img.onerror = function () { try { if (img && img.remove) img.remove(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } };
 
       img.src = '../assets/dd_vfx/' + name + '.webp';
       var hRect = (host && host.getBoundingClientRect) ? host.getBoundingClientRect() : null;
@@ -263,7 +263,7 @@
             }
           }
         }
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       var isNarrowMob = (window.innerWidth || 960) <= 640;
       var safeH = Math.max(72, hH - topPad);
       var maxSz = isNarrowMob ? 88 : 164;
@@ -307,7 +307,7 @@
         if (combatLineY !== null) {
           anchorAbsY = Math.max(combatLineY - 20, Math.min(combatLineY + 20, anchorAbsY));
         }
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       var posCss = '';
       if (target.fixed) {
         var fx = Math.round(Math.max(sz * 0.5 + 8, Math.min((window.innerWidth || 960) - sz * 0.5 - 8, anchorAbsX)));
@@ -323,10 +323,10 @@
         var activeVfx = document.querySelectorAll('.dd-event-vfx');
         if (activeVfx && activeVfx.length >= 3) {
           for (var ai = 0; ai <= activeVfx.length - 3; ai++) {
-            try { if (activeVfx[ai] && activeVfx[ai].remove) activeVfx[ai].remove(); } catch (_) {}
+            try { if (activeVfx[ai] && activeVfx[ai].remove) activeVfx[ai].remove(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           }
         }
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
       host.appendChild(img);
       try {
         var elemColor = /fire|burn|flame|explode|boss_phase2|overdrive/i.test(k) ? '#fb923c'
@@ -334,8 +334,8 @@
           : (/heal|virtue|camp_rest|levelup|guard_aegis/i.test(k) ? '#34d399'
           : (/bleed|crit_execute|deaths_door|curse|debuff/i.test(k) ? '#f43f5e' : '#facc15')));
         spawnComposite3LayerAccents(host, target.fixed, target.fixed ? fx : lx, target.fixed ? fy : ly, sz, elemColor, spd);
-      } catch (_) {}
-      setTimeout(function () { try { if (img && img.remove) img.remove(); } catch (_) {} }, Math.max(200, Math.round(680 / spd)));
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+      setTimeout(function () { try { if (img && img.remove) img.remove(); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); } }, Math.max(200, Math.round(680 / spd)));
       return img;
     } catch (_) {
       return null;
@@ -400,7 +400,7 @@
           removed++;
         }
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return removed;
   }
 
@@ -520,7 +520,7 @@
       if (hasDoc && typeof spawnEventVfx === 'function') {
         spawnedVfx = !!spawnEventVfx(spec.vfxKey);
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     var playedSfx = false;
     try {
       if (global && global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') {
@@ -531,7 +531,7 @@
         global.DDAudioSfx.play(spec.sfxKey);
         playedSfx = true;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     var customTitle = (detail && typeof detail.label === 'string' && detail.label.trim()) ? detail.label.trim() : null;
     return {
       kind: spec.id,
@@ -614,7 +614,7 @@
       };
       window.addEventListener('beforeunload', _cleanupVfx);
       window.addEventListener('pagehide', _cleanupVfx);
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
 
   function resolveVfxQualityTier(opts) {
@@ -623,7 +623,7 @@
     if (typeof o.reducedMotion === 'boolean') {
       reduced = o.reducedMotion;
     } else if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-      try { reduced = !!window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) {}
+      try { reduced = !!window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     if (reduced) {
       return { tier: 'reduced', maxConcurrentNodes: 2, allowScreenShake: false, allowCrescendo: false, particleScale: 0.25 };
@@ -762,7 +762,7 @@
         if (isFinite(_sv) && _sv >= 1 && _sv <= 4) spd = _sv;
         _cachedAnimSpeed.val = spd;
         _cachedAnimSpeed.ts = _nowSpd;
-      } catch (_) {}
+      } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     }
     var durMs = Math.max(160, Math.round(spec.durationMs / spd));
     if (!hasDoc) return { ok: true, id: spec.id, shape: spec.shape, color: color, accent: accent, sizePx: sizePx, durationMs: durMs, evo: evo };

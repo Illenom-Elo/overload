@@ -170,10 +170,14 @@
       var flags = (h.bleed ? '🩸' : '') + (h.poisonOrBurn ? '☠️' : '');
       var hpCls = h.hpPct < 70 ? 'dd-sup-hp-low' : 'dd-sup-hp-ok';
       var stCls = h.stress >= 55 ? 'dd-sup-stress-hi' : '';
+      var dispName = en ? (h.shortNameEn || h.shortName) : h.shortName;
+      var pillAria = en
+        ? ('Select supply target: ' + dispName + ' (HP ' + h.hpPct + '%, Stress ' + h.stress + ')')
+        : ('选择补给目标：' + dispName + '（生命 ' + h.hpPct + '%，压力 ' + h.stress + '）');
       return (
-        '<button type="button" class="dd-sup-hero-pill' + (isAct ? ' active' : '') + (h.urgent ? ' urgent' : '') + '" data-sup-hero="' + escHtml(h.uid) + '">' +
+        '<button type="button" class="dd-sup-hero-pill' + (isAct ? ' active' : '') + (h.urgent ? ' urgent' : '') + '" data-sup-hero="' + escHtml(h.uid) + '" aria-pressed="' + (isAct ? 'true' : 'false') + '" aria-label="' + escHtml(pillAria) + '">' +
           '<div class="dd-sup-hero-top">' +
-            '<span class="dd-sup-hero-nm">' + (isAct ? '🎯 ' : '') + escHtml(en ? (h.shortNameEn || h.shortName) : h.shortName) + '</span>' +
+            '<span class="dd-sup-hero-nm">' + (isAct ? '🎯 ' : '') + escHtml(dispName) + '</span>' +
             '<span>' + flags + '</span>' +
           '</div>' +
           '<div class="dd-sup-hero-meta">' +
@@ -186,7 +190,7 @@
 
     var hasRec = triage.recommendedSupIds && triage.recommendedSupIds.length > 0;
     return (
-      '<div id="' + BAR_ID + '">' +
+      '<div id="' + BAR_ID + '" role="region" aria-label="' + escHtml(en ? 'Supply target selector' : '补给对象选择条') + '">' +
         (pillsHtml ? '<div class="dd-sup-triage-heroes">' + pillsHtml + '</div>' : '') +
         '<div id="ddSupplyTriageHint" class="dd-sup-triage-hint' + (hasRec ? '' : ' ok') + '">' +
           escHtml(en ? triage.hintEn : triage.hintZh) +
@@ -213,7 +217,10 @@
           (function (btn) {
             btn.onclick = function () {
               var uid = btn.getAttribute('data-sup-hero');
-              if (uid) onSelectHero(uid);
+              if (uid) {
+                try { if (global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') global.DDAudioSfx.playSfx('ui_click', { gainScale: 0.68, pitchMul: 1.04 }); } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+                onSelectHero(uid);
+              }
             };
           })(btns[i]);
         }

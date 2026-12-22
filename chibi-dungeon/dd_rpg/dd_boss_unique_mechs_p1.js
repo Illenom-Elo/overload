@@ -117,7 +117,7 @@
       mechId: 'surtr_muspel_cinder_bomb', nameZh: '穆斯贝尔余烬定时雷', icon: '🔥',
       primitive: 'delayedBomb',
       primSpec: { id: 'surtr_cinder_bomb', label: '余烬破灭雷', icon: '🔥', baseDmg: 16, turns: 2, elem: 'burn', detonateOnPush: false },
-      telegraphZh: '在英雄全体前排埋设2回合余烬破灭雷（高额灼烧爆破）',
+      telegraphZh: '在英雄前排埋设2回合余烬破灭雷（灼烧爆破）',
       counterplayZh: '2回合内叠高火抗/护盾并在引爆前抬满血线',
       signature: 'delayedBomb:frontHero:burn16:t2:surtr',
     },
@@ -199,7 +199,7 @@
       mechId: 'typhon_storm_caldera_bomb', nameZh: '万妖火山风暴雷', icon: '🌋',
       primitive: 'delayedBomb',
       primSpec: { id: 'typhon_caldera_bomb', label: '火山风暴雷', icon: '🌋', baseDmg: 17, turns: 2, elem: 'burn', detonateOnPush: true },
-      telegraphZh: '在英雄前排埋设2回合火山风暴雷（高额火伤+破甲）',
+      telegraphZh: '在英雄前排埋设2回合火山风暴雷（火伤+破甲）',
       counterplayZh: '2回合内拉开护盾并避免误触发推拉早爆',
       signature: 'delayedBomb:burn17:t2:pushDet:typhon',
     },
@@ -297,7 +297,7 @@
       mechId: 'rahu_eclipse_devour_stance', nameZh: '蚀日魔首吞光态', icon: '🌑',
       primitive: 'stance',
       primSpec: { stanceKey: 'twin_night_veil', label: '蚀日吞光态', torchDelta: -20, lifesteal: 0.35 },
-      telegraphZh: '切入蚀日吞光态（骤降火把-20并获得高额吸血）',
+      telegraphZh: '切入蚀日吞光态（火把-20并获得吸血）',
       counterplayZh: '立刻点火把并施加「重伤」切断吞光吸血',
       signature: 'stance:night_veil:torch-20+steal35:rahu',
     },
@@ -339,8 +339,8 @@
       mechId: 'balor_evil_eye_beam_bomb', nameZh: '巴罗尔魔眼焦灼雷', icon: '👁️',
       primitive: 'delayedBomb',
       primSpec: { id: 'balor_eye_bomb', label: '魔眼焦灼印', icon: '👁️', baseDmg: 18, turns: 2, elem: 'burn', detonateOnPush: false },
-      telegraphZh: '睁开魔眼锁定前排挂2回合焦灼印（高额贯穿爆破）',
-      counterplayZh: '致盲巴罗尔或对锁定目标套高额格挡盾',
+      telegraphZh: '睁开魔眼锁定前排挂2回合焦灼印（贯穿爆破）',
+      counterplayZh: '致盲巴罗尔或对锁定目标施加格挡盾',
       signature: 'delayedBomb:frontHero:burn18:t2:balor',
     },
     cel_b02: {
@@ -395,7 +395,7 @@
       mechId: 'cath_palug_shield_eater_stance', nameZh: '噬盾魔猫裂甲态', icon: '🐈‍⬛',
       primitive: 'stance',
       primSpec: { stanceKey: 'dragon_airborne', label: '噬盾裂甲态', shieldBreak: true, dodgeBonus: 18 },
-      telegraphZh: '切入噬盾裂甲态（咬碎护盾并大幅提升闪避）',
+      telegraphZh: '切入噬盾裂甲态（摧毁护盾并提升闪避）',
       counterplayZh: '以高命中/必中技能与持续伤害替代堆盾拖延',
       signature: 'stance:airborne:shieldBreak+dodge18:cath',
     },
@@ -443,7 +443,7 @@
         var raw = localStorage.getItem('overload_dd_rpg_save_v1');
         if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
       }
-    } catch (_) {}
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
     return false;
   }
 

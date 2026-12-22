@@ -48,7 +48,7 @@
       maxTotalLv += maxLv;
       if (canUpgrade) upgradableCount++;
 
-      var isEn = (state && typeof state.lang === 'string' && state.lang) ? /^en/i.test(state.lang) : !!(typeof G !== 'undefined' && G && G.lang === 'en');
+      var isEn = (state && typeof state.lang === 'string' && state.lang) ? /^en/i.test(state.lang) : (root.__DD_LANG__ === 'en' || !!(typeof G !== 'undefined' && G && G.lang === 'en'));
       plans.push({
         id: f.id,
         zh: f.zh || f.id,
@@ -93,7 +93,7 @@
       ? (en ? ('⚡ ' + summary.upgradableCount + ' Ready to Upgrade') : ('⚡ 当前可升级 ' + summary.upgradableCount + ' 项'))
       : (en ? '⏳ Gather Gold / Heirlooms' : '⏳ 暂无可立即升级项');
     return (
-      '<div id="ddHamletFacSummaryRow" class="dd-fac-sum-row">' +
+      '<div id="ddHamletFacSummaryRow" class="dd-fac-sum-row" role="status" aria-live="polite" aria-label="' + escHtml(en ? 'Town facility upgrade summary' : '城镇设施建设进度摘要') + '">' +
         '<span class="dd-fac-sum-pill">🏛️ ' + (en ? 'Town Lv ' : '城镇建设 ') + summary.totalLv + '/' + summary.maxTotalLv + '</span>' +
         '<span class="dd-fac-sum-pill ' + readyCls + '">' + readyTxt + '</span>' +
       '</div>'
@@ -114,10 +114,14 @@
     var nextLine = plan.isMax
       ? ''
       : '<div class="dd-fac-next-txt"><span class="dd-fac-next-lbl">⬆️ ' + (en ? ('Lv.' + (plan.lv + 1) + ': ') : ('下级 Lv.' + (plan.lv + 1) + '：')) + '</span>' + escHtml(plan.nextDesc) + '</div>';
+    var facLabel = en ? (plan.en || plan.zh || plan.id) : (plan.zh || plan.id);
+    var progAria = en
+      ? (facLabel + ' level ' + plan.lv + ' of ' + plan.maxLv)
+      : (facLabel + ' 等级 ' + plan.lv + '/' + plan.maxLv);
 
     return (
       '<div class="dd-fac-next-box" data-fac-preview="' + escHtml(plan.id) + '">' +
-        '<div class="dd-fac-prog-track"><div class="dd-fac-prog-fill" style="width:' + plan.progressPct + '%"></div></div>' +
+        '<div class="dd-fac-prog-track" role="progressbar" aria-valuemin="0" aria-valuemax="' + plan.maxLv + '" aria-valuenow="' + plan.lv + '" aria-label="' + escHtml(progAria) + '"><div class="dd-fac-prog-fill" style="width:' + plan.progressPct + '%"></div></div>' +
         nextLine +
         statusHtml +
       '</div>'
@@ -161,7 +165,7 @@
       : ((root.DDSystems && Array.isArray(root.DDSystems.DD_FACILITIES)) ? root.DDSystems.DD_FACILITIES : []);
     if (!facilities.length) return 0;
 
-    var lang = (state && state.lang === 'en') ? 'en' : 'zh';
+    var lang = ((state && state.lang === 'en') || ((!state || !state.lang) && root.__DD_LANG__ === 'en')) ? 'en' : 'zh';
     var summary = computeFacilityPlans(state, facilities);
 
     var head = bar.querySelector('.hamlet-fac-head');
@@ -214,6 +218,15 @@
         enhanceHamletFacilities((root.DDAppState && root.DDAppState.G) || null, {});
       }
     };
+    if (typeof window !== 'undefined' && window.addEventListener && !root.__ddHamletFacPreviewLangBound) {
+      root.__ddHamletFacPreviewLangBound = true;
+      window.addEventListener('dd:lang-changed', function () {
+        var bar = document.getElementById('hamletFacilitiesBar');
+        if (bar && bar.querySelector('[data-up-fac]')) {
+          enhanceHamletFacilities((root.DDAppState && root.DDAppState.G) || null, {});
+        }
+      });
+    }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _bootFacPreview);
     else _bootFacPreview();
   }
