@@ -16,6 +16,7 @@ const path = require('path');
 const crypto = require('crypto');
 const zlib = require('zlib');
 const util = require('util');
+const { execFile } = require('child_process');
 const gzipAsync = util.promisify(zlib.gzip);
 const gunzipAsync = util.promisify(zlib.gunzip);
 
@@ -24,6 +25,7 @@ const DATA_DIR = process.env.DATA_DIR || path.resolve(__dirname, 'overload_data'
 const SAVES_DIR = path.join(DATA_DIR, 'saves');
 const ALLOWED_ORIGIN = (process.env.ALLOWED_ORIGIN || 'https://dshwake.ltd').replace(/\/+$/, '');
 const ADMIN_TOKEN = (process.env.ADMIN_TOKEN || '').trim();
+const RELEASE_TOKEN = (process.env.RELEASE_TOKEN || '').trim();
 const GITHUB_FEEDBACK_TOKEN = (process.env.GITHUB_FEEDBACK_TOKEN || '').trim();
 const GITHUB_FEEDBACK_REPO = (process.env.GITHUB_FEEDBACK_REPO || 'Illenom-Elo/overload').trim();
 const feedbackDedup = new Map();
@@ -1158,6 +1160,106 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.method === 'GET' && pathname === '/overload/api/release-status') {
+    let status = {};
+    try {
+      const sp = path.join(DATA_DIR, 'cloud_releases', 'status.json');
+      if (fs.existsSync(sp)) status = JSON.parse(fs.readFileSync(sp, 'utf8')) || {};
+    } catch {}
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({ ok: true, releases: status }));
+    return;
+  }
+
+  if (req.method === 'POST' && pathname === '/overload/api/release-upload') {
+    if (!RELEASE_TOKEN) {
+      res.writeHead(503, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'release_upload_disabled' }));
+      return;
+    }
+    const hdrTok = String(req.headers['x-release-token'] || '').trim();
+    if (!safeEqual(hdrTok, RELEASE_TOKEN)) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'unauthorized' }));
+      return;
+    }
+    const game = String(parsedUrl.searchParams.get('game') || '').toLowerCase();
+    if (game !== 'survivor' && game !== 'chibi-dungeon') {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'invalid_game' }));
+      return;
+    }
+    const rawName = path.basename(String(parsedUrl.searchParams.get('filename') || `${game}_${Date.now()}.zip`));
+    const fname = rawName.replace(/[^a-zA-Z0-9._\-]/g, '_');
+    if (!fname.toLowerCase().endsWith('.zip')) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'zip_required' }));
+      return;
+    }
+    const inboxDir = path.join(DATA_DIR, 'release_inbox', game);
+    fs.mkdirSync(inboxDir, { recursive: true });
+    const destPath = path.join(inboxDir, fname);
+    const MAX_ZIP_BYTES = 38 * 1024 * 1024;
+    let total = 0;
+    let aborted = false;
+    const chunks = [];
+    try {
+      await new Promise((resolve, reject) => {
+        req.on('data', (chunk) => {
+          total += chunk.length;
+          if (total > MAX_ZIP_BYTES) {
+            aborted = true;
+            reject(new Error('payload_too_large'));
+            req.destroy();
+            return;
+          }
+          chunks.push(chunk);
+        });
+        req.on('end', resolve);
+        req.on('error', reject);
+      });
+      if (aborted || total < 22) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: 'empty_or_invalid_zip' }));
+        return;
+      }
+      const buf = Buffer.concat(chunks);
+      if (buf[0] !== 0x50 || buf[1] !== 0x4b) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: 'bad_zip_magic' }));
+        return;
+      }
+      fs.writeFileSync(destPath, buf);
+      const worker = path.join(__dirname, 'tools', 'cloud_release_worker.py');
+      const stagingDir = path.resolve(__dirname, '..', 'overload-staging');
+      const result = await new Promise((resolve) => {
+        execFile(
+          'python3',
+          ['-X', 'utf8', worker, '--game', game, '--zip', destPath, '--site-dir', __dirname, '--staging-dir', stagingDir, '--data-dir', DATA_DIR],
+          { timeout: 180000, maxBuffer: 4 * 1024 * 1024 },
+          (err, stdout, stderr) => {
+            let parsed = null;
+            try { parsed = JSON.parse(String(stdout || '').trim().split('\n').pop() || '{}'); } catch {}
+            if (err) {
+              resolve({ code: 422, body: parsed || { ok: false, deployed: false, error: String(stderr || err.message).slice(-500) } });
+            } else {
+              resolve({ code: 200, body: parsed || { ok: true, deployed: true } });
+            }
+          }
+        );
+      });
+      res.writeHead(result.code, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify(result.body));
+    } catch (e) {
+      const isLarge = e && e.message === 'payload_too_large';
+      if (!res.headersSent) {
+        res.writeHead(isLarge ? 413 : 400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: isLarge ? 'payload_too_large' : String(e && e.message || 'upload_failed') }));
+      }
+    }
+    return;
+  }
+
   if (req.method === 'GET' && pathname === '/overload/api/balance-board') {
     if (!checkRateLimit(ip, 'stats', 30)) {
       res.writeHead(429, { 'Content-Type': 'application/json' });
@@ -1502,6 +1604,8 @@ const server = http.createServer(async (req, res) => {
     '/overload/api/feedback': 'POST, OPTIONS',
     '/overload/api/feedback-queue': 'GET, OPTIONS',
     '/overload/api/feedback-resolve': 'POST, OPTIONS',
+    '/overload/api/release-upload': 'POST, OPTIONS',
+    '/overload/api/release-status': 'GET, OPTIONS',
     '/overload/api/stats': 'GET, OPTIONS',
     '/overload/api/balance-board': 'GET, OPTIONS',
     '/overload/api/save': 'POST, OPTIONS',

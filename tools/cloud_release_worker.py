@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""24/7 Cloud Release Worker (runs on aliyun-lighthouse, zero local PC dependency).
+
+Modes:
+  1) Verify & live-deploy an uploaded game delta ZIP:
+     python3 tools/cloud_release_worker.py --game survivor|chibi-dungeon --zip /path/to.zip \
+       --site-dir /srv/taskshop/_sites/www/overload \
+       --staging-dir /srv/taskshop/_sites/www/overload-staging \
+       --data-dir /var/lib/overload-data
+
+  2) Re-apply any live cloud release overlay newer than current git HEAD (called by .mirror-overload.sh):
+     python3 tools/cloud_release_worker.py --reapply-live /srv/taskshop/_sites/www/overload \
+       --data-dir /var/lib/overload-data
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+TEXT_SUFFIXES = {".html", ".js", ".css", ".json", ".md", ".txt", ".py", ".svg"}
+
+GAME_RULES = {
+    "survivor": {
+        "entry": "survivor/index.html",
+        "budget_key": "survivor",
+        "allowed_prefixes": (
+            "survivor/",
+            "assets/survivor_vfx/",
+            "tools/survivor_",
+            "MANIFEST.json",
+        ),
+    },
+    "chibi-dungeon": {
+        "entry": "chibi-dungeon/index.html",
+        "budget_key": "chibi-dungeon",
+        "allowed_prefixes": (
+            "chibi-dungeon/",
+            "assets/dd_heroes/rig_parts/",
+            "assets/dd_",
+            "tools/chibi_",
+            "tools/audit_",
+        ),
+    },
+}
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def normalize_lf(path: Path) -> None:
+    if path.suffix.lower() in TEXT_SUFFIXES:
+        with open(path, "r", encoding="utf-8", errors="replace", newline="") as f:
+            txt = f.read().replace("\r\n", "\n")
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write(txt)
+
+
+def safe_extract(zpath: Path, dest: Path, game: str) -> list[str]:
+    prefixes = GAME_RULES[game]["allowed_prefixes"]
+    extracted = []
+    with zipfile.ZipFile(zpath) as z:
+        bad = z.testzip()
+        if bad is not None:
+            raise RuntimeError(f"corrupted zip entry: {bad}")
+        for info in z.infolist():
+            name = info.filename.replace("\\", "/")
+            if name.endswith("/"):
+                continue
+            if name.startswith("/") or ".." in Path(name).parts:
+                raise RuntimeError(f"unsafe zip path: {name}")
+            if not any(name == p or name.startswith(p) for p in prefixes):
+                continue
+            target = dest / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with z.open(info) as src, open(target, "wb") as dst:
+                shutil.copyfileobj(src, dst)
+            normalize_lf(target)
+            extracted.append(name)
+    if not extracted:
+        raise RuntimeError(f"zip contained 0 allowed files for {game}")
+    return extracted
+
+
+def git_head_short(repo_dir: Path) -> str:
+    try:
+        r = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=str(repo_dir),
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        return r.stdout.strip() if r.returncode == 0 else ""
+    except Exception:
+        return ""
+
+
+def check_budget(sandbox: Path, game: str) -> dict:
+    spec = GAME_RULES[game]
+    games_cfg = json.loads((sandbox / "games.json").read_text(encoding="utf-8"))
+    budget = int(games_cfg["games"][spec["budget_key"]]["budget"]["entryLines"])
+    lines = (sandbox / spec["entry"]).read_text(encoding="utf-8", errors="replace").count("\n") + 1
+    if lines > budget:
+        raise RuntimeError(f"entryLines {lines} > budget {budget}")
+    return {"entry_lines": lines, "budget": budget}
+
+
+def run_server_gates(sandbox: Path, game: str, extracted: list[str]) -> dict:
+    gates = {}
+    node_bin = shutil.which("node") or "node"
+    # 1. Syntax-check every overlaid JS file
+    js_files = [e for e in extracted if e.endswith(".js")]
+    for rel in js_files:
+        p = subprocess.run([node_bin, "-c", str(sandbox / rel)], capture_output=True, text=True, timeout=30)
+        if p.returncode != 0:
+            raise RuntimeError(f"node -c failed on {rel}: {(p.stderr or p.stdout)[-300:]}")
+    gates["js_syntax_checked"] = len(js_files)
+
+    if game == "survivor":
+        r1 = subprocess.run(
+            [sys.executable, "-X", "utf8", "tools/survivor_gate.py"],
+            cwd=str(sandbox),
+            capture_output=True,
+            text=True,
+            timeout=180,
+        )
+        if r1.returncode != 0:
+            raise RuntimeError(f"survivor_gate failed: {(r1.stdout + r1.stderr)[-600:]}")
+        gates["survivor_gate"] = "PASS"
+
+        r2 = subprocess.run(
+            [sys.executable, "-X", "utf8", "tools/anti_slop_gate.py", "--game", "survivor"],
+            cwd=str(sandbox),
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        if r2.returncode != 0:
+            raise RuntimeError(f"anti_slop_gate(survivor) failed: {(r2.stdout + r2.stderr)[-500:]}")
+        gates["anti_slop_gate"] = "PASS"
+    else:
+        r1 = subprocess.run(
+            [sys.executable, "-X", "utf8", "tools/chibi_cloud_node_gates.py"],
+            cwd=str(sandbox),
+            capture_output=True,
+            text=True,
+            timeout=180,
+        )
+        if r1.returncode != 0:
+            raise RuntimeError(f"chibi_cloud_node_gates failed: {(r1.stdout + r1.stderr)[-600:]}")
+        gates["chibi_cloud_node_gates"] = "PASS"
+    return gates
+
+
+def deploy_zip(game: str, zpath: Path, site_dir: Path, staging_dir: Path | None, data_dir: Path) -> dict:
+    if not zpath.is_file():
+        raise RuntimeError(f"zip not found: {zpath}")
+    sha = sha256_file(zpath)
+    base_sha = git_head_short(site_dir)
+
+    with tempfile.TemporaryDirectory(prefix=f"cloud_rel_{game}_") as td:
+        sandbox = Path(td) / "repo"
+        shutil.copytree(site_dir, sandbox, symlinks=True)
+        extracted = safe_extract(zpath, sandbox, game)
+        budget_info = check_budget(sandbox, game)
+        gates = run_server_gates(sandbox, game, extracted)
+
+        # All server gates green -> persist live overlay & apply to prod + staging
+        live_dir = data_dir / "cloud_releases" / "live" / game
+        live_dir.mkdir(parents=True, exist_ok=True)
+        live_zip = live_dir / "latest.zip"
+        shutil.copy2(zpath, live_zip)
+
+        deployed_at = datetime.now(timezone.utc).isoformat()
+        meta = {
+            "game": game,
+            "filename": zpath.name,
+            "sha256": sha,
+            "base_sha": base_sha,
+            "deployed_at": deployed_at,
+            "file_count": len(extracted),
+            "budget": budget_info,
+            "gates": gates,
+        }
+        (live_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        for dest in [site_dir, staging_dir]:
+            if dest and dest.is_dir():
+                safe_extract(live_zip, dest, game)
+
+        status_path = data_dir / "cloud_releases" / "status.json"
+        status = {}
+        if status_path.is_file():
+            try:
+                status = json.loads(status_path.read_text(encoding="utf-8"))
+            except Exception:
+                status = {}
+        status[game] = meta
+        status_path.write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
+        return {"ok": True, "deployed": True, **meta}
+
+
+def reapply_live(target_dir: Path, data_dir: Path) -> dict:
+    cur_sha = git_head_short(target_dir)
+    applied = []
+    retired = []
+    for game in ("survivor", "chibi-dungeon"):
+        live_dir = data_dir / "cloud_releases" / "live" / game
+        meta_path = live_dir / "meta.json"
+        zip_path = live_dir / "latest.zip"
+        if not meta_path.is_file() or not zip_path.is_file():
+            continue
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if meta.get("base_sha") and cur_sha and meta["base_sha"] != cur_sha:
+            # Git main has advanced past this overlay; retire it automatically
+            retired.append({"game": game, "old_base": meta["base_sha"], "new_head": cur_sha})
+            continue
+        files = safe_extract(zip_path, target_dir, game)
+        applied.append({"game": game, "filename": meta.get("filename"), "files": len(files)})
+    return {"ok": True, "head": cur_sha, "applied": applied, "retired": retired}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--game", choices=["survivor", "chibi-dungeon"])
+    ap.add_argument("--zip")
+    ap.add_argument("--site-dir", default="/srv/taskshop/_sites/www/overload")
+    ap.add_argument("--staging-dir", default="/srv/taskshop/_sites/www/overload-staging")
+    ap.add_argument("--data-dir", default="/var/lib/overload-data")
+    ap.add_argument("--reapply-live", default=None)
+    args = ap.parse_args()
+
+    try:
+        if args.reapply_live:
+            res = reapply_live(Path(args.reapply_live), Path(args.data_dir))
+        else:
+            if not args.game or not args.zip:
+                raise RuntimeError("--game and --zip are required")
+            res = deploy_zip(
+                args.game,
+                Path(args.zip),
+                Path(args.site_dir),
+                Path(args.staging_dir) if args.staging_dir else None,
+                Path(args.data_dir),
+            )
+        print(json.dumps(res, ensure_ascii=False))
+        return 0
+    except Exception as exc:
+        print(json.dumps({"ok": False, "deployed": False, "error": str(exc)}, ensure_ascii=False))
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
