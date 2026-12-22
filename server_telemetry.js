@@ -1162,12 +1162,17 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'GET' && pathname === '/overload/api/release-status') {
     let status = {};
+    let pullState = null;
     try {
       const sp = path.join(DATA_DIR, 'cloud_releases', 'status.json');
       if (fs.existsSync(sp)) status = JSON.parse(fs.readFileSync(sp, 'utf8')) || {};
     } catch {}
+    try {
+      const pp = path.join(DATA_DIR, 'cloud_releases', 'pull_state.json');
+      if (fs.existsSync(pp)) pullState = JSON.parse(fs.readFileSync(pp, 'utf8')) || null;
+    } catch {}
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-    res.end(JSON.stringify({ ok: true, releases: status }));
+    res.end(JSON.stringify({ ok: true, mode: 'pull', releases: status, pull: pullState }));
     return;
   }
 

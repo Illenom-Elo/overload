@@ -1,12 +1,85 @@
 {
-  "schema_version": 4,
+  "schema_version": 4.4,
   "game": "chibi-dungeon",
+  "scoring_mode": "weighted_11d_d0_d10",
   "baseline_commit": "eb29f94",
-  "updated_at": "2026-12-22T20:25:00+08:00",
+  "updated_at": "2026-12-22T23:50:00+08:00",
   "external_score": 79.42,
   "target_score": 88.0,
   "verdict": "REJECT",
-  "anti_ai_slop_policy": "v4.1_enforced",
+  "anti_ai_slop_policy": "v4.4_enforced",
+  "scoring_rubric": {
+    "p0_veto": true,
+    "p0_veto_rule": "open_p0 > 0 blocks PASS (max CONDITIONAL or REJECT)",
+    "dimensions": [
+      {
+        "id": "D0_player_perspective",
+        "name": "D0 玩家视角（P0否决权）",
+        "weight": 0.20,
+        "baseline": 74.0
+      },
+      {
+        "id": "D1_combat_strategy",
+        "name": "D1 战斗/策略",
+        "weight": 0.10,
+        "baseline": 83.0
+      },
+      {
+        "id": "D2_visual_firstscreen",
+        "name": "D2 视觉/首屏（含动作帧与去AI味）",
+        "weight": 0.08,
+        "baseline": 78.0
+      },
+      {
+        "id": "D3_economy_longrun",
+        "name": "D3 经济/长线",
+        "weight": 0.08,
+        "baseline": 74.0
+      },
+      {
+        "id": "D4_pacing_balance",
+        "name": "D4 节奏/平衡",
+        "weight": 0.08,
+        "baseline": 72.0
+      },
+      {
+        "id": "D5_copy_bilingual",
+        "name": "D5 文案/双语",
+        "weight": 0.08,
+        "baseline": 90.0
+      },
+      {
+        "id": "D6_mobile_pc_ux",
+        "name": "D6 移动与PC双端交互",
+        "weight": 0.08,
+        "baseline": 82.0
+      },
+      {
+        "id": "D7_perf_load",
+        "name": "D7 性能/加载",
+        "weight": 0.08,
+        "baseline": 79.0
+      },
+      {
+        "id": "D8_architecture",
+        "name": "D8 工程架构",
+        "weight": 0.08,
+        "baseline": 81.0
+      },
+      {
+        "id": "D9_info_density",
+        "name": "D9 信息密度",
+        "weight": 0.08,
+        "baseline": 82.0
+      },
+      {
+        "id": "D10_originality_dark",
+        "name": "D10 独创性/暗黑味",
+        "weight": 0.06,
+        "baseline": 88.0
+      }
+    ]
+  },
   "metrics": {
     "champion_saves_of_8": 0,
     "bankrupt_weeks_range": "36-51",

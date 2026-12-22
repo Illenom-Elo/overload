@@ -1,38 +1,67 @@
-# Chibi-Dungeon 自动化迭代工作流规范（SSOT v4.3 · 关机 24/7 云端直发上线 + 实机工单 + 去 AI 味硬棘轮版）
+# Chibi-Dungeon 自动化迭代工作流规范（SSOT v4.4 · 关机 24/7 Pull 零弹窗上线 + D0–D10 11 维加权评分制 + 去 AI 味硬棘轮版）
 
-本文件是《无限超载 · Q版暗黑地牢》（`chibi-dungeon/`）的唯一工作流真源。云端 Gemini 定时任务（`9224`）与本地自动同步器均以本文件、`BACKLOG.json`、`EVAL_SCORECARD.json` 为准，**严禁在网页端定时任务里硬编码上古 M4 队列或自说自话**。
+本文件是《无限超载 · Q版暗黑地牢》（`chibi-dungeon/`）的唯一工作流真源。云端 Gemini 定时任务（`9224`）与阿里云 Pull 发布器均以本文件、`BACKLOG.json`、`EVAL_SCORECARD.json` 为准，**严禁在网页端定时任务里硬编码上古 M4 队列或自说自话**。
 
 ---
 
 ## 一、云端总线与角色分工（2 条定时线 + 1 个人类总控窗）
 
-- **唯一云端总线**：GitHub `origin/main`（代码与 SSOT 真源）+ Google Drive 目录 `Overload_Chibi_Auto_Studio`（正式启用 Google Drive 作为跨会话云端总线，彻底解决旧会话隔离与关机断链问题；若目录不存在则自动创建）。
-- **24/7 关机自动发布出口**：封板包上传至 Google Drive `Overload_Chibi_Auto_Studio` 后，**立刻通过 `POST https://dshwake.ltd/overload/api/release-upload?game=chibi-dungeon&filename=<zip>`（带定时任务私有 `X-Release-Token`，严禁把 Token 写入仓库文件）直发至阿里云 24/7 发布器**，服务端自动二次复检门禁并秒级更新 `https://dshwake.ltd/overload/chibi-dungeon/`（可通过 `GET https://dshwake.ltd/overload/api/release-status` 核验线上最新轮次）。
+- **唯一云端总线**：GitHub `origin/main`（代码与 SSOT 真源）+ Google Drive 目录 `Overload_Chibi_Auto_Studio`（跨会话传递增量包、状态快照与盲审评分简报；若目录不存在则自动创建）。
+- **24/7 关机自动发布出口（Pull 零弹窗模式）**：
+  - 构建器只需通过原生工具将封板包 `overload_chibi_r<NNN>_<sha>.zip` 与 `state_r<NNN>_<sha>.json` 上传至 Google Drive `Overload_Chibi_Auto_Studio`。
+  - **严禁使用 `curl -X POST` 或 `--data-binary` 外发任何本地文件**（彻底消灭 Gemini 安全确认弹窗，实现真正关机无人值守）。
+  - 阿里云 24/7 `overload-drive-pull.timer` 每 5 分钟通过只读 `rclone` 自动拉取最新 `.zip` 与 `audit_r*.json`，由 `tools/cloud_release_worker.py` 复检门禁并热上线至 `https://dshwake.ltd/overload/chibi-dungeon/`（可通过 `GET https://dshwake.ltd/overload/api/release-status` 核验线上最新轮次与 11 维得分）。
 - **角色 1：深度迭代引擎（`Chibi-Dungeon 深度迭代引擎（SSOT v4）`，`:00` 门控触发）**
-  - **Step 0 实时玩家工单必查**：先调用 `GET https://dshwake.ltd/overload/api/feedback-queue?game=chibi-dungeon&status=open` 拉取玩家在游戏内提交的未闭环工单，凡有效工单自动升格为**最高优先级 P0**！
+  - **Step 0 实时玩家工单 + 最新 11 维评分必查**：先调用 `GET https://dshwake.ltd/overload/api/feedback-queue?game=chibi-dungeon&status=open` 拉取玩家工单（有效工单自动升格 P0），并读取 Drive 最新 `audit_r*.json` 的 D0–D10 11 维得分，优先攻克未清 P0/P1 及低分/高权重维度，在 `state_r*.json` 中显式记录 `target_dimensions`。
   - **频率门控**：若无未闭环玩家工单、且 Drive 最新包产出时间 `< 3 小时`、且不存在尚未消费的新 `audit_rNNN_*.json`（含未清 P0/P1），**直接 1 步静默退出（`SKIP: throttled`）**。
   - **硬门禁必跑**：每轮必须跑通 `python3 tools/chibi_cloud_node_gates.py`（已内置 `anti_slop_gate.py --game chibi` 棘轮硬检）与 `python3 tools/chibi_ci_playwright.py --strict`。
 - **角色 2：铁面玩家盲审官（`Chibi-Dungeon 铁面玩家盲审官（SSOT v4）`，`:30` 事件触发）**
   - **事件门控**：对比 Drive 中最高 `overload_chibi_rNNN_*.zip` 与最新 `audit_rMMM_*.json`。若 `NNN <= MMM`，**直接 1 步静默退出（`SKIP: no new build`）**。
-  - **只读与零偷懒**：严禁修改仓库、严禁提交 Git、严禁覆盖 ZIP/state。必须真实跑完 `tools/chibi_cloud_node_gates.py`、4 视口（`1280×610 / 1440×900 / 360×740 / 844×390`）实机 DOM/截图、`chibi_ci_playwright.py --strict`、`chibi_soak_matrix_playwright.py`、`chibi_action_visual_gate_playwright.py`（涉及数值/经济时必跑 1,440 周全长零作弊矩阵），严禁拿静态 `latest_report.json` 敷衍。
+  - **只读与零偷懒**：严禁修改仓库、严禁提交 Git、严禁覆盖 ZIP/state。必须真实跑完 `tools/chibi_cloud_node_gates.py`、4 视口（`1280×610 / 1440×900 / 360×740 / 844×390`）实机 DOM/截图、`chibi_ci_playwright.py --strict`、`chibi_soak_matrix_playwright.py`、`chibi_action_visual_gate_playwright.py`（涉及数值/经济时必跑 1,440 周全长零作弊矩阵），严格按下方 **D0–D10 11 维加权评分表**逐项实测打分，严禁拿静态 `latest_report.json` 敷衍。
 - **角色 3：人类总控沟通窗（无定时）**：`Overload Chibi-Dungeon 项目进展调查`，仅用于人工查看进度、调整优先级、临时插单。
 
 ---
 
-## 二、反内卷、防弹窗与防死锁铁律
+## 二、D0–D10 11 维加权评分制（原版沿用 · 总权重 100%）
+
+目标总分：`>= 88.0 / 100`（冻结基线 `M6_B118_R266 / eb29f94 = 79.42`）。
+
+| 编号 | 审查维度 | 权重 | 冻结基线 | 核心验收口径 |
+| --- | --- | --- | --- | --- |
+| `D0_player_perspective` | D0 玩家视角（P0 否决权） | **20%** | 74.0 | 首屏直觉、无双 Tooltip 叠死/裁切/敌方意图重叠、无压暗鬼影与灯笼遮脸、战斗零死锁 |
+| `D1_combat_strategy` | D1 战斗/策略 | **10%** | 83.0 | 105 轮浸泡矩阵 0 死锁、清零英雄站位死位与全 CD 空过、战术深度与反馈清晰 |
+| `D2_visual_firstscreen` | D2 视觉/首屏（含动作帧与去 AI 味） | **8%** | 78.0 | 清零 `dd_dd_rig_engine.js` 动作回退静态 `/4k/` 立绘、消除城镇黑洞、通过 `anti_slop_gate.py` |
+| `D3_economy_longrun` | D3 经济/长线 | **8%** | 74.0 | 1,440 周全长零作弊矩阵消除 36–51 周破产墙，平滑推进 Champion/Darkest |
+| `D4_pacing_balance` | D4 节奏/平衡 | **8%** | 72.0 | Apprentice → Veteran → Champion 难度曲线平滑，无断崖暴毙 |
+| `D5_copy_bilingual` | D5 文案/双语 | **8%** | 90.0 | 中英可读性、二阶进化技能文案长度合规、清零 `Cyber Roguelike` 缝合词 |
+| `D6_mobile_pc_ux` | D6 移动与 PC 双端交互 | **8%** | 82.0 | 4 视口（含 360×740 / 1280×610）零裁切、触控保护门禁通过、战场压力数字清晰 |
+| `D7_perf_load` | D7 性能/加载 | **8%** | 79.0 | 首屏加载、帧率与长局运行态稳定性、零内存泄漏 |
+| `D8_architecture` | D8 工程架构 | **8%** | 81.0 | 8/8 Node 审计门禁、`dd_rpg/*.js` 与 `*.bundle.js` 严格一致、`?v=` 锁步递增 |
+| `D9_info_density` | D9 信息密度 | **8%** | 82.0 | 合并重复开战 CTA、消除牛皮癣浮条与系统 Emoji 堆砌、信息主次清晰 |
+| `D10_originality_dark` | D10 独创性/暗黑味 | **6%** | 88.0 | 手绘暗黑羊皮纸/铁艺氛围、克苏鲁/深渊世界观一致性与独特玩法记忆点 |
+
+**防虚高硬规则（盲审官强制执行）**：
+1. **P0 一票否决**：只要 `open_p0` 非空，禁止判定 `PASS`（最高 `CONDITIONAL` 或 `REJECT`）。
+2. **实机证据强制**：未真实跑完 4 视口 Playwright 与浸泡/动作门禁前，严禁给出高分放行。
+3. **总分精确验算**：`weighted_score = sum(weight_i * score_i)` 必须与 D0–D10 11 项逐项算术一致，并如实记录 `previous_score` 与 `score_delta`。
+
+---
+
+## 三、反内卷、防弹窗与防死锁铁律
 
 1. **硬配额（禁止删空 CSS 凑轮次）**：
    - 每轮有效改动中 **`gameplay / balance / ux / visual / perf` 玩家体感项必须 ≥ 70%**；
    - `debt`（CSS `!important` / 空规则 / keyframe 裁剪 / 零碎翻译）**≤ 30% 且严禁单独成轮**；
-   - 任何 P0 未清零前，严禁做纯 CSS 清理轮次。
+   - 任何 P0 未清零前，禁止做纯 CSS 清理轮次。
 2. **Delta Gate（净值增益门控）**：
-   - 严禁“永久禁停、每小时必发包”。若本轮未能关闭至少 1 项 P0/P1 或无法用实测数据证明核心玩家指标净提升，**禁止打包上传新 ZIP**。
+   - 严禁“永久禁停、每小时必发包”。若本轮未能关闭至少 1 项 P0/P1 或无法用实测数据证明核心维度/玩家指标净提升，**禁止打包上传新 ZIP**。
 3. **云端安全卫生（彻底消灭 `Allow` 弹窗）**：
+   - **严禁使用 `curl -X POST` / `--data-binary` 外发本地文件**；只允许只读 `GET` 查询工单/发布状态。
    - **严禁使用内联 heredoc（`python3 - << 'EOF'` 或 `bash` 多行复合脚本）**；统一调用独立脚本 `python3 tools/chibi_cloud_node_gates.py` 跑全量 8 项 Node 门禁 + 31/31 平衡审计。
    - **严禁 `git reset --hard`、`rm -rf /`**；拉取最新主干使用独立目录 `git clone --depth 1 https://github.com/Illenom-Elo/overload.git`。
 4. **优雅分级验真（彻底打破 `POLICY_DECISION_DENY` 死锁，绝不造假）**：
    - 优先在云端直跑 `python3 tools/chibi_ci_playwright.py --strict`；
-   - 若云端容器策略偶发拒绝启动 Chromium（`POLICY_DECISION_DENY`），**禁止空转死锁，也禁止伪造 L4 通过**：在 `python3 tools/chibi_cloud_node_gates.py`（8/8 Node + 31/31 平衡）与全量修改 JS `node --check` 全部通过的前提下，如实标记 `verified_tier: "L2_pending_local_L4"` 上传增量包至 Drive，交由本地开机自动同步器 `overload_autopilot.py` 用真实 Edge 补跑完整 L4 Playwright 后晋升合入部署。
+   - 若云端容器策略偶发拒绝启动 Chromium（`POLICY_DECISION_DENY`），**禁止空转死锁，也禁止伪造 L4 通过**：在 `python3 tools/chibi_cloud_node_gates.py`（8/8 Node + 31/31 平衡）与全量独立 JS `node --check` 全部通过的前提下，如实标记 `verified_tier: "L2_pending_local_L4"` 上传增量包至 Drive。
 5. **隔离红线**：
    - 仅允许修改 `chibi-dungeon/**`、`assets/dd_heroes/rig_parts/**`、`tools/chibi_*.py`、`tools/audit_*.js`。
    - 严禁触碰 `survivor/`、`assets/survivor_vfx/`、`4k/`、`README.md`、`games.json`、`server_telemetry.js`、`tools/survivor_*`。
@@ -40,48 +69,64 @@
 
 ---
 
-## 三、去 AI 味与精品独立游戏 6 条铁律（Anti-AI-Slop Gate · 盲审一票否决）
+## 四、去 AI 味与精品独立游戏 6 条铁律（Anti-AI-Slop Gate · 盲审一票否决）
 
-最终目标是打磨出**能直接上 Steam / TapTap / itch.io 的精品 Q 版暗黑地牢独立游戏**，绝不做“AI 糊出来的网页模板”。以下 6 条为开发与盲审的最高质量红线：
+最终目标是打磨出**能直接上 Steam / TapTap / itch.io 的精品 Q 版暗黑地牢独立游戏**，绝不做“AI 糊出来的网页模板”。以下 6 条直接计入 `D0/D2/D9` 扣分与盲审红线：
 
-1. **严禁系统 Emoji 当 UI 图标**：禁止在游戏主界面、按钮、卡片、状态栏新增任何系统 Emoji（🛡️🔥⚡💣💬🆕 等）；既有 39 处系统 Emoji 必须分批替换为统一暗黑地牢风格的矢量 SVG / 图集图标或纯排版徽章。
-2. **拒绝“后台监控大屏 / 牛皮癣浮条”**：同一界面主 CTA 唯一（合并 PC 城镇 3 个重复开战按钮）；禁止每轮新增常驻浮条或营销式徽章；低频信息按需渐进披露。
-3. **清除 LLM 模板文案与内部黑话**：按钮 ≤4 字、技能短述人话精炼有暗黑地牢世界观性格；清零 `Cyber Roguelike` 缝合词、机翻腔与参数说明书式超长描述。
-4. **视觉质感与构图呼吸感**：按商业独立游戏商店页截图标准审片——消除 PC 城镇 50% 黑洞、廉价网页表单/发光框套框、选目标压暗鬼影与灯笼遮脸，统一手绘暗黑羊皮纸/铁艺精品质感。
-5. **真实动效与打击韵律（拒绝静态贴纸平移）**：优先清零 `dd_dd_rig_engine.js` 35 处动作回退静态 `/4k/` 立绘的问题，让走路/受击/蓄力/施法全部走真实独立动作帧与打击顿帧。
-6. **盲审官「第一眼 AI 味」一票否决**：盲审官审查 4 视口真机截图时必须逐图判定“发到独立游戏商店页，玩家第一眼会不会觉得是 AI 糊出来的半成品？”，并在 `audit_rNNN_*.json` 中必填 `"ai_slop_flags"` 与 `"boutique_craft_score"`（0–100）；凡存在明显 AI 味（Emoji 堆砌、重复按钮、50% 黑洞、静态贴纸感、机翻腔）直接判 P0/P1 阻断高分放行。
+1. **严禁系统 Emoji 当 UI 图标**：禁止在游戏主界面、按钮、卡片、状态栏新增任何系统 Emoji；既有 Emoji 必须替换为统一暗黑地牢风格的矢量 SVG / 图集图标或纯排版徽章。
+2. **拒绝“后台监控大屏 / 牛皮癣浮条”**：同一界面主 CTA 唯一；禁止每轮新增常驻浮条或营销式徽章；低频信息按需渐进披露。
+3. **清除 LLM 模板文案与内部黑话**：按钮 ≤4 字、技能短述人话精炼有暗黑地牢世界观性格；清零 `Cyber Roguelike` 缝合词与机翻腔。
+4. **视觉质感与构图呼吸感**：消除 PC 城镇 50% 黑洞、廉价网页表单/发光框套框、选目标压暗鬼影与灯笼遮脸，统一手绘暗黑羊皮纸/铁艺精品质感。
+5. **真实动效与打击韵律（拒绝静态贴纸平移）**：清零 `dd_dd_rig_engine.js` 动作回退静态 `/4k/` 立绘的问题，让走路/受击/蓄力/施法走真实独立动作帧与打击顿帧。
+6. **盲审官「第一眼 AI 味」一票否决**：盲审官审查 4 视口真机截图时必须在 `audit_rNNN_*.json` 中必填 `"ai_slop_flags"` 与 `"boutique_craft_score"`（0–100）；存在明显 AI 味直接判 P0/P1 阻断高分放行。
 
 ---
 
-## 四、Google Drive 产物命名与 JSON 契约
+## 五、Google Drive 产物命名与 JSON 契约
 
 - 增量包：`overload_chibi_r<NNN>_<base_sha7>.zip`（严格白名单字节 diff，含 `testzip` 与 SHA256 校验）
 - 状态快照：`state_r<NNN>_<base_sha7>.json`
   ```json
   {
-    "round": 431,
-    "base_sha": "eb29f94",
+    "round": 433,
+    "base_sha": "d03a19b",
     "created_at": "2026-12-23T00:00:00Z",
     "verified_tier": "L4_full | L2_pending_local_L4",
+    "target_dimensions": ["D0_player_perspective", "D3_economy_longrun", "D4_pacing_balance"],
     "closed_backlog_ids": ["DD-P0-01", "DD-P0-02"],
     "delta_summary": "修复 PC 双 Tooltip 叠死与 4 视口敌方意图胶囊重叠",
     "node_gates_8_of_8": true,
     "balance_31_of_31": true,
     "playwright_strict_21_of_21": true,
-    "zip_name": "overload_chibi_r431_eb29f94.zip",
+    "zip_name": "overload_chibi_r433_d03a19b.zip",
     "zip_sha256": "..."
   }
   ```
 - 盲审简报：`audit_r<NNN>_<YYYYMMDD_HHMM>.json`
   ```json
   {
-    "for_round": 431,
-    "base_sha": "eb29f94",
+    "for_round": 433,
+    "base_sha": "d03a19b",
     "audited_at": "2026-12-23T00:35:00Z",
     "weighted_score": 83.5,
+    "previous_score": 79.42,
+    "score_delta": 4.08,
     "boutique_craft_score": 78.0,
     "ai_slop_flags": [],
     "verdict": "PASS | CONDITIONAL | REJECT",
+    "dimensions": {
+      "D0_player_perspective": 82.0,
+      "D1_combat_strategy": 86.0,
+      "D2_visual_firstscreen": 84.0,
+      "D3_economy_longrun": 80.0,
+      "D4_pacing_balance": 79.0,
+      "D5_copy_bilingual": 90.0,
+      "D6_mobile_pc_ux": 84.0,
+      "D7_perf_load": 81.0,
+      "D8_architecture": 84.0,
+      "D9_info_density": 85.0,
+      "D10_originality_dark": 88.0
+    },
     "metrics": {
       "intent_overlaps_360x740": 0,
       "combat_deadlocks": 0,

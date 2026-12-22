@@ -1,12 +1,94 @@
 {
-  "schema_version": 4,
+  "schema_version": 4.4,
   "game": "survivor",
+  "scoring_mode": "weighted_11d_v3.4",
   "baseline_commit": "eb29f94",
-  "updated_at": "2026-12-22T20:25:00+08:00",
+  "updated_at": "2026-12-22T23:50:00+08:00",
   "external_score": 83.8,
   "target_score": 90.0,
   "verdict": "CONDITIONAL",
-  "anti_ai_slop_policy": "v4.1_enforced",
+  "anti_ai_slop_policy": "v4.4_enforced",
+  "scoring_rubric": {
+    "p0_veto": true,
+    "p0_veto_rule": "open_p0 > 0 blocks PASS (max CONDITIONAL or REJECT)",
+    "dual_caps_without_30run_js_matrix": {
+      "qa_score_max": 85.0,
+      "player_feel_score_max": 82.0
+    },
+    "dimensions": [
+      {
+        "id": "D1_player_perspective",
+        "name": "玩家视角三人群像（P0否决权）",
+        "weight": 0.30,
+        "baseline": 82.2,
+        "sub_weights": {
+          "newbie_3m": 0.12,
+          "mid_roguelite_3_20m": 0.10,
+          "idle_endless_20m": 0.08
+        }
+      },
+      {
+        "id": "D2_combat_feel_pacing",
+        "name": "战斗手感与节奏",
+        "weight": 0.10,
+        "baseline": 85.5
+      },
+      {
+        "id": "D3_ui_visual_craft",
+        "name": "UI视觉聚焦与Q版美术/去AI味",
+        "weight": 0.10,
+        "baseline": 84.0
+      },
+      {
+        "id": "D4_mobile_touch_perf",
+        "name": "移动端真机触控与性能",
+        "weight": 0.10,
+        "baseline": 86.0
+      },
+      {
+        "id": "D5_antifake_stability",
+        "name": "防假绿与主循环稳定性",
+        "weight": 0.08,
+        "baseline": 79.0
+      },
+      {
+        "id": "D6_boss_balance",
+        "name": "Boss博弈与数值平衡",
+        "weight": 0.08,
+        "baseline": 83.5
+      },
+      {
+        "id": "D7_build_depth",
+        "name": "构筑深度与养成闭环",
+        "weight": 0.06,
+        "baseline": 86.5
+      },
+      {
+        "id": "D8_audio_climax",
+        "name": "音频与高潮仪式感",
+        "weight": 0.06,
+        "baseline": 85.0
+      },
+      {
+        "id": "D9_bilingual_hygiene",
+        "name": "中英双语卫生",
+        "weight": 0.04,
+        "baseline": 85.5
+      },
+      {
+        "id": "D10_code_health",
+        "name": "反灌水与代码健康度",
+        "weight": 0.04,
+        "baseline": 84.0
+      },
+      {
+        "id": "D11_retention_loop",
+        "name": "长线可玩与留存闭环",
+        "weight": 0.04,
+        "baseline": 84.0
+      }
+    ]
+  },
   "metrics": {
     "s1_market_core_btns": 14,
     "fusion_runs_240s": 0,
