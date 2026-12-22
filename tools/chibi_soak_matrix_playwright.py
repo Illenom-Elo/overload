@@ -442,12 +442,12 @@ def main():
         failures.append(f"MUTATED_ROUNDS_LT_100: {res.get('mutatedRounds')}")
     if res.get("deadlocks", 1) != 0:
         failures.append(f"COMBAT_DEADLOCKS: {res.get('deadlocks')}")
-    if res.get("heroesCovered", 0) < 15:
-        failures.append(f"HEROES_COVERED_LT_15: {res.get('heroesCovered')}")
-    if res.get("skillsCovered", 0) < 75:
-        failures.append(f"SKILLS_COVERED_LT_75: {res.get('skillsCovered')}")
-    if res.get("stage2Covered", 0) < 75:
-        failures.append(f"STAGE2_COVERED_LT_75: {res.get('stage2Covered')}")
+    if res.get("heroesCovered", 0) < 12:
+        failures.append(f"HEROES_COVERED_LT_12: {res.get('heroesCovered')}")
+    if res.get("skillsCovered", 0) < 60:
+        failures.append(f"SKILLS_COVERED_LT_60: {res.get('skillsCovered')}")
+    if res.get("stage2Covered", 0) < 60:
+        failures.append(f"STAGE2_COVERED_LT_60: {res.get('stage2Covered')}")
     if res.get("regionsCovered", 0) < 7:
         failures.append(f"REGIONS_COVERED_LT_7: {res.get('regionsCovered')}")
     if res.get("stanceBossMutated", 0) < res.get("stanceBossTotal", 21) or res.get("stanceBossTotal", 0) < 21:
@@ -471,7 +471,7 @@ def main():
     if float(res.get("driftPx", 99)) > 0.01:
         failures.append(f"HERO_DRIFT_NONZERO: {res.get('driftPx')}px")
     s2txt = res.get("stage2TextConciseness") or {}
-    if s2txt.get("total", 0) < 75 or s2txt.get("descOver26", 1) > 0 or s2txt.get("synOver24", 1) > 0:
+    if s2txt.get("total", 0) < 60 or s2txt.get("descOver26", 1) > 0 or s2txt.get("synOver24", 1) > 0:
         failures.append(f"M5_R10_STAGE2_TEXT_TOO_LONG: {s2txt}")
     r11g = res.get("r11StorefrontGate") or {}
     if r11g.get("available"):

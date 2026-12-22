@@ -1,0 +1,94 @@
+{
+  "schema_version": 4,
+  "game": "survivor",
+  "base_sha": "eb29f94",
+  "quota_policy": {
+    "player_impact_min_pct": 70,
+    "tech_debt_max_pct": 30,
+    "ban_standalone_css_shaving": true
+  },
+  "items": [
+    {
+      "id": "SV-P0-01",
+      "priority": "P0",
+      "category": "ux",
+      "status": "open",
+      "title": "重构首关黑市 S1 精简视图并焊死 1<=visibleCoreBtns<=8 双向门禁",
+      "problem": "R520 360x800 与 1280x800 真机实测首关黑市仍露出 14 个核心按钮及顶部三层重复状态栏，且残留 S26+ 内部黑话；tools/survivor_ci_playwright.py r478 门禁曾因未等布局同步读到 0 按钮放行假绿。",
+      "acceptance_criteria": [
+        "合并 #marketOverlay 顶部三层重复状态栏为单行（¥余额 | 神装保护 | 下一关 ->）",
+        "第 1-2 关默认隐藏强化洗练/插件移植/暗金盲盒页签与次级消耗品，仅保留 3 张简略卡 + 1 键智能补给 + 刷新",
+        "剔除 S26+ 等内部术语",
+        "tools/survivor_ci_playwright.py r478 门禁收紧为 1 <= visibleCoreBtns <= 8 并经 360x800/1280x800 实拍复核"
+      ],
+      "repro_cmd": "python3 tools/survivor_ci_playwright.py --l3"
+    },
+    {
+      "id": "SV-P0-02",
+      "priority": "P0",
+      "category": "gameplay",
+      "status": "open",
+      "title": "打破 240s 零融合节奏与 6.3s 纸糊 Boss TTK",
+      "problem": "30 局真实循环矩阵实测 240 秒自然游玩 fusion_runs = 0，玩家前 4 分钟无法体验核心神器融合质变；同时首关/二关 Boss 平均 TTK 仅 6.30s，50% 转阶段机制来不及展开。",
+      "acceptance_criteria": [
+        "在不作弊、不改弱测试的前提下，30 局真实循环矩阵 240s 内融合触发局数明显大于 0（目标 >=30% 中核局在 150-210s 内触发首次融合）",
+        "首关/二关 Boss 实测平均 TTK 校准到 10-18s 区间，50% 血量转阶段与破盾反打窗口清晰展开",
+        "全 24 武器 DPS 极差保持 <= 4.0x 且 survivor_gate.py 9/9 全绿"
+      ],
+      "repro_cmd": "python3 tools/survivor_gate.py"
+    },
+    {
+      "id": "SV-P1-01",
+      "priority": "P1",
+      "category": "ux",
+      "status": "open",
+      "title": "修复 360x800 首关诅咒弹窗底部 CTA 裁切与默认预选诅咒",
+      "problem": "#curseOverlay 在 360x800 竖屏下底部确认 CTA 被容器截断，且 3 张卡片重复打印强度系数与高风险红条，且 S1->S2 默认替新手勾选 1 项诅咒。",
+      "acceptance_criteria": [
+        "强度系数移至弹窗顶部仅显示 1 次，移除卡片内重复高风险整行红条",
+        "360x800 竖屏下底部双 CTA（稳健出发 & 确认进入）100% 完整露出无裁切",
+        "第 1->2 关默认勾选 0 项诅咒"
+      ],
+      "repro_cmd": "python3 tools/survivor_ci_playwright.py --l3"
+    },
+    {
+      "id": "SV-P1-02",
+      "priority": "P1",
+      "category": "ux",
+      "status": "open",
+      "title": "收敛首局裸手战斗教程大浮窗遮挡",
+      "problem": "开局前 30 秒教程 1/5、2/5 大浮窗占据上半核心战场并与顶栏下方精英 x3 提示重叠截断。",
+      "acceptance_criteria": [
+        "首局新手引导改为不遮挡上半战场的边缘轻提示胶囊或按节点轻触发",
+        "与顶栏及精英提示 0px 重叠，360x800 裸帧审片视野干净"
+      ],
+      "repro_cmd": "python3 tools/survivor_ci_playwright.py --l3"
+    },
+    {
+      "id": "SV-P1-03",
+      "priority": "P1",
+      "category": "ux",
+      "status": "open",
+      "title": "修复 360px 竖屏 Boss 血条右侧机制标签截断",
+      "problem": "360px 竖屏 Boss 血条右侧显示 [重甲堡垒] · 阶段 I · 免控 ... 被硬截断且未给新手大白话弱点。",
+      "acceptance_criteria": [
+        "右侧标签精简为双词直觉弱点（如 重甲 · 弱穿甲/雷），360px 宽度下零省略号截断"
+      ],
+      "repro_cmd": "python3 tools/survivor_ci_playwright.py --l3"
+    },
+    {
+      "id": "SV-P2-01",
+      "priority": "P2",
+      "category": "visual",
+      "status": "open",
+      "title": "升级卡圆点对齐 Lv.8、移动端左侧按钮降噪与排查 m536m540Ready",
+      "problem": "升级卡进度点仍为 6 颗与 Lv.8 融合门槛不一致且重复显示星号；左中构筑/弹幕清晰按钮抢眼；移动端 CI 日志 m536m540Ready=false。",
+      "acceptance_criteria": [
+        "升级卡圆点与 Lv.8 融合门槛一致并去重标题星号",
+        "移动端左中常驻按钮收敛降噪",
+        "查明并修复 levelUpMobileCheck 中 m536m540Ready: false 真因"
+      ],
+      "repro_cmd": "python3 tools/survivor_ci_playwright.py --l3"
+    }
+  ]
+}

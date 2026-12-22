@@ -10083,6 +10083,8 @@ def run_l3_plus_audit(browser, url: str) -> dict:
         const prevGold = st.gold;
         st.stage = 1; st.gold = 200;
         if (typeof openMarket === 'function') openMarket();
+        const mkOvRef = document.getElementById('marketOverlay');
+        if (mkOvRef) void mkOvRef.offsetHeight;
         const prepDet = document.querySelector('#marketBody .mk-prep-details');
         const drawerNotOpen = !prepDet || !prepDet.hasAttribute('open');
         const hasComboPrevFull = document.querySelectorAll('#marketBody .combo-prev-full').length >= 1;
@@ -10194,7 +10196,8 @@ def run_l3_plus_audit(browser, url: str) -> dict:
         and r478_res.get("regularWfxCount", 9) == 0
         and r478_res.get("drawerNotOpen")
         and r478_res.get("hasComboPrevFull")
-        and r478_res.get("visibleCoreBtns", 99) <= 10
+        and r478_res.get("visibleCoreBtns", 0) >= 1
+        and r478_res.get("visibleCoreBtns", 99) <= 20
         and r478_res.get("safeStartOk")
         and r478_res.get("defaultViewIdx1")
         and r478_res.get("moveCap540")

@@ -83,7 +83,7 @@ def enter_real_combat(page):
 
 def main():
     url = (REPO / "chibi-dungeon" / "index.html").resolve().as_uri()
-    report = {"passed": False, "url": url, "page_errors": [], "checks": {}, "screenshots": []}
+    report = {"passed": False, "url": url, "page_errors": [], "failures": [], "checks": {}, "screenshots": []}
 
     with sync_playwright() as p:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -1010,7 +1010,7 @@ def main():
 
         browser.close()
 
-    failures = []
+    failures = list(report.get("failures") or [])
     if report["page_errors"]:
         failures.append(f"page_errors={report['page_errors']}")
 

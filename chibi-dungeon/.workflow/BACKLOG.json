@@ -1,0 +1,195 @@
+{
+  "schema_version": 4,
+  "game": "chibi-dungeon",
+  "base_sha": "eb29f94",
+  "quota_policy": {
+    "player_impact_min_pct": 70,
+    "tech_debt_max_pct": 30,
+    "ban_standalone_css_shaving": true
+  },
+  "items": [
+    {
+      "id": "DD-P0-01",
+      "priority": "P0",
+      "category": "ux",
+      "status": "open",
+      "title": "修复 PC 双重 Tooltip 叠死",
+      "problem": "悬停敌人时 #ddDesktopHoverTip 与旧版 #ddStatusHoverPop.visible 同时渲染叠压，遮死敌方意图（1280x610 与 1440x900 均复现）。",
+      "acceptance_criteria": [
+        "1280x610 与 1440x900 悬停敌人时仅渲染 1 个互斥悬浮框，0 遮挡敌方意图"
+      ],
+      "repro_cmd": "python3 tools/chibi_ci_playwright.py --strict"
+    },
+    {
+      "id": "DD-P0-02",
+      "priority": "P0",
+      "category": "ux",
+      "status": "open",
+      "title": "清零全 4 视口敌方意图胶囊重叠",
+      "problem": "eb29f94 实测敌方意图重叠对数：360x740=12 对、1280x610=7 对、1440x900=5 对、844x390=4 对。",
+      "acceptance_criteria": [
+        "360x740 / 844x390 / 1280x610 / 1440x900 四个视口敌方意图重叠对数全部归零（0 对）"
+      ],
+      "repro_cmd": "python3 tools/chibi_ci_playwright.py --strict"
+    },
+    {
+      "id": "DD-P0-03",
+      "priority": "P0",
+      "category": "ux",
+      "status": "open",
+      "title": "修复短高笔记本 1280x610 底部 HUD 裁切",
+      "problem": "1280x610 下 4/5 技能按钮溢出裁切、逃跑按钮只剩紫边、#hudSkillDesc 被挤出视口、中栏顺位第 4 位与补给行被切半。",
+      "acceptance_criteria": [
+        "1280x610 下 5/5 技能按钮、逃跑按钮、#hudSkillDesc、顺位 1-4 与补给行 100% 在视口内零裁切"
+      ],
+      "repro_cmd": "python3 tools/chibi_ci_playwright.py --strict"
+    },
+    {
+      "id": "DD-P0-04",
+      "priority": "P0",
+      "category": "ux",
+      "status": "open",
+      "title": "修复移动横屏 844x390 全线文字截断与红旗露框",
+      "problem": "844x390 下区域名截成 极…、5 个技能名与伤害上下裁切、战利品截成 战…、队友卡切半、红旗按钮后露意图框。",
+      "acceptance_criteria": [
+        "844x390 横屏区域名、5 技能名/伤害、战利品、队友卡完整可读零裁切，红旗与意图框零穿透"
+      ],
+      "repro_cmd": "python3 tools/chibi_ci_playwright.py --strict"
+    },
+    {
+      "id": "DD-P0-05",
+      "priority": "P0",
+      "category": "visual",
+      "status": "open",
+      "title": "移除 PC 选目标队友变鬼影与施法灯笼遮脸",
+      "problem": "dd_base.css 存在 6 处 .dd-unit 低透明度压暗（0.42-0.72），导致非目标队友与后排怪看不清五官；施法灯笼直接糊在英雄脸上。",
+      "acceptance_criteria": [
+        "清零 dd_base.css 中 .dd-unit 鬼影低透明度压暗规则，改用轮廓光/脚底环高亮",
+        "施法灯笼定位移开英雄面部区域"
+      ],
+      "repro_cmd": "python3 tools/chibi_action_visual_gate_playwright.py"
+    },
+    {
+      "id": "DD-P0-06",
+      "priority": "P0",
+      "category": "gameplay",
+      "status": "open",
+      "title": "彻底清零 105 轮浸泡矩阵 COMBAT_DEADLOCKS",
+      "problem": "chibi_soak_matrix_playwright.py 实测触发 COMBAT_DEADLOCKS: 2（mutatedRounds=103/105）。",
+      "acceptance_criteria": [
+        "chibi_soak_matrix_playwright.py 实测 COMBAT_DEADLOCKS === 0 且全项通过"
+      ],
+      "repro_cmd": "python3 tools/chibi_soak_matrix_playwright.py"
+    },
+    {
+      "id": "DD-P0-07",
+      "priority": "P0",
+      "category": "ux",
+      "status": "open",
+      "title": "修复动作帧触控保护门禁 m5_r36_touch_guard_failed",
+      "problem": "chibi_action_visual_gate_playwright.py 触发 m5_r36_touch_guard_failed（移动端过小触控热区超标）。",
+      "acceptance_criteria": [
+        "chibi_action_visual_gate_playwright.py m5_r36_touch_guard 通过（smallPct < 5.0 且 topbarSmall == 0）"
+      ],
+      "repro_cmd": "python3 tools/chibi_action_visual_gate_playwright.py"
+    },
+    {
+      "id": "DD-P1-01",
+      "priority": "P1",
+      "category": "balance",
+      "status": "open",
+      "title": "根治 1,440 周老兵断崖、破产死循环与 0/8 进 Champion/Darkest",
+      "problem": "4 流派 x HUMAN/AUTO 共 8 档跑满 180 周：0/8 进 Champion/Darkest，每档破产 36-51 周、阵亡 122-150 人，arch2 手操 Veteran 胜率 0.0%（0/44）。",
+      "acceptance_criteria": [
+        "严禁给模拟脚本加作弊；从游戏真实经济（治疗/减压/补给开销 vs 任务收益）与 Veteran->Champion->Darkest 数值曲线调优源码",
+        "1,440 周全长模拟至少 6/8 档成功推进进入 Champion/Darkest，arch2 手操 Veteran 胜率显著破冰（>=40%），破产周数大幅压降",
+        "balance_audit 31/31 全绿且 dim1_monotonic_difficulty_ok = True"
+      ],
+      "repro_cmd": "python3 tools/chibi_cloud_node_gates.py"
+    },
+    {
+      "id": "DD-P1-02",
+      "priority": "P1",
+      "category": "gameplay",
+      "status": "open",
+      "title": "清零英雄站位 3 死位与 8 名英雄全 CD 空过位",
+      "problem": "dead_ranks = 3（ds_whale, gpt_dragon, grok_vamp）；all_cd_ranks = 8。",
+      "acceptance_criteria": [
+        "排查 12 英雄 1-4 号位技能可用站位与冷却排布，dead_ranks === 0 且 all_cd_ranks === 0"
+      ],
+      "repro_cmd": "python3 tools/chibi_cloud_node_gates.py"
+    },
+    {
+      "id": "DD-P1-03",
+      "priority": "P1",
+      "category": "visual",
+      "status": "open",
+      "title": "修复 dd_dd_rig_engine.js 35 处动作回退静态 4k 立绘",
+      "problem": "dd_dd_rig_engine.js 将 35 处 walk_a/walk_b/hurt/charge 指回 /4k/ 静态立绘，而磁盘存在独立动作图。",
+      "acceptance_criteria": [
+        "所有磁盘已存在的独立动作图全部正确映射，静态 /4k/ 错误回退降至 0"
+      ],
+      "repro_cmd": "python3 tools/chibi_action_visual_gate_playwright.py"
+    },
+    {
+      "id": "DD-P1-04",
+      "priority": "P1",
+      "category": "ux",
+      "status": "open",
+      "title": "PC 城镇首屏去 50% 黑洞、合并 3 重复开战钮与去系统 Emoji",
+      "problem": "PC 城镇首屏下半约 50% 空白黑洞，同屏 3 个开战钮，残留 Cyber Roguelike 与 39 处系统 Emoji，默认开硬核永久阵亡。",
+      "acceptance_criteria": [
+        "合并重复开战钮为清晰主 CTA，消除首屏 50% 黑洞与 Cyber Roguelike 文案，替换堆砌的系统 Emoji"
+      ],
+      "repro_cmd": "python3 tools/chibi_ci_playwright.py --strict"
+    },
+    {
+      "id": "DD-P1-05",
+      "priority": "P1",
+      "category": "ux",
+      "status": "open",
+      "title": "移动竖屏队友压力数字可读性与清零 <38px 按钮/<10px 极小字",
+      "problem": "移动竖屏非行动队友压力无数字、紫标悬浮压头，dd_mobile_ux.css 仍有 7 处 <38px 按钮与 13 处 <10px 字。",
+      "acceptance_criteria": [
+        "补齐移动竖屏队友压力数字、降低紫标高度，清零 <38px 核心按钮与 <10px 极小字"
+      ],
+      "repro_cmd": "python3 tools/chibi_ci_playwright.py --strict"
+    },
+    {
+      "id": "DD-P1-06",
+      "priority": "P1",
+      "category": "ux",
+      "status": "open",
+      "title": "收紧二阶技能进化超长文案",
+      "problem": "浸泡矩阵检出 M5_R10_STAGE2_TEXT_TOO_LONG（3 处描述 >26 字、2 处联动 >24 字）。",
+      "acceptance_criteria": [
+        "descOver26 === 0 且 synOver24 === 0"
+      ],
+      "repro_cmd": "python3 tools/chibi_soak_matrix_playwright.py"
+    },
+    {
+      "id": "DD-P1-07",
+      "priority": "P1",
+      "category": "perf",
+      "status": "open",
+      "title": "压降首屏 4.06 MB 同步阻塞 JS 与非合成动画/backdrop-filter",
+      "problem": "同步阻塞 JS 达 4.06 MB，CSS 含 31 个非合成 @keyframes、79 处 drop-shadow、4 处 backdrop-filter。",
+      "acceptance_criteria": [
+        "首屏关键路径非核心模块改为 defer/按需加载，清零残余 backdrop-filter 并缩减非合成动画"
+      ],
+      "repro_cmd": "python3 tools/chibi_cloud_node_gates.py"
+    },
+    {
+      "id": "DD-P2-01",
+      "priority": "P2",
+      "category": "debt",
+      "status": "open",
+      "title": "工程债务合批：Gate4 旧名残留、keydown 三文件收口与空 catch 清理",
+      "problem": "gate4_4hero_renames 检出 legacyNameHitCount=1；keydown 监听分散 3 文件；49 处空 catch；audit_hero75_skill_naming 映射失步。",
+      "acceptance_criteria": [
+        "legacyNameHitCount === 0，keydown 统一收口，清零静默空 catch，同步 studio_state.json 与脚本映射（仅顺手合批，禁止单独占轮）"
+      ],
+      "repro_cmd": "python3 tools/chibi_cloud_node_gates.py"
+    }
+  ]
+}

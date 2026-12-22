@@ -92,6 +92,8 @@ def run(cmd, cwd=None, timeout=600, env=None):
     return subprocess.run(
         cmd, cwd=str(cwd or REPO), capture_output=True, text=True,
         timeout=timeout, env=env,
+        stdin=subprocess.DEVNULL,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
 
 

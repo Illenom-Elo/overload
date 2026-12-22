@@ -1,0 +1,31 @@
+{
+  "schema_version": 4,
+  "game": "chibi-dungeon",
+  "baseline_commit": "eb29f94",
+  "updated_at": "2026-12-22T20:25:00+08:00",
+  "external_score": 79.42,
+  "target_score": 88.0,
+  "verdict": "REJECT",
+  "metrics": {
+    "champion_saves_of_8": 0,
+    "bankrupt_weeks_range": "36-51",
+    "combat_deadlocks": 2,
+    "intent_overlaps_360x740": 12,
+    "intent_overlaps_1280x610": 7,
+    "rig_static_fallbacks": 35,
+    "dead_ranks": 3,
+    "all_cd_ranks": 8,
+    "open_p0": 7,
+    "open_p1": 7,
+    "open_p2": 1
+  },
+  "history": [
+    {
+      "commit": "eb29f94",
+      "round": "M6_B118_R266",
+      "score": 79.42,
+      "source": "full_zero_laziness_audit_17steps",
+      "notes": "Exposed 7 P0 UI/deadlock/touch bugs and 0/8 Champion progression in 1,440-week zero-cheat campaign sim."
+    }
+  ]
+}

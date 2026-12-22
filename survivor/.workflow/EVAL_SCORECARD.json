@@ -1,0 +1,28 @@
+{
+  "schema_version": 4,
+  "game": "survivor",
+  "baseline_commit": "eb29f94",
+  "updated_at": "2026-12-22T20:25:00+08:00",
+  "external_score": 83.8,
+  "target_score": 90.0,
+  "verdict": "CONDITIONAL",
+  "metrics": {
+    "s1_market_core_btns": 14,
+    "fusion_runs_240s": 0,
+    "avg_boss_ttk_s": 6.3,
+    "weapon_dps_spread_ratio": 3.72,
+    "overexposed_pct": 0.12,
+    "open_p0": 2,
+    "open_p1": 3,
+    "open_p2": 1
+  },
+  "history": [
+    {
+      "commit": "eb29f94",
+      "round": "r520",
+      "score": 83.8,
+      "source": "independent_external_audit_v3.4",
+      "notes": "Up +3.1 vs R428 (80.7), held back by S1 market overload P0 and r478 visibleCoreBtns=0 false green."
+    }
+  ]
+}
