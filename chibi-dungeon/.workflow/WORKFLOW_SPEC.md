@@ -10,11 +10,11 @@
 - **24/7 关机自动发布出口（Pull 零弹窗模式）**：
   - 构建器只需通过原生工具将封板包 `overload_chibi_r<NNN>_<sha>.zip` 与 `state_r<NNN>_<sha>.json` 上传至 Google Drive `Overload_Chibi_Auto_Studio`。
   - **严禁使用 `curl -X POST` 或 `--data-binary` 外发任何本地文件**（彻底消灭 Gemini 安全确认弹窗，实现真正关机无人值守）。
-  - 阿里云 24/7 `overload-drive-pull.timer` 每 5 分钟通过只读 `rclone` 自动拉取最新 `.zip` 与 `audit_r*.json`，由 `tools/cloud_release_worker.py` 复检门禁并热上线至 `https://dshwake.ltd/overload/chibi-dungeon/`（可通过 `GET https://dshwake.ltd/overload/api/release-status` 核验线上最新轮次与 11 维得分）。
+  - 阿里云 24/7 `overload-drive-pull.timer` 每 12 分钟通过只读 `rclone` 自动拉取最新 `.zip` 与 `audit_r*.json`，由 `tools/cloud_release_worker.py` 复检门禁并热上线至 `https://dshwake.ltd/overload/chibi-dungeon/`（可通过 `GET https://dshwake.ltd/overload/api/release-status` 核验线上最新轮次与 11 维得分）。
 - **角色 1：深度迭代引擎（`Chibi-Dungeon 深度迭代引擎（SSOT v4）`，`:00` 门控触发）**
   - **Step 0 实时玩家工单 + 最新 11 维评分必查**：先调用 `GET https://dshwake.ltd/overload/api/feedback-queue?game=chibi-dungeon&status=open` 拉取玩家工单（有效工单自动升格 P0），并读取 Drive 最新 `audit_r*.json` 的 D0–D10 11 维得分，优先攻克未清 P0/P1 及低分/高权重维度，在 `state_r*.json` 中显式记录 `target_dimensions`。
-  - **频率门控**：若无未闭环玩家工单、且 Drive 最新包产出时间 `< 3 小时`、且不存在尚未消费的新 `audit_rNNN_*.json`（含未清 P0/P1），**直接 1 步静默退出（`SKIP: throttled`）**。
-  - **硬门禁必跑**：每轮必须跑通 `python3 tools/chibi_cloud_node_gates.py`（已内置 `anti_slop_gate.py --game chibi` 棘轮硬检）与 `python3 tools/chibi_ci_playwright.py --strict`。
+  - **连续迭代与防撞车门控（严禁 3 小时冷却空转）**：仅在 Drive 最新包产出 `< 15 分钟`（防并发撞车，输出 `SKIP: in_flight_guard`），或同时满足「开放玩家工单 `open=0`、`open_p0=[]`、`open_p1=[]`、`weighted_score >= 88.0`、`boutique_craft_score >= 88.0`、`anti_slop` 棘轮达标、`BACKLOG.json` 无未闭环 P0/P1」时才允许 `SKIP: target_achieved`；其余任何情况严禁 `SKIP: throttled`！若最新包 `rNNN` 尚未出新盲审单，或上轮盲审 `PASS` 但仍未达标/仍有 `open_p1` 或 `BACKLOG.json` 积压，立即顺延推进 `r(NNN+1)`（优先级：实时玩家工单 > 最新审计 `open_p0/open_p1/ai_slop_flags` > 上轮剩余 P0/P1 与 `BACKLOG.json` 最低分/高权重维度）。
+  - **硬门禁与元数据同步必跑**：每轮必须跑通 `python3 tools/chibi_cloud_node_gates.py`（已内置 `anti_slop_gate.py --game chibi` 棘轮硬检）与 `python3 tools/chibi_ci_playwright.py --strict`；打包 ZIP 前必须同步更新 `chibi-dungeon/qa_baseline/studio_state.json` 的 `last_round`、`latest_zip`、`base_commit`，确保 `m8_studio_state_metadata_audit` 21/21 全绿。
 - **角色 2：铁面玩家盲审官（`Chibi-Dungeon 铁面玩家盲审官（SSOT v4）`，`:30` 事件触发）**
   - **事件门控**：对比 Drive 中最高 `overload_chibi_rNNN_*.zip` 与最新 `audit_rMMM_*.json`。若 `NNN <= MMM`，**直接 1 步静默退出（`SKIP: no new build`）**。
   - **只读与零偷懒**：严禁修改仓库、严禁提交 Git、严禁覆盖 ZIP/state。必须真实跑完 `tools/chibi_cloud_node_gates.py`、4 视口（`1280×610 / 1440×900 / 360×740 / 844×390`）实机 DOM/截图、`chibi_ci_playwright.py --strict`、`chibi_soak_matrix_playwright.py`、`chibi_action_visual_gate_playwright.py`（涉及数值/经济时必跑 1,440 周全长零作弊矩阵），严格按下方 **D0–D10 11 维加权评分表**逐项实测打分，严禁拿静态 `latest_report.json` 敷衍。

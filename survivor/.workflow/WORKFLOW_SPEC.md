@@ -10,10 +10,10 @@
 - **24/7 关机自动发布出口（Pull 零弹窗模式）**：
   - 构建器只需通过原生工具将封板包 `cumul_r<NNN>_<sha>.zip` 与 `state_r<NNN>_<sha>.json` 上传至 Google Drive `Overload_Survivor_Auto_Studio`。
   - **严禁使用 `curl -X POST` 或 `--data-binary` 外发任何本地文件**（彻底消灭 Gemini 安全确认弹窗，实现真正关机无人值守）。
-  - 阿里云 24/7 `overload-drive-pull.timer` 每 5 分钟通过只读 `rclone` 自动拉取最新 `.zip` 与 `audit_r*.json`，由 `tools/cloud_release_worker.py` 复检门禁并热上线至 `https://dshwake.ltd/overload/survivor/`（可通过 `GET https://dshwake.ltd/overload/api/release-status` 核验线上最新轮次与 11 维得分）。
+  - 阿里云 24/7 `overload-drive-pull.timer` 每 12 分钟通过只读 `rclone` 自动拉取最新 `.zip` 与 `audit_r*.json`，由 `tools/cloud_release_worker.py` 复检门禁并热上线至 `https://dshwake.ltd/overload/survivor/`（可通过 `GET https://dshwake.ltd/overload/api/release-status` 核验线上最新轮次与 11 维得分）。
 - **角色 1：深度迭代引擎（`Survivor 深度迭代引擎（SSOT v4）`，`:00` 门控触发）**
   - **Step 0 实时玩家工单 + 最新 11 维评分必查**：先调用 `GET https://dshwake.ltd/overload/api/feedback-queue?game=survivor&status=open` 拉取玩家工单（有效工单自动升格 P0），并读取 Drive 最新 `audit_r*.json` 的 11 维得分，优先攻克未清 P0/P1 及低分/高权重维度，在 `state_r*.json` 中显式记录 `target_dimensions`。
-  - **频率门控**：若无未闭环玩家工单、且 Drive 最新封板包产出时间 `< 3 小时`、且不存在尚未消费的新 `audit_rNNN_*.json`（含未清 P0/P1），**直接 1 步静默退出（`SKIP: throttled`）**。
+  - **连续迭代与防撞车门控（严禁 3 小时冷却空转）**：仅在 Drive 最新封板包产出 `< 15 分钟`（防并发撞车，输出 `SKIP: in_flight_guard`），或同时满足「开放玩家工单 `open=0`、`open_p0=[]`、`open_p1=[]`、`weighted_score >= 90.0`、`boutique_craft_score >= 88.0`、`index_html_emojis <= 30`、`BACKLOG.json` 无未闭环 P0/P1」时才允许 `SKIP: target_achieved`；其余任何情况严禁 `SKIP: throttled`！若最新包 `rNNN` 尚未出新盲审单，或上轮盲审 `PASS` 但总分 `< 90.0` / 仍有 `open_p1` / `anti_slop` 未清零 / `BACKLOG.json` 仍有未闭环 P0/P1，立即顺延推进 `r(NNN+1)`（优先级：实时玩家工单 > 最新审计 `open_p0/open_p1/ai_slop_flags` > 上轮剩余 P0/P1 与 `BACKLOG.json` 最低分/高权重维度）。
   - **硬门禁必跑**：每轮必须跑通 `python3 tools/survivor_gate.py`、`python3 tools/anti_slop_gate.py --game survivor`（去 AI 味棘轮只准降不准涨）与 `python3 tools/survivor_ci_playwright.py --l3`。
 - **角色 2：铁面玩家盲审官（`Survivor 铁面玩家盲审官（SSOT v4）`，`:30` 事件触发）**
   - **事件门控**：对比 Drive 中最高 `cumul_rNNN_*.zip` 与最新 `audit_rMMM_*.json`。若 `NNN <= MMM`，**直接 1 步静默退出（`SKIP: no new build`）**。
