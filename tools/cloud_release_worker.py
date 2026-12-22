@@ -163,7 +163,15 @@ def run_server_gates(sandbox, game, extracted):
             timeout=180,
         )
         if r1.returncode != 0:
-            raise RuntimeError("survivor_gate failed: {}".format((r1.stdout + r1.stderr)[-600:]))
+            detail = (r1.stdout + r1.stderr)[-600:]
+            try:
+                parsed = json.loads(r1.stdout or "{}")
+                bad = [g for g in parsed.get("gates", []) if not g.get("passed")]
+                if bad:
+                    detail = json.dumps(bad, ensure_ascii=False)[:600]
+            except Exception:
+                pass
+            raise RuntimeError("survivor_gate failed: {}".format(detail))
         gates["survivor_gate"] = "PASS"
 
         r2 = subprocess.run(
@@ -201,6 +209,9 @@ def deploy_zip(game, zpath, site_dir, staging_dir, data_dir):
     with tempfile.TemporaryDirectory(prefix=f"cloud_rel_{game}_") as td:
         sandbox = Path(td) / "repo"
         shutil.copytree(site_dir, sandbox, symlinks=True, ignore=shutil.ignore_patterns(".mirrored-at", "__pycache__", "*.pyc"))
+        if (sandbox / ".git").exists():
+            subprocess.run(["git", "checkout", "--", "."], cwd=str(sandbox), stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
+            subprocess.run(["git", "clean", "-fd"], cwd=str(sandbox), stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
         extracted = safe_extract(zpath, sandbox, game)
         budget_info = check_budget(sandbox, game)
         gates = run_server_gates(sandbox, game, extracted)
