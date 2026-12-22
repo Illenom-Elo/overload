@@ -238,7 +238,7 @@ def fetch_latest_from_google_drive(port: int, game: str, cfg: dict, state: dict)
     """Pull newest sealed ZIP directly from logged-in Google Drive via Edge CDP."""
     if not cfg.get("fetch_from_gemini"):
         return None
-    query = "cumul_r" if game == "survivor" else "overload_chibi_r"
+    query = "type:zip"
     fname_re = re.compile(
         r"(cumul_r(\d+)_[0-9a-f]+\.zip)" if game == "survivor" else r"(overload_chibi_r(\d+)_[0-9a-f]+\.zip)",
         re.I,
