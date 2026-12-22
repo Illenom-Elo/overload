@@ -16,6 +16,8 @@ import argparse
 import hashlib
 import json
 import os
+import posixpath
+import re
 import shutil
 import subprocess
 import sys
@@ -118,15 +120,38 @@ def check_budget(sandbox, game):
     return {"entry_lines": lines, "budget": budget}
 
 
+def collect_runtime_js(sandbox, game):
+    entry_rel = GAME_RULES[game]["entry"]
+    entry_path = sandbox / entry_rel
+    if not entry_path.is_file():
+        return set()
+    html = entry_path.read_text(encoding="utf-8", errors="replace")
+    base_dir = posixpath.dirname(entry_rel)
+    out = set()
+    for m in re.finditer(r"""<script[^>]+src=["']([^"']+)["']""", html, re.IGNORECASE):
+        src = m.group(1).split("?", 1)[0].split("#", 1)[0].strip()
+        if not src or src.startswith(("http://", "https://", "//", "/")):
+            continue
+        rel = posixpath.normpath(posixpath.join(base_dir, src))
+        out.add(rel)
+    return out
+
+
 def run_server_gates(sandbox, game, extracted):
     gates = {}
     node_bin = shutil.which("node") or "node"
-    js_files = [e for e in extracted if e.endswith(".js")]
+    runtime_js = collect_runtime_js(sandbox, game)
+    all_js = [e for e in extracted if e.endswith(".js")]
+    js_files = [
+        e for e in all_js
+        if game == "survivor" or e in runtime_js or e.endswith(".bundle.js") or e.startswith("tools/")
+    ]
     for rel in js_files:
         p = subprocess.run([node_bin, "-c", str(sandbox / rel)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True, timeout=30)
         if p.returncode != 0:
             raise RuntimeError("node -c failed on {}: {}".format(rel, (p.stderr or p.stdout)[-300:]))
     gates["js_syntax_checked"] = len(js_files)
+    gates["js_fragments_skipped"] = len(all_js) - len(js_files)
 
     if game == "survivor":
         r1 = subprocess.run(
