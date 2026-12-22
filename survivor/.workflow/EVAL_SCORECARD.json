@@ -6,13 +6,14 @@
   "external_score": 83.8,
   "target_score": 90.0,
   "verdict": "CONDITIONAL",
+  "anti_ai_slop_policy": "v4.1_enforced",
   "metrics": {
     "s1_market_core_btns": 14,
     "fusion_runs_240s": 0,
     "avg_boss_ttk_s": 6.3,
     "weapon_dps_spread_ratio": 3.72,
     "overexposed_pct": 0.12,
-    "open_p0": 2,
+    "open_p0": 3,
     "open_p1": 3,
     "open_p2": 1
   },

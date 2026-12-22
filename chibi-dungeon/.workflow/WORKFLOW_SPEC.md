@@ -1,4 +1,4 @@
-# Chibi-Dungeon 自动化迭代工作流规范（SSOT v4.0 · 云端 24/7 自治版）
+# Chibi-Dungeon 自动化迭代工作流规范（SSOT v4.1 · 云端 24/7 自治 + 去 AI 味精品版）
 
 本文件是《无限超载 · Q版暗黑地牢》（`chibi-dungeon/`）的唯一工作流真源。云端 Gemini 定时任务（`9224`）与本地自动同步器均以本文件、`BACKLOG.json`、`EVAL_SCORECARD.json` 为准，**严禁在网页端定时任务里硬编码上古 M4 队列或自说自话**。
 
@@ -38,7 +38,20 @@
 
 ---
 
-## 三、Google Drive 产物命名与 JSON 契约
+## 三、去 AI 味与精品独立游戏 6 条铁律（Anti-AI-Slop Gate · 盲审一票否决）
+
+最终目标是打磨出**能直接上 Steam / TapTap / itch.io 的精品 Q 版暗黑地牢独立游戏**，绝不做“AI 糊出来的网页模板”。以下 6 条为开发与盲审的最高质量红线：
+
+1. **严禁系统 Emoji 当 UI 图标**：禁止在游戏主界面、按钮、卡片、状态栏新增任何系统 Emoji（🛡️🔥⚡💣💬🆕 等）；既有 39 处系统 Emoji 必须分批替换为统一暗黑地牢风格的矢量 SVG / 图集图标或纯排版徽章。
+2. **拒绝“后台监控大屏 / 牛皮癣浮条”**：同一界面主 CTA 唯一（合并 PC 城镇 3 个重复开战按钮）；禁止每轮新增常驻浮条或营销式徽章；低频信息按需渐进披露。
+3. **清除 LLM 模板文案与内部黑话**：按钮 ≤4 字、技能短述人话精炼有暗黑地牢世界观性格；清零 `Cyber Roguelike` 缝合词、机翻腔与参数说明书式超长描述。
+4. **视觉质感与构图呼吸感**：按商业独立游戏商店页截图标准审片——消除 PC 城镇 50% 黑洞、廉价网页表单/发光框套框、选目标压暗鬼影与灯笼遮脸，统一手绘暗黑羊皮纸/铁艺精品质感。
+5. **真实动效与打击韵律（拒绝静态贴纸平移）**：优先清零 `dd_dd_rig_engine.js` 35 处动作回退静态 `/4k/` 立绘的问题，让走路/受击/蓄力/施法全部走真实独立动作帧与打击顿帧。
+6. **盲审官「第一眼 AI 味」一票否决**：盲审官审查 4 视口真机截图时必须逐图判定“发到独立游戏商店页，玩家第一眼会不会觉得是 AI 糊出来的半成品？”，并在 `audit_rNNN_*.json` 中必填 `"ai_slop_flags"` 与 `"boutique_craft_score"`（0–100）；凡存在明显 AI 味（Emoji 堆砌、重复按钮、50% 黑洞、静态贴纸感、机翻腔）直接判 P0/P1 阻断高分放行。
+
+---
+
+## 四、Google Drive 产物命名与 JSON 契约
 
 - 增量包：`overload_chibi_r<NNN>_<base_sha7>.zip`（严格白名单字节 diff，含 `testzip` 与 SHA256 校验）
 - 状态快照：`state_r<NNN>_<base_sha7>.json`
@@ -64,6 +77,8 @@
     "base_sha": "eb29f94",
     "audited_at": "2026-12-23T00:35:00Z",
     "weighted_score": 83.5,
+    "boutique_craft_score": 78.0,
+    "ai_slop_flags": [],
     "verdict": "PASS | CONDITIONAL | REJECT",
     "metrics": {
       "intent_overlaps_360x740": 0,

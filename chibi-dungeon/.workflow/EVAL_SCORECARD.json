@@ -6,6 +6,7 @@
   "external_score": 79.42,
   "target_score": 88.0,
   "verdict": "REJECT",
+  "anti_ai_slop_policy": "v4.1_enforced",
   "metrics": {
     "champion_saves_of_8": 0,
     "bankrupt_weeks_range": "36-51",
@@ -15,8 +16,8 @@
     "rig_static_fallbacks": 35,
     "dead_ranks": 3,
     "all_cd_ranks": 8,
-    "open_p0": 7,
-    "open_p1": 7,
+    "open_p0": 10,
+    "open_p1": 5,
     "open_p2": 1
   },
   "history": [

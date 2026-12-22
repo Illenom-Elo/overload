@@ -94,6 +94,20 @@
       "repro_cmd": "python3 tools/chibi_action_visual_gate_playwright.py"
     },
     {
+      "id": "DD-P0-08",
+      "priority": "P0",
+      "category": "visual",
+      "status": "open",
+      "title": "全界面去 AI 味：统一手绘暗黑精品质感、清零系统 Emoji 与模板文案",
+      "problem": "主界面与弹窗残留 39 处系统 Emoji、廉价网页卡片框套框感、Cyber Roguelike 缝合英文及参数说明书腔文案，第一眼 AI 味重，破坏 Q 版暗黑地牢沉浸感。",
+      "acceptance_criteria": [
+        "index.html 与核心面板清零系统 Emoji（39 -> 0），统一替换为暗黑地牢矢量 SVG / 图集图标或纯排版徽章",
+        "重构通用网页卡片/发光框套框样式为统一的暗黑羊皮纸/铁艺质感，4 视口截图无 AI 味硬伤（ai_slop_flags == []）",
+        "所有按钮与提示文案改为简短有世界观性格的人话，彻底移除 Cyber Roguelike 等违和缝合词"
+      ],
+      "repro_cmd": "python3 tools/chibi_ci_playwright.py --strict"
+    },
+    {
       "id": "DD-P1-01",
       "priority": "P1",
       "category": "balance",
@@ -121,11 +135,11 @@
     },
     {
       "id": "DD-P1-03",
-      "priority": "P1",
+      "priority": "P0",
       "category": "visual",
       "status": "open",
-      "title": "修复 dd_dd_rig_engine.js 35 处动作回退静态 4k 立绘",
-      "problem": "dd_dd_rig_engine.js 将 35 处 walk_a/walk_b/hurt/charge 指回 /4k/ 静态立绘，而磁盘存在独立动作图。",
+      "title": "修复 dd_dd_rig_engine.js 35 处动作回退静态 4k 立绘（消除纸片平移 AI 感）",
+      "problem": "dd_dd_rig_engine.js 将 35 处 walk_a/walk_b/hurt/charge 指回 /4k/ 静态立绘，而磁盘存在独立动作图，导致走路与受击退化为廉价贴纸平移。",
       "acceptance_criteria": [
         "所有磁盘已存在的独立动作图全部正确映射，静态 /4k/ 错误回退降至 0"
       ],
@@ -133,13 +147,14 @@
     },
     {
       "id": "DD-P1-04",
-      "priority": "P1",
+      "priority": "P0",
       "category": "ux",
       "status": "open",
-      "title": "PC 城镇首屏去 50% 黑洞、合并 3 重复开战钮与去系统 Emoji",
-      "problem": "PC 城镇首屏下半约 50% 空白黑洞，同屏 3 个开战钮，残留 Cyber Roguelike 与 39 处系统 Emoji，默认开硬核永久阵亡。",
+      "title": "PC 城镇首屏去 50% 黑洞、合并 3 重复开战钮与清零 39 处系统 Emoji",
+      "problem": "PC 城镇首屏下半约 50% 空白黑洞，同屏并存 3 个重复开战钮，残留 Cyber Roguelike 与 39 处系统 Emoji，默认开硬核永久阵亡。",
       "acceptance_criteria": [
-        "合并重复开战钮为清晰主 CTA，消除首屏 50% 黑洞与 Cyber Roguelike 文案，替换堆砌的系统 Emoji"
+        "合并 3 个重复开战钮为唯一主 CTA，消除首屏 50% 黑洞与 Cyber Roguelike 文案",
+        "清零 index.html 39 处系统 Emoji，改为统一暗黑地牢矢量 SVG / 图集图标与精致羊皮纸/铁艺 UI 层级"
       ],
       "repro_cmd": "python3 tools/chibi_ci_playwright.py --strict"
     },

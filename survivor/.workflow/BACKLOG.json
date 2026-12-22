@@ -38,6 +38,20 @@
       "repro_cmd": "python3 tools/survivor_gate.py"
     },
     {
+      "id": "SV-P0-03",
+      "priority": "P0",
+      "category": "visual",
+      "status": "open",
+      "title": "全界面去 AI 味大扫除（清系统 Emoji、牛皮癣浮条与营销腔文案）",
+      "problem": "升级卡、黑市与 HUD 按钮存在系统 Emoji 堆砌（含重复星号与副条）、过多常驻浮窗胶囊及模板化营销文案，第一眼有明显网页 AI 生成感，缺乏精品街机独立游戏克制质感。",
+      "acceptance_criteria": [
+        "清理升级卡/黑市/主 HUD 中冗余系统 Emoji 与重复符号前缀，改用统一风格矢量 SVG/游戏内贴图或干净排版层级",
+        "收敛多余常驻浮条与重复副条，确保单屏主 CTA 唯一、留白呼吸感清晰",
+        "玩家可见文案改为短狠人话（按钮 <=4 字、零空洞修饰词与内部术语），360x800 与 1280x800 截图达到独立游戏商店页质感（ai_slop_flags == []）"
+      ],
+      "repro_cmd": "python3 tools/survivor_ci_playwright.py --l3"
+    },
+    {
       "id": "SV-P1-01",
       "priority": "P1",
       "category": "ux",
