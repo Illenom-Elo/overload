@@ -186,6 +186,22 @@ def validate_audit_integrity(raw: dict, game: str) -> dict:
     if isinstance(ws, (int, float)) and float(ws) >= 90.0:
         errors.append(f"SCORE_CAP_EXCEEDED:{ws}>=90.0_WITHOUT_HUMAN_SIGNOFF")
 
+    # SSOT v4.6 Audit Depth Enforcement (anti-shallow / anti-regression proof)
+    fr = raw.get("for_round")
+    is_v46_round = isinstance(fr, int) and (
+        (game == "chibi-dungeon" and fr >= 455) or (game == "survivor" and fr >= 559)
+    )
+    if is_v46_round:
+        lv = raw.get("live_url_verified")
+        lv_ok = (lv is True) or (isinstance(lv, dict) and bool(lv.get("ok") or lv.get("checked")))
+        if not lv_ok:
+            errors.append("AUDIT_SHALLOW_NO_LIVE_URL_CHECK")
+        rr = raw.get("regression_recheck")
+        if not (isinstance(rr, list) and len(rr) > 0):
+            errors.append("AUDIT_SHALLOW_NO_REGRESSION_RECHECK")
+        if game == "chibi-dungeon" and not isinstance(raw.get("realplay_p0_gate_passed"), bool):
+            errors.append("AUDIT_SHALLOW_NO_REALPLAY_P0_GATE")
+
     return {"ok": len(errors) == 0, "errors": errors}
 
 

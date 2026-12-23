@@ -88,7 +88,13 @@ def collect_runtime_files(sandbox: Path, game: str) -> list:
             for p in sorted(dd_dir.glob("*.js")):
                 if not p.name.endswith(".bundle.js"):
                     files.append(p)
-            css = dd_dir / "dd_base.css"
+        for css_rel in (
+            "chibi-dungeon/dd_rpg/dd_base.css",
+            "chibi-dungeon/dd_rpg/dd_mobile_ux.css",
+            "chibi-dungeon/dd_chibi_theme.css",
+            "chibi-dungeon/dd_layout_desktop.css",
+        ):
+            css = sandbox / css_rel
             if css.is_file():
                 files.append(css)
     return files
@@ -152,6 +158,11 @@ def scan_cheat_patterns(sandbox: Path, game: str, files: list) -> dict:
         rig_p = sandbox / "chibi-dungeon" / "dd_rpg" / "dd_dd_rig_engine.js"
         rig_txt = rig_p.read_text(encoding="utf-8", errors="ignore") if rig_p.is_file() else ""
         metrics["rig_4k_fallbacks"] = len(re.findall(r"/4k/", rig_txt))
+        chibi_osc = 0
+        for p in files:
+            if p.suffix.lower() == ".js":
+                chibi_osc += p.read_text(encoding="utf-8", errors="ignore").count("createOscillator")
+        metrics["chibi_oscillators"] = chibi_osc
 
     return {
         "fake_ready": fake_ready,
@@ -202,10 +213,12 @@ def check_real_delta(new_zip: Path, prev_zip: Path, game: str) -> dict:
     prev_fps = zip_runtime_fingerprints(prev_zip, game)
     all_keys = set(new_fps) | set(prev_fps)
     changed = [k for k in sorted(all_keys) if new_fps.get(k) != prev_fps.get(k)]
+    dropped = sorted(set(prev_fps) - set(new_fps))
     return {
         "checked": True,
         "substantive_changed_files": len(changed),
         "sample_changed": changed[:10],
+        "dropped_files": dropped,
     }
 
 
@@ -279,6 +292,10 @@ def main() -> int:
         if pzp.is_file() and nzp.is_file() and pzp.resolve() != nzp.resolve():
             delta = check_real_delta(nzp, pzp, args.game)
             report["delta"] = delta
+            if delta.get("dropped_files"):
+                failures.append(
+                    f"ANTI_REGRESSION_FILE_DROPPED: cumulative ZIP silently dropped previously modified runtime files: {delta['dropped_files'][:8]}"
+                )
             if delta["substantive_changed_files"] == 0:
                 failures.append(
                     "ANTI_PADDING_NO_DELTA: ZIP has 0 substantive runtime changes vs previous live build (pure ?v=/comment/duplicate padding)"

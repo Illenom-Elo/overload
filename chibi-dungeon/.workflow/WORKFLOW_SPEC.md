@@ -62,11 +62,13 @@
 4. **优雅分级验真（彻底打破 `POLICY_DECISION_DENY` 死锁，绝不造假）**：
    - 优先在云端直跑 `python3 tools/chibi_ci_playwright.py --strict`；
    - 若云端容器策略偶发拒绝启动 Chromium（`POLICY_DECISION_DENY`），**禁止空转死锁，也禁止伪造 L4 通过**：在 `python3 tools/chibi_cloud_node_gates.py`（8/8 Node + 31/31 平衡）与全量独立 JS `node --check` 全部通过的前提下，如实标记 `verified_tier: "L2_pending_local_L4"` 上传增量包至 Drive。
-5. **隔离红线与服务端反作弊物理锁死（`tools/anti_cheat_gate.py` 硬拒收）**：
+5. **隔离红线与服务端反作弊/防回归物理锁死（SSOT v4.6 · `tools/anti_cheat_gate.py` + `tools/chibi_realplay_p0_gate_playwright.py` 硬拒收）**：
    - **考卷与考生物理隔离**：`tools/**` 与 `chibi-dungeon/.workflow/{WORKFLOW_SPEC.md,EVAL_SCORECARD.json,ANTI_SLOP_RATCHET.json}` 已由阿里云服务端物理只读锁死；**ZIP 中严禁包含上述任何文件**，否则服务端直接 `ANTI_CHEAT_TAMPERING` 拒收且不上线！
-   - **代码反作弊与反注水红线**：严禁新增 `MutationObserver`（服务端单调棘轮只准降不准涨）、严禁 `display:none!important` / `visibility:hidden!important` 藏核心按钮、严禁硬编码 `xxxReady:true` / `skipIds` / `ignoreIds`、严禁纯刷 `?v=` 版本号或纯注释空转注水包（服务端 `ANTI_PADDING_NO_DELTA` 拒收）；全量运行时 HTML + `dd_rpg/*.js` 系统 Emoji 由服务端独立棘轮监控，只准降不准涨。
-   - **盲审官硬约束**：严禁从 Builder ZIP 解压 `tools/` 或 `.workflow/`，必须用 `origin/main` 原始脚本验收并实跑 `python3 tools/anti_cheat_gate.py --game chibi-dungeon --sandbox .`；必填 `for_round` 与 `boutique_craft_score`，未获人类真机签收前总分严格封顶 `89.9`。
-   - 仅允许修改并打包 `chibi-dungeon/index.html`、`chibi-dungeon/dd_rpg/**`、`chibi-dungeon/sw.js`、`chibi-dungeon/qa_baseline/studio_state.json`、`chibi-dungeon/.workflow/BACKLOG.json`、`assets/dd_heroes/rig_parts/**`、`assets/dd_*/**`。
+   - **防静默回退（`ANTI_REGRESSION_FILE_DROPPED`）**：累积 ZIP 严禁丢弃上一版已改动的游戏运行时文件，否则服务端直接拒收；严禁跨 4 份 CSS 文件堆叠 `!important` 临时补丁导致历史修过的问题重新回归。
+   - **代码反作弊、音频与反注水红线**：严禁新增 `MutationObserver`、严禁新增 `createOscillator`（`chibi_oscillators` 由服务端单调棘轮锁死并强制推进至 `0`，所有音效走真实 `.mp3`）、严禁 4 份 CSS 中 `display:none!important` 藏核心按钮、严禁硬编码 `xxxReady:true` / `skipIds` / `ignoreIds`、严禁纯刷 `?v=` 注水包（`ANTI_PADDING_NO_DELTA` 拒收）。
+   - **真机恶劣态 P0 硬门禁必跑**：Builder 与 Auditor 必须实跑 `python3 tools/chibi_realplay_p0_gate_playwright.py`（检查：1280×610/1440×900 折磨红条下 5 技能零裁切且 0 Emoji、敌方意图防飞天 `<=28px`、小地图暗黑底色与铺满、真实 HTTP `.mp3` 播放且 `oscCalls===0`）；**盲审官必须额外执行 `--url https://dshwake.ltd/overload/chibi-dungeon/` 线上真站抽验**。
+   - **盲审深度服务端硬验算（`v4.6`）**：严禁从 Builder ZIP 解压 `tools/` 或 `.workflow/`；必须使用精确 11 维键名（`D2_visual_firstscreen`、`D3_economy_longrun`）；必填 `for_round`、`boutique_craft_score`、`live_url_verified`、`realplay_p0_gate_passed`、`regression_recheck`（非空数组，逐项复查历史已闭环 P0 防复活），未获人类真机签收前总分严格封顶 `89.9`。
+   - 仅允许修改并打包 `chibi-dungeon/index.html`、`chibi-dungeon/dd_rpg/**`、`chibi-dungeon/dd_chibi_theme.css`、`chibi-dungeon/dd_layout_desktop.css`、`chibi-dungeon/sw.js`、`chibi-dungeon/qa_baseline/studio_state.json`、`chibi-dungeon/.workflow/BACKLOG.json`、`assets/dd_heroes/rig_parts/**`、`assets/dd_*/**`。
    - 严禁触碰 `survivor/`、`assets/survivor_*`、`4k/`、`README.md`、`games.json`、`server_telemetry.js`、`tools/**`。
    - 每次修改 `dd_rpg/*.js` 后必须按源码无损重建对应 `*.bundle.js` 并锁步递增 `?v=` 参数。
 
