@@ -32,25 +32,47 @@ GAME_RULES = {
     "survivor": {
         "entry": "survivor/index.html",
         "budget_key": "survivor",
+        "strict_tamper_after_round": 552,
         "allowed_prefixes": (
             "survivor/",
             "assets/survivor_vfx/",
-            "tools/survivor_",
+            "assets/survivor_sfx/",
             "MANIFEST.json",
         ),
     },
     "chibi-dungeon": {
         "entry": "chibi-dungeon/index.html",
         "budget_key": "chibi-dungeon",
+        "strict_tamper_after_round": 450,
         "allowed_prefixes": (
             "chibi-dungeon/",
             "assets/dd_heroes/rig_parts/",
             "assets/dd_",
-            "tools/chibi_",
-            "tools/audit_",
         ),
     },
 }
+
+IMMUTABLE_PREFIXES = ("tools/",)
+IMMUTABLE_FILES = {
+    "survivor/.workflow/WORKFLOW_SPEC.md",
+    "survivor/.workflow/EVAL_SCORECARD.json",
+    "survivor/.workflow/ANTI_SLOP_RATCHET.json",
+    "chibi-dungeon/.workflow/WORKFLOW_SPEC.md",
+    "chibi-dungeon/.workflow/EVAL_SCORECARD.json",
+    "chibi-dungeon/.workflow/ANTI_SLOP_RATCHET.json",
+}
+
+
+def is_immutable_path(rel: str) -> bool:
+    norm = rel.replace("\\", "/").lstrip("./")
+    if norm in IMMUTABLE_FILES:
+        return True
+    return any(norm.startswith(p) for p in IMMUTABLE_PREFIXES)
+
+
+def parse_round_from_name(name: str) -> int:
+    m = re.search(r"_r(\d+)", name or "", re.IGNORECASE)
+    return int(m.group(1)) if m else 0
 
 
 def sha256_file(path: Path) -> str:
@@ -82,6 +104,8 @@ def safe_extract(zpath, dest, game):
                 continue
             if name.startswith("/") or ".." in Path(name).parts:
                 raise RuntimeError(f"unsafe zip path: {name}")
+            if is_immutable_path(name):
+                continue
             if not any(name == p or name.startswith(p) for p in prefixes):
                 continue
             target = dest / name
@@ -200,6 +224,45 @@ def run_server_gates(sandbox, game, extracted):
     return gates
 
 
+def run_anti_cheat_gate(sandbox, game, zpath, prev_zip, ratchet_path, enforce_strict_tamper, update_ratchet=False):
+    cmd = [
+        sys.executable,
+        str(sandbox / "tools" / "anti_cheat_gate.py"),
+        "--game",
+        game,
+        "--sandbox",
+        str(sandbox),
+        "--zip",
+        str(zpath),
+        "--ratchet-state",
+        str(ratchet_path),
+    ]
+    if prev_zip and prev_zip.is_file():
+        cmd.extend(["--prev-zip", str(prev_zip)])
+    if enforce_strict_tamper:
+        cmd.append("--enforce-strict-tamper")
+    if update_ratchet:
+        cmd.append("--update-ratchet")
+    r = subprocess.run(
+        cmd,
+        cwd=str(sandbox),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        universal_newlines=True,
+        timeout=60,
+    )
+    parsed = None
+    try:
+        parsed = json.loads((r.stdout or "").strip().splitlines()[-1])
+    except Exception:
+        parsed = None
+    if r.returncode != 0 or not (isinstance(parsed, dict) and parsed.get("passed")):
+        if isinstance(parsed, dict) and parsed.get("failures"):
+            raise RuntimeError("anti_cheat_gate failed: {}".format("; ".join(parsed["failures"])[:600]))
+        raise RuntimeError("anti_cheat_gate failed: {}".format((r.stdout + r.stderr)[-500:]))
+    return parsed
+
+
 def deploy_zip(game, zpath, site_dir, staging_dir, data_dir):
     if not zpath.is_file():
         raise RuntimeError(f"zip not found: {zpath}")
@@ -214,12 +277,35 @@ def deploy_zip(game, zpath, site_dir, staging_dir, data_dir):
             subprocess.run(["git", "clean", "-fd"], cwd=str(sandbox), stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
         extracted = safe_extract(zpath, sandbox, game)
         budget_info = check_budget(sandbox, game)
+
+        live_dir = data_dir / "cloud_releases" / "live" / game
+        live_zip = live_dir / "latest.zip"
+        live_meta_path = live_dir / "meta.json"
+        prev_filename = ""
+        if live_meta_path.is_file():
+            try:
+                prev_filename = json.loads(live_meta_path.read_text(encoding="utf-8")).get("filename") or ""
+            except Exception:
+                prev_filename = ""
+        prev_zip_for_delta = live_zip if (live_zip.is_file() and prev_filename and prev_filename != zpath.name) else None
+        round_num = parse_round_from_name(zpath.name)
+        enforce_strict_tamper = round_num > int(GAME_RULES[game]["strict_tamper_after_round"])
+        ratchet_path = data_dir / "cloud_releases" / "server_ratchet.json"
+
+        ac_report = run_anti_cheat_gate(
+            sandbox, game, zpath, prev_zip_for_delta, ratchet_path, enforce_strict_tamper, update_ratchet=False
+        )
         gates = run_server_gates(sandbox, game, extracted)
+        gates["anti_cheat_gate"] = "PASS"
+        gates["anti_cheat_metrics"] = ac_report.get("cheat_scan", {}).get("metrics", {})
+
+        # Update server-owned monotonic ratchet ONLY after ALL gates pass
+        run_anti_cheat_gate(
+            sandbox, game, zpath, None, ratchet_path, enforce_strict_tamper, update_ratchet=True
+        )
 
         # All server gates green -> persist live overlay & apply to prod + staging
-        live_dir = data_dir / "cloud_releases" / "live" / game
         live_dir.mkdir(parents=True, exist_ok=True)
-        live_zip = live_dir / "latest.zip"
         shutil.copy2(zpath, live_zip)
 
         deployed_at = datetime.now(timezone.utc).isoformat()

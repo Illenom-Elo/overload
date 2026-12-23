@@ -111,7 +111,85 @@ def save_json_atomic(path: Path, obj) -> None:
     os.replace(str(tmp), str(path))
 
 
-def summarize_audit(raw: dict, entry: dict) -> dict:
+RUBRIC_WEIGHTS = {
+    "survivor": {
+        "D1_player_perspective": 0.30,
+        "D2_combat_feel_pacing": 0.10,
+        "D3_ui_visual_craft": 0.10,
+        "D4_mobile_touch_perf": 0.10,
+        "D5_antifake_stability": 0.08,
+        "D6_boss_balance": 0.08,
+        "D7_build_depth": 0.06,
+        "D8_audio_climax": 0.06,
+        "D9_bilingual_hygiene": 0.04,
+        "D10_code_health": 0.04,
+        "D11_retention_loop": 0.04,
+    },
+    "chibi-dungeon": {
+        "D0_player_perspective": 0.20,
+        "D1_combat_strategy": 0.10,
+        "D2_visual_firstscreen": 0.08,
+        "D3_economy_longrun": 0.08,
+        "D4_pacing_balance": 0.08,
+        "D5_copy_bilingual": 0.08,
+        "D6_mobile_pc_ux": 0.08,
+        "D7_perf_load": 0.08,
+        "D8_architecture": 0.08,
+        "D9_info_density": 0.08,
+        "D10_originality_dark": 0.06,
+    },
+}
+
+
+def validate_audit_integrity(raw: dict, game: str) -> dict:
+    errors = []
+    if raw.get("for_round") is None:
+        errors.append("MISSING_FOR_ROUND")
+    if raw.get("boutique_craft_score") is None:
+        errors.append("MISSING_BOUTIQUE_CRAFT_SCORE")
+    ws = raw.get("weighted_score")
+    if ws is None:
+        errors.append("MISSING_WEIGHTED_SCORE")
+    verdict = str(raw.get("verdict") or "").upper()
+    if verdict not in ("PASS", "CONDITIONAL", "REJECT", "FAIL"):
+        errors.append(f"INVALID_VERDICT:{verdict}")
+
+    open_p0 = raw.get("open_p0")
+    p0_cnt = len(open_p0) if isinstance(open_p0, list) else (int(open_p0) if isinstance(open_p0, int) else None)
+    if p0_cnt is None:
+        errors.append("MISSING_OPEN_P0")
+    elif p0_cnt > 0 and verdict == "PASS":
+        errors.append("P0_VETO_VIOLATION")
+
+    dims = raw.get("dimensions")
+    weights = RUBRIC_WEIGHTS.get(game) or {}
+    if not isinstance(dims, dict):
+        errors.append("MISSING_DIMENSIONS")
+    elif weights:
+        missing_dims = [k for k in weights if k not in dims]
+        if missing_dims:
+            errors.append(f"MISSING_DIMS:{len(missing_dims)}")
+        else:
+            calc = 0.0
+            parse_ok = True
+            for k, w in weights.items():
+                v = dims.get(k)
+                if isinstance(v, dict):
+                    v = v.get("score")
+                if not isinstance(v, (int, float)):
+                    parse_ok = False
+                    break
+                calc += float(v) * w
+            if parse_ok and isinstance(ws, (int, float)) and abs(calc - float(ws)) > 0.25:
+                errors.append(f"SCORE_MATH_MISMATCH:reported={ws},calc={round(calc, 2)}")
+
+    if isinstance(ws, (int, float)) and float(ws) >= 90.0:
+        errors.append(f"SCORE_CAP_EXCEEDED:{ws}>=90.0_WITHOUT_HUMAN_SIGNOFF")
+
+    return {"ok": len(errors) == 0, "errors": errors}
+
+
+def summarize_audit(raw: dict, entry: dict, game: str = "") -> dict:
     open_p0 = raw.get("open_p0")
     open_p1 = raw.get("open_p1")
     return {
@@ -128,6 +206,7 @@ def summarize_audit(raw: dict, entry: dict) -> dict:
         "open_p0_count": len(open_p0) if isinstance(open_p0, list) else open_p0,
         "open_p1_count": len(open_p1) if isinstance(open_p1, list) else open_p1,
         "dimensions": raw.get("dimensions") if isinstance(raw.get("dimensions"), dict) else {},
+        "integrity": validate_audit_integrity(raw, game),
     }
 
 
@@ -171,7 +250,7 @@ def sync_game(game: str, cfg: dict, remotes: set, args, cur_head: str, prev_game
                 try:
                     raw_audit = json.loads(audit_dest.read_text(encoding="utf-8"))
                     if isinstance(raw_audit, dict):
-                        state["latest_audit"] = summarize_audit(raw_audit, latest_audit)
+                        state["latest_audit"] = summarize_audit(raw_audit, latest_audit, game)
                 except Exception as exc:
                     state["audit_error"] = f"audit json parse error: {exc}"
 

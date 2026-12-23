@@ -20,6 +20,8 @@ ALLOWED_PATTERNS = [
     "survivor/**",
     "assets/survivor_vfx/*",
     "assets/survivor_vfx/**",
+    "assets/survivor_sfx/*",
+    "assets/survivor_sfx/**",
     "tools/survivor_*.py",
     ".github/workflows/survivor-*.yml",
 ]

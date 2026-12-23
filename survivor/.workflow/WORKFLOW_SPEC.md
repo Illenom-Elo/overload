@@ -62,9 +62,12 @@
    - **严禁使用 `curl -X POST` / `--data-binary` 外发本地文件**；只允许只读 `GET` 查询工单/发布状态。
    - **严禁使用内联 heredoc（`<< 'EOF'`）**；复杂脚本先写入临时 `.py` 文件再 `python3 <file>` 执行。
    - **严禁 `git reset --hard`、`rm -rf /`** 等高危复合命令；拉取最新主干优先使用独立目录 `git clone --depth 1 https://github.com/Illenom-Elo/overload.git`。
-5. **隔离红线**：
-   - 仅允许修改 `survivor/**`、`assets/survivor_vfx/**`、`tools/survivor_*.py`。
-   - 严禁触碰 `chibi-dungeon/`、`assets/dd_*`、`README.md`、`games.json`、`server_telemetry.js`、`tools/chibi_*`、`tools/gate.py`。
+5. **隔离红线与服务端反作弊物理锁死（`tools/anti_cheat_gate.py` 硬拒收）**：
+   - **考卷与考生物理隔离**：`tools/**` 与 `survivor/.workflow/{WORKFLOW_SPEC.md,EVAL_SCORECARD.json,ANTI_SLOP_RATCHET.json}` 已由阿里云服务端物理只读锁死；**ZIP 中严禁包含上述任何文件**，否则服务端直接 `ANTI_CHEAT_TAMPERING` 拒收且不上线！
+   - **代码反作弊与反注水红线**：严禁新增 `MutationObserver`（服务端单调棘轮只准降不准涨）、严禁 `createOscillator`、严禁 `display:none!important` / `visibility:hidden!important` 藏核心按钮、严禁硬编码 `xxxReady:true` / `skipIds` / `ignoreIds`、严禁纯刷 `?v=` 版本号或纯注释空转注水包（服务端 `ANTI_PADDING_NO_DELTA` 拒收）；全量运行时 `index.html` + `modules/*.js` 系统 Emoji 由服务端独立棘轮监控，只准降不准涨。
+   - **盲审官硬约束**：严禁从 Builder ZIP 解压 `tools/` 或 `.workflow/`，必须用 `origin/main` 原始脚本验收并实跑 `python3 tools/anti_cheat_gate.py --game survivor --sandbox .`；必填 `for_round` 与 `boutique_craft_score`，未获人类真机签收前总分严格封顶 `89.9`（严禁虚高 91+）。
+   - 仅允许修改并打包 `survivor/index.html`、`survivor/modules/**`、`survivor/.workflow/BACKLOG.json`、`assets/survivor_vfx/**`、`assets/survivor_sfx/**`、`MANIFEST.json`。
+   - 严禁触碰 `chibi-dungeon/`、`assets/dd_*`、`README.md`、`games.json`、`server_telemetry.js`、`tools/**`。
    - `survivor/index.html <= 27,200` 行，累积包 `< 35 MB`，锁步递增 `?v=` 参数。
 
 ---
