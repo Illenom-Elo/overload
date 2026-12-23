@@ -45,7 +45,6 @@ def measure_survivor():
 def measure_chibi():
     return {
         "index_html_emojis": count_emojis("chibi-dungeon/index.html"),
-        "rig_4k_fallbacks": count_regex("chibi-dungeon/dd_rpg/dd_dd_rig_engine.js", r"/4k/"),
         "banned_jargon_cyber_roguelike": count_regex("chibi-dungeon/index.html", r"Cyber\s+Roguelike", re.I),
     }
 

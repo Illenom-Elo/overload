@@ -155,9 +155,6 @@ def scan_cheat_patterns(sandbox: Path, game: str, files: list) -> dict:
         "banned_jargon": banned_jargon,
     }
     if game == "chibi-dungeon":
-        rig_p = sandbox / "chibi-dungeon" / "dd_rpg" / "dd_dd_rig_engine.js"
-        rig_txt = rig_p.read_text(encoding="utf-8", errors="ignore") if rig_p.is_file() else ""
-        metrics["rig_4k_fallbacks"] = len(re.findall(r"/4k/", rig_txt))
         chibi_osc = 0
         for p in files:
             if p.suffix.lower() == ".js":

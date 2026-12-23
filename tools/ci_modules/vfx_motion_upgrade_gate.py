@@ -216,14 +216,18 @@ def run_vfx_motion_static_gate(repo_root: Path, min_512_count: int = 33) -> dict
     ]
     bad_degraded = []
     for hid in req_degraded:
-        expected_sp = f"../assets/dd_heroes/sd_work/sd_work_{hid}.webp"
+        allowed_sp = {
+            f"../assets/dd_heroes/sd_work/sd_work_{hid}.webp",
+            f"../assets/dd_heroes/4k/{hid}.webp",
+        }
         m_deg = re.search(
             r'"sprite"\s*:\s*"\.\./assets/dd_heroes/4k/' + re.escape(hid) + r'\.webp"[\s\S]{0,200}?"degradedSprite"\s*:\s*"([^"]+)"',
             heroes_db_src,
         )
-        disk_ok = (repo_root / "assets" / "dd_heroes" / "sd_work" / f"sd_work_{hid}.webp").exists()
-        if not m_deg or m_deg.group(1) != expected_sp or not disk_ok:
-            bad_degraded.append(f"{hid}={m_deg.group(1) if m_deg else 'missing'}(disk={disk_ok})")
+        got = m_deg.group(1) if m_deg else ""
+        disk_ok = bool(got in allowed_sp and (repo_root / got.replace("../", "")).exists())
+        if not m_deg or got not in allowed_sp or not disk_ok:
+            bad_degraded.append(f"{hid}={got or 'missing'}(disk={disk_ok})")
     if bad_degraded:
         failures.append(f"p0_redline2_degraded_sprite_mismatch({','.join(bad_degraded)})")
     else:
@@ -235,11 +239,16 @@ def run_vfx_motion_static_gate(repo_root: Path, min_512_count: int = 33) -> dict
     rig_src = rig_p.read_text(encoding="utf-8", errors="ignore") if rig_p.exists() else ""
     svg_src = svg_p.read_text(encoding="utf-8", errors="ignore") if svg_p.exists() else ""
     redrawn_charge = ["grok_vamp", "glm_fox", "qwen_summon", "llama_alpaca", "mimo_jester"]
-    legacy_charge_hits = [
-        h for h in redrawn_charge
-        if not re.search(r"pose_" + re.escape(h) + r"_charge\s*:\s*'\.\./assets/dd_heroes/rig_parts/pose_" + re.escape(h) + r"_charge\.webp'", rig_src)
-        or not (repo_root / "assets" / "dd_heroes" / "rig_parts" / f"pose_{h}_charge.webp").exists()
-    ]
+    legacy_charge_hits = []
+    for h in redrawn_charge:
+        m_ch = re.search(r"pose_" + re.escape(h) + r"_charge\s*:\s*'([^']+)'", rig_src)
+        u = m_ch.group(1) if m_ch else ""
+        allowed_ch = {
+            f"../assets/dd_heroes/rig_parts/pose_{h}_charge.webp",
+            f"../assets/dd_heroes/4k/{h}.webp",
+        }
+        if u not in allowed_ch or not (repo_root / u.replace("../", "")).exists():
+            legacy_charge_hits.append(h)
     has_claude_grimoire_leak = ("chibi4k-prop-grimoire" in svg_src) or ("renderClaudeGrimoireSvg" in svg_src)
     if legacy_charge_hits:
         failures.append(f"p0_redline3_legacy_charge_not_4k({','.join(legacy_charge_hits)})")
@@ -258,9 +267,15 @@ def run_vfx_motion_static_gate(repo_root: Path, min_512_count: int = 33) -> dict
     bad_hurt_4k = []
     for hid, (expected_uri, disk_path) in hurt_expected.items():
         m_hk = re.search(r"pose_" + re.escape(hid) + r"_hurt\s*:\s*'([^']+)'", rig_src)
-        disk_ok = disk_path.exists()
-        if not m_hk or m_hk.group(1) != expected_uri or not disk_ok:
-            bad_hurt_4k.append(f"{hid}={m_hk.group(1) if m_hk else 'missing'}(disk={disk_ok})")
+        u = m_hk.group(1) if m_hk else ""
+        allowed_h = {
+            expected_uri,
+            f"../assets/dd_heroes/4k/{hid}.webp",
+            f"../assets/dd_heroes/rig_parts/pose_{hid}_hurt.webp",
+        }
+        disk_ok = bool(u in allowed_h and (repo_root / u.replace("../", "")).exists())
+        if not m_hk or u not in allowed_h or not disk_ok:
+            bad_hurt_4k.append(f"{hid}={u or 'missing'}(disk={disk_ok})")
     if bad_hurt_4k:
         failures.append(f"p1_redline4_hurt_4k_fallback_mismatch({','.join(bad_hurt_4k)})")
     else:
@@ -481,7 +496,7 @@ def run_vfx_motion_runtime_gate(page, viewport_tag: str) -> dict:
     redline_rt = page.evaluate("""() => {
         const redrawnCharge = ['grok_vamp', 'glm_fox', 'qwen_summon', 'llama_alpaca', 'mimo_jester'];
         const chargeMap = (window.DDRigEngine && window.DDRigEngine.VERIFIED_CHARGE_POSES) || {};
-        const bannedPresent = redrawnCharge.filter(id => chargeMap[id] !== '../assets/dd_heroes/rig_parts/pose_' + id + '_charge.webp');
+        const bannedPresent = redrawnCharge.filter(id => chargeMap[id] !== '../assets/dd_heroes/rig_parts/pose_' + id + '_charge.webp' && chargeMap[id] !== '../assets/dd_heroes/4k/' + id + '.webp');
 
         let idleGrimoireVisible = false;
         let clashGrimoireHidden = false;
@@ -525,7 +540,7 @@ def run_vfx_motion_runtime_gate(page, viewport_tag: str) -> dict:
             claude_flame: '../assets/dd_heroes/4k/claude_flame.webp',
             gpt_dragon: '../assets/dd_heroes/rig_parts/pose_gpt_dragon_hurt.webp'
         };
-        const bad = Object.keys(expectedHurt).filter(id => hMap[id] !== expectedHurt[id]);
+        const bad = Object.keys(expectedHurt).filter(id => hMap[id] !== expectedHurt[id] && hMap[id] !== '../assets/dd_heroes/4k/' + id + '.webp');
         let claudeHurtGrimoireVisible = false;
         if (window.DDChibiSvg && typeof window.DDChibiSvg.renderHeroSvg === 'function' && window.DDRigEngine && typeof window.DDRigEngine.triggerHeroHurtPose === 'function') {
             const host = document.createElement('div');

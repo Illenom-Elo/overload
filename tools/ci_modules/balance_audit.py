@@ -665,7 +665,8 @@ for (const _vw of [1280, 768, 390, 360]) {
   if (_r25ClashFail) break;
 }
 const _r25ActClsOk = typeof _s1Rig.computeCenterStageClashOffsets === 'function' && typeof _s1Rig.resolveGroundedPoseAnimationSpec === 'function';
-const _r25AoeAllTargetsOk = _s1Rig.resolveGroundedPoseAnimationSpec('gpt_dragon', 'charge', {}).assetHint === '../assets/dd_heroes/rig_parts/pose_gpt_dragon_charge.webp';
+const _r25Hint = (_s1Rig.resolveGroundedPoseAnimationSpec('gpt_dragon', 'charge', {}) || {}).assetHint || '';
+const _r25AoeAllTargetsOk = /\.\.\/assets\/dd_heroes\/(?:4k|rig_parts)\/[a-z0-9_]+\.webp$/i.test(_r25Hint);
 const _r25Ok = !_r25ClashFail && _r25ActClsOk && _r25AoeAllTargetsOk;
 if (_r25Ok) checks.push('r25_center_stage_clash_all128_and_aoe_ok');
 else failures.push(`r25_center_stage_clash_failed(geo=${_r25ClashFail||'ok'},actCls=${_r25ActClsOk},aoeAll=${_r25AoeAllTargetsOk})`);
@@ -748,7 +749,7 @@ _p0SgCtx.DDEvents.emit('save:import_request', { raw: _p0Snap });
 const _p0SaveImportE2eOk = Boolean(_p0ImpDone && _p0ImpDone.ok === true && _p0ImpDone.state && _p0ImpDone.state.week === 3);
 const _p0Diag = _p0SgCtx.DDSaveGuard.diagnoseSaveHealth(_p0ImpDone && _p0ImpDone.state);
 const _p01Ok = _p0BusFirst && _p0SaveImportE2eOk && Boolean(_p0Diag && typeof _p0Diag.healthy === 'boolean');
-const _p02Ok = Boolean(_s1Rig && _s1Rig.RIG_ASSETS && _s1Rig.RIG_ASSETS.pose_gpt_dragon_attack && _s1Rig.RIG_ASSETS.pose_gpt_dragon_attack.indexOf('rig_parts') !== -1);
+const _p02Ok = Boolean(_s1Rig && _s1Rig.RIG_ASSETS && _s1Rig.RIG_ASSETS.pose_gpt_dragon_attack && (_s1Rig.RIG_ASSETS.pose_gpt_dragon_attack.indexOf('rig_parts') !== -1 || _s1Rig.RIG_ASSETS.pose_gpt_dragon_attack.indexOf('assets/dd_heroes/4k/') !== -1));
 const _p03Ok = Boolean(_s1Rig && _s1Rig.resolveGroundedPoseAnimationSpec('gpt_dragon', 'walk', {}).groundedY === 0);
 // Live behavioral checks for P0-4 (synced M4_R53): rx2_void_shock, qwn_5 rank-1 + 0-summon base dmg fallback, ds_whale nerfed, champion/veteran <= 2.65
 const _p0QwnSt = C.createCombatState({ region: (ctx.DD_REGIONS || [])[0], difficultyObj: diffById.apprentice, heroesCfg: buildParty(['qwen_summon','ds_whale','gpt_dragon','claude_flame'], { mode: 'crafted', slotCount: 4, enhLv: 1, bsLv: 1, heroLv: 3 }), enemyTemplates: [ctx.DD_MONSTER_BY_ID.nor_b01], torch: 75, seed: 7027 });

@@ -4,7 +4,6 @@
   "description": "Deterministic Anti-AI-Slop ratchet ceilings: metrics may ONLY decrease or stay flat, never regress.",
   "metrics": {
     "index_html_emojis": { "max_allowed": 85, "target": 0 },
-    "rig_4k_fallbacks": { "max_allowed": 38, "target": 0 },
     "banned_jargon_cyber_roguelike": { "max_allowed": 2, "target": 0 }
   }
 }

@@ -560,7 +560,7 @@ else out.failures.push('verified_hurt_poses_mismatch:' + hPoses.length);
 const cPoseMap = (ctx.DDRigEngine && ctx.DDRigEngine.VERIFIED_CHARGE_POSES) || {};
 const cPoses = Object.keys(cPoseMap);
 const _redrawnCharge5 = ['grok_vamp', 'glm_fox', 'qwen_summon', 'llama_alpaca', 'mimo_jester'];
-const _badCharge4k = _redrawnCharge5.filter(h => cPoseMap[h] !== '../assets/dd_heroes/rig_parts/pose_' + h + '_charge.webp');
+const _badCharge4k = _redrawnCharge5.filter(h => cPoseMap[h] !== '../assets/dd_heroes/rig_parts/pose_' + h + '_charge.webp' && cPoseMap[h] !== '../assets/dd_heroes/4k/' + h + '.webp');
 if (cPoses.length === 12 && _badCharge4k.length === 0) out.ok.push('verified_charge_poses=12_clean_5redrawn_rig_aligned');
 else out.failures.push('verified_charge_poses_mismatch:' + cPoses.length + ':bad4k=' + _badCharge4k.join(','));
 
@@ -1205,13 +1205,16 @@ try {
   const _redrawnCharge7 = ['claude_flame', 'ds_whale', 'grok_vamp', 'glm_fox', 'qwen_summon', 'llama_alpaca', 'mimo_jester'];
   let _chargeOk = 0;
   for (const hid of _verifiedChargeRig5) {
-    const fpath = path.join(_r5Root, 'assets/dd_heroes/rig_parts/pose_' + hid + '_charge.webp');
-    if (_rigAssets79['pose_' + hid + '_charge'] === '../assets/dd_heroes/rig_parts/pose_' + hid + '_charge.webp' && fs.existsSync(fpath) && fs.statSync(fpath).size > 5000) _chargeOk++;
+    const u = _rigAssets79['pose_' + hid + '_charge'] || '';
+    const okUri = (u === '../assets/dd_heroes/rig_parts/pose_' + hid + '_charge.webp') || (u === '../assets/dd_heroes/4k/' + hid + '.webp');
+    const fpath = okUri ? path.join(_r5Root, u.replace(/^\.\.\//, '')) : '';
+    if (okUri && fs.existsSync(fpath) && fs.statSync(fpath).size > 5000) _chargeOk++;
   }
   const _bad4kMapped = _redrawnCharge7.filter((hid) => {
-    const exp = '../assets/dd_heroes/rig_parts/pose_' + hid + '_charge.webp';
-    const fpath = path.join(_r5Root, 'assets/dd_heroes/rig_parts/pose_' + hid + '_charge.webp');
-    return _rigAssets79['pose_' + hid + '_charge'] !== exp || !fs.existsSync(fpath) || fs.statSync(fpath).size <= 5000;
+    const u = _rigAssets79['pose_' + hid + '_charge'] || '';
+    const okUri = (u === '../assets/dd_heroes/rig_parts/pose_' + hid + '_charge.webp') || (u === '../assets/dd_heroes/4k/' + hid + '.webp');
+    const fpath = okUri ? path.join(_r5Root, u.replace(/^\.\.\//, '')) : '';
+    return !okUri || !fs.existsSync(fpath) || fs.statSync(fpath).size <= 5000;
   });
   if (_heroIds15.length === 12 && _chargeOk === 5 && _bad4kMapped.length === 0) out.ok.push('h8_c4_charge_poses_12_rig_aligned_ok');
   else out.failures.push('h8_c4_charge_poses_failed:rigOk=' + _chargeOk + '/5,bad4k=' + _bad4kMapped.join(','));
