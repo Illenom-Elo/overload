@@ -15,9 +15,10 @@
   - **Step 0 实时玩家工单 + 最新 11 维评分必查**：先调用 `GET https://dshwake.ltd/overload/api/feedback-queue?game=survivor&status=open` 拉取玩家工单（有效工单自动升格 P0），并读取 Drive 最新 `audit_r*.json` 的 11 维得分，优先攻克未清 P0/P1 及低分/高权重维度，在 `state_r*.json` 中显式记录 `target_dimensions`。
   - **连续迭代与防撞车门控（严禁 3 小时冷却空转）**：仅在 Drive 最新封板包产出 `< 15 分钟`（防并发撞车，输出 `SKIP: in_flight_guard`），或同时满足「开放玩家工单 `open=0`、`open_p0=[]`、`open_p1=[]`、`weighted_score >= 90.0`、`boutique_craft_score >= 88.0`、`index_html_emojis <= 30`、`BACKLOG.json` 无未闭环 P0/P1」时才允许 `SKIP: target_achieved`；其余任何情况严禁 `SKIP: throttled`！若最新包 `rNNN` 尚未出新盲审单，或上轮盲审 `PASS` 但总分 `< 90.0` / 仍有 `open_p1` / `anti_slop` 未清零 / `BACKLOG.json` 仍有未闭环 P0/P1，立即顺延推进 `r(NNN+1)`（优先级：实时玩家工单 > 最新审计 `open_p0/open_p1/ai_slop_flags` > 上轮剩余 P0/P1 与 `BACKLOG.json` 最低分/高权重维度）。
   - **硬门禁必跑**：每轮必须跑通 `python3 tools/survivor_gate.py`、`python3 tools/anti_slop_gate.py --game survivor`（去 AI 味棘轮只准降不准涨）与 `python3 tools/survivor_ci_playwright.py --l3`。
-- **角色 2：铁面玩家盲审官（`Survivor 铁面玩家盲审官（SSOT v4）`，`:30` 事件触发）**
-  - **事件门控**：对比 Drive 中最高 `cumul_rNNN_*.zip` 与最新 `audit_rMMM_*.json`。若 `NNN <= MMM`，**直接 1 步静默退出（`SKIP: no new build`）**。
-  - **只读与铁面**：严禁修改仓库、严禁提交 Git、严禁覆盖 ZIP/state。必须真实跑完 `survivor_gate.py`、`survivor_ci_playwright.py --l3`、4 视口（`360×800 / 390×844 / 844×390 / 1280×800`）真机 DOM 探针与截图肉眼审片、以及 30 局真实 JS 主循环矩阵；严格按下方 **11 维加权评分表**逐项实测打分，绝不虚高护短。
+- **角色 2：铁面玩家盲审与参谋仲裁官（`Survivor 铁面玩家盲审官（SSOT v4.7）`，双模永不空退）**
+  - **双模式自动切换（恢复原 v3.4 参谋深度）**：对比 Drive 最高 `cumul_rNNN_*.zip` 与最新 `audit_rMMM_*.json`——若 `NNN > MMM` 进入 **模式 A（全量深度实机验收）**；若 `NNN <= MMM` 进入 **模式 B（源码精读备料派单：精读最新 `rNNN` 源码，对标五大精品专题定位精确 `file:line` 下轮施工单，绝不空退）**。
+  - **只读与零偷懒（`skipped_steps == 0`）**：严禁修改仓库、严禁提交 Git、严禁覆盖 ZIP/state。模式 A 必须跑完 **`python3 tools/survivor_zero_laziness_audit.py`**（`anti_cheat_gate` + `survivor_gate 9/9` + `anti_slop_gate` + `survivor_ci_playwright.py --l3` + `survivor_live_url_smoke` 线上真站检查）、**30 局含 `3×240s` 融合探针真机 JS 矩阵**、以及 **独立 4 视口（`360×800 / 390×844 / 844×390 / 1280×800`）真实 `locator.tap()` + `elementFromPoint` 自命中 + `360×800` 常态手操第 15–45 秒裸帧肉眼审片与全 HUD 畸变扫描（单条高度 `<=64px`、面积 `<12%`、过曝 `<15%`）**。
+  - **五大标杆专题与防微调挤占**：零碎文案/图标/边角微调合并为至多 1 张顺手减法卡，严禁拿 `+0.06` 微调刷轮次；主施工单必须对标五大精品专题（《弹壳特攻队》极简 UI / 《Brotato》前 3 分钟强分化与质变前置 / 《Hades》×《吸血鬼幸存者》1.2s 情绪峰值仪式感 / 暗黑刷宝×轻度挂机双轨分层 / 《20 Minutes Till Dawn》三层视觉对比度），并严守四大留存支柱零回退。审计 JSON 必填 `skipped_steps: 0`、`suites_executed`（7 套件全列）、`live_url_verified`、`regression_recheck`（>=3 条历史 P0 防复活复查）。
 - **角色 3：人类总控沟通窗（无定时）**：仅用于人工查看进度、调整优先级、临时插单。
 
 ---

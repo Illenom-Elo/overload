@@ -186,7 +186,7 @@ def validate_audit_integrity(raw: dict, game: str) -> dict:
     if isinstance(ws, (int, float)) and float(ws) >= 90.0:
         errors.append(f"SCORE_CAP_EXCEEDED:{ws}>=90.0_WITHOUT_HUMAN_SIGNOFF")
 
-    # SSOT v4.6 Audit Depth Enforcement (anti-shallow / anti-regression proof)
+    # SSOT v4.6/v4.7 Audit Depth & Zero-Laziness Enforcement
     fr = raw.get("for_round")
     is_v46_round = isinstance(fr, int) and (
         (game == "chibi-dungeon" and fr >= 455) or (game == "survivor" and fr >= 559)
@@ -201,6 +201,50 @@ def validate_audit_integrity(raw: dict, game: str) -> dict:
             errors.append("AUDIT_SHALLOW_NO_REGRESSION_RECHECK")
         if game == "chibi-dungeon" and not isinstance(raw.get("realplay_p0_gate_passed"), bool):
             errors.append("AUDIT_SHALLOW_NO_REALPLAY_P0_GATE")
+
+    is_v47_round = isinstance(fr, int) and (
+        (game == "chibi-dungeon" and fr >= 456) or (game == "survivor" and fr >= 559)
+    )
+    if is_v47_round:
+        sk = raw.get("skipped_steps")
+        if sk is not None and sk != 0:
+            errors.append(f"AUDIT_LAZY_NONZERO_SKIPS:{sk}")
+        elif sk is None:
+            errors.append("AUDIT_LAZY_MISSING_SKIPPED_STEPS")
+
+        se = raw.get("suites_executed")
+        if isinstance(se, dict):
+            executed_names = set(se.keys())
+        elif isinstance(se, list):
+            executed_names = set(str(x) for x in se)
+        else:
+            executed_names = set()
+
+        req_suites = (
+            {
+                "anti_cheat_gate",
+                "chibi_cloud_node_gates",
+                "audit_dd_boutique_playwright_gate",
+                "chibi_ci_playwright_strict",
+                "chibi_soak_matrix_playwright",
+                "chibi_action_visual_gate_playwright",
+                "chibi_realplay_p0_gate_local",
+                "chibi_realplay_p0_gate_live",
+            }
+            if game == "chibi-dungeon"
+            else {
+                "anti_cheat_gate",
+                "survivor_gate",
+                "anti_slop_gate",
+                "survivor_ci_playwright_l3",
+                "matrix_30runs",
+                "independent_4vp_bare_frame",
+                "survivor_live_url_smoke",
+            }
+        )
+        missing_suites = sorted(req_suites - executed_names)
+        if missing_suites:
+            errors.append(f"AUDIT_LAZY_MISSING_SUITES:{missing_suites}")
 
     return {"ok": len(errors) == 0, "errors": errors}
 
