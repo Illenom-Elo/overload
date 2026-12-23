@@ -79,7 +79,7 @@ for (const h of heroes) {
 // M5_R91: Verify all 75 HERO_SKILL_ACTION_MAP labelZh entries in dd_app_combat_hud.js match DD_HEROES
 const hudSrc = fs.readFileSync(path.join(repoRoot, 'chibi-dungeon/dd_rpg/dd_app_combat_hud.js'), 'utf8');
 let hudSyncedCount = 0;
-const hudActionRe = /\b([a-z]{2,3}_[1-5]):\s*\{[^}]*?labelZh:\s*'[^\s']+\s+([^']+)'/g;
+const hudActionRe = /\b([a-z]{2,3}_[1-5]):\s*\{[^}]*?labelZh:\s*'(?:[^\s']+\s+)?([^']+)'/g;
 let hm;
 while ((hm = hudActionRe.exec(hudSrc)) !== null) {
   const sid = hm[1];
