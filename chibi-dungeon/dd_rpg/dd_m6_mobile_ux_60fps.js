@@ -159,7 +159,7 @@
     bar.className = 'dd-tgt-cycle-bar';
     bar.innerHTML =
       '<button type="button" class="q-btn tap-target-compact dd-tgt-btn" id="btnTargetPrev" aria-label="Previous Target">‹</button>' +
-      '<button type="button" class="q-btn tap-target-compact dd-tgt-confirm" id="btnTargetConfirm"><span id="ddTargetCycleLbl">🎯</span></button>' +
+      '<button type="button" class="q-btn tap-target-compact dd-tgt-confirm" id="btnTargetConfirm"><span id="ddTargetCycleLbl"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" style="vertical-align:-2px"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>' +
       '<button type="button" class="q-btn tap-target-compact dd-tgt-btn" id="btnTargetNext" aria-label="Next Target">›</button>';
     tray.appendChild(bar);
     bar.querySelector('#btnTargetPrev').addEventListener('click', () => _cycleTarget(-1));

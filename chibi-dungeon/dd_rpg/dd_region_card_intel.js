@@ -196,7 +196,7 @@
       }).join('');
       setsLine =
         '<div class="dd-ri-row dd-ri-sets">' +
-          '<span class="dd-ri-lbl">' + (en ? '🎁 Sets: ' : '🎁 专属套装：') + '</span>' +
+          '<span class="dd-ri-lbl">' + (RC_SVG.gift + (en ? 'Sets: ' : '专属套装：')) + '</span>' +
           '<span class="dd-ri-set-list">' + pills + '</span>' +
         '</div>';
     }
@@ -207,14 +207,14 @@
     var bossDropsBtn =
       '<div class="dd-ri-row dd-ri-boss-drops-row">' +
         '<button type="button" class="dd-ri-boss-drops-btn" data-ri-boss-drops="' + escHtml(intel.regionId) + '">' +
-          (en ? ('👑 Boss Unique Drops (' + bossDropCount + ') ▸') : ('👑 Boss 专属掉落 (' + bossDropCount + ' 件) ▸')) +
+          (RC_SVG.crown + (en ? ('Boss Unique Drops (' + bossDropCount + ') ▸') : ('Boss 专属掉落 (' + bossDropCount + ' 件) ▸'))) +
         '</button>' +
       '</div>';
 
     return (
       '<div class="dd-reg-intel-block" data-region-intel="' + escHtml(intel.regionId) + '">' +
         '<div class="dd-ri-badges">' +
-          '<span class="dd-ri-pill ' + tierCls + '">🎯 ' + (en ? 'Rec: ' : '推荐：') + escHtml(intel.recommendedTierLabel) + ' · ' + tierNote + '</span>' +
+          '<span class="dd-ri-pill ' + tierCls + '">' + (en ? 'Rec: ' : '推荐：') + escHtml(intel.recommendedTierLabel) + ' · ' + tierNote + '</span>' +
           '<span class="dd-ri-pill ' + torchCls + '">' + torchText + '</span>' +
           '<span class="dd-ri-pill">' + gearText + '</span>' +
         '</div>' +
@@ -363,15 +363,32 @@
     dmgPct: ['伤害', 'DMG', '%'], maxHp: ['生命', 'HP', ''], maxHpPct: ['最大生命', 'Max HP', '%'],
     acc: ['命中', 'ACC', ''], crit: ['暴击', 'CRIT', '%'], critDmg: ['爆伤', 'Crit DMG', '%'],
     spd: ['速度', 'SPD', ''], dodge: ['闪避', 'DODGE', ''], prot: ['护甲', 'PROT', '%'],
-    armorPen: ['破甲', 'Armor Pen', '%'], reactDmgPct: ['反应伤害', 'Reaction DMG', '%'],
-    healPct: ['治疗效果', 'Heal', '%'], stressResist: ['抗压', 'Stress Res', '%'],
-    stressTakenPct: ['受压', 'Stress Taken', '%'], bleedDmg: ['流血', 'Bleed', ''],
-    blightDmg: ['枯萎', 'Blight', ''], burnDmg: ['灼烧', 'Burn', ''],
+    armorPen: ['破甲', 'Armor Pen', '%'], armorPierce: ['破甲穿透', 'Armor Pierce', ''],
+    reactDmgPct: ['反应伤害', 'Reaction DMG', '%'], healPct: ['治疗效果', 'Heal', '%'],
+    stressResist: ['抗压', 'Stress Res', '%'], stressTakenPct: ['受压', 'Stress Taken', '%'],
+    bleedDmg: ['流血', 'Bleed', ''], blightDmg: ['枯萎', 'Blight', ''], burnDmg: ['灼烧', 'Burn', ''],
     res_stun: ['晕抗', 'Stun Res', '%'], res_bleed: ['血抗', 'Bleed Res', '%'],
-    res_blight: ['毒抗', 'Blight Res', '%'], res_debuff: ['弱抗', 'Debuff Res', '%'],
-    res_move: ['移抗', 'Move Res', '%'], deathblowResist: ['死门抗性', 'Deathblow Res', '%'],
-    goldBonus: ['金币', 'Gold', '%'], virtueBonus: ['美德率', 'Virtue', '%']
+    res_blight: ['毒抗', 'Blight Res', '%'], res_burn: ['灼抗', 'Burn Res', '%'],
+    res_debuff: ['弱抗', 'Debuff Res', '%'], res_move: ['移抗', 'Move Res', '%'],
+    deathblowResist: ['死门抗性', 'Deathblow Res', '%'], goldBonus: ['金币', 'Gold', '%'],
+    virtueBonus: ['美德率', 'Virtue', '%'], statusPotency: ['异常效能', 'Status Potency', '%'],
+    procRate: ['触发概率', 'Proc Rate', '%'], skillHaste: ['技能极速', 'Skill Haste', '%'],
+    executeBonus: ['斩杀增伤', 'Execute DMG', '%'], bonusVsMarked: ['对标记增伤', 'vs Marked', '%'],
+    riposteBonus: ['反击增伤', 'Riposte DMG', '%'], lifesteal: ['吸血', 'Lifesteal', '%'],
+    lowLightCrit: ['低亮暴击', 'Low-Light CRIT', '%'], lowLightDmg: ['低亮增伤', 'Low-Light DMG', '%'],
+    effectDurBonus: ['效果持续', 'Effect Dur', ''], effectStackBonus: ['效果叠层', 'Effect Stacks', ''],
+    onHitElem: ['命中附魔', 'Imbue Elem', ''], critTakenPct: ['受暴增伤', 'CRIT Taken', '%'],
+    rxSelfStress: ['反应自压', 'React Self-Stress', ''], actSelfHpPct: ['行动自损HP', 'Action Self-HP', '%']
   };
+  var RC_SVG = {
+    crown: '<svg class="dd-ui-svg dd-inline-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 18L5 7l5 4 2-6 2 6 5-4 2 11H3z" fill="#facc15" stroke="#160f0d" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+    bolt: '<svg class="dd-ui-svg dd-inline-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.5 2L5 13.5h6L10 22l9-12h-6l.5-8z" fill="#fbbf24" stroke="#160f0d" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    rune: '<svg class="dd-ui-svg dd-inline-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 9-7 9-7-9 7-9z" fill="#c084fc" stroke="#160f0d" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.2" fill="#f3e8ff"/></svg>',
+    gift: '<svg class="dd-ui-svg dd-inline-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="2" fill="#d4af37" stroke="#160f0d" stroke-width="1.7"/><path d="M12 8v12M4 12h16" stroke="#160f0d" stroke-width="1.6"/></svg>'
+  };
+  function stripLeadEmoji(s) {
+    return String(s || '').replace(/^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\s]+/gu, '').trim();
+  }
   var SLOT_LABELS = {
     weapon_l: ['左手武器', 'Main-Hand'], weapon_r: ['右手武器', 'Off-Hand'],
     hat: ['帽饰', 'Headwear'], clothes: ['上衣', 'Armor'], pants: ['下装', 'Greaves'],
@@ -386,27 +403,37 @@
     var slLbl = slPair ? (en ? slPair[1] : slPair[0]) : (item.slotZh || item.slot || '');
     var nm = en ? (item.en_name || item.name || item.id) : (item.name || item.en_name || item.id);
     var stats = item.stats || {};
+    var LOWER_BAD = { stressTakenPct: 1, critTakenPct: 1, rxSelfStress: 1, actSelfHpPct: 1 };
     var statPills = Object.keys(stats).map(function (k) {
-      var v = Number(stats[k]);
-      if (!Number.isFinite(v) || v === 0) return '';
+      var rawV = stats[k];
       var meta = STAT_LABELS[k] || [k, k, ''];
-      var isNeg = (k === 'stressTakenPct') ? (v > 0) : (v < 0);
-      var sign = v > 0 ? '+' : '';
-      return '<span class="dd-bd-stat ' + (isNeg ? 'neg' : 'pos') + '">' + escHtml((en ? meta[1] : meta[0]) + ' ' + sign + v + meta[2]) + '</span>';
+      if (typeof rawV === 'string' && rawV.trim()) {
+        return '<span class="dd-bd-stat pos">' + escHtml((en ? meta[1] : meta[0]) + ' ' + rawV) + '</span>';
+      }
+      var v = Number(rawV);
+      if (!Number.isFinite(v) || v === 0) return '';
+      var isNeg = LOWER_BAD[k] ? (v > 0) : (v < 0);
+      var dispV = (k === 'lifesteal' && Math.abs(v) < 1) ? Math.round(v * 100) : v;
+      var suffix = meta[2];
+      if (k === 'effectDurBonus') suffix = en ? 't' : '回合';
+      if (k === 'effectStackBonus') suffix = en ? 'x' : '层';
+      var sign = dispV > 0 ? '+' : '';
+      return '<span class="dd-bd-stat ' + (isNeg ? 'neg' : 'pos') + '">' + escHtml((en ? meta[1] : meta[0]) + ' ' + sign + dispV + suffix) + '</span>';
     }).join('');
-    var impName = en ? (item.implicitEn || item.implicitZh || '') : (item.implicitZh || '');
+    var impName = stripLeadEmoji(en ? (item.implicitEn || item.implicitZh || '') : (item.implicitZh || ''));
     var impDesc = en ? (item.implicitDescEn || item.implicitDesc || '') : (item.implicitDesc || '');
     var impHtml = (impName || impDesc)
-      ? '<div class="dd-bd-imp"><b>' + escHtml(impName) + '</b>' + (impDesc ? (' · ' + escHtml(impDesc)) : '') + '</div>'
+      ? '<div class="dd-bd-imp">' + RC_SVG.rune + '<b>' + escHtml(impName) + '</b>' + (impDesc ? (' · ' + escHtml(impDesc)) : '') + '</div>'
       : '';
     var bridge = root && root.DDMechUiBridge && typeof root.DDMechUiBridge.getGearMechMeta === 'function' ? root.DDMechUiBridge : null;
     var gm = bridge ? bridge.getGearMechMeta(item) : null;
     var mechHtml = '';
     if (gm) {
-      var hk = en ? (gm.hookEn || gm.hook || 'Passive') : (gm.hookZh || gm.hook || '被动');
+      var hkRaw = en ? (gm.hookEn || gm.hook || 'Passive') : (gm.hookZh || gm.hook || '被动');
+      var hk = /^on_/i.test(String(hkRaw)) && bridge && typeof bridge.hookLabel === 'function' ? bridge.hookLabel(hkRaw) : hkRaw;
       var mn = en ? (gm.nameEn || gm.name || '') : (gm.name || gm.nameEn || '');
       var md = en ? (gm.descEn || gm.descZh || '') : (gm.descZh || gm.descEn || '');
-      mechHtml = '<div class="dd-bd-mech">⚡ [' + escHtml(hk) + '] <b>' + escHtml(mn) + '</b>: ' + escHtml(md) + '</div>';
+      mechHtml = '<div class="dd-bd-mech">' + RC_SVG.bolt + '[' + escHtml(hk) + '] <b>' + escHtml(mn) + '</b>: ' + escHtml(md) + '</div>';
     }
     var iconHtml = item.icon ? '<img class="dd-bd-icon" src="' + escHtml(item.icon) + '" alt="">' : '';
     return (
@@ -461,7 +488,7 @@
     mask.innerHTML =
       '<div class="dd-bd-modal-box">' +
         '<div class="dd-bd-modal-head">' +
-          '<div class="dd-bd-modal-title">👑 ' + escHtml(regName) + ' · ' + (en ? ('Boss Unique Drops (' + allItems.length + ')') : ('Boss 专属掉落 (' + allItems.length + ' 件)')) + '</div>' +
+          '<div class="dd-bd-modal-title">' + RC_SVG.crown + escHtml(regName) + ' · ' + (en ? ('Boss Unique Drops (' + allItems.length + ')') : ('Boss 专属掉落 (' + allItems.length + ' 件)')) + '</div>' +
           '<button type="button" class="dd-bd-close-btn" id="ddBdCloseBtn" aria-label="' + (en ? 'Close' : '关闭') + '"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg> ' + (en ? 'Close' : '关闭') + '</button>' +
         '</div>' +
         '<div class="dd-bd-filter-bar" role="group" aria-label="' + (en ? 'Filter drops by rarity' : '按稀有度筛选掉落') + '">' +

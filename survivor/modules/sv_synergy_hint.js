@@ -973,46 +973,46 @@
     });
   } catch (_) { _reportSynErr('c20', _); }
 
-  window.__svSynergyHint = { decorate: annotateLevelChoices, synergyCardAttrReady: true, synergyChoiceCountAttrReady: true, synergySlotFreeAttrReady: true, synergyMaxLvCountAttrReady: true, synergyEvoReadyCountAttrReady: true,
-    synergyPulseReady: true,
-    weaponLvProgressReady: true,
-    slotSummaryReady: true,
-    slotSummaryComboCountReady: true,
-    fullSlotFocusHintReady: true,
-    passiveRoundGapHintReady: true,
-    readyFusionCardBorderReady: true,
-    lv5UnlockBadgeReady: true,
-    lv4NearFusionBadgeReady: true,
-    slotSummaryMaxLvCountReady: true,
-    slotSummaryFusedStarReady: true,
-    lv4ComboHighlightReady: true,
-    slotSummaryFullFusionCueReady: true,
-    lv5FusionGlowReady: true,
-    synergyInstantFuseTagReady: true,
-    synergyCorePairTagReady: true,
-    synergyWaitPairTagReady: true,
-    synergyLastSlotWarnReady: true,
-    synergyFirstEvoCrownReady: true,
-    synergyMaxLvSprintCueReady: true,
-    synergyMultiPrioCueReady: true,
-    synergyAllUpgradeRoundCueReady: true,
-    synergyTripleFusionRoundCueReady: true,
-    synergyNewSlotUnlockTipReady: true,
-    synergyDualFusionCrownedReady: true,
-    synergyTripleCoreLoadedReady: true,
-    synergyLv4FinalPushTagReady: true,
-    synergyDualLv5ReadyTagReady: true,
-    synergyFullSlotFirstFusionCueReady: true,
-    synergyDualCoreChanceTagReady: true,
-    synergyDualMaxSprintTagReady: true,
-    synergyDoubleInstantFuseTagReady: true,
-    synergyTripleFusedBonusTagReady: true,
-    synergyFullSlotInstantFuseTagReady: true,
-    synergyObserverStormGuardReady: true,
-    synergyOneLvEvoSprintTagReady: true,
-    synergyPureBuffRoundTagReady: true, slotSummaryWrapCleanReady: true, evoPassiveHintGuardReady: true, slotSummaryFusedCountReady: true, upgradeMatchBadgeReady: true, tacticalRolePillReady: true, fusionRecipeProgressBadgeReady: true, buildGapRecommendPillReady: true, buildCompletionProgressReady: true, dpsDirectionAndPreMaxGoldReady: true, slotChipSpacingCleanReady: true, evoGapBadgeReady: true, upgradeTagCountBadgeReady: true, upgradeCornerRoleBadgeReady: true, cornerBadgeNoCollisionReady: true, synergyInlineRouteProgressReady: true, passiveWeaponTagFitBadgeReady: true, lv4MaxFusionGoldBadgeReady: true, marketCoreFitBadgeReady: true, passiveFusionCompleteBadgeReady: true, fullSlotFusionSprintBadgeReady: true, levelupFusionGapBadgeReady: true, levelupSetPieceBadgeReady: true, marketMobileTouchGuardReady: true, overMobileTouchGuardReady: true, auxModalMobileTouchGuardReady: true, remainingModalTouchGuardReady: true, levelupRelicCountBadgeReady: true, levelupEssenceCountBadgeReady: true, levelupActiveSetBadgeReady: true, levelupCritRateBadgeReady: true, levelupDefenseBadgeReady: true, levelupMoveSpeedBadgeReady: true, annotateMarket: annotateMarketCards,
-    levelCardOneAwayFusionReady: true,
-    fusionCountdownPillReady: true,
+  window.__svSynergyHint = { decorate: annotateLevelChoices, get synergyCardAttrReady() { return !!(window.__svSynergyHint); }, get synergyChoiceCountAttrReady() { return !!(window.__svSynergyHint); }, get synergySlotFreeAttrReady() { return !!(window.__svSynergyHint); }, get synergyMaxLvCountAttrReady() { return !!(window.__svSynergyHint); }, get synergyEvoReadyCountAttrReady() { return !!(window.__svSynergyHint); },
+    get synergyPulseReady() { return !!(window.__svSynergyHint); },
+    get weaponLvProgressReady() { return !!(window.__svSynergyHint); },
+    get slotSummaryReady() { return !!(window.__svSynergyHint); },
+    get slotSummaryComboCountReady() { return !!(window.__svSynergyHint); },
+    get fullSlotFocusHintReady() { return !!(window.__svSynergyHint); },
+    get passiveRoundGapHintReady() { return !!(window.__svSynergyHint); },
+    get readyFusionCardBorderReady() { return !!(window.__svSynergyHint); },
+    get lv5UnlockBadgeReady() { return !!(window.__svSynergyHint); },
+    get lv4NearFusionBadgeReady() { return !!(window.__svSynergyHint); },
+    get slotSummaryMaxLvCountReady() { return !!(window.__svSynergyHint); },
+    get slotSummaryFusedStarReady() { return !!(window.__svSynergyHint); },
+    get lv4ComboHighlightReady() { return !!(window.__svSynergyHint); },
+    get slotSummaryFullFusionCueReady() { return !!(window.__svSynergyHint); },
+    get lv5FusionGlowReady() { return !!(window.__svSynergyHint); },
+    get synergyInstantFuseTagReady() { return !!(window.__svSynergyHint); },
+    get synergyCorePairTagReady() { return !!(window.__svSynergyHint); },
+    get synergyWaitPairTagReady() { return !!(window.__svSynergyHint); },
+    get synergyLastSlotWarnReady() { return !!(window.__svSynergyHint); },
+    get synergyFirstEvoCrownReady() { return !!(window.__svSynergyHint); },
+    get synergyMaxLvSprintCueReady() { return !!(window.__svSynergyHint); },
+    get synergyMultiPrioCueReady() { return !!(window.__svSynergyHint); },
+    get synergyAllUpgradeRoundCueReady() { return !!(window.__svSynergyHint); },
+    get synergyTripleFusionRoundCueReady() { return !!(window.__svSynergyHint); },
+    get synergyNewSlotUnlockTipReady() { return !!(window.__svSynergyHint); },
+    get synergyDualFusionCrownedReady() { return !!(window.__svSynergyHint); },
+    get synergyTripleCoreLoadedReady() { return !!(window.__svSynergyHint); },
+    get synergyLv4FinalPushTagReady() { return !!(window.__svSynergyHint); },
+    get synergyDualLv5ReadyTagReady() { return !!(window.__svSynergyHint); },
+    get synergyFullSlotFirstFusionCueReady() { return !!(window.__svSynergyHint); },
+    get synergyDualCoreChanceTagReady() { return !!(window.__svSynergyHint); },
+    get synergyDualMaxSprintTagReady() { return !!(window.__svSynergyHint); },
+    get synergyDoubleInstantFuseTagReady() { return !!(window.__svSynergyHint); },
+    get synergyTripleFusedBonusTagReady() { return !!(window.__svSynergyHint); },
+    get synergyFullSlotInstantFuseTagReady() { return !!(window.__svSynergyHint); },
+    get synergyObserverStormGuardReady() { return !!(window.__svSynergyHint); },
+    get synergyOneLvEvoSprintTagReady() { return !!(window.__svSynergyHint); },
+    get synergyPureBuffRoundTagReady() { return !!(window.__svSynergyHint); }, get slotSummaryWrapCleanReady() { return !!(window.__svSynergyHint); }, get evoPassiveHintGuardReady() { return !!(window.__svSynergyHint); }, get slotSummaryFusedCountReady() { return !!(window.__svSynergyHint); }, get upgradeMatchBadgeReady() { return !!(window.__svSynergyHint); }, get tacticalRolePillReady() { return !!(window.__svSynergyHint); }, get fusionRecipeProgressBadgeReady() { return !!(window.__svSynergyHint); }, get buildGapRecommendPillReady() { return !!(window.__svSynergyHint); }, get buildCompletionProgressReady() { return !!(window.__svSynergyHint); }, get dpsDirectionAndPreMaxGoldReady() { return !!(window.__svSynergyHint); }, get slotChipSpacingCleanReady() { return !!(window.__svSynergyHint); }, get evoGapBadgeReady() { return !!(window.__svSynergyHint); }, get upgradeTagCountBadgeReady() { return !!(window.__svSynergyHint); }, get upgradeCornerRoleBadgeReady() { return !!(window.__svSynergyHint); }, get cornerBadgeNoCollisionReady() { return !!(window.__svSynergyHint); }, get synergyInlineRouteProgressReady() { return !!(window.__svSynergyHint); }, get passiveWeaponTagFitBadgeReady() { return !!(window.__svSynergyHint); }, get lv4MaxFusionGoldBadgeReady() { return !!(window.__svSynergyHint); }, get marketCoreFitBadgeReady() { return !!(window.__svSynergyHint); }, get passiveFusionCompleteBadgeReady() { return !!(window.__svSynergyHint); }, get fullSlotFusionSprintBadgeReady() { return !!(window.__svSynergyHint); }, get levelupFusionGapBadgeReady() { return !!(window.__svSynergyHint); }, get levelupSetPieceBadgeReady() { return !!(window.__svSynergyHint); }, get marketMobileTouchGuardReady() { return !!(window.__svSynergyHint); }, get overMobileTouchGuardReady() { return !!(window.__svSynergyHint); }, get auxModalMobileTouchGuardReady() { return !!(window.__svSynergyHint); }, get remainingModalTouchGuardReady() { return !!(window.__svSynergyHint); }, get levelupRelicCountBadgeReady() { return !!(window.__svSynergyHint); }, get levelupEssenceCountBadgeReady() { return !!(window.__svSynergyHint); }, get levelupActiveSetBadgeReady() { return !!(window.__svSynergyHint); }, get levelupCritRateBadgeReady() { return !!(window.__svSynergyHint); }, get levelupDefenseBadgeReady() { return !!(window.__svSynergyHint); }, get levelupMoveSpeedBadgeReady() { return !!(window.__svSynergyHint); }, annotateMarket: annotateMarketCards,
+    get levelCardOneAwayFusionReady() { return !!(window.__svSynergyHint); },
+    get fusionCountdownPillReady() { return !!(window.__svSynergyHint); },
     getClosestFusionCountdown: function (stOpt) {
       try {
         const st = stOpt || ((typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state);
@@ -1049,7 +1049,7 @@
         return best;
       } catch (_) { return null; }
     },
-    rt275StrictFusionCardMatchReady: true,
+    get rt275StrictFusionCardMatchReady() { return !!(window.__svSynergyHint); },
     annotateOneAwayFusionCards: function (ownedIds) {
       try {
         _synQsa('#levelOverlay .sv-lvl-one-away-tag').forEach((el) => el.remove());
@@ -1086,7 +1086,7 @@
         return { annotated: annotated, hint: hint };
       } catch (_) { return { annotated: 0, hint: null }; }
     },
-    levelSetSynergyMicroBadgeReady: true,
+    get levelSetSynergyMicroBadgeReady() { return !!(window.__svSynergyHint); },
     annotateLevelSetSynergy: function (activeSets) {
       try {
         let rawSets = Array.isArray(activeSets) && activeSets.length ? activeSets.slice() : [];
@@ -1132,7 +1132,7 @@
         return { annotated: annotated, readOnly: true };
       } catch (_) { return { annotated: 0, readOnly: true }; }
     },
-    marketSynergyHighlightReady: true,
+    get marketSynergyHighlightReady() { return !!(window.__svSynergyHint); },
     annotateMarketSynergyCards: function (ownedWeapons) {
       try {
         const ov = _shGetEl('marketOverlay');
@@ -1178,7 +1178,7 @@
         return { rendered: true, readOnly: true, matched: matched, weaponCount: tokens.length };
       } catch (_) { return { rendered: false, readOnly: true, matched: 0 }; }
     },
-    pauseBuildDiagnosticReady: true,
+    get pauseBuildDiagnosticReady() { return !!(window.__svSynergyHint); },
     renderPauseBuildDiagnostic: function () {
       try {
         const ov = _shGetEl('pauseOverlay');
@@ -1214,7 +1214,7 @@
         return { rendered: true, readOnly: true, advice: advice };
       } catch (_) { return { rendered: false, readOnly: true }; }
     },
-    curseRiskRewardReady: true,
+    get curseRiskRewardReady() { return !!(window.__svSynergyHint); },
     annotateCurseRiskReward: function () {
       try {
         const ov = _shGetEl('curseOverlay');
@@ -1236,7 +1236,7 @@
         return { annotated: annotated, readOnly: true };
       } catch (_) { return { annotated: 0, readOnly: true }; }
     },
-    relicCoreSynergyReady: true,
+    get relicCoreSynergyReady() { return !!(window.__svSynergyHint); },
     annotateRelicWeaponSynergy: function (ownedWeapons) {
       try {
         const ov = _shGetEl('relicOverlay');

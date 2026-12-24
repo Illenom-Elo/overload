@@ -7,9 +7,9 @@
   const VALID_SPEEDS = [1, 2, 4];
   const LOG_CATS = [
     { id: 'all', labelZh: '全部', labelEn: 'All' },
-    { id: 'damage', labelZh: '⚔️ 伤害', labelEn: '⚔️ Dmg' },
-    { id: 'reaction', labelZh: '⚡ 反应', labelEn: '⚡ React' },
-    { id: 'boss', labelZh: '👑 首领', labelEn: '👑 Boss' },
+    { id: 'damage', labelZh: '伤害', labelEn: 'Dmg' },
+    { id: 'reaction', labelZh: '反应', labelEn: 'React' },
+    { id: 'boss', labelZh: '首领', labelEn: 'Boss' },
   ];
   function _isEn() {
     try {
@@ -142,7 +142,7 @@
       document.documentElement.style.setProperty('--anim-speed', String(saved));
       const sb = document.getElementById('btnSpeedToggle');
       if (sb) {
-        sb.textContent = '⏩ ' + saved + '×';
+        sb.textContent = saved + '×';
         sb.classList.add('active');
         sb.setAttribute('aria-pressed', 'true');
         sb.dataset.speed = String(saved);

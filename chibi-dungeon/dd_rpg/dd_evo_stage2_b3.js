@@ -75,7 +75,7 @@
         idx: 3, id: 'mim_s2_finale_pyrotechnics', zh: '谢幕焰火', en: 'Finale Pyrotechnics', nameEn: 'Finale Pyrotechnics', icon: '🎆',
         primitive: 'delayed_bomb',
         rule: { fireworkDetonatesAllMarksAndTiles: true, blindBacklineOnDetonate: true },
-        desc: '谢幕礼花雷引爆点燃全香雾格，并令敌后排双格致盲1回合。',
+        desc: '礼花雷引爆点燃香雾格，敌后排双格致盲1回合。',
         synergyHook: '安可态换位技命中带雷敌，提前引爆并续埋1枚。'
       },
       {
@@ -98,7 +98,7 @@
         idx: 1, id: 'mis_s2_guillotine_verdict_law', zh: '断首终审', en: 'Sky-Guillotine Law', nameEn: 'Sky-Guillotine Law', icon: '🪓',
         primitive: 'delayed_bomb',
         rule: { guillotineExecutesMarkedBelow35Pct: true, bleedDetonateOnVerdict: true },
-        desc: '凌空断首对带标斩杀线升至35%血，引爆结算全剩余流血。',
+        desc: '凌空断首带标斩杀线35%血，引爆剩余流血。',
         synergyHook: '一阶冲/退刺命中预告目标，无视护盾补叠流血。'
       },
       {

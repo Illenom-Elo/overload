@@ -735,6 +735,9 @@
     claude_flame: 'dot_catalyst',
     gemini_cat: 'first_strike',
     grok_vamp: 'crit_siphon',
+    sd_seed: 'dot_catalyst',
+    wenxin_antique: 'deaths_defiance',
+    longcat_hunter: 'sniper_perch',
     minimax_conch: 'radiant_grace',
     kimi_moon: 'sniper_perch',
     glm_fox: 'dark_omen',
@@ -1137,6 +1140,17 @@
       tradeoffZh: '代价：受压+16% / 火抗-20%（猩红庭院式嗜血高风险爆发）',
       desc: '【腥红领主专属2件】吸血+18%/伤害+22%/暴击+12%，以血养战永不停歇'
     },
+{
+      heroId: 'sd_seed', heroZh: '世界树之种', setId: 'set_cls_sd_seed', zh: '世界树孢子圣契', elem: 'poison',
+      icon: '../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:2,3', sigSlot: 'weapon_r',
+      amuletName: '世界树·翡翠母株圣核', sigName: '世界树·腐殖荆棘法杖',
+      amuletStats: { reactDmgPct: 26, res_blight: 30, spd: -2 },
+      sigStats: { maxHp: 14, healPct: 16, onHitElem: 'poison', dodge: -6 },
+      b2: { reactDmgPct: 38, healPct: 20, maxHp: 14 },
+      classFx: 'cls_seed_bloom',
+      tradeoffZh: '代价：速度-2 / 闪避-6（换取恐怖的元素反应与剧毒滋养）',
+      desc: '【世界树之种专属2件】元素反应+38%/治疗+20%/生命+14，催化全队元素引爆'
+    },
     {
       heroId: 'minimax_conch', heroZh: '珊瑚海螺歌姬', setId: 'set_cls_minimax_conch', zh: '潮音咏叹圣契', elem: 'freeze',
       icon: '../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:3,2', sigSlot: 'acc_r',
@@ -1181,6 +1195,17 @@
       tradeoffZh: '代价：护甲-6% / 受压+10%（换取毁灭级蜂群齐射与感电连锁）',
       desc: '【星穹机蜂师专属2件】伤害+20%/元素反应+32%/命中+12，蜂群覆盖全域战场'
     },
+{
+      heroId: 'wenxin_antique', heroZh: '青花古瓷行者', setId: 'set_cls_wenxin_antique', zh: '镇窑青花玉契', elem: 'void',
+      icon: '../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:3,3', sigSlot: 'acc_l',
+      amuletName: '镇窑·冰裂青花玉玺', sigName: '镇窑·御赐碎瓷金戒',
+      amuletStats: { goldBonus: 35, deathblowResist: 15, prot: -6 },
+      sigStats: { dmgPct: 24, acc: 8, onHitElem: 'void', maxHp: -8 },
+      b2: { goldBonus: 45, deathblowResist: 15, dmgPct: 24 },
+      classFx: 'cls_wenxin_porcelain',
+      tradeoffZh: '代价：生命-8 / 护甲-6%（脆弱瓷躯换取暴利劫掠与玉碎爆发）',
+      desc: '【青花古瓷行者专属2件】金币+45%/死门抗性+15%/伤害+24%，绝境玉碎反杀'
+    },
     {
       heroId: 'mistral_baguette', heroZh: '法棍剑圣', setId: 'set_cls_mistral_baguette', zh: '烤炉骑士剑契', elem: 'sunder',
       icon: '../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:0,3', sigSlot: 'weapon_l',
@@ -1202,6 +1227,17 @@
       classFx: 'cls_llama_chord',
       tradeoffZh: '代价：直伤-8% / 护甲-5%（换取全队先手提速与美德共鸣）',
       desc: '【卢恩羊驼乐师专属2件】速度+5/抗压+22%/治疗+20%，以卢恩乐章掌控节奏'
+    },
+{
+      heroId: 'longcat_hunter', heroZh: '苍月孤狼猎手', setId: 'set_cls_longcat_hunter', zh: '苍月猎魂狼契', elem: 'bleed',
+      icon: '../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:1,2', sigSlot: 'weapon_l',
+      amuletName: '猎魂·苍月银狼獠牙', sigName: '猎魂·绝影长爪猎刃',
+      amuletStats: { bonusVsMarked: 40, crit: 12, maxHp: -8 },
+      sigStats: { dmgPct: 20, acc: 12, onHitElem: 'bleed', prot: -6 },
+      b2: { bonusVsMarked: 55, crit: 16, dmgPct: 18 },
+      classFx: 'cls_longcat_hunt',
+      tradeoffZh: '代价：生命-8 / 护甲-6%（换取对标记目标的毁灭级狙杀）',
+      desc: '【苍月孤狼猎手专属2件】标记增伤+55%/暴击+16%/伤害+18%，锁定即终结'
     },
     {
       heroId: 'mimo_jester', heroZh: '天鹅绒丑角', setId: 'set_cls_mimo_jester', zh: '终幕假面狂契', elem: 'curse',

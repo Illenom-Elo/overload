@@ -1700,8 +1700,7 @@
         'body.sv-fps-low #hud #hudFps{display:inline-flex!important;color:#FCA5A5!important;}' +
         'body.sv-hud-yield #svBuildHudBtn,body.sv-hud-yield #svClarityBtn{opacity:0.60!important;transition:opacity 180ms ease!important;}' +
         '.sv-zero-hide{display:none!important;}' +
-        '#hud #btnAutoPause,#hud #btnCodexHud,#hud #btnView,#hud #btnAim,#hud #btnChallenge{display:none!important;}' +
-        '#svBuildHudBtn{gap:5px!important;padding:5px 10px!important;max-width:118px!important;white-space:nowrap!important;}' +
+                '#svBuildHudBtn{gap:5px!important;padding:5px 10px!important;max-width:118px!important;white-space:nowrap!important;}' +
         '.sv-bh-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;background:var(--sv-coral-boss);color:#fff;font:900 10.5px/1 system-ui,sans-serif;border-radius:8px;border:2px solid var(--sv-ink);}' +
         '#svClarityBtn{padding:4px 9px!important;font-size:11px!important;border-radius:10px!important;}' +
         '#svSlotDetailsBtn{display:inline-flex;align-items:center;gap:5px;min-height:44px;min-width:44px;padding:6px 12px;margin:0 0 6px 0;background:linear-gradient(180deg,#3D2B6B,#251842);border:2.5px solid var(--sv-ink);color:#FEF9C3;font:800 11.5px/1.2 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;}'

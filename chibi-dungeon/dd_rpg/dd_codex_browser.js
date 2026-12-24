@@ -137,22 +137,61 @@
 
     var rawEq = Array.isArray(s.DD_EQUIPMENT) ? s.DD_EQUIPMENT : (Array.isArray(root.DD_EQUIPMENT) ? root.DD_EQUIPMENT : []);
     var gBridge = root && root.DDMechUiBridge && typeof root.DDMechUiBridge.getGearMechMeta === 'function' ? root.DDMechUiBridge : null;
+    var CDX_STAT_LABELS = {
+      dmgPct: ['伤害', 'DMG', '%'], maxHp: ['生命', 'HP', ''], maxHpPct: ['最大生命', 'Max HP', '%'],
+      acc: ['命中', 'ACC', ''], crit: ['暴击', 'CRIT', '%'], critDmg: ['爆伤', 'Crit DMG', '%'],
+      spd: ['速度', 'SPD', ''], dodge: ['闪避', 'DODGE', ''], prot: ['护甲', 'PROT', '%'],
+      armorPen: ['破甲', 'Armor Pen', '%'], armorPierce: ['破甲穿透', 'Armor Pierce', ''],
+      reactDmgPct: ['反应伤害', 'Reaction DMG', '%'], healPct: ['治疗效果', 'Heal', '%'],
+      stressResist: ['抗压', 'Stress Res', '%'], stressTakenPct: ['受压', 'Stress Taken', '%'],
+      bleedDmg: ['流血', 'Bleed', ''], blightDmg: ['枯萎', 'Blight', ''], burnDmg: ['灼烧', 'Burn', ''],
+      res_stun: ['晕抗', 'Stun Res', '%'], res_bleed: ['血抗', 'Bleed Res', '%'],
+      res_blight: ['毒抗', 'Blight Res', '%'], res_burn: ['灼抗', 'Burn Res', '%'],
+      res_debuff: ['弱抗', 'Debuff Res', '%'], res_move: ['移抗', 'Move Res', '%'],
+      deathblowResist: ['死门抗性', 'Deathblow Res', '%'], goldBonus: ['金币', 'Gold', '%'],
+      virtueBonus: ['美德率', 'Virtue', '%'], statusPotency: ['异常效能', 'Status Potency', '%'],
+      procRate: ['触发概率', 'Proc Rate', '%'], skillHaste: ['技能极速', 'Skill Haste', '%'],
+      executeBonus: ['斩杀增伤', 'Execute DMG', '%'], bonusVsMarked: ['对标记增伤', 'vs Marked', '%'],
+      riposteBonus: ['反击增伤', 'Riposte DMG', '%'], lifesteal: ['吸血', 'Lifesteal', '%'],
+      lowLightCrit: ['低亮暴击', 'Low-Light CRIT', '%'], lowLightDmg: ['低亮增伤', 'Low-Light DMG', '%'],
+      effectDurBonus: ['效果持续', 'Effect Dur', ''], effectStackBonus: ['效果叠层', 'Effect Stacks', ''],
+      onHitElem: ['命中附魔', 'Imbue Elem', ''], critTakenPct: ['受暴增伤', 'CRIT Taken', '%'],
+      rxSelfStress: ['反应自压', 'React Self-Stress', ''], actSelfHpPct: ['行动自损HP', 'Action Self-HP', '%']
+    };
+    var CDX_SLOT_EN = {
+      weapon_l: 'Main-Hand', weapon_r: 'Off-Hand', hat: 'Headwear', clothes: 'Armor',
+      pants: 'Greaves', shoes: 'Boots', bracer: 'Bracers', acc_l: 'Left Ring',
+      acc_r: 'Right Amulet', acc_c: 'Core Relic'
+    };
+    var stripEm = function (s) { return String(s || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').trim(); };
     var bossDrops = rawEq.filter(function (e) { return e && e.dropSource === 'boss'; }).map(function (it) {
       var rNm = (it.region && regionMap[it.region]) ? regionMap[it.region] : (en ? (it.regionEn || it.region || '') : (it.regionZh || it.region || ''));
       var rTag = it.rarity === 'mythic' ? (en ? 'Mythic' : '神话') : (en ? 'Legendary' : '传说');
       var statsTxt = Object.keys(it.stats || {}).map(function (k) {
-        var v = it.stats[k];
-        return k + (v > 0 ? '+' : '') + v;
-      }).join(' · ');
-      var impTxt = en ? ((it.implicitEn || '') + (it.implicitDescEn ? (': ' + it.implicitDescEn) : '')) : ((it.implicitZh || '') + (it.implicitDesc ? ('：' + it.implicitDesc) : ''));
+        var rawV = it.stats[k];
+        var meta = CDX_STAT_LABELS[k] || [k, k, ''];
+        var lbl = en ? meta[1] : meta[0];
+        if (typeof rawV === 'string' && rawV.trim()) return lbl + ' ' + rawV;
+        var v = Number(rawV);
+        if (!Number.isFinite(v) || v === 0) return '';
+        var dispV = (k === 'lifesteal' && Math.abs(v) < 1) ? Math.round(v * 100) : v;
+        var suffix = meta[2];
+        if (k === 'effectDurBonus') suffix = en ? 't' : '回合';
+        if (k === 'effectStackBonus') suffix = en ? 'x' : '层';
+        return lbl + ' ' + (dispV > 0 ? '+' : '') + dispV + suffix;
+      }).filter(Boolean).join(' · ');
+      var impNm = stripEm(en ? (it.implicitEn || '') : (it.implicitZh || ''));
+      var impTxt = en ? (impNm + (it.implicitDescEn ? (': ' + it.implicitDescEn) : '')) : (impNm + (it.implicitDesc ? ('：' + it.implicitDesc) : ''));
       var gm = gBridge ? gBridge.getGearMechMeta(it) : null;
-      var mechTxt = gm ? ('⚡ [' + (en ? (gm.hookEn || gm.hook) : (gm.hookZh || gm.hook)) + '] ' + (en ? (gm.nameEn || gm.name) : (gm.name || gm.nameEn)) + ': ' + (en ? (gm.descEn || gm.descZh) : (gm.descZh || gm.descEn))) : '';
+      var hkRaw = gm ? (en ? (gm.hookEn || gm.hook) : (gm.hookZh || gm.hook)) : '';
+      var hk = (gm && /^on_/i.test(String(hkRaw)) && typeof gBridge.hookLabel === 'function') ? gBridge.hookLabel(hkRaw) : hkRaw;
+      var mechTxt = gm ? ('[' + hk + '] ' + (en ? (gm.nameEn || gm.name) : (gm.name || gm.nameEn)) + ': ' + (en ? (gm.descEn || gm.descZh) : (gm.descZh || gm.descEn))) : '';
       return {
         id: it.id || '',
         region: it.region || '',
         title: en ? (it.en_name || it.name || it.id) : (it.name || it.en_name || it.id),
         desc: [statsTxt, impTxt, mechTxt].filter(Boolean).join(' | '),
-        tags: [rTag, rNm, en ? (it.slot || '') : (it.slotZh || it.slot || '')].filter(Boolean),
+        tags: [rTag, rNm, en ? (CDX_SLOT_EN[it.slot] || it.slot || '') : (it.slotZh || it.slot || '')].filter(Boolean),
       };
     });
 
@@ -214,7 +253,7 @@
       { id: 'sets', label: (en ? '🛡️ Sets' : '🛡️ 套装') + ' (' + data.sets.length + ')' },
       { id: 'relics', label: (en ? '👑 Relics' : '👑 圣物') + ' (' + data.relics.length + ')' },
       { id: 'bosses', label: (en ? '👹 Bosses' : '👹 首领') + ' (' + data.bosses.length + ')' },
-      { id: 'bossDrops', label: (en ? '💎 Boss Drops' : '💎 Boss掉落') + ' (' + (data.bossDrops ? data.bossDrops.length : 0) + ')' },
+      { id: 'bossDrops', label: (en ? 'Boss Drops' : 'Boss掉落') + ' (' + (data.bossDrops ? data.bossDrops.length : 0) + ')' },
     ];
     var list = data[activeTab] || data.terms || [];
     var limit = (activeTab === 'bosses' && !normStr(query)) ? 30 : 80;

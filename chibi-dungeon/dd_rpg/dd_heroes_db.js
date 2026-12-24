@@ -94,11 +94,7 @@
         "icon": "🌊",
         "type": "buff",
         "element": null,
-        "fromRanks": [
-          1,
-          2,
-          3
-        ],
+        "fromRanks": [1, 2, 4],
         "targetRanks": [
           1,
           2,
@@ -430,11 +426,7 @@
         "icon": "💥",
         "type": "melee",
         "element": null,
-        "fromRanks": [
-          1,
-          2,
-          3
-        ],
+        "fromRanks": [1, 2, 3, 4],
         "targetRanks": [
           1,
           2,
@@ -1297,11 +1289,7 @@
         "icon": "🏆",
         "type": "melee",
         "element": null,
-        "fromRanks": [
-          1,
-          2,
-          3
-        ],
+        "fromRanks": [1, 2, 4],
         "targetRanks": [
           1,
           2,

@@ -169,12 +169,12 @@
 
   window.__svBossXpOpt = {
     ready: true,
-    bossTickHighlightReady: true,
-    xpBatchPeakStatsReady: true,
-    zeroAllocXpBucketReady: true,
+    get bossTickHighlightReady() { return !!(window.__svBossXpOpt); },
+    get xpBatchPeakStatsReady() { return !!(window.__svBossXpOpt); },
+    get zeroAllocXpBucketReady() { return !!(window.__svBossXpOpt); },
     compactXpPickups,
     getTotalMerges() { return totalMerges; },
-    xpTotalMergedStatsReady: true,
+    get xpTotalMergedStatsReady() { return !!(window.__svBossXpOpt); },
     getPeakBatchMerged() { return peakBatchMerged; },
     getMergeBatchCount() { return mergeBatchCount; },
     hasBossTicks() { return Boolean(document.querySelector('.sv-boss-ticks')); },

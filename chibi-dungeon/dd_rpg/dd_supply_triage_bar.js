@@ -116,37 +116,37 @@
     var torchVal = Number(e.torch != null ? e.torch : 100);
     if (torchVal < 55 && Number(sup.torch || 0) > 0) {
       rec.push('torch');
-      reasonsZh.push('🔥火把(光照' + Math.round(torchVal) + ')');
-      reasonsEn.push('🔥Torch(' + Math.round(torchVal) + ')');
+      reasonsZh.push('火把(光照' + Math.round(torchVal) + ')');
+      reasonsEn.push('Torch(' + Math.round(torchVal) + ')');
     }
     if (activeRow) {
       if (activeRow.bleed && Number(sup.bandage || 0) > 0) {
         rec.push('bandage');
-        reasonsZh.push('🩹绷带(' + activeRow.shortName + '流血)');
-        reasonsEn.push('🩹Bandage(' + activeRow.shortNameEn + ' Bleed)');
+        reasonsZh.push('绷带(' + activeRow.shortName + '流血)');
+        reasonsEn.push('Bandage(' + activeRow.shortNameEn + ' Bleed)');
       }
       if (activeRow.poisonOrBurn && Number(sup.antivenom || 0) > 0) {
         rec.push('antivenom');
-        reasonsZh.push('🧪解毒剂(' + activeRow.shortName + '毒/灼)');
-        reasonsEn.push('🧪Antivenom(' + activeRow.shortNameEn + ' DoT)');
+        reasonsZh.push('解毒剂(' + activeRow.shortName + '毒/灼)');
+        reasonsEn.push('Antivenom(' + activeRow.shortNameEn + ' DoT)');
       }
       if (activeRow.hpPct < 75 && Number(sup.food || 0) > 0) {
         rec.push('food');
-        reasonsZh.push('🍖食物(' + activeRow.shortName + ' 生命 ' + activeRow.hpPct + '%)');
-        reasonsEn.push('🍖Food(' + activeRow.shortNameEn + ' ' + activeRow.hpPct + '%)');
+        reasonsZh.push('食物(' + activeRow.shortName + ' 生命 ' + activeRow.hpPct + '%)');
+        reasonsEn.push('Food(' + activeRow.shortNameEn + ' ' + activeRow.hpPct + '%)');
       }
       if (activeRow.stress >= 55 && Number(sup.holywater || 0) > 0) {
         rec.push('holywater');
-        reasonsZh.push('🏺圣水(' + activeRow.shortName + ' 压力' + activeRow.stress + ')');
-        reasonsEn.push('🏺HolyWater(' + activeRow.shortNameEn + ' Str ' + activeRow.stress + ')');
+        reasonsZh.push('圣水(' + activeRow.shortName + ' 压力' + activeRow.stress + ')');
+        reasonsEn.push('HolyWater(' + activeRow.shortNameEn + ' Str ' + activeRow.stress + ')');
       }
     }
     if (rows.length > 0 && Number(sup.herbs || 0) > 0) {
       var avgStress = rows.reduce(function (s, r) { return s + r.stress; }, 0) / rows.length;
       if (avgStress >= 45) {
         rec.push('herbs');
-        reasonsZh.push('🌿药草(全队均压' + Math.round(avgStress) + ')');
-        reasonsEn.push('🌿Herbs(Avg Str ' + Math.round(avgStress) + ')');
+        reasonsZh.push('药草(全队均压' + Math.round(avgStress) + ')');
+        reasonsEn.push('Herbs(Avg Str ' + Math.round(avgStress) + ')');
       }
     }
 
@@ -155,11 +155,11 @@
       heroes: rows,
       recommendedSupIds: rec,
       hintZh: reasonsZh.length
-        ? ('💡 推荐补给：' + reasonsZh.slice(0, 2).join(' · '))
-        : ('✅ 目标：' + (activeRow ? activeRow.shortName : '全队') + '（点上方头像可切补给对象）'),
+        ? ('推荐补给：' + reasonsZh.slice(0, 2).join(' · '))
+        : ('目标：' + (activeRow ? activeRow.shortName : '全队') + '（点上方头像可切补给对象）'),
       hintEn: reasonsEn.length
-        ? ('💡 Suggested: ' + reasonsEn.slice(0, 2).join(' · '))
-        : ('✅ Target: ' + (activeRow ? activeRow.shortNameEn : 'Party') + ' (tap hero to switch)')
+        ? ('Suggested: ' + reasonsEn.slice(0, 2).join(' · '))
+        : ('Target: ' + (activeRow ? activeRow.shortNameEn : 'Party') + ' (tap hero to switch)')
     };
   }
 
@@ -167,7 +167,7 @@
     var en = !!isEn;
     var pillsHtml = (triage.heroes || []).map(function (h) {
       var isAct = h.uid === triage.activeUid;
-      var flags = (h.bleed ? '🩸' : '') + (h.poisonOrBurn ? '☠️' : '');
+      var flags = (h.bleed ? '[血]' : '') + (h.poisonOrBurn ? '[毒]' : '');
       var hpCls = h.hpPct < 70 ? 'dd-sup-hp-low' : 'dd-sup-hp-ok';
       var stCls = h.stress >= 55 ? 'dd-sup-stress-hi' : '';
       var dispName = en ? (h.shortNameEn || h.shortName) : h.shortName;
@@ -177,12 +177,12 @@
       return (
         '<button type="button" class="dd-sup-hero-pill' + (isAct ? ' active' : '') + (h.urgent ? ' urgent' : '') + '" data-sup-hero="' + escHtml(h.uid) + '" aria-pressed="' + (isAct ? 'true' : 'false') + '" aria-label="' + escHtml(pillAria) + '">' +
           '<div class="dd-sup-hero-top">' +
-            '<span class="dd-sup-hero-nm">' + (isAct ? '🎯 ' : '') + escHtml(dispName) + '</span>' +
+            '<span class="dd-sup-hero-nm">' + (isAct ? '▸ ' : '') + escHtml(dispName) + '</span>' +
             '<span>' + flags + '</span>' +
           '</div>' +
           '<div class="dd-sup-hero-meta">' +
-            '<span class="' + hpCls + '">❤ ' + h.hpPct + '%</span>' +
-            '<span class="' + stCls + '">⚡' + h.stress + '</span>' +
+            '<span class="' + hpCls + '">HP ' + h.hpPct + '%</span>' +
+            '<span class="' + stCls + '">' + (en ? 'STR ' : '压') + h.stress + '</span>' +
           '</div>' +
         '</button>'
       );

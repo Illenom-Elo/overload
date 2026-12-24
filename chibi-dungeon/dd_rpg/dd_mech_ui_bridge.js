@@ -22,6 +22,16 @@
     on_dodge: '闪避时',
     on_stress: '压力波动',
     on_ally_hurt: '队友受击',
+    on_shield_shatter: '破盾时',
+    on_boss_phase2: '二阶段',
+    on_enemy_turn_start: '敌方回合',
+    on_battle_start: '开战时',
+    on_death_door: '濒死时',
+    on_debuff: '施加减益',
+    on_buff: '获得增益',
+    on_move: '位移时',
+    on_low_hp: '低血量',
+    passive: '常驻被动',
   };
 
   const REGION_ZH = {
@@ -83,6 +93,16 @@
     on_dodge: 'On Dodge',
     on_stress: 'On Stress',
     on_ally_hurt: 'Ally Hit',
+    on_shield_shatter: 'Shield Break',
+    on_boss_phase2: 'Phase 2',
+    on_enemy_turn_start: 'Enemy Turn',
+    on_battle_start: 'Battle Start',
+    on_death_door: "Death's Door",
+    on_debuff: 'On Debuff',
+    on_buff: 'On Buff',
+    on_move: 'On Move',
+    on_low_hp: 'Low HP',
+    passive: 'Passive',
   };
 
   const REGION_EN = {
@@ -96,8 +116,12 @@
   };
 
   function hookLabel(hook) {
-    if (_isBridgeEn()) return HOOK_EN[hook] || String(hook || 'Trigger');
-    return HOOK_ZH[hook] || String(hook || '触发');
+    const k = String(hook || '').trim();
+    if (_isBridgeEn()) {
+      if (HOOK_EN[k]) return HOOK_EN[k];
+      return k ? k.replace(/^on_/, '').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : 'Trigger';
+    }
+    return HOOK_ZH[k] || '触发时';
   }
 
   function extractItemId(itemOrId) {

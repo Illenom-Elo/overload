@@ -395,7 +395,9 @@
   }
 
   function _acquireMasterVoice(durSec, reserved) {
-    if (!reserved && _masterActiveVoices >= MASTER_POLYPHONY_CAP) return false;
+    // R474 hard cap: normal voices reserve 2 slots for priority cues; total active voices never exceed MASTER_POLYPHONY_CAP (12)
+    const lim = reserved ? MASTER_POLYPHONY_CAP : Math.max(1, MASTER_POLYPHONY_CAP - 2);
+    if (_masterActiveVoices >= lim) return false;
     _masterActiveVoices++;
     if (_masterActiveVoices > _polyphonyPeak) _polyphonyPeak = _masterActiveVoices;
     setTimeout(function () { _masterActiveVoices = Math.max(0, _masterActiveVoices - 1); }, Math.max(40, Math.round((durSec + 0.05) * 1000)));
@@ -625,45 +627,17 @@
   let voiceDroppedCount = 0;
 
   function playTone(freqStart, freqEnd, durSec, gainPeak, opts) {
-    const ac = ensureAudioCtx();
-    if (!ac || ac.state === 'suspended' || ac.state === 'interrupted') return;
     const o = opts || _OPT_DEFAULT;
     const cat = o.category || 'combat';
-    if (activeVoiceMap.global >= MAX_GLOBAL_VOICES || (activeVoiceMap[cat] || 0) >= MAX_CAT_VOICES) {
-      voiceDroppedCount++;
-      return;
-    }
-    try {
-      const now = ac.currentTime;
-      const jitter = o.noJitter ? 1 : (0.94 + Math.random() * 0.12);
-      const _fs = Number.isFinite(Number(freqStart)) ? Math.max(40, Number(freqStart)) : 440;
-      const _fe = Number.isFinite(Number(freqEnd)) ? Math.max(40, Number(freqEnd)) : _fs;
-      const _dur = (Number.isFinite(Number(durSec)) && Number(durSec) > 0.02) ? Number(durSec) : 0.12;
-      const _gp = Number.isFinite(Number(gainPeak)) ? Math.max(0.0005, Math.min(0.6, Number(gainPeak))) : 0.08;
-      const osc = ac.createOscillator();
-      const gain = ac.createGain();
-      osc.type = o.wave || 'triangle';
-      osc.frequency.setValueAtTime(Math.max(40, _fs * jitter), now);
-      osc.frequency.exponentialRampToValueAtTime(Math.max(40, _fe * jitter), now + _dur);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(_gp, now + Math.min(0.012, _dur * 0.4));
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + _dur);
-      osc.connect(gain);
-      const _mb = ensureMasterBus(ac); gain.connect(_mb ? _mb.input : ac.destination);
-      activeVoiceMap.global++;
-      activeVoiceMap[cat] = (activeVoiceMap[cat] || 0) + 1;
-      let released = false;
-      function releaseVoice() {
-        if (released) return;
-        released = true;
-        activeVoiceMap.global = Math.max(0, activeVoiceMap.global - 1);
-        activeVoiceMap[cat] = Math.max(0, (activeVoiceMap[cat] || 1) - 1);
-      }
-      osc.onended = releaseVoice;
-      setTimeout(releaseVoice, Math.round((_dur + 0.08) * 1000));
-      osc.start(now);
-      osc.stop(now + _dur + 0.015);
-    } catch (_) { _reportAudioErr('a3', _); }
+    if (cat === 'bgm') return;
+    let kind = 'hit';
+    if (cat === 'xp') kind = 'xp';
+    else if (cat === 'alert' || cat === 'warn') kind = 'enemy_warn';
+    else if (cat === 'fanfare') kind = 'evo_ready';
+    else if (cat === 'ui') kind = 'ui_tap';
+    else if (Number(freqStart) >= 800) kind = 'crit';
+    const gp = Number.isFinite(Number(gainPeak)) ? Math.max(0.25, Math.min(1.15, Number(gainPeak) * 10)) : 0.85;
+    playPhysicalSfx(kind, { gain: gp });
   }
 
   function playEvoFanfare() {
@@ -953,27 +927,9 @@
     try {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false)) return false;
-      const ctx = ensureAudioCtx();
-      if (!ctx || ctx.state !== 'running') return false;
-      if (activeVoiceMap.global >= MAX_GLOBAL_VOICES) { voiceDroppedCount++; return false; }
-      const eco = Boolean(st.ecoMode);
-      const now = ctx.currentTime;
-      const freqs = eco ? [523.25, 783.99] : [523.25, 659.25, 783.99, 1046.5];
-      freqs.forEach((f, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = idx === freqs.length - 1 ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(f, now + idx * 0.045);
-        gain.gain.setValueAtTime(0.0001, now + idx * 0.045);
-        gain.gain.exponentialRampToValueAtTime(eco ? 0.032 : 0.055, now + idx * 0.045 + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.045 + 0.24);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + idx * 0.045);
-        osc.stop(now + idx * 0.045 + 0.25);
-      });
-      fusionChimeCount++;
-      return true;
+      const ok = playPhysicalSfx('evo_ready', { gain: st.ecoMode ? 0.55 : 0.95 });
+      if (ok) { fusionChimeCount++; return true; }
+      return false;
     } catch (_) { return false; }
   }
 
@@ -981,26 +937,9 @@
     try {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false)) return false;
-      const ctx = ensureAudioCtx();
-      if (!ctx || ctx.state !== 'running') return false;
-      if (activeVoiceMap.global >= MAX_GLOBAL_VOICES) { voiceDroppedCount++; return false; }
-      const eco = Boolean(st.ecoMode);
-      const now = ctx.currentTime;
-      const notes = eco ? [196.0, 293.66] : [196.0, 293.66, 392.0];
-      notes.forEach((f, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = idx === 0 ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(f, now + idx * 0.055);
-        gain.gain.setValueAtTime(0.0001, now + idx * 0.055);
-        gain.gain.exponentialRampToValueAtTime(eco ? 0.035 : 0.06, now + idx * 0.055 + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.055 + 0.28);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + idx * 0.055);
-        osc.stop(now + idx * 0.055 + 0.29);
-      });
-      return true;
+      const ok = playPhysicalSfx('climax', { gain: st.ecoMode ? 0.55 : 0.95 });
+      if (ok) { return true; }
+      return false;
     } catch (_) { return false; }
   }
 
@@ -1008,24 +947,9 @@
     try {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false)) return false;
-      const ctx = ensureAudioCtx();
-      if (!ctx || ctx.state !== 'running') return false;
-      if (activeVoiceMap.global >= MAX_GLOBAL_VOICES) { voiceDroppedCount++; return false; }
-      const eco = Boolean(st.ecoMode);
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'triangle';
-      const freq = Number(secLeft) <= 1 ? 329.63 : 220.0;
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(eco ? 0.03 : 0.055, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.17);
-      return true;
+      const ok = playPhysicalSfx('boss_heartbeat', { gain: st.ecoMode ? 0.55 : 0.95 });
+      if (ok) { return true; }
+      return false;
     } catch (_) { return false; }
   }
 
@@ -1033,29 +957,11 @@
     try {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false)) return false;
-      const ctx = ensureAudioCtx();
-      if (!ctx || ctx.state !== 'running') return false;
-      if (activeVoiceMap.global >= MAX_GLOBAL_VOICES) { voiceDroppedCount++; return false; }
-      const eco = Boolean(st.ecoMode);
-      const now = ctx.currentTime;
-      const notes = eco ? [440.0, 659.25] : [440.0, 554.37, 659.25];
-      notes.forEach((f, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(f, now + idx * 0.04);
-        gain.gain.setValueAtTime(0.0001, now + idx * 0.04);
-        gain.gain.exponentialRampToValueAtTime(eco ? 0.03 : 0.05, now + idx * 0.04 + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.04 + 0.25);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + idx * 0.04);
-        osc.stop(now + idx * 0.04 + 0.26);
-      });
-      return true;
+      const ok = playPhysicalSfx('evo_ready', { gain: st.ecoMode ? 0.55 : 0.95 });
+      if (ok) { return true; }
+      return false;
     } catch (_) { return false; }
   }
-
 
   // M523: Zero-asset lightweight procedural cyber-synth loop BGM (auto-mutes on pause/eco/sfxOff/pre-gesture, shifts rhythm on Boss)
   let bgmEnabled = (function () { try { return localStorage.getItem('sv_bgm_enabled') !== '0'; } catch (_) { return true; } })();
@@ -1232,22 +1138,22 @@
   } catch (_) { _reportAudioErr('a11', _); }
 
   window.__svAudioFeedback = {
-    moduleErrMonitorReady: true,
+    get moduleErrMonitorReady() { return !!(window.__svAudioFeedback); },
     ready: true,
-    bossHeartbeatReady: true,
-    overdriveHarmonicReady: true,
-    fusionChimeReady: true,
-    hotkeyMReady: true,
+    get bossHeartbeatReady() { return !!(window.__svAudioFeedback); },
+    get overdriveHarmonicReady() { return !!(window.__svAudioFeedback); },
+    get fusionChimeReady() { return !!(window.__svAudioFeedback); },
+    get hotkeyMReady() { return !!(window.__svAudioFeedback); },
     ensurePauseBgmBtn: ensurePauseBgmBtn,
-    bossExecuteAudioReady: true,
-    grazeEndingAudioReady: true,
-    bossVictoryAudioReady: true,
-    milestoneChimeAudioReady: true,
-    bossRageAudioReady: true,
-    fusionChimeAudioReady: true,
-    lootPickupAudioReady: true,
-    lowHpPulseAudioReady: true,
-    shieldBreakAudioReady: true,
+    get bossExecuteAudioReady() { return !!(window.__svAudioFeedback); },
+    get grazeEndingAudioReady() { return !!(window.__svAudioFeedback); },
+    get bossVictoryAudioReady() { return !!(window.__svAudioFeedback); },
+    get milestoneChimeAudioReady() { return !!(window.__svAudioFeedback); },
+    get bossRageAudioReady() { return !!(window.__svAudioFeedback); },
+    get fusionChimeAudioReady() { return !!(window.__svAudioFeedback); },
+    get lootPickupAudioReady() { return !!(window.__svAudioFeedback); },
+    get lowHpPulseAudioReady() { return !!(window.__svAudioFeedback); },
+    get shieldBreakAudioReady() { return !!(window.__svAudioFeedback); },
     // M496-C1: Boss <=50% HP half-phase transition violet-gold low-mid chord (ecoMode/mute gated)
     playBossHalfHpChord: function () {
       const st = getState();
@@ -1258,9 +1164,9 @@
       }, 65);
       return true;
     },
-    boss50PhaseAudioReady: true,
+    get boss50PhaseAudioReady() { return !!(window.__svAudioFeedback); },
     // R434 [蓝队·增值] BP-R434-1: 8-family starter weapon archetype audio envelopes (ecoMode/mute gated, >=75ms throttle)
-    weaponArchetypeAudioReady: true,
+    get weaponArchetypeAudioReady() { return !!(window.__svAudioFeedback); },
     archetypeFamilyCount: 8,
     getArchetypeEnvelope: function (kind) {
       const k = String(kind || 'rapid').toLowerCase();
@@ -1309,7 +1215,7 @@
       }, 70);
       return true;
     },
-    m687ImpactAudioReady: true,
+    get m687ImpactAudioReady() { return !!(window.__svAudioFeedback); },
     // M693 [蓝队·加法]: Metallic defensive counter-pulse chime on shield absorb/break
     playAegisCounterChime: function (isBreak) {
       const st = getState();
@@ -1318,7 +1224,7 @@
       playTone(isBreak ? 987.77 : 783.99, isBreak ? 1318.5 : 1046.5, 0.09, 0.022, { category: 'combat', wave: 'sine', noJitter: true });
       return true;
     },
-    m693AegisAudioReady: true,
+    get m693AegisAudioReady() { return !!(window.__svAudioFeedback); },
     // M499-C1: Regular level-up crisp ascending golden chime (ecoMode/mute gated)
     playRegularLvChime: function () {
       const st = getState();
@@ -1326,7 +1232,7 @@
       playTone(659.25, 880, 0.11, 0.024, { category: 'pickup', wave: 'sine', noJitter: true });
       return true;
     },
-    regularLvAudioReady: true,
+    get regularLvAudioReady() { return !!(window.__svAudioFeedback); },
     // M502-C2: High-stage (stage>=3) elite spawn crisp high-pitch ping (ecoMode/mute gated)
     playEliteSpawnPing: function () {
       const st = getState();
@@ -1334,7 +1240,7 @@
       playTone(1046.5, 1318.5, 0.09, 0.022, { category: 'warn', wave: 'sine', noJitter: true });
       return true;
     },
-    eliteSpawnPingAudioReady: true,
+    get eliteSpawnPingAudioReady() { return !!(window.__svAudioFeedback); },
     // M505-C1: 250/500 kill milestone crisp ascending harvest chord (ecoMode/mute gated)
     playKillMilestoneChord: function () {
       const st = getState();
@@ -1345,7 +1251,7 @@
       }, 55);
       return true;
     },
-    killMilestoneAudioReady: true,
+    get killMilestoneAudioReady() { return !!(window.__svAudioFeedback); },
     // M508-C1: 1000-kill climax tri-tone celebration chord (ecoMode/mute gated)
     playKill1000Chord: function () {
       const st = getState();
@@ -1359,7 +1265,7 @@
       }, 110);
       return true;
     },
-    kill1000AudioReady: true,
+    get kill1000AudioReady() { return !!(window.__svAudioFeedback); },
     // M508-C2: Mythic gear pickup crisp crystalline chime (ecoMode/mute gated)
     playMythicLootChime: function () {
       const st = getState();
@@ -1370,7 +1276,7 @@
       }, 50);
       return true;
     },
-    mythicLootAudioReady: true,
+    get mythicLootAudioReady() { return !!(window.__svAudioFeedback); },
     // M511-C1: 2000-kill apex harvest 4-note fanfare chord (ecoMode/mute gated)
     playKill2000Chord: function () {
       const st = getState();
@@ -1384,7 +1290,7 @@
       }, 105);
       return true;
     },
-    kill2000AudioReady: true,
+    get kill2000AudioReady() { return !!(window.__svAudioFeedback); },
     // M514-C1: 3000-kill peerless harvest iridescent 4-note triumph chord (ecoMode/mute gated)
     playKill3000Chord: function () {
       const st = getState();
@@ -1398,7 +1304,7 @@
       }, 100);
       return true;
     },
-    kill3000AudioReady: true,
+    get kill3000AudioReady() { return !!(window.__svAudioFeedback); },
     // M514-C2: First revive / death-save holy-gold rekindle chord (ecoMode/mute gated)
     playReviveSaveChord: function () {
       const st = getState();
@@ -1409,7 +1315,7 @@
       }, 55);
       return true;
     },
-    reviveSaveAudioReady: true,
+    get reviveSaveAudioReady() { return !!(window.__svAudioFeedback); },
     // M517-C1: 5000-kill starlight apex harvest 4-note finale chord (ecoMode/mute gated)
     playKill5000Chord: function () {
       const st = getState();
@@ -1423,7 +1329,7 @@
       }, 95);
       return true;
     },
-    kill5000AudioReady: true,
+    get kill5000AudioReady() { return !!(window.__svAudioFeedback); },
     // M517-C2: First max-level weapon (Lv>=5) cyan-gold readiness chime (ecoMode/mute gated)
     playWeaponMaxReadyChime: function () {
       const st = getState();
@@ -1434,7 +1340,7 @@
       }, 45);
       return true;
     },
-    weaponMaxReadyAudioReady: true,
+    get weaponMaxReadyAudioReady() { return !!(window.__svAudioFeedback); },
     // M511-C2: Critical <=15% HP emergency double-ping warning (ecoMode/mute gated)
     playCriticalHpPing: function () {
       const st = getState();
@@ -1445,16 +1351,16 @@
       }, 70);
       return true;
     },
-    criticalHp15AudioReady: true,
-    layeredBusReady: true,
-    xpPentatonicStreakReady: true, voiceLeakGuardReady: true,
-    cardPickAndKillStreakAudioReady: true,
-    beaconTempoAndGrazeHeartbeatReady: true,
-    streakArpeggioAndEliteShatterReady: true,
-    dualLayerImpactAudioReady: true,
-    killMilestoneAndBossRageAlarmReady: true,
-    evoVictoryChordReady: true,
-    grazeOverdriveArcAudioReady: true,
+    get criticalHp15AudioReady() { return !!(window.__svAudioFeedback); },
+    get layeredBusReady() { return !!(window.__svAudioFeedback); },
+    get xpPentatonicStreakReady() { return !!(window.__svAudioFeedback); }, get voiceLeakGuardReady() { return !!(window.__svAudioFeedback); },
+    get cardPickAndKillStreakAudioReady() { return !!(window.__svAudioFeedback); },
+    get beaconTempoAndGrazeHeartbeatReady() { return !!(window.__svAudioFeedback); },
+    get streakArpeggioAndEliteShatterReady() { return !!(window.__svAudioFeedback); },
+    get dualLayerImpactAudioReady() { return !!(window.__svAudioFeedback); },
+    get killMilestoneAndBossRageAlarmReady() { return !!(window.__svAudioFeedback); },
+    get evoVictoryChordReady() { return !!(window.__svAudioFeedback); },
+    get grazeOverdriveArcAudioReady() { return !!(window.__svAudioFeedback); },
     playGrazeOverdriveArc: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
@@ -1546,7 +1452,7 @@
       }, 85);
       return true;
     },
-    superKillBassEchoReady: true,
+    get superKillBassEchoReady() { return !!(window.__svAudioFeedback); },
     // M409-C1: Graze Overdrive instant high-frequency electric arc chirp (ecoMode/mute auto-converged)
     playGrazeElectricArcBurst: function () {
       const st = getState();
@@ -1561,7 +1467,7 @@
       }, 55);
       return true;
     },
-    grazeElectricArcBurstReady: true,
+    get grazeElectricArcBurstReady() { return !!(window.__svAudioFeedback); },
     // M412-C1: Dash near-bullet dodge crisp wind whoosh SFX (ecoMode/mute auto-converged)
     playDashWindWhoosh: function () {
       const st = getState();
@@ -1570,7 +1476,7 @@
       playTone(1320, 880, 0.09, 0.028, _OPT_FANFARE_SINE);
       return true;
     },
-    dashWindWhooshReady: true,
+    get dashWindWhooshReady() { return !!(window.__svAudioFeedback); },
     // M415-C1: First 1000-kill milestone low-frequency triumph chord (ecoMode/mute auto-converged)
     playKill1000TriumphChord: function () {
       const st = getState();
@@ -1584,7 +1490,7 @@
       }, 140);
       return true;
     },
-    kill1000TriumphChordReady: true,
+    get kill1000TriumphChordReady() { return !!(window.__svAudioFeedback); },
     // M418-C1: Boss kill victory harmonic tail (ecoMode/mute auto-converged)
     playBossKillVictoryTail: function () {
       const st = getState();
@@ -1598,7 +1504,7 @@
       }, 135);
       return true;
     },
-    bossKillVictoryTailReady: true,
+    get bossKillVictoryTailReady() { return !!(window.__svAudioFeedback); },
     // M419-C2: Boss <= 10% HP crisp heartbeat double-thump (ecoMode/mute auto-converged)
     playBoss10Heartbeat: function () {
       const st = getState();
@@ -1609,11 +1515,11 @@
       }, 130);
       return true;
     },
-    boss10HeartbeatReady: true,
-    evoSynthResonanceReady: true,
-    kill500SurgeAudioReady: true,
-    boss3sArrivalAudioReady: true,
-    survive3mAudioReady: true,
+    get boss10HeartbeatReady() { return !!(window.__svAudioFeedback); },
+    get evoSynthResonanceReady() { return !!(window.__svAudioFeedback); },
+    get kill500SurgeAudioReady() { return !!(window.__svAudioFeedback); },
+    get boss3sArrivalAudioReady() { return !!(window.__svAudioFeedback); },
+    get survive3mAudioReady() { return !!(window.__svAudioFeedback); },
     // M439-C2: First 1500 kills crisp bronze bell chord (eco/mute auto-converged)
     playKill1500BellChord: function () {
       const st = getState();
@@ -1624,7 +1530,7 @@
       }, 65);
       return true;
     },
-    kill1500BellAudioReady: true,
+    get kill1500BellAudioReady() { return !!(window.__svAudioFeedback); },
     // M452-C1: 100/300/500 kill milestone crisp low-mid resonance chime (ecoMode/mute auto-converged)
     playKillMilestoneResonance: function (milestone) {
       const st = getState();
@@ -1636,7 +1542,7 @@
       }, 55);
       return true;
     },
-    killMilestoneResonanceReady: true,
+    get killMilestoneResonanceReady() { return !!(window.__svAudioFeedback); },
     // M455-C1: Graze >= 10 chain crisp high-frequency electric spark chime (ecoMode/mute auto-converged)
     playGrazeChain10Spark: function () {
       const st = getState();
@@ -1647,7 +1553,7 @@
       }, 45);
       return true;
     },
-    grazeChain10SparkReady: true,
+    get grazeChain10SparkReady() { return !!(window.__svAudioFeedback); },
     // M458-C1: Super-weapon fusion 0.35s bright golden major triad chime (ecoMode/mute auto-converged)
     playFusionTriadChime: function () {
       const st = getState();
@@ -1661,7 +1567,7 @@
       }, 125);
       return true;
     },
-    fusionTriadChimeReady: true,
+    get fusionTriadChimeReady() { return !!(window.__svAudioFeedback); },
     // M461-C2: Elite kill crisp armor-break metallic double-ping (ecoMode/mute auto-converged)
     playEliteArmorBreak: function () {
       const st = getState();
@@ -1672,7 +1578,7 @@
       }, 42);
       return true;
     },
-    eliteArmorBreakAudioReady: true,
+    get eliteArmorBreakAudioReady() { return !!(window.__svAudioFeedback); },
     // M464-C1: Magnet full-map crystal pull rising sweep chime (ecoMode/mute auto-converged)
     playMagnetPullSweep: function () {
       const st = getState();
@@ -1683,7 +1589,7 @@
       }, 90);
       return true;
     },
-    magnetPullSweepAudioReady: true,
+    get magnetPullSweepAudioReady() { return !!(window.__svAudioFeedback); },
     // M467-C1: Revive / death-save shield crisp revival chord (ecoMode/mute auto-converged)
     playRevivePurifyChord: function () {
       const st = getState();
@@ -1697,7 +1603,7 @@
       }, 120);
       return true;
     },
-    revivePurifyChordReady: true,
+    get revivePurifyChordReady() { return !!(window.__svAudioFeedback); },
     // M467-C2: Boss shield break low-frequency impact thump + crisp shatter ping
     playBossShieldBreakThump: function () {
       const st = getState();
@@ -1708,7 +1614,7 @@
       }, 36);
       return true;
     },
-    firstFusionChordReady: true,
+    get firstFusionChordReady() { return !!(window.__svAudioFeedback); },
     playFirstFusionChord() {
       if (this.isMutedOrPaused()) return false;
       try {
@@ -1720,7 +1626,7 @@
         return true;
       } catch (_) { return false; }
     },
-    lowHpAutoIdleAlertReady: true,
+    get lowHpAutoIdleAlertReady() { return !!(window.__svAudioFeedback); },
     playLowHpSoftAlert() {
       if (this.isMutedOrPaused()) return false;
       const now = Date.now();
@@ -1733,7 +1639,7 @@
         return true;
       } catch (_) { return false; }
     },
-    bossShieldBreakAudioReady: true,
+    get bossShieldBreakAudioReady() { return !!(window.__svAudioFeedback); },
     // M470-C1: Dash / perfect dodge crisp wind chime (ecoMode/mute auto-converged)
     playDashWindChime: function () {
       const st = getState();
@@ -1744,7 +1650,7 @@
       }, 40);
       return true;
     },
-    dashWindChimeAudioReady: true,
+    get dashWindChimeAudioReady() { return !!(window.__svAudioFeedback); },
     // M473-C1: No-hit kill streak 50 / 150 crisp metallic resonance chime (ecoMode/mute gated)
     playStreakMetalChime: function (tier) {
       const st = getState();
@@ -1756,7 +1662,7 @@
       }, 48);
       return true;
     },
-    streakMetalChimeAudioReady: true,
+    get streakMetalChimeAudioReady() { return !!(window.__svAudioFeedback); },
     // M476-C1: Level 10 / 20 breakthrough crisp dual-tone chord (ecoMode/mute gated)
     playLvBreakthroughChord: function (lv) {
       const st = getState();
@@ -1768,7 +1674,7 @@
       }, 65);
       return true;
     },
-    lvBreakthroughAudioReady: true,
+    get lvBreakthroughAudioReady() { return !!(window.__svAudioFeedback); },
     // M479-C1: Essence pickup crystalline ascending triad (ecoMode/mute gated)
     playEssencePickupChime: function (cnt) {
       const st = getState();
@@ -1780,7 +1686,7 @@
       }, 55);
       return true;
     },
-    essencePickupAudioReady: true,
+    get essencePickupAudioReady() { return !!(window.__svAudioFeedback); },
     // M479-C2: Boss <=30% enrage phase crisp low-freq double alert (ecoMode/mute gated)
     playBossEnrageAlert: function () {
       const st = getState();
@@ -1791,7 +1697,7 @@
       }, 110);
       return true;
     },
-    bossEnrageAudioReady: true,
+    get bossEnrageAudioReady() { return !!(window.__svAudioFeedback); },
     // M482-C1: Relic acquired golden star-ring harmonic chime (ecoMode/mute gated)
     playRelicAcquireChime: function () {
       const st = getState();
@@ -1802,7 +1708,7 @@
       }, 60);
       return true;
     },
-    relicAcquireAudioReady: true,
+    get relicAcquireAudioReady() { return !!(window.__svAudioFeedback); },
     // M484-C2: Stage advance (>=2) crisp ascending transition chime (ecoMode/mute gated)
     playStageAdvanceChord: function (stageNum) {
       const st = getState();
@@ -1814,7 +1720,7 @@
       }, 65);
       return true;
     },
-    stageAdvanceAudioReady: true,
+    get stageAdvanceAudioReady() { return !!(window.__svAudioFeedback); },
     // M487-C1: Shield full recharge crisp crystalline chime (ecoMode/mute gated)
     playShieldFullChime: function () {
       const st = getState();
@@ -1822,7 +1728,7 @@
       playTone(783.99, 1046.5, 0.12, 0.028, { category: 'pickup', wave: 'sine', noJitter: true });
       return true;
     },
-    shieldFullAudioReady: true,
+    get shieldFullAudioReady() { return !!(window.__svAudioFeedback); },
     // M490-C1: Player low-HP recovery (<=30% -> >=55%) gentle ascending emerald chime (ecoMode/mute gated)
     playHpRecoveryChime: function () {
       const st = getState();
@@ -1833,7 +1739,7 @@
       }, 60);
       return true;
     },
-    hpRecoveryAudioReady: true,
+    get hpRecoveryAudioReady() { return !!(window.__svAudioFeedback); },
     // M493-C1: Player shield shatter (shield >0 -> 0) crisp crystalline crack cue (ecoMode/mute gated)
     playShieldBreakCue: function () {
       const st = getState();
@@ -1849,9 +1755,9 @@
     playKill500Surge: playKill500Surge,
     playEvoSynthResonance: playEvoSynthResonance,
     playEvoFanfare: playEvoFanfare,
-    svProceduralBgmReady: true,
-    bgmToggleUiReady: true,
-    bossPhaseShiftAudioReady: true,
+    get svProceduralBgmReady() { return !!(window.__svAudioFeedback); },
+    get bgmToggleUiReady() { return !!(window.__svAudioFeedback); },
+    get bossPhaseShiftAudioReady() { return !!(window.__svAudioFeedback); },
     playBossExecuteCue: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
@@ -1861,7 +1767,7 @@
       }, 95);
       return true;
     },
-    bossDynamicBgmReady: true,
+    get bossDynamicBgmReady() { return !!(window.__svAudioFeedback); },
     startBgm: startBgm,
     stopBgm: stopBgm,
     setBgmEnabled: function (v) {
@@ -1895,8 +1801,8 @@
         dropped: voiceDroppedCount,
       };
     },
-    killStreakLadderAudioReady: true,
-    firstArtifactFireChordReady: true,
+    get killStreakLadderAudioReady() { return !!(window.__svAudioFeedback); },
+    get firstArtifactFireChordReady() { return !!(window.__svAudioFeedback); },
     playFirstArtifactFireChord() {
       try {
         if (window.__svFirstArtifactChordPlayed) return false;
@@ -1931,7 +1837,7 @@
         return true;
       } catch (_) { return false; }
     },
-    shieldBreakGlassAudioReady: true,
+    get shieldBreakGlassAudioReady() { return !!(window.__svAudioFeedback); },
     playShieldBreakGlassAudio() {
       try {
         const now = Date.now();
@@ -1951,7 +1857,7 @@
         return { played: true, throttled: false, muted: false };
       } catch (_) { return { played: false, throttled: false }; }
     },
-    artifactFusionResonanceReady: true,
+    get artifactFusionResonanceReady() { return !!(window.__svAudioFeedback); },
     playArtifactFusionResonance() {
       try {
         const now = Date.now();
@@ -1970,7 +1876,7 @@
         return { played: true, throttled: false, muted: false };
       } catch (_) { return { played: false, throttled: false }; }
     },
-    critBurstStreakAudioReady: true,
+    get critBurstStreakAudioReady() { return !!(window.__svAudioFeedback); },
     triggerCritBurstStreakAudio(critStreak) {
       try {
         const s = Number(critStreak) || 0;
@@ -1993,7 +1899,7 @@
         return { played: true, throttled: false, muted: false, streak: s };
       } catch (_) { return { played: false, throttled: false, streak: 0 }; }
     },
-    weaponMaxBreakthroughAudioReady: true,
+    get weaponMaxBreakthroughAudioReady() { return !!(window.__svAudioFeedback); },
     triggerWeaponMaxBreakthroughAudio(weaponName) {
       try {
         const now = Date.now();
@@ -2012,7 +1918,7 @@
         return { played: true, throttled: false, muted: false, powerSave: powerSave, weapon: String(weaponName || '') };
       } catch (_) { return { played: false, throttled: false }; }
     },
-    graze10ArcAudioReady: true,
+    get graze10ArcAudioReady() { return !!(window.__svAudioFeedback); },
     triggerGraze10ArcAudio(grazeChain) {
       try {
         const c = Number(grazeChain) || 0;

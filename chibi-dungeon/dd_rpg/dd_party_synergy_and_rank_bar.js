@@ -145,9 +145,9 @@
   function computeAffiliationBreakdown(partyHeroes, ddSystems) {
     var sys = ddSystems || root.DDSystems || null;
     var affMap = (sys && sys.DD_AFFILIATIONS) || {
-      order: { id: 'order', zh: '圣辉秩序', icon: '☀️', auraDesc: '同阵营≥2人：全队受压-10%、美德率+6%' },
-      chaos: { id: 'chaos', zh: '深渊异端', icon: '🔮', auraDesc: '同阵营≥2人：全队元素反应+18%、暴击+4%' },
-      wild: { id: 'wild', zh: '秘境自然', icon: '🌿', auraDesc: '同阵营≥2人：全队速度+1、抗性+12%' },
+      order: { id: 'order', zh: '圣辉秩序', icon: '', auraDesc: '同阵营≥2人：全队受压-10%、美德率+6%' },
+      chaos: { id: 'chaos', zh: '深渊异端', icon: '', auraDesc: '同阵营≥2人：全队元素反应+18%、暴击+4%' },
+      wild: { id: 'wild', zh: '秘境自然', icon: '', auraDesc: '同阵营≥2人：全队速度+1、抗性+12%' },
     };
     var counts = { order: 0, chaos: 0, wild: 0 };
     var heroes = Array.isArray(partyHeroes) ? partyHeroes : [];
@@ -165,7 +165,7 @@
     var activeCount = 0;
     for (var k = 0; k < keys.length; k++) {
       var id = keys[k];
-      var def = affMap[id] || { id: id, zh: id, icon: '✨', auraDesc: '' };
+      var def = affMap[id] || { id: id, zh: id, icon: '', auraDesc: '' };
       var cnt = counts[id] || 0;
       var active = cnt >= 2;
       if (active) activeCount++;
@@ -173,7 +173,7 @@
         id: id,
         zh: def.zh || id,
         en: def.en || (id === 'order' ? 'Radiant Order' : id === 'chaos' ? 'Abyssal Heresy' : id === 'wild' ? 'Wild Nature' : id),
-        icon: def.icon || '✨',
+        icon: (id === 'order' ? '·' : id === 'chaos' ? '·' : id === 'wild' ? '·' : '·'),
         auraDesc: def.auraDesc || '',
         auraDescEn: def.auraDescEn || (id === 'order' ? '2+ same faction: Party Stress -10%, Virtue +6%' : id === 'chaos' ? '2+ same faction: Party Reaction +18%, Crit +4%' : id === 'wild' ? '2+ same faction: Party SPD +1, Resist +12%' : ''),
         count: cnt,
@@ -188,10 +188,10 @@
     var en = lang === 'en';
     var fitCls = orderInfo.misplacedCount === 0 ? 'dd-psr-ok' : 'dd-psr-warn';
     var fitTxt = orderInfo.partyCount === 0
-      ? (en ? '⚠️ No active party' : '⚠️ 尚未编入出战英雄')
+      ? (en ? '! No active party' : '! 尚未编入出战英雄')
       : (orderInfo.misplacedCount === 0
-        ? (en ? ('✅ Ranks Fit ' + orderInfo.currentFitCount + '/' + orderInfo.partyCount) : ('✅ 站位全契合 ' + orderInfo.currentFitCount + '/' + orderInfo.partyCount))
-        : (en ? ('⚠️ ' + orderInfo.misplacedCount + ' Misplaced (' + orderInfo.currentFitCount + '/' + orderInfo.partyCount + ')') : ('⚠️ ' + orderInfo.misplacedCount + ' 人错位（' + orderInfo.currentFitCount + '/' + orderInfo.partyCount + ' 契合）')));
+        ? (en ? ('Ranks Fit ' + orderInfo.currentFitCount + '/' + orderInfo.partyCount) : ('站位全契合 ' + orderInfo.currentFitCount + '/' + orderInfo.partyCount))
+        : (en ? ('! ' + orderInfo.misplacedCount + ' Misplaced (' + orderInfo.currentFitCount + '/' + orderInfo.partyCount + ')') : ('! ' + orderInfo.misplacedCount + ' 人错位（' + orderInfo.currentFitCount + '/' + orderInfo.partyCount + ' 契合）')));
 
     var affPills = affInfo.items.map(function (it) {
       var cls = it.active ? 'dd-psr-aff-on' : (it.oneAway ? 'dd-psr-aff-near' : 'dd-psr-aff-off');
@@ -207,7 +207,7 @@
     var btnCls = orderInfo.needsReorder ? 'q-btn q-btn-gold' : 'q-btn';
     var btnLabel = orderInfo.needsReorder
       ? (en ? ('🎯 Auto-Sort Ranks (' + orderInfo.currentFitCount + '→' + orderInfo.optimalFitCount + ')') : ('🎯 一键最优站位（' + orderInfo.currentFitCount + '→' + orderInfo.optimalFitCount + ' 契合）'))
-      : (en ? '✅ Formation Optimal' : '✅ 当前站位已达最优');
+      : (en ? 'Formation Optimal' : '当前站位已达最优');
     var barAria = en ? 'Party formation fit and affiliation synergy' : '小队站位契合与阵营光环';
     var btnAria = orderInfo.needsReorder
       ? (en ? 'Auto-sort party ranks for optimal formation fit' : '一键调整小队站位至最优契合')

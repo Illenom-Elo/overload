@@ -64,7 +64,7 @@
         'animation-timing-function:var(--hero-curve,cubic-bezier(0.16,1,0.3,1))!important;' +
         'animation-duration:calc(0.60s * var(--hero-dur-mul,1) / var(--anim-speed,1))!important;' +
       '}' +
-      '.dd-hitstop-freeze,.dd-hitstop-freeze *{animation-play-state:paused!important;}' +
+      '.dd-hitstop-freeze .unit-sprite-wrap,.dd-hitstop-freeze .chibi4k-puppet{animation-play-state:paused!important;}' +
       '@keyframes ddShakeLight{0%,100%{transform:translate3d(0,0,0) scale(var(--dd-zoom-scale,1))}30%{transform:translate3d(-2px,1px,0) scale(var(--dd-zoom-scale,1))}65%{transform:translate3d(2px,-1px,0) scale(var(--dd-zoom-scale,1))}}' +
       '@keyframes ddShakeHeavy{0%,100%{transform:translate3d(0,0,0) scale(var(--dd-zoom-scale,1))}22%{transform:translate3d(-5px,2px,0) scale(var(--dd-zoom-scale,1))}52%{transform:translate3d(5px,-2px,0) scale(var(--dd-zoom-scale,1))}78%{transform:translate3d(-3px,1px,0) scale(var(--dd-zoom-scale,1))}}' +
       '@keyframes ddShakeCrit{0%,100%{transform:translate3d(0,0,0) scale(var(--dd-zoom-scale,1))}18%{transform:translate3d(-8px,3px,0) rotate(-0.4deg) scale(var(--dd-zoom-scale,1))}42%{transform:translate3d(8px,-3px,0) rotate(0.4deg) scale(var(--dd-zoom-scale,1))}68%{transform:translate3d(-5px,2px,0) scale(var(--dd-zoom-scale,1))}85%{transform:translate3d(3px,-1px,0) scale(var(--dd-zoom-scale,1))}}' +
@@ -136,7 +136,7 @@
         text = String(global.__DD_LAST_CAST_LABEL__.text || '').trim();
       }
       if (!text) {
-        text = (tier === 'kill') ? '☠️ 终结一击' : (tier === 'crit' ? '💥 暴击破阵' : '⚔️ 战技释放');
+        text = (tier === 'kill') ? '终结一击' : (tier === 'crit' ? '暴击破阵' : '战技释放');
       }
       var sb = document.getElementById('ddStoryboardBanner');
       if (!sb) {
@@ -144,7 +144,7 @@
         sb.id = 'ddStoryboardBanner';
         vp.appendChild(sb);
       }
-      var badge = (tier === 'kill') ? ' · ☠️ 击杀!' : (tier === 'crit' ? ' · 💥 暴击!' : '');
+      var badge = (tier === 'kill') ? ' · [击杀]' : (tier === 'crit' ? ' · [暴击]' : '');
       sb.className = 'dd-storyboard-banner' + (tier === 'crit' ? ' is-crit' : (tier === 'kill' ? ' is-kill' : ''));
       sb.textContent = text + badge;
       var vpR = vp.getBoundingClientRect();
@@ -171,7 +171,7 @@
     var holdMs = Math.max(220, Math.round((spec.holdMs || spec.freezeMs || 660) / spd));
     var unitScale = spec.unitScale || 1.22;
     var shakeMs = Math.max(80, Math.round(spec.shakeMs / spd));
-    var recoverMs = Math.min(220, Math.max(120, Math.round(220 / spd)));
+    var recoverMs = Math.min(100, Math.max(60, Math.round(100 / spd)));
 
     var atkEl = attackerEl || null;
     if (!atkEl && typeof document !== 'undefined') {
@@ -192,15 +192,21 @@
           : ((elemKey === 'void' || elemKey === 'curse' || elemKey === 'shadow') ? 'dd-hit-void' : 'dd-hit-platinum')));
         targetEl.classList.add(hitTintCls, 'dd-pose-hold-focus');
         var freezeDurMs = (tier === 'kill') ? 72 : (tier === 'crit' ? 58 : (tier === 'heavy' ? 44 : 0));
+        if (targetEl._ddFreezeTimer) { clearTimeout(targetEl._ddFreezeTimer); targetEl._ddFreezeTimer = null; }
+        if (atkEl && atkEl._ddFreezeTimer) { clearTimeout(atkEl._ddFreezeTimer); atkEl._ddFreezeTimer = null; }
         if (freezeDurMs > 0 && !reduced) {
           targetEl.classList.add('dd-hitstop-freeze');
           if (atkEl && atkEl.classList) atkEl.classList.add('dd-hitstop-freeze');
-          setTimeout(function () {
+          var _ft = setTimeout(function () {
+            targetEl._ddFreezeTimer = null;
+            if (atkEl) atkEl._ddFreezeTimer = null;
             try {
               targetEl.classList.remove('dd-hitstop-freeze');
               if (atkEl && atkEl.classList) atkEl.classList.remove('dd-hitstop-freeze');
             } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
           }, Math.max(24, Math.round(freezeDurMs / spd)));
+          targetEl._ddFreezeTimer = _ft;
+          if (atkEl) atkEl._ddFreezeTimer = _ft;
         }
         if ((tier === 'crit' || tier === 'kill' || tier === 'rx_triple') && !reduced && typeof document !== 'undefined') {
           var flashOv = document.getElementById('combatFlashOverlay');
@@ -339,7 +345,12 @@
             cam.classList.add('dd-spotlight-recover');
             if (cam.style) cam.style.removeProperty('--dd-zoom-scale');
             var fl = document.getElementById('stageFloor');
-            if (fl && fl.classList) fl.classList.remove('dd-dd-spotlight');
+            if (fl && fl.classList) {
+              fl.classList.remove('dd-dd-spotlight');
+              fl.querySelectorAll('.dd-pose-hold-focus').forEach(function (u) {
+                u.classList.remove('dd-pose-hold-focus', 'dd-pose-hold-tgt-r', 'dd-pose-hold-tgt-l', 'dd-pose-hold-atk-r', 'dd-pose-hold-atk-l');
+              });
+            }
             var vg = document.getElementById('ddImpactVignette');
             if (vg && vg.classList) vg.classList.remove('vig-dd-spotlight', 'vig-dd-kill');
             var sbEnd = document.getElementById('ddStoryboardBanner');
@@ -491,7 +502,7 @@
 
   function resetUnitDrift(el) {
     if (!el || !el.classList) return;
-    if (el.classList.contains('corpse') || el.classList.contains('act-death-hero')) return;
+    if (el.classList.contains('act-death-hero')) return;
     for (var i = 0; i < TRANSIENT_CLASSES.length; i++) {
       el.classList.remove(TRANSIENT_CLASSES[i]);
     }
@@ -722,7 +733,16 @@
           var reduced = !!(global && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
           if (!reduced) {
             triggerTieredImpact('light', tgtEl);
-            if (tgtEl) scheduleDriftReset(tgtEl, 480);
+            if (tgtEl) {
+              scheduleDriftReset(tgtEl, 360);
+              if (tgtEl.addEventListener) {
+                var _onDispEnd = function () {
+                  if (tgtEl._ddDriftTimer) { clearTimeout(tgtEl._ddDriftTimer); tgtEl._ddDriftTimer = null; }
+                  resetUnitDrift(tgtEl);
+                };
+                tgtEl.addEventListener('animationend', _onDispEnd, { once: true });
+              }
+            }
           } else if (tgtEl) {
             resetUnitDrift(tgtEl);
           }

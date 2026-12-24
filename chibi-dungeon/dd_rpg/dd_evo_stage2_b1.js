@@ -84,7 +84,7 @@
         idx: 4, id: 'dragon_s2_sovereign_roar_break', zh: '龙皇慑狱', en: 'Sovereign Dread', nameEn: 'Sovereign Dread', icon: '👑',
         primitive: 'rank_disrupt',
         rule: { roarInterruptsBossTelegraph: true, forceEnemyBacklineFront: true },
-        desc: '震狱龙啸/俯冲打断Boss预告，将敌4号位拖至1号位。',
+        desc: '龙啸/俯冲打断Boss预告，敌4号位拖至1号位。',
         synergyHook: '打断预告后龙娘立刻免费升空进入滞空态。'
       },
     ],
@@ -108,7 +108,7 @@
         primitive: 'tile_zone',
         rule: { solarTileSpreadsOnTurnEnd: true, blindInSolarTile: true },
         desc: '日冕格回合末向邻空位蔓延1格，格内敌人必致盲。',
-        synergyHook: '日冕裁决/阳炎花雨命中日冕格目标，火把+10并引爆灼烧。'
+        synergyHook: '日冕技命中日冕格目标，火把+10并引爆灼烧。'
       },
       {
         idx: 3, id: 'flame_s2_pyre_judgement', zh: '圣火终审', en: 'Pyre Verdict', nameEn: 'Pyre Verdict', icon: '⏳',

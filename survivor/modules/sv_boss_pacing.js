@@ -2072,54 +2072,54 @@
   }
   window.__svBossPacing = {
     getBossTacticalCue: getBossTacticalCue,
-    bossBreakCounterFlashReady: true,
+    get bossBreakCounterFlashReady() { return !!(window.__svBossPacing); },
     triggerBossBreakCounterFlash: triggerBossBreakCounterFlash,
-    endgameHeartbeatReady: true,
+    get endgameHeartbeatReady() { return !!(window.__svBossPacing); },
     triggerEndgame10sHeartbeatPulse: triggerEndgame10sHeartbeatPulse,
     triggerEndgameTierPulse: triggerEndgameTierPulse,
     triggerBossBreakAnchor: triggerBossBreakAnchor,
-    bossShockwaveAnticipationReady: true,
+    get bossShockwaveAnticipationReady() { return !!(window.__svBossPacing); },
     triggerBossShockwaveAnticipation: triggerBossShockwaveAnticipation,
     triggerMidBoss10mWarDrumPulse: triggerMidBoss10mWarDrumPulse,
     getBossBreakCounterCount: getBossBreakCounterCount,
-    moduleErrMonitorReady: true,
+    get moduleErrMonitorReady() { return !!(window.__svBossPacing); },
     ready: true,
     bossDefeatedCue: true,
     bossHalfHpCue: true,
     bossLootCountCue: true,
-    bossUrgentPulseReady: true,
-    bossPreRageCueReady: true,
-    bossRageClarityCueReady: true,
-    bossVictoryWaveReady: true,
-    bossExecuteCueReady: true,
-    bossVictoryGearCountReady: true,
-    bossExecuteHpPctReady: true,
-    bossPreExecuteCueReady: true,
-    bossPillClassMutexReady: true,
-    bossApproachingSmoothReady: true,
-    bossLowHpExecuteBorderReady: true,
-    bossApproachPctReady: true,
-    bossVictoryLootPulseReady: true,
-    bossRageClarityIconReady: true,
-    bossPreExecPulseReady: true,
-    bossRageWarningBadgeReady: true,
-    bossVictoryClearTagReady: true,
-    bossWarmupExecCueReady: true,
-    bossApproachUrgentGlowReady: true,
-    bossVictorySmoothFadeReady: true,
-    bossImminentPulseReady: true,
-    bossEnrageCueReady: true,
-    bossVictoryLootTimerReady: true,
-    bossExtremeExecCueReady: true,
-    bossNinetyPrepCueReady: true,
-    bossHalfHpRageCueReady: true,
-    bossEightyAlertCueReady: true,
-    bossVictoryLastSecCueReady: true,
-    bossPreSpawnTenSecCueReady: true,
-    bossExtremeExecSteadyCueReady: true,
-    bossHalfHpPushCueReady: true,
-    bossExecuteWindowCueReady: true,
-    bossShieldBreakFeedbackReady: true,
+    get bossUrgentPulseReady() { return !!(window.__svBossPacing); },
+    get bossPreRageCueReady() { return !!(window.__svBossPacing); },
+    get bossRageClarityCueReady() { return !!(window.__svBossPacing); },
+    get bossVictoryWaveReady() { return !!(window.__svBossPacing); },
+    get bossExecuteCueReady() { return !!(window.__svBossPacing); },
+    get bossVictoryGearCountReady() { return !!(window.__svBossPacing); },
+    get bossExecuteHpPctReady() { return !!(window.__svBossPacing); },
+    get bossPreExecuteCueReady() { return !!(window.__svBossPacing); },
+    get bossPillClassMutexReady() { return !!(window.__svBossPacing); },
+    get bossApproachingSmoothReady() { return !!(window.__svBossPacing); },
+    get bossLowHpExecuteBorderReady() { return !!(window.__svBossPacing); },
+    get bossApproachPctReady() { return !!(window.__svBossPacing); },
+    get bossVictoryLootPulseReady() { return !!(window.__svBossPacing); },
+    get bossRageClarityIconReady() { return !!(window.__svBossPacing); },
+    get bossPreExecPulseReady() { return !!(window.__svBossPacing); },
+    get bossRageWarningBadgeReady() { return !!(window.__svBossPacing); },
+    get bossVictoryClearTagReady() { return !!(window.__svBossPacing); },
+    get bossWarmupExecCueReady() { return !!(window.__svBossPacing); },
+    get bossApproachUrgentGlowReady() { return !!(window.__svBossPacing); },
+    get bossVictorySmoothFadeReady() { return !!(window.__svBossPacing); },
+    get bossImminentPulseReady() { return !!(window.__svBossPacing); },
+    get bossEnrageCueReady() { return !!(window.__svBossPacing); },
+    get bossVictoryLootTimerReady() { return !!(window.__svBossPacing); },
+    get bossExtremeExecCueReady() { return !!(window.__svBossPacing); },
+    get bossNinetyPrepCueReady() { return !!(window.__svBossPacing); },
+    get bossHalfHpRageCueReady() { return !!(window.__svBossPacing); },
+    get bossEightyAlertCueReady() { return !!(window.__svBossPacing); },
+    get bossVictoryLastSecCueReady() { return !!(window.__svBossPacing); },
+    get bossPreSpawnTenSecCueReady() { return !!(window.__svBossPacing); },
+    get bossExtremeExecSteadyCueReady() { return !!(window.__svBossPacing); },
+    get bossHalfHpPushCueReady() { return !!(window.__svBossPacing); },
+    get bossExecuteWindowCueReady() { return !!(window.__svBossPacing); },
+    get bossShieldBreakFeedbackReady() { return !!(window.__svBossPacing); },
     triggerBossShieldBreakFeedback: function () {
       try {
         // R389 [红队·减法 + 蓝队·增值]: Replaced legacy full-screen DOM overlay (#svBossShieldBreakFlash) with zero-DOM Canvas 3.0s Boss Exposed/Stagger window (+35% real dmg, -40% speed)
@@ -2170,31 +2170,31 @@
         return true;
       } catch (_) { return false; }
     },
-    midrunRiskEventsReady: true,
-    beaconArrowAndTutGuardReady: true,
-    bossPhasePreviewReady: true,
-    portraitMidrunPillSafeWidthReady: true,
-    eliteSurgeBountyReady: true,
-    bossStaggerWindowReady: true,
-    bossWeakpointFlankReady: true,
+    get midrunRiskEventsReady() { return !!(window.__svBossPacing); },
+    get beaconArrowAndTutGuardReady() { return !!(window.__svBossPacing); },
+    get bossPhasePreviewReady() { return !!(window.__svBossPacing); },
+    get portraitMidrunPillSafeWidthReady() { return !!(window.__svBossPacing); },
+    get eliteSurgeBountyReady() { return !!(window.__svBossPacing); },
+    get bossStaggerWindowReady() { return !!(window.__svBossPacing); },
+    get bossWeakpointFlankReady() { return !!(window.__svBossPacing); },
     getBossWeakpointState: function () {
       const stW = getState();
       const bW = stW && stW.activeBoss && !stW.activeBoss.dead ? stW.activeBoss : (stW && stW.boss && stW.boss.hp > 0 ? stW.boss : null);
       return { hasBoss: !!bW, weakFlankActive: Boolean(bW && bW._svWeakFlankActive), staggerActive: Boolean(bW && bW._svStaggerUntil && Number(stW.time || 0) < bW._svStaggerUntil) };
     },
-    miniBossTelegraphReady: true,
-    endgameBeaconReady: true,
-    threePhaseWaveAndBountyReady: true,
-    bossRageShiftAndCountdownReady: true,
-    eliteChestPillarReady: true,
-    bossBeamTelegraphReady: true,
-    tideCountdownBarReady: true,
-    bossLootSweepBarReady: true,
-    topBannerMutexReady: true,
-    boss20GoldExecutePulseReady: true,
-    bossNoHitFlawlessCueReady: true,
-    preTide5m10mWarnReady: true,
-    boss10FinalPulseReady: true,
+    get miniBossTelegraphReady() { return !!(window.__svBossPacing); },
+    get endgameBeaconReady() { return !!(window.__svBossPacing); },
+    get threePhaseWaveAndBountyReady() { return !!(window.__svBossPacing); },
+    get bossRageShiftAndCountdownReady() { return !!(window.__svBossPacing); },
+    get eliteChestPillarReady() { return !!(window.__svBossPacing); },
+    get bossBeamTelegraphReady() { return !!(window.__svBossPacing); },
+    get tideCountdownBarReady() { return !!(window.__svBossPacing); },
+    get bossLootSweepBarReady() { return !!(window.__svBossPacing); },
+    get topBannerMutexReady() { return !!(window.__svBossPacing); },
+    get boss20GoldExecutePulseReady() { return !!(window.__svBossPacing); },
+    get bossNoHitFlawlessCueReady() { return !!(window.__svBossPacing); },
+    get preTide5m10mWarnReady() { return !!(window.__svBossPacing); },
+    get boss10FinalPulseReady() { return !!(window.__svBossPacing); },
     triggerTestBoss10Pulse: triggerBoss10FinalPulse,
     triggerTestBossNoHitFlawless: function () { bossNoHitTestUntil = Date.now() + 2600; pill.classList.add('show', 'rage'); pill.textContent = '🔥Boss狂暴半血 (42%) · 注意弹幕提速 · ✨完美走位'; return true; },
     triggerTestBoss20GoldExecute: function () { executeUntil = Date.now() + 2600; pill.classList.add('show', 'execute', 'gold-exec-pulse'); pill.textContent = '⚡极限斩杀 · BOSS (18%)！金色斩杀脉冲 · 全力集火'; },
@@ -2210,17 +2210,17 @@
     triggerTestBossPhasePreview: function () { const st = getState(); triggerBossPhasePreview(st, st && st.activeBoss, '⚠ Boss 50% 狂暴转场'); tickMidrunEvents(); },
     triggerTestMidrunEvent: function (t) { spawnMidrunEvent(t || 'beacon', getState()); tickMidrunEvents(); },
     getMidrunEventState: function () { return { active: midrunState.active, completedCount: midrunState.completedCount }; },
-    bossFiveSecArrivalCueReady: true,
-    bossOverdriveExecuteCueReady: true,
-    bossPillOverflowGuardReady: true,
-    bossThreeSecImminentCueReady: true,
-    bossExecuteClarityCueReady: true,
-    bossRageDualFusedClashCueReady: true,
-    bossLowHpDodgeCueReady: true,
-    bossVictoryRelicPickupCueReady: true,
-    bossRageDashReadyCueReady: true,
-    bossImminentWarnReady: true, victoryLootCueReady: true, rageClaritySyncReady: true, bossPhaseAttrReady: true, bossLootWindowCueReady: true, bossHpPctAttrReady: true, bossEtaSecAttrReady: true, bossPillHudSafeTopReady: true, bossStateAttrReady: true, bossExecuteAttrReady: true, bossProgressPctAttrReady: true, bossPhaseShiftCueReady: true, boss3sArrivalCountdownReady: true, triggerTestBoss3sArrival: function () { return triggerBoss3sArrivalCue(3); }, endgame15mWarnReady: true, triggerTestEndgame15mWarn: function () { return triggerEndgame15mWarnCue(10); }, boss25ExecutePushReady: true, triggerTestBoss25ExecutePush: triggerBoss25ExecutePush, boss10mPre5sWarnReady: true, triggerTestBoss10mPre5sWarn: function () { return triggerBoss10mPre5sCue(5); }, triggerTestBossPhaseShift: triggerBossPhaseShiftCue,
-    final60sSprintCueReady: true,
+    get bossFiveSecArrivalCueReady() { return !!(window.__svBossPacing); },
+    get bossOverdriveExecuteCueReady() { return !!(window.__svBossPacing); },
+    get bossPillOverflowGuardReady() { return !!(window.__svBossPacing); },
+    get bossThreeSecImminentCueReady() { return !!(window.__svBossPacing); },
+    get bossExecuteClarityCueReady() { return !!(window.__svBossPacing); },
+    get bossRageDualFusedClashCueReady() { return !!(window.__svBossPacing); },
+    get bossLowHpDodgeCueReady() { return !!(window.__svBossPacing); },
+    get bossVictoryRelicPickupCueReady() { return !!(window.__svBossPacing); },
+    get bossRageDashReadyCueReady() { return !!(window.__svBossPacing); },
+    get bossImminentWarnReady() { return !!(window.__svBossPacing); }, get victoryLootCueReady() { return !!(window.__svBossPacing); }, get rageClaritySyncReady() { return !!(window.__svBossPacing); }, get bossPhaseAttrReady() { return !!(window.__svBossPacing); }, get bossLootWindowCueReady() { return !!(window.__svBossPacing); }, get bossHpPctAttrReady() { return !!(window.__svBossPacing); }, get bossEtaSecAttrReady() { return !!(window.__svBossPacing); }, get bossPillHudSafeTopReady() { return !!(window.__svBossPacing); }, get bossStateAttrReady() { return !!(window.__svBossPacing); }, get bossExecuteAttrReady() { return !!(window.__svBossPacing); }, get bossProgressPctAttrReady() { return !!(window.__svBossPacing); }, get bossPhaseShiftCueReady() { return !!(window.__svBossPacing); }, get boss3sArrivalCountdownReady() { return !!(window.__svBossPacing); }, triggerTestBoss3sArrival: function () { return triggerBoss3sArrivalCue(3); }, get endgame15mWarnReady() { return !!(window.__svBossPacing); }, triggerTestEndgame15mWarn: function () { return triggerEndgame15mWarnCue(10); }, get boss25ExecutePushReady() { return !!(window.__svBossPacing); }, triggerTestBoss25ExecutePush: triggerBoss25ExecutePush, get boss10mPre5sWarnReady() { return !!(window.__svBossPacing); }, triggerTestBoss10mPre5sWarn: function () { return triggerBoss10mPre5sCue(5); }, triggerTestBossPhaseShift: triggerBossPhaseShiftCue,
+    get final60sSprintCueReady() { return !!(window.__svBossPacing); },
     triggerTestFinal60sSprint: function () {
       if (pill && !pill.classList.contains('rage') && !pill.classList.contains('execute')) {
         pill.classList.add('show');
@@ -2229,7 +2229,7 @@
       }
       return false;
     },
-    landscapeToastGuardReady: true,
+    get landscapeToastGuardReady() { return !!(window.__svBossPacing); },
     updatePill,
     triggerVictoryCue() {
       victoryUntil = Date.now() + 3200;
@@ -2251,14 +2251,14 @@
         window.__svBossRageEdgeTimer = setTimeout(function () { try { if (ep) ep.style.opacity = '0'; } catch (_) { _reportBpErr(_); } }, 2100);
       } catch (_) { _reportBpErr(_); }
     },
-    bossRageEdgePulseReady: true,
-    portraitBossHudCompactReady: true,
-    rt263BossHudNoOverlapReady: true,
-    portraitBossCurseCompactReady: true,
-    bossPhaseShiftTelegraphReady: true,
-    levelUpBossHudYieldReady: true,
-    bossPhaseTelegraphReady: true,
-    eliteSurgeClusterArrowReady: true,
+    get bossRageEdgePulseReady() { return !!(window.__svBossPacing); },
+    get portraitBossHudCompactReady() { return !!(window.__svBossPacing); },
+    get rt263BossHudNoOverlapReady() { return !!(window.__svBossPacing); },
+    get portraitBossCurseCompactReady() { return !!(window.__svBossPacing); },
+    get bossPhaseShiftTelegraphReady() { return !!(window.__svBossPacing); },
+    get levelUpBossHudYieldReady() { return !!(window.__svBossPacing); },
+    get bossPhaseTelegraphReady() { return !!(window.__svBossPacing); },
+    get eliteSurgeClusterArrowReady() { return !!(window.__svBossPacing); },
     triggerEliteSurgeClusterArrows(directions) {
       try {
         const dirs = (Array.isArray(directions) && directions.length ? directions : ['E', 'W']).slice(0, 2);
@@ -2345,7 +2345,7 @@
         return true;
       } catch (_) { return false; }
     },
-    waveMilestone3m8mBannerReady: true,
+    get waveMilestone3m8mBannerReady() { return !!(window.__svBossPacing); },
     triggerWaveMilestoneBanner(minuteMark) {
       try {
         const m = Number(minuteMark) === 480 ? 8 : (Number(minuteMark) === 180 ? 3 : Number(minuteMark));
@@ -2386,7 +2386,7 @@
         return { shown: true, mark: m, safeTop: safeTop, mutuallyExclusiveWithTutorial: true };
       } catch (_) { return { shown: false, reason: 'error' }; }
     },
-    bossShieldRegenWarnReady: true,
+    get bossShieldRegenWarnReady() { return !!(window.__svBossPacing); },
     triggerBossShieldRegenWarn(bossName) {
       try {
         const now = Date.now();
@@ -2425,7 +2425,7 @@
         return { shown: true, pointerEvents: 'none', mutuallyExclusiveWithTutorial: true };
       } catch (_) { return { shown: false, reason: 'error' }; }
     },
-    bossExecute20BadgeReady: true,
+    get bossExecute20BadgeReady() { return !!(window.__svBossPacing); },
     syncBossExecute20Badge(boss) {
       try {
         let el = _bpGetEl('svBossExecute20Badge');
@@ -2464,7 +2464,7 @@
         return { active: true, pct: pct, heightPx: Math.round((_bpRect(el) || {}).height || 28), mutuallyExclusiveWithTutorial: true };
       } catch (_) { return { active: false, heightPx: 0 }; }
     },
-    endgame15MinSprintReady: true,
+    get endgame15MinSprintReady() { return !!(window.__svBossPacing); },
     triggerEndgameSprintWarning(elapsedSec) {
       try {
         const sec = Number(elapsedSec);
@@ -2503,7 +2503,7 @@
         return { shown: true, heightPx: hPx, safeTop: safeTop, mutuallyExclusiveWithTutorial: true };
       } catch (_) { return { shown: false, reason: 'error' }; }
     },
-    bossPreEntry5sWarmupReady: true,
+    get bossPreEntry5sWarmupReady() { return !!(window.__svBossPacing); },
     triggerBossPreEntryWarmup(bossName, durationMs) {
       try {
         const dur = Math.max(800, Math.min(5000, Number(durationMs || 5000)));
@@ -2554,7 +2554,7 @@
         return { active: true, durationMs: dur, pillShown: pillShown, tutDeferred: tutVisible, safeTop: safeTop };
       } catch (_) { return { active: false, durationMs: 0 }; }
     },
-    eliteArrowSafeMarginReady: true,
+    get eliteArrowSafeMarginReady() { return !!(window.__svBossPacing); },
     getEliteArrowSafeInset() {
       let leftInsetPx = 14;
       let topInsetPx = 54;
@@ -2575,7 +2575,7 @@
       } catch (_) { _reportBpErr(_); }
       return { leftInsetPx: leftInsetPx, topInsetPx: topInsetPx, minGapPx: 8 };
     },
-    firstEliteKillXpPulseReady: true,
+    get firstEliteKillXpPulseReady() { return !!(window.__svBossPacing); },
     triggerFirstEliteKillXpPulse(eliteName) {
       try {
         if (window.__svFirstEliteKillPulseFired) return { active: false, reason: 'already_fired' };
@@ -2630,7 +2630,7 @@
         return { active: true, durationMs: 2000, safeTop: safeTop };
       } catch (_) { return { active: false, durationMs: 0 }; }
     },
-    bossKillLootMagnetReady: true,
+    get bossKillLootMagnetReady() { return !!(window.__svBossPacing); },
     triggerBossKillLootAfterglow(bossName) {
       try {
         const now = Date.now();

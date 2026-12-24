@@ -14,9 +14,9 @@
   var MOVE_CANCEL_PX = 10;
 
   var ELEM_ZH = {
-    burn: '🔥灼烧', fire: '🔥灼烧', freeze: '❄️冻结', ice: '❄️冻结',
-    shock: '⚡感电', thunder: '⚡感电', poison: '☠️剧毒', blight: '☠️剧毒',
-    bleed: '🩸流血', sunder: '🔨破甲', curse: '🔮衰变', void: '🌀虚空'
+    burn: '灼烧', fire: '灼烧', freeze: '冻结', ice: '冻结',
+    shock: '感电', thunder: '感电', poison: '剧毒', blight: '剧毒',
+    bleed: '流血', sunder: '破甲', curse: '衰变', void: '虚空'
   };
 
   function isEn() {
@@ -67,8 +67,89 @@
       'body.dd-m5r37-onboarding #rosterGrid,',
       'body.dd-m5r37-onboarding #campHeroPathsSection,',
       'body.dd-m5r37-onboarding #graveyardSection,',
-      'body.dd-m5r37-onboarding #partyDock .dock-mini-btn {',
+      'body.dd-m5r37-onboarding #partyDock .dock-mini-btn,',
+      'body.dd-m5r37-onboarding:has(#secStagecoach:not(.hidden)) #btnQuickLaunch {',
       '  display: none !important;',
+      '}',
+      '@media (min-width: 1024px) and (max-height: 700px) {',
+      '  body.dd-m5r37-onboarding #ddQuickStartCard {',
+      '    padding: 12px 18px;',
+      '    margin: 6px 0 8px;',
+      '    min-height: 0;',
+      '    gap: 8px;',
+      '  }',
+      '  body.dd-m5r37-onboarding .dd-qs-title { font-size: 16px; }',
+      '  body.dd-m5r37-onboarding .dd-qs-sub { font-size: 12px; }',
+      '  body.dd-m5r37-onboarding .dd-qs-actions { margin-top: 4px; }',
+      '}',
+      '@media (min-width: 1024px) and (min-height: 701px) {',
+      '  body.dd-m5r37-onboarding #ddQuickStartCard {',
+      '    padding: 26px 28px;',
+      '    margin: 14px 0 18px;',
+      '    min-height: 430px;',
+      '    display: flex;',
+      '    flex-direction: column;',
+      '    justify-content: space-between;',
+      '    gap: 18px;',
+      '    background: linear-gradient(155deg, #251d2a 0%, #19131e 60%, #140f18 100%);',
+      '    border: 1.5px solid #9e7b47;',
+      '    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(244, 185, 66, 0.18);',
+      '  }',
+      '  body.dd-m5r37-onboarding .dd-qs-title {',
+      '    font-size: 21px;',
+      '    letter-spacing: 0.6px;',
+      '  }',
+      '  body.dd-m5r37-onboarding .dd-qs-sub {',
+      '    font-size: 13.5px;',
+      '    line-height: 1.5;',
+      '    margin-top: 6px;',
+      '  }',
+      '  body.dd-m5r37-onboarding .dd-qs-squad {',
+      '    gap: 14px;',
+      '    margin: 6px 0;',
+      '  }',
+      '  body.dd-m5r37-onboarding .dd-qs-hero {',
+      '    padding: 14px 14px;',
+      '    background: linear-gradient(180deg, rgba(46, 37, 54, 0.85) 0%, rgba(28, 22, 34, 0.92) 100%);',
+      '    border: 1px solid rgba(196, 160, 102, 0.38);',
+      '  }',
+      '  body.dd-m5r37-onboarding .dd-qs-hero img {',
+      '    width: 68px;',
+      '    height: 68px;',
+      '  }',
+      '  body.dd-m5r37-onboarding .dd-qs-hero-name {',
+      '    font-size: 14.5px;',
+      '  }',
+      '  body.dd-m5r37-onboarding .dd-qs-hero-role {',
+      '    font-size: 12px;',
+      '    margin-top: 3px;',
+      '    color: #d6c3a5;',
+      '  }',
+      '  .dd-qs-brief-grid {',
+      '    display: grid;',
+      '    grid-template-columns: repeat(3, minmax(0, 1fr));',
+      '    gap: 12px;',
+      '  }',
+      '  .dd-qs-brief-card {',
+      '    padding: 12px 14px;',
+      '    border-radius: 10px;',
+      '    background: rgba(20, 15, 25, 0.72);',
+      '    border: 1px solid rgba(158, 123, 71, 0.34);',
+      '  }',
+      '  .dd-qs-brief-k {',
+      '    font-size: 12px;',
+      '    font-weight: 800;',
+      '    color: #f4b942;',
+      '    margin-bottom: 4px;',
+      '  }',
+      '  .dd-qs-brief-v {',
+      '    font-size: 12px;',
+      '    line-height: 1.48;',
+      '    color: #d8cebf;',
+      '  }',
+      '}',
+      '@media (max-width: 1023px) {',
+      '  .dd-qs-brief-grid { display: none; }',
       '}',
       '.dd-qs-head {',
       '  display: flex;',
@@ -367,14 +448,19 @@
     card.innerHTML =
       '<div class="dd-qs-head">' +
         '<div>' +
-          '<div class="dd-qs-title">' + (en ? '⚡ 4-Hero Vanguard Ready · Jump Into First Combat' : '⚡ 4 人先锋小队已就位 · 3 秒直通首场实战') + '</div>' +
+          '<div class="dd-qs-title">' + (en ? '4-Hero Vanguard Ready · First Encounter' : '4 人先锋小队已就位 · 即刻出征') + '</div>' +
           '<div class="dd-qs-sub">' + (en ? 'Zero prep needed for your first delve. Long-press any skill, set, or Boss for 350ms in battle to inspect full mechanics.' : '首战已自动配齐 4 人小队与补给，战斗中长按任意技能 / 套装 / Boss 0.35 秒可随时查看中文机制详情。') + '</div>' +
         '</div>' +
       '</div>' +
       (squadHtml ? '<div class="dd-qs-squad">' + squadHtml + '</div>' : '') +
+      '<div class="dd-qs-brief-grid">' +
+        '<div class="dd-qs-brief-card"><div class="dd-qs-brief-k">' + (en ? 'Formation & Ranks' : '站位与阵型') + '</div><div class="dd-qs-brief-v">' + (en ? 'Frontline 1-2 absorbs strikes and disrupts Boss telegraphs; backline 3-4 channels heals and elemental bursts.' : '前排 1–2 号位承伤并打断首领蓄力，后排 3–4 号位负责远程压制、元素引爆与治疗。') + '</div></div>' +
+        '<div class="dd-qs-brief-card"><div class="dd-qs-brief-k">' + (en ? 'Elemental Reactions' : '元素反应连携') + '</div><div class="dd-qs-brief-v">' + (en ? 'Prime Burn, Frost, Shock, or Blight to trigger 48 Dual & Triple reactions that shred armor and break elite shields.' : '叠挂灼烧、冻结、感电或剧毒可触发 48 种双/三元素反应，实现破盾、控场与爆发斩杀。') + '</div></div>' +
+        '<div class="dd-qs-brief-card"><div class="dd-qs-brief-k">' + (en ? 'Torchlight & Sanity' : '火把与压力管理') + '</div><div class="dd-qs-brief-v">' + (en ? 'High torchlight grants scouting and accuracy; darkness boosts loot at the cost of rising stress and ambush risk.' : '高火把提升侦查与命中，低火把提高掉落但加剧压力累积，注意及时扎营与酒馆舒压。') + '</div></div>' +
+      '</div>' +
       '<div class="dd-qs-actions">' +
-        '<button type="button" id="btnQuickFirstBattle">' + (en ? '⚡ 1-Click 3s First Encounter' : '⚡ 1 键 3 秒直通首场遭遇战') + '</button>' +
-        '<button type="button" id="btnExpandHamlet">' + (en ? '🏛️ Expand Full Hamlet' : '🏛️ 展开完整主城') + '</button>' +
+        '<button type="button" id="btnQuickFirstBattle">' + (en ? 'Enter First Encounter' : '立刻出征') + '</button>' +
+        '<button type="button" id="btnExpandHamlet">' + (en ? 'Expand Hamlet' : '展开主城') + '</button>' +
       '</div>';
 
     var btnGo = document.getElementById('btnQuickFirstBattle');

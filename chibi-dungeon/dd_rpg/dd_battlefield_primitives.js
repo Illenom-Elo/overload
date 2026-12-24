@@ -327,7 +327,7 @@
     const bomb = {
       id: (spec && spec.id) || ('bomb_' + Date.now()),
       label: (spec && spec.label) || (_isBpEn() ? 'Delayed Fuse' : '定时引信'),
-      icon: (spec && spec.icon) || '💣',
+      icon: (spec && spec.icon) || '[雷]',
       turnsLeft: Math.max(1, Number((spec && spec.turns) || 2)),
       ownerUid: (spec && spec.ownerUid) || '',
       elem: (spec && spec.elem) || 'burn',

@@ -118,13 +118,13 @@
     var pills = [];
     pills.push({
       cls: r.slotsFilled >= 8 ? 'is-ok' : 'is-info',
-      txt: en ? ('⚔️ Gear ' + r.slotsFilled + '/' + r.maxSlots) : ('⚔️ 装备 ' + r.slotsFilled + '/' + r.maxSlots + '槽')
+      txt: en ? ('Gear ' + r.slotsFilled + '/' + r.maxSlots) : ('装备 ' + r.slotsFilled + '/' + r.maxSlots + '槽')
     });
     pills.push({
       cls: r.highStress > 0 ? 'is-warn' : 'is-ok',
       txt: r.highStress > 0
-        ? (en ? ('⚠️ Stress ' + r.highStress) : ('⚠️ ' + r.highStress + '人高压'))
-        : (en ? '🕯️ Stress OK' : '🕯️ 压力良好')
+        ? (en ? ('! Stress ' + r.highStress) : ('! ' + r.highStress + '人高压'))
+        : (en ? 'Stress OK' : '压力良好')
     });
     if (r.wounded > 0) {
       pills.push({
@@ -134,7 +134,7 @@
     }
     pills.push({
       cls: r.elemCount >= 2 ? 'is-ok' : 'is-info',
-      txt: en ? ('✨ ' + r.elemCount + ' Elems') : ('✨ ' + r.elemCount + '系元素')
+      txt: en ? (r.elemCount + ' Elems') : (r.elemCount + '系元素')
     });
     bar.innerHTML = pills.map(function (p) {
       return '<span class="dd-er-pill ' + p.cls + '">' + p.txt + '</span>';

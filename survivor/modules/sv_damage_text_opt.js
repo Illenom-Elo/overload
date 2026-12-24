@@ -133,10 +133,10 @@
 
   window.__svDamageTextOpt = {
     ready: true,
-    critMergeHighlightReady: true,
-    dmgTextOptStatsReady: true,
-    zeroAllocReady: true,
-    narrowCapReady: true,
+    get critMergeHighlightReady() { return !!(window.__svDamageTextOpt); },
+    get dmgTextOptStatsReady() { return !!(window.__svDamageTextOpt); },
+    get zeroAllocReady() { return !!(window.__svDamageTextOpt); },
+    get narrowCapReady() { return !!(window.__svDamageTextOpt); },
     compactDamageTexts,
     getTotalMerged() { return totalMerged; },
     getStats() { return { totalMerged, peakMerged, mergePasses }; },

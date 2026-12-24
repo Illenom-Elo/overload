@@ -1,6 +1,6 @@
 {
-  "generated_at_utc": "2026-12-13T23:54:43Z",
-  "repo": "/working_dir/c_62f44ee79b6c9ef9/repo/chibi-dungeon",
+  "generated_at_utc": "2026-12-24T13:03:03Z",
+  "repo": "C:\\Users\\H\\.dsh\\overload-v2-20261130\\chibi-dungeon",
   "passed": true,
   "metrics": {
     "ok": true,
@@ -9,9 +9,9 @@
     "deadlocks": 0,
     "bossRounds": 53,
     "mobRounds": 52,
-    "heroesCovered": 15,
-    "skillsCovered": 75,
-    "stage2Covered": 75,
+    "heroesCovered": 12,
+    "skillsCovered": 60,
+    "stage2Covered": 60,
     "regionsCovered": 7,
     "stanceBossTotal": 21,
     "stanceBossMutated": 21,
@@ -33,9 +33,9 @@
       "kwTiersOk": true
     },
     "stage2TextConciseness": {
-      "total": 75,
+      "total": 60,
       "maxDesc": 26,
-      "maxSyn": 24,
+      "maxSyn": 23,
       "descOver26": 0,
       "synOver24": 0
     },
@@ -44,7 +44,7 @@
     "allBossesMutated": 100,
     "apexSubrulesFired": 7,
     "apexTooltipVerified": 7,
-    "motionHeroesVerified": 15,
+    "motionHeroesVerified": 12,
     "driftPx": 0,
     "totalVfxSpawned": 518,
     "maxConcurrentVfxSeen": 8,

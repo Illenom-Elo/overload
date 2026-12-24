@@ -80,9 +80,9 @@
       signature: 'stance:bulwark:prot25+slow3:tsathoggua',
     },
     cth_b10: {
-      mechId: 'ithaqua_windwalker_frost_bomb', nameZh: '风行者极寒气压雷', icon: '❄️',
+      mechId: 'ithaqua_windwalker_frost_bomb', nameZh: '风行者极寒气压雷', icon: '[霜]',
       primitive: 'delayedBomb',
-      primSpec: { id: 'ithaqua_frost_bomb', label: '极寒气压雷', icon: '❄️', baseDmg: 12, turns: 1, elem: 'freeze', detonateOnPush: true },
+      primSpec: { id: 'ithaqua_frost_bomb', label: '极寒气压雷', icon: '[霜]', baseDmg: 12, turns: 1, elem: 'freeze', detonateOnPush: true },
       telegraphZh: '在前排埋设1回合极寒气压雷（次轮冻结爆裂）',
       counterplayZh: '1回合内拉盾/净化或以推拉提前在护盾期引爆',
       signature: 'delayedBomb:frontHero:freeze12:t1:ithaqua',

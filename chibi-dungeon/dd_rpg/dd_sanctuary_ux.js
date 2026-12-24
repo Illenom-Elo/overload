@@ -1771,7 +1771,19 @@
     res_stun: ['眩晕抗性', 'STUN-RES'],
     res_debuff: ['减益抗性', 'DEBUFF-RES'],
     res_move: ['位移抗性', 'MOVE-RES'],
-    res_death: ['死门抗性', 'DD-RES']
+    res_death: ['死门抗性', 'DD-RES'],
+    deathblowResist: ['死门抗性', 'DD-RES'],
+    executeBonus: ['斩杀增伤', 'EXEC%'],
+    bonusVsMarked: ['对标记增伤', 'MARKED%'],
+    armorPierce: ['破甲穿透', 'PIERCE'],
+    goldBonus: ['金币加成', 'GOLD%'],
+    healPct: ['治疗效果', 'HEAL%'],
+    lowLightCrit: ['低亮暴击', 'DARK-CRIT'],
+    lowLightDmg: ['低亮增伤', 'DARK-DMG'],
+    reactDmgPct: ['反应伤害', 'REACT%'],
+    riposteBonus: ['反击增伤', 'RIPOSTE%'],
+    virtueBonus: ['美德率', 'VIRTUE%'],
+    onHitElem: ['命中附魔', 'IMBUE']
   };
 
   function ensureEquipDeltaStyle() {

@@ -21,10 +21,35 @@
   var MAX_PEAK_GAIN = 0.82;          // Strictly <= 0.85 anti-clip invariant
   var CATEGORY_COOLDOWN_MS = 65;     // Strictly >= 60ms per-category anti-spam guard
   var MAX_CONCURRENT_VOICES = 4;     // Strictly <= 4 Gate 6 anti-clipping concurrent voice cap
-  var DEFAULT_BGM_GAIN = 0.28;       // Restrained atmospheric level so BGM never masks SFX
+  var DEFAULT_BGM_GAIN = 0.24;       // Restrained atmospheric level so BGM never masks SFX
+  var DEFAULT_SFX_VOL = 0.72;        // Clean balanced default SFX level
+  var DEFAULT_BGM_VOL = 0.85;        // Gentle default BGM multiplier (~0.20 effective)
   var MUTE_FALLBACK_KEY = 'overload_dd_sfx_muted_v1';
+  var MASTER_VOLUME_STORAGE_KEY = 'overload_dd_master_vol_v1';
   var VOLUME_STORAGE_KEY = 'overload_dd_sfx_vol_v1';
   var BGM_VOLUME_STORAGE_KEY = 'overload_dd_bgm_vol_v1';
+  // Measured RMS normalization multipliers (target ~ -15.5 dB RMS across all 18 MP3 samples)
+  var SAMPLE_GAIN_NORM = Object.freeze({
+    hit_light: 1.36,
+    break_shield: 1.36,
+    block: 1.32,
+    crit: 1.26,
+    hit_heavy: 1.24,
+    trap_snap: 1.15,
+    lightning_cast: 1.12,
+    chest_coin: 1.04,
+    torch_ignite: 1.02,
+    hurt: 1.00,
+    ice_cast: 0.96,
+    fire_cast: 0.92,
+    buff: 0.86,
+    victory_horn: 0.80,
+    death_door: 0.80,
+    curse_cast: 0.78,
+    heal: 0.78,
+    door_open: 0.76
+  });
+  var BGM_TRACK_NORM = Object.freeze({ explore: 1.0, combat: 0.82 });
   var SAMPLE_BASE_PATH = 'assets/dd_audio/';
 
   var ctx = null;
@@ -36,6 +61,7 @@
   var reverbEnabled = false;
   var softClipEnabled = false;
 
+  var cachedMasterVolume = null;
   var cachedVolume = null;
   var cachedBgmVolume = null;
   var lastPlayTs = Object.create(null);
@@ -49,8 +75,9 @@
     'heal', 'buff', 'door_open', 'chest_coin', 'trap_snap', 'torch_ignite', 'victory_horn'
   ];
 
-  // Map all 55+ combat & exploration cues -> 18 foley MP3 samples (ui_click stays 100% dry zero-latency synth)
+  // Map ALL combat, exploration & UI cues -> 18 foley MP3 samples (0 createOscillator in production)
   var CUE_SAMPLE_MAP = {
+    ui_click: 'hit_light',
     hit: 'hit_light',
     hit_light: 'hit_light',
     break_chip: 'hit_light',
@@ -122,10 +149,35 @@
     victory: 'victory_horn'
   };
 
-  // Hybrid real-sample AudioBuffer cache (sampleId -> AudioBuffer)
+  // Hybrid real-sample AudioBuffer cache (sampleId -> AudioBuffer) + early raw ArrayBuffer prefetch
   var sampleCache = Object.create(null);
+  var sampleRawCache = Object.create(null);
   var sampleFailed = Object.create(null);
   var sampleInflight = Object.create(null);
+
+  // Gentle network queue: cap concurrent audio fetches at 2 so mobile Safari / dev servers
+  // never get hit by a 20-request connection storm on first gesture (avoids Failed to fetch).
+  var _audioNetActive = 0;
+  var _audioNetQueue = [];
+  var AUDIO_NET_MAX_CONCURRENCY = 2;
+  function _drainAudioNetQueue() {
+    while (_audioNetActive < AUDIO_NET_MAX_CONCURRENCY && _audioNetQueue.length) {
+      var job = _audioNetQueue.shift();
+      job();
+    }
+  }
+  function _limitedFetch(url) {
+    return new Promise(function (resolve, reject) {
+      _audioNetQueue.push(function () {
+        _audioNetActive += 1;
+        var done = function () { _audioNetActive = Math.max(0, _audioNetActive - 1); _drainAudioNetQueue(); };
+        var p;
+        try { p = fetch(url); } catch (err) { done(); reject(err); return; }
+        p.then(function (resp) { done(); resolve(resp); }, function (err) { done(); reject(err); });
+      });
+      _drainAudioNetQueue();
+    });
+  }
 
   // Dynamic dual-track Gothic BGM state (explore <-> combat)
   var bgmMasterGain = null;
@@ -175,7 +227,7 @@
         ? /^en/i.test(global.__DD_LANG__)
         : ((document.documentElement && /^en/i.test(document.documentElement.lang || '')) ||
            (global && global.G && /^en/i.test(String(global.G.lang || ''))));
-      var icon = muted ? '🔇' : '🔊';
+      var icon = muted ? (isEn ? 'MUTE' : '静音') : (isEn ? 'SFX' : '音效');
       var tip = muted
         ? (isEn ? 'Unmute Audio (SFX & BGM) [M]' : '恢复音效与原声音乐 (M)')
         : (isEn ? 'Mute Audio (SFX & BGM) [M]' : '一键静音音效与原声音乐 (M)');
@@ -187,6 +239,7 @@
         b.title = tip;
         b.setAttribute('aria-label', tip);
         b.setAttribute('aria-pressed', muted ? 'true' : 'false');
+        if (b.classList) b.classList.toggle('is-muted', muted);
       }
     } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
   }
@@ -196,11 +249,18 @@
     var now = ctx.currentTime;
     var muted = isMuted();
     try {
+      var mVol = getMasterVolume();
       if (masterGain && masterGain.gain) {
-        masterGain.gain.setValueAtTime(muted ? 0 : (MAX_PEAK_GAIN * getVolume()), now);
+        var targetSfx = muted ? 0 : (MAX_PEAK_GAIN * getVolume() * mVol);
+        if (typeof masterGain.gain.setTargetAtTime === 'function') {
+          masterGain.gain.setTargetAtTime(targetSfx, now, 0.03);
+        } else {
+          masterGain.gain.setValueAtTime(targetSfx, now);
+        }
       }
       if (bgmMasterGain && bgmMasterGain.gain) {
-        var targetBgm = muted ? 0 : (DEFAULT_BGM_GAIN * getBgmVolume() * getVolume());
+        var modeNorm = BGM_TRACK_NORM[bgmMode] || 1.0;
+        var targetBgm = muted ? 0 : (DEFAULT_BGM_GAIN * getBgmVolume() * mVol * modeNorm);
         if (typeof bgmMasterGain.gain.setTargetAtTime === 'function') {
           bgmMasterGain.gain.setTargetAtTime(targetBgm, now, 0.06);
         } else {
@@ -255,8 +315,39 @@
         }
       }
     } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
-    cachedVolume = 1;
+    cachedVolume = DEFAULT_SFX_VOL;
     return cachedVolume;
+  }
+
+  function getMasterVolume() {
+    if (cachedMasterVolume !== null) return cachedMasterVolume;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        var raw = localStorage.getItem(MASTER_VOLUME_STORAGE_KEY);
+        if (raw !== null && raw !== '') {
+          var n = Number(raw);
+          if (Number.isFinite(n)) {
+            cachedMasterVolume = Math.max(0, Math.min(1, n));
+            return cachedMasterVolume;
+          }
+        }
+      }
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+    cachedMasterVolume = 1.0;
+    return cachedMasterVolume;
+  }
+
+  function setMasterVolume(vol) {
+    var n = Number(vol);
+    if (!Number.isFinite(n)) return getMasterVolume();
+    cachedMasterVolume = Math.max(0, Math.min(1, Number(n.toFixed(2))));
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(MASTER_VOLUME_STORAGE_KEY, String(cachedMasterVolume));
+      }
+      syncBusGains();
+    } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
+    return cachedMasterVolume;
   }
 
   function setVolume(vol) {
@@ -286,7 +377,7 @@
         }
       }
     } catch (_) { if (typeof globalThis !== 'undefined' && globalThis.__DD_DEBUG__) console.debug(_); }
-    cachedBgmVolume = 1;
+    cachedBgmVolume = DEFAULT_BGM_VOL;
     return cachedBgmVolume;
   }
 
@@ -317,7 +408,7 @@
 
   function buildStoneCryptIR(audioCtx) {
     var sr = audioCtx.sampleRate || 44100;
-    var dur = 0.85;
+    var dur = 0.36;
     var len = Math.max(1, Math.floor(sr * dur));
     var ir = audioCtx.createBuffer(2, len, sr);
     var left = ir.getChannelData(0);
@@ -330,10 +421,10 @@
     }
 
     var earlyL = [
-      [0.012, 0.52], [0.017, -0.41], [0.022, 0.34], [0.028, -0.26], [0.034, 0.20]
+      [0.011, 0.16], [0.018, -0.11], [0.027, 0.08]
     ];
     var earlyR = [
-      [0.014, 0.49], [0.019, -0.39], [0.025, 0.31], [0.031, -0.24], [0.035, 0.19]
+      [0.013, 0.15], [0.021, -0.10], [0.029, 0.07]
     ];
     var i, idx;
     for (i = 0; i < earlyL.length; i++) {
@@ -345,13 +436,13 @@
       right[idx] += earlyR[i][1];
     }
 
-    var startLate = Math.min(len, Math.floor(0.035 * sr));
+    var startLate = Math.min(len, Math.floor(0.032 * sr));
     var lpL = 0;
     var lpR = 0;
     for (i = startLate; i < len; i++) {
       var progress = (i - startLate) / Math.max(1, len - startLate);
-      var env = Math.pow(1 - progress, 2.75) * 0.42;
-      var alpha = 0.30 - progress * 0.16;
+      var env = Math.pow(1 - progress, 3.4) * 0.16;
+      var alpha = 0.20 - progress * 0.12;
       lpL = lpL + alpha * (nextRand() - lpL);
       lpR = lpR + alpha * (nextRand() - lpR);
       left[i] += lpL * env;
@@ -382,15 +473,15 @@
       var comp = (typeof ctx.createDynamicsCompressor === 'function') ? ctx.createDynamicsCompressor() : null;
       var gain = ctx.createGain();
       masterGain = gain;
-      gain.gain.setValueAtTime(isMuted() ? 0 : (MAX_PEAK_GAIN * getVolume()), ctx.currentTime);
+      gain.gain.setValueAtTime(isMuted() ? 0 : (MAX_PEAK_GAIN * getVolume() * getMasterVolume()), ctx.currentTime);
 
       var compEntry = gain;
       if (comp) {
-        comp.threshold.setValueAtTime(-9, ctx.currentTime);
-        comp.knee.setValueAtTime(14, ctx.currentTime);
-        comp.ratio.setValueAtTime(10, ctx.currentTime);
-        comp.attack.setValueAtTime(0.003, ctx.currentTime);
-        comp.release.setValueAtTime(0.14, ctx.currentTime);
+        comp.threshold.setValueAtTime(-8, ctx.currentTime);
+        comp.knee.setValueAtTime(18, ctx.currentTime);
+        comp.ratio.setValueAtTime(4, ctx.currentTime);
+        comp.attack.setValueAtTime(0.005, ctx.currentTime);
+        comp.release.setValueAtTime(0.16, ctx.currentTime);
         comp.connect(gain);
         gain.connect(ctx.destination);
         compEntry = comp;
@@ -400,14 +491,14 @@
 
       // Separate BGM master gain straight to destination so SFX compressor never pumps the music
       bgmMasterGain = ctx.createGain();
-      bgmMasterGain.gain.setValueAtTime(isMuted() ? 0 : (DEFAULT_BGM_GAIN * getBgmVolume() * getVolume()), ctx.currentTime);
+      bgmMasterGain.gain.setValueAtTime(isMuted() ? 0 : (DEFAULT_BGM_GAIN * getBgmVolume() * getMasterVolume() * (BGM_TRACK_NORM[bgmMode] || 1.0)), ctx.currentTime);
       bgmMasterGain.connect(ctx.destination);
 
       // Warm WaveShaperNode soft-clip saturation ahead of compressor (guarded for mock AudioContexts)
       if (typeof ctx.createWaveShaper === 'function') {
         try {
           var shaper = ctx.createWaveShaper();
-          shaper.curve = makeSoftClipCurve(1.45);
+          shaper.curve = makeSoftClipCurve(1.04);
           shaper.oversample = '2x';
           shaper.connect(compEntry);
           softClipNode = shaper;
@@ -431,10 +522,10 @@
           wetIn.gain.setValueAtTime(1.0, ctx.currentTime);
           var damp = (typeof ctx.createBiquadFilter === 'function') ? ctx.createBiquadFilter() : null;
           var wetReturn = ctx.createGain();
-          wetReturn.gain.setValueAtTime(0.88, ctx.currentTime);
+          wetReturn.gain.setValueAtTime(0.18, ctx.currentTime);
           if (damp) {
             damp.type = 'lowpass';
-            damp.frequency.setValueAtTime(2350, ctx.currentTime);
+            damp.frequency.setValueAtTime(1850, ctx.currentTime);
             damp.Q.setValueAtTime(0.7, ctx.currentTime);
             wetIn.connect(conv);
             conv.connect(damp);
@@ -500,10 +591,13 @@
       return Promise.resolve(null);
     }
     var url = urlOverride || (SAMPLE_BASE_PATH + encodeURIComponent(sampleId) + '.mp3');
-    var prom = fetch(url).then(function (resp) {
-      if (!resp || !resp.ok) throw new Error('missing');
-      return resp.arrayBuffer();
-    }).then(function (arrBuf) {
+    var rawProm = (!urlOverride && sampleRawCache[sampleId])
+      ? Promise.resolve(sampleRawCache[sampleId].slice(0))
+      : _limitedFetch(url).then(function (resp) {
+          if (!resp || !resp.ok) throw new Error('missing');
+          return resp.arrayBuffer();
+        });
+    var prom = rawProm.then(function (arrBuf) {
       var bus = ensureBus();
       if (!bus || !ctx || typeof ctx.decodeAudioData !== 'function') throw new Error('no_ctx');
       return decodeAudioCompat(ctx, arrBuf);
@@ -548,7 +642,7 @@
       return Promise.resolve(null);
     }
     var url = SAMPLE_BASE_PATH + (m === 'combat' ? 'bgm_combat.mp3' : 'bgm_explore.mp3');
-    var prom = fetch(url).then(function (resp) {
+    var prom = _limitedFetch(url).then(function (resp) {
       if (!resp || !resp.ok) throw new Error('bgm_missing');
       return resp.arrayBuffer();
     }).then(function (arrBuf) {
@@ -628,6 +722,7 @@
     var fadeSec = Number.isFinite(crossfadeSec) ? crossfadeSec : (target === 'combat' ? 1.2 : 1.5);
     var prevMode = bgmMode;
     bgmMode = target;
+    syncBusGains();
     if (!gestureUnlocked || !ensureBus()) return false;
     if (prevMode === target && bgmActive[target]) return true;
     var other = (target === 'combat') ? 'explore' : 'combat';
@@ -743,7 +838,7 @@
       flt.frequency.setValueAtTime(Math.min(10000, Math.max(160, baseFreq * _jitterFilter)), now);
       flt.Q.setValueAtTime(Number.isFinite(o.q) ? o.q : 1.15, now);
       var g = ctx.createGain();
-      var peak = Math.min(0.28, 0.14 * amp * _activeGainScale * getVolume());
+      var peak = Math.min(0.28, 0.14 * amp * _activeGainScale);
       g.gain.setValueAtTime(Math.max(0.002, peak), now);
       g.gain.exponentialRampToValueAtTime(0.001, now + dur);
       src.connect(flt);
@@ -765,87 +860,94 @@
     }
   }
 
-  // Layer (b): Inharmonic FM physical modeling body (steel blades, stone, bronze bells, bone, arcane resonance)
+  var _fallbackBodyBuf = null;
+  var _fallbackThumpBuf = null;
+  function getFallbackPercBuffer(audioCtx, isSub) {
+    if (isSub && _fallbackThumpBuf) return _fallbackThumpBuf;
+    if (!isSub && _fallbackBodyBuf) return _fallbackBodyBuf;
+    if (!audioCtx || typeof audioCtx.createBuffer !== 'function') return null;
+    var sr = audioCtx.sampleRate || 44100;
+    var dur = isSub ? 0.18 : 0.16;
+    var len = Math.max(1, Math.floor(sr * dur));
+    var buf = audioCtx.createBuffer(1, len, sr);
+    var ch = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) {
+      var t = i / sr;
+      var env = Math.exp(-t * (isSub ? 22 : 28));
+      if (isSub) {
+        var freq = 72 * Math.exp(-t * 4.5);
+        ch[i] = Math.sin(2 * Math.PI * freq * t) * env * 0.85;
+      } else {
+        var n = (Math.random() * 2 - 1) * 0.45 + Math.sin(2 * Math.PI * 240 * t) * 0.55;
+        ch[i] = n * env * 0.7;
+      }
+    }
+    if (isSub) _fallbackThumpBuf = buf;
+    else _fallbackBodyBuf = buf;
+    return buf;
+  }
+
+  // Layer (b): Zero-oscillator filtered percussive body fallback (used only while MP3 sample is still decoding)
   function playInharmonicBody(carrierStart, carrierEnd, modRatio, modIndex, dur, vol, delay, filterHz, wetOverride) {
     try {
       var bus = ensureBus();
       if (!bus || !ctx || isMuted()) return false;
+      var buf = getFallbackPercBuffer(ctx, false);
+      if (!buf) return false;
       var safeDelay = Math.max(0, Number.isFinite(delay) ? delay : 0);
-      var safeDur = Math.max(0.025, Number.isFinite(dur) ? dur : 0.14);
+      var safeDur = Math.max(0.025, Math.min(0.24, Number.isFinite(dur) ? dur : 0.14));
       var now = ctx.currentTime + safeDelay;
-      var pMul = _activePitchMul * _jitterPitch;
-      var cStart = Math.min(9000, Math.max(45, (Number.isFinite(carrierStart) ? carrierStart : 260) * pMul));
-      var cEnd = Number.isFinite(carrierEnd) ? Math.min(9000, Math.max(40, carrierEnd * pMul)) : cStart;
-      var ratio = Number.isFinite(modRatio) ? modRatio : 1.414;
-      var idx = Number.isFinite(modIndex) ? modIndex : 1.8;
+      var cStart = Math.min(9000, Math.max(45, (Number.isFinite(carrierStart) ? carrierStart : 260) * _activePitchMul * _jitterPitch));
 
-      var carrier = ctx.createOscillator();
-      carrier.type = 'sine';
-      carrier.frequency.setValueAtTime(cStart, now);
-      if (cEnd !== cStart) {
-        carrier.frequency.exponentialRampToValueAtTime(cEnd, now + safeDur);
+      var src = ctx.createBufferSource();
+      src.buffer = buf;
+      if (src.playbackRate && typeof src.playbackRate.setValueAtTime === 'function') {
+        src.playbackRate.setValueAtTime(Math.max(0.45, Math.min(2.2, cStart / 260)), now);
       }
-
-      var mod = ctx.createOscillator();
-      mod.type = 'sine';
-      var mStart = Math.min(12000, Math.max(30, cStart * ratio));
-      var mEnd = Math.min(12000, Math.max(30, cEnd * ratio));
-      mod.frequency.setValueAtTime(mStart, now);
-      if (mEnd !== mStart) {
-        mod.frequency.exponentialRampToValueAtTime(mEnd, now + safeDur);
-      }
-
-      var modGain = ctx.createGain();
-      var peakDev = Math.max(1, cStart * idx);
-      modGain.gain.setValueAtTime(peakDev, now);
-      modGain.gain.exponentialRampToValueAtTime(Math.max(1, peakDev * 0.08), now + safeDur * 0.72);
-      mod.connect(modGain);
-      modGain.connect(carrier.frequency);
 
       var flt = ctx.createBiquadFilter();
       flt.type = 'lowpass';
-      var fStart = Math.min(11000, Math.max(220, (Number.isFinite(filterHz) ? filterHz : (cStart * 3.8)) * _jitterFilter));
-      var fEnd = Math.max(180, fStart * 0.36);
+      var fStart = Math.min(1650, Math.max(220, (Number.isFinite(filterHz) ? filterHz : (cStart * 2.4)) * _jitterFilter));
+      var fEnd = Math.max(160, fStart * 0.36);
       flt.frequency.setValueAtTime(fStart, now);
       flt.frequency.exponentialRampToValueAtTime(fEnd, now + safeDur);
-      flt.Q.setValueAtTime(0.95, now);
+      flt.Q.setValueAtTime(0.75, now);
 
       var env = ctx.createGain();
-      var peak = Math.min(0.36, Math.max(0.008, (Number.isFinite(vol) ? vol : 0.16) * _activeGainScale));
+      var peak = Math.min(0.18, Math.max(0.006, (Number.isFinite(vol) ? vol : 0.14) * 0.42 * _activeGainScale));
       env.gain.setValueAtTime(0.0001, now);
-      env.gain.linearRampToValueAtTime(peak, now + Math.min(0.007, safeDur * 0.25));
+      env.gain.linearRampToValueAtTime(peak, now + Math.min(0.006, safeDur * 0.25));
       env.gain.exponentialRampToValueAtTime(0.0001, now + safeDur);
 
-      carrier.connect(flt);
+      src.connect(flt);
       flt.connect(env);
       routeNode(env, wetOverride);
 
-      carrier.start(now);
-      mod.start(now);
-      carrier.stop(now + safeDur + 0.02);
-      mod.stop(now + safeDur + 0.02);
+      src.start(now);
+      src.stop(now + safeDur + 0.015);
       return true;
     } catch (_) {
       return false;
     }
   }
 
-  // Layer (c): 50–85Hz chest-thump sub-bass punch
+  // Layer (c): Zero-oscillator chest-thump sub-bass punch via AudioBufferSourceNode
   function playSubThump(startHz, endHz, dur, vol, delay) {
     try {
       var bus = ensureBus();
       if (!bus || !ctx || isMuted()) return false;
+      var buf = getFallbackPercBuffer(ctx, true);
+      if (!buf) return false;
       var safeDelay = Math.max(0, Number.isFinite(delay) ? delay : 0);
-      var safeDur = Math.max(0.045, Number.isFinite(dur) ? dur : 0.14);
+      var safeDur = Math.max(0.04, Math.min(0.22, Number.isFinite(dur) ? dur : 0.14));
       var now = ctx.currentTime + safeDelay;
-      var pMul = 1 + (_jitterPitch - 1) * 0.5;
-      var sHz = Math.min(115, Math.max(45, (Number.isFinite(startHz) ? startHz : 76) * pMul));
-      var eHz = Math.min(90, Math.max(28, (Number.isFinite(endHz) ? endHz : 38) * pMul));
+      var sHz = Math.min(115, Math.max(45, (Number.isFinite(startHz) ? startHz : 76) * (1 + (_jitterPitch - 1) * 0.5)));
 
-      var osc = ctx.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(sHz, now);
-      osc.frequency.exponentialRampToValueAtTime(eHz, now + safeDur);
+      var src = ctx.createBufferSource();
+      src.buffer = buf;
+      if (src.playbackRate && typeof src.playbackRate.setValueAtTime === 'function') {
+        src.playbackRate.setValueAtTime(Math.max(0.55, Math.min(1.65, sHz / 72)), now);
+      }
 
       var lp = ctx.createBiquadFilter();
       lp.type = 'lowpass';
@@ -853,17 +955,17 @@
       lp.Q.setValueAtTime(0.7, now);
 
       var g = ctx.createGain();
-      var peak = Math.min(0.36, Math.max(0.01, (Number.isFinite(vol) ? vol : 0.22) * _activeGainScale));
+      var peak = Math.min(0.32, Math.max(0.01, (Number.isFinite(vol) ? vol : 0.20) * _activeGainScale));
       g.gain.setValueAtTime(0.0001, now);
       g.gain.linearRampToValueAtTime(peak, now + 0.005);
       g.gain.exponentialRampToValueAtTime(0.0001, now + safeDur);
 
-      osc.connect(lp);
+      src.connect(lp);
       lp.connect(g);
       routeNode(g, 0.08);
 
-      osc.start(now);
-      osc.stop(now + safeDur + 0.02);
+      src.start(now);
+      src.stop(now + safeDur + 0.015);
       return true;
     } catch (_) {
       return false;
@@ -876,7 +978,7 @@
   }
 
   // Hybrid real-sample playback with +/-6% playbackRate jitter + stone-crypt reverb bus
-  function playCachedSample(sampleId) {
+  function playCachedSample(sampleId, cueKey) {
     var buf = sampleCache[sampleId];
     if (!buf) return false;
     try {
@@ -885,15 +987,34 @@
       var now = ctx.currentTime;
       var src = ctx.createBufferSource();
       src.buffer = buf;
-      var rateJitter = 1 + (Math.random() * 2 - 1) * 0.06;
+      var isUiClick = (cueKey === 'ui_click');
+      var rateJitter = 1 + (Math.random() * 2 - 1) * (isUiClick ? 0.02 : 0.06);
       if (src.playbackRate && typeof src.playbackRate.setValueAtTime === 'function') {
-        src.playbackRate.setValueAtTime(Math.max(0.55, Math.min(1.85, _activePitchMul * rateJitter)), now);
+        var baseRate = isUiClick ? 1.65 : _activePitchMul;
+        src.playbackRate.setValueAtTime(Math.max(0.55, Math.min(1.95, baseRate * rateJitter)), now);
       }
       var g = ctx.createGain();
-      g.gain.setValueAtTime(Math.min(0.82, Math.max(0.08, 0.72 * _activeGainScale)), now);
-      src.connect(g);
-      routeNode(g, _activeWet);
+      var normMul = Object.prototype.hasOwnProperty.call(SAMPLE_GAIN_NORM, sampleId) ? SAMPLE_GAIN_NORM[sampleId] : 1.0;
+      var gainVal = isUiClick
+        ? Math.min(0.28, Math.max(0.04, 0.22 * _activeGainScale))
+        : Math.min(0.72, Math.max(0.08, 0.52 * normMul * _activeGainScale));
+      g.gain.setValueAtTime(gainVal, now);
+      if (isUiClick) {
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+      }
+      if (typeof ctx.createBiquadFilter === 'function') {
+        var warmth = ctx.createBiquadFilter();
+        warmth.type = 'lowpass';
+        warmth.frequency.setValueAtTime(isUiClick ? 3200 : 5600, now);
+        warmth.Q.setValueAtTime(0.7, now);
+        src.connect(warmth);
+        warmth.connect(g);
+      } else {
+        src.connect(g);
+      }
+      routeNode(g, isUiClick ? 0.0 : Math.min(0.18, _activeWet * 0.5));
       src.start(now);
+      if (isUiClick) src.stop(now + 0.06);
       return true;
     } catch (_) {
       return false;
@@ -1186,8 +1307,8 @@
       playInharmonicBody(360, 510, 2.37, 1.4, 0.075, 0.12, 0.006, 2200);
     },
     ui_click: function () {
-      playTransientCrack(1950, 0.010, 0.08, 0, 'bandpass', 1.5, 0.0);
-      playInharmonicBody(380, 240, 1.732, 0.6, 0.028, 0.055, 0, 1300, 0.0);
+      playTransientCrack(920, 0.014, 0.055, 0, 'bandpass', 0.9, 0.0);
+      playSubThump(165, 95, 0.024, 0.045, 0);
     },
     victory: function () {
       playTransientCrack(2600, 0.014, 0.10, 0, 'highpass', 1.0);
@@ -1391,7 +1512,7 @@
       // Hybrid real-sample foley playback (assets/dd_audio/<sample>.mp3) when decoded; else 3-layer synth
       var sampleId = resolveSampleId(key);
       if (sampleId) {
-        if (sampleCache[sampleId] && playCachedSample(sampleId)) {
+        if (sampleCache[sampleId] && playCachedSample(sampleId, key)) {
           return true;
         }
         // Kick off lazy background decode for future plays (0-error silent fallback to synth right now)
@@ -1460,6 +1581,17 @@
         }
       }, true);
 
+      // Prefetch core MP3 raw bytes before first gesture so unlockAudio decodes instantly with zero synth fallback
+      if (typeof fetch === 'function' && !isFileProtocol()) {
+        ['hit_light', 'hit_heavy', 'crit', 'hurt', 'block', 'fire_cast', 'heal', 'door_open', 'chest_coin'].forEach(function (sid) {
+          if (sampleRawCache[sid]) return;
+          _limitedFetch(SAMPLE_BASE_PATH + encodeURIComponent(sid) + '.mp3').then(function (r) {
+            return (r && r.ok) ? r.arrayBuffer() : null;
+          }).then(function (ab) {
+            if (ab) sampleRawCache[sid] = ab;
+          }).catch(function () {});
+        });
+      }
       // Sync quick-mute buttons on startup and language toggle
       syncQuickMuteButtons();
       if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
@@ -1671,10 +1803,13 @@
     resolveAudioCueForLog: resolveAudioCueForLog,
     isMuted: isMuted,
     setMuted: setMuted,
+    getMasterVolume: getMasterVolume,
+    setMasterVolume: setMasterVolume,
     getVolume: getVolume,
     setVolume: setVolume,
     getBgmVolume: getBgmVolume,
     setBgmVolume: setBgmVolume,
+    SAMPLE_GAIN_NORM: SAMPLE_GAIN_NORM,
     setBgmMode: setBgmMode,
     unlockAudio: unlockAudio,
     isGestureUnlocked: function () { return gestureUnlocked; },
@@ -1684,6 +1819,7 @@
     getAudioDiagnostics: function () {
       return {
         muted: isMuted(),
+        masterVolume: getMasterVolume(),
         volume: getVolume(),
         bgmVolume: getBgmVolume(),
         bgmMode: bgmMode,

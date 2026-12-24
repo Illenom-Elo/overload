@@ -38,6 +38,8 @@
   }
 
   function _isFinePointer() {
+    if (typeof window !== 'undefined' && window.innerWidth < 900) return false;
+    if (global.matchMedia && global.matchMedia('(pointer: coarse)').matches) return false;
     return Boolean(global.matchMedia && global.matchMedia('(hover: hover) and (pointer: fine)').matches);
   }
 
@@ -91,6 +93,9 @@
   }
 
   function _positionAndShowTip(anchor, title, body) {
+    if (!_isFinePointer()) { _hideTipNow(); return; }
+    const _shp = document.getElementById('ddStatusHoverPop');
+    if (_shp) { _shp.classList.remove('visible', 'show'); }
     const tip = _getTipEl();
     tip.innerHTML = `<div class="dd-dtip-title">${title}</div><div class="dd-dtip-body">${body}</div>`;
     tip.classList.remove('hidden');
@@ -121,6 +126,13 @@
 
   function _scheduleTipShow(target) {
     if (!_isFinePointer() || _hasOpenModal()) return;
+    // DD-P0-01: Mutual exclusion — enemy units & status badges are rendered by #ddStatusHoverPop
+    if (target && target.closest && target.closest('#stageFloor .dd-unit:not(.hero-unit), #stageFloor .boss-unit, .st-vfx-badge[data-st-label], [data-st-label]')) {
+      _hideTipNow();
+      return;
+    }
+    const _shpActive = document.getElementById('ddStatusHoverPop');
+    if (_shpActive && _shpActive.classList.contains('visible')) { _hideTipNow(); return; }
     const info = _extractTipData(target);
     if (!info) return;
     if (_hideTimer) { clearTimeout(_hideTimer); _hideTimer = null; }
@@ -148,6 +160,7 @@
     }, HIDE_DELAY_MS);
   }
 
+  if (typeof window !== 'undefined') window.addEventListener('resize', _hideTipNow);
   document.addEventListener('pointerover', (e) => {
     if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
     const t = e.target && e.target.closest ? e.target.closest('.dd-unit, .st-vfx-badge, .dd-intent-pill') : null;

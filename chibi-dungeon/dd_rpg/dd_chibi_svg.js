@@ -76,6 +76,7 @@
     if (hero && hero.sprite && typeof hero.sprite === 'string') {
       const p = normalizeAssetPath(hero.sprite.trim());
       if (!/^(\.\.\/)?assets\/|^(data:image\/)/i.test(p)) return defPath;
+      if (/\/sd_work\//i.test(p)) return defPath;
       const m = p.match(/assets\/dd_heroes\/4k\/([^/?#]+)$/);
       if (m && global.DDSaveGuard && global.DDSaveGuard.VALID_4K_SPRITES && !_own(global.DDSaveGuard.VALID_4K_SPRITES, m[1])) return defPath;
       return p;
@@ -166,6 +167,7 @@
 
   global.DDChibiSvg = {
     renderHeroSvg,
+    resolveHeroSprite,
     normalizeAssetPath,
     migrateSavedAssetPaths,
     HERO_ACCENTS,

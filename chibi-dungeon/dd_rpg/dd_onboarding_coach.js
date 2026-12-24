@@ -244,7 +244,7 @@
         elNext.textContent = state.step < STEPS.length - 1
           ? (en ? 'Next →' : '下一步 →')
           : (en ? 'Got it ✓' : '我懂了 ✓');
-        reopen.textContent = en ? '💡 Tips' : '💡 引导';
+        reopen.textContent = en ? 'Tips' : '引导';
 
         var _dotSig = String(state.step) + '|' + String(STEPS.length) + '|' + (en ? 'en' : 'zh');
         if (elDots.getAttribute('data-coach-sig') !== _dotSig) {

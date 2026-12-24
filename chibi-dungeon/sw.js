@@ -1,5 +1,5 @@
 /* Overload Chibi-Dungeon — PWA Service Worker (M6_R173: versioned cache + network-first static assets) */
-const CACHE_NAME = 'overload-chibi-dungeon-m6r382-v1';
+const CACHE_NAME = 'overload-chibi-dungeon-m6r456-v1';
 const INSTALL_LIGHT_SHELL = [
   "./manifest.json"
 ];
@@ -41,7 +41,7 @@ self.addEventListener('fetch', (event) => {
   const isNav = req.mode === 'navigate' || url.pathname.endsWith('/index.html');
   if (isNav) {
     event.respondWith(
-      fetch(req).then((res) => {
+      fetch(new Request(req, { cache: 'no-cache' })).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});

@@ -382,12 +382,12 @@
       let labelEn = ev.labelEn || ev.zoneLabelEn || '';
       if (!labelEn) labelEn = resolveZoneLabelZh(kind, true);
       if (!labelEn || /[\u4e00-\u9fff]/.test(labelEn)) labelEn = 'Tactical Zone';
-      return '⚡ Zone Triggered: ' + labelEn;
+      return 'Zone Triggered: ' + labelEn;
     }
     let label = ev.label || ev.zoneLabel || '';
     if (!label) label = resolveZoneLabelZh(kind, false);
     if (!label) label = '战术格区';
-    return '⚡ 格区触发：' + label;
+    return '格区触发：' + label;
   }
 
   function formatStage2AwakenCalloutZh(ev, forceEn) {
@@ -411,7 +411,7 @@
         }
       }
       if (!titleEn || /[\u4e00-\u9fff]/.test(titleEn)) titleEn = 'Ultimate Awakening';
-      return '✨ Stage 2 Awakening: ' + titleEn;
+      return 'Stage 2 Awakening: ' + titleEn;
     }
     let title = ev.nameZh || ev.zh || '';
     if (!title && global && global.DDSkillEvolution && typeof global.DDSkillEvolution.getHeroStage2List === 'function') {
@@ -426,7 +426,7 @@
       }
     }
     if (!title) title = '终极觉醒';
-    return '✨ 二阶觉醒：' + title;
+    return '二阶觉醒：' + (title.endsWith('觉醒') ? title : (title + '觉醒'));
   }
 
   const api = {

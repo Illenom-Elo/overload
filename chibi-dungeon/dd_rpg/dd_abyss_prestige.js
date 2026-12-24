@@ -138,6 +138,18 @@
     return { ok: true, resourceType: resourceType, spent: need, goldGained: gain, batches: n };
   }
 
+  function exchangeGoldToOre(G, batches) {
+    ensureState(G);
+    const n = Math.max(1, Math.floor(Number(batches) || 1));
+    const need = 320 * n;
+    const have = Math.max(0, Number(G && G.gold) || 0);
+    if (!G || have < need) return { ok: false, reason: isEnLang() ? 'Not enough Gold' : '金币不足', need: need, have: have };
+    G.gold = have - need;
+    const gain = 15 * n;
+    G.forgeOre = Math.max(0, Number(G.forgeOre) || 0) + gain;
+    return { ok: true, goldSpent: need, oreGained: gain, batches: n };
+  }
+
   function computeAbyssUpgradePlan(G, sinkId) {
     ensureState(G);
     const spec = getSinkSpec(sinkId);
@@ -699,7 +711,7 @@
     SURPLUS_EXCHANGE_RATES: SURPLUS_EXCHANGE_RATES,
     FORGE_OFFSET_RATES: FORGE_OFFSET_RATES,
     VETERAN_RECRUIT_TIERS: VETERAN_RECRUIT_TIERS,
-    exchangeSurplusToGold: exchangeSurplusToGold,
+    exchangeSurplusToGold: exchangeSurplusToGold, exchangeGoldToOre,
     computeAbyssUpgradePlan: computeAbyssUpgradePlan,
     computeSinkNextDelta: computeSinkNextDelta,
     formatSinkDeltaLabel: formatSinkDeltaLabel,

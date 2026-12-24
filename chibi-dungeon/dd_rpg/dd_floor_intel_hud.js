@@ -151,7 +151,7 @@
     var intel = computeFloorIntel(exp);
 
     var topChips = [
-      '<span class="dd-fi-chip">🗺️ ' + (en
+      '<span class="dd-fi-chip">' + (en
         ? ('Floor ' + intel.floor + '/' + intel.totalFloors + ' · Cleared ' + intel.clearedRooms + '/' + intel.totalRooms)
         : ('第 ' + intel.floor + '/' + intel.totalFloors + ' 层 · 已清 ' + intel.clearedRooms + '/' + intel.totalRooms + ' 房')) + '</span>'
     ];

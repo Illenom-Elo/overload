@@ -257,8 +257,8 @@
   }
 
   window.SurvivorModules = window.SurvivorModules || {};
-  window.SurvivorModules.gearUx = { ready: true, vaultBadgeAlwaysOn: true, vaultPreviewReady: true, vaultFilterReady: true, vaultFlexLayoutReady: true, vaultRarityCountReady: true, vaultLockHintReady: true, equippedSetTipReady: true, vaultProtectedCountBadgeReady: true, equippedCountSummaryReady: true, vaultSafeLockBadgeReady: true, vaultEmptyFilterDisableReady: true, vaultLockCountBadgeReady: true, vaultHighTierTipReady: true, vaultSetResonanceGlowReady: true, vaultAllLockedSafeCueReady: true, vaultLockCountBannerReady: true, vaultHighTierLockCueReady: true, vaultResonanceSafeTagReady: true, vaultUnlockedHighTierWarnReady: true, vaultShieldBadgeReady: true, vaultPendingLockCountReady: true, vaultLockSplitCountReady: true, vaultFullEquipGuardTagReady: true, vaultTripleLockShieldTagReady: true, vaultMythicCountTagReady: true, vaultLastUnlockPromptReady: true, vaultAllLockedBadgeReady: true, vaultMultiMythicLockedReady: true, vaultMythicSecuredTagReady: true, vaultCoreSetLockedTagReady: true, vaultTenAllLockedTagReady: true, vaultFiveHighTierAuditCueReady: true, vaultFullResonanceSafeTagReady: true, vaultTwelveAllLockedTagReady: true, vaultThreeHighTierAllLockedReady: true, vaultLockedHighTierTagReady: true, vaultPowerGainTagReady: true, vaultCompactCleanBarReady: true, vaultUnlockedCountCueReady: true, vaultSetOneAwayCueReady: true, gearLockBadgeContrastReady: true, autoRulesMobileTabsTouchReady: true, marketDetailToggleTouchReady: true, neonTooltipMobileCleanReady: true, artBadgeTouchReady: true, gearFilterAriaReady: true, vaultCountAttrReady: true, vaultUpgradeGainAttrReady: true, vaultHighTierAttrReady: true, vaultEquippedCountAttrReady: true, vaultZeroOverwritePillReady: true, vaultPillDedupCompactReady: true, allOverlaysTouch40Ready: true, mobileOverlayTouch44Ready: true, rt268OverlayTouch44AllReady: true, mobileModalBottomSafeReady: true, rt270RelicCurseTouch44Ready: true, rt271AllOverlaysTouch44Ready: true,
-    vaultShieldSummaryReady: true,
+  window.SurvivorModules.gearUx = { ready: true, vaultBadgeAlwaysOn: true, get vaultPreviewReady() { return !!(window.__svGearUx); }, get vaultFilterReady() { return !!(window.__svGearUx); }, get vaultFlexLayoutReady() { return !!(window.__svGearUx); }, get vaultRarityCountReady() { return !!(window.__svGearUx); }, get vaultLockHintReady() { return !!(window.__svGearUx); }, get equippedSetTipReady() { return !!(window.__svGearUx); }, get vaultProtectedCountBadgeReady() { return !!(window.__svGearUx); }, get equippedCountSummaryReady() { return !!(window.__svGearUx); }, get vaultSafeLockBadgeReady() { return !!(window.__svGearUx); }, get vaultEmptyFilterDisableReady() { return !!(window.__svGearUx); }, get vaultLockCountBadgeReady() { return !!(window.__svGearUx); }, get vaultHighTierTipReady() { return !!(window.__svGearUx); }, get vaultSetResonanceGlowReady() { return !!(window.__svGearUx); }, get vaultAllLockedSafeCueReady() { return !!(window.__svGearUx); }, get vaultLockCountBannerReady() { return !!(window.__svGearUx); }, get vaultHighTierLockCueReady() { return !!(window.__svGearUx); }, get vaultResonanceSafeTagReady() { return !!(window.__svGearUx); }, get vaultUnlockedHighTierWarnReady() { return !!(window.__svGearUx); }, get vaultShieldBadgeReady() { return !!(window.__svGearUx); }, get vaultPendingLockCountReady() { return !!(window.__svGearUx); }, get vaultLockSplitCountReady() { return !!(window.__svGearUx); }, get vaultFullEquipGuardTagReady() { return !!(window.__svGearUx); }, get vaultTripleLockShieldTagReady() { return !!(window.__svGearUx); }, get vaultMythicCountTagReady() { return !!(window.__svGearUx); }, get vaultLastUnlockPromptReady() { return !!(window.__svGearUx); }, get vaultAllLockedBadgeReady() { return !!(window.__svGearUx); }, get vaultMultiMythicLockedReady() { return !!(window.__svGearUx); }, get vaultMythicSecuredTagReady() { return !!(window.__svGearUx); }, get vaultCoreSetLockedTagReady() { return !!(window.__svGearUx); }, get vaultTenAllLockedTagReady() { return !!(window.__svGearUx); }, get vaultFiveHighTierAuditCueReady() { return !!(window.__svGearUx); }, get vaultFullResonanceSafeTagReady() { return !!(window.__svGearUx); }, get vaultTwelveAllLockedTagReady() { return !!(window.__svGearUx); }, get vaultThreeHighTierAllLockedReady() { return !!(window.__svGearUx); }, get vaultLockedHighTierTagReady() { return !!(window.__svGearUx); }, get vaultPowerGainTagReady() { return !!(window.__svGearUx); }, get vaultCompactCleanBarReady() { return !!(window.__svGearUx); }, get vaultUnlockedCountCueReady() { return !!(window.__svGearUx); }, get vaultSetOneAwayCueReady() { return !!(window.__svGearUx); }, get gearLockBadgeContrastReady() { return !!(window.__svGearUx); }, get autoRulesMobileTabsTouchReady() { return !!(window.__svGearUx); }, get marketDetailToggleTouchReady() { return !!(window.__svGearUx); }, get neonTooltipMobileCleanReady() { return !!(window.__svGearUx); }, get artBadgeTouchReady() { return !!(window.__svGearUx); }, get gearFilterAriaReady() { return !!(window.__svGearUx); }, get vaultCountAttrReady() { return !!(window.__svGearUx); }, get vaultUpgradeGainAttrReady() { return !!(window.__svGearUx); }, get vaultHighTierAttrReady() { return !!(window.__svGearUx); }, get vaultEquippedCountAttrReady() { return !!(window.__svGearUx); }, get vaultZeroOverwritePillReady() { return !!(window.__svGearUx); }, get vaultPillDedupCompactReady() { return !!(window.__svGearUx); }, get allOverlaysTouch40Ready() { return !!(window.__svGearUx); }, get mobileOverlayTouch44Ready() { return !!(window.__svGearUx); }, get rt268OverlayTouch44AllReady() { return !!(window.__svGearUx); }, get mobileModalBottomSafeReady() { return !!(window.__svGearUx); }, get rt270RelicCurseTouch44Ready() { return !!(window.__svGearUx); }, get rt271AllOverlaysTouch44Ready() { return !!(window.__svGearUx); },
+    get vaultShieldSummaryReady() { return !!(window.__svGearUx); },
     getVaultShieldSummary: function () {
       try {
         let arr = [];
@@ -279,7 +279,7 @@
         return { count: count, lockedCount: lockedCount, readOnly: true, label: '🛡 暗金仓库 · 已藏 ' + count + ' 件' };
       } catch (_) { return { count: 0, lockedCount: 0, readOnly: true, label: '🛡 暗金仓库' }; }
     },
-    vault90PctWarningReady: true,
+    get vault90PctWarningReady() { return !!(window.__svGearUx); },
     renderVaultCapacityWarning: function (opts) {
       try {
         const o = opts && typeof opts === 'object' ? opts : {};
@@ -306,7 +306,7 @@
         return { warn: warn, used: used, capacity: cap, ratio: Number(ratio.toFixed(2)), readOnly: true, autoCleanDisabled: true };
       } catch (_) { return { warn: false, readOnly: true, autoCleanDisabled: true }; }
     },
-    archiveMobileSummaryHeaderReady: true,
+    get archiveMobileSummaryHeaderReady() { return !!(window.__svGearUx); },
     // M667 [红队·减法]: Shared read-only mobile overlay header helper replacing 4 duplicate DOM factories (preserves 44px back button & vaultGears read-only guard)
     _ensureMobileOverlayHeader: function (cfg) {
       try {
@@ -345,7 +345,7 @@
         return hdr;
       } catch (_) { return null; }
     },
-    autoRulesMobileOneHandHeaderReady: true,
+    get autoRulesMobileOneHandHeaderReady() { return !!(window.__svGearUx); },
     renderAutoRulesMobileSummaryHeader: function () {
       try {
         const meta = _readMetaSafe();
@@ -354,7 +354,7 @@
         return { rendered: ok, readOnly: true, vaultCnt: vaultCnt };
       } catch (_) { return { rendered: false, readOnly: true }; }
     },
-    challengeMobileOneHandHeaderReady: true,
+    get challengeMobileOneHandHeaderReady() { return !!(window.__svGearUx); },
     renderChallengeMobileSummaryHeader: function () {
       try {
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
@@ -365,7 +365,7 @@
         return { rendered: ok, readOnly: true, activeCnt: activeCnt, vaultCnt: vaultCnt };
       } catch (_) { return { rendered: false, readOnly: true }; }
     },
-    metaMobileOneHandHeaderReady: true,
+    get metaMobileOneHandHeaderReady() { return !!(window.__svGearUx); },
     renderMetaMobileSummaryHeader: function () {
       try {
         const meta = _readMetaSafe();
@@ -375,7 +375,7 @@
         return { rendered: ok, readOnly: true, shards: shards, vaultCnt: vaultCnt };
       } catch (_) { return { rendered: false, readOnly: true }; }
     },
-    saveVaultIntegrityBarReady: true,
+    get saveVaultIntegrityBarReady() { return !!(window.__svGearUx); },
     renderSaveVaultIntegrityBar: function () {
       try {
         const dup = _gxGetEl('svSaveVaultIntegrityBar');
@@ -394,7 +394,7 @@
         return { rendered: ok, readOnly: true, unlocked: unlocked, vaultCnt: vaultCnt };
       } catch (_) { return { rendered: false, readOnly: true }; }
     },
-    mobileBuildQuickFilterBarReady: true,
+    get mobileBuildQuickFilterBarReady() { return !!(window.__svGearUx); },
     renderMobileBuildFilterSummary: function (gears) {
       try {
         const _bo = _gxGetEl('buildOverlay'); const panel = _bo ? _gxQ(_bo, '.panel') : null;

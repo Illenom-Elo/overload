@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -2173,9 +2173,9 @@ const GAME_DATA = {
   ],
 
   CONSUMABLES: [
-    { id: 'con_elixir_fp',   name: '超载火力药剂',   cost: 240, oncePerMarket: true, color: '#ff6b6b', desc: '永久火力提升（S26+温和递减），下关全伤+35%（限购1次）',     use: (p, m) => { const es = state.stage <= 25 ? state.stage : (25 + Math.pow(state.stage - 25, 0.78) * 1.35); const add = Math.round((8 + es * 1.8) * m); p.bonusStats.fp += add; p.nextStageBuff.dmg = (p.nextStageBuff.dmg || 0) + 0.35; return `永久火力 +${add}，下关全伤 +35%`; } },
-    { id: 'con_elixir_ag',   name: '神经反射针剂',   cost: 240, oncePerMarket: true, color: '#6ef3c5', desc: '永久迅捷提升（S26+温和递减），下关移速/攻速+25%（限购1次）', use: (p, m) => { const es = state.stage <= 25 ? state.stage : (25 + Math.pow(state.stage - 25, 0.78) * 1.35); const add = Math.round((8 + es * 1.8) * m); p.bonusStats.ag += add; p.nextStageBuff.spd = (p.nextStageBuff.spd || 0) + 0.25; return `永久迅捷 +${add}，下关移速/攻速 +25%`; } },
-    { id: 'con_elixir_en',   name: '异能共振胶囊',   cost: 240, oncePerMarket: true, color: '#c77dff', desc: '永久异能提升（S26+温和递减），下关异常伤+45%（限购1次）',   use: (p, m) => { const es = state.stage <= 25 ? state.stage : (25 + Math.pow(state.stage - 25, 0.78) * 1.35); const add = Math.round((8 + es * 1.8) * m); p.bonusStats.en += add; p.nextStageBuff.status = (p.nextStageBuff.status || 0) + 45; return `永久异能 +${add}，下关异常伤 +45%`; } },
+    { id: 'con_elixir_fp',   name: '超载火力药剂',   cost: 240, oncePerMarket: true, color: '#ff6b6b', desc: '永久火力提升（高关卡温和递减），下关全伤+35%（限购1次）',     use: (p, m) => { const es = state.stage <= 25 ? state.stage : (25 + Math.pow(state.stage - 25, 0.78) * 1.35); const add = Math.round((8 + es * 1.8) * m); p.bonusStats.fp += add; p.nextStageBuff.dmg = (p.nextStageBuff.dmg || 0) + 0.35; return `永久火力 +${add}，下关全伤 +35%`; } },
+    { id: 'con_elixir_ag',   name: '神经反射针剂',   cost: 240, oncePerMarket: true, color: '#6ef3c5', desc: '永久迅捷提升（高关卡温和递减），下关移速/攻速+25%（限购1次）', use: (p, m) => { const es = state.stage <= 25 ? state.stage : (25 + Math.pow(state.stage - 25, 0.78) * 1.35); const add = Math.round((8 + es * 1.8) * m); p.bonusStats.ag += add; p.nextStageBuff.spd = (p.nextStageBuff.spd || 0) + 0.25; return `永久迅捷 +${add}，下关移速/攻速 +25%`; } },
+    { id: 'con_elixir_en',   name: '异能共振胶囊',   cost: 240, oncePerMarket: true, color: '#c77dff', desc: '永久异能提升（高关卡温和递减），下关异常伤+45%（限购1次）',   use: (p, m) => { const es = state.stage <= 25 ? state.stage : (25 + Math.pow(state.stage - 25, 0.78) * 1.35); const add = Math.round((8 + es * 1.8) * m); p.bonusStats.en += add; p.nextStageBuff.status = (p.nextStageBuff.status || 0) + 45; return `永久异能 +${add}，下关异常伤 +45%`; } },
     { id: 'con_forge_scroll',name: '大师强化卷轴',   cost: 460, oncePerMarket: true, color: '#ffd56b', desc: '随机为1件已穿装备免费强化+2（+10以上+1，限购1次）', use: (p) => { const eq = getActiveSlots().map(sl => p.equip[sl.id]).filter(Boolean); if (!eq.length) return false; const g = pick(eq); const inc = g.level >= 10 ? 1 : 2; for (let i = 0; i < inc; i++) enhanceGearOnce(g, true); return `${g.name} 强化 +${inc} → 当前 +${g.level}`; } },
     { id: 'con_cleanse_orb', name: '诅咒净化核心',   cost: 480, oncePerMarket: true, color: '#7dd3fc', desc: '清除1层诅咒并永久全三围+5（限购1次）', use: (p) => { p.bonusStats.fp += 5; p.bonusStats.ag += 5; p.bonusStats.en += 5; if (!state.activeCurses.length) { p.bonusStats.fp += 3; return '无诅咒，直接获得全三围强化！'; } const _ci = randInt(0, state.activeCurses.length - 1), rm = state.activeCurses[_ci]; if ((rm._cnt || 1) > 1) rm._cnt--; else state.activeCurses.splice(_ci, 1); recalcStageMods(); return `净化 1 层【${rm.name}】并全三围+5`; } },
     { id: 'con_shield_pack', name: '战术纳米护盾包', cost: 280, oncePerMarket: true, isHealItem: true, color: '#38b6ff', desc: '回满生命与满护盾，下关开局5秒无敌（限购1次；满血时不可浪费）', use: (p) => { if (!p || p.hp >= (p.stats?.maxHp || 1) - 1e-6) return false; if (!p.relics.glassCannon) p.hp = p.stats.maxHp; if (!p.relics.speedDemon && (p.stats.maxShield || 0) > 0) p.shield = Math.max(p.shield, p.stats.maxShield); p.nextStageBuff.invuln = 5; } },
@@ -5301,68 +5301,9 @@ function playSfx(kind) {
     const minGap = kind === 'crit' ? 65 : (kind === 'kill' ? 75 : (kind === 'hit' ? 120 : 40));
     if (now - (_lastSfxTs[kind] || 0) < minGap) return;
     _lastSfxTs[kind] = now;
-    if (window.__svAudioBus && typeof window.__svAudioBus.playPhysicalSfx === 'function' && window.__svAudioBus.playPhysicalSfx(kind)) return;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!_audioCtx) _audioCtx = new AC();
-    if (_audioCtx.state === 'suspended' || _audioCtx.state === 'interrupted') _audioCtx.resume().catch(() => {});
-    const t = _audioCtx.currentTime;
-    const osc = _audioCtx.createOscillator();
-    const gain = _audioCtx.createGain();
-    osc.connect(gain); gain.connect(_audioCtx.destination);
-    if (kind === 'crit') {
-      osc.type = 'triangle'; osc.frequency.setValueAtTime(880, t); osc.frequency.exponentialRampToValueAtTime(1320, t + 0.05);
-      gain.gain.setValueAtTime(0.045, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
-      osc.start(t); osc.stop(t + 0.065);
-    } else if (kind === 'multicrit') {
-      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(1040, t); osc.frequency.exponentialRampToValueAtTime(1880, t + 0.08);
-      gain.gain.setValueAtTime(0.05, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
-      osc.start(t); osc.stop(t + 0.095);
-    } else if (kind === 'levelup' || kind === 'fuse') {
-      osc.type = 'sine'; osc.frequency.setValueAtTime(523, t); osc.frequency.setValueAtTime(659, t + 0.06); osc.frequency.setValueAtTime(1046, t + 0.12);
-      gain.gain.setValueAtTime(0.08, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
-      osc.start(t); osc.stop(t + 0.25);
-    } else if (kind === 'boss') {
-      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(140, t); osc.frequency.exponentialRampToValueAtTime(55, t + 0.35);
-      gain.gain.setValueAtTime(0.09, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
-      osc.start(t); osc.stop(t + 0.40);
-    } else if (kind === 'boss_warn') {
-      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(520, t); osc.frequency.setValueAtTime(360, t + 0.12); osc.frequency.setValueAtTime(520, t + 0.24);
-      gain.gain.setValueAtTime(0.075, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
-      osc.start(t); osc.stop(t + 0.38);
-    } else if (kind === 'hit') {
-      osc.type = 'square'; osc.frequency.setValueAtTime(150, t); osc.frequency.exponentialRampToValueAtTime(75, t + 0.07);
-      gain.gain.setValueAtTime(0.05, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
-      osc.start(t); osc.stop(t + 0.085);
-    } else if (kind === 'buy') {
-      osc.type = 'sine'; osc.frequency.setValueAtTime(740, t); osc.frequency.exponentialRampToValueAtTime(1180, t + 0.06);
-      gain.gain.setValueAtTime(0.055, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
-      osc.start(t); osc.stop(t + 0.075);
-    } else if (kind === 'dash') {
-      osc.type = 'triangle'; osc.frequency.setValueAtTime(420, t); osc.frequency.exponentialRampToValueAtTime(180, t + 0.09);
-      gain.gain.setValueAtTime(0.05, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.10);
-      osc.start(t); osc.stop(t + 0.105);
-    } else if (kind === 'shield_break') {
-      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(920, t); osc.frequency.exponentialRampToValueAtTime(160, t + 0.18);
-      gain.gain.setValueAtTime(0.08, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.20);
-      osc.start(t); osc.stop(t + 0.21);
-    } else if (kind === 'mythic_drop') {
-      osc.type = 'triangle'; osc.frequency.setValueAtTime(660, t); osc.frequency.setValueAtTime(880, t + 0.07); osc.frequency.setValueAtTime(1320, t + 0.14);
-      gain.gain.setValueAtTime(0.075, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
-      osc.start(t); osc.stop(t + 0.29);
-    } else if (kind === 'boss_phase') {
-      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(190, t); osc.frequency.exponentialRampToValueAtTime(62, t + 0.32);
-      gain.gain.setValueAtTime(0.095, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-      osc.start(t); osc.stop(t + 0.36);
-    } else if (kind === 'combo_proc') {
-      osc.type = 'sine'; osc.frequency.setValueAtTime(620, t); osc.frequency.exponentialRampToValueAtTime(980, t + 0.07);
-      gain.gain.setValueAtTime(0.04, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
-      osc.start(t); osc.stop(t + 0.085);
-    } else if (kind === 'kill') {
-      const pitch = 460 + Math.min(260, (state.noHitStreak || 0) * 6);
-      osc.type = 'sine'; osc.frequency.setValueAtTime(pitch, t); osc.frequency.exponentialRampToValueAtTime(pitch * 1.25, t + 0.035);
-      gain.gain.setValueAtTime(0.024, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
-      osc.start(t); osc.stop(t + 0.05);
+    // R543: 100% 24-MP3 audio bus; silently skip if buffer not yet decoded (zero WebAudio oscillator fallback)
+    if (window.__svAudioBus && typeof window.__svAudioBus.playPhysicalSfx === 'function') {
+      window.__svAudioBus.playPhysicalSfx(kind);
     }
   } catch {}
 }
@@ -21373,6 +21314,7 @@ function openMarket() {
   if (state.settings.autoEnhanceAll) runAutoEnhanceAll(true);
   renderMarket();
   const mkOv = document.getElementById('marketOverlay');
+  if (mkOv) mkOv.style.display = '';
   mkOv.classList.add('show');
   const _autoExit = state.ecoMode || (state.settings.autoMarketBuy && state.settings.autoCurseMode && state.settings.autoCurseMode !== 'off' && (state.settings.marketDelay || 0) > 0);
   if (_autoExit) {

@@ -21,27 +21,27 @@
     comic_boss_smash:             '../assets/dd_heroes/rig_parts/dd_fx_comic_boss_smash.webp',
     comic_heal_aura:              '../assets/dd_heroes/rig_parts/dd_fx_comic_heal_aura.webp',
     boss_colossus_slam:           '../assets/dd_monsters/rig_parts/pose_boss_colossus_slam.webp',
-    // All 15/15 Hero bespoke clash key-poses + 3 archetype fallbacks + 1 hurt guard
-    pose_gpt_dragon_attack:       '../assets/dd_heroes/rig_parts/pose_gpt_dragon_attack.webp',
-    pose_ds_whale_cast:           '../assets/dd_heroes/rig_parts/pose_ds_whale_cast.webp',
-    pose_glm_fox_cast:            '../assets/dd_heroes/rig_parts/pose_glm_fox_cast.webp',
-    pose_minimax_conch_cast:      '../assets/dd_heroes/rig_parts/pose_minimax_conch_cast.webp',
-    pose_claude_flame_clash:      '../assets/dd_heroes/rig_parts/pose_claude_flame_clash.webp',
-    pose_gemini_cat_clash:        '../assets/dd_heroes/rig_parts/pose_gemini_cat_clash.webp',
+    // Plan A: All 12/12 Heroes unified on 4K original artwork (0 rig_parts skin-swaps, 0 missing ds_whale.webp)
+    pose_gpt_dragon_attack:       '../assets/dd_heroes/4k/gpt_dragon.webp',
+    pose_ds_whale_cast:           '../assets/dd_heroes/4k/ds_whale.webp',
+    pose_glm_fox_cast:            '../assets/dd_heroes/4k/glm_fox.webp',
+    pose_minimax_conch_cast:      '../assets/dd_heroes/4k/minimax_conch.webp',
+    pose_claude_flame_clash:      '../assets/dd_heroes/4k/claude_flame.webp',
+    pose_gemini_cat_clash:        '../assets/dd_heroes/4k/gemini_cat.webp',
     pose_qwen_summon_clash:       '../assets/dd_heroes/4k/qwen_summon.webp',
     pose_grok_vamp_clash:         '../assets/dd_heroes/4k/grok_vamp.webp',
-    pose_mistral_baguette_clash:  '../assets/dd_heroes/rig_parts/pose_mistral_baguette_clash.webp',
+    pose_mistral_baguette_clash:  '../assets/dd_heroes/4k/mistral_baguette.webp',
     pose_llama_alpaca_clash:      '../assets/dd_heroes/4k/llama_alpaca.webp',
-    pose_kimi_moon_clash:         '../assets/dd_heroes/rig_parts/pose_kimi_moon_clash.webp',
-    pose_mimo_jester_clash:       '../assets/dd_heroes/rig_parts/pose_mimo_jester_clash.webp',
-    // Phase M1-1: Starter-4 2-frame Darkest Dungeon side-profile march sprites
+    pose_kimi_moon_clash:         '../assets/dd_heroes/4k/kimi_moon.webp',
+    pose_mimo_jester_clash:       '../assets/dd_heroes/4k/mimo_jester.webp',
+    // Phase M1-1: Starter-4 4K paper-puppet march sprites
     pose_gpt_dragon_walk_a:       '../assets/dd_heroes/4k/gpt_dragon.webp',
     pose_gpt_dragon_walk_b:       '../assets/dd_heroes/4k/gpt_dragon.webp',
     pose_mistral_baguette_walk_a: '../assets/dd_heroes/4k/mistral_baguette.webp',
     pose_mistral_baguette_walk_b: '../assets/dd_heroes/4k/mistral_baguette.webp',
     pose_minimax_conch_walk_a:    '../assets/dd_heroes/4k/minimax_conch.webp',
     pose_minimax_conch_walk_b:    '../assets/dd_heroes/4k/minimax_conch.webp',
-    // Phase M1-2: 4 additional heroes 2-frame Darkest Dungeon side-profile march sprites
+    // Phase M1-2: 4 additional heroes 4K paper-puppet march sprites
     pose_claude_flame_walk_a:     '../assets/dd_heroes/4k/claude_flame.webp',
     pose_claude_flame_walk_b:     '../assets/dd_heroes/4k/claude_flame.webp',
     pose_gemini_cat_walk_a:       '../assets/dd_heroes/4k/gemini_cat.webp',
@@ -50,7 +50,7 @@
     pose_ds_whale_walk_b:         '../assets/dd_heroes/4k/ds_whale.webp',
     pose_glm_fox_walk_a:          '../assets/dd_heroes/4k/glm_fox.webp',
     pose_glm_fox_walk_b:          '../assets/dd_heroes/4k/glm_fox.webp',
-    // Phase M1-3: 4 additional heroes 2-frame Darkest Dungeon side-profile march sprites (12/15)
+    // Phase M1-3: 4 additional heroes 4K paper-puppet march sprites (12/12)
     pose_qwen_summon_walk_a:      '../assets/dd_heroes/4k/qwen_summon.webp',
     pose_qwen_summon_walk_b:      '../assets/dd_heroes/4k/qwen_summon.webp',
     pose_grok_vamp_walk_a:        '../assets/dd_heroes/4k/grok_vamp.webp',
@@ -62,34 +62,34 @@
     pose_mimo_jester_walk_a:      '../assets/dd_heroes/4k/mimo_jester.webp',
     pose_mimo_jester_walk_b:      '../assets/dd_heroes/4k/mimo_jester.webp',
     pose_gpt_dragon_hurt:         '../assets/dd_heroes/rig_parts/pose_gpt_dragon_hurt.webp',
-    pose_mistral_baguette_hurt:   '../assets/dd_heroes/4k/mistral_baguette.webp',
-    pose_minimax_conch_hurt:      '../assets/dd_heroes/4k/minimax_conch.webp',
-    pose_claude_flame_hurt:       '../assets/dd_heroes/4k/claude_flame.webp',
-    pose_gemini_cat_hurt:         '../assets/dd_heroes/4k/gemini_cat.webp',
-    pose_ds_whale_hurt:           '../assets/dd_heroes/4k/ds_whale.webp',
-    pose_glm_fox_hurt:            '../assets/dd_heroes/4k/glm_fox.webp',
-    pose_qwen_summon_hurt:        '../assets/dd_heroes/4k/qwen_summon.webp',
-    pose_grok_vamp_hurt:          '../assets/dd_heroes/4k/grok_vamp.webp',
-    pose_llama_alpaca_hurt:       '../assets/dd_heroes/4k/llama_alpaca.webp',
-    pose_kimi_moon_hurt:          '../assets/dd_heroes/4k/kimi_moon.webp',
-    pose_mimo_jester_hurt:        '../assets/dd_heroes/4k/mimo_jester.webp',
-    pose_gpt_dragon_charge:       '../assets/dd_heroes/rig_parts/pose_gpt_dragon_charge.webp',
-    pose_claude_flame_charge:     '../assets/dd_heroes/rig_parts/pose_claude_flame_charge.webp',
-    pose_gemini_cat_charge:       '../assets/dd_heroes/rig_parts/pose_gemini_cat_charge.webp',
-    pose_kimi_moon_charge:        '../assets/dd_heroes/rig_parts/pose_kimi_moon_charge.webp',
-    pose_minimax_conch_charge:    '../assets/dd_heroes/rig_parts/pose_minimax_conch_charge.webp',
-    pose_mistral_baguette_charge: '../assets/dd_heroes/rig_parts/pose_mistral_baguette_charge.webp',
-    pose_ds_whale_charge:         '../assets/dd_heroes/rig_parts/pose_ds_whale_charge.webp',
-    pose_grok_vamp_charge:        '../assets/dd_heroes/rig_parts/pose_grok_vamp_charge.webp',
-    pose_glm_fox_charge:          '../assets/dd_heroes/rig_parts/pose_glm_fox_charge.webp',
-    pose_qwen_summon_charge:      '../assets/dd_heroes/rig_parts/pose_qwen_summon_charge.webp',
-    pose_llama_alpaca_charge:     '../assets/dd_heroes/rig_parts/pose_llama_alpaca_charge.webp',
-    pose_mimo_jester_charge:      '../assets/dd_heroes/rig_parts/pose_mimo_jester_charge.webp',
-    pose_melee_knight_attack:     '../assets/dd_heroes/rig_parts/pose_melee_knight_attack.webp',
-    pose_caster_robe_cast:        '../assets/dd_heroes/rig_parts/pose_caster_robe_cast.webp',
-    pose_agile_striker_attack:    '../assets/dd_heroes/rig_parts/pose_agile_striker_attack.webp',
-    pose_caster_hurt_brace:       '../assets/dd_heroes/rig_parts/pose_caster_hurt_brace.webp',
-    pose_striker_hurt_evade:      '../assets/dd_heroes/rig_parts/pose_striker_hurt_evade.webp',
+    pose_mistral_baguette_hurt:   '../assets/dd_heroes/rig_parts/pose_mistral_baguette_hurt.webp',
+    pose_minimax_conch_hurt:      '../assets/dd_heroes/rig_parts/pose_minimax_conch_hurt.webp',
+    pose_claude_flame_hurt:       '../assets/dd_heroes/rig_parts/pose_claude_flame_hurt.webp',
+    pose_gemini_cat_hurt:         '../assets/dd_heroes/rig_parts/pose_gemini_cat_hurt.webp',
+    pose_ds_whale_hurt:           '../assets/dd_heroes/rig_parts/pose_ds_whale_hurt.webp',
+    pose_glm_fox_hurt:            '../assets/dd_heroes/rig_parts/pose_glm_fox_hurt.webp',
+    pose_qwen_summon_hurt:        '../assets/dd_heroes/rig_parts/pose_qwen_summon_hurt.webp',
+    pose_grok_vamp_hurt:          '../assets/dd_heroes/rig_parts/pose_grok_vamp_hurt.webp',
+    pose_llama_alpaca_hurt:       '../assets/dd_heroes/rig_parts/pose_llama_alpaca_hurt.webp',
+    pose_kimi_moon_hurt:          '../assets/dd_heroes/rig_parts/pose_kimi_moon_hurt.webp',
+    pose_mimo_jester_hurt:        '../assets/dd_heroes/rig_parts/pose_mimo_jester_hurt.webp',
+    pose_gpt_dragon_charge:       '../assets/dd_heroes/4k/gpt_dragon.webp',
+    pose_claude_flame_charge:     '../assets/dd_heroes/4k/claude_flame.webp',
+    pose_gemini_cat_charge:       '../assets/dd_heroes/4k/gemini_cat.webp',
+    pose_kimi_moon_charge:        '../assets/dd_heroes/4k/kimi_moon.webp',
+    pose_minimax_conch_charge:    '../assets/dd_heroes/4k/minimax_conch.webp',
+    pose_mistral_baguette_charge: '../assets/dd_heroes/4k/mistral_baguette.webp',
+    pose_ds_whale_charge:         '../assets/dd_heroes/4k/ds_whale.webp',
+    pose_grok_vamp_charge:        '../assets/dd_heroes/4k/grok_vamp.webp',
+    pose_glm_fox_charge:          '../assets/dd_heroes/4k/glm_fox.webp',
+    pose_qwen_summon_charge:      '../assets/dd_heroes/4k/qwen_summon.webp',
+    pose_llama_alpaca_charge:     '../assets/dd_heroes/4k/llama_alpaca.webp',
+    pose_mimo_jester_charge:      '../assets/dd_heroes/4k/mimo_jester.webp',
+    pose_melee_knight_attack:     '../assets/dd_heroes/4k/gpt_dragon.webp',
+    pose_caster_robe_cast:        '../assets/dd_heroes/4k/ds_whale.webp',
+    pose_agile_striker_attack:    '../assets/dd_heroes/4k/gemini_cat.webp',
+    pose_caster_hurt_brace:       '../assets/dd_heroes/4k/ds_whale.webp',
+    pose_striker_hurt_evade:      '../assets/dd_heroes/4k/gemini_cat.webp',
     // 7-Region Champion Boss bespoke key-poses (Phase 3: 100/100 Bosses)
     pose_boss_rlyeh_abyss:        '../assets/dd_monsters/rig_parts/pose_boss_rlyeh_abyss.webp',
     pose_boss_northern_frost:     '../assets/dd_monsters/rig_parts/pose_boss_northern_frost.webp',
@@ -543,12 +543,15 @@
   });
 
   // C3: Visually-verified per-hero hurt/guard key-pose whitelist (0 face-swap)
+  // 注意：mistral_baguette / claude_flame / gemini_cat 的 rig_parts 受击帧为损坏旧图（红线条红线4），
+  // 运行时必须回退到已验证的 4K 立绘；其余 9 名英雄继续使用专属 pose_<id>_hurt 受击帧。
+  // HERO_RIG_MAP 仍指向 pose_<id>_hurt 以保留 15/15 专属受击姿态声明，两处职责分离。
   var VERIFIED_HURT_POSES = Object.freeze({
     gpt_dragon:       RIG_ASSETS.pose_gpt_dragon_hurt,
-    mistral_baguette: RIG_ASSETS.pose_mistral_baguette_hurt,
+    mistral_baguette: '../assets/dd_heroes/4k/mistral_baguette.webp',
     minimax_conch:    RIG_ASSETS.pose_minimax_conch_hurt,
-    claude_flame:     RIG_ASSETS.pose_claude_flame_hurt,
-    gemini_cat:       RIG_ASSETS.pose_gemini_cat_hurt,
+    claude_flame:     '../assets/dd_heroes/4k/claude_flame.webp',
+    gemini_cat:       '../assets/dd_heroes/4k/gemini_cat.webp',
     ds_whale:         RIG_ASSETS.pose_ds_whale_hurt,
     glm_fox:          RIG_ASSETS.pose_glm_fox_hurt,
     qwen_summon:      RIG_ASSETS.pose_qwen_summon_hurt,
@@ -669,6 +672,9 @@
       wrap.appendChild(ov);
       if (ov.complete && ov.naturalWidth > 0) {
         dimBase();
+      } else if (typeof ov.decode === 'function') {
+        // 冷加载时在解码完成的下一帧立即压暗底图，避免 120ms 内出现残影双影（仍不早于图片就绪）
+        try { ov.decode().then(dimBase, function () {}); } catch (_) {}
       }
       var _kpTimer = setTimeout(cleanup, Math.max(180, Math.round(520 / getAnimSpeed())));
       _activeKeyPoseCleanups.push({ timer: _kpTimer, cleanup: cleanup });
@@ -1082,9 +1088,33 @@
     }
   }
 
+  // 预热 key-pose / 受击帧资源：让首次 spawnKeyPoseOverlay 命中内存缓存，同步压暗底图，杜绝双影闪帧
+  function preloadKeyPoseAssets() {
+    if (!hasDoc || typeof Image === 'undefined') return;
+    var base = '../assets/dd_heroes/rig_parts/';
+    var files = [
+      'pose_caster_robe_cast.webp', 'pose_ds_whale_cast.webp', 'pose_glm_fox_cast.webp', 'pose_minimax_conch_cast.webp',
+      'pose_agile_striker_attack.webp', 'pose_gpt_dragon_attack.webp', 'pose_melee_knight_attack.webp',
+      'pose_gpt_dragon_hurt.webp', 'pose_mistral_baguette_hurt.webp', 'pose_minimax_conch_hurt.webp',
+      'pose_claude_flame_hurt.webp', 'pose_gemini_cat_hurt.webp', 'pose_ds_whale_hurt.webp',
+      'pose_glm_fox_hurt.webp', 'pose_qwen_summon_hurt.webp', 'pose_grok_vamp_hurt.webp',
+      'pose_llama_alpaca_hurt.webp', 'pose_kimi_moon_hurt.webp', 'pose_mimo_jester_hurt.webp',
+      'pose_longcat_hunter_hurt.webp', 'pose_sd_seed_hurt.webp', 'pose_wenxin_antique_hurt.webp'
+    ];
+    for (var i = 0; i < files.length; i++) {
+      try {
+        var im = new Image();
+        im.decoding = 'async';
+        im.src = base + files[i];
+        if (typeof im.decode === 'function') { try { im.decode().catch(function () {}); } catch (_) {} }
+      } catch (_) {}
+    }
+  }
+
   function init() {
     if (!hasDoc || document.__DD_RIG_ENGINE_INIT__) return;
     document.__DD_RIG_ENGINE_INIT__ = true;
+    try { preloadKeyPoseAssets(); } catch (_) {}
     try {
       injectStyles();
       ensureBackdrop();
@@ -1215,7 +1245,7 @@
       poseKind: kind,
       groundedY: 0,
       durationMs: reduced ? Math.min(120, baseDur) : baseDur,
-      assetHint: kind === 'idle' ? null : ('../assets/dd_heroes/rig_parts/pose_' + hid + '_' + kind + '.webp'),
+      assetHint: kind === 'idle' ? null : ('../assets/dd_heroes/4k/' + hid + '.webp'),
       reducedMotion: reduced
     };
   }

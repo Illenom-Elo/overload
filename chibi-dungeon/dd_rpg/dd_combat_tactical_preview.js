@@ -144,14 +144,14 @@
         kind: 'ok',
         text: en
           ? (fmtRanks(skillObj.fromRanks) + ' -> ' + fmtRanks(skillObj.targetRanks))
-          : ('🎯 站位 ' + fmtRanks(skillObj.fromRanks) + '→' + fmtRanks(skillObj.targetRanks))
+          : ('站位 ' + fmtRanks(skillObj.fromRanks) + '→' + fmtRanks(skillObj.targetRanks))
       });
     }
 
     if (skillObj.dmgMax > 0) {
       var minD = Math.max(1, Math.round(Number(skillObj.dmgMin || 1)));
       var maxD = Math.max(minD, Math.round(Number(skillObj.dmgMax || minD)));
-      badges.push({ kind: 'dmg', text: en ? ('Est ' + minD + '-' + maxD) : ('⚔️ 基准伤 ' + minD + '-' + maxD) });
+      badges.push({ kind: 'dmg', text: en ? ('Est ' + minD + '-' + maxD) : ('基准伤 ' + minD + '-' + maxD) });
 
       var enemies = Array.isArray(opts.enemies) ? opts.enemies : collectStageEnemies();
       var targetRanks = Array.isArray(skillObj.targetRanks) && skillObj.targetRanks.length ? skillObj.targetRanks : [1, 2, 3, 4];
@@ -179,12 +179,12 @@
       if (guaranteedKill) {
         badges.push({
           kind: 'kill-guaranteed',
-          text: en ? ('⚡ LETHAL: ' + guaranteedKill.name) : ('⚡ 必杀 ' + guaranteedKill.name + '（余' + guaranteedKill.hp + 'HP）')
+          text: en ? ('LETHAL: ' + guaranteedKill.name) : ('必杀 ' + guaranteedKill.name + '（余' + guaranteedKill.hp + 'HP）')
         });
       } else if (likelyKill) {
         badges.push({
           kind: 'kill-likely',
-          text: en ? ('🎯 LIKELY: ' + likelyKill.name) : ('🎯 高概率斩杀 ' + likelyKill.name + '（余' + likelyKill.hp + 'HP）')
+          text: en ? ('LIKELY: ' + likelyKill.name) : ('高概率斩杀 ' + likelyKill.name + '（余' + likelyKill.hp + 'HP）')
         });
       }
       if (reactionHit) {

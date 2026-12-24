@@ -27,7 +27,7 @@
     },
     northern_frost: {
       'melee+debuff': { prim: 'tileZone', kind: 'frost_ice_tile', label: '永冻脆甲格', icon: '🧊', dur: 2, tag: '【格区·永冻脆甲】在目标格凝2回合冰面（缓速+碎甲）', enLabel: 'Permafrost Brittle Tile', enTag: '[Tile · Permafrost] 2t ice tile (Slow + Armor Shred)' },
-      'melee+bleed': { prim: 'delayedBomb', id: 'frost_shard_bomb', label: '冰刺冻伤雷', icon: '❄️', baseDmg: 10, turns: 1, elem: 'freeze', detonateAllBleed: true, tag: '【定时雷·冰刺冻伤】埋1回合冰刺雷，引爆流血并霜蚀', enLabel: 'Icicle Frostbite Bomb', enTag: '[Bomb · Icicle] 1t bomb detonating Bleed with Frost' },
+      'melee+bleed': { prim: 'delayedBomb', id: 'frost_shard_bomb', label: '冰刺冻伤雷', icon: '[霜]', baseDmg: 10, turns: 1, elem: 'freeze', detonateAllBleed: true, tag: '【定时雷·冰刺冻伤】埋1回合冰刺雷，引爆流血并霜蚀', enLabel: 'Icicle Frostbite Bomb', enTag: '[Bomb · Icicle] 1t bomb detonating Bleed with Frost' },
       'melee+push+stun': { prim: 'tileZone', kind: 'frost_avalanche_tile', label: '雪崩滑落格', icon: '🏔️', dur: 2, tag: '【格区·雪崩滑落】铺2回合雪崩格，滞留触发击退', enLabel: 'Avalanche Slide Tile', enTag: '[Tile · Avalanche] 2t slide tile pushing lingering targets' },
       'reposition+debuff+selfMove': { prim: 'unitLink', kind: 'curse_link', label: '寒风霜锁链', icon: '🌬️', ratio: 0.28, dur: 2, tag: '【连线·寒风霜锁】移位同时结2回合霜锁链（拖慢先手）', enLabel: 'Frostwind Chain', enTag: '[Link · Frostwind] 2t chain slowing initiative on shift' },
       'ranged+blight+debuff': { prim: 'tileZone', kind: 'frost_rot_tile', label: '冻腐尸沼格', icon: '☠️', dur: 2, tag: '【格区·冻腐尸沼】在后排铺2回合冻腐格（剧毒+重伤）', enLabel: 'Frost-Rot Bog Tile', enTag: '[Tile · Frost-Rot] 2t backline bog (Blight + Wound)' },

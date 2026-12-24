@@ -3,7 +3,7 @@
  * Mounts #ddSettingsSaveSummaryBar inside #settingsModal showing live save progress,
  * storage footprint (KB), classified Mod/Difficulty rule profile, and a >=44px 1-tap
  * Copy Save JSON backup button for mobile/desktop players.
- * Zero MutationObserver, zero backdrop-filter, mobile-safe layout.
+ * Zero MutationObserver, zero backdrop-filter, zero system emojis, live ZH/EN sync, mobile-safe layout.
  */
 (function (global) {
   'use strict';
@@ -13,6 +13,8 @@
   var COPY_BTN_ID = 'btnQuickCopySaveJson';
   var STATUS_ID = 'ddCopySaveStatus';
   var SAVE_KEY = 'overload_dd_rpg_save_v1';
+  var _lastMountState = null;
+  var _langListenerBound = false;
 
   function escHtml(str) {
     return String(str == null ? '' : str)
@@ -20,6 +22,16 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function resolveIsEn(explicitIsEn, gState) {
+    if (typeof explicitIsEn === 'boolean') return explicitIsEn;
+    if (gState && typeof gState.lang === 'string' && gState.lang) return /^en/i.test(gState.lang);
+    if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+    if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) {
+      return /^en/i.test(document.documentElement.lang);
+    }
+    return false;
   }
 
   function injectStyles() {
@@ -54,15 +66,15 @@
     var torch = Number(m.torchDrainMul != null ? m.torchDrainMul : 1);
 
     var isVanilla = Math.abs(hp - 1) < 0.01 && Math.abs(dmg - 1) < 0.01 && Math.abs(str - 1) < 0.01 && Math.abs(loot - 1) < 0.01 && Math.abs(torch - 1) < 0.01 && m.deathsDoorGrace !== false && !m.noHeartAttack;
-    if (isVanilla) return { id: 'vanilla', zh: '⚖️ 原版平衡', en: '⚖️ Vanilla Balance' };
+    if (isVanilla) return { id: 'vanilla', zh: '原版平衡', en: 'Vanilla Balance' };
 
     if (hp >= 1.15 || dmg >= 1.15 || str >= 1.15 || m.deathsDoorGrace === false) {
-      return { id: 'bloodmoon', zh: '🩸 血月硬核', en: '🩸 Bloodmoon Hardcore' };
+      return { id: 'bloodmoon', zh: '血月硬核', en: 'Bloodmoon Hardcore' };
     }
     if (loot >= 1.25 || hp <= 0.9 || dmg <= 0.9 || torch === 0 || m.noHeartAttack) {
-      return { id: 'modfarm', zh: '⚡ 爽刷福利', en: '⚡ Relaxed Loot Mod' };
+      return { id: 'modfarm', zh: '爽刷福利', en: 'Relaxed Loot Mod' };
     }
-    return { id: 'custom', zh: '🎛️ 自定义规则', en: '🎛️ Custom Rules' };
+    return { id: 'custom', zh: '自定义规则', en: 'Custom Rules' };
   }
 
   function readRawSave(overrideStr) {
@@ -99,20 +111,20 @@
 
   function renderSummaryHtml(snap, isEn) {
     var en = !!isEn;
-    var prof = snap.profile || { id: 'vanilla', zh: '⚖️ 原版平衡', en: '⚖️ Vanilla Balance' };
+    var prof = snap.profile || { id: 'vanilla', zh: '原版平衡', en: 'Vanilla Balance' };
     var mulText = en
       ? ('HP ' + snap.enemyHpMul.toFixed(2) + '× · DMG ' + snap.enemyDmgMul.toFixed(2) + '× · Loot ' + snap.lootMul.toFixed(2) + '×')
       : ('敌血 ' + snap.enemyHpMul.toFixed(2) + '× · 敌伤 ' + snap.enemyDmgMul.toFixed(2) + '× · 掉率 ' + snap.lootMul.toFixed(2) + '×');
 
     return (
       '<div class="dd-ss-row">' +
-        '<span class="dd-ss-chip">📅 ' + (en ? ('Week ' + snap.week) : ('第 ' + snap.week + ' 周')) + '</span>' +
-        '<span class="dd-ss-chip">👥 ' + (en ? (snap.rosterCount + ' Heroes') : (snap.rosterCount + ' 名英雄')) + '</span>' +
-        '<span class="dd-ss-chip">🎒 ' + (en ? (snap.vaultCount + ' Vault') : ('仓库 ' + snap.vaultCount + ' 件')) + '</span>' +
-        '<span class="dd-ss-chip gold">🪙 ' + snap.gold + 'G</span>' +
-        '<span class="dd-ss-chip">⚒️ ' + snap.ore + '</span>' +
-        '<span class="dd-ss-chip">🏺 ' + snap.heirlooms + '</span>' +
-        '<span class="dd-ss-chip">💾 ' + snap.saveKb.toFixed(1) + ' KB</span>' +
+        '<span class="dd-ss-chip">' + (en ? ('Week ' + snap.week) : ('第 ' + snap.week + ' 周')) + '</span>' +
+        '<span class="dd-ss-chip">' + (en ? (snap.rosterCount + ' Heroes') : (snap.rosterCount + ' 名英雄')) + '</span>' +
+        '<span class="dd-ss-chip">' + (en ? (snap.vaultCount + ' Vault') : ('仓库 ' + snap.vaultCount + ' 件')) + '</span>' +
+        '<span class="dd-ss-chip gold">' + (en ? (snap.gold + 'G') : ('金 ' + snap.gold)) + '</span>' +
+        '<span class="dd-ss-chip">' + (en ? ('Ore ' + snap.ore) : ('铁 ' + snap.ore)) + '</span>' +
+        '<span class="dd-ss-chip">' + (en ? ('Crest ' + snap.heirlooms) : ('宝 ' + snap.heirlooms)) + '</span>' +
+        '<span class="dd-ss-chip">' + snap.saveKb.toFixed(1) + ' KB</span>' +
       '</div>' +
       '<div class="dd-ss-foot">' +
         '<div class="dd-ss-row">' +
@@ -120,9 +132,21 @@
           '<span class="dd-ss-muls">' + escHtml(mulText) + '</span>' +
           '<span id="' + STATUS_ID + '" aria-live="polite"></span>' +
         '</div>' +
-        '<button type="button" id="' + COPY_BTN_ID + '" aria-label="' + (en ? 'Copy save JSON backup' : '一键复制存档备份') + '" title="' + (en ? 'Copy save JSON backup' : '一键复制存档备份') + '">' + (en ? '📋 Copy Save JSON' : '📋 一键复制存档') + '</button>' +
+        '<button type="button" id="' + COPY_BTN_ID + '" aria-label="' + (en ? 'Copy save JSON backup' : '一键复制存档备份') + '" title="' + (en ? 'Copy save JSON backup' : '一键复制存档备份') + '">' + (en ? 'Copy Save JSON' : '一键复制存档') + '</button>' +
       '</div>'
     );
+  }
+
+  function ensureLangListener() {
+    if (_langListenerBound || typeof window === 'undefined' || !window.addEventListener) return;
+    _langListenerBound = true;
+    window.addEventListener('dd:lang-changed', function (ev) {
+      if (!_lastMountState) return;
+      var bar = typeof document !== 'undefined' ? document.getElementById(BAR_ID) : null;
+      if (!bar) return;
+      var lg = ev && ev.detail && ev.detail.lang ? ev.detail.lang : (global.__DD_LANG__ || 'zh');
+      mount(_lastMountState.gState, _lastMountState.ms, /^en/i.test(String(lg)));
+    });
   }
 
   function mount(gState, ms, isEn) {
@@ -131,6 +155,10 @@
     var body = document.getElementById('settingsBody');
     if (!modal || !body || !body.parentNode) return null;
     injectStyles();
+    ensureLangListener();
+
+    var en = resolveIsEn(isEn, gState);
+    _lastMountState = { gState: gState, ms: ms };
 
     var sheet = body.parentNode;
     var bar = document.getElementById(BAR_ID);
@@ -142,8 +170,8 @@
 
     var snap = computeSaveSnapshot(gState, ms);
     bar.setAttribute('role', 'region');
-    bar.setAttribute('aria-label', isEn ? 'Save snapshot and active rule summary' : '存档概览与当前规则状态');
-    bar.innerHTML = renderSummaryHtml(snap, isEn);
+    bar.setAttribute('aria-label', en ? 'Save snapshot and active rule summary' : '存档概览与当前规则状态');
+    bar.innerHTML = renderSummaryHtml(snap, en);
 
     var copyBtn = document.getElementById(COPY_BTN_ID);
     if (copyBtn) {
@@ -152,7 +180,7 @@
         var raw = readRawSave() || JSON.stringify(gState || {});
         var kb = (raw.length / 1024).toFixed(1);
         var statusEl = document.getElementById(STATUS_ID);
-        var doneMsg = isEn ? ('✅ Copied (' + kb + ' KB)') : ('✅ 已复制 (' + kb + ' KB)');
+        var doneMsg = en ? ('Copied (' + kb + ' KB)') : ('已复制 (' + kb + ' KB)');
         var fallbackCopy = function (text) {
           try {
             var ta = document.createElement('textarea');

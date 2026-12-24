@@ -61,7 +61,7 @@
     bomb_plant: {
       event: 'combat:bomb_planted',
       tier: 'medium',
-      icon: '💣',
+      icon: '[雷]',
       labelZh: '埋设倒计时雷',
       labelEn: 'Timed Bomb Planted',
       tones: [
@@ -106,6 +106,14 @@
       desc: '消耗自身10%生命发动狂斩并获得反击架势，与目标建立2回合血契链接。',
       primitiveHook: 'unitLink+sacrifice',
     },
+    glm_1: {
+      heroId: 'glm_fox',
+      primitiveHook: 'delayedBomb',
+    },
+    mmx_3: {
+      heroId: 'minimax_conch',
+      primitiveHook: 'stanceMorph',
+    },
     lla_4: {
       heroId: 'llama_alpaca',
       desc: '赋予队友32%伤害加成与12%暴击并建立血咒链接，施放后自身前移1格。',
@@ -123,7 +131,7 @@
         const sk = h.skills[j];
         const p = sk && SKILL_SWEEP_PATCHES[sk.id];
         if (p && (!p.heroId || p.heroId === h.id)) {
-          sk.desc = p.desc;
+          if (p.desc) sk.desc = p.desc;
           sk.primitiveHook = p.primitiveHook;
           patched++;
         }
@@ -167,6 +175,23 @@
       return { skillId: 'grk_4', kind: 'sacrifice_only', hpPaid: cost };
     }
 
+
+    if (skill.id === 'glm_1' && target && target.side === 'enemy' && !target.dead) {
+      const bomb = bp.plantDelayedBomb(state, target, {
+        id: 'foxfire_thesis_bomb',
+        label: _isEn() ? 'Foxfire Thesis Hex' : '狐火延时咒',
+        icon: '',
+        turns: 2,
+        baseDmg: 4,
+        elem: 'burn',
+      });
+      return { skillId: 'glm_1', kind: 'delayed_bomb', bomb };
+    }
+
+    if (skill.id === 'mmx_3') {
+      const st = bp.setUnitStance(state, actor, 'forte_allegro');
+      return { skillId: 'mmx_3', kind: 'stance_morph', stance: st.stance };
+    }
 
     if (skill.id === 'lla_4') {
       if (target && target.uid !== actor.uid) {

@@ -204,7 +204,7 @@
       return {
         heroId: 'claude_flame',
         key: 'torchTrader',
-        label: isEnLang() ? (t >= 60 ? ('☀️ High Torch(' + t + ') · Smite Ready') : ('🕯️ Low Torch(' + t + ') · Ignite Torch')) : (t >= 60 ? ('☀️ 火把充裕(' + t + ')·可日冕裁决') : ('🕯️ 火把偏暗(' + t + ')·宜燃血圣灯')),
+        label: isEnLang() ? (t >= 60 ? ('Smite ' + t) : ('Ignite ' + t)) : (t >= 60 ? ('炽阳裁决 ' + t) : ('微光蓄灯 ' + t)),
         tone: t >= 60 ? 'ready' : 'warn',
         isLegacyCounterBar: false,
       };

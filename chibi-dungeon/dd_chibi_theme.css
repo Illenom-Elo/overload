@@ -615,10 +615,10 @@
 
   /* Compact Treasure Map Card (~30% shorter) + Baked Parchment Vignette + Swaying Lantern */
   #dungeonMapWrap {
-    background: var(--parchment);
-    border: 2px solid var(--ink);
+    background: radial-gradient(ellipse at 50% 45%, #241d2e 0%, #16111e 72%, #100c16 100%);
+    border: 1.5px solid #5c493e;
     border-radius: 12px;
-    box-shadow: var(--parchment-edge), 0 4px 0 var(--ink);
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.72), 0 3px 0 #0b0810;
     padding: 4px 6px;
     height: 104px;
     max-height: 108px;
@@ -678,7 +678,7 @@
     object-fit: contain;
     margin: -26px auto 4px;
     display: block;
-    filter: drop-shadow(0 4px 0 rgba(22, 15, 13, 0.78)) drop-shadow(0 0 12px rgba(244, 185, 66, 0.52));
+    /* gpu-clean: drop-shadow trimmed */
     position: relative;
     z-index: 3;
   }
@@ -1472,8 +1472,12 @@
 
   /* Active Turn Spotlight + 1.06x Scale Lift (replaces dimming others) */
   .dd-unit.active-turn {
-    transform: scale(1.05);
+    transform: none;
     z-index: 6;
+  }
+  .dd-unit.active-turn .unit-sprite-wrap {
+    transform: scale(1.05);
+    transform-origin: center bottom;
   }
 
   .dd-unit.active-turn .unit-pedestal {
@@ -1526,8 +1530,8 @@
   }
 
   @keyframes ddHpSurgePulse {
-    0%, 100% { box-shadow: 0 0 0 rgba(255, 143, 171, 0); }
-    50% { box-shadow: 0 0 9px rgba(255, 143, 171, 0.85); }
+    0%, 100% {  }
+    50% {  }
   }
 
   @keyframes ddCriticalBlink {
@@ -1571,8 +1575,8 @@
   }
 
   @keyframes ddStressPulse {
-    0%, 100% { box-shadow: 0 0 0 rgba(232, 121, 249, 0); }
-    50% { box-shadow: 0 0 8px rgba(232, 121, 249, 0.85); }
+    0%, 100% {  }
+    50% {  }
   }
 
   /* === Threshold Surge 3: Torch Pill Pulse <=25 + Tighter Corner Vignette === */
@@ -1582,8 +1586,8 @@
   }
 
   @keyframes ddTorchLowPulse {
-    0%, 100% { box-shadow: 0 0 0 rgba(255, 143, 171, 0.1); }
-    50% { box-shadow: 0 0 14px rgba(255, 143, 171, 0.78); }
+    0%, 100% {  }
+    50% {  }
   }
 
   #torchVignetteOverlay.torch-dark {
@@ -2347,11 +2351,19 @@
     opacity: 0.9;
   }
 
-  /* M6_B214_R378: Mobile <=520px staggered enemy intent pills (zero horizontal overlap & zero right-edge clip) */
+  /* M6_B214_R378 + R433 DD-P0-02: Mobile <=520px compact staggered enemy intent pills (0 overlaps, 0 right-edge clip) */
   @media (max-width: 520px) {
+    .dd-unit.enemy-unit .dd-intent-pill {
+      height: 17px;
+      min-height: 17px;
+      min-width: 0;
+      font-size: 9.5px;
+      padding: 0 4px;
+      bottom: calc(100% + 4px);
+    }
     .dd-unit.enemy-unit:nth-child(even) .dd-intent-pill {
-      bottom: calc(100% + 46px);
-      left: 36%;
+      bottom: calc(100% + 26px);
+      left: 42%;
     }
     .dd-unit.enemy-unit:last-child .dd-intent-pill {
       left: auto;
@@ -2366,6 +2378,22 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     align-content: start;
     gap: 5px;
+    padding-bottom: 20px;
+    scroll-padding-bottom: 20px;
+  }
+
+  /* P0-3 R452: Unmistakable visual state when topbar SFX mute button is muted */
+  .hamlet-header .header-right-tools .q-btn#btnQuickMuteHamlet[aria-pressed="true"],
+  .hamlet-header .header-right-tools .q-btn#btnQuickMuteHamlet.is-muted,
+  .stage-topbar .q-btn#btnQuickMuteStage[aria-pressed="true"],
+  .stage-topbar .q-btn#btnQuickMuteStage.is-muted,
+  #btnQuickMuteHamlet[aria-pressed="true"],
+  #btnQuickMuteStage[aria-pressed="true"] {
+    background: #471c26;
+    color: #fda4af;
+    border-color: #e11d48;
+    text-decoration: line-through;
+    opacity: 0.92;
   }
 
   #cPaneSupplies.supply-grid > :not(.supply-item) {
@@ -2377,7 +2405,7 @@
   }
 
   #fullMapSvg {
-    background: linear-gradient(180deg, #f3e7ce 0%, #e5d4b1 100%);
+    background: radial-gradient(ellipse at 50% 45%, #241d2e 0%, #16111e 74%, #100c16 100%);
     border: 2px solid #6b5347;
     border-radius: 12px;
   }
@@ -2438,4 +2466,59 @@
     border: 1.5px solid #59463e;
     opacity: 0.92;
   }
+}
+
+/* === R456 port: top-level .dd-evo-matrix-panel rule restored for Sanctuary Stage-1 panel styling & stylesheet inspection === */
+.dd-evo-matrix-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(26, 18, 44, 0.94), rgba(15, 10, 28, 0.96));
+  border: 1.5px solid rgba(201, 154, 69, 0.48);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+/* === R433/R456 port: Mobile Touch Guard 44x44 hit targets (topbar tools + party dock mini buttons) === */
+@media (max-width: 620px) {
+  .party-dock .dock-mini-btn {
+    position: relative !important;
+    overflow: visible !important;
+  }
+  .party-dock .dock-mini-btn::after {
+    content: '' !important;
+    position: absolute !important;
+    inset: -2px !important;
+    width: 44px !important;
+    height: 44px !important;
+    pointer-events: auto !important;
+  }
+  body header.hamlet-header .header-right-tools .q-btn,
+  #btnQuickMuteHamlet,
+  #btnSettingsHamlet,
+  #btnGlossaryHamlet,
+  #btnLangHamlet {
+    position: relative !important;
+    overflow: visible !important;
+  }
+  #btnQuickMuteHamlet::after,
+  #btnSettingsHamlet::after,
+  #btnGlossaryHamlet::after,
+  #btnLangHamlet::after {
+    content: '' !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: 44px !important;
+    height: 44px !important;
+    pointer-events: auto !important;
+  }
+}
+
+/* === R456 compatibility: live combat VFX bursts inside #stageCalloutLayer use screen blend (synthetic/event VFX stay normal blend) === */
+#stageCalloutLayer .vfx-img-burst:not(.dd-event-vfx) {
+  mix-blend-mode: screen;
 }

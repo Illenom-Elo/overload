@@ -15,7 +15,12 @@
     spd: 'SPD', prot: 'PROT%', dodge: 'DODGE', healPct: 'HEAL%', reactDmgPct: 'React DMG%',
     bleedRes: 'Bleed Res', blightRes: 'Blight Res', stunRes: 'Stun Res', moveRes: 'Move Res',
     debuffRes: 'Debuff Res', deathBlowRes: 'Deathblow Res', stressRes: 'Stress Res',
-    dotDmgPct: 'DoT DMG%', shieldPct: 'Shield%'
+    dotDmgPct: 'DoT DMG%', shieldPct: 'Shield%', statusPotency: 'Status Potency%', procRate: 'Proc Rate%',
+    critDmg: 'Crit DMG%', armorPen: 'Armor Pen%', armorPierce: 'Armor Pierce', skillHaste: 'Skill Haste%',
+    executeBonus: 'Execute DMG%', bonusVsMarked: 'vs Marked%', riposteBonus: 'Riposte DMG%', lifesteal: 'Lifesteal%',
+    lowLightCrit: 'Low-Light CRIT%', lowLightDmg: 'Low-Light DMG%', effectDurBonus: 'Effect Dur', effectStackBonus: 'Max Stacks',
+    deathblowResist: 'Deathblow Res%', stressResist: 'Stress Res%', goldBonus: 'Gold%', virtueBonus: 'Virtue%',
+    res_bleed: 'Bleed Res%', res_blight: 'Blight Res%', res_burn: 'Burn Res%', res_stun: 'Stun Res%', res_debuff: 'Debuff Res%', res_move: 'Move Res%', onHitElem: 'Imbue Elem'
   };
 
   function escHtml(s) {

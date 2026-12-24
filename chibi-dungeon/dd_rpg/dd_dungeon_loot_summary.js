@@ -74,6 +74,9 @@
     critTakenPct:    { zh: '受暴增伤', en: 'CritTkn',   pct: true,  negWhenPos: true },
     rxSelfStress:    { zh: '反应自压', en: 'RxStress',  pct: false, negWhenPos: true },
     actSelfHpPct:    { zh: '行动自损', en: 'ActSelfHP', pct: true,  negWhenPos: true },
+    effectDurBonus:  { zh: '效果回合', en: 'EffDur',    pct: false },
+    effectStackBonus:{ zh: '效果叠层', en: 'Stacks',    pct: false },
+    onHitElem:       { zh: '命中附魔', en: 'Imbue',     pct: false },
   };
 
   function esc(s) {

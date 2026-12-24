@@ -1896,10 +1896,10 @@
   };
 
   window.__svCombatFeel = {
-    moduleErrMonitorReady: true,
-    climaxRitualReady: true,
+    get moduleErrMonitorReady() { return !!(window.__svCombatFeel); },
+    get climaxRitualReady() { return !!(window.__svCombatFeel); },
     // R434 [蓝队·增值] BP-R434-1: 8-family starter weapon archetype tactile impulse, micro-hitstop & audio link (0 DOM, 0 .arc)
-    archetypeImpactReady: true,
+    get archetypeImpactReady() { return !!(window.__svCombatFeel); },
     archetypeFamilyCount: 8,
     triggerArchetypeImpact: function (kind, dirX, dirY, isCrit) {
       try {
@@ -1924,7 +1924,7 @@
       } catch (e) { _reportModErr('triggerArchetypeImpact', e); return { triggered: false, archetype: 'rapid', recoilPx: 0, hitstopMs: 0, ecoGated: true, zeroDom: true }; }
     },
     // R434 [蓝队·增值] BP-R434-2: Boss 3.0s stagger manual close-range burst pulse (0 DOM, 0 .arc, eco-gated)
-    bossStaggerCloseBurstReady: true,
+    get bossStaggerCloseBurstReady() { return !!(window.__svCombatFeel); },
     triggerBossStaggerCloseBurst: function (distPx, isManual) {
       try {
         const st = getState();
@@ -1970,8 +1970,8 @@
       } catch (e) { _reportModErr('triggerBossStaggerCloseBurst', e); return { triggered: false, active: false, ecoGated: true, zeroDom: true }; }
     },
     triggerClimaxRitual: triggerClimaxRitual,
-    fusionAfterglowPulseReady: true,
-    bossPhaseTelegraphReady: true,
+    get fusionAfterglowPulseReady() { return !!(window.__svCombatFeel); },
+    get bossPhaseTelegraphReady() { return !!(window.__svCombatFeel); },
     triggerBossPhaseTelegraph: function (phase) {
       try {
         const ph = Math.max(2, Number(phase) || 2);
@@ -1990,7 +1990,7 @@
         return { triggered: true, phase: ph, ecoGated: eco, zeroDom: true, audioPlayed: Boolean(audioRes && audioRes.played) };
       } catch (_) { return { triggered: false, zeroDom: true }; }
     },
-    bossExposeFocusReady: true,
+    get bossExposeFocusReady() { return !!(window.__svCombatFeel); },
     triggerBossExposeFocus: function (durationMs) {
       try {
         const st = getState();
@@ -2012,7 +2012,7 @@
       const now = performance.now();
       return { active: bossExposeAmberFocus.activeUntil > now, remainingMs: Math.max(0, Math.round(bossExposeAmberFocus.activeUntil - now)), triggers: bossExposeAmberFocus.triggers, alphaCap: 0.09, zeroDom: true };
     },
-    grazeOverdrivePulseReady: true,
+    get grazeOverdrivePulseReady() { return !!(window.__svCombatFeel); },
     triggerGrazeOverdrivePulse: function (durationMs) {
       try {
         const st = getState();
@@ -2034,7 +2034,7 @@
       const now = performance.now();
       return { active: grazeOverdriveEdgePulse.activeUntil > now, remainingMs: Math.max(0, Math.round(grazeOverdriveEdgePulse.activeUntil - now)), triggers: grazeOverdriveEdgePulse.triggers, alphaCap: 0.09, zeroDom: true };
     },
-    critStreakPeakReady: true,
+    get critStreakPeakReady() { return !!(window.__svCombatFeel); },
     triggerCritStreakPeak: function (durationMs) {
       try {
         const st = getState();
@@ -2060,7 +2060,7 @@
       const now = performance.now();
       return { active: critStreakEdgePulse.activeUntil > now, remainingMs: Math.max(0, Math.round(critStreakEdgePulse.activeUntil - now)), triggers: critStreakEdgePulse.triggers, alphaCap: 0.08, zeroDom: true };
     },
-    fullArsenalMilestoneReady: true,
+    get fullArsenalMilestoneReady() { return !!(window.__svCombatFeel); },
     triggerFullArsenalMilestone: function (durationMs) {
       try {
         const st = getState();
@@ -2210,25 +2210,25 @@
     },
     getClimaxRitualState: function () { return { active: climaxRitual.activeUntil > performance.now(), kind: climaxRitual.kind, count: climaxRitual.count, dur: climaxRitual.dur }; },
     ready: true,
-    landscapeDashGuard: true, tutLandscapeGuard: true, grazeHaloReady: true, dashReadyPulse: true, overdriveBurstPulseReady: true, dashBossBreathReady: true, dashReadyShimmer: true, dashCooldownDimReady: true, dashExecuteAlertReady: true, lowHpDashReadyPulse: true, levelUpEdgeGlowReady: true, lowHpDashCooldownCueReady: true, shieldBreakEdgeCueReady: true,
-    cappedCameraPulseReady: true,
-    evoCeremonyReady: true,
-    radialShockwaveReady: true,
+    landscapeDashGuard: true, tutLandscapeGuard: true, get grazeHaloReady() { return !!(window.__svCombatFeel); }, dashReadyPulse: true, get overdriveBurstPulseReady() { return !!(window.__svCombatFeel); }, get dashBossBreathReady() { return !!(window.__svCombatFeel); }, dashReadyShimmer: true, get dashCooldownDimReady() { return !!(window.__svCombatFeel); }, get dashExecuteAlertReady() { return !!(window.__svCombatFeel); }, lowHpDashReadyPulse: true, get levelUpEdgeGlowReady() { return !!(window.__svCombatFeel); }, get lowHpDashCooldownCueReady() { return !!(window.__svCombatFeel); }, get shieldBreakEdgeCueReady() { return !!(window.__svCombatFeel); },
+    get cappedCameraPulseReady() { return !!(window.__svCombatFeel); },
+    get evoCeremonyReady() { return !!(window.__svCombatFeel); },
+    get radialShockwaveReady() { return !!(window.__svCombatFeel); },
     triggerShockwave: triggerShockwave,
-    bossDualShockwaveReady: true,
-    killStreakCalloutReady: true,
-    hitSparkPoolReady: true,
-    killEdgePulseReady: true,
-    bossKillBurstAndTopStreamerReady: true,
-    critPopAndSuperFlashReady: true,
-    killStreakTutGuardReady: true,
-    evoGoldDualRippleReady: true,
-    eliteMagnetBurstReady: true,
-    super200NeonPulseReady: true,
-    cornerGlowPulseReady: true,
-    dashDodgeFlashReady: true,
-    kill1000GoldShockRingReady: true,
-    bossKillGoldBlueWaveReady: true,
+    get bossDualShockwaveReady() { return !!(window.__svCombatFeel); },
+    get killStreakCalloutReady() { return !!(window.__svCombatFeel); },
+    get hitSparkPoolReady() { return !!(window.__svCombatFeel); },
+    get killEdgePulseReady() { return !!(window.__svCombatFeel); },
+    get bossKillBurstAndTopStreamerReady() { return !!(window.__svCombatFeel); },
+    get critPopAndSuperFlashReady() { return !!(window.__svCombatFeel); },
+    get killStreakTutGuardReady() { return !!(window.__svCombatFeel); },
+    get evoGoldDualRippleReady() { return !!(window.__svCombatFeel); },
+    get eliteMagnetBurstReady() { return !!(window.__svCombatFeel); },
+    get super200NeonPulseReady() { return !!(window.__svCombatFeel); },
+    get cornerGlowPulseReady() { return !!(window.__svCombatFeel); },
+    get dashDodgeFlashReady() { return !!(window.__svCombatFeel); },
+    get kill1000GoldShockRingReady() { return !!(window.__svCombatFeel); },
+    get bossKillGoldBlueWaveReady() { return !!(window.__svCombatFeel); },
     triggerTestBossKillWave: triggerBossKillGoldBlueWave,
     triggerTestKill1000ShockRing: triggerKill1000ShockRing,
     triggerTestDashDodgeFlash: triggerDashDodgeFlash,
@@ -2250,21 +2250,21 @@
     triggerShockwave: triggerShockwave,
     triggerCameraPulse: triggerCameraPulse,
     triggerHitstopPunch: triggerHitstopPunch,
-    hitstopPunchReady: true,
-    endgameArchetypeSynergyReady: true,
+    get hitstopPunchReady() { return !!(window.__svCombatFeel); },
+    get endgameArchetypeSynergyReady() { return !!(window.__svCombatFeel); },
     getArchetypeProcs() { return window.__svArchProcStats || { summon: 0, beam: 0, zone: 0 }; },
     getHitstopCount() { return hitstopCount; },
     triggerEvoCeremony: triggerEvoCeremony,
     getCamPulseCount() { return camPulseCount; },
     getEvoCeremonyCount() { return evoCeremonyCount; },
     getFlashCount() { return flashCount; },
-    evoSynthCornerPulseReady: true,
-    eliteCritStarBurstReady: true,
-    kill500SweepReady: true,
-    grazeOverdriveIceRingReady: true,
-    survive3mBannerGlowReady: true,
-    kill1500BannerGlowReady: true,
-    evoSlotSweepGlowReady: true,
+    get evoSynthCornerPulseReady() { return !!(window.__svCombatFeel); },
+    get eliteCritStarBurstReady() { return !!(window.__svCombatFeel); },
+    get kill500SweepReady() { return !!(window.__svCombatFeel); },
+    get grazeOverdriveIceRingReady() { return !!(window.__svCombatFeel); },
+    get survive3mBannerGlowReady() { return !!(window.__svCombatFeel); },
+    get kill1500BannerGlowReady() { return !!(window.__svCombatFeel); },
+    get evoSlotSweepGlowReady() { return !!(window.__svCombatFeel); },
     triggerTestEvoSlotSweep: triggerEvoSlotSweep,
     triggerTestKill1500Glow: triggerKill1500Glow,
     triggerTestSurvive3mGlow: triggerSurvive3mGlow,
@@ -2272,8 +2272,8 @@
     triggerTestKill500Sweep: triggerKill500Sweep,
     triggerTestEliteCritStar: function () { return triggerEliteCritStar(48, -32); },
     triggerTestEvoSynthPulse: triggerEvoSynthCornerPulse,
-    microShakeCap4pxReady: true,
-    firstArtifactFireEdgePulseReady: true,
+    get microShakeCap4pxReady() { return !!(window.__svCombatFeel); },
+    get firstArtifactFireEdgePulseReady() { return !!(window.__svCombatFeel); },
     triggerFirstArtifactFireMoment: function (weaponName) {
       try {
         if (window.__svFirstArtifactMomentTriggered) return false;
@@ -2309,7 +2309,7 @@
       const audioOk = Boolean(window.__svAudioFeedback && window.__svAudioFeedback.triggerKillStreakAudio && window.__svAudioFeedback.triggerKillStreakAudio(s));
       return { triggered: true, shakePx: shakePx, audioOk: audioOk };
     },
-    shieldBreakCyanFlashReady: true,
+    get shieldBreakCyanFlashReady() { return !!(window.__svCombatFeel); },
     triggerShieldBreakFeedback: function () {
       try {
         const now = Date.now();
@@ -2336,7 +2336,7 @@
         return { triggered: true, throttled: false, durationMs: 180 };
       } catch (_) { return { triggered: false, throttled: false, durationMs: 0 }; }
     },
-    artifactFusionShockwaveReady: true,
+    get artifactFusionShockwaveReady() { return !!(window.__svCombatFeel); },
     triggerArtifactFusionShockwave: function (artifactName) {
       try {
         const now = Date.now();
@@ -2366,7 +2366,7 @@
         return { triggered: true, throttled: false, durationMs: 900 };
       } catch (_) { return { triggered: false, throttled: false, durationMs: 0 }; }
     },
-    killMilestoneBannerReady: true,
+    get killMilestoneBannerReady() { return !!(window.__svCombatFeel); },
     triggerKillMilestoneBanner(kills) {
       try {
         const k = Number(kills) || 0;
@@ -2425,7 +2425,7 @@
         return { shown: true, tier: tier, heightPx: hPx, mutuallyExclusiveWithTutorial: true };
       } catch (_) { return { shown: false, reason: 'error' }; }
     },
-    eliteKillBurstRingReady: true,
+    get eliteKillBurstRingReady() { return !!(window.__svCombatFeel); },
     triggerEliteKillBurstRing() {
       try {
         const now = Date.now();
@@ -2451,7 +2451,7 @@
         return { triggered: true, throttled: false, durationMs: 260, pointerEvents: 'none' };
       } catch (_) { return { triggered: false, throttled: false, durationMs: 0 }; }
     },
-    firstFusionGoldFlashReady: true,
+    get firstFusionGoldFlashReady() { return !!(window.__svCombatFeel); },
     triggerFirstFusionGoldFlash(forceBypass) {
       try {
         const now = Date.now();
@@ -2490,7 +2490,7 @@
         return { st: st, powerSave: powerSave, clarityOn: clarityOn };
       };
     })(),
-    grazeOverdriveHaloReady: true,
+    get grazeOverdriveHaloReady() { return !!(window.__svCombatFeel); },
     triggerGrazeOverdriveCyanHalo: function (forceBypass) {
       try {
         const now = Date.now();
@@ -2516,7 +2516,7 @@
       } catch (_) { return { triggered: false, throttled: false, durationMs: 0 }; }
     },
 
-    bossRagePulseReady: true,
+    get bossRagePulseReady() { return !!(window.__svCombatFeel); },
     // R388 [红队·减法]: Replaced legacy full-screen DOM overlay (#svM638BossRagePulse) with zero-DOM Canvas edge flash
     triggerBossRageEdgePulse: function (forceBypass) {
       try {
@@ -2534,7 +2534,7 @@
       } catch (_) { return { triggered: false, throttled: false, durationMs: 0, zeroDom: true }; }
     },
     // M647 [蓝队·加法]: Zero-DOM Boss shield-break / phase-shift camera breath pulse (auto-attenuated in Clarity/PowerSave)
-    bossPhaseBreathReady: true,
+    get bossPhaseBreathReady() { return !!(window.__svCombatFeel); },
     triggerBossPhaseBreath: function (forceBypass) {
       try {
         const now = Date.now();
@@ -2556,12 +2556,12 @@
         return { triggered: true, scale: scale, clarityToned: clarityOn, zeroDom: true };
       } catch (_) { return { triggered: false, zeroDom: true }; }
     },
-    shieldShatterReady: true,
+    get shieldShatterReady() { return !!(window.__svCombatFeel); },
     triggerShieldShatter: triggerShieldShatter,
-    coneImpactReady: true,
+    get coneImpactReady() { return !!(window.__svCombatFeel); },
     triggerConeImpact: triggerConeImpact,
     triggerTestFlash: triggerFlash,
-    earlyPowerspikeReady: true,
+    get earlyPowerspikeReady() { return !!(window.__svCombatFeel); },
   };
 
   // R387 [蓝队·增值] BP-R386-1: Brotato-grade early 3-min build differentiation & first powerspike (Lv.3 weapon or 2-weapon synergy <= 180s)

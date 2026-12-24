@@ -75,7 +75,7 @@
       en: ['Fox tail swishing: mystical +5% crit vibes!', 'Careful petting the ears, my staff might misfire!', 'Full-stack spells ready to back up the squad!']
     },
     qwen_summon: {
-      zh: ['通义千问召唤阵：再戳我就把开源全家桶都叫出来！', '0.5B 到 72B 小弟都在后面排队呢~', '别急，召唤物正在本地量化加载中…'],
+      zh: ['千问大小姐召唤阵：再戳我就把开源全家桶都叫出来！', '0.5B 到 72B 小弟都在后面排队呢~', '别急，召唤物正在本地量化加载中…'],
       en: ['Poke again and I summon the whole open-weight family!', 'From 0.5B to 72B minions queued up right behind me!', 'Hold on, quantizing my summons locally...']
     },
     mistral_baguette: {
@@ -236,16 +236,16 @@
     var en = isEn();
     var mode = getPlayMode();
 
-    var qlText = en ? '⚔️ Embark · Quick Battle' : '⚔️ 踏入深渊 · 立刻出征';
-    var qlCampText = en ? '⚔️ Enter Abyss · Quick Battle' : '⚔️ 踏入深渊 · 立刻开战';
+    var qlText = en ? 'Embark · Quick Battle' : '踏入深渊 · 立刻出征';
+    var qlCampText = en ? 'Enter Abyss · Quick Battle' : '踏入深渊 · 立刻开战';
     var ql = document.getElementById('btnQuickLaunch');
     if (ql) ql.textContent = qlText;
     var qlc = document.getElementById('btnQuickLaunchCamp');
-    if (qlc) qlc.textContent = qlCampText;
+    if (qlc) { qlc.textContent = qlCampText; if (ql) qlc.style.display = 'none'; /* R432: dedupe camp CTA */ }
 
     var modeLabel = mode === 'casual'
-      ? (en ? '🛡️ Mode: Storybook Casual (No Permadeath)' : '🛡️ 模式：休闲绘本（无永久阵亡）')
-      : (en ? '💀 Mode: Hardcore Darkest (Permadeath)' : '💀 模式：硬核暗黑（永久阵亡）');
+      ? (en ? 'Mode: Storybook Casual (No Permadeath)' : '模式：休闲绘本（无永久阵亡）')
+      : (en ? 'Mode: Hardcore Darkest (Permadeath)' : '模式：硬核暗黑（永久阵亡）');
 
     var tm = document.getElementById('btnTogglePlayMode');
     if (tm) {
@@ -259,7 +259,7 @@
     }
     var eb = document.getElementById('btnBsEquipBest');
     if (eb) {
-      eb.textContent = en ? '⚡ Equip Best' : '⚡ 一键装最强';
+      eb.textContent = en ? 'Equip Best' : '一键装最强';
     }
   }
 

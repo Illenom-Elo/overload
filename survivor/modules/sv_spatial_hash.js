@@ -241,7 +241,7 @@
   }
   window.SurvivorModules.spatialHash = {
     instance: hash,
-    flatGridReady: true,
+    get flatGridReady() { return !!(window.SurvivorModules && window.SurvivorModules.spatialHash); },
     benchmarkHorde400: benchmarkHorde400,
     benchmarkHorde600: function () { return runHordeStress(600, 350); }
   };

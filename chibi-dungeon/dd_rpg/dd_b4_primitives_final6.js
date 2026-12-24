@@ -55,7 +55,7 @@
         const bomb = prim.plantDelayedBomb(state, primaryTarget, {
           id: 'doom_backlash_fuse',
           label: _isB4En() ? 'Doom Backlash Fuse' : '厄运延时咒',
-          icon: '💣',
+          icon: '[雷]',
           turns: 2,
           baseDmg: 4,
           elem: 'blight',
@@ -190,7 +190,7 @@
         const bomb = prim.plantDelayedBomb(state, primaryTarget, {
           id: 'swarm_countdown_core',
           label: _isB4En() ? 'Swarm Countdown Core' : '蜂群延时核',
-          icon: '💣',
+          icon: '[雷]',
           turns: 1,
           baseDmg: 5,
           elem: 'shock',

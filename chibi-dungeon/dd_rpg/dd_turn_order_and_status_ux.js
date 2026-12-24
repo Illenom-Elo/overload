@@ -131,10 +131,10 @@
       return (
         '<span class="dd-turn-chip' + (e.isCurrent ? ' is-current' : '') + '" ' + curAttr + 'title="' + e.name + ' · ' + spdLbl + e.spd + ' · HP ' + e.hpPct + '%" ' +
         'style="display:inline-flex;align-items:center;gap:3px;white-space:nowrap;flex-shrink:0;padding:2px 6px 2px 3px;border-radius:99px;background:' + bg + ';border:1.5px solid ' + bd + ';color:#f8fafc;font-weight:' + (e.isCurrent ? '900' : '700') + ';">' +
-        avHtml + '<span style="font-size:10px;opacity:0.9;">' + tag + '</span><em style="font-style:normal;color:#fde68a;font-size:10.5px;font-weight:900;flex-shrink:0;">⚡' + e.spd + '</em></span>'
+        avHtml + '<span style="font-size:10px;opacity:0.9;">' + tag + '</span><em style="font-style:normal;color:#fde68a;font-size:10.5px;font-weight:900;flex-shrink:0;">S' + e.spd + '</em></span>'
       );
     }).join('');
-    strip.innerHTML = '<span style="color:#c4b5fd;font-weight:800;white-space:nowrap;margin-right:2px;">' + (en ? '⏱️ Order' : '⏱️ 顺位') + '</span>' + pills;
+    strip.innerHTML = '<span style="color:#c4b5fd;font-weight:800;white-space:nowrap;margin-right:2px;">' + (en ? 'Order' : '顺位') + '</span>' + pills;
     return { visible: true, count: entries.length };
   }
 

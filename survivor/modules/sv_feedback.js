@@ -360,7 +360,7 @@
   window.SurvivorModules.feedback = {
     getContext: safeSurvivorContext,
     getRecentErrors: function () { return recentErrors.slice(); },
-    touch44Ready: true,
-    feedbackCardOverflowGuardReady: true
+    get touch44Ready() { return !!(window.SurvivorModules && window.SurvivorModules.feedback); },
+    get feedbackCardOverflowGuardReady() { return !!(window.SurvivorModules && window.SurvivorModules.feedback); }
   };
 })();

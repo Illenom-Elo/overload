@@ -341,9 +341,9 @@
   // E. AFFILIATIONS (Black Reliquary) & PARTY BONDS (DD2 Relationships)
   // =========================================================================
   const DD_AFFILIATIONS = {
-    order:  { id: 'order',  zh: '圣辉秩序', en: 'Radiant Order', icon: '☀️', color: '#f5b83d', auraDesc: '同阵营≥2人：全队受压-10%、美德率+6%', auraDescEn: '2+ same faction: Party Stress -10%, Virtue +6%' },
-    chaos:  { id: 'chaos',  zh: '深渊异端', en: 'Abyssal Heresy', icon: '🔮', color: '#c48aff', auraDesc: '同阵营≥2人：全队元素反应+18%、暴击+4%', auraDescEn: '2+ same faction: Party Reaction +18%, Crit +4%' },
-    wild:   { id: 'wild',   zh: '秘境自然', en: 'Wild Nature', icon: '🌿', color: '#4ad295', auraDesc: '同阵营≥2人：全队速度+1、抗性+12%', auraDescEn: '2+ same faction: Party SPD +1, Resist +12%' },
+    order:  { id: 'order',  zh: '圣辉秩序', en: 'Radiant Order', icon: '', svg: '<svg class="dd-ui-svg dd-inline-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="#f5b83d" stroke="#160f0d" stroke-width="1.6"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/></svg>', color: '#f5b83d', auraDesc: '同阵营≥2人：全队受压-10%、美德率+6%', auraDescEn: '2+ same faction: Party Stress -10%, Virtue +6%' },
+    chaos:  { id: 'chaos',  zh: '深渊异端', en: 'Abyssal Heresy', icon: '', svg: '<svg class="dd-ui-svg dd-inline-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7.5 9L12 21 4.5 12 12 3z" fill="#9b5de5" stroke="#160f0d" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8" fill="#f5d0fe"/></svg>', color: '#c48aff', auraDesc: '同阵营≥2人：全队元素反应+18%、暴击+4%', auraDescEn: '2+ same faction: Party Reaction +18%, Crit +4%' },
+    wild:   { id: 'wild',   zh: '秘境自然', en: 'Wild Nature', icon: '', svg: '<svg class="dd-ui-svg dd-inline-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19C6 10.5 11.5 5 19.5 4.5 18.5 12.5 13 18 5 19z" fill="#4ad295" stroke="#160f0d" stroke-width="1.7" stroke-linejoin="round"/><path d="M5 19l8.5-8.5" stroke="#134e3a" stroke-width="1.6" stroke-linecap="round"/></svg>', color: '#4ad295', auraDesc: '同阵营≥2人：全队速度+1、抗性+12%', auraDescEn: '2+ same faction: Party SPD +1, Resist +12%' },
   };
 
   function getHeroAffiliation(heroId) {

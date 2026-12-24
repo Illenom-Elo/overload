@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232a1f4a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36'%3E%E2%9A%94%EF%B8%8F%3C/text%3E%3C/svg%3E">
-<title>Cyber Roguelike · Chibi Dark Dungeon | Overload</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f1612' stroke='%23d4a359' stroke-width='4'/%3E%3Cpath d='M44 14l6 6-22 22-8 4 4-8 20-24z' fill='%23f4b942'/%3E%3C/svg%3E">
+<title>Overload · Chibi Dark Dungeon</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2a1f4a">
-<link rel="stylesheet" href="dd_rpg/dd_base.css?v=m6r382">
-<link rel="stylesheet" href="dd_rpg/dd_mobile_ux.css?v=m6r382">
-<link rel="stylesheet" href="dd_chibi_theme.css?v=m6r382">
-<link rel="stylesheet" href="dd_layout_desktop.css?v=m6r382">
+<link rel="stylesheet" href="dd_rpg/dd_base.css?v=m6r456">
+<link rel="stylesheet" href="dd_rpg/dd_mobile_ux.css?v=m6r456">
+<link rel="stylesheet" href="dd_chibi_theme.css?v=m6r456">
+<link rel="stylesheet" href="dd_layout_desktop.css?v=m6r456">
 </head>
 <body>
 <div id="narrationBanner"></div>
@@ -21,21 +21,23 @@
 <div id="hamletView">
   <header class="hamlet-header">
     <div class="brand-row">
-      <div class="brand-badge">⚔️</div>
+      <div class="brand-badge" tabindex="0" data-res-info="brand" title="无限超载 · Q版暗黑地牢（点击查看说明）" aria-label="游戏徽标与营地说明"><svg class="dd-ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5L20 6v6.2c0 4.6-3.2 8.2-8 9.8-4.8-1.6-8-5.2-8-9.8V6l8-3.5z" fill="#2d1e3e" stroke="#f4b942" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 6.5l4.2 5.5L12 17.5 7.8 12 12 6.5z" fill="#f4b942"/><circle cx="12" cy="12" r="2" fill="#2d1e3e"/></svg></div>
       <div>
-        <h1 id="txtAppTitle">Cyber Roguelike · Q版暗黑地牢</h1>
+        <h1 id="txtAppTitle">无限超载 · Q版暗黑地牢</h1>
       </div>
     </div>
     <button class="q-btn hamlet-tools-toggle tap-target-compact" id="btnHamletToolsMenu" type="button" aria-label="Hamlet Menu" aria-expanded="false" onclick="var t=document.querySelector('.hamlet-header .header-right-tools');if(t){var o=t.classList.toggle('is-open');this.setAttribute('aria-expanded',String(o));}">≡</button>
     <div class="header-right-tools">
-      <span class="res-pill">🪙 <b id="hudGold">1200</b></span>
-      <span class="res-pill">⚒️ <b id="hudOre">36</b></span>
-      <span class="res-pill">🔥 <b id="hudTorches">12</b></span>
-      <span class="res-pill">🎒 <b id="hudVaultCount">0</b></span>
-      <button class="q-btn q-btn-cream" id="btnQuickMuteHamlet" aria-label="Toggle Audio" aria-pressed="false" title="Toggle Mute Audio & Music (M)">🔊</button>
-      <button class="q-btn q-btn-cream" id="btnSettingsHamlet" title="Global Difficulty & Mod Settings">⚙️ 设置</button>
-      <button class="q-btn q-btn-cream" id="btnGlossaryHamlet">📖 术语</button>
-      <button class="q-btn" id="btnLangHamlet">🌐 EN</button>
+      <div class="dd-res-grid">
+        <span class="res-pill" tabindex="0" data-res-info="gold" title="金币（点击查看用途）"><svg class="dd-ui-svg" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#f4b942" stroke="#1a120d" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="#d9941e" stroke="#fff0b3" stroke-width="1.2"/><path d="M12 8.2v7.6M9.5 10.5h5" stroke="#fff6d1" stroke-width="1.5" stroke-linecap="round"/></svg><span class="res-lbl" id="lblResGold">金</span><b id="hudGold">1200</b></span>
+        <span class="res-pill" tabindex="0" data-res-info="ore" title="精铁矿石（点击查看用途）"><svg class="dd-ui-svg" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 11h16l-2.5 4H7.5L4 11z" fill="#9fb2c9" stroke="#160f0d" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 15h10l1.5 4.5H5.5L7 15z" fill="#6d8099" stroke="#160f0d" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 7l4-3 4 3-2 4h-4L8 7z" fill="#dbeafe" stroke="#160f0d" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="res-lbl" id="lblResOre">铁</span><b id="hudOre">36</b></span>
+        <span class="res-pill" tabindex="0" data-res-info="torch" title="远征火把（点击查看用途）"><svg class="dd-ui-svg" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2c2.8 3.2 4.5 5.6 4.5 8.2a4.5 4.5 0 1 1-9 0C7.5 7.6 9.2 5.2 12 2z" fill="#ff8f3a" stroke="#160f0d" stroke-width="1.6"/><path d="M12 6.2c1.2 1.5 2 2.8 2 4a2 2 0 1 1-4 0c0-1.2.8-2.5 2-4z" fill="#ffe680"/><path d="M9.5 14h5l-1.2 8h-2.6L9.5 14z" fill="#9a673f" stroke="#160f0d" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="res-lbl" id="lblResTorch">炬</span><b id="hudTorches">12</b></span>
+        <span class="res-pill" tabindex="0" data-res-info="vault" title="装备仓库（点击查看用途）"><svg class="dd-ui-svg" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="7" width="17" height="13" rx="2.5" fill="#c98e4b" stroke="#160f0d" stroke-width="1.8"/><path d="M3.5 11.5h17" stroke="#160f0d" stroke-width="1.8"/><rect x="10" y="9.5" width="4" height="4.5" rx="1" fill="#fde047" stroke="#160f0d" stroke-width="1.4"/><path d="M7.5 7V5.5a4.5 4.5 0 0 1 9 0V7" stroke="#e2d4b7" stroke-width="1.6"/></svg><span class="res-lbl" id="lblResVault">仓</span><b id="hudVaultCount">0</b></span>
+      </div>
+      <button class="q-btn q-btn-cream" id="btnQuickMuteHamlet" aria-label="Toggle Audio" aria-pressed="false" title="Toggle Mute Audio & Music (M)"><svg class="dd-ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 9h4l5-4v14l-5-4H5V9z" fill="#231916" stroke="#160f0d" stroke-width="1.6" stroke-linejoin="round"/><path d="M17 8.5a5 5 0 0 1 0 7" stroke="#231916" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <button class="q-btn q-btn-cream" id="btnSettingsHamlet" title="Global Difficulty & Mod Settings">设置</button>
+      <button class="q-btn q-btn-cream" id="btnGlossaryHamlet">术语</button>
+      <button class="q-btn" id="btnLangHamlet">EN</button>
     </div>
   </header>
 
@@ -45,12 +47,12 @@
     <button class="nav-pill nav-primary-slot" id="tabPrepHub"><svg class="dd-ui-svg dd-nav-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l8 4v2H4V7l8-4zm-6 6v9m4-9v9m4-9v9m4-9v9M3 18h18v2H3v-2z" fill="#f7ecd6" stroke="#160f0d" stroke-width="2" stroke-linejoin="round"/></svg><span>整备</span></button>
     <button class="nav-pill nav-primary-slot" id="tabExpedition"><svg class="dd-ui-svg dd-nav-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6z" fill="#f4b942" stroke="#160f0d" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="#160f0d" stroke-width="1.6"/></svg><span>远征</span></button>
     <button class="nav-pill nav-primary-slot" id="tabCodex"><svg class="dd-ui-svg dd-nav-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 0-3 3V4z" fill="#62be82" stroke="#160f0d" stroke-width="2" stroke-linejoin="round"/><path d="M8 8h7M8 12h6" stroke="#160f0d" stroke-width="1.8" stroke-linecap="round"/></svg><span>图鉴</span></button>
-    <button class="nav-pill hidden" id="tabResumeDungeon">⚔️ 返回地牢</button>
+    <button class="nav-pill hidden" id="tabResumeDungeon">返回地牢</button>
   </nav>
   <div class="prep-subnav hidden" id="hamletPrepSubnav" role="tablist" aria-label="Prep Sub-Facilities">
-    <button class="nav-pill prep-sub-pill" id="tabGuild">📜 冒险者公会</button>
-    <button class="nav-pill prep-sub-pill" id="tabTavern">🍺 酒馆与修道院</button>
-    <button class="nav-pill prep-sub-pill" id="tabSanitarium">🏥 疗养院</button>
+    <button class="nav-pill prep-sub-pill" id="tabGuild">冒险者公会</button>
+    <button class="nav-pill prep-sub-pill" id="tabTavern">酒馆与修道院</button>
+    <button class="nav-pill prep-sub-pill" id="tabSanitarium">疗养院</button>
   </div>
 
   <main class="hamlet-body">
@@ -58,18 +60,18 @@
     <section id="secStagecoach">
       <div class="section-bar">
         <div>
-          <div class="section-title" id="txtCoachHeader">🐴 驿站马车 · 第 1 周来客</div>
+          <div class="section-title" id="txtCoachHeader">驿站马车 · 第 1 周来客</div>
           <div class="c-sub" style="color:var(--muted)" id="txtCoachSub">每周随机抵达 5 位冒险者，可自由招募入营或刷新下一周马车</div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="q-btn q-btn-gold" id="btnRefreshCoach">🐴 刷新马车</button>
+          <button class="q-btn q-btn-gold" id="btnRefreshCoach">刷新马车</button>
         </div>
       </div>
       <div id="hamletFacilitiesBar" class="hamlet-fac-bar"></div>
       <div class="q-grid q-roster" id="stagecoachGrid"></div>
 
       <div class="section-bar" style="margin-top:16px;">
-        <div class="section-title" id="txtRosterHeader">📜 营地花名册（已招募 0 人）</div>
+        <div class="section-title" id="txtRosterHeader">营地花名册（已招募 0 人）</div>
       </div>
       <div class="q-grid q-roster" id="rosterGrid"></div>
       <div id="campHeroPathsSection" class="camp-paths-box"></div>
@@ -80,33 +82,33 @@
     <section id="secBlacksmith" class="hidden">
       <div class="section-bar">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <strong style="color:var(--gold-hi)" id="txtSelectHero">⚒️ 铁匠铺工坊 · 选择英雄：</strong>
+          <strong style="color:var(--gold-hi)" id="txtSelectHero">铁匠铺工坊 · 选择英雄：</strong>
           <select id="gearHeroSelect" class="q-select"></select>
           <span class="c-sub" id="bsFacilityInfo" style="color:#93c5fd;"></span>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="q-btn q-btn-gold" id="btnBsOpenEquip">🛡️ 角色10格穿搭</button>
-          <button class="q-btn q-btn-mint" id="btnAutoEquipSet">⚡ 一键穿戴10格</button>
+          <button class="q-btn q-btn-gold" id="btnBsOpenEquip">角色10格穿搭</button>
+          <button class="q-btn q-btn-mint" id="btnAutoEquipSet">一键穿戴10格</button>
         </div>
       </div>
       <div class="bs-workbench">
         <div class="story-card dark-card" style="padding:10px 12px;">
-          <div id="txtBsSelectSlot" style="font-size:12px;font-weight:900;color:var(--gold-hi);">🧩 选择锻造/改造部位（角色专属素材）</div>
+          <div id="txtBsSelectSlot" style="font-size:12px;font-weight:900;color:var(--gold-hi);">选择锻造/改造部位（角色专属素材）</div>
           <div id="heroActiveSets" class="c-sub" style="color:#d8cef2;margin-top:4px;"></div>
           <div class="bs-slot-grid" id="heroEquipSlots"></div>
         </div>
         <div class="story-card dark-card" style="padding:12px 14px;" id="bsCraftPanel">
           <div class="bs-tabs" id="bsWorkbenchTabs">
-            <button type="button" class="bs-tab-btn active" data-bs-tab="forge">⚒️ 定向锻造 & 职业圣物</button>
-            <button type="button" class="bs-tab-btn" data-bs-tab="enhance">🔨 淬炼强化 (+0→+5)</button>
-            <button type="button" class="bs-tab-btn" data-bs-tab="reforge">🎲 词条锁洗重铸</button>
-            <button type="button" class="bs-tab-btn" data-bs-tab="abyss">🔮 秘法注魂</button>
+            <button type="button" class="bs-tab-btn active" data-bs-tab="forge">定向锻造 & 职业圣物</button>
+            <button type="button" class="bs-tab-btn" data-bs-tab="enhance">淬炼强化 (+0→+5)</button>
+            <button type="button" class="bs-tab-btn" data-bs-tab="reforge">词条锁洗重铸</button>
+            <button type="button" class="bs-tab-btn" data-bs-tab="abyss">秘法注魂</button>
           </div>
           <div id="bsWorkbenchBody"></div>
         </div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;">
-        <span id="txtVaultEquipLabel" style="font-size:12px;font-weight:800;color:var(--gold-hi);">📦 铁匠铺库存穿戴：</span>
+        <span id="txtVaultEquipLabel" style="font-size:12px;font-weight:800;color:var(--gold-hi);">铁匠铺库存穿戴：</span>
         <select id="vaultRegionFilter" class="q-select"></select>
         <select id="vaultSlotFilter" class="q-select"></select>
         <select id="vaultSourceFilter" class="q-select"></select>
@@ -118,7 +120,7 @@
     <section id="secGuild" class="hidden">
       <div class="section-bar">
         <div>
-          <div class="section-title" id="txtGuildTitle">📜 冒险者公会 · 战斗技能研习</div>
+          <div class="section-title" id="txtGuildTitle">冒险者公会 · 战斗技能研习</div>
           <div class="c-sub" style="color:var(--muted)" id="txtGuildSub">参照《暗黑地牢》公会体系：提升英雄技能阶位（Lv.1 → Lv.5），强化技能伤害倍率、精准与治疗</div>
         </div>
       </div>
@@ -129,7 +131,7 @@
     <section id="secTavern" class="hidden">
       <div class="section-bar">
         <div>
-          <div class="section-title" id="txtTavernTitle">🍺 酒馆与修道院 · 压力纾解</div>
+          <div class="section-title" id="txtTavernTitle">酒馆与修道院 · 压力纾解</div>
           <div class="c-sub" style="color:var(--muted)" id="txtTavernSub">酒馆畅饮可立即降低 25 压力；安排修道院/营地周目休养，可在下一次远征结束后回满生命并降低 80 压力</div>
         </div>
       </div>
@@ -140,7 +142,7 @@
     <section id="secSanitarium" class="hidden">
       <div class="section-bar">
         <div>
-          <div class="section-title" id="txtSanitariumTitle">🏥 疗养院 · 伤病治疗与抗性合剂</div>
+          <div class="section-title" id="txtSanitariumTitle">疗养院 · 伤病治疗与抗性合剂</div>
           <div class="c-sub" style="color:var(--muted)" id="txtSanitariumSub">恢复生命并调配暗黑地牢抗性药剂，使英雄下次远征全抗性 +12%</div>
         </div>
       </div>
@@ -151,10 +153,10 @@
     <section id="secExpedition" class="hidden">
       <div class="section-bar">
         <div>
-          <div class="section-title" id="txtExpTitle">🗺️ 选择远征区域</div>
+          <div class="section-title" id="txtExpTitle">选择远征区域</div>
           <div class="c-sub" style="color:var(--muted)" id="txtExpSub">行前使用金币按需采购火把、食物、铁铲等补给（出发前减配原价退回），金币不足亦可零补给轻装出征</div>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;"><select id="mapLengthSelect" class="q-select"><option value="1" selected>⚔️ 短途侦查 (1层·随机地形·约15分)</option><option value="2">🗺️ 中型远征 (2层·随机地形·约35分)</option><option value="3">🏰 史诗深渊 (3层·随机地形·约1H+)</option></select><select id="mapDiffSelect" class="q-select"></select></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;"><select id="mapLengthSelect" class="q-select"><option value="1" selected>短途侦查 (1层·随机地形·约15分)</option><option value="2">中型远征 (2层·随机地形·约35分)</option><option value="3">史诗深渊 (3层·随机地形·约1H+)</option></select><select id="mapDiffSelect" class="q-select"></select></div>
       </div>
       <div id="ddProvisionShopBox" class="dd-provision-shop"></div>
       <div class="q-grid q-regions" id="regionMapGrid"></div>
@@ -163,7 +165,7 @@
 
   <footer class="hamlet-footer">
     <div class="party-dock" id="partyDock"></div>
-    <button class="q-btn q-btn-coral" id="btnQuickLaunch" style="padding:10px 16px;font-size:13px;">⚔️ 选择区域出征</button>
+    <button class="q-btn q-btn-coral" id="btnQuickLaunch" style="padding:10px 16px;font-size:13px;">选择区域出征</button>
   </footer>
 </div>
 
@@ -202,7 +204,7 @@
         <button class="q-btn q-btn-cream" id="btnSettingsStage" title="Global Difficulty & Mod Settings"><svg class="dd-ui-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3.5" fill="#f7ecd6" stroke="#160f0d" stroke-width="2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke="#160f0d" stroke-width="2" stroke-linecap="round"/></svg></button>
         <button class="q-btn q-btn-cream" id="btnGlossaryStage" title="Glossary"><svg class="dd-ui-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21V5.5zm16 0A2.5 2.5 0 0 0 17.5 3H12v16h5.5A2.5 2.5 0 0 1 20 21V5.5z" fill="#f7ecd6" stroke="#160f0d" stroke-width="2" stroke-linejoin="round"/></svg></button>
         <button class="q-btn" id="btnLangStage" title="Language"><svg class="dd-ui-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="#62be82" stroke="#160f0d" stroke-width="2"/><path d="M3.5 12h17M12 3.5c2.5 2.5 2.5 14.5 0 17M12 3.5c-2.5 2.5-2.5 14.5 0 17" stroke="#160f0d" stroke-width="1.8"/></svg></button>
-        <button class="q-btn" id="btnStageDrawerLog" type="button" title="Battle Log" onclick="var t=document.querySelector('.stage-topbar .stage-tools');if(t)t.classList.remove('is-open');var mt=document.getElementById('mTabBag');if(mt)mt.click();var ct=document.getElementById('cTabLog');if(ct)ct.click();">📜 战报</button>
+        <button class="q-btn" id="btnStageDrawerLog" type="button" title="Battle Log" onclick="var t=document.querySelector('.stage-topbar .stage-tools');if(t)t.classList.remove('is-open');var mt=document.getElementById('mTabBag');if(mt)mt.click();var ct=document.getElementById('cTabLog');if(ct)ct.click();">战报</button>
         <button class="q-btn q-btn-coral" id="btnRetreatHamlet" title="Retreat"><svg class="dd-ui-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3v18M6 4h11l-2.5 4.5L17 13H6" fill="#f7ecd6" stroke="#160f0d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
     </div>
@@ -210,7 +212,7 @@
     <canvas id="stageAmbientCanvas"></canvas>
     <div id="torchVignetteOverlay"></div>
     <div id="bossHpBarWrap" class="hidden">
-      <div class="boss-hp-head"><span id="bossHpName">👑 首领</span><span id="bossHpVal">0 / 0</span></div>
+      <div class="boss-hp-head"><span id="bossHpName">首领</span><span id="bossHpVal">0 / 0</span></div>
       <div class="boss-hp-track">
         <div class="boss-hp-fill" id="bossHpFill" style="width:100%"></div>
         <div class="boss-hp-tick" style="left:25%"></div>
@@ -227,15 +229,15 @@
     <div id="stageCalloutLayer"></div>
     <div id="combatFlashOverlay"></div>
 
-    <div id="mobileWalkFloat"><button class="q-btn" id="btnMobWalkBack">⬅</button><button class="q-btn q-btn-gold" id="btnMobWalkFwd">➡ 前进</button></div>
+    <div id="mobileWalkFloat"><button class="q-btn" id="btnMobWalkBack">⬅</button><button class="q-btn q-btn-gold" id="btnMobWalkFwd">前进</button></div>
     <div id="corridorTrackBar"></div>
   </div>
 
   <!-- MOBILE TAB SWITCHER (Visible <= 900px) -->
   <div id="mobileHudTabs">
-    <button class="m-hud-tab active" id="mTabSkills">⚔️ 技能</button>
-    <button class="m-hud-tab" id="mTabMap">🗺️ 走格子地图</button>
-    <button class="m-hud-tab" id="mTabBag">🎒 补给/战报</button>
+    <button class="m-hud-tab active" id="mTabSkills">技能</button>
+    <button class="m-hud-tab" id="mTabMap">走格子地图</button>
+    <button class="m-hud-tab" id="mTabBag">补给/战报</button>
   </div>
 
   <!-- BOTTOM 3-COLUMN HUD -->
@@ -258,9 +260,9 @@
 
     <div class="hud-col" id="hudCenterCol">
       <div class="mini-tabs">
-        <button class="mini-tab tap-target-compact active" id="cTabSupplies">🎒 补给</button>
-        <button class="mini-tab tap-target-compact" id="cTabLoot">🎁 战利品</button>
-        <button class="mini-tab tap-target-compact" id="cTabLog">📜 战报</button>
+        <button class="mini-tab tap-target-compact active" id="cTabSupplies">补给</button>
+        <button class="mini-tab tap-target-compact" id="cTabLoot">战利品</button>
+        <button class="mini-tab tap-target-compact" id="cTabLog">战报</button>
       </div>
       <div id="cPaneSupplies" class="supply-grid"></div>
       <div id="cPaneLoot" class="hud-log-box hidden"></div>
@@ -270,14 +272,14 @@
 
     <div class="hud-col" id="hudRightCol">
       <div class="map-header-row">
-        <span id="mapLocationLabel">🗺️ 地牢地图</span>
-        <div style="display:flex;align-items:center;gap:6px;"><span style="font-size:11px;color:var(--muted)" id="mapProgressLabel">1/12</span><button class="q-btn" id="btnOpenFullMap" style="padding:2px 7px;font-size:10.5px;">🔍 大图</button></div>
+        <span id="mapLocationLabel">地牢地图</span>
+        <div style="display:flex;align-items:center;gap:6px;"><span style="font-size:11px;color:var(--muted)" id="mapProgressLabel">1/12</span><button class="q-btn" id="btnOpenFullMap" style="padding:2px 7px;font-size:10.5px;">大图</button></div>
       </div>
       <div id="dungeonMapWrap"><svg id="dungeonMapSvg" viewBox="0 0 360 106"></svg></div>
       <div class="map-controls-row">
         <button class="q-btn" id="btnWalkBack">⬅ 后退</button>
-        <button class="q-btn q-btn-gold" id="btnWalkFwd">前进走格 ➡</button>
-        <button class="q-btn q-btn-coral" id="btnInteractTile">🚪 互动</button>
+        <button class="q-btn q-btn-gold" id="btnWalkFwd">前进走格 </button>
+        <button class="q-btn q-btn-coral" id="btnInteractTile">互动</button>
       </div>
     </div>
   </div>
@@ -295,7 +297,7 @@
 <div id="glossaryModal" class="modal-backdrop hidden">
   <div class="modal-sheet">
     <div class="modal-head">
-      <strong id="glossaryTitle" style="font-size:15.5px;">📖 地牢与战斗术语说明</strong>
+      <strong id="glossaryTitle" style="font-size:15.5px;">地牢与战斗术语说明</strong>
       <button class="q-btn q-btn-coral tap-target-compact" id="btnCloseGlossary" aria-label="Close" style="padding:4px 10px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
     </div>
     <div class="modal-body" id="glossaryBody"></div>
@@ -305,10 +307,10 @@
 <div id="settingsModal" class="modal-backdrop hidden">
   <div class="modal-sheet" style="max-width:640px;">
     <div class="modal-head">
-      <strong id="settingsTitle" style="font-size:15.5px;">⚙️ 全局游戏设置 · 暗黑地牢 / Mod 规则</strong>
+      <strong id="settingsTitle" style="font-size:15.5px;">全局游戏设置 · 暗黑地牢 / Mod 规则</strong>
       <button class="q-btn q-btn-coral tap-target-compact" id="btnCloseSettings" aria-label="Close" style="padding:4px 10px;"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
     </div>
-    <div class="settings-save-bar" id="settingsSaveActions" style="display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-bottom:1px solid rgba(167,139,250,0.22);background:rgba(16,12,28,0.88);"><button class="q-btn" id="btnExportSave" title="Export Save JSON">💾 导出</button><button class="q-btn" id="btnImportSave" title="Import Save JSON">📥 导入</button><button class="q-btn q-btn-coral" id="btnResetSave">🔄 重置</button></div>
+    <div class="settings-save-bar" id="settingsSaveActions" style="display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-bottom:1px solid rgba(167,139,250,0.22);background:rgba(16,12,28,0.88);"><button class="q-btn" id="btnExportSave" title="Export Save JSON">导出</button><button class="q-btn" id="btnImportSave" title="Import Save JSON">导入</button><button class="q-btn q-btn-coral" id="btnResetSave">重置</button></div>
     <div class="modal-body" id="settingsBody"></div>
   </div>
 </div>
@@ -321,20 +323,20 @@
   <header class="eq-header">
     <div style="display:flex;align-items:center;gap:10px;">
       <button class="q-btn q-btn-coral" id="btnCloseEquipScreen">↩ 返回</button>
-      <button class="q-btn" id="btnLangEquip" title="Switch Language">🌐</button>
+      <button class="q-btn" id="btnLangEquip" title="Switch Language"></button>
       <div>
-        <div class="eq-title-main" id="eqTitleMain" style="font-size:15.5px;font-weight:900;color:var(--gold-hi)">⚒️ 铁匠铺 · 10 格全身装备打造殿堂</div>
+        <div class="eq-title-main" id="eqTitleMain" style="font-size:15.5px;font-weight:900;color:var(--gold-hi)">铁匠铺 · 10 格全身装备打造殿堂</div>
         <div class="eq-sub-desc" id="eqSubDesc" style="font-size:11px;color:#c2b8e0">左右手武器 · 帽子 · 衣服 · 裤子 · 鞋子 · 护腕 · 三饰品(左/右/奇物护符) · +0→+5 锻造强化与分解</div>
       </div>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-      <span class="res-pill">🪙 <b id="eqScreenGold">1200</b></span>
-      <span class="res-pill">⚒️ <b id="eqScreenOre">36</b></span>
-      <span class="res-pill" title="Heirlooms (for Set/Relic crafting & Guild upgrades)">🏺 <b id="eqScreenHeirlooms">14</b></span>
-      <span class="res-pill" title="Boss Marks (dropped by region bosses for Ancestral Relics)">💎 <b id="eqScreenBossRelics">0</b></span>
-      <button class="q-btn q-btn-gold" id="btnEqInspectSkills">📖 技能与被动</button>
-      <button class="q-btn q-btn-mint" id="btnEqAutoWear">⚡ 一键穿满10格</button>
-      <button class="q-btn" id="btnEqUnequipAll">🧹 全部卸下</button>
+      <span class="res-pill"> <b id="eqScreenGold">1200</b></span>
+      <span class="res-pill"> <b id="eqScreenOre">36</b></span>
+      <span class="res-pill" title="Heirlooms (for Set/Relic crafting & Guild upgrades)"> <b id="eqScreenHeirlooms">14</b></span>
+      <span class="res-pill" title="Boss Marks (dropped by region bosses for Ancestral Relics)"> <b id="eqScreenBossRelics">0</b></span>
+      <button class="q-btn q-btn-gold" id="btnEqInspectSkills">技能与被动</button>
+      <button class="q-btn q-btn-mint" id="btnEqAutoWear">一键穿满10格</button>
+      <button class="q-btn" id="btnEqUnequipAll">全部卸下</button>
     </div>
   </header>
 
@@ -347,12 +349,12 @@
         <div class="pd-center">
           <div class="pd-pedestal-head">
             <div class="pd-view-toggle">
-              <button type="button" class="pd-view-btn active" id="btnPdModeChibi">✨ Q版可动</button>
-              <button type="button" class="pd-view-btn" id="btnPdModePortrait">🖼️ 4K立绘</button>
+              <button type="button" class="pd-view-btn active" id="btnPdModeChibi">Q版可动</button>
+              <button type="button" class="pd-view-btn" id="btnPdModePortrait"> 4K立绘</button>
             </div>
             <button type="button" class="q-btn q-btn-gold" id="btnPdDemoAll" style="padding:3px 9px;font-size:10.5px;"><svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="display:inline-block;vertical-align:-1px;margin-right:2px"><path d="M4 2.5L13.5 8 4 13.5V2.5z"/></svg>演示全部技能</button>
           </div>
-          <div class="pd-demo-banner" id="pdDemoBanner"><span id="pdDemoBannerName">⚔️ 点击下方任意技能卡可实时演示专属Q版动作与特效</span><span id="pdDemoBannerMeta" style="color:#7dd3fc;font-weight:700;"></span></div>
+          <div class="pd-demo-banner" id="pdDemoBanner"><span id="pdDemoBannerName">点击下方任意技能卡可实时演示专属Q版动作与特效</span><span id="pdDemoBannerMeta" style="color:#7dd3fc;font-weight:700;"></span></div>
           <div class="pd-pedestal-stage" id="pdPedestalStage">
             <div class="pd-rune-floor"></div>
             <div id="pdHeroChibiWrap" class="pd-chibi-wrap"></div>
@@ -372,14 +374,14 @@
       <div class="pd-forge-bar pd-forge-wide" id="pdForgeBar" style="padding:8px 12px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <div style="min-width:0;flex:1;">
-            <div style="font-size:11.5px;font-weight:800;color:var(--gold-hi)" id="pdForgeSlotTitle">⚒️ 装备打造、淬炼强化与词条锁洗已整合至【铁匠铺工坊】</div>
-            <div class="pd-forge-hint" id="pdForgeMilestoneHint" style="margin-top:3px;border:none;padding:0;background:transparent;">💡 部位专属副属性分工（爆伤/破甲/异常效能/触发率/极速）+ 首领固有机制 + 秘法注魂。</div>
+            <div style="font-size:11.5px;font-weight:800;color:var(--gold-hi)" id="pdForgeSlotTitle">装备打造、淬炼强化与词条锁洗已整合至【铁匠铺工坊】</div>
+            <div class="pd-forge-hint" id="pdForgeMilestoneHint" style="margin-top:3px;border:none;padding:0;background:transparent;">部位专属副属性分工（爆伤/破甲/异常效能/触发率/极速）+ 首领固有机制 + 秘法注魂。</div>
           </div>
-          <button class="q-btn q-btn-gold" id="btnJumpBlacksmith" style="flex-shrink:0;">⚒️ 前往铁匠铺工坊</button>
+          <button class="q-btn q-btn-gold" id="btnJumpBlacksmith" style="flex-shrink:0;">前往铁匠铺工坊</button>
         </div>
       </div>
       <div class="story-card dark-card" style="padding:10px 12px;">
-        <div id="eqActiveSetsTitle" style="font-size:12px;font-weight:800;color:var(--gold-hi);margin-bottom:4px;">✨ 已激活套装效果（职业专属 2 件套 · 区域 2 / 4 / 6 件套）</div>
+        <div id="eqActiveSetsTitle" style="font-size:12px;font-weight:800;color:var(--gold-hi);margin-bottom:4px;">已激活套装效果（职业专属 2 件套 · 区域 2 / 4 / 6 件套）</div>
         <div id="pdActiveSets" style="font-size:11.5px;color:#e4dcf7;line-height:1.5;"></div>
       </div>
       <div class="story-card dark-card pd-skill-strip" id="pdHeroSkillStrip"></div>
@@ -391,19 +393,19 @@
         <select id="eqRegionFilter" class="q-select"></select>
         <select id="eqSortSelect" class="q-select">
           <option value="rarity">⭐ 稀有度降序</option>
-          <option value="set">✨ 套装聚合</option>
-          <option value="slot">🧩 部位排序</option>
+          <option value="set">套装聚合</option>
+          <option value="slot">部位排序</option>
         </select>
         <select id="eqSourceFilter" class="q-select">
           <option value="all">全部出处</option>
-          <option value="crafted">⚒️ 城镇Q版镇锻</option>
-          <option value="class_relic">👑 职业先祖圣物</option>
-          <option value="boss">👑 Boss 专属</option>
+          <option value="crafted">城镇Q版镇锻</option>
+          <option value="class_relic">职业先祖圣物</option>
+          <option value="boss">Boss 专属</option>
           <option value="elite">⭐ 精英掉落</option>
-          <option value="normal">🗡️ 小怪掉落</option>
+          <option value="normal">小怪掉落</option>
         </select>
-        <input id="eqSearchInput" type="text" placeholder="🔍 Search gear / sets..." style="padding:5px 9px;border-radius:8px;border:1.5px solid #594e87;background:#1a1533;color:#fff;font-size:11.5px;width:136px;">
-        <button class="q-btn q-btn-coral" id="btnEqBatchSalvage" style="padding:4px 8px;font-size:11px;" title="Salvage all unequipped Uncommon/Rare low-tier gear">♻️ 清理低阶</button>
+        <input id="eqSearchInput" type="text" placeholder=" Search gear / sets..." style="padding:5px 9px;border-radius:8px;border:1.5px solid #594e87;background:#1a1533;color:#fff;font-size:11.5px;width:136px;">
+        <button class="q-btn q-btn-coral" id="btnEqBatchSalvage" style="padding:4px 8px;font-size:11px;" title="Salvage all unequipped Uncommon/Rare low-tier gear">清理低阶</button>
         <span style="font-size:11.5px;color:#c2b8e0;margin-left:auto" id="eqVaultCountLabel">仓库 0 件</span>
       </div>
       <div class="eq-vault-grid" id="eqVaultGrid"></div>
@@ -415,14 +417,14 @@
 <div id="fullMapModal" class="hidden">
   <div class="full-map-box">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <strong style="font-size:15px;color:var(--gold-hi)" id="fullMapTitle">🗺️ 全层深渊大地图（点击相邻绿色房间直接走格子前往）</strong>
-      <button class="q-btn q-btn-coral" id="btnCloseFullMap" aria-label="Close"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg> 关闭地图</button>
+      <strong style="font-size:15px;color:var(--gold-hi)" id="fullMapTitle">全层深渊大地图（点击相邻绿色房间直接走格子前往）</strong>
+      <button class="q-btn q-btn-coral" id="btnCloseFullMap" aria-label="Close"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>关闭地图</button>
     </div>
     <div style="flex:1;background:#120e24;border:2px solid #594e87;border-radius:12px;padding:8px;overflow:auto;">
       <svg id="fullMapSvg" viewBox="0 0 540 270" style="width:100%;height:min(62vh,440px);display:block;"></svg>
     </div>
     <div style="font-size:11.5px;color:#c7bee6;display:flex;flex-wrap:wrap;gap:12px;">
-      <span id="fullMapLegend"><span>🚪 入口</span><span>⚔️ 遭遇战</span><span>💀 精英</span><span>🎁 秘宝宝库</span><span>🏛️ 祭坛</span><span>🏕️ 篝火</span><span>🛒 地牢游商</span><span>⬇️ 下层阶梯</span><span>👑 区域首领</span></span>
+      <span id="fullMapLegend"><span>入口</span><span>遭遇战</span><span>精英</span><span>秘宝宝库</span><span>祭坛</span><span>篝火</span><span>地牢游商</span><span>⬇️ 下层阶梯</span><span>区域首领</span></span>
     </div>
   </div>
 </div>
@@ -430,7 +432,7 @@
 <!-- CONFIRMATION MODAL FOR DESTRUCTIVE ACTIONS (Topmost z-index:2500, end of body) -->
 <div id="confirmActionModal" class="modal-backdrop hidden">
   <div class="confirm-modal-card">
-    <div id="confirmActionTitle" style="font-size:15.5px;font-weight:900;color:#ffe082;margin-bottom:8px;">⚠️ 确认操作</div>
+    <div id="confirmActionTitle" style="font-size:15.5px;font-weight:900;color:#ffe082;margin-bottom:8px;">确认操作</div>
     <div id="confirmActionBody" style="font-size:12.5px;line-height:1.55;color:#e4daf8;margin-bottom:14px;"></div>
     <div class="confirm-modal-actions">
       <button class="q-btn" id="btnConfirmCancel">取消</button>
@@ -439,11 +441,11 @@
   </div>
 </div>
 
-<!-- M5_R44 bundled modules (67): dd_guild_squad_upgrade.js?v=m6r382, dd_expedition_intel_bar.js?v=m6r382, dd_squad_recovery_bar.js?v=m6r382, dd_vault_batch_salvage.js?v=m6r382, dd_expedition_readiness_guard.js?v=m6r382, dd_squad_power_gear.js?v=m6r382, dd_turn_order_and_status_ux.js?v=m6r382, dd_party_presets.js?v=m6r382, dd_combat_ux_speed_log.js?v=m6r382, dd_audio_keyboard_ux.js?v=m6r382, dd_changelog_and_funnel.js?v=m6r382, dd_abyss_prestige.js?v=m6r382, dd_object_pools.js?v=m6r382, dd_event_bus.js?v=m6r382, dd_icon_atlas.js?v=m6r382, dd_regions.js?v=m6r382, dd_reactions.js?v=m6r382, dd_heroes_db.js?v=m6r382, dd_equip_svg.js?v=m6r382, dd_equipment_db.js?v=m6r382, dd_unique_gear_yomi.js?v=m6r382, dd_unique_gear_med.js?v=m6r382, dd_unique_gear_rlyeh.js?v=m6r382, dd_unique_gear_ac.js?v=m6r382, dd_unique_gear_me.js?v=m6r382, dd_unique_gear_nf.js?v=m6r382, dd_unique_gear_cm.js?v=m6r382, dd_relic_mechs.js?v=m6r382, dd_set_mechs.js?v=m6r382, dd_boss_ai_mechs.js?v=m6r382, dd_hero_evo_matrix.js?v=m6r382, dd_mech_ui_bridge.js?v=m6r382, dd_mech_feedback_bridge.js?v=m6r382, dd_build_synergy_radar.js?v=m6r382, dd_evo_stage2_b1.js?v=m6r382, dd_evo_stage2_b2.js?v=m6r382, dd_evo_stage2_b3.js?v=m6r382, dd_skill_evolution.js?v=m6r382, dd_dd_systems.js?v=m6r382, dd_monsters_db.js?v=m6r382, dd_boss_phase2_dewater.js?v=m6r382, dd_monster_region_dewater.js?v=m6r382, dd_battlefield_primitives.js?v=m6r382, dd_b1_rework_whale_dragon.js?v=m6r382, dd_b1_rework_flame_vamp.js?v=m6r382, dd_b2_primitives_cat_wenxin.js?v=m6r382, dd_b3_tile_traps_trio.js?v=m6r382, dd_b4_primitives_final6.js?v=m6r382, dd_r86_primitives_sfx_sweep.js?v=m6r382, dd_boss_unique_mechs_p1.js?v=m6r382, dd_boss_unique_mechs_p2.js?v=m6r382, dd_mob_primitives_declone.js?v=m6r382, dd_hero_motion_vfx_overhaul.js?v=m6r382, dd_m5_combat_feel_polish.js?v=m6r382, dd_m5_primitive_vfx_spawner.js?v=m6r382, dd_m5_r03_real_settlement.js?v=m6r382, dd_evo_stage2_runtime.js?v=m6r382, dd_m5_r05_boss_stance_settlement.js?v=m6r382, dd_m5_r08_primitives_hud_audio.js?v=m6r382, dd_m5_r11_tooltip_highlight_polish.js?v=m6r382, dd_m5_r12_stage2_event_triggers.js?v=m6r382, dd_m5_r13_apex_boss_subrules.js?v=m6r382, dd_combat_engine.js?v=m6r382, dd_chibi_svg.js?v=m6r382, dd_save_guard.js?v=m6r382, dd_retention_mechanics.js?v=m6r382, dd_feedback_reporter.js?v=m6r382, dd_onboarding_coach.js?v=m6r382, dd_puppet_juice.js?v=m6r382, dd_vfx_perf_guard.js?v=m6r382, dd_sanctuary_ux.js?v=m6r382, dd_combat_tooltip.js?v=m6r382, dd_audio_sfx.js?v=m6r382, dd_dd_rig_engine.js?v=m6r382, dd_onboarding_and_longpress.js?v=m6r382, dd_daily_seed_and_share.js?v=m6r382 -->
-<script src="dd_rpg/dd_event_bus.js?v=m6r382"></script>
-<script src="dd_rpg/dd_core_data.bundle.js?v=m6r382"></script>
-<script src="dd_rpg/dd_combat_systems.bundle.js?v=m6r382"></script>
-<script defer src="dd_rpg/dd_ui_polish.bundle.js?v=m6r382"></script>
-<script defer src="dd_rpg/dd_app_main.bundle.js?v=m6r382"></script>
+<!-- M5_R44 bundled modules (67): dd_guild_squad_upgrade.js?v=m6r456, dd_expedition_intel_bar.js?v=m6r456, dd_squad_recovery_bar.js?v=m6r456, dd_vault_batch_salvage.js?v=m6r456, dd_expedition_readiness_guard.js?v=m6r456, dd_squad_power_gear.js?v=m6r456, dd_turn_order_and_status_ux.js?v=m6r456, dd_party_presets.js?v=m6r456, dd_combat_ux_speed_log.js?v=m6r456, dd_audio_keyboard_ux.js?v=m6r456, dd_changelog_and_funnel.js?v=m6r456, dd_abyss_prestige.js?v=m6r456, dd_object_pools.js?v=m6r456, dd_event_bus.js?v=m6r456, dd_icon_atlas.js?v=m6r456, dd_regions.js?v=m6r456, dd_reactions.js?v=m6r456, dd_heroes_db.js?v=m6r456, dd_equip_svg.js?v=m6r456, dd_equipment_db.js?v=m6r456, dd_unique_gear_yomi.js?v=m6r456, dd_unique_gear_med.js?v=m6r456, dd_unique_gear_rlyeh.js?v=m6r456, dd_unique_gear_ac.js?v=m6r456, dd_unique_gear_me.js?v=m6r456, dd_unique_gear_nf.js?v=m6r456, dd_unique_gear_cm.js?v=m6r456, dd_relic_mechs.js?v=m6r456, dd_set_mechs.js?v=m6r456, dd_boss_ai_mechs.js?v=m6r456, dd_hero_evo_matrix.js?v=m6r456, dd_mech_ui_bridge.js?v=m6r456, dd_mech_feedback_bridge.js?v=m6r456, dd_build_synergy_radar.js?v=m6r456, dd_evo_stage2_b1.js?v=m6r456, dd_evo_stage2_b2.js?v=m6r456, dd_evo_stage2_b3.js?v=m6r456, dd_skill_evolution.js?v=m6r456, dd_dd_systems.js?v=m6r456, dd_monsters_db.js?v=m6r456, dd_boss_phase2_dewater.js?v=m6r456, dd_monster_region_dewater.js?v=m6r456, dd_battlefield_primitives.js?v=m6r456, dd_b1_rework_whale_dragon.js?v=m6r456, dd_b1_rework_flame_vamp.js?v=m6r456, dd_b2_primitives_cat_wenxin.js?v=m6r456, dd_b3_tile_traps_trio.js?v=m6r456, dd_b4_primitives_final6.js?v=m6r456, dd_r86_primitives_sfx_sweep.js?v=m6r456, dd_boss_unique_mechs_p1.js?v=m6r456, dd_boss_unique_mechs_p2.js?v=m6r456, dd_mob_primitives_declone.js?v=m6r456, dd_hero_motion_vfx_overhaul.js?v=m6r456, dd_m5_combat_feel_polish.js?v=m6r456, dd_m5_primitive_vfx_spawner.js?v=m6r456, dd_m5_r03_real_settlement.js?v=m6r456, dd_evo_stage2_runtime.js?v=m6r456, dd_m5_r05_boss_stance_settlement.js?v=m6r456, dd_m5_r08_primitives_hud_audio.js?v=m6r456, dd_m5_r11_tooltip_highlight_polish.js?v=m6r456, dd_m5_r12_stage2_event_triggers.js?v=m6r456, dd_m5_r13_apex_boss_subrules.js?v=m6r456, dd_combat_engine.js?v=m6r456, dd_chibi_svg.js?v=m6r456, dd_save_guard.js?v=m6r456, dd_retention_mechanics.js?v=m6r456, dd_feedback_reporter.js?v=m6r456, dd_onboarding_coach.js?v=m6r456, dd_puppet_juice.js?v=m6r456, dd_vfx_perf_guard.js?v=m6r456, dd_sanctuary_ux.js?v=m6r456, dd_combat_tooltip.js?v=m6r456, dd_audio_sfx.js?v=m6r456, dd_dd_rig_engine.js?v=m6r456, dd_onboarding_and_longpress.js?v=m6r456, dd_daily_seed_and_share.js?v=m6r456 -->
+<script defer src="dd_rpg/dd_event_bus.js?v=m6r456"></script>
+<script defer src="dd_rpg/dd_core_data.bundle.js?v=m6r456"></script>
+<script defer src="dd_rpg/dd_combat_systems.bundle.js?v=m6r456"></script>
+<script defer src="dd_rpg/dd_ui_polish.bundle.js?v=m6r456"></script>
+<script defer src="dd_rpg/dd_app_main.bundle.js?v=m6r456"></script>
 </body>
 </html>

@@ -119,7 +119,7 @@
         primitive: 'rank_disrupt',
         rule: { acupointBlocksEnemyTelegraph: true, pushTriggersAllTraps: true },
         desc: '霜尾点穴打断蓄力预告并封脉1回合，击退触发全陷阱。',
-        synergyHook: '打断预告后立刻刷新GLM 狐狸潜行与1回合迷雾格。'
+        synergyHook: '打断预告立刻刷新狐狸潜行与1回合迷雾格。'
       },
     ],
   };

@@ -71,19 +71,19 @@
         const heroes = (state.heroes || []).filter((h) => h && !h.dead && h.hp > 0);
         if (heroes.length && bp && typeof bp.plantDelayedBomb === 'function') {
           heroes.sort((a, b) => (a.hp || 0) - (b.hp || 0));
-          bp.plantDelayedBomb(state, heroes[0], { id: 'apex_frost_seal', label: isEnLang() ? 'Frost Seal Bomb' : '霜契冰印', icon: '❄️', turns: 2, baseDmg: 16, elem: 'frost' });
+          bp.plantDelayedBomb(state, heroes[0], { id: 'apex_frost_seal', label: isEnLang() ? 'Frost Seal Bomb' : '霜契冰印', icon: '[霜]', turns: 2, baseDmg: 16, elem: 'frost' });
         }
         const _bossStId = typeof boss.stance === 'string' ? boss.stance : (boss.stance && boss.stance.id);
         if (_bossStId && _bossStId !== 'frost_aegis') {
           boss.hp = Math.max(1, (boss.hp || 50) - 18);
-          if (Array.isArray(state.log)) state.log.push({ msg: isEnLang() ? '❄️ [Apex Law · Frostpact] Frost Aegis broken — 18 Frost backlash DMG to Boss!' : '❄️ [关底律·霜契冰封律] 冰甲态被破，寒霜反噬Boss 18点伤害！', kind: 'boss' });
+          if (Array.isArray(state.log)) state.log.push({ msg: isEnLang() ? '[Apex Law · Frostpact] Frost Aegis broken — 18 Frost backlash DMG to Boss!' : '[关底律·霜契冰封律] 冰甲态被破，寒霜反噬Boss 18点伤害！', kind: 'boss' });
           return 'countered_frost_recoil';
         }
         if (bp && typeof bp.setUnitStance === 'function') {
           bp.setUnitStance(state, boss, { id: 'frost_aegis', label: isEnLang() ? 'Frost Aegis' : '霜甲态', icon: '🧊', dur: 2, protBonus: 15 });
         }
         boss.prot = Math.min(80, (boss.prot || 0) + 15);
-        if (Array.isArray(state.log)) state.log.push({ msg: isEnLang() ? '❄️ [Apex Law · Frostpact] Boss entered Frost Aegis & planted Frost Seal Bomb!' : '❄️ [关底律·霜契冰封律] Boss凝结霜甲态并在低血英雄身下埋设霜印雷！', kind: 'boss' });
+        if (Array.isArray(state.log)) state.log.push({ msg: isEnLang() ? '[Apex Law · Frostpact] Boss entered Frost Aegis & planted Frost Seal Bomb!' : '[关底律·霜契冰封律] Boss凝结霜甲态并在低血英雄身下埋设霜印雷！', kind: 'boss' });
         return 'frost_seal_planted';
       }
     },

@@ -132,12 +132,12 @@
     }
     if (ch >= 3) {
       return en
-        ? `🔥 Resonance ${ch}/${RESONANCE_CONFIG.cascadeThreshold} [HOT]`
-        : `🔥 共振链 ${ch}/${RESONANCE_CONFIG.cascadeThreshold} [临界]`;
+        ? `Resonance ${ch}/${RESONANCE_CONFIG.cascadeThreshold} [HOT]`
+        : `共振链 ${ch}/${RESONANCE_CONFIG.cascadeThreshold} [临界]`;
     }
     return en
-      ? `⚡ Resonance ${ch}/${RESONANCE_CONFIG.cascadeThreshold} [BUILD]`
-      : `⚡ 共振链 ${ch}/${RESONANCE_CONFIG.cascadeThreshold} [蓄能]`;
+      ? `Resonance ${ch}/${RESONANCE_CONFIG.cascadeThreshold} [BUILD]`
+      : `共振链 ${ch}/${RESONANCE_CONFIG.cascadeThreshold} [蓄能]`;
   }
 
   function escHtmlRet(s) {

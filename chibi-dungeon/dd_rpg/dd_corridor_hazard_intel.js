@@ -216,7 +216,7 @@
     chips.push('<span class="dd-hazard-chip is-warn">🖐️ ' + (isEn ? ('Hand Dig: -12% HP (~' + info.totalHpLoss + ') & +10 Stress') : ('徒手代价：全队 -12% 生命（共约-' + info.totalHpLoss + ') · 压力 +10')) + '</span>');
     if (info.atRiskHeroes.length > 0) {
       const riskEn = (Array.isArray(info.atRiskHeroesEn) && info.atRiskHeroesEn.length) ? info.atRiskHeroesEn : info.atRiskHeroes;
-      chips.push('<span class="dd-hazard-chip is-danger">⚠️ ' + (isEn ? ('At Risk: ' + esc(riskEn.join(', '))) : ('高危预警：' + esc(info.atRiskHeroes.join('、')))) + '</span>');
+      chips.push('<span class="dd-hazard-chip is-danger">' + (isEn ? ('At Risk: ' + esc(riskEn.join(', '))) : ('高危预警：' + esc(info.atRiskHeroes.join('、')))) + '</span>');
     }
     strip.innerHTML = chips.join('');
 
@@ -248,8 +248,8 @@
     strip.setAttribute('aria-label', isEn ? 'Trap disarm odds and failure impact intel' : '陷阱拆除概率与失手代价情报');
     const heroNm = esc(isEn ? info.frontHeroNameEn : info.frontHeroName);
     strip.innerHTML =
-      '<span class="dd-hazard-chip is-ok">✅ ' + (isEn ? '70% Disarm: Party -10 Stress' : '70% 拆除：全队压力 -10') + '</span>' +
-      '<span class="dd-hazard-chip ' + (info.dangerFlag ? 'is-danger' : 'is-warn') + '">💥 ' +
+      '<span class="dd-hazard-chip is-ok">' + (isEn ? '70% Disarm: Party -10 Stress' : '70% 拆除：全队压力 -10') + '</span>' +
+      '<span class="dd-hazard-chip ' + (info.dangerFlag ? 'is-danger' : 'is-warn') + '">' +
         (isEn
           ? ('30% Fail: ' + heroNm + ' -' + info.frontHpLoss + ' HP · +12 Stress · 30% Disease')
           : ('30% 失手：' + heroNm + ' -' + info.frontHpLoss + ' HP · 压力 +12 · 30% 染病')) +
@@ -283,8 +283,8 @@
       : (_torchVal > 25 ? (isEn ? 'Shadowy' : '幽暗') : (isEn ? 'Blackout' : '漆黑')));
     const _ambPct = _torchVal > 75 ? 5 : (_torchVal > 50 ? 15 : (_torchVal > 25 ? 25 : 40));
     pill.textContent = isEn
-      ? ('🔥 ' + _tTier + ' · Ambush ' + _ambPct + '% → ' + info.destIcon + info.stepsRemaining + 's')
-      : ('🔥 ' + _tTier + ' · 奇袭 ' + _ambPct + '% → ' + info.destIcon + info.stepsRemaining + '步');
+      ? ('' + _tTier + ' · Ambush ' + _ambPct + '% → ' + info.destIcon + info.stepsRemaining + 's')
+      : ('' + _tTier + ' · 奇袭 ' + _ambPct + '% → ' + info.destIcon + info.stepsRemaining + '步');
     barEl.appendChild(pill);
     return info;
   }

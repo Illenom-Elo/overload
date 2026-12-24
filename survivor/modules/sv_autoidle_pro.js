@@ -594,52 +594,52 @@
   })();
 
   window.SurvivorModules = window.SurvivorModules || {};
-  window.SurvivorModules.autoIdlePro = { autoIdlePortraitShortPillReady: true,
+  window.SurvivorModules.autoIdlePro = { get autoIdlePortraitShortPillReady() { return !!(window.__svAutoIdlePro); },
     ready: true,
     smartFusionPicker: true,
-    autoIdlePillReady: true,
-    lowHpEvadeReady: true,
-    lowHpPillCueReady: true,
-    magnetSeekReady: true,
-    idleDurationCueReady: true,
-    autoPickReceiptReady: true,
-    manualResumeToastReady: true,
-    idleStrategyBadgeReady: true,
-    idleAutoPickCountReady: true,
-    idleBossGuardCueReady: true,
-    idleBossClearResumeReady: true,
-    ecoIdleLabelReady: true,
-    autoIdlePulseDotReady: true,
-    idlePickMilestoneCueReady: true,
-    idleFusionCountLabelReady: true,
-    idleLowHpBorderReady: true,
-    idleMagnetFlashReady: true,
-    idleVeteranCruiseReady: true,
-    idleBossShieldTagReady: true,
-    idleMagnetGoldCueReady: true,
-    idleLatePhaseCueReady: true,
-    idleMagnetPickedCueReady: true,
-    idleHealthyCruiseReady: true,
-    idleEcoPickReceiptReady: true,
-    idleFiveMinSteadyTagReady: true,
-    idleBossEvadeTagReady: true,
-    idleTenMinMasterTagReady: true,
-    idleEcoFusionCruiseTagReady: true,
-    idleBossEvadeLiveReady: true,
-    idleDualFusionCruiseReady: true,
-    idleHighDensityAvoidTagReady: true,
-    idleBossKiteTagReady: true,
-    idleTwentyPicksMasterTagReady: true,
-    idleEcoBossGuardTagReady: true,
-    idlePillOverflowGuardReady: true,
-    idleFifteenMinSteadyWinTagReady: true,
-    idleTwentyFivePicksGodBuildReady: true,
-    idleEcoTenMinSteadyTagReady: true,
-    autoPickNoRaceGuardReady: true,
-    idleNoHitCruiseTagReady: true,
-    idleRelicSeekTagReady: true,
-    idlePortraitToastClearReady: true,
-    idleEcoFifteenSteadyReady: true, fastAutoPickBurstReady: true, burstAutoSummaryReady: true, burstToastCoalesceReady: true, idleRuleSummaryReady: true, quickStanceReady: true, idlePickCounterReady: true, idleStancePersistReady: true, idleStanceAriaReady: true, idleActiveAriaReady: true, idleAutoPickAttrReady: true, idleStanceAttrReady: true, idleMinutesAttrReady: true, idleEcoModeAttrReady: true, idleFusedCountAttrReady: true, toggleQuickStance: toggleQuickStance, restoreSavedStance: restoreSavedStance,
+    get autoIdlePillReady() { return !!(window.__svAutoIdlePro); },
+    get lowHpEvadeReady() { return !!(window.__svAutoIdlePro); },
+    get lowHpPillCueReady() { return !!(window.__svAutoIdlePro); },
+    get magnetSeekReady() { return !!(window.__svAutoIdlePro); },
+    get idleDurationCueReady() { return !!(window.__svAutoIdlePro); },
+    get autoPickReceiptReady() { return !!(window.__svAutoIdlePro); },
+    get manualResumeToastReady() { return !!(window.__svAutoIdlePro); },
+    get idleStrategyBadgeReady() { return !!(window.__svAutoIdlePro); },
+    get idleAutoPickCountReady() { return !!(window.__svAutoIdlePro); },
+    get idleBossGuardCueReady() { return !!(window.__svAutoIdlePro); },
+    get idleBossClearResumeReady() { return !!(window.__svAutoIdlePro); },
+    get ecoIdleLabelReady() { return !!(window.__svAutoIdlePro); },
+    get autoIdlePulseDotReady() { return !!(window.__svAutoIdlePro); },
+    get idlePickMilestoneCueReady() { return !!(window.__svAutoIdlePro); },
+    get idleFusionCountLabelReady() { return !!(window.__svAutoIdlePro); },
+    get idleLowHpBorderReady() { return !!(window.__svAutoIdlePro); },
+    get idleMagnetFlashReady() { return !!(window.__svAutoIdlePro); },
+    get idleVeteranCruiseReady() { return !!(window.__svAutoIdlePro); },
+    get idleBossShieldTagReady() { return !!(window.__svAutoIdlePro); },
+    get idleMagnetGoldCueReady() { return !!(window.__svAutoIdlePro); },
+    get idleLatePhaseCueReady() { return !!(window.__svAutoIdlePro); },
+    get idleMagnetPickedCueReady() { return !!(window.__svAutoIdlePro); },
+    get idleHealthyCruiseReady() { return !!(window.__svAutoIdlePro); },
+    get idleEcoPickReceiptReady() { return !!(window.__svAutoIdlePro); },
+    get idleFiveMinSteadyTagReady() { return !!(window.__svAutoIdlePro); },
+    get idleBossEvadeTagReady() { return !!(window.__svAutoIdlePro); },
+    get idleTenMinMasterTagReady() { return !!(window.__svAutoIdlePro); },
+    get idleEcoFusionCruiseTagReady() { return !!(window.__svAutoIdlePro); },
+    get idleBossEvadeLiveReady() { return !!(window.__svAutoIdlePro); },
+    get idleDualFusionCruiseReady() { return !!(window.__svAutoIdlePro); },
+    get idleHighDensityAvoidTagReady() { return !!(window.__svAutoIdlePro); },
+    get idleBossKiteTagReady() { return !!(window.__svAutoIdlePro); },
+    get idleTwentyPicksMasterTagReady() { return !!(window.__svAutoIdlePro); },
+    get idleEcoBossGuardTagReady() { return !!(window.__svAutoIdlePro); },
+    get idlePillOverflowGuardReady() { return !!(window.__svAutoIdlePro); },
+    get idleFifteenMinSteadyWinTagReady() { return !!(window.__svAutoIdlePro); },
+    get idleTwentyFivePicksGodBuildReady() { return !!(window.__svAutoIdlePro); },
+    get idleEcoTenMinSteadyTagReady() { return !!(window.__svAutoIdlePro); },
+    get autoPickNoRaceGuardReady() { return !!(window.__svAutoIdlePro); },
+    get idleNoHitCruiseTagReady() { return !!(window.__svAutoIdlePro); },
+    get idleRelicSeekTagReady() { return !!(window.__svAutoIdlePro); },
+    get idlePortraitToastClearReady() { return !!(window.__svAutoIdlePro); },
+    get idleEcoFifteenSteadyReady() { return !!(window.__svAutoIdlePro); }, get fastAutoPickBurstReady() { return !!(window.__svAutoIdlePro); }, get burstAutoSummaryReady() { return !!(window.__svAutoIdlePro); }, get burstToastCoalesceReady() { return !!(window.__svAutoIdlePro); }, get idleRuleSummaryReady() { return !!(window.__svAutoIdlePro); }, get quickStanceReady() { return !!(window.__svAutoIdlePro); }, get idlePickCounterReady() { return !!(window.__svAutoIdlePro); }, get idleStancePersistReady() { return !!(window.__svAutoIdlePro); }, get idleStanceAriaReady() { return !!(window.__svAutoIdlePro); }, get idleActiveAriaReady() { return !!(window.__svAutoIdlePro); }, get idleAutoPickAttrReady() { return !!(window.__svAutoIdlePro); }, get idleStanceAttrReady() { return !!(window.__svAutoIdlePro); }, get idleMinutesAttrReady() { return !!(window.__svAutoIdlePro); }, get idleEcoModeAttrReady() { return !!(window.__svAutoIdlePro); }, get idleFusedCountAttrReady() { return !!(window.__svAutoIdlePro); }, toggleQuickStance: toggleQuickStance, restoreSavedStance: restoreSavedStance,
     getAutoPickedCount: function () { return autoPickedCount; },
     wasIdleEnabledThisRun: function () { return Boolean(idleEnabledThisRun || totalIdleSafeMs > 0 || autoIdleStartedAt > 0 || autoPickedCount > 0); },
     getSafeIdleMinutes: function () {
@@ -650,7 +650,7 @@
     pickBestAutoCard: pickBestAutoCard,
     benchmark300: benchmark300,
     benchmark600: function () { return benchmark300(600); },
-    highHordeIdleAvoidanceReady: true,
+    get highHordeIdleAvoidanceReady() { return !!(window.__svAutoIdlePro); },
     evaluateHighHordeIdleStep: function (opts) {
       const t0 = performance.now();
       try {
@@ -681,7 +681,7 @@
         return { vx: 0, vy: 0, sampledCount: 0, elapsedMs: 0, lowCost: true, hordeDensityUntouched: true };
       }
     },
-    idle10MinHeartbeatBadgeReady: true,
+    get idle10MinHeartbeatBadgeReady() { return !!(window.__svAutoIdlePro); },
     renderIdleStabilityHeartbeatBadge: function (opts) {
       try {
         const o = opts && typeof opts === 'object' ? opts : {};
@@ -723,7 +723,7 @@
         return { rendered: true, readOnly: true, stable: stable, avgMsPerTick: avgMs, minutes: mins };
       } catch (_) { return { rendered: false, readOnly: true, stable: false }; }
     },
-    endlessThreatSnapshotReady: true,
+    get endlessThreatSnapshotReady() { return !!(window.__svAutoIdlePro); },
     getEndlessThreatSnapshot: function (stArg) {
       const st = stArg || ((typeof state !== 'undefined' && state) ? state : window.state);
       const stage = Math.max(1, Math.floor(Number((st && st.stage) || 1)));
@@ -737,7 +737,7 @@
       const labelEn = endlessTier > 0 ? ('🔥 Endless E' + endlessTier + ' · ' + ttkTxt + ' · ' + tagEn) : ('⚡ ' + ttkTxt + ' · ' + tagEn);
       return { endlessTier: endlessTier, stage: stage, bossTtkSec: bossTtkSec, threatLevel: threatLevel, labelZh: labelZh, labelEn: labelEn, readOnly: true };
     },
-    autoIdleDomHealthSweepReady: true,
+    get autoIdleDomHealthSweepReady() { return !!(window.__svAutoIdlePro); },
     runIdleDomHealthSweep: function () {
       try {
         const stale = _aiQsa('[data-sv-transient="expired"]');
@@ -747,7 +747,7 @@
         return { ok: true, cleaned: cleaned, totalDomNodes: totalNodes, hordeDensityUntouched: true };
       } catch (_) { return { ok: false, cleaned: 0, totalDomNodes: 0, hordeDensityUntouched: true }; }
     },
-    autoIdleStuckRescueReady: true,
+    get autoIdleStuckRescueReady() { return !!(window.__svAutoIdlePro); },
     evaluateStuckRescueStep: function (posHistory, currentVec) {
       try {
         const hist = Array.isArray(posHistory) ? posHistory : [];
@@ -764,7 +764,7 @@
         return { rescued: true, dist: Number(dist.toFixed(2)), vx: Number(Math.cos(ang).toFixed(4)), vy: Number(Math.sin(ang).toFixed(4)), silent: true, hordeDensityUntouched: true };
       } catch (_) { return { rescued: false, vx: 0, vy: 0, silent: true }; }
     },
-    autoIdleLowHpGuardReady: true,
+    get autoIdleLowHpGuardReady() { return !!(window.__svAutoIdlePro); },
     triggerLowHpSoftGuard: function (hpRatio) {
       try {
         if (typeof hpRatio === 'number' && hpRatio > 0.30) return false;

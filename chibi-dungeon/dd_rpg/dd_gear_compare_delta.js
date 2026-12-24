@@ -18,7 +18,29 @@
     { key: 'lifesteal', zh: '吸血', en: 'Leech' },
     { key: 'atk', zh: '攻', en: 'ATK' },
     { key: 'hp', zh: '血', en: 'HP' },
-    { key: 'def', zh: '防', en: 'DEF' }
+    { key: 'def', zh: '防', en: 'DEF' },
+    { key: 'statusPotency', zh: '异常效能%', en: 'Potency%' },
+    { key: 'procRate', zh: '触发概率%', en: 'Proc%' },
+    { key: 'critDmg', zh: '爆伤%', en: 'CritDMG%' },
+    { key: 'armorPen', zh: '破甲%', en: 'ArmorPen%' },
+    { key: 'armorPierce', zh: '破甲穿透', en: 'Pierce' },
+    { key: 'skillHaste', zh: '极速%', en: 'Haste%' },
+    { key: 'executeBonus', zh: '斩杀%', en: 'Execute%' },
+    { key: 'bonusVsMarked', zh: '标记增伤%', en: 'vsMarked%' },
+    { key: 'riposteBonus', zh: '反击%', en: 'Riposte%' },
+    { key: 'lowLightCrit', zh: '低亮暴击%', en: 'DarkCrit%' },
+    { key: 'lowLightDmg', zh: '低亮增伤%', en: 'DarkDMG%' },
+    { key: 'deathblowResist', zh: '死门抗%', en: 'DBRes%' },
+    { key: 'virtueBonus', zh: '美德%', en: 'Virtue%' },
+    { key: 'goldBonus', zh: '金币%', en: 'Gold%' },
+    { key: 'effectDurBonus', zh: '效果回合', en: 'EffDur' },
+    { key: 'effectStackBonus', zh: '效果叠层', en: 'Stacks' },
+    { key: 'res_bleed', zh: '流血抗%', en: 'BleedRes%' },
+    { key: 'res_blight', zh: '瘟疫抗%', en: 'BlightRes%' },
+    { key: 'res_burn', zh: '灼烧抗%', en: 'BurnRes%' },
+    { key: 'res_stun', zh: '眩晕抗%', en: 'StunRes%' },
+    { key: 'res_debuff', zh: '减益抗%', en: 'DebuffRes%' },
+    { key: 'res_move', zh: '位移抗%', en: 'MoveRes%' }
   ];
 
   var SLOT_ZH = {

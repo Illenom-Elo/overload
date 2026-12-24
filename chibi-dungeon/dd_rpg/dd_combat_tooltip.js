@@ -411,6 +411,20 @@
       if (et && _stMap[et] && _cdSt.indexOf(_stMap[et]) === -1) _cdSt.push(_stMap[et]);
     }
     if (_cdSt.length) chips.push({ cls: 'elem', text: _cdSt.join(' · ') });
+    if (_liveCombat && Array.isArray(_liveCombat.enemies)) {
+      var _hasChargingBoss = _liveCombat.enemies.some(function (enU) {
+        return enU && enU.hp > 0 && Array.isArray(enU.statuses) && enU.statuses.some(function (st) { return st && st.type === 'boss_charge'; });
+      });
+      var _canInterruptCharge = _efs.some(function (ef) { return ef && (ef.type === 'stun' || ef.type === 'mark'); });
+      if (_hasChargingBoss && _canInterruptCharge) {
+        chips.unshift({
+          cls: 'branch',
+          text: en
+            ? '[INTERRUPT] Breaks Boss Charge (-12% Max HP + Vulnerable 2T)'
+            : '[破防打断] 可打断首领蓄力（12%最大生命反噬 + 2回合易伤）'
+        });
+      }
+    }
 
     var rxPrev = resolveSkillReactionPreview(sk, null, en);
     if (rxPrev) chips.push({ cls: rxPrev.tier === 'triple' ? 'branch' : 'dmg', text: rxPrev.text });
@@ -778,18 +792,21 @@
         var primHtml = (global.DDM5PrimitivesHudAudio && typeof global.DDM5PrimitivesHudAudio.renderUnitPrimitivesTooltipHtml === 'function')
           ? global.DDM5PrimitivesHudAudio.renderUnitPrimitivesTooltipHtml(liveC, enemy) : '';
         var _enTip = _isEnTip();
-        var titleStr = (enemy.isBoss || enemy.tier === 'boss' ? '👑 ' : '⚔️ ') + _unitName(enemy, _enTip ? 'Enemy' : '敌方单位') +
+        var _isBossUnit = !!(enemy.isBoss || enemy.tier === 'boss');
+        var _cleanTitle = _unitName(enemy, _enTip ? 'Enemy' : '敌方单位') +
           '  HP ' + Math.max(0, Math.round(enemy.hp || 0)) + '/' + Math.max(1, Math.round(enemy.maxHp || 1));
+        var titleStr = (_isBossUnit ? (_enTip ? '[Boss] ' : '[首领] ') : '') + _cleanTitle;
+        var titleHtml = (_isBossUnit ? '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px;margin-right:4px"><path d="M2 12l1.2-6.5L6.5 8 8 4l1.5 4 3.3-2.5L14 12z"/></svg>' : '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px;margin-right:4px"><path d="M13 3L6.5 9.5M10 3h3v3M4.5 7.5l4 4M3 13l2.5-2.5"/></svg>') + escHtml(_cleanTitle);
         var _intentLine = (global.DDCombat && typeof global.DDCombat.formatEnemyIntentText === 'function')
           ? global.DDCombat.formatEnemyIntentText(enemy, _enTip) : '';
         var _breakLine = '';
         if ((enemy.breakShieldMax || 0) > 0) {
           if (enemy.isBroken) {
-            _breakLine = _enTip ? '💥 Stance BROKEN (+25% DMG Taken)' : '💥 架势已破防（受伤害 +25%）';
+            _breakLine = '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px;margin-right:3px"><path d="M9 2L4 9h4l-1 5 5-7H8z"/></svg>' + (_enTip ? 'Stance BROKEN (+25% DMG Taken)' : '架势已破防（受伤害 +25%）');
           } else {
-            _breakLine = _enTip
-              ? ('🛡️ Break Shield: ' + (enemy.breakShield || 0) + '/' + enemy.breakShieldMax + ' (Weakness / Reaction / Crit / Control)')
-              : ('🛡️ 架势盾：' + (enemy.breakShield || 0) + '/' + enemy.breakShieldMax + '（弱点/元素反应/暴击/控制可破防）');
+            _breakLine = '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-1.5px;margin-right:3px"><path d="M8 2l5 2v4c0 3.2-2.2 5.3-5 6-2.8-.7-5-2.8-5-6V4z"/></svg>' + (_enTip
+              ? ('Break Shield: ' + (enemy.breakShield || 0) + '/' + enemy.breakShieldMax + ' (Weakness / Reaction / Crit / Control)')
+              : ('架势盾：' + (enemy.breakShield || 0) + '/' + enemy.breakShieldMax + '（弱点/元素反应/暴击/控制可破防）'));
           }
         }
         var _topInfoParts = [];
@@ -799,8 +816,8 @@
         var richHtml = _topInfoHtml + apexHtml + cpHtml + primHtml;
         var wk = formatEnemyWeaknessSummary(enemy);
         var wkTxt = (wk && wk.summaryText) ? wk.summaryText : '';
-        if (richHtml) return { label: titleStr, desc: wkTxt, html: richHtml };
-        return { label: titleStr, desc: wkTxt || (_enTip ? 'Click for full stats & skills' : '点击查看完整属性与技能详情') };
+        if (richHtml) return { label: titleStr, labelHtml: titleHtml, desc: wkTxt, html: richHtml };
+        return { label: titleStr, labelHtml: titleHtml, desc: wkTxt || (_enTip ? 'Click for full stats & skills' : '点击查看完整属性与技能详情') };
       }
     }
     var lbl = el.getAttribute('data-st-label') || '';
@@ -850,9 +867,10 @@
     pop.textContent = '';
     pop.style.maxHeight = 'calc(100dvh - 20px)';
     pop.style.overflowY = 'auto';
-    if (info.label) {
+    if (info.labelHtml || info.label) {
       var b = document.createElement('b');
-      b.textContent = info.label;
+      if (info.labelHtml) b.innerHTML = info.labelHtml;
+      else b.textContent = info.label;
       pop.appendChild(b);
     }
     if (info.desc) {
@@ -867,11 +885,16 @@
       h.innerHTML = info.html;
       pop.appendChild(h);
     }
+    try { var _dt = document.getElementById('ddDesktopHoverTip'); if (_dt) _dt.classList.add('hidden'); } catch (_) {}
     pop.classList.add('visible');
     if (pin) _stPopPinnedEl = badgeEl;
     var rect = badgeEl.getBoundingClientRect ? badgeEl.getBoundingClientRect() : { left: 16, top: 80, bottom: 100, width: 60 };
     var vw = (typeof window !== 'undefined' && window.innerWidth) ? window.innerWidth : 390;
     var vh = (typeof window !== 'undefined' && window.innerHeight) ? window.innerHeight : 844;
+    pop.style.display = '';
+    pop.removeAttribute('aria-hidden');
+    pop.style.left = '8px';
+    pop.style.top = '8px';
     var popW = pop.offsetWidth || 260;
     var popH = pop.offsetHeight || 64;
     var left = Math.max(8, Math.min(vw - popW - 8, rect.left + rect.width / 2 - popW / 2));
@@ -879,7 +902,7 @@
     if (top < 8) top = rect.bottom + 8;
     // Anti-overlap guard against active combat skill banners (#ddStoryboardBanner, #narrationBanner.show, .dd-ambush-banner)
     try {
-      var _bNodes = document.querySelectorAll('#ddStoryboardBanner, #narrationBanner.show, .dd-ambush-banner, #stageBanner.show, #combatBanner.show');
+      var _bNodes = document.querySelectorAll('#ddStoryboardBanner, #narrationBanner.show, .dd-ambush-banner, #stageBanner.show, #combatBanner.show, .dd-intent-pill');
       var _intersects = function (l1, t1, w1, h1, r2) {
         return !(l1 + w1 <= r2.left - 4 || l1 >= r2.right + 4 || t1 + h1 <= r2.top - 4 || t1 >= r2.bottom + 4);
       };
@@ -936,12 +959,12 @@
 
 
   var RESIST_META_C6 = {
-    burn:   { icon: '🔥', zh: '灼烧', en: 'Burn' },
-    bleed:  { icon: '🩸', zh: '流血', en: 'Bleed' },
-    blight: { icon: '☠️', zh: '剧毒', en: 'Blight' },
-    stun:   { icon: '⚡', zh: '眩晕', en: 'Stun' },
-    debuff: { icon: '🔮', zh: '减益', en: 'Debuff' },
-    move:   { icon: '💨', zh: '位移', en: 'Move' }
+    burn:   { icon: '', zh: '灼烧', en: 'Burn' },
+    bleed:  { icon: '', zh: '流血', en: 'Bleed' },
+    blight: { icon: '', zh: '剧毒', en: 'Blight' },
+    stun:   { icon: '', zh: '眩晕', en: 'Stun' },
+    debuff: { icon: '', zh: '减益', en: 'Debuff' },
+    move:   { icon: '', zh: '位移', en: 'Move' }
   };
 
   function formatEnemyWeaknessSummary(enemy, forceEn) {
@@ -960,10 +983,10 @@
     var strengths = entries.filter(function (e) { return e.val >= 75; }).reverse().slice(0, 2);
     var parts = [];
     if (weaknesses.length) {
-      parts.push((en ? '🎯 Weak: ' : '🎯 弱点：') + weaknesses.map(function (x) { return x.label; }).join(' / '));
+      parts.push((en ? 'Weak: ' : '弱点：') + weaknesses.map(function (x) { return x.label; }).join(' / '));
     }
     if (strengths.length) {
-      parts.push((en ? '🛡️ High Res: ' : '🛡️ 高抗：') + strengths.map(function (x) { return x.label; }).join(' / '));
+      parts.push((en ? 'High Res: ' : '高抗：') + strengths.map(function (x) { return x.label; }).join(' / '));
     }
     return {
       weaknesses: weaknesses,
@@ -1635,9 +1658,9 @@
         skillName: asn,
         targetUid: lowFoe.uid || lowFoe.id || null,
         targetName: lfn,
-        reasonZh: '🎯 用「' + asn + '」集火压低 ' + lfn,
-        reasonEn: '🎯 Focus ' + lfn + ' with ' + asn,
-        text: isEn ? ('🎯 Focus ' + lfn + ' with ' + asn) : ('🎯 用「' + asn + '」集火压低 ' + lfn)
+        reasonZh: '[集火] 用「' + asn + '」压低 ' + lfn,
+        reasonEn: '[Focus] ' + lfn + ' with ' + asn,
+        text: isEn ? ('[Focus] ' + lfn + ' with ' + asn) : ('[集火] 用「' + asn + '」压低 ' + lfn)
       };
     }
     return null;
@@ -1710,8 +1733,8 @@
     var top = ranked[0];
     var topReasonZh = top.tagsZh.length ? ('（' + top.tagsZh.slice(0, 2).join('/') + '）') : '';
     var topReasonEn = top.tagsEn.length ? (' (' + top.tagsEn.slice(0, 2).join('/') + ')') : '';
-    var summaryZh = '🎯 优先集火：' + top.name + topReasonZh + ' [' + top.hpPct + '%HP]';
-    var summaryEn = '🎯 Focus First: ' + top.name + topReasonEn + ' [' + top.hpPct + '% HP]';
+    var summaryZh = '[集火] 优先目标：' + top.name + topReasonZh + ' [' + top.hpPct + '%HP]';
+    var summaryEn = '[Focus] First: ' + top.name + topReasonEn + ' [' + top.hpPct + '% HP]';
     return {
       count: ranked.length,
       topTarget: top,
@@ -1805,8 +1828,8 @@
       var _isEnEx = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
       var _exName = _isEnEx ? (_execEnemy.en_name || _execEnemy.zh_name || 'Enemy') : (_execEnemy.zh_name || _execEnemy.en_name || '敌方');
       parts.push(_isEnEx
-        ? ('🎯 FINISH OFF: ' + _exName + ' (' + Math.ceil(_execEnemy.hp || 1) + ' HP)')
-        : ('🎯 斩杀窗口: 集火 ' + _exName + ' (' + Math.ceil(_execEnemy.hp || 1) + ' HP)'));
+        ? ('[Execute] FINISH OFF: ' + _exName + ' (' + Math.ceil(_execEnemy.hp || 1) + ' HP)')
+        : ('[斩杀窗口] 集火 ' + _exName + ' (' + Math.ceil(_execEnemy.hp || 1) + ' HP)'));
     }
     var _isEnH19 = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
     var _liveEnemies = (Array.isArray(enemies) ? enemies : []).filter(function (e) { return e && !e.dead && !e.isCorpse; });
@@ -1835,7 +1858,7 @@
     });
     if (_mkEnemy && _hasMarkSkill) {
       var _mn = _isEnH19 ? (_mkEnemy.en_name || _mkEnemy.zh_name || 'Enemy') : (_mkEnemy.zh_name || _mkEnemy.en_name || '敌方');
-      parts.push(_isEnH19 ? ('🎯 MARKED TARGET: ' + _mn + ' (bonus dmg ready)') : ('🎯 印记破甲: ' + _mn + '(触发印记增伤)'));
+      parts.push(_isEnH19 ? ('[Marked] ' + _mn + ' (bonus dmg ready)') : ('[印记] ' + _mn + '（触发印记增伤）'));
     }
     var _triRxEnemy = _liveEnemies.find(function (e) {
       if (!e.elements || typeof e.elements !== 'object') return false;
@@ -2107,7 +2130,7 @@
       if (hpPct <= 55 && hpPct > 45) {
         bossWarning = isEn ? '⚠️ Boss near 50% Phase-2 threshold — hold Guard/Heal!' : '⚠️ 首领逼近 50% 二阶段阈值，建议预留护盾/群疗！';
       } else if (hpPct <= 50) {
-        bossWarning = isEn ? '🔥 Boss Phase-2 Enraged — prioritize burst & cleanse!' : '🔥 首领已入二阶段狂暴，优先集火斩杀与清异常！';
+        bossWarning = isEn ? '[Enrage] Boss Phase-2 — prioritize burst & cleanse!' : '[狂暴] 首领已入二阶段，优先集火斩杀与清异常！';
       }
     }
     var parts = [];
@@ -2115,8 +2138,8 @@
     if (tips.length) parts.push(tips[0]);
     if (weakestRes) {
       parts.push(isEn
-        ? ('🎯 Weakest Resist: ' + weakestRes.key + ' (' + weakestRes.val + '%)')
-        : ('🎯 最低抗性：' + weakestRes.labelZh + ' (' + weakestRes.val + '%)'));
+        ? ('[Weakness] Resist: ' + weakestRes.key + ' (' + weakestRes.val + '%)')
+        : ('[弱点] 最低抗性：' + weakestRes.labelZh + ' (' + weakestRes.val + '%)'));
     }
     return {
       ok: true,

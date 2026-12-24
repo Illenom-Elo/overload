@@ -243,7 +243,6 @@
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_battlefield_primitives.js === */
 /* ============================================================================
  * dd_battlefield_primitives.js — M4_R77 4 Visible Battlefield Interaction Primitives
@@ -574,7 +573,7 @@
     const bomb = {
       id: (spec && spec.id) || ('bomb_' + Date.now()),
       label: (spec && spec.label) || (_isBpEn() ? 'Delayed Fuse' : '定时引信'),
-      icon: (spec && spec.icon) || '💣',
+      icon: (spec && spec.icon) || '[雷]',
       turnsLeft: Math.max(1, Number((spec && spec.turns) || 2)),
       ownerUid: (spec && spec.ownerUid) || '',
       elem: (spec && spec.elem) || 'burn',
@@ -802,7 +801,6 @@
   if (global) global.DDBattlefieldPrimitives = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_b1_rework_whale_dragon.js === */
 /* ============================================================================
  * dd_b1_rework_whale_dragon.js — M4_R78 B1 Hero Bar-Clone Demolition (Part 1)
@@ -1015,7 +1013,6 @@
   if (global) global.DDB1ReworkWhaleDragon = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_b1_rework_flame_vamp.js === */
 /* ============================================================================
  * dd_b1_rework_flame_vamp.js — M4_R79 B1 Hero Bar-Clone Demolition (Part 2)
@@ -1223,7 +1220,7 @@
       return {
         heroId: 'claude_flame',
         key: 'torchTrader',
-        label: isEnLang() ? (t >= 60 ? ('☀️ High Torch(' + t + ') · Smite Ready') : ('🕯️ Low Torch(' + t + ') · Ignite Torch')) : (t >= 60 ? ('☀️ 火把充裕(' + t + ')·可日冕裁决') : ('🕯️ 火把偏暗(' + t + ')·宜燃血圣灯')),
+        label: isEnLang() ? (t >= 60 ? ('Smite ' + t) : ('Ignite ' + t)) : (t >= 60 ? ('炽阳裁决 ' + t) : ('微光蓄灯 ' + t)),
         tone: t >= 60 ? 'ready' : 'warn',
         isLegacyCounterBar: false,
       };
@@ -1253,7 +1250,6 @@
   if (global) global.DDB1ReworkFlameVamp = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_b2_primitives_cat_wenxin.js === */
 /* ============================================================================
  * dd_b2_primitives_cat_wenxin.js — M4_R80 B2/B3 Deep Battlefield Primitive Wiring
@@ -1377,7 +1373,6 @@
   if (global) global.DDB2PrimitivesCatWenxin = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_b3_tile_traps_trio.js === */
 /* ============================================================================
  * dd_b3_tile_traps_trio.js — M4_R81 Tile-Trap & Zone Control Trio Wiring
@@ -1479,7 +1474,6 @@
   if (global) global.DDB3TileTrapsTrio = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_b4_primitives_final6.js === */
 /* ============================================================================
  * dd_b4_primitives_final6.js — M4_R82 Final 6 Heroes Battlefield Primitives
@@ -1538,7 +1532,7 @@
         const bomb = prim.plantDelayedBomb(state, primaryTarget, {
           id: 'doom_backlash_fuse',
           label: _isB4En() ? 'Doom Backlash Fuse' : '厄运延时咒',
-          icon: '💣',
+          icon: '[雷]',
           turns: 2,
           baseDmg: 4,
           elem: 'blight',
@@ -1673,7 +1667,7 @@
         const bomb = prim.plantDelayedBomb(state, primaryTarget, {
           id: 'swarm_countdown_core',
           label: _isB4En() ? 'Swarm Countdown Core' : '蜂群延时核',
-          icon: '💣',
+          icon: '[雷]',
           turns: 1,
           baseDmg: 5,
           elem: 'shock',
@@ -1720,7 +1714,6 @@
   if (global) global.DDB4PrimitivesFinal6 = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_r86_primitives_sfx_sweep.js === */
 (function (global) {
   'use strict';
@@ -1785,7 +1778,7 @@
     bomb_plant: {
       event: 'combat:bomb_planted',
       tier: 'medium',
-      icon: '💣',
+      icon: '[雷]',
       labelZh: '埋设倒计时雷',
       labelEn: 'Timed Bomb Planted',
       tones: [
@@ -1830,6 +1823,14 @@
       desc: '消耗自身10%生命发动狂斩并获得反击架势，与目标建立2回合血契链接。',
       primitiveHook: 'unitLink+sacrifice',
     },
+    glm_1: {
+      heroId: 'glm_fox',
+      primitiveHook: 'delayedBomb',
+    },
+    mmx_3: {
+      heroId: 'minimax_conch',
+      primitiveHook: 'stanceMorph',
+    },
     lla_4: {
       heroId: 'llama_alpaca',
       desc: '赋予队友32%伤害加成与12%暴击并建立血咒链接，施放后自身前移1格。',
@@ -1847,7 +1848,7 @@
         const sk = h.skills[j];
         const p = sk && SKILL_SWEEP_PATCHES[sk.id];
         if (p && (!p.heroId || p.heroId === h.id)) {
-          sk.desc = p.desc;
+          if (p.desc) sk.desc = p.desc;
           sk.primitiveHook = p.primitiveHook;
           patched++;
         }
@@ -1891,6 +1892,23 @@
       return { skillId: 'grk_4', kind: 'sacrifice_only', hpPaid: cost };
     }
 
+
+    if (skill.id === 'glm_1' && target && target.side === 'enemy' && !target.dead) {
+      const bomb = bp.plantDelayedBomb(state, target, {
+        id: 'foxfire_thesis_bomb',
+        label: _isEn() ? 'Foxfire Thesis Hex' : '狐火延时咒',
+        icon: '',
+        turns: 2,
+        baseDmg: 4,
+        elem: 'burn',
+      });
+      return { skillId: 'glm_1', kind: 'delayed_bomb', bomb };
+    }
+
+    if (skill.id === 'mmx_3') {
+      const st = bp.setUnitStance(state, actor, 'forte_allegro');
+      return { skillId: 'mmx_3', kind: 'stance_morph', stance: st.stance };
+    }
 
     if (skill.id === 'lla_4') {
       if (target && target.uid !== actor.uid) {
@@ -2006,7 +2024,6 @@
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_boss_unique_mechs_p1.js === */
 (function (global) {
   'use strict';
@@ -2090,9 +2107,9 @@
       signature: 'stance:bulwark:prot25+slow3:tsathoggua',
     },
     cth_b10: {
-      mechId: 'ithaqua_windwalker_frost_bomb', nameZh: '风行者极寒气压雷', icon: '❄️',
+      mechId: 'ithaqua_windwalker_frost_bomb', nameZh: '风行者极寒气压雷', icon: '[霜]',
       primitive: 'delayedBomb',
-      primSpec: { id: 'ithaqua_frost_bomb', label: '极寒气压雷', icon: '❄️', baseDmg: 12, turns: 1, elem: 'freeze', detonateOnPush: true },
+      primSpec: { id: 'ithaqua_frost_bomb', label: '极寒气压雷', icon: '[霜]', baseDmg: 12, turns: 1, elem: 'freeze', detonateOnPush: true },
       telegraphZh: '在前排埋设1回合极寒气压雷（次轮冻结爆裂）',
       counterplayZh: '1回合内拉盾/净化或以推拉提前在护盾期引爆',
       signature: 'delayedBomb:frontHero:freeze12:t1:ithaqua',
@@ -2619,7 +2636,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_boss_unique_mechs_p2.js === */
 (function (global) {
   'use strict';
@@ -3231,7 +3247,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_mob_primitives_declone.js === */
 (function (global) {
   'use strict';
@@ -3262,7 +3277,7 @@
     },
     northern_frost: {
       'melee+debuff': { prim: 'tileZone', kind: 'frost_ice_tile', label: '永冻脆甲格', icon: '🧊', dur: 2, tag: '【格区·永冻脆甲】在目标格凝2回合冰面（缓速+碎甲）', enLabel: 'Permafrost Brittle Tile', enTag: '[Tile · Permafrost] 2t ice tile (Slow + Armor Shred)' },
-      'melee+bleed': { prim: 'delayedBomb', id: 'frost_shard_bomb', label: '冰刺冻伤雷', icon: '❄️', baseDmg: 10, turns: 1, elem: 'freeze', detonateAllBleed: true, tag: '【定时雷·冰刺冻伤】埋1回合冰刺雷，引爆流血并霜蚀', enLabel: 'Icicle Frostbite Bomb', enTag: '[Bomb · Icicle] 1t bomb detonating Bleed with Frost' },
+      'melee+bleed': { prim: 'delayedBomb', id: 'frost_shard_bomb', label: '冰刺冻伤雷', icon: '[霜]', baseDmg: 10, turns: 1, elem: 'freeze', detonateAllBleed: true, tag: '【定时雷·冰刺冻伤】埋1回合冰刺雷，引爆流血并霜蚀', enLabel: 'Icicle Frostbite Bomb', enTag: '[Bomb · Icicle] 1t bomb detonating Bleed with Frost' },
       'melee+push+stun': { prim: 'tileZone', kind: 'frost_avalanche_tile', label: '雪崩滑落格', icon: '🏔️', dur: 2, tag: '【格区·雪崩滑落】铺2回合雪崩格，滞留触发击退', enLabel: 'Avalanche Slide Tile', enTag: '[Tile · Avalanche] 2t slide tile pushing lingering targets' },
       'reposition+debuff+selfMove': { prim: 'unitLink', kind: 'curse_link', label: '寒风霜锁链', icon: '🌬️', ratio: 0.28, dur: 2, tag: '【连线·寒风霜锁】移位同时结2回合霜锁链（拖慢先手）', enLabel: 'Frostwind Chain', enTag: '[Link · Frostwind] 2t chain slowing initiative on shift' },
       'ranged+blight+debuff': { prim: 'tileZone', kind: 'frost_rot_tile', label: '冻腐尸沼格', icon: '☠️', dur: 2, tag: '【格区·冻腐尸沼】在后排铺2回合冻腐格（剧毒+重伤）', enLabel: 'Frost-Rot Bog Tile', enTag: '[Tile · Frost-Rot] 2t backline bog (Blight + Wound)' },
@@ -3425,7 +3440,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_hero_motion_vfx_overhaul.js === */
 (function (global) {
   'use strict';
@@ -3588,7 +3602,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_m5_combat_feel_polish.js === */
 (function (global) {
   'use strict';
@@ -3768,7 +3781,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_m5_primitive_vfx_spawner.js === */
 /* =========================================================================
    DD M5 PRIMITIVE VFX SPAWNER (R08-VFX + P0-2 Rectified)
@@ -3951,7 +3963,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_m5_r03_real_settlement.js === */
 (function (global) {
   'use strict';
@@ -4185,7 +4196,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_evo_stage2_runtime.js === */
 (function (global) {
   'use strict';
@@ -4564,7 +4574,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_m5_r05_boss_stance_settlement.js === */
 (function (global) {
   'use strict';
@@ -4702,7 +4711,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_m5_r08_primitives_hud_audio.js === */
 /* ============================================================================
  * M5_R08 — Battlefield Primitives Live HUD, Tooltip Bridge, Stance Skill Wire & Missing M5 Audio Cues
@@ -5088,12 +5096,12 @@
       let labelEn = ev.labelEn || ev.zoneLabelEn || '';
       if (!labelEn) labelEn = resolveZoneLabelZh(kind, true);
       if (!labelEn || /[\u4e00-\u9fff]/.test(labelEn)) labelEn = 'Tactical Zone';
-      return '⚡ Zone Triggered: ' + labelEn;
+      return 'Zone Triggered: ' + labelEn;
     }
     let label = ev.label || ev.zoneLabel || '';
     if (!label) label = resolveZoneLabelZh(kind, false);
     if (!label) label = '战术格区';
-    return '⚡ 格区触发：' + label;
+    return '格区触发：' + label;
   }
 
   function formatStage2AwakenCalloutZh(ev, forceEn) {
@@ -5117,7 +5125,7 @@
         }
       }
       if (!titleEn || /[\u4e00-\u9fff]/.test(titleEn)) titleEn = 'Ultimate Awakening';
-      return '✨ Stage 2 Awakening: ' + titleEn;
+      return 'Stage 2 Awakening: ' + titleEn;
     }
     let title = ev.nameZh || ev.zh || '';
     if (!title && global && global.DDSkillEvolution && typeof global.DDSkillEvolution.getHeroStage2List === 'function') {
@@ -5132,7 +5140,7 @@
       }
     }
     if (!title) title = '终极觉醒';
-    return '✨ 二阶觉醒：' + title;
+    return '二阶觉醒：' + (title.endsWith('觉醒') ? title : (title + '觉醒'));
   }
 
   const api = {
@@ -5155,7 +5163,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_m5_r11_tooltip_highlight_polish.js === */
 /* ============================================================================
  * M5_R11 — Storefront Polish: Tooltip Copy Condensation, Semantic Keyword
@@ -5303,7 +5310,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_m5_r12_stage2_event_triggers.js === */
 /* ============================================================================
  * M5_R12 — Phase 2 Deepening: True Event-Driven Stage-2 Conditional Triggers
@@ -5614,7 +5620,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_m5_r13_apex_boss_subrules.js === */
 /* ============================================================================
  * M5_R13 — Phase 2 Deepening: 7 Regional Final (Apex) Boss Independent Sub-Rules
@@ -5689,19 +5694,19 @@
         const heroes = (state.heroes || []).filter((h) => h && !h.dead && h.hp > 0);
         if (heroes.length && bp && typeof bp.plantDelayedBomb === 'function') {
           heroes.sort((a, b) => (a.hp || 0) - (b.hp || 0));
-          bp.plantDelayedBomb(state, heroes[0], { id: 'apex_frost_seal', label: isEnLang() ? 'Frost Seal Bomb' : '霜契冰印', icon: '❄️', turns: 2, baseDmg: 16, elem: 'frost' });
+          bp.plantDelayedBomb(state, heroes[0], { id: 'apex_frost_seal', label: isEnLang() ? 'Frost Seal Bomb' : '霜契冰印', icon: '[霜]', turns: 2, baseDmg: 16, elem: 'frost' });
         }
         const _bossStId = typeof boss.stance === 'string' ? boss.stance : (boss.stance && boss.stance.id);
         if (_bossStId && _bossStId !== 'frost_aegis') {
           boss.hp = Math.max(1, (boss.hp || 50) - 18);
-          if (Array.isArray(state.log)) state.log.push({ msg: isEnLang() ? '❄️ [Apex Law · Frostpact] Frost Aegis broken — 18 Frost backlash DMG to Boss!' : '❄️ [关底律·霜契冰封律] 冰甲态被破，寒霜反噬Boss 18点伤害！', kind: 'boss' });
+          if (Array.isArray(state.log)) state.log.push({ msg: isEnLang() ? '[Apex Law · Frostpact] Frost Aegis broken — 18 Frost backlash DMG to Boss!' : '[关底律·霜契冰封律] 冰甲态被破，寒霜反噬Boss 18点伤害！', kind: 'boss' });
           return 'countered_frost_recoil';
         }
         if (bp && typeof bp.setUnitStance === 'function') {
           bp.setUnitStance(state, boss, { id: 'frost_aegis', label: isEnLang() ? 'Frost Aegis' : '霜甲态', icon: '🧊', dur: 2, protBonus: 15 });
         }
         boss.prot = Math.min(80, (boss.prot || 0) + 15);
-        if (Array.isArray(state.log)) state.log.push({ msg: isEnLang() ? '❄️ [Apex Law · Frostpact] Boss entered Frost Aegis & planted Frost Seal Bomb!' : '❄️ [关底律·霜契冰封律] Boss凝结霜甲态并在低血英雄身下埋设霜印雷！', kind: 'boss' });
+        if (Array.isArray(state.log)) state.log.push({ msg: isEnLang() ? '[Apex Law · Frostpact] Boss entered Frost Aegis & planted Frost Seal Bomb!' : '[关底律·霜契冰封律] Boss凝结霜甲态并在低血英雄身下埋设霜印雷！', kind: 'boss' });
         return 'frost_seal_planted';
       }
     },
@@ -5916,7 +5921,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_combat_engine.js === */
 // Darkest Dungeon-Style 4v4 Turn-Based Combat Engine for Overload Standalone DD Mode
 // Includes: 48 Overload Elemental Reactions, 15 Hero Mod Mechanics, 6-Slot Equipment & Sets,
@@ -12559,7 +12563,6 @@
   if (global) global.DDCombat = DDCombat;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_chibi_svg.js === */
 /* ============================================================================
  * dd_chibi_svg.js — 4K Q-Chibi Layered 2D Puppet Rig (15 Heroes, Per-Hero Calibrated)
@@ -12639,6 +12642,7 @@
     if (hero && hero.sprite && typeof hero.sprite === 'string') {
       const p = normalizeAssetPath(hero.sprite.trim());
       if (!/^(\.\.\/)?assets\/|^(data:image\/)/i.test(p)) return defPath;
+      if (/\/sd_work\//i.test(p)) return defPath;
       const m = p.match(/assets\/dd_heroes\/4k\/([^/?#]+)$/);
       if (m && global.DDSaveGuard && global.DDSaveGuard.VALID_4K_SPRITES && !_own(global.DDSaveGuard.VALID_4K_SPRITES, m[1])) return defPath;
       return p;
@@ -12729,6 +12733,7 @@
 
   global.DDChibiSvg = {
     renderHeroSvg,
+    resolveHeroSprite,
     normalizeAssetPath,
     migrateSavedAssetPaths,
     HERO_ACCENTS,
@@ -12736,7 +12741,6 @@
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_save_guard.js === */
 /* Overload Chibi-Dungeon — M02/W3-0 Idempotent v1-v4 Save Schema Migration & Corrupt-Save Auto-Repair Guard
  * External zero-line mount for index.html.
@@ -14170,7 +14174,6 @@
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_retention_mechanics.js === */
 /* Overload Chibi-Dungeon — M13/W3-2 Competitor-Benchmarked High-Retention Mechanics
  * 1. Overload Resonance Chain (超载共振链): Elemental reaction & boss-counter combo cascade with anti-snowball cap.
@@ -14306,12 +14309,12 @@
     }
     if (ch >= 3) {
       return en
-        ? `🔥 Resonance ${ch}/${RESONANCE_CONFIG.cascadeThreshold} [HOT]`
-        : `🔥 共振链 ${ch}/${RESONANCE_CONFIG.cascadeThreshold} [临界]`;
+        ? `Resonance ${ch}/${RESONANCE_CONFIG.cascadeThreshold} [HOT]`
+        : `共振链 ${ch}/${RESONANCE_CONFIG.cascadeThreshold} [临界]`;
     }
     return en
-      ? `⚡ Resonance ${ch}/${RESONANCE_CONFIG.cascadeThreshold} [BUILD]`
-      : `⚡ 共振链 ${ch}/${RESONANCE_CONFIG.cascadeThreshold} [蓄能]`;
+      ? `Resonance ${ch}/${RESONANCE_CONFIG.cascadeThreshold} [BUILD]`
+      : `共振链 ${ch}/${RESONANCE_CONFIG.cascadeThreshold} [蓄能]`;
   }
 
   function escHtmlRet(s) {
@@ -15247,7 +15250,6 @@
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 
-;
 /* === MODULE: dd_rpg/dd_object_pools.js === */
 /* M5_R41 Pre-allocated Object Pools:
  * 1) 24-node pre-allocated DOM float-callout pool (zero per-hit createElement/remove churn)
@@ -15464,4 +15466,3 @@
   global.DDObjectPools = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
