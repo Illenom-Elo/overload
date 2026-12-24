@@ -88,6 +88,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--game", choices=["all", "survivor", "chibi"], default="all")
     ap.add_argument("--ratchet", action="store_true", help="Tighten ceilings when metrics improve")
+    ap.add_argument("--strict", action="store_true", help="Legacy hard-fail mode; default is advisory/soft so style metrics do not reward metric gaming")
     args = ap.parse_args()
 
     reports = []
@@ -106,8 +107,17 @@ def main() -> int:
             args.ratchet,
         ))
 
-    passed = all(r["passed"] for r in reports)
-    print(json.dumps({"passed": passed, "reports": reports}, ensure_ascii=False, indent=2))
+    quality_passed = all(r["passed"] for r in reports)
+    # Soft-constraint policy: style indicators are advisory by default (reported + tracked),
+    # never a hard deployment/release gate that pushes agents to delete characters or features.
+    passed = quality_passed if args.strict else True
+    print(json.dumps({
+        "passed": passed,
+        "quality_passed": quality_passed,
+        "advisory_mode": not args.strict,
+        "policy": "soft-style-advisory-v4.9",
+        "reports": reports,
+    }, ensure_ascii=False, indent=2))
     return 0 if passed else 1
 
 

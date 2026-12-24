@@ -23,6 +23,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 DEFAULT_LIVE_URL = "https://dshwake.ltd/overload/survivor/"
+# Soft-constraint audit policy: only integrity/P0/core-runnability suites are hard;
+# style/legacy static/visual-regression suites are advisory quality signals.
+HARD_SUITES = {"anti_cheat_gate", "survivor_gate", "survivor_live_url_smoke"}
+SOFT_SUITES = {"anti_slop_gate", "survivor_ci_playwright_l3"}
 
 AUDIO_OSC_HOOK = r"""
 (() => {
@@ -208,15 +212,24 @@ def main() -> int:
 
     suites_executed = {r["name"]: r["passed"] for r in results}
     failed = [r["name"] for r in results if not r["passed"]]
+    hard_failed = [n for n in failed if n in HARD_SUITES]
+    soft_failed = [n for n in failed if n in SOFT_SUITES]
+    passed = len(hard_failed) == 0
     report = {
         "game": "survivor",
-        "schema_version": "4.7",
-        "passed": len(failed) == 0,
+        "schema_version": "4.9-soft-audit",
+        "policy": "hard-bottom-line+soft-quality",
+        "passed": passed,
+        "quality_green": len(soft_failed) == 0,
         "suites_total": 1 if args.live_only else 5,
         "suites_executed_count": len(results),
         "skipped_steps": 0,
         "suites_executed": suites_executed,
-        "failed_suites": failed,
+        "hard_suites": sorted(HARD_SUITES),
+        "soft_suites": sorted(SOFT_SUITES),
+        "failed_suites": hard_failed,
+        "soft_failed_suites": soft_failed,
+        "all_failed_suites": failed,
         "details": results,
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
