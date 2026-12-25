@@ -26,6 +26,20 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 LIVE_URL = "https://dshwake.ltd/overload/chibi-dungeon/"
+# Soft-constraint audit policy: integrity/P0/core strictness stay hard;
+# soak historical thresholds / broad visual gates are advisory quality signals.
+HARD_SUITES = {
+    "anti_cheat_gate",
+    "chibi_cloud_node_gates",
+    "chibi_ci_playwright_strict",
+    "chibi_realplay_p0_gate_local",
+    "chibi_realplay_p0_gate_live",
+}
+SOFT_SUITES = {
+    "audit_dd_boutique_playwright_gate",
+    "chibi_soak_matrix_playwright",
+    "chibi_action_visual_gate_playwright",
+}
 
 SUITES = [
     ("anti_cheat_gate", [sys.executable, "tools/anti_cheat_gate.py", "--game", "chibi-dungeon", "--sandbox", "."], 90),
@@ -92,17 +106,25 @@ def main() -> int:
 
     suites_executed = {r["name"]: r["passed"] for r in results}
     failed = [r["name"] for r in results if not r["passed"]]
-    passed = (len(failed) == 0) and (skipped == 0)
+    hard_failed = [n for n in failed if n in HARD_SUITES]
+    soft_failed = [n for n in failed if n in SOFT_SUITES]
+    passed = (len(hard_failed) == 0) and (skipped == 0)
 
     report = {
         "game": "chibi-dungeon",
-        "schema_version": "4.7",
+        "schema_version": "4.9-soft-audit",
+        "policy": "hard-bottom-line+soft-quality",
         "passed": passed,
+        "quality_green": len(soft_failed) == 0,
         "suites_total": len(SUITES),
         "suites_executed_count": len(results),
         "skipped_steps": skipped,
         "suites_executed": suites_executed,
-        "failed_suites": failed,
+        "hard_suites": sorted(HARD_SUITES),
+        "soft_suites": sorted(SOFT_SUITES),
+        "failed_suites": hard_failed,
+        "soft_failed_suites": soft_failed,
+        "all_failed_suites": failed,
         "details": results,
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))

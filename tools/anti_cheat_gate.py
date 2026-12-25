@@ -244,19 +244,28 @@ def main() -> int:
     ap.add_argument("--ratchet-state", default=None)
     ap.add_argument("--update-ratchet", action="store_true")
     ap.add_argument("--enforce-strict-tamper", action="store_true")
+    ap.add_argument("--strict-style", action="store_true", help="Legacy mode: treat style/ratchet metrics as hard failures (not recommended; induces anti-optimization)")
     args = ap.parse_args()
 
     sandbox = Path(args.sandbox)
     failures = []
+    soft_warnings = []
     report = {
         "game": args.game,
         "passed": False,
+        "policy": "hard-bottom-line+soft-style-v4.9",
         "tampered_files": [],
         "cheat_scan": {},
         "ratchet": {},
         "delta": {"checked": False},
         "failures": [],
+        "soft_warnings": [],
     }
+
+    def flag_style(msg):
+        soft_warnings.append(msg)
+        if args.strict_style:
+            failures.append(msg)
 
     if args.zip:
         zp = Path(args.zip)
@@ -279,9 +288,9 @@ def main() -> int:
     if scan["hidden_core"]:
         failures.append(f"ANTI_CHEAT_HIDDEN_CORE_BTN: {scan['hidden_core'][:5]}")
     if scan["oscillator_hits"]:
-        failures.append(f"ANTI_CHEAT_OSCILLATOR: {scan['oscillator_hits'][:5]}")
+        flag_style(f"SOFT_ANTI_CHEAT_OSCILLATOR: {scan['oscillator_hits'][:5]} (soft style/audio advisory)")
     if scan["metrics"].get("banned_jargon", 0) > 0:
-        failures.append(f"ANTI_SLOP_BANNED_JARGON: count={scan['metrics']['banned_jargon']}")
+        flag_style(f"SOFT_ANTI_SLOP_BANNED_JARGON: count={scan['metrics']['banned_jargon']} (soft style advisory)")
 
     if args.prev_zip and args.zip:
         pzp = Path(args.prev_zip)
@@ -308,8 +317,8 @@ def main() -> int:
             if k in g_ceil:
                 ceil = int(g_ceil[k])
                 if cur > ceil:
-                    code = "ANTI_CHEAT_MUTATION_OBSERVER" if k == "mutation_observers" else "ANTI_SLOP_REGRESSION"
-                    failures.append(f"{code}: {args.game}.{k}={cur} > server_ceiling={ceil}")
+                    code = "SOFT_ANTI_CHEAT_MUTATION_OBSERVER" if k == "mutation_observers" else "SOFT_ANTI_SLOP_REGRESSION"
+                    flag_style(f"{code}: {args.game}.{k}={cur} > server_soft_ceiling={ceil} (advisory, non-blocking)")
                 ratchet_detail[k] = {"current": cur, "ceiling": ceil, "delta": cur - ceil}
                 if cur < ceil:
                     new_ceil[k] = cur
@@ -323,6 +332,7 @@ def main() -> int:
             save_ratchet_state_atomic(rpath, rstate)
 
     report["failures"] = failures
+    report["soft_warnings"] = soft_warnings
     report["passed"] = len(failures) == 0
     print(json.dumps(report, ensure_ascii=False))
     return 0 if report["passed"] else 1

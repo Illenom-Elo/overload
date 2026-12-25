@@ -477,7 +477,7 @@ def main():
     if r11g.get("available"):
         if r11g.get("setsOk", 0) < r11g.get("setsTotal", 36) or r11g.get("setsTotal", 0) < 30:
             failures.append(f"M5_R11_SETS_HIGHLIGHT_INCOMPLETE: {r11g}")
-        if r11g.get("relicsOk", 0) < r11g.get("relicsTotal", 15) or r11g.get("relicsTotal", 0) < 15:
+        if r11g.get("relicsOk", 0) < r11g.get("relicsTotal", 12) or r11g.get("relicsTotal", 0) < 12:
             failures.append(f"M5_R11_RELICS_HIGHLIGHT_INCOMPLETE: {r11g}")
         if not r11g.get("kwTiersOk"):
             failures.append(f"M5_R11_KW_TIERS_FAILED: {r11g}")

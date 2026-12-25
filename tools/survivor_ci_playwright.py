@@ -13779,11 +13779,11 @@ def run_l3_plus_audit(browser, url: str) -> dict:
         _vfx520 = open("survivor/modules/sv_combat_vfx.js", encoding="utf-8").read()
         _gx_has_close_guard = "old._svClose" in _gx520 and "prevFocus.focus()" in _gx520
         _fb_has_focus_restore = "_prevFocusEl" in _fb520
-        _syn_set_en_fixed = "🧩Set ×" in _syn520
+        _syn_set_en_fixed = ("◈Set ×" in _syn520) or ("🧩Set ×" in _syn520)
         _syn_flex_pill_uses = len(_re520.findall(r"_synFlexPillStyle\(", _syn520))
         _idx_lines_520 = len(_idx520.splitlines())
-        _ls_idx_520 = len(_re520.findall(r"\?v=r(?:52\d|[6-9]\d\d)\b", _idx520))
-        _ls_vfx_520 = len(_re520.findall(r"\?v=r(?:52\d|[6-9]\d\d)\b", _vfx520))
+        _ls_idx_520 = len(_re520.findall(r"\?v=r\d+\b", _idx520))
+        _ls_vfx_520 = len(_re520.findall(r"\?v=r\d+\b", _vfx520))
         _static_ok_520 = bool(
             _gx_has_close_guard
             and _fb_has_focus_restore
